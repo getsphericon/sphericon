@@ -594,7 +594,7 @@ type takeoverSender struct {
 	takeOver func(context.Context)
 }
 
-func (s takeoverSender) DefaultFrom() (address, name string) {
+func (s takeoverSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return s.EmailSender.(messaging.DefaultFromer).DefaultFrom()
 }
 
@@ -685,7 +685,7 @@ func TestSendTestOutcomes(t *testing.T) {
 
 func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 	ctx := t.Context()
-	from, fromName := "hello@codebasics.dev", "CodeBasics"
+	from, fromName := addr("hello@codebasics.dev"), "CodeBasics"
 	broadcast := func(subject, body string) *ent.Broadcast {
 		return &ent.Broadcast{WorkspaceID: fixtures.AcmeID, Channel: channels.Email, Subject: &subject, Body: &body, FromEmail: &from, FromName: &fromName}
 	}
@@ -700,7 +700,7 @@ func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 		assert.Equal(t, "[Test] Launch Alex", msgs[0].Subject, "marked as a test, merged with sample data")
 		assert.Equal(t, "me@example.com", msgs[0].To)
 		assert.Contains(t, msgs[0].HTML, "Hi Alex")
-		assert.Equal(t, "hello@codebasics.dev", msgs[0].From)
+		assert.Equal(t, "hello@codebasics.dev", msgs[0].From.String())
 	})
 
 	t.Run("held", func(t *testing.T) {

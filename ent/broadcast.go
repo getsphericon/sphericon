@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -49,7 +50,7 @@ type Broadcast struct {
 	// FromName holds the value of the "from_name" field.
 	FromName *string `json:"from_name,omitempty"`
 	// FromEmail holds the value of the "from_email" field.
-	FromEmail *string `json:"from_email,omitempty"`
+	FromEmail *emailaddress.Address `json:"from_email,omitempty"`
 	// Text holds the value of the "text" field.
 	Text *string `json:"text,omitempty"`
 	// ImageURL holds the value of the "image_url" field.
@@ -263,8 +264,8 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field from_email", values[i])
 			} else if value.Valid {
-				_m.FromEmail = new(string)
-				*_m.FromEmail = value.String
+				_m.FromEmail = new(emailaddress.Address)
+				*_m.FromEmail = emailaddress.Address(value.String)
 			}
 		case broadcast.FieldText:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -498,7 +499,7 @@ func (_m *Broadcast) String() string {
 	builder.WriteString(", ")
 	if v := _m.FromEmail; v != nil {
 		builder.WriteString("from_email=")
-		builder.WriteString(*v)
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.Text; v != nil {

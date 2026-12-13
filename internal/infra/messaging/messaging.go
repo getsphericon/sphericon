@@ -15,6 +15,7 @@ import (
 	"context"
 	"crypto"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
@@ -25,7 +26,7 @@ type EmailMessage struct {
 	DKIMKey *DKIMKey `json:"-"`
 	// Unsigned is set only for mail from the Instance itself.
 	Unsigned bool
-	From     string
+	From     emailaddress.Address
 	FromName string
 	To       string
 	Subject  string
@@ -84,13 +85,13 @@ type Receipt struct {
 // effective From domain before sending, so the verified-domain gate and the
 // Sending-domain stamp use the address that will really go on the wire.
 type DefaultFromer interface {
-	DefaultFrom() (addr, name string)
+	DefaultFrom() (addr emailaddress.Address, name string)
 }
 
 // EffectiveFrom is the From a message goes out with through sender: the given one, else the
 // sender's configured default (DefaultFromer). Outbound send stamps and gates by it, and the Live
 // use of a Sending domain (ADR 0099) finds the domain a send goes out from by it.
-func EffectiveFrom(sender EmailSender, from, name string) (address, displayName string) {
+func EffectiveFrom(sender EmailSender, from emailaddress.Address, name string) (address emailaddress.Address, displayName string) {
 	if d, ok := sender.(DefaultFromer); ok {
 		df, dn := d.DefaultFrom()
 		return cmp.Or(from, df), cmp.Or(name, dn)

@@ -958,7 +958,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 		externalapiCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageResource.Recipient = (*source).Recipient
-		externalapiCapturedMessageResource.From = (*source).FromEmail
+		externalapiCapturedMessageResource.From = string((*source).FromEmail)
 		externalapiCapturedMessageResource.FromName = external.NewNilStringFromPtr((*source).FromName)
 		externalapiCapturedMessageResource.Subject = (*source).Subject
 		externalapiCapturedMessageResource.FromUnverified = (*source).FromUnverified
@@ -989,7 +989,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) ex
 		externalapiCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageSummary.Recipient = (*source).Recipient
-		externalapiCapturedMessageSummary.From = (*source).FromEmail
+		externalapiCapturedMessageSummary.From = string((*source).FromEmail)
 		externalapiCapturedMessageSummary.FromName = external.NewNilStringFromPtr((*source).FromName)
 		externalapiCapturedMessageSummary.Subject = (*source).Subject
 		externalapiCapturedMessageSummary.FromUnverified = (*source).FromUnverified
@@ -1551,7 +1551,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		}
 		externalapiEmailBroadcastContent.Style = broadcastStyle(c, (*source).Style)
 		externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr((*source).FromName)
-		externalapiEmailBroadcastContent.FromEmail = nilEmailAddress((*source).FromEmail)
+		externalapiEmailBroadcastContent.FromEmail = nilAddress((*source).FromEmail)
 		if (*source).Body != nil {
 			externalapiEmailBroadcastContent.Body = *(*source).Body
 		}
@@ -4067,7 +4067,7 @@ func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source en
 	}
 	externalapiEmailBroadcastContent.Style = broadcastStyle(c, source.Style)
 	externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr(source.FromName)
-	externalapiEmailBroadcastContent.FromEmail = nilEmailAddress(source.FromEmail)
+	externalapiEmailBroadcastContent.FromEmail = nilAddress(source.FromEmail)
 	if source.Body != nil {
 		externalapiEmailBroadcastContent.Body = *source.Body
 	}
@@ -4116,7 +4116,7 @@ func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contac
 	var externalapiContactResource external.ContactResource
 	externalapiContactResource.ID = EntityID(source.ID)
 	externalapiContactResource.SubjectId = external.NewNilStringFromPtr(source.SubjectID)
-	externalapiContactResource.Email = nilContactEmail(source.Email)
+	externalapiContactResource.Email = nilAddress(source.Email)
 	externalapiContactResource.Phone = external.NewNilStringFromPtr(source.Phone)
 	externalapiContactResource.FirstName = external.NewNilStringFromPtr(source.FirstName)
 	externalapiContactResource.LastName = external.NewNilStringFromPtr(source.LastName)

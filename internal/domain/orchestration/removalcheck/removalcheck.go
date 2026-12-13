@@ -148,7 +148,7 @@ func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, doma
 					senders[send.Integration.ID] = sender
 				}
 			}
-			if from, _ := messaging.EffectiveFrom(sender, send.From, ""); messaging.DomainOf(from) == domain {
+			if from, _ := messaging.EffectiveFrom(sender, send.From, ""); from.Domain() == domain {
 				onDomain = append(onDomain, send)
 			}
 		case channels.SMS, channels.Telegram: // These sends do not use a sending domain.

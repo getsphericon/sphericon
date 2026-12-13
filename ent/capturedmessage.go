@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
@@ -43,7 +44,7 @@ type CapturedMessage struct {
 	// Recipient holds the value of the "recipient" field.
 	Recipient string `json:"recipient,omitempty"`
 	// FromEmail holds the value of the "from_email" field.
-	FromEmail string `json:"from_email,omitempty"`
+	FromEmail emailaddress.Address `json:"from_email,omitempty"`
 	// FromName holds the value of the "from_name" field.
 	FromName *string `json:"from_name,omitempty"`
 	// Subject holds the value of the "subject" field.
@@ -220,7 +221,7 @@ func (_m *CapturedMessage) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field from_email", values[i])
 			} else if value.Valid {
-				_m.FromEmail = value.String
+				_m.FromEmail = emailaddress.Address(value.String)
 			}
 		case capturedmessage.FieldFromName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -359,7 +360,7 @@ func (_m *CapturedMessage) String() string {
 	builder.WriteString(_m.Recipient)
 	builder.WriteString(", ")
 	builder.WriteString("from_email=")
-	builder.WriteString(_m.FromEmail)
+	builder.WriteString(fmt.Sprintf("%v", _m.FromEmail))
 	builder.WriteString(", ")
 	if v := _m.FromName; v != nil {
 		builder.WriteString("from_name=")

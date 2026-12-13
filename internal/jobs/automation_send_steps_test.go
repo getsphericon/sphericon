@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -163,7 +164,7 @@ func TestASkippedEmailStepRecordsWhy(t *testing.T) {
 // controlledSender sends as Controlled's Sending domain, as fakeSender does as Acme's.
 type controlledSender struct{ fakeSender }
 
-func (*controlledSender) DefaultFrom() (address, name string) {
+func (*controlledSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@" + fixtures.SendingDomainControlledDomain, "Controlled"
 }
 

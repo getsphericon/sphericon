@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -32,7 +33,7 @@ type EmailContent struct {
 	Body string
 	// FromEmail and FromName override the Integration's configured sender; empty, it sends from
 	// that one.
-	FromEmail string
+	FromEmail emailaddress.Address
 	FromName  string
 }
 
@@ -47,7 +48,7 @@ func (EmailContent) Channel() channels.Channel { return channels.Email }
 // leave sphericon (a Test inbox), whose default From reaches no one. The email lint reads it as the
 // message's sender (ADR 0188), and a configuration the lint cannot read never fails the save it runs
 // in; any other failure to build the sender is the error.
-func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *int64, own string) (string, error) {
+func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *int64, own emailaddress.Address) (emailaddress.Address, error) {
 	if own != "" {
 		return own, nil
 	}
@@ -276,7 +277,7 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 		return sendAs{}, "", err
 	}
 	from, name := messaging.EffectiveFrom(a.sender, email.FromEmail, email.FromName)
-	as := sendAs{address: from, name: name, sendingDomain: messaging.DomainOf(from)}
+	as := sendAs{address: from, name: name, sendingDomain: from.Domain()}
 	if a.DeliversOutside() {
 		key, err := a.domains.DKIMKey(ctx, s, from)
 		if err != nil {

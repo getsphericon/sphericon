@@ -412,7 +412,7 @@ func TestDefaultFrom(t *testing.T) {
 	df, ok := sender.(messaging.DefaultFromer)
 	require.True(t, ok)
 	addr, name := df.DefaultFrom()
-	assert.Equal(t, "noreply@acme.com", addr)
+	assert.Equal(t, "noreply@acme.com", addr.String())
 	assert.Equal(t, "Acme", name)
 }
 

@@ -17491,7 +17491,7 @@ func (x *BroadcastScopedCreate) SetNillableFromName(v *string) *BroadcastScopedC
 const RoleOf_BroadcastScopedCreate_SetNillableFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedCreate) SetFromEmail(v string) *BroadcastScopedCreate {
+func (x *BroadcastScopedCreate) SetFromEmail(v emailaddress.Address) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetFromEmail(v) })
 	return x
 }
@@ -17499,7 +17499,7 @@ func (x *BroadcastScopedCreate) SetFromEmail(v string) *BroadcastScopedCreate {
 const RoleOf_BroadcastScopedCreate_SetFromEmail = RoleStep
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedCreate) SetNillableFromEmail(v *string) *BroadcastScopedCreate {
+func (x *BroadcastScopedCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedCreate {
 	if v != nil {
 		x.SetFromEmail(*v)
 	}
@@ -18144,7 +18144,7 @@ func (u *BroadcastScopedUpsert) ClearFromName() *BroadcastScopedUpsert {
 const RoleOf_BroadcastScopedUpsert_ClearFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (u *BroadcastScopedUpsert) SetFromEmail(v string) *BroadcastScopedUpsert {
+func (u *BroadcastScopedUpsert) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpsert {
 	u.u.Set(broadcast.FieldFromEmail, v)
 	return u
 }
@@ -19029,7 +19029,7 @@ func (x *BroadcastScopedUpdateOne) ClearFromName() *BroadcastScopedUpdateOne {
 const RoleOf_BroadcastScopedUpdateOne_ClearFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedUpdateOne) SetFromEmail(v string) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetFromEmail(v) })
 	return x
 }
@@ -19037,7 +19037,7 @@ func (x *BroadcastScopedUpdateOne) SetFromEmail(v string) *BroadcastScopedUpdate
 const RoleOf_BroadcastScopedUpdateOne_SetFromEmail = RoleStep
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedUpdateOne) SetNillableFromEmail(v *string) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdateOne {
 	if v != nil {
 		x.SetFromEmail(*v)
 	}
@@ -19830,7 +19830,7 @@ func (x *BroadcastScopedUpdate) ClearFromName() *BroadcastScopedUpdate {
 const RoleOf_BroadcastScopedUpdate_ClearFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedUpdate) SetFromEmail(v string) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetFromEmail(v) })
 	return x
 }
@@ -19838,7 +19838,7 @@ func (x *BroadcastScopedUpdate) SetFromEmail(v string) *BroadcastScopedUpdate {
 const RoleOf_BroadcastScopedUpdate_SetFromEmail = RoleStep
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedUpdate) SetNillableFromEmail(v *string) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdate {
 	if v != nil {
 		x.SetFromEmail(*v)
 	}
@@ -23342,7 +23342,7 @@ func (x *CapturedMessageScopedCreate) SetRecipient(v string) *CapturedMessageSco
 const RoleOf_CapturedMessageScopedCreate_SetRecipient = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *CapturedMessageScopedCreate) SetFromEmail(v string) *CapturedMessageScopedCreate {
+func (x *CapturedMessageScopedCreate) SetFromEmail(v emailaddress.Address) *CapturedMessageScopedCreate {
 	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetFromEmail(v) })
 	return x
 }

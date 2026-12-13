@@ -343,8 +343,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilSuppressionResource
 // goverter:extend nilConfirmationResource
 // goverter:extend nilHoldReason
-// goverter:extend nilEmailAddress
-// goverter:extend nilContactEmail
+// goverter:extend nilAddress
 // goverter:extend nilAddressString
 // goverter:extend addressPtrString
 // goverter:extend nilTimeZone
@@ -1492,8 +1491,8 @@ func timestamp(t time.Time) externalapi.Timestamp {
 	return externalapi.Timestamp(t)
 }
 
-// nilContactEmail is a Contact's address, null when it has none.
-func nilContactEmail(v *emailaddress.Address) externalapi.NilEmailAddress {
+// nilAddress is a stored address that may be absent, null when it is.
+func nilAddress(v *emailaddress.Address) externalapi.NilEmailAddress {
 	return externalapi.NewNilEmailAddressFromPtr((*externalapi.EmailAddress)(v))
 }
 
@@ -1507,10 +1506,6 @@ func addressPtrString(a *emailaddress.Address) *string {
 		return nil
 	}
 	return new(a.String())
-}
-
-func nilEmailAddress(v *string) externalapi.NilEmailAddress {
-	return externalapi.NewNilEmailAddressFromPtr((*externalapi.EmailAddress)(v))
 }
 
 // optStepID is a Step id absent when there is none.

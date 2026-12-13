@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -75,6 +76,7 @@ func (Broadcast) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		field.String("from_email").
+			GoType(emailaddress.Address("")).
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),

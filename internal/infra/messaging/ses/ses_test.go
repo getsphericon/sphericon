@@ -289,7 +289,7 @@ func TestSendRetriesServerErrors(t *testing.T) {
 
 func TestDefaultFrom(t *testing.T) {
 	addr, name := build(t, "").(messaging.DefaultFromer).DefaultFrom()
-	assert.Equal(t, "noreply@acme.com", addr)
+	assert.Equal(t, "noreply@acme.com", addr.String())
 	assert.Equal(t, "Acme", name)
 }
 

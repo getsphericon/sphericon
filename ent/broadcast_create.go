@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -155,13 +156,13 @@ func (_c *BroadcastCreate) SetNillableFromName(v *string) *BroadcastCreate {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (_c *BroadcastCreate) SetFromEmail(v string) *BroadcastCreate {
+func (_c *BroadcastCreate) SetFromEmail(v emailaddress.Address) *BroadcastCreate {
 	_c.mutation.SetFromEmail(v)
 	return _c
 }
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableFromEmail(v *string) *BroadcastCreate {
+func (_c *BroadcastCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastCreate {
 	if v != nil {
 		_c.SetFromEmail(*v)
 	}
@@ -961,7 +962,7 @@ func (u *BroadcastUpsert) ClearFromName() *BroadcastUpsert {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (u *BroadcastUpsert) SetFromEmail(v string) *BroadcastUpsert {
+func (u *BroadcastUpsert) SetFromEmail(v emailaddress.Address) *BroadcastUpsert {
 	u.Set(broadcast.FieldFromEmail, v)
 	return u
 }
@@ -1514,7 +1515,7 @@ func (u *BroadcastUpsertOne) ClearFromName() *BroadcastUpsertOne {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (u *BroadcastUpsertOne) SetFromEmail(v string) *BroadcastUpsertOne {
+func (u *BroadcastUpsertOne) SetFromEmail(v emailaddress.Address) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetFromEmail(v)
 	})
@@ -2290,7 +2291,7 @@ func (u *BroadcastUpsertBulk) ClearFromName() *BroadcastUpsertBulk {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (u *BroadcastUpsertBulk) SetFromEmail(v string) *BroadcastUpsertBulk {
+func (u *BroadcastUpsertBulk) SetFromEmail(v emailaddress.Address) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetFromEmail(v)
 	})

@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 
@@ -675,7 +676,7 @@ func (s *CapturingSender) SetErr(err error) {
 // DefaultFrom is the integration-configured sender the fixtures' default
 // integration uses; its domain (codebasics.dev) is a verified Sending domain, so
 // sends without an explicit From pass Outbound send's domain gate (ADR 0010).
-func (s *CapturingSender) DefaultFrom() (address, name string) {
+func (s *CapturingSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
 
@@ -714,7 +715,9 @@ const SystemFrom = "noreply@sphericon.test"
 // where the capturing sender itself defaults to a Workspace's verified domain.
 type systemMailFrom struct{ *CapturingSender }
 
-func (systemMailFrom) DefaultFrom() (address, name string) { return SystemFrom, "sphericon" }
+func (systemMailFrom) DefaultFrom() (address emailaddress.Address, name string) {
+	return SystemFrom, "sphericon"
+}
 
 // fixedResolver returns the same capturing sender for any workspace, so inline
 // broadcast sends work without a configured integration.

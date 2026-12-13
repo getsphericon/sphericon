@@ -33,17 +33,18 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
 // Config is the cleartext credential shape stored (encrypted) for an SES
 // integration. SecretAccessKey is the only secret; it is never echoed back.
 type Config struct {
-	Region          string `json:"region"`
-	AccessKeyID     string `json:"accessKeyId"`
-	SecretAccessKey string `json:"secretAccessKey,omitempty"`
-	From            string `json:"from"`
-	FromName        string `json:"fromName,omitempty"`
+	Region          string               `json:"region"`
+	AccessKeyID     string               `json:"accessKeyId"`
+	SecretAccessKey string               `json:"secretAccessKey,omitempty"`
+	From            emailaddress.Address `json:"from"`
+	FromName        string               `json:"fromName,omitempty"`
 	// ReplyTo is the default Reply-To of a message that names none; empty sets no header.
 	ReplyTo string `json:"replyTo,omitempty"`
 	// Endpoint targets an SES-compatible API (e.g. a self-hosted gateway) instead
@@ -131,7 +132,9 @@ type sender struct {
 }
 
 // DefaultFrom reports the integration's configured From (see messaging.DefaultFromer).
-func (s *sender) DefaultFrom() (address, name string) { return s.cfg.From, s.cfg.FromName }
+func (s *sender) DefaultFrom() (address emailaddress.Address, name string) {
+	return s.cfg.From, s.cfg.FromName
+}
 
 func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = cmp.Or(msg.From, s.cfg.From)
@@ -147,7 +150,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	input := &sesv2.SendEmailInput{
 		// FromEmailAddress is the envelope sender; the MIME From header carries the
 		// display name. It must match a verified SES identity.
-		FromEmailAddress: aws.String(msg.From),
+		FromEmailAddress: aws.String(msg.From.String()),
 		Destination:      &types.Destination{ToAddresses: []string{msg.To}},
 		Content:          &types.EmailContent{Raw: &types.RawMessage{Data: wire.Bytes}},
 		// A nil name sends through the account's default pool.

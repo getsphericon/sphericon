@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
@@ -23,7 +24,7 @@ type Mutation struct {
 	surface                 *Surface
 	sending_source          *sendingsource.Kind
 	recipient               *string
-	from_email              *string
+	from_email              *emailaddress.Address
 	from_name               *string
 	subject                 *string
 	html                    *string
@@ -270,12 +271,12 @@ func (m *Mutation) ResetRecipient() {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (m *Mutation) SetFromEmail(s string) {
-	m.from_email = &s
+func (m *Mutation) SetFromEmail(e emailaddress.Address) {
+	m.from_email = &e
 }
 
 // FromEmail returns the value of the "from_email" field in the mutation.
-func (m *Mutation) FromEmail() (r string, exists bool) {
+func (m *Mutation) FromEmail() (r emailaddress.Address, exists bool) {
 	v := m.from_email
 	if v == nil {
 		return
@@ -780,7 +781,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetRecipient(v)
 		return nil
 	case FieldFromEmail:
-		v, ok := value.(string)
+		v, ok := value.(emailaddress.Address)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

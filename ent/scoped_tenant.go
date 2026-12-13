@@ -88,6 +88,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // writeWorkspace runs a write of Workspace rows: run builds it on the client of the scope it is
@@ -1345,7 +1346,7 @@ func (x *WorkspaceScopedUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *Wo
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireConfirmedOptIn = RoleStep
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (x *WorkspaceScopedUpdateOne) SetConfirmationFromEmail(v string) *WorkspaceScopedUpdateOne {
+func (x *WorkspaceScopedUpdateOne) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConfirmationFromEmail(v) })
 	return x
 }
@@ -1353,7 +1354,7 @@ func (x *WorkspaceScopedUpdateOne) SetConfirmationFromEmail(v string) *Workspace
 const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationFromEmail = RoleStep
 
 // SetNillableConfirmationFromEmail sets the "confirmation_from_email" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationFromEmail(v *string) *WorkspaceScopedUpdateOne {
+func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationFromEmail(v *emailaddress.Address) *WorkspaceScopedUpdateOne {
 	if v != nil {
 		x.SetConfirmationFromEmail(*v)
 	}

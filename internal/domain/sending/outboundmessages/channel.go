@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
@@ -105,7 +106,7 @@ type Adapter interface {
 // with no sender identity of its own leaves it empty.
 type sendAs struct {
 	key           *messaging.DKIMKey
-	address       string
+	address       emailaddress.Address
 	name          string
 	sendingDomain string
 }

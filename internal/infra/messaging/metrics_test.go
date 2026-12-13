@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
@@ -20,7 +21,9 @@ func (s outcomeSender) Send(context.Context, messaging.EmailMessage) (messaging.
 	return messaging.Receipt{MessageID: "m1"}, s.err
 }
 
-func (outcomeSender) DefaultFrom() (address, name string) { return "from@example.com", "From" }
+func (outcomeSender) DefaultFrom() (address emailaddress.Address, name string) {
+	return "from@example.com", "From"
+}
 
 // Senders built through the catalog count accepted and error per provider, with
 // no other label.
@@ -61,7 +64,7 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 	from, ok := smtp.(messaging.DefaultFromer)
 	require.True(t, ok)
 	addr, _ := from.DefaultFrom()
-	assert.Equal(t, "from@example.com", addr)
+	assert.Equal(t, "from@example.com", addr.String())
 }
 
 // SES bounce and complaint notifications count under provider "ses".

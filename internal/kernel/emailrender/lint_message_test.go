@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 )
 
@@ -17,7 +18,7 @@ func TestLintWarnsOnANoReplySender(t *testing.T) {
 	for from, want := range map[string][]string{
 		"no-reply@acme.com":     {"no-reply@acme.com"},
 		"noreply@acme.com":      {"noreply@acme.com"},
-		"DoNotReply@acme.com":   {"DoNotReply@acme.com"},
+		"DoNotReply@acme.com":   {"donotreply@acme.com"},
 		"do-not-reply@acme.com": {"do-not-reply@acme.com"},
 		"reply@acme.com":        {},
 		"noreplies@acme.com":    {},
@@ -25,7 +26,7 @@ func TestLintWarnsOnANoReplySender(t *testing.T) {
 		"":                      {},
 	} {
 		t.Run(from, func(t *testing.T) {
-			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: "<p>Hello</p>", From: from})
+			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: "<p>Hello</p>", From: sender(from)})
 			require.NoError(t, report.Error)
 			assert.Equal(t, want, details(report, emailrender.CodeNoReplySender))
 		})
@@ -47,4 +48,13 @@ func TestLintKeepsTheSenderFindingInAFullReport(t *testing.T) {
 	found := elements(report, emailrender.CodeMissingAlt)
 	assert.Equal(t, images, found)
 	assert.Equal(t, []string{"noreply@acme.com"}, details(report, emailrender.CodeNoReplySender))
+}
+
+// sender is the From a message carries for from: none for "", which is no address.
+func sender(from string) emailaddress.Address {
+	address, err := emailaddress.Parse(from)
+	if err != nil {
+		return ""
+	}
+	return address
 }

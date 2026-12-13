@@ -1238,7 +1238,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) s
 		siteapiSiteCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		siteapiSiteCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageResource.Recipient = (*source).Recipient
-		siteapiSiteCapturedMessageResource.From = (*source).FromEmail
+		siteapiSiteCapturedMessageResource.From = addressString((*source).FromEmail)
 		siteapiSiteCapturedMessageResource.FromName = site.NewNilStringFromPtr((*source).FromName)
 		siteapiSiteCapturedMessageResource.Subject = (*source).Subject
 		siteapiSiteCapturedMessageResource.FromUnverified = (*source).FromUnverified
@@ -1269,7 +1269,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) si
 		siteapiSiteCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		siteapiSiteCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageSummary.Recipient = (*source).Recipient
-		siteapiSiteCapturedMessageSummary.From = (*source).FromEmail
+		siteapiSiteCapturedMessageSummary.From = addressString((*source).FromEmail)
 		siteapiSiteCapturedMessageSummary.FromName = site.NewNilStringFromPtr((*source).FromName)
 		siteapiSiteCapturedMessageSummary.Subject = (*source).Subject
 		siteapiSiteCapturedMessageSummary.FromUnverified = (*source).FromUnverified
@@ -1378,7 +1378,7 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) site.Cu
 }
 func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) site.SiteConfirmationEmailResource {
 	var siteapiSiteConfirmationEmailResource site.SiteConfirmationEmailResource
-	siteapiSiteConfirmationEmailResource.FromEmail = textOf(source.FromEmail)
+	siteapiSiteConfirmationEmailResource.FromEmail = addressText(source.FromEmail)
 	siteapiSiteConfirmationEmailResource.FromName = textOf(source.FromName)
 	siteapiSiteConfirmationEmailResource.Subject = textOf(source.Subject)
 	siteapiSiteConfirmationEmailResource.Intro = textOf(source.Intro)
@@ -2335,7 +2335,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 			siteapiSiteEmailBroadcastContent.FromName = *(*source).FromName
 		}
 		if (*source).FromEmail != nil {
-			siteapiSiteEmailBroadcastContent.FromEmail = *(*source).FromEmail
+			siteapiSiteEmailBroadcastContent.FromEmail = addressString(*(*source).FromEmail)
 		}
 		if (*source).Body != nil {
 			siteapiSiteEmailBroadcastContent.Body = *(*source).Body
