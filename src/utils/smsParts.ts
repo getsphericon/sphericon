@@ -31,12 +31,12 @@ function parts(n: number, single: number, each: number): number {
 // them: the Workspace's `smsMaxLength`.
 
 // The most characters size's encoding allows under limit.
-export function smsLimitOf(size: SmsSize, limit: SiteSmsLengthLimit): number {
+function smsLimitOf(size: SmsSize, limit: SiteSmsLengthLimit): number {
   return size.encoding === 'UCS-2' ? limit.ucs2 : limit.gsm7
 }
 
-// Whether a text of size is longer than the provider sends in its encoding: the editor flags it,
-// as the save refuses it.
+// Whether a text of size is longer than the provider sends in its encoding: the editor's counter
+// turns red, as the save refuses it.
 export function tooLongForSms(size: SmsSize, limit: SiteSmsLengthLimit): boolean {
   return size.characters > smsLimitOf(size, limit)
 }

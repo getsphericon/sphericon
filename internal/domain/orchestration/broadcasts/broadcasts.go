@@ -379,13 +379,14 @@ var (
 	// ErrChannelFixed: an edit carries content of another Channel than the Broadcast's, which is
 	// fixed at creation: a Broadcast is never converted to another Channel (ADR 0080).
 	ErrChannelFixed = validation.Refuse("broadcasts: the channel of a broadcast cannot change", i18n.ErrorsBroadcastChannelFixed)
-	// ErrTextTooLong: the message of a Telegram Broadcast is empty or its text is over what Telegram takes,
-	// so it is not scheduled (ADR 0078). Not a field refusal: Schedule and Send take no content, so
-	// there is no request field to list it under; the editor counts the limit as the author types.
-	ErrTextTooLong = validation.Refuse("broadcasts: the text is too long for Telegram", i18n.ErrorsBroadcastTextTooLong)
-	// ErrTextBlank: the text of an SMS Broadcast is blank, so it is not scheduled: every recipient's
-	// message would fail with nothing to send.
-	ErrTextBlank = validation.Refuse("broadcasts: the text is blank", i18n.ErrorsBroadcastTextBlank)
+	// ErrTextTooLong: the text of a Broadcast is over what its Channel takes, so it is not scheduled
+	// (ADR 0078). The refusal names the Broadcast's content.text even where the request carries none
+	// (Send, Schedule, the review), so the editor places it on the text, as ErrAudienceNotChosen
+	// (ADR 0203).
+	ErrTextTooLong = validation.RefuseField(textField, "broadcasts: the text is too long for Telegram", i18n.ErrorsBroadcastTextTooLong)
+	// ErrTextBlank: a Broadcast has nothing to send (a blank text, and on Telegram no image), so it is
+	// not scheduled: every recipient's message would fail. It names content.text as ErrTextTooLong.
+	ErrTextBlank = validation.RefuseField(textField, "broadcasts: the text is blank", i18n.ErrorsBroadcastTextBlank)
 	// ErrChannelNoIntegration: an SMS Broadcast is created in a Workspace with no SMS Integration,
 	// which nothing could send it through (ADR 0080). An email draft needs none (the System sender
 	// takes its Test send, ADR 0041), and a Telegram one is refused only at Schedule.
@@ -424,6 +425,9 @@ type UpdateInput struct {
 
 // fromEmailField is the request field of a Broadcast's From email, within its content.
 var fromEmailField = validation.Nested(fieldname.Content, fieldname.FromEmail)
+
+// textField is the request field of an SMS or a Telegram Broadcast's text, within its content.
+var textField = validation.Nested(fieldname.Content, fieldname.Text)
 
 // checkFrom refuses a From email that is no single bare address, or one whose domain is not a verified Sending domain of the Workspace,
 // by the same check the send gate uses (ADR 0010); the refusal names the domain. The caller asks

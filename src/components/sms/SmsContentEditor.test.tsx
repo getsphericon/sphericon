@@ -1,6 +1,11 @@
-import { useState } from 'react'
+import { Button } from '@mantine/core'
+import type { StandardSchemaV1 } from '@tanstack/react-form'
 import { beforeEach, expect, test } from 'vitest'
+import * as z from 'zod'
 
+import { refusedBy } from '../../forms/refusals.ts'
+import { submitForm } from '../../forms/submitForm.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   handleSiteSmsPreviewRender,
   handleSiteWorkspacesList,
@@ -8,11 +13,12 @@ import {
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
+import { fieldProblems, problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { SmsContent } from './SmsContentEditor.tsx'
 import { SmsContentEditor } from './SmsContentEditor.tsx'
 
@@ -32,14 +38,57 @@ beforeEach(() => {
   )
 })
 
-function Harness({ initial }: { initial: SmsContent }) {
-  const [value, setValue] = useState(initial)
-  return <SmsContentEditor value={value} onChange={setValue} />
+// The Save button's label: a test's own word, not the app's catalog.
+const SAVE = 'Save'
+
+// The editor in a form of its own, as a Broadcast's or an Automation step's holds it: Save submits
+// it, checked by schema when one is given, and the server refuses it with refusal when one is.
+function Harness({
+  initial,
+  schema,
+  refusal,
+}: {
+  initial: SmsContent
+  schema?: StandardSchemaV1<SmsContent, unknown>
+  refusal?: Record<string, string[]>
+}) {
+  const form = useAppForm({
+    defaultValues: initial,
+    validators: {
+      ...(schema ? { onDynamic: schema } : {}),
+      onSubmitAsync: async ({ formApi }) =>
+        refusedBy(
+          formApi,
+          refusal
+            ? Promise.reject({
+                code: 'invalid_request',
+                status: 400,
+                errors: fieldProblems(refusal),
+              })
+            : undefined,
+        ),
+    },
+  })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submitForm(form)
+      }}
+    >
+      <SmsContentEditor
+        form={form}
+        fields={{ text: 'text', linkTracking: 'linkTracking' }}
+        bound={NOTHING_BOUND}
+      />
+      <Button type="submit">{SAVE}</Button>
+    </form>
+  )
 }
 
-const render = async (text: string) =>
+const render = async (text: string, form: Omit<Parameters<typeof Harness>[0], 'initial'> = {}) =>
   await renderWithRouter(
-    <Harness initial={{ text, linkTracking: true }} />,
+    <Harness initial={{ text, linkTracking: true }} {...form} />,
     routeMount(workspaceRoute, { workspaceId: '1' }),
   )
 
@@ -54,19 +103,43 @@ test('a tracked link counts as the short link it goes out as, and as written onc
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
 })
 
-test('a text longer than the provider sends in its encoding is flagged, as the save refuses it', async () => {
+// The counter is a measure, not an error (ADR 0203): over the limit it turns red, and the text
+// stays valid until the form says otherwise.
+test('a text longer than the provider sends turns the counter red and leaves the text without an error', async () => {
   const { screen } = await render('ж'.repeat(700))
+  const message = screen.getByRole('textbox', { name: 'Message' })
 
   await expect.element(screen.getByText('700 characters · UCS-2 · 11 segments')).toBeVisible()
-  await expect.element(screen.getByText(/Too long/)).not.toBeInTheDocument()
 
-  await screen.getByRole('textbox', { name: 'Message' }).fill('ж'.repeat(701))
+  await message.fill('ж'.repeat(701))
+
+  await expect.element(screen.getByText('701 characters · UCS-2 · 11 segments')).toBeVisible()
+  await expect.element(message).not.toHaveAttribute('aria-invalid')
+  await expect.element(screen.getByText(/Too long/)).not.toBeInTheDocument()
+})
+
+test("the form's error at the text shows on it, from its schema and from a refusal", async () => {
+  const schema = z.object({ text: z.string().min(1, 'Write the text'), linkTracking: z.boolean() })
+  const checked = await render('', { schema })
+
+  await checked.screen.getByRole('button', { name: SAVE }).click()
+
+  await expect.element(checked.screen.getByText('Write the text')).toBeVisible()
+  await expect
+    .element(checked.screen.getByRole('textbox', { name: 'Message' }))
+    .toHaveAttribute('aria-invalid', 'true')
+  await checked.screen.unmount()
+
+  const refused = await render('Hi', { refusal: { text: ['The text is too long for this route'] } })
+
+  await refused.screen.getByRole('button', { name: SAVE }).click()
 
   await expect
-    .element(
-      screen.getByText('Too long: a text may take 700 characters in UCS-2. Shorten it to save.'),
-    )
+    .element(refused.screen.getByText('The text is too long for this route'))
     .toBeVisible()
+  await expect
+    .element(refused.screen.getByRole('textbox', { name: 'Message' }))
+    .toHaveAttribute('aria-invalid', 'true')
 })
 
 test('the Preview shows the text as the server renders the unsaved one, with its parts', async () => {

@@ -6,6 +6,7 @@ import { TelegramContentEditor } from '../../../components/telegram/TelegramCont
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { zSiteUpdateTelegramBroadcastInput } from '../../../generated/site/zod.gen.ts'
+import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
 import {
   BASICS,
   BroadcastShell,
@@ -45,10 +46,8 @@ export const TelegramBroadcastForm = withForm({
   props: checklistProps,
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()
-    const content = useSelector(form.store, (state) => state.values.content)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('telegram')
-    const { channel, ...message } = content
     return (
       <BroadcastShell
         form={form}
@@ -65,8 +64,15 @@ export const TelegramBroadcastForm = withForm({
         }}
       >
         <TelegramContentEditor
-          value={message}
-          onChange={(next) => form.setFieldValue('content', { channel, ...next })}
+          form={form}
+          fields={{
+            text: 'content.text',
+            imageUrl: 'content.imageUrl',
+            buttons: 'content.buttons',
+            linkPreview: 'content.linkPreview',
+            unsubscribeButton: 'content.unsubscribeButton',
+          }}
+          bound={NOTHING_BOUND}
         />
       </BroadcastShell>
     )

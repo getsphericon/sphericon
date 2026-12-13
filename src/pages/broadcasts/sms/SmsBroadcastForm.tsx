@@ -6,6 +6,7 @@ import { SmsContentEditor } from '../../../components/sms/SmsContentEditor.tsx'
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { zSiteUpdateSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
+import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
 import {
   BASICS,
   BroadcastShell,
@@ -38,10 +39,8 @@ export const SmsBroadcastForm = withForm({
   props: checklistProps,
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()
-    const content = useSelector(form.store, (state) => state.values.content)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('sms')
-    const { channel, ...message } = content
     return (
       <BroadcastShell
         form={form}
@@ -58,8 +57,9 @@ export const SmsBroadcastForm = withForm({
         }}
       >
         <SmsContentEditor
-          value={message}
-          onChange={(next) => form.setFieldValue('content', { channel, ...next })}
+          form={form}
+          fields={{ text: 'content.text', linkTracking: 'content.linkTracking' }}
+          bound={NOTHING_BOUND}
         />
       </BroadcastShell>
     )
