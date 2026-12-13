@@ -800,3 +800,33 @@
   workspace_id: 1010000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackChannels: the cities of its Contacts, one Segment each.
+- id: 1020000 # fixture: SegmentTrackChannelsRefusal
+  revision: 1
+  name: Lives in Refusal
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Refusal"}}]}'
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020001 # fixture: SegmentTrackChannelsGrant
+  revision: 1
+  name: Lives in Grant
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Grant"}}]}'
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020002 # fixture: SegmentTrackChannelsChat
+  revision: 1
+  name: Lives in Chat
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Chat"}}]}'
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled: everyone, the audience of its SMS Broadcast.
+- id: 1020003 # fixture: SegmentTextScheduledEveryone
+  revision: 1
+  name: Everyone
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  workspace_id: 1020004
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

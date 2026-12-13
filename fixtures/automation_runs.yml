@@ -4016,3 +4016,54 @@
   began_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# AutomationRunTcSingleEmailTess: Tess on the email step of AutomationTcSingleEmail, not yet stepped
+# (internal/jobs/automation_tracking_consent_test.go).
+- id: 1020000 # fixture: AutomationRunTcSingleEmailTess
+  automation_id: 1020000
+  version_id: 1020000
+  contact_id: 1020000
+  ordinal: 1
+  workspace_id: 1020000
+  progress_state: active
+  current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# AutomationRunTcSingleEmailTom: Tom, whose address recorded no consent, on the same step.
+- id: 1020001 # fixture: AutomationRunTcSingleEmailTom
+  automation_id: 1020000
+  version_id: 1020000
+  contact_id: 1020001
+  ordinal: 2
+  workspace_id: 1020000
+  progress_state: active
+  current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# AutomationRunPgRecoveryPia: Pia on the first email of AutomationPgRecovery, begun an hour ago and not yet stepped.
+- id: 1020003 # fixture: AutomationRunPgRecoveryPia
+  automation_id: 1020001
+  version_id: 1020001
+  contact_id: 1020006
+  ordinal: 1
+  workspace_id: 1020002
+  progress_state: active
+  current_step_id: 'a5a7184a-a358-5884-bba4-52f54f15fcd6'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# AutomationRunTcWaitFirstTom: Tom's Enrollment in AutomationTcWaitFirst, begun a day ago and standing on its wait, due
+# tomorrow (internal/jobs/automation_test.go: the wait's job run early, and run twice).
+- id: 1020004 # fixture: AutomationRunTcWaitFirstTom
+  automation_id: 1020002
+  version_id: 1020002
+  contact_id: 1020001
+  ordinal: 1
+  workspace_id: 1020000
+  progress_state: active
+  current_step_id: 'e56de4d8-43e8-54a7-ab16-fed5210bd92b'
+  resume_at: '{{daysAhead 1}}'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

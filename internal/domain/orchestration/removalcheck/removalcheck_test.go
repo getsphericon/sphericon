@@ -2,14 +2,12 @@ package removalcheck_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -167,17 +165,11 @@ func TestThePostalAddressIsHeldByTheMarketingEmailStillToSend(t *testing.T) {
 	assert.Contains(t, used.Users, liveuse.User{Kind: liveuse.Automation, ID: fixtures.AutomationHoldDemoID, Name: fixtures.AutomationHoldDemoName})
 }
 
-// A text carries no address: a scheduled SMS Broadcast does not hold it.
+// A text carries no address: the scheduled SMS Broadcast of TextScheduled does not hold it.
 func TestATextStillToSendDoesNotHoldThePostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTwilio(t)
-	s := env.DB.Scoped(fixtures.LacunaID)
-	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastLacunaSmsHelloID)
-	// test writes: the schedule is the operation under test: a text still to send must not hold the postal address
-	_, err := testhelper.Module[*broadcasts.Module](env).Schedule(t.Context(), s, fixtures.BroadcastLacunaSmsHelloID, broadcasts.ScheduleInput{Revision: revision, ScheduledAt: time.Now().Add(time.Hour)})
-	require.NoError(t, err)
 
-	answer := underLock(t, env, fixtures.LacunaID, func(s *ent.WorkspaceLocked) error {
+	answer := underLock(t, env, fixtures.TextScheduledID, func(s *ent.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).PostalAddress(t.Context(), s)
 	})
 

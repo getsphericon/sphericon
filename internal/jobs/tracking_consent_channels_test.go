@@ -23,7 +23,14 @@ import (
 
 // SMS and Telegram follow Engagement tracking consent as email does (ADR 0120): a message to a
 // Destination that is not tracked keeps its links as written, and a click of a message whose
-// Destination refused since redirects and records nothing.
+// Destination refused since redirects and records nothing. The Destinations of TrackChannels
+// recorded their consent before the sends; the Lumen ones refuse after theirs.
+
+// The chats of TrackChannels' bot: Ben's refused tracking, Fay's recorded nothing.
+const (
+	trackBenChat = "10200041"
+	trackFayChat = "10200051"
+)
 
 // lacunaTracking records an Engagement tracking observation of a Lacuna Destination through /api,
 // as the customer does.
@@ -77,15 +84,14 @@ func requireTrackedAs(t *testing.T, links []*ent.TrackedLink, paths, urls []stri
 // as written, its opt-out link kept.
 func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTwilio(t)
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
+	env.TrackChannelsTwilio(t)
 
 	// test writes: the send to a number that refused tracking is the operation under test: its links must go out as written with the opt-out link kept
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsSmsLinksID)
 
 	require.NoError(t, sendErr)
 	recipients := textRecipients(env)
-	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, recipients)
+	require.Equal(t, []string{fixtures.ContactTrackChannelsRhoPhone}, recipients)
 	sent := env.Twilio.Messages()
 	assert.Contains(t, sent[0].Body, "Sale: "+smsOffer+" or your cart "+smsCart+". Stop: ", "the links as written")
 	assert.Contains(t, sent[0].Body, "/e/u/", "the opt-out link stays")
@@ -96,15 +102,14 @@ func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 // of its number changes nothing of it.
 func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTwilio(t)
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateGranted)
+	env.TrackChannelsTwilio(t)
 
 	// test writes: the send of the untracked draft is the operation under test: it must go out as written whatever the consent
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsUntrackedID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsSmsUntrackedID)
 
 	require.NoError(t, sendErr)
 	recipients := textRecipients(env)
-	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, recipients)
+	require.Equal(t, []string{fixtures.ContactTrackChannelsGusPhone}, recipients)
 	sent := env.Twilio.Messages()
 	assert.Equal(t, "Sale: "+smsOffer+" or "+smsCart, sent[0].Body)
 }
@@ -130,28 +135,27 @@ func TestARefusalAfterAnSMSWentOutRecordsNothingOfItsClick(t *testing.T) {
 // unsubscribe button as written; a chat that did not refuse gets Short tracked links.
 func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTelegram(t)
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, benChat, externalapi.EngagementTrackingStateDenied)
+	env.TrackChannelsTelegram(t)
 
 	// test writes: the send to the chat that refused is the operation under test: its text links and buttons must stay as written
-	clicksErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
+	clicksErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsTelegramClicksID)
 	require.NoError(t, clicksErr)
 	// test writes: the send of the rich draft to the same chats is the operation under test: the chat that did not refuse gets short tracked links
-	richErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramRichID)
+	richErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsTelegramRichID)
 	require.NoError(t, richErr)
 
-	bens := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
+	bens := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), trackBenChat)
 	benTexts := requestParams(bens, "text")
 	require.Equal(t, []string{`<a href="https://shop.test/offer?a=1&amp;b=2">offer</a>`}, benTexts, "the text link as written")
 	asWritten := decodedJSON(t, `{"inline_keyboard":[[{"text":"Open","url":"`+buttonLink+`"}]]}`)
 	benMarkups := jsonParams(t, bens, "reply_markup")
 	assert.Equal(t, []any{asWritten}, benMarkups, "the button URL as written")
 	withUnsubscribe := decodedJSON(t, `{"inline_keyboard":[[{"text":"Open","url":"https://example.com/a"}],[{"callback_data":"unsubscribe","text":"Stop news"}]]}`)
-	photos := requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), benChat)
+	photos := requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), trackBenChat)
 	photoMarkups := jsonParams(t, photos, "reply_markup")
 	assert.Equal(t, []any{withUnsubscribe}, photoMarkups, "the unsubscribe button stays")
-	text, buttons := shortPaths(t, env, fayChat)
-	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.Destination(fayChat))
+	text, buttons := shortPaths(t, env, trackFayChat)
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastTrackChannelsTelegramClicksID, outboundmessage.Destination(trackFayChat))
 	requireTrackedAs(t, tracked, append(text, buttons...), []string{textLink, buttonLink}, "a chat that did not refuse gets Short tracked links")
 }
 

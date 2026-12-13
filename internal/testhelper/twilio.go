@@ -294,6 +294,22 @@ func (env *TestEnv) fixtureTwilio(t *testing.T, owner string, workspace, integra
 	return TwilioAccount{Integration: env.fixtureIntegration(t, owner, workspace, integrationID), Account: account, NumberSID: number}
 }
 
+// The account of the fixture Integration IntegrationTrackChannelsSms, as fixtures/integrations.yml
+// stores it, sending from TwilioNumber like Acme's.
+const (
+	TrackChannelsTwilioAccountSID = "AC00000000000000000000000001020001"
+	TrackChannelsTwilioAuthToken  = "fixturetrackchannelstwilioauthtoken"
+)
+
+// TrackChannelsTwilio adds the account of IntegrationTrackChannelsSms and its TwilioNumber to the
+// fake REST API and returns it: the SMS Integration of TrackChannels, a Workspace with no member to
+// read the Integration through, so it returns the account and the number alone.
+func (env *TestEnv) TrackChannelsTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	account := env.Twilio.AddAccountOf(TrackChannelsTwilioAccountSID, TrackChannelsTwilioAuthToken)
+	return TwilioAccount{Account: account, NumberSID: env.Twilio.AddNumber(account, TwilioNumber)}
+}
+
 // The account of the fixture Integration IntegrationSqTwilio, as fixtures/integrations.yml stores
 // it: an account reached by an API key whose SID and secret are fixed, sending from TwilioNumber.
 const (

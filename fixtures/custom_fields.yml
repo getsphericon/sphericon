@@ -382,3 +382,45 @@
   workspace_id: 913030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TypedTraits: the Custom fields of the traits seats, ratio, beta, renewsAt and address, typed as an Identify defines them
+# (internal/usecase/visitoridentification).
+- id: 1020000
+  revision: 1
+  key: seats
+  name: seats
+  type: number
+  workspace_id: 1020003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020001
+  revision: 1
+  key: ratio
+  name: ratio
+  type: number
+  workspace_id: 1020003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020002
+  revision: 1
+  key: beta
+  name: beta
+  type: bool
+  workspace_id: 1020003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020003
+  revision: 1
+  key: renewsAt
+  name: renewsAt
+  type: datetime
+  workspace_id: 1020003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020004
+  revision: 1
+  key: address
+  name: address
+  type: string
+  workspace_id: 1020003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

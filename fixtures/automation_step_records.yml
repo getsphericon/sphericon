@@ -1849,3 +1849,35 @@
   path_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000101'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# TrackConsentAutomation: Tess and Tom reached the email step of AutomationTcSingleEmail.
+- id: 1020000
+  run_id: 1020000
+  workspace_id: 1020000
+  step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1020001
+  run_id: 1020001
+  workspace_id: 1020000
+  step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# AutomationRunPgRecoveryPia reached its first email.
+- id: 1020003
+  run_id: 1020003
+  workspace_id: 1020002
+  step_id: 'a5a7184a-a358-5884-bba4-52f54f15fcd6'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# AutomationRunTcWaitFirstTom reached the wait and is due to leave it tomorrow.
+- id: 1020004
+  run_id: 1020004
+  workspace_id: 1020000
+  step_id: 'e56de4d8-43e8-54a7-ab16-fed5210bd92b'
+  reached_at: '{{daysAgo 1}}'
+  due_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

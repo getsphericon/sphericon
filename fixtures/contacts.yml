@@ -5987,3 +5987,77 @@
   workspace_id: 1010000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# --- TrackConsentAutomation: Tess, whose address refused tracking and who stands on the email step of a single-email
+# Automation (internal/jobs/automation_tracking_consent_test.go) ---
+- id: 1020000 # fixture: ContactTrackConsentTess
+  source: manual
+  revision: 1
+  email: tess@trackconsent.example
+  first_name: Tess
+  workspace_id: 1020000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- TrackConsentAutomation: Tom, whose address recorded no consent, on the same email step ---
+- id: 1020001 # fixture: ContactTrackConsentTom
+  source: manual
+  revision: 1
+  email: tom@trackconsent.example
+  first_name: Tom
+  workspace_id: 1020000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- TrackChannels: Rho (a text refused tracking), Gus (a text agreed to it), Ben (a chat refused it) and Fay (a chat
+# did not), each alone in a city that a Segment of the Workspace selects
+# (internal/jobs/tracking_consent_channels_test.go) ---
+- id: 1020002 # fixture: ContactTrackChannelsRho
+  source: manual
+  revision: 1
+  phone: '+16175551020002'
+  first_name: Rho
+  city: Refusal
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020003 # fixture: ContactTrackChannelsGus
+  source: manual
+  revision: 1
+  phone: '+16175551020003'
+  first_name: Gus
+  city: Grant
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020004 # fixture: ContactTrackChannelsBen
+  source: manual
+  revision: 1
+  first_name: Ben
+  city: Chat
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020005 # fixture: ContactTrackChannelsFay
+  source: manual
+  revision: 1
+  first_name: Fay
+  city: Chat
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- PayGoal: Pia, enrolled in the payment recovery by a failed payment an hour ago (internal/jobs/automation_test.go) ---
+- id: 1020006 # fixture: ContactPayGoalPia
+  source: manual
+  revision: 1
+  email: pia@paygoal.example
+  first_name: Pia
+  workspace_id: 1020002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- SoukEur: the buyer whose Orders its revenue test records (internal/domain/contacts/orders/revenue_test.go) ---
+- id: 1020007 # fixture: ContactSoukEurBuyer
+  source: manual
+  revision: 1
+  email: buyer@soukeur.example
+  first_name: Eli
+  workspace_id: 1020005
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

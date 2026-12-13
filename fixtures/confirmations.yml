@@ -1049,3 +1049,26 @@
   workspace_id: 3
   created_at: '2026-01-07 00:00:00'
   updated_at: '2026-01-07 00:00:00'
+# TrackChannels: the SMS Confirmations of Rho's and Gus's phones.
+- id: 1020000
+  channel: sms
+  destination: '+16175551020002'
+  provenance: imported
+  wording: Yes, text me offers from Track channels. Reply STOP to opt out.
+  source: checkout form
+  brand: Track channels
+  contact_id: 1020002
+  workspace_id: 1020001
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 1020001
+  channel: sms
+  destination: '+16175551020003'
+  provenance: imported
+  wording: Yes, text me offers from Track channels. Reply STOP to opt out.
+  source: checkout form
+  brand: Track channels
+  contact_id: 1020003
+  workspace_id: 1020001
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'

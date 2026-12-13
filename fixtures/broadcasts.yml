@@ -4640,3 +4640,66 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+# TrackChannels: drafts to its Segments, one per content its tests send.
+- id: 1020000 # fixture: BroadcastTrackChannelsSmsLinks
+  revision: 1
+  name: Track channels SmsLinks
+  channel: sms
+  text: '{{`Sale: https://shop.test/offer?a=1&b=2 or your cart https://shop.test/cart. Stop: {{ unsubscribe_url }}`}}'
+  integration_id: 1020001
+  send_state: draft
+  workspace_id: 1020001
+  segment_id: 1020000
+  created_at: '2026-03-01 00:00:00'
+  updated_at: '2026-03-01 00:00:00'
+- id: 1020001 # fixture: BroadcastTrackChannelsSmsUntracked
+  revision: 1
+  name: Track channels SmsUntracked
+  channel: sms
+  text: 'Sale: https://shop.test/offer?a=1&b=2 or https://shop.test/cart'
+  link_tracking: false
+  integration_id: 1020001
+  send_state: draft
+  workspace_id: 1020001
+  segment_id: 1020001
+  created_at: '2026-03-01 00:00:00'
+  updated_at: '2026-03-01 00:00:00'
+- id: 1020002 # fixture: BroadcastTrackChannelsTelegramClicks
+  revision: 1
+  name: Track channels TelegramClicks
+  channel: telegram
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 1020002
+  send_state: draft
+  workspace_id: 1020001
+  segment_id: 1020002
+  created_at: '2026-03-01 00:00:00'
+  updated_at: '2026-03-01 00:00:00'
+- id: 1020003 # fixture: BroadcastTrackChannelsTelegramRich
+  revision: 1
+  name: Track channels TelegramRich
+  channel: telegram
+  text: 'Look <b>here</b>'
+  image_url: 'https://cdn.example.com/a.png'
+  buttons: '[{"label":"Open","url":"https://example.com/a"}]'
+  unsubscribe_button: Stop news
+  integration_id: 1020002
+  send_state: draft
+  workspace_id: 1020001
+  segment_id: 1020002
+  created_at: '2026-03-01 00:00:00'
+  updated_at: '2026-03-01 00:00:00'
+# TextScheduled: an SMS to everyone, scheduled for three days ahead (internal/domain/orchestration/removalcheck).
+- id: 1020004 # fixture: BroadcastTextScheduledSms
+  revision: 1
+  name: Text scheduled SMS
+  channel: sms
+  text: 'Hello'
+  integration_id: 1020003
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 3}}'
+  workspace_id: 1020004
+  segment_id: 1020003
+  created_at: '2026-03-01 00:00:00'
+  updated_at: '2026-03-01 00:00:00'

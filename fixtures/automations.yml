@@ -2743,3 +2743,27 @@
   workspace_id: 1
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 20}}'
+# AutomationTcSingleEmail: one email step, for the Automation email to an address that refused tracking.
+- id: 1020000 # fixture: AutomationTcSingleEmail
+  revision: 1
+  name: Tc single email
+  activity_state: active
+  workspace_id: 1020000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# AutomationPgRecovery: AutomationPaymentRecovery in a Workspace of its own (internal/jobs/automation_test.go).
+- id: 1020001 # fixture: AutomationPgRecovery
+  revision: 1
+  name: Pg recovery
+  activity_state: active
+  workspace_id: 1020002
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# AutomationTcWaitFirst: AutomationJobsWaitFirst in the TrackConsentAutomation Workspace (internal/jobs/automation_test.go).
+- id: 1020002 # fixture: AutomationTcWaitFirst
+  revision: 1
+  name: Tc wait first
+  activity_state: active
+  workspace_id: 1020000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

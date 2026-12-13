@@ -1312,3 +1312,37 @@
   workspace_id: 1010001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackConsentAutomation.
+- id: 1020000
+  workspace_id: 1020000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackChannels.
+- id: 1020001
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PayGoal.
+- id: 1020002
+  workspace_id: 1020002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TypedTraits.
+- id: 1020003
+  workspace_id: 1020003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled.
+- id: 1020004
+  workspace_id: 1020004
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SoukEur and SoukUsd.
+- id: 1020005
+  workspace_id: 1020005
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020006
+  workspace_id: 1020006
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

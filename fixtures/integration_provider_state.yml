@@ -1200,3 +1200,26 @@
   workspace_id: 1000000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackConsentAutomation.
+- id: 1020000
+  integration_id: 1020000
+  workspace_id: 1020000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+# TrackChannels.
+- id: 1020001
+  integration_id: 1020001
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020002
+  integration_id: 1020002
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled.
+- id: 1020003
+  integration_id: 1020003
+  workspace_id: 1020004
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

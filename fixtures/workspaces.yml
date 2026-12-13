@@ -3825,3 +3825,98 @@
   suspension_reason: complaint rate
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackConsentAutomation: a Workspace of its own for the Automation email to an address that refused tracking
+# (internal/jobs/automation_tracking_consent_test.go): an email Integration, one Contact standing on the email
+# step of a single-email Automation, and the refusal recorded for the Contact's address.
+- id: 1020000 # fixture: TrackConsentAutomation
+  revision: 1
+  name: Track consent automation
+  collect_key: omck_test_trackconsentautomation_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackChannels: a Workspace of its own for the SMS and Telegram Broadcasts to Destinations that refused or agreed to
+# tracking (internal/jobs/tracking_consent_channels_test.go): a Twilio account and a bot, each with the Contacts of its
+# Segments and the consent a Destination recorded.
+- id: 1020001 # fixture: TrackChannels
+  revision: 1
+  name: Track channels
+  collect_key: omck_test_trackchannels_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PayGoal: a Workspace of its own for the Enrollment a payment_succeeded goal Event ends before its next step
+# (internal/jobs/automation_test.go): a payment recovery Automation and Pia, standing on its first email.
+- id: 1020002 # fixture: PayGoal
+  revision: 1
+  name: Pay goal
+  collect_key: omck_test_paygoal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TypedTraits: a Workspace of its own for the Identify that repeats traits of every type
+# (internal/usecase/visitoridentification): the five Custom fields the traits are defined as, no Contact.
+- id: 1020003 # fixture: TypedTraits
+  revision: 1
+  name: Typed traits
+  collect_key: omck_test_typedtraits_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled: a Workspace of its own for the check that a text still to send holds no postal address
+# (internal/domain/orchestration/removalcheck): its one Broadcast is an SMS scheduled for three days ahead.
+- id: 1020004 # fixture: TextScheduled
+  revision: 1
+  name: Text scheduled
+  collect_key: omck_test_textscheduled_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SoukEur and SoukUsd: Workspaces of their own for the revenue reads that begin with a Reporting currency chosen
+# (internal/domain/contacts/orders/revenue_test.go): Souk with its currency set, and a buyer of its own (SoukEur only).
+- id: 1020005 # fixture: SoukEur
+  revision: 1
+  name: Souk EUR
+  collect_key: omck_test_soukeur_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  attribution_window_days: 7
+  reporting_currency: EUR
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020006 # fixture: SoukUsd
+  revision: 1
+  name: Souk USD
+  collect_key: omck_test_soukusd_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  attribution_window_days: 7
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
