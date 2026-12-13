@@ -101,6 +101,26 @@ const (
 	ArchivingOwnerName = "Archiving owner"
 	// ArchivingOwnerPassword is from fixtures/users.
 	ArchivingOwnerPassword = "password"
+	// AuditProbeCollectKey is from fixtures/workspaces.
+	AuditProbeCollectKey = "omck_test_auditprobe_collect_key"
+	// AuditProbeID is from fixtures/workspaces.
+	AuditProbeID = 992020
+	// AuditProbeName is from fixtures/workspaces.
+	AuditProbeName = "AuditProbe"
+	// AuditProbeOwnerPiaEmail is from fixtures/users.
+	AuditProbeOwnerPiaEmail = "pia@auditprobe.test"
+	// AuditProbeOwnerPiaID is from fixtures/users.
+	AuditProbeOwnerPiaID = 992020
+	// AuditProbeOwnerPiaName is from fixtures/users.
+	AuditProbeOwnerPiaName = "Pia"
+	// AuditProbeOwnerPiaPassword is from fixtures/users.
+	AuditProbeOwnerPiaPassword = "password"
+	// AuditProbePiaMembershipID is from fixtures/memberships.
+	AuditProbePiaMembershipID = 992020
+	// AuditProbeStaffSuspendAction is from fixtures/audit_entries.
+	AuditProbeStaffSuspendAction = "workspace.suspend"
+	// AuditProbeStaffSuspendID is from fixtures/audit_entries.
+	AuditProbeStaffSuspendID = 992020
 	// AutomationArchivedID is from fixtures/automations.
 	AutomationArchivedID = 107
 	// AutomationArchivedName is from fixtures/automations.
@@ -3823,6 +3843,12 @@ const (
 	BroadcastTelegramTooLongDraftID = 7348
 	// BroadcastTelegramTooLongDraftName is from fixtures/broadcasts.
 	BroadcastTelegramTooLongDraftName = "Telegram digest (too long)"
+	// BroadcastTestSendFrozenDraftID is from fixtures/broadcasts.
+	BroadcastTestSendFrozenDraftID = 992010
+	// BroadcastTestSendFrozenDraftName is from fixtures/broadcasts.
+	BroadcastTestSendFrozenDraftName = "TestSendFrozen draft"
+	// BroadcastTestSendFrozenDraftSubject is from fixtures/broadcasts.
+	BroadcastTestSendFrozenDraftSubject = "TestSendFrozen draft"
 	// BroadcastThrottledBobSentID is from fixtures/broadcasts.
 	BroadcastThrottledBobSentID = 946201
 	// BroadcastThrottledBobSentName is from fixtures/broadcasts.
@@ -5767,6 +5793,22 @@ const (
 	ContactVehementVicEmail = "vic@vehement.test"
 	// ContactVehementVicID is from fixtures/contacts.
 	ContactVehementVicID = 7600
+	// ContactWindowedAdaID is from fixtures/contacts.
+	ContactWindowedAdaID = 992000
+	// ContactWindowedAdaPhone is from fixtures/contacts.
+	ContactWindowedAdaPhone = "+16175559200"
+	// ContactWindowedBeaID is from fixtures/contacts.
+	ContactWindowedBeaID = 992001
+	// ContactWindowedBeaPhone is from fixtures/contacts.
+	ContactWindowedBeaPhone = "+16175559201"
+	// ContactWindowedCydID is from fixtures/contacts.
+	ContactWindowedCydID = 992002
+	// ContactWindowedCydPhone is from fixtures/contacts.
+	ContactWindowedCydPhone = "+16175559202"
+	// ContactWindowedDotID is from fixtures/contacts.
+	ContactWindowedDotID = 992003
+	// ContactWindowedDotPhone is from fixtures/contacts.
+	ContactWindowedDotPhone = "+16175559203"
 	// ContractTokenID is from fixtures/api_tokens.
 	ContractTokenID = 103
 	// ContractTokenName is from fixtures/api_tokens.
@@ -12307,6 +12349,10 @@ const (
 	SegmentSpellingVipsID = 950016
 	// SegmentSpellingVipsName is from fixtures/segments.
 	SegmentSpellingVipsName = "VIPs"
+	// SegmentTestSendFrozenAllID is from fixtures/segments.
+	SegmentTestSendFrozenAllID = 992010
+	// SegmentTestSendFrozenAllName is from fixtures/segments.
+	SegmentTestSendFrozenAllName = "All contacts"
 	// SegmentThrottledAllID is from fixtures/segments.
 	SegmentThrottledAllID = 946200
 	// SegmentThrottledAllName is from fixtures/segments.
@@ -13929,6 +13975,22 @@ const (
 	TemplateWithVariablesName = "Order receipt"
 	// TemplateWithVariablesSubject is from fixtures/email_templates.
 	TemplateWithVariablesSubject = "{{`Hello {{ name }}`}}"
+	// TestSendFrozenCollectKey is from fixtures/workspaces.
+	TestSendFrozenCollectKey = "omck_test_testsendfrozen_collect_key"
+	// TestSendFrozenFranMembershipID is from fixtures/memberships.
+	TestSendFrozenFranMembershipID = 992010
+	// TestSendFrozenID is from fixtures/workspaces.
+	TestSendFrozenID = 992010
+	// TestSendFrozenName is from fixtures/workspaces.
+	TestSendFrozenName = "TestSendFrozen"
+	// TestSendFrozenOwnerFranEmail is from fixtures/users.
+	TestSendFrozenOwnerFranEmail = "fran@testsendfrozen.test"
+	// TestSendFrozenOwnerFranID is from fixtures/users.
+	TestSendFrozenOwnerFranID = 992010
+	// TestSendFrozenOwnerFranName is from fixtures/users.
+	TestSendFrozenOwnerFranName = "Fran"
+	// TestSendFrozenOwnerFranPassword is from fixtures/users.
+	TestSendFrozenOwnerFranPassword = "password"
 	// TestSendReceiptAcmeID is from fixtures/test_send_receipts.
 	TestSendReceiptAcmeID = 1
 	// TestSendReceiptGlobexID is from fixtures/test_send_receipts.
@@ -14709,6 +14771,22 @@ const (
 	WebhookUnsubscribingID = 947701
 	// WebhookUnsubscribingURL is from fixtures/webhook_endpoints.
 	WebhookUnsubscribingURL = "https://hooks.unsubscribing.test/sphericon"
+	// WindowedCollectKey is from fixtures/workspaces.
+	WindowedCollectKey = "omck_test_windowed_collect_key"
+	// WindowedID is from fixtures/workspaces.
+	WindowedID = 992000
+	// WindowedName is from fixtures/workspaces.
+	WindowedName = "Windowed"
+	// WindowedOwnerWendyEmail is from fixtures/users.
+	WindowedOwnerWendyEmail = "wendy@windowed.test"
+	// WindowedOwnerWendyID is from fixtures/users.
+	WindowedOwnerWendyID = 992000
+	// WindowedOwnerWendyName is from fixtures/users.
+	WindowedOwnerWendyName = "Wendy"
+	// WindowedOwnerWendyPassword is from fixtures/users.
+	WindowedOwnerWendyPassword = "password"
+	// WindowedWendyMembershipID is from fixtures/memberships.
+	WindowedWendyMembershipID = 992000
 	// WonkaCollectKey is from fixtures/workspaces.
 	WonkaCollectKey = "omck_test_wonka_collect_key"
 	// WonkaFlagEmail is from fixtures/contacts.

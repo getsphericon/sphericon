@@ -17,7 +17,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/event"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
@@ -144,17 +143,15 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerWorkspacePerDay(t *testing.T)
 
 func TestSiteTestSendFromASuspendedWorkspaceIsRefusedWithItsReason(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	// test writes: the suspension is what the test send must be refused for
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.GlobexID, suspension.SuspendInput{By: suspension.System, Reason: "abuse"})
-	require.NoError(t, err)
+	c := env.SiteActor(t, fixtures.TestSendFrozenOwnerFranEmail)
 
-	_, err = testSendAsJane(env, c, fixtures.OwnerJaneEmail)
+	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(fixtures.TestSendFrozenOwnerFranEmail)},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TestSendFrozenID), ID: idStr(fixtures.BroadcastTestSendFrozenDraftID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "suspended")
 	tests := lo.Filter(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) bool { return !strings.Contains(m.Subject, "suspended") })
-	assert.Empty(t, tests, "only the suspension notice to the owner went out, no test send")
+	assert.Empty(t, tests, "no test send went out")
 }
 
 func TestSiteTestSendOnAnInstanceWithNoSystemSenderIsRefusedWithItsReason(t *testing.T) {

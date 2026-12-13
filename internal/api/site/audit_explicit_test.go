@@ -406,20 +406,16 @@ func recordAuditCallSites(t *testing.T) []string {
 func TestAuditStaffIdCannotBeProbed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	// test writes: the suspension makes the Staff audit entry whose actor id the test probes
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteActor(t, fixtures.AuditProbeOwnerPiaEmail)
 
 	list := func(p siteapi.SiteAuditListParams) int {
-		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AuditProbeID)
 		res, err := owner.SiteAuditList(ctx, p)
 		require.NoError(t, err)
 		return len(res.Items)
 	}
 	export := func(p siteapi.SiteAuditExportParams) int {
-		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AuditProbeID)
 		return len(auditCSV(t, mustExport(ctx, t, owner, p))) - 1
 	}
 	staff := siteapi.NewOptAuditActorKind(siteapi.AuditActorKindStaff)

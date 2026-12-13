@@ -25,7 +25,7 @@ func writeFields(t *testing.T, api *externalapi.Client, email string, values map
 	for key, raw := range values {
 		fields[key] = jx.Raw(raw)
 	}
-	// test writes: the external API's create is the only way to write custom fields (ADR 0203): the site API's update is what the tests check
+	// test writes: the Contact write is the operation under test: its first value of a new key makes the field and its type
 	_, err := api.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 		CustomFields: externalapi.NewOptNilJsonObject(fields),

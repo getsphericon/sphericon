@@ -1341,3 +1341,63 @@
   sunday_closes: 1440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Windowed: 8:00 to 20:00 every day.
+- id: 992000
+  workspace_id: 992000
+  channel: sms
+  monday_opens: 480
+  monday_closes: 1200
+  tuesday_opens: 480
+  tuesday_closes: 1200
+  wednesday_opens: 480
+  wednesday_closes: 1200
+  thursday_opens: 480
+  thursday_closes: 1200
+  friday_opens: 480
+  friday_closes: 1200
+  saturday_opens: 480
+  saturday_closes: 1200
+  sunday_opens: 480
+  sunday_closes: 1200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TestSendFrozen: open all day.
+- id: 992010
+  workspace_id: 992010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AuditProbe: open all day.
+- id: 992020
+  workspace_id: 992020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

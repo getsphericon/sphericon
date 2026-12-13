@@ -18,20 +18,18 @@ import (
 const everyone = `{"kind":"group","combinator":"and","entries":[]}`
 
 // The editor asks, before Schedule, how many of an SMS Broadcast's recipients its Sending window
-// would hold at the moment chosen (ADR 0134). Lacuna's four texters have Boston numbers; its window
+// would hold at the moment chosen (ADR 0134). Windowed's four texters have Boston numbers; its window
 // is narrowed to 8:00 to 20:00, so at 21:00 in New York all of them wait until 8:00 there.
 func TestSiteOutsideWindowHoldsTheRecipientsOutsideTheirWindowUntilItOpens(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	// test writes: the Sending window narrowed to 8:00-20:00 is the rule the hold is judged against
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	newYork := lo.Must(time.LoadLocation("America/New_York"))
 
-	got, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsOutsideWindow(ctx, &siteapi.SiteBroadcastOutsideWindowInput{
+	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteBroadcastsOutsideWindow(ctx, &siteapi.SiteBroadcastOutsideWindowInput{
 		Condition:   testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
 		Channel:     siteapi.BroadcastChannelSMS,
 		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(4), got.Held)
