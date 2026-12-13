@@ -105,6 +105,9 @@ many run at once (default: a quarter of the cores, at least one); `heavy --statu
 them. In CI a heavy command runs at once with no queue, and so does one started inside a held slot
 (`HEAVY_HELD`). Wrap a new heavy command the same way: `heavy -- <command>`.
 
+A timing of a Go tool on this machine includes whatever the shared build cache lacks at that moment:
+the first of two runs pays for both. An A/B of a Go tool runs in CI, each variant on its own runner.
+
 `mise run test` leaves shuffling off, on a pull request and on `main` too: any `-shuffle` flag
 disables Go's test result cache, and without it an unchanged package is `(cached)` on the next run,
 in CI from the build cache `main` saves (`-count=1` forces a run). Go keys a file a test reads by
