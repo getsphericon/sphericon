@@ -7,10 +7,13 @@ namespace Sphericon;
 
 /** A metric of Usage */
 enum UsageMetric {
-  /** Emails sent: one per recipient across Broadcast, Automation and Transactional */
+  /** Emails sent: the email messages a provider outside accepted, whatever their surface or Sending
+   * source (Broadcast, Automation, Transactional, a Confirmation request). A message captured by a
+   * Test inbox, an SMS, a Telegram message and an Unconfirmed message are not counted. */
   emailsSent: "emails_sent",
 
-  /** In-flight sends: emails claimed and not yet answered by the provider. Live usage only,
+  /** In-flight sends: emails pending, whether claimed and not yet answered by the provider or
+   * released and waiting for a retry. Live usage only,
    * never part of `emailsSent`; always 0 in a Usage snapshot. */
   inFlightSends: "in_flight_sends",
 

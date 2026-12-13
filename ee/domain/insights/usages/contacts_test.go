@@ -1,6 +1,7 @@
 package usages_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"testing"
@@ -347,4 +348,62 @@ func goWrite(write func() error) <-chan error {
 	done := make(chan error, 1)
 	go func() { done <- write() }()
 	return done
+}
+
+// raiseBehindARefresh simulates a Contact write that raises the peak to v between the moment a
+// refresh read its inputs and the moment it writes: on the first count of Contacts it makes.
+func raiseBehindARefresh(t *testing.T, env *testhelper.TestEnv, now time.Time, v int64) {
+	t.Helper()
+	fired := false
+	env.DB.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			res, err := next.Query(ctx, q)
+			if !fired {
+				fired = true
+				// test writes: the raise a concurrent Contact write makes while the refresh is between read and write
+				s := env.DB.Scoped(fixtures.InPeakID)
+				n, uerr := s.Usage().Update().
+					Where(entusage.PeriodStart(usages.PeriodOf(now)), entusage.Metric(string(usages.Contacts))).
+					SetValue(v).Save(ctx)
+				if uerr == nil && n == 0 {
+					uerr = s.Usage().Create().SetPeriodStart(usages.PeriodOf(now)).SetMetric(string(usages.Contacts)).
+						SetValue(v).SetComputedAt(now).Exec(ctx)
+				}
+				if uerr != nil {
+					return nil, uerr
+				}
+			}
+			return res, err
+		})
+	}))
+}
+
+// refreshInPeak refreshes InPeak alone, so the first Contact count the interceptor sees is its own.
+func refreshInPeak(t *testing.T, env *testhelper.TestEnv, now time.Time) {
+	t.Helper()
+	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), func() time.Time { return now })
+	require.NoError(t, m.Refresh(t.Context(), fixtures.InPeakID))
+}
+
+func TestAStaleRefreshAfterAContactWriteRaisedThePeakKeepsTheRaisedValue(t *testing.T) {
+	now := at(2027, time.February, 10, 12)
+	env, _ := contactsEnv(t, now)
+	refreshAt(t, env, now) // stores the peak base
+	raiseBehindARefresh(t, env, now, base+7)
+
+	refreshInPeak(t, env, now.Add(time.Minute))
+
+	got := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
+	assert.Equal(t, base+7, got.Value)
+}
+
+func TestAnInsertConflictKeepsTheGreaterPeak(t *testing.T) {
+	now := at(2027, time.February, 10, 12)
+	env, _ := contactsEnv(t, now)
+	raiseBehindARefresh(t, env, now, base+7) // no row is stored yet: the refresh inserts and conflicts
+
+	refreshInPeak(t, env, now)
+
+	got := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
+	assert.Equal(t, base+7, got.Value)
 }
