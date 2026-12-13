@@ -12,6 +12,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 
+	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -145,15 +146,22 @@ func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
 	assert.EqualValues(t, 40, detail.Deliverability.SendVolume, "Kramerica, exempt, sent 40 and half drew complaints")
 }
 
-// A Workspace the detector froze (fixture FrozenByDetector, suspended by the system) refuses sends
-// on the API.
+// The detector judges the traffic of the "over the freeze limit" scenario in fixtures/events.yml
+// (Vandelay, three days ago, at floors of 20 sent and 20 counted deliveries), at the moment of that
+// scenario, and the Workspace it froze refuses sends on the API.
 func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
-	h := newHarness(t)
-	vandelay := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenByDetectorID, apitokens.ScopeEmailsSend))
+	// The pass runs at the moment of the scenario: the env's clock is three days back.
+	scenario := time.Now().Add(-3 * 24 * time.Hour)
+	h := newHarness(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
+	// test writes: the detector's judgement is the operation under test: its Freeze verdict is what the send is refused for
+	outcome, err := h.env.Abuse().Judge(t.Context(), fixtures.VandelayID)
+	require.NoError(t, err)
+	require.Equal(t, abusedetector.Frozen, outcome)
+	vandelay := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeEmailsSend))
 
 	// test writes: the send on the API is the operation under test: a frozen Workspace's send must be refused
-	_, err := vandelay.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateFrozenByDetectorID)), Destination: "held@example.com",
+	_, err = vandelay.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateVandelayID)), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})
 
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "a send is refused with a 4xx")

@@ -8229,12 +8229,6 @@ const (
 	FrozenAuditEntryAction = "membership.update"
 	// FrozenAuditEntryID is from fixtures/audit_entries.
 	FrozenAuditEntryID = 902000
-	// FrozenByDetectorCollectKey is from fixtures/workspaces.
-	FrozenByDetectorCollectKey = "omck_test_frozenbydetector_collect_key"
-	// FrozenByDetectorID is from fixtures/workspaces.
-	FrozenByDetectorID = 1010001
-	// FrozenByDetectorName is from fixtures/workspaces.
-	FrozenByDetectorName = "Frozen by detector"
 	// FrozenCollectKey is from fixtures/workspaces.
 	FrozenCollectKey = "omck_test_frozen_collect_key"
 	// FrozenDoomedCollectKey is from fixtures/workspaces.
@@ -15329,12 +15323,6 @@ const (
 	TemplateControlledWithVariablesName = "Order receipt"
 	// TemplateControlledWithVariablesSubject is from fixtures/email_templates.
 	TemplateControlledWithVariablesSubject = "{{`Hello {{ name }}`}}"
-	// TemplateFrozenByDetectorID is from fixtures/email_templates.
-	TemplateFrozenByDetectorID = 1010001
-	// TemplateFrozenByDetectorName is from fixtures/email_templates.
-	TemplateFrozenByDetectorName = "Frozen notice"
-	// TemplateFrozenByDetectorSubject is from fixtures/email_templates.
-	TemplateFrozenByDetectorSubject = "Frozen notice"
 	// TemplateFrozenReceiptID is from fixtures/email_templates.
 	TemplateFrozenReceiptID = 902000
 	// TemplateFrozenReceiptName is from fixtures/email_templates.
