@@ -3,7 +3,10 @@ package app_test
 import (
 	"context"
 	"database/sql"
+	"net"
 	"net/http"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -160,4 +163,37 @@ func TestStartOnAnUnmigratedDatabaseServesOnceTheMigrationsRan(t *testing.T) {
 		made, err := client.InstanceState.Query().Exist(t.Context())
 		return err == nil && made
 	}, 10*time.Second, 50*time.Millisecond, "the deferred start gave the Instance its state and id")
+}
+
+// The App owns the listener from New on, so a New that fails closes it: the caller gets no App to
+// Close.
+func TestNewThatFailsClosesItsListener(t *testing.T) {
+	noDatabase(t)
+	t.Setenv("SPHERICON_PRESETS_DIR", filepath.Join(t.TempDir(), "absent"))
+	ln := listen(t)
+
+	_, err := app.New("test", app.WithListener(ln))
+
+	require.Error(t, err)
+	assert.ErrorIs(t, ln.Close(), net.ErrClosed, "the failed New closed the listener it was given")
+}
+
+// An app waiting for its migrations says once that it cannot read whether they ran, instead of
+// asking the database every second in silence.
+func TestTheStartAfterTheMigrationsLogsOnceThatItCannotReadThem(t *testing.T) {
+	const warning = "cannot read whether the migrations ran"
+	logs := testhelper.CaptureLogs(t)
+	a, _, url := unmigratedApp(t)
+	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
+	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
+
+	sqlDB, err := sql.Open("pgx", url)
+	require.NoError(t, err)
+	t.Cleanup(func() { cleanup.Close(sqlDB, "the unmigrated database") })
+	testhelper.BreakMigrationStatus(t, sqlDB)
+
+	require.Eventually(t, func() bool { return strings.Contains(logs.String(), warning) },
+		10*time.Second, 50*time.Millisecond, "the failing check is logged")
+	require.Never(t, func() bool { return strings.Count(logs.String(), warning) > 1 },
+		3*time.Second, 100*time.Millisecond, "the checks that fail after it are not logged again")
 }

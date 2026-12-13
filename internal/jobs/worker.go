@@ -324,7 +324,10 @@ func newRiverConfig(ws *workspaces.Module, orderReactions *OrderReactions, worke
 	cfg.CancelledJobRetentionPeriod = cancelledJobRetention
 	cfg.DiscardedJobRetentionPeriod = discardedJobRetention
 	cfg.Queues = Queues()
-	// Stop lets running jobs finish for SoftStopTimeout, then cancels their contexts.
+	// Stop lets running jobs finish for SoftStopTimeout, then cancels their contexts. Cancelling the
+	// context given to Start does the same only while SoftStopTimeout is set: without it, river
+	// treats that cancellation as StopAndCancel, and App.Close, which stops the queue that way,
+	// would cancel every running job at once.
 	cfg.SoftStopTimeout = SoftStopTimeout
 	cfg.Workers = workers
 	cfg.Logger = logger

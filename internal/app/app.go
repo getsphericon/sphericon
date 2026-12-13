@@ -71,7 +71,8 @@ type options struct {
 // WithListener makes the App serve on a listener the caller already opened (a free
 // port, say). The configured public URL (SPHERICON_APP_URL, the base of unsubscribe, confirm
 // and tracking links) and PORT are derived from the listener's address, so the order
-// is: open the listener, then New, then Start. Close closes the listener.
+// is: open the listener, then New, then Start. The App owns the listener from New on: Close
+// closes it, and so does a New that fails.
 func WithListener(ln net.Listener) Option {
 	return func(o *options) { o.listener = ln }
 }
@@ -84,9 +85,24 @@ func New(env string, opts ...Option) (*App, error) {
 	}
 	cfg, err := config.Load(env)
 	if err != nil {
-		return nil, err
+		return nil, errors.Join(err, closeListener(o.listener))
 	}
-	return newApp(cfg, o)
+	a, err := newApp(cfg, o)
+	if err != nil {
+		return nil, errors.Join(err, closeListener(o.listener))
+	}
+	return a, nil
+}
+
+// closeListener closes the listener a New that failed was given, so it is not left bound.
+func closeListener(ln net.Listener) error {
+	if ln == nil {
+		return nil
+	}
+	if err := ln.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
+		return fmt.Errorf("close the listener: %w", err)
+	}
+	return nil
 }
 
 // newApp builds the App over a configuration already loaded (Serve loads it once, for the
@@ -196,7 +212,8 @@ func abort(injector do.Injector, err error) error {
 //
 // Start owns its cancellation: it derives its own context from ctx, and Close cancels
 // it. Done reports how the public server ends; Close stops everything. An App starts
-// once: a second Start returns ErrAlreadyStarted, whether or not the first succeeded.
+// once: a second Start returns ErrAlreadyStarted, whether or not the first succeeded. Start and
+// Close are not safe to call at the same time: Close follows Start, from any goroutine.
 func (a *App) Start(ctx context.Context) error {
 	if a.Server == nil {
 		return ErrNotServable
@@ -280,6 +297,7 @@ func (a *App) startOnceMigrated(ctx context.Context) {
 	slog.WarnContext(ctx, "the job queue starts once the database has run its migrations")
 	ticker := time.NewTicker(migrationsPoll)
 	defer ticker.Stop()
+	failing := false
 	for {
 		select {
 		case <-ctx.Done():
@@ -287,6 +305,11 @@ func (a *App) startOnceMigrated(ctx context.Context) {
 		case <-ticker.C:
 		}
 		behind, err := a.migrationsPending(ctx)
+		// A database that does not answer is logged once per outage, not on every poll.
+		if err != nil && ctx.Err() == nil && !failing {
+			slog.WarnContext(ctx, "cannot read whether the migrations ran: asking again", "err", err)
+		}
+		failing = err != nil
 		if err != nil || behind {
 			continue
 		}
@@ -342,32 +365,43 @@ func (a *App) Close(ctx context.Context) error {
 }
 
 func (a *App) close(ctx context.Context) error {
+	// Cancelling the context the job queue started on is river's soft stop, because
+	// jobs.SoftStopTimeout is set (see newRiverConfig): running jobs get it to finish.
 	if a.cancel != nil {
 		a.cancel()
 	}
 	var errs []error
 	// jobsStarted is read only once the deferred start has ended, which writes it.
 	settled := true
-	if a.deferred != nil {
-		select {
-		case <-a.deferred:
-		case <-ctx.Done():
-			settled = false
-			errs = append(errs, fmt.Errorf("the start after the migrations did not end: %w", ctx.Err()))
-		}
+	if a.deferred != nil && !closedBefore(ctx, a.deferred) {
+		settled = false
+		errs = append(errs, fmt.Errorf("the start after the migrations did not end: %w", ctx.Err()))
 	}
-	if settled && a.jobsStarted {
-		select {
-		case <-a.jobs.Stopped():
-		case <-ctx.Done():
-			errs = append(errs, fmt.Errorf("job workers did not stop: %w", ctx.Err()))
-		}
+	if settled && a.jobsStarted && !closedBefore(ctx, a.jobs.Stopped()) {
+		errs = append(errs, fmt.Errorf("job workers did not stop: %w", ctx.Err()))
 	}
 	errs = append(errs, a.stop(ctx))
 	if report := a.Shutdown(ctx); !report.Succeed {
 		errs = append(errs, fmt.Errorf("shutdown incomplete: %w", *report))
 	}
 	return errors.Join(errs...)
+}
+
+// closedBefore waits for ch to close and reports whether it did before ctx ended. A channel that
+// is closed already counts even when ctx has ended too, which a single select would pick between
+// at random.
+func closedBefore(ctx context.Context, ch <-chan struct{}) bool {
+	select {
+	case <-ch:
+		return true
+	default:
+	}
+	select {
+	case <-ch:
+		return true
+	case <-ctx.Done():
+		return false
+	}
 }
 
 // stop gracefully stops the listeners under one context and closes them, so a Start that failed
@@ -448,6 +482,9 @@ func (a *App) Workspaces() (*workspaces.Module, error) {
 	return do.Invoke[*workspaces.Module](a.injector)
 }
 
+// Shutdown shuts the container down, once: every later call returns the first report. It is how
+// the command app ends; a server app ends with Close, which stops the job queue and the listeners
+// first and then calls it, as the container must not close under a running worker.
 func (a *App) Shutdown(ctx context.Context) *do.ShutdownReport {
 	a.shutdownOnce.Do(func() {
 		a.shutdownReport = a.injector.ShutdownWithContext(ctx)
