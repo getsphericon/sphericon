@@ -1828,3 +1828,24 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# AutomationJbSplitKept: the Split of each Enrollment, left down the variant path.
+- id: 1010004
+  run_id: 1010004
+  workspace_id: 1
+  step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
+  reached_at: '{{daysAgo 8}}'
+  left_at: '{{daysAgo 8}}'
+  outcome: path
+  path_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000101'
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 1010005
+  run_id: 1010005
+  workspace_id: 1
+  step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
+  reached_at: '{{daysAgo 2}}'
+  left_at: '{{daysAgo 2}}'
+  outcome: path
+  path_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000101'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

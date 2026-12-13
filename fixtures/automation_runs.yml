@@ -3995,3 +3995,24 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# AutomationJbSplitKept: Alice's Enrollment, begun on version 1, and Bob's, begun on version 2, both completed after the variant path.
+- id: 1010004 # fixture: AutomationRunJbSplitKeptAlice
+  automation_id: 1010002
+  version_id: 1010002
+  contact_id: 1
+  ordinal: 1
+  workspace_id: 1
+  progress_state: completed
+  began_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 1010005 # fixture: AutomationRunJbSplitKeptBob
+  automation_id: 1010002
+  version_id: 1010003
+  contact_id: 2
+  ordinal: 1
+  workspace_id: 1
+  progress_state: completed
+  began_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

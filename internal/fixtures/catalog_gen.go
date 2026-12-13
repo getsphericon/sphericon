@@ -795,6 +795,14 @@ const (
 	AutomationJbSplitHoldoutName = "Jb split holdout"
 	// AutomationJbSplitHoldoutVersionID is from fixtures/automation_versions.
 	AutomationJbSplitHoldoutVersionID = 915006
+	// AutomationJbSplitKeptID is from fixtures/automations.
+	AutomationJbSplitKeptID = 1010002
+	// AutomationJbSplitKeptName is from fixtures/automations.
+	AutomationJbSplitKeptName = "Jb split kept"
+	// AutomationJbSplitKeptVersionOneID is from fixtures/automation_versions.
+	AutomationJbSplitKeptVersionOneID = 1010002
+	// AutomationJbSplitKeptVersionTwoID is from fixtures/automation_versions.
+	AutomationJbSplitKeptVersionTwoID = 1010003
 	// AutomationJbSplitRedeliveredID is from fixtures/automations.
 	AutomationJbSplitRedeliveredID = 915009
 	// AutomationJbSplitRedeliveredName is from fixtures/automations.
@@ -1913,6 +1921,10 @@ const (
 	AutomationRunHoldingEthanID = 974110
 	// AutomationRunHoldingHalID is from fixtures/automation_runs.
 	AutomationRunHoldingHalID = 974111
+	// AutomationRunJbSplitKeptAliceID is from fixtures/automation_runs.
+	AutomationRunJbSplitKeptAliceID = 1010004
+	// AutomationRunJbSplitKeptBobID is from fixtures/automation_runs.
+	AutomationRunJbSplitKeptBobID = 1010005
 	// AutomationRunJcCapHiThenTagTessID is from fixtures/automation_runs.
 	AutomationRunJcCapHiThenTagTessID = 928230
 	// AutomationRunJcSmsHiThenTagTessID is from fixtures/automation_runs.
