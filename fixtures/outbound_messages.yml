@@ -8959,3 +8959,21 @@
   workspace_id: 96
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+# Reachback: the Broadcast email to ContactReachbackClay, opened and clicked, its click stamped.
+- id: 1010004 # fixture: OutboundReachbackClick
+  kind: broadcast
+  idempotency_key: 'broadcast:reachback:1010004'
+  channel: email
+  destination: 'click@reachback.test'
+  contact_id: 1010004
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 40}}'
+  claimed_at: '{{daysAgo 40}}'
+  opened_at: '{{daysAgo 39}}'
+  clicked_at: '{{daysAgo 1}}'
+  broadcast_id: 1010001
+  workspace_id: 1010000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 1}}'

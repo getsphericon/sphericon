@@ -4621,3 +4621,19 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+# Reachback: the Broadcast email whose click the reach-back deletes.
+- id: 1010001 # fixture: BroadcastReachback
+  channel: email
+  revision: 1
+  name: Reachback sale
+  subject: Reachback sale
+  from_name: Reachback
+  from_email: hello@reachback.test
+  send_state: sent
+  sending_started_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  workspace_id: 1010000
+  segment_id: 1010000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 40}}'

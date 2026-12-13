@@ -2,7 +2,6 @@ package reachbackunchecked_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -55,18 +54,19 @@ func broadcastClick(t *testing.T, env *testhelper.TestEnv) (bool, *ent.OutboundM
 	return clicked, msg
 }
 
+// Reachback's Broadcast email to click@reachback.test was clicked, its click stamped on the message.
 func TestABatchWithdrawsTheDestinationsMessagesAndDeletesTheirClicks(t *testing.T) {
 	env := testhelper.Setup(t)
-	which := outboundmessages.OfDestination(channels.Email, fixtures.OutboundEmporiumBroadcastClickDestination)
-	// test writes: the click stamp is the step that gives the message the click the batch under test must delete
-	stamped, err := testhelper.Module[*outboundmessages.Module](env).StampClicked(t.Context(), env.DB.Scoped(fixtures.EmporiumID), fixtures.OutboundEmporiumBroadcastClickID, time.Now())
+	which := outboundmessages.OfDestination(channels.Email, "click@reachback.test")
+
+	got := withdraw(t, env, fixtures.ReachbackID, which, 0)
+
+	s := env.DB.Scoped(fixtures.ReachbackID)
+	clicked, err := s.Event().Query().Where(event.ID(fixtures.EventReachbackClickID)).Exist(t.Context())
 	require.NoError(t, err)
-	require.True(t, stamped, "the click's stamp is projected onto the message")
-
-	got := withdraw(t, env, fixtures.EmporiumID, which, 0)
-
-	clicked, msg := broadcastClick(t, env)
-	assert.Equal(t, reachbackunchecked.Progress{Last: fixtures.OutboundEmporiumBroadcastClickID}, got, "one message, so no more")
+	msg, err := s.OutboundMessage().Get(t.Context(), fixtures.OutboundReachbackClickID)
+	require.NoError(t, err)
+	assert.Equal(t, reachbackunchecked.Progress{Last: fixtures.OutboundReachbackClickID}, got, "one message, so no more")
 	assert.False(t, clicked, "the click of the message is deleted")
 	assert.Nil(t, msg.ClickedAt, "and so is its stamp")
 	assert.NotNil(t, msg.TrackingWithdrawnAt)

@@ -3817,6 +3817,12 @@ const (
 	BroadcastReachProDraftName = "Pro plan perks"
 	// BroadcastReachProDraftSubject is from fixtures/broadcasts.
 	BroadcastReachProDraftSubject = "Your pro perks"
+	// BroadcastReachbackID is from fixtures/broadcasts.
+	BroadcastReachbackID = 1010001
+	// BroadcastReachbackName is from fixtures/broadcasts.
+	BroadcastReachbackName = "Reachback sale"
+	// BroadcastReachbackSubject is from fixtures/broadcasts.
+	BroadcastReachbackSubject = "Reachback sale"
 	// BroadcastReaderMailID is from fixtures/broadcasts.
 	BroadcastReaderMailID = 1000400
 	// BroadcastReaderMailName is from fixtures/broadcasts.
@@ -6043,6 +6049,10 @@ const (
 	ContactReachTeamOptedOutEmail = "team.optedout@reach.example.com"
 	// ContactReachTeamOptedOutID is from fixtures/contacts.
 	ContactReachTeamOptedOutID = 904003
+	// ContactReachbackClayEmail is from fixtures/contacts.
+	ContactReachbackClayEmail = "click@reachback.test"
+	// ContactReachbackClayID is from fixtures/contacts.
+	ContactReachbackClayID = 1010004
 	// ContactReaderMailReaderEmail is from fixtures/contacts.
 	ContactReaderMailReaderEmail = "reader@readermail.test"
 	// ContactReaderMailReaderID is from fixtures/contacts.
@@ -7585,6 +7595,14 @@ const (
 	EventRazedCustomEmail = "erasable@razed.example.com"
 	// EventRazedCustomID is from fixtures/events.
 	EventRazedCustomID = 902200
+	// EventReachbackClickAction is from fixtures/events.
+	EventReachbackClickAction = "email.clicked"
+	// EventReachbackClickEmail is from fixtures/events.
+	EventReachbackClickEmail = "click@reachback.test"
+	// EventReachbackClickID is from fixtures/events.
+	EventReachbackClickID = 1010001
+	// EventReachbackClickURL is from fixtures/events.
+	EventReachbackClickURL = "https://shop.test/"
 	// EventReceiptOldID is from fixtures/event_receipts.
 	EventReceiptOldID = 1
 	// EventReceiptRecentID is from fixtures/event_receipts.
@@ -8135,6 +8153,12 @@ const (
 	FrozenAuditEntryAction = "membership.update"
 	// FrozenAuditEntryID is from fixtures/audit_entries.
 	FrozenAuditEntryID = 902000
+	// FrozenByDetectorCollectKey is from fixtures/workspaces.
+	FrozenByDetectorCollectKey = "omck_test_frozenbydetector_collect_key"
+	// FrozenByDetectorID is from fixtures/workspaces.
+	FrozenByDetectorID = 1010001
+	// FrozenByDetectorName is from fixtures/workspaces.
+	FrozenByDetectorName = "Frozen by detector"
 	// FrozenCollectKey is from fixtures/workspaces.
 	FrozenCollectKey = "omck_test_frozen_collect_key"
 	// FrozenDoomedCollectKey is from fixtures/workspaces.
@@ -12033,6 +12057,10 @@ const (
 	OutboundMessageWelcomeID = 100
 	// OutboundMessageWelcomeSubject is from fixtures/outbound_messages.
 	OutboundMessageWelcomeSubject = "Welcome to Hexlet"
+	// OutboundReachbackClickDestination is from fixtures/outbound_messages.
+	OutboundReachbackClickDestination = "click@reachback.test"
+	// OutboundReachbackClickID is from fixtures/outbound_messages.
+	OutboundReachbackClickID = 1010004
 	// OutboundSoukClickDestination is from fixtures/outbound_messages.
 	OutboundSoukClickDestination = "buyer@souk.test"
 	// OutboundSoukClickID is from fixtures/outbound_messages.
@@ -12535,6 +12563,22 @@ const (
 	ReachOwnerName = "Reach owner"
 	// ReachOwnerPassword is from fixtures/users.
 	ReachOwnerPassword = "password"
+	// ReachbackCollectKey is from fixtures/workspaces.
+	ReachbackCollectKey = "omck_test_reachback_collect_key"
+	// ReachbackID is from fixtures/workspaces.
+	ReachbackID = 1010000
+	// ReachbackName is from fixtures/workspaces.
+	ReachbackName = "Reachback"
+	// ReachbackOwnerEmail is from fixtures/users.
+	ReachbackOwnerEmail = "owner@reachback.test"
+	// ReachbackOwnerID is from fixtures/users.
+	ReachbackOwnerID = 1010000
+	// ReachbackOwnerMembershipID is from fixtures/memberships.
+	ReachbackOwnerMembershipID = 1010000
+	// ReachbackOwnerName is from fixtures/users.
+	ReachbackOwnerName = "Reachback owner"
+	// ReachbackOwnerPassword is from fixtures/users.
+	ReachbackOwnerPassword = "password"
 	// ReaderMailCollectKey is from fixtures/workspaces.
 	ReaderMailCollectKey = "omck_test_readermail_collect_key"
 	// ReaderMailID is from fixtures/workspaces.
@@ -13235,6 +13279,10 @@ const (
 	SegmentAllContactsPinewoodID = 60085
 	// SegmentAllContactsPinewoodName is from fixtures/segments.
 	SegmentAllContactsPinewoodName = "All contacts"
+	// SegmentAllContactsReachbackID is from fixtures/segments.
+	SegmentAllContactsReachbackID = 1010000
+	// SegmentAllContactsReachbackName is from fixtures/segments.
+	SegmentAllContactsReachbackName = "All contacts"
 	// SegmentAllContactsSoukID is from fixtures/segments.
 	SegmentAllContactsSoukID = 60078
 	// SegmentAllContactsSoukName is from fixtures/segments.
@@ -15157,6 +15205,12 @@ const (
 	TemplateControlledWithVariablesName = "Order receipt"
 	// TemplateControlledWithVariablesSubject is from fixtures/email_templates.
 	TemplateControlledWithVariablesSubject = "{{`Hello {{ name }}`}}"
+	// TemplateFrozenByDetectorID is from fixtures/email_templates.
+	TemplateFrozenByDetectorID = 1010001
+	// TemplateFrozenByDetectorName is from fixtures/email_templates.
+	TemplateFrozenByDetectorName = "Frozen notice"
+	// TemplateFrozenByDetectorSubject is from fixtures/email_templates.
+	TemplateFrozenByDetectorSubject = "Frozen notice"
 	// TemplateFrozenReceiptID is from fixtures/email_templates.
 	TemplateFrozenReceiptID = 902000
 	// TemplateFrozenReceiptName is from fixtures/email_templates.

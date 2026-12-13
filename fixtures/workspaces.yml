@@ -3795,3 +3795,33 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Reachback: a Workspace of its own for the reach-back batch tests (internal/domain/orchestration/reachbackunchecked): one
+# Broadcast email to click@reachback.test, which the Contact opened and clicked, its click stamped on the message.
+- id: 1010000 # fixture: Reachback
+  revision: 1
+  name: Reachback
+  collect_key: omck_test_reachback_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FrozenByDetector: a Workspace the abuse detector froze, as it leaves one (ee/domain/insights/workspaceoversight/abuse_test.go):
+# suspended by the system, with a Transactional email template and an emails:send token whose send it refuses.
+- id: 1010001 # fixture: FrozenByDetector
+  revision: 1
+  name: Frozen by detector
+  collect_key: omck_test_frozenbydetector_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -793,3 +793,10 @@
   workspace_id: 1000420
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Reachback: every Contact.
+- id: 1010000 # fixture: SegmentAllContactsReachback
+  revision: 1
+  name: All contacts
+  workspace_id: 1010000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

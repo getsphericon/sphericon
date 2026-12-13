@@ -1302,3 +1302,13 @@
   workspace_id: 1000760
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Reachback.
+- id: 1010000
+  workspace_id: 1010000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FrozenByDetector.
+- id: 1010001
+  workspace_id: 1010001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
