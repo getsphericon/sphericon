@@ -37,7 +37,7 @@ func TestTheSignInClientTracesTheProviderExchange(t *testing.T) {
 	code := callback.Query().Get("code")
 	profile, err := providers.Complete(ctx, flow, code)
 	require.NoError(t, err)
-	assert.Equal(t, email, profile.Email)
+	assert.Equal(t, email, profile.Email.String())
 
 	wantPaths := []string{"/token", "/user", "/user/emails"}
 	paths := make([]string, 0, len(wantPaths))
@@ -71,7 +71,7 @@ func TestSharedGoogleSigningKeysAreFetchedOutsideTheCallbackTrace(t *testing.T) 
 	code := callback.Query().Get("code")
 	profile, err := providers.Complete(ctx, flow, code)
 	require.NoError(t, err)
-	assert.Equal(t, email, profile.Email)
+	assert.Equal(t, email, profile.Email.String())
 
 	remote := testhelper.Receive(t, keys, "Google received the shared keys request")
 	span := testhelper.SpanByRemote(t, recorder, remote)
