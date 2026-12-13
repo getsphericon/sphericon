@@ -48,3 +48,9 @@
   workspace_id: 974020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# VisitorNamespaces: its RudderStack Event source, with no Key.
+- id: 993000 # fixture: EventSourceVisitorNamespacesRudderStack
+  platform: rudderstack
+  workspace_id: 993000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

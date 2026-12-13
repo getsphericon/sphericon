@@ -15,8 +15,6 @@ import (
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -325,19 +323,7 @@ func TestEveryExportStreamOfADeletedWorkspaceDoesNotAuthenticate(t *testing.T) {
 // Event source is two visitors (ADR 0236).
 func TestExportEventsNamesTheNamespaceOfTheVisitor(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	scoped := env.DB.Scoped(fixtures.StarkID)
-	const sameID = "same-anonymous-id"
-	// test writes: the tracker Visitor of the same text as an Event source Visitor is what the export is asserted to name the namespace of
-	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, scoped,
-		[]visitors.CollectEventInput{{VisitorID: sameID, Action: "Tracker Viewed"}}))
-	// test writes: the Events whose visitor id the export is asserted to show with its namespace
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
-		EventSourceID: fixtures.EventSourceStarkRudderStackID, VisitorID: sameID, Action: "Platform Viewed"}))
-	// test writes: the Events whose visitor id the export is asserted to show with its namespace
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).Record(ctx, scoped, []eventrecording.Input{{SubjectID: "s-1", Action: "Contact Viewed"}}))
-
-	page := readExportEvents(t, exportClient(t, env, fixtures.StarkID), "", 0)
+	page := readExportEvents(t, exportClient(t, env, fixtures.VisitorNamespacesID), "", 0)
 
 	namespaceOf := lo.SliceToMap(page.rows, func(r map[string]any) (any, any) { return r["action"], r["visitorNamespace"] })
 	assert.Equal(t, "tracker", namespaceOf["Tracker Viewed"])

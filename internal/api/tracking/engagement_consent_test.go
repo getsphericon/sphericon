@@ -114,11 +114,9 @@ func TestABroadcastEmailToADestinationThatRefusedTrackingIsNotTracked(t *testing
 // nothing, while the pixel is served and the link redirects.
 func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	html := sendToReader(t, env)
-	pixel := capturedPixel.FindString(html)
-	click := capturedClick.FindString(html)
-	require.NotEmpty(t, pixel, "the message went out tracked")
-	require.NotEmpty(t, click)
+	const sent = fixtures.OutboundMessageGlobexAutomationCapturedID
+	pixel := openPath(t, env, sent)
+	click := clickPathTo(t, env, sent, readerLink)
 
 	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
 	opened := trackingGet(t, env, pixel)
@@ -131,9 +129,10 @@ func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 	assert.Empty(t, opens, "no open is recorded")
 	clicks := env.QueuedEvents(t, systemevent.EmailClicked)
 	assert.Empty(t, clicks, "no click is recorded")
-	openedCount, clickedCount := globexFigures(t, env)
-	assert.Zero(t, openedCount)
-	assert.Zero(t, clickedCount)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), sent)
+	assert.Nil(t, message.OpenedAt)
+	assert.Nil(t, message.ClickedAt)
 }
 
 // Under a default of dont_track, a Destination with no consent gets an untracked email.
@@ -171,8 +170,7 @@ func TestUnderDontTrackADestinationThatGrantedIsTracked(t *testing.T) {
 // the default turned to dont_track, before any withdrawal reached it.
 func TestAMessageSentUnderTrackRecordsNothingOnceTheDefaultIsDontTrack(t *testing.T) {
 	env := testhelper.Setup(t)
-	pixel := capturedPixel.FindString(sendToReader(t, env))
-	require.NotEmpty(t, pixel)
+	pixel := openPath(t, env, fixtures.OutboundMessageGlobexAutomationCapturedID)
 
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 	opened := trackingGet(t, env, pixel)
@@ -186,8 +184,7 @@ func TestAMessageSentUnderTrackRecordsNothingOnceTheDefaultIsDontTrack(t *testin
 func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	pixel := capturedPixel.FindString(sendToReader(t, env))
-	require.NotEmpty(t, pixel)
+	pixel := openPath(t, env, fixtures.OutboundMessageGlobexAutomationCapturedID)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	body := testhelper.SiteContactEdit(ctx, t, jane, fixtures.GlobexID, fixtures.ContactGlobexReaderID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "moved@globex.test"

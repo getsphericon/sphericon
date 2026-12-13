@@ -7966,3 +7966,30 @@
   workspace_id: 922010
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
+# VisitorNamespaces: an Event on each Visitor, and an Event of no Visitor.
+- id: 993000 # fixture: EventVisitorNamespacesTrackerViewed
+  visitor_id: same-anonymous-id
+  action: Tracker Viewed
+  workspace_id: 993000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 993001 # fixture: EventVisitorNamespacesPlatformViewed
+  visitor_id: same-anonymous-id
+  event_source_id: 993000
+  action: Platform Viewed
+  workspace_id: 993000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 993002 # fixture: EventVisitorNamespacesOtherPlatformSeen
+  visitor_id: rudder-anonymous-id
+  event_source_id: 993000
+  action: Platform Seen
+  workspace_id: 993000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 993003 # fixture: EventVisitorNamespacesContactViewed
+  subject_id: s-1
+  action: Contact Viewed
+  workspace_id: 993000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'

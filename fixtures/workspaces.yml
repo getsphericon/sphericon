@@ -3218,3 +3218,15 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# VisitorNamespaces: a Workspace whose RudderStack Event source and tracker hold anonymous Visitors, one anonymousId in both namespaces, each with an Event, plus an Event of no Visitor: TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform (internal/api/external contacts_erase_namespace_test.go), TestExportEventsNamesTheNamespaceOfTheVisitor (export_streams_test.go) and TestExportErasuresNamesTheNamespaceOfAnErasedVisitor (export_erasures_test.go).
+- id: 993000 # fixture: VisitorNamespaces
+  revision: 1
+  name: Visitor namespaces
+  collect_key: omck_test_visitornamespaces_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

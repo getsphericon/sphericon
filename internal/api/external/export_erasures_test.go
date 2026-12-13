@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/erasure"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -162,21 +161,17 @@ func TestExportErasuresNeverReadAnotherWorkspace(t *testing.T) {
 func TestExportErasuresNamesTheNamespaceOfAnErasedVisitor(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scoped := env.DB.Scoped(fixtures.AcmeID)
-	rudder := int64(fixtures.EventSourceAcmeRudderStackID)
-	const anonymousID = "rudder-anonymous-id"
-	// test writes: the Event source Visitor the erasure is asserted to name the namespace of
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
-		EventSourceID: rudder, VisitorID: anonymousID, Action: "Platform Viewed"}))
+	const anonymousID = fixtures.EventVisitorNamespacesOtherPlatformSeenVisitorID
 
-	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VisitorNamespacesID, apitokens.ScopeContactsErase))
+	err := eraser.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		VisitorId:        externalapi.NewOptString(anonymousID),
 		VisitorNamespace: externalapi.NewOptVisitorNamespace(externalapi.VisitorNamespaceRudderstack),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	page := readExportErasures(t, exportClient(t, env, fixtures.AcmeID), "")
+	page := readExportErasures(t, exportClient(t, env, fixtures.VisitorNamespacesID), "")
 	visitors := lo.Map(page.rows, func(r map[string]any, _ int) any { return r["visitors"] })
 	assert.Contains(t, visitors, any([]any{map[string]any{"visitorId": anonymousID, "namespace": "rudderstack"}}))
 }

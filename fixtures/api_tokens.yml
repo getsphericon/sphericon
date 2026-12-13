@@ -2340,3 +2340,20 @@
   workspace_id: 922300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# VisitorNamespaces: the tokens that erase a Contact and that read the export.
+- id: 908940 # key: [993000, "", 0, "", ["contacts:erase"]]
+  name: 'scoped contacts:erase'
+  prefix: sc0000908940
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908940"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 993000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 908941 # key: [993000, "", 0, "", ["export:read"]]
+  name: 'scoped export:read'
+  prefix: sc0000908941
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908941"}}'
+  scopes: '["export:read"]'
+  workspace_id: 993000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

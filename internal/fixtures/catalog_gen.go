@@ -7207,6 +7207,8 @@ const (
 	EventSourceStarkRudderStackID = 3
 	// EventSourceStarkSegmentID is from fixtures/event_sources.
 	EventSourceStarkSegmentID = 2
+	// EventSourceVisitorNamespacesRudderStackID is from fixtures/event_sources.
+	EventSourceVisitorNamespacesRudderStackID = 993000
 	// EventSqExportSourcePlatformViewedAction is from fixtures/events.
 	EventSqExportSourcePlatformViewedAction = "Platform Viewed"
 	// EventSqExportSourcePlatformViewedID is from fixtures/events.
@@ -7305,6 +7307,28 @@ const (
 	EventVantageUnsubscribedByLinkEmail = "automation@vantage.test"
 	// EventVantageUnsubscribedByLinkID is from fixtures/events.
 	EventVantageUnsubscribedByLinkID = 22322
+	// EventVisitorNamespacesContactViewedAction is from fixtures/events.
+	EventVisitorNamespacesContactViewedAction = "Contact Viewed"
+	// EventVisitorNamespacesContactViewedID is from fixtures/events.
+	EventVisitorNamespacesContactViewedID = 993003
+	// EventVisitorNamespacesOtherPlatformSeenAction is from fixtures/events.
+	EventVisitorNamespacesOtherPlatformSeenAction = "Platform Seen"
+	// EventVisitorNamespacesOtherPlatformSeenID is from fixtures/events.
+	EventVisitorNamespacesOtherPlatformSeenID = 993002
+	// EventVisitorNamespacesOtherPlatformSeenVisitorID is from fixtures/events.
+	EventVisitorNamespacesOtherPlatformSeenVisitorID = "rudder-anonymous-id"
+	// EventVisitorNamespacesPlatformViewedAction is from fixtures/events.
+	EventVisitorNamespacesPlatformViewedAction = "Platform Viewed"
+	// EventVisitorNamespacesPlatformViewedID is from fixtures/events.
+	EventVisitorNamespacesPlatformViewedID = 993001
+	// EventVisitorNamespacesPlatformViewedVisitorID is from fixtures/events.
+	EventVisitorNamespacesPlatformViewedVisitorID = "same-anonymous-id"
+	// EventVisitorNamespacesTrackerViewedAction is from fixtures/events.
+	EventVisitorNamespacesTrackerViewedAction = "Tracker Viewed"
+	// EventVisitorNamespacesTrackerViewedID is from fixtures/events.
+	EventVisitorNamespacesTrackerViewedID = 993000
+	// EventVisitorNamespacesTrackerViewedVisitorID is from fixtures/events.
+	EventVisitorNamespacesTrackerViewedVisitorID = "same-anonymous-id"
 	// EventWaitsAgainCancelledAction is from fixtures/events.
 	EventWaitsAgainCancelledAction = "waits_again_cancelled"
 	// EventWaitsAgainCancelledID is from fixtures/events.
@@ -14599,6 +14623,12 @@ const (
 	VisitorLiamID = 100
 	// VisitorLiamVisitorID is from fixtures/visitors.
 	VisitorLiamVisitorID = "vis-liam-laptop"
+	// VisitorNamespacesCollectKey is from fixtures/workspaces.
+	VisitorNamespacesCollectKey = "omck_test_visitornamespaces_collect_key"
+	// VisitorNamespacesID is from fixtures/workspaces.
+	VisitorNamespacesID = 993000
+	// VisitorNamespacesName is from fixtures/workspaces.
+	VisitorNamespacesName = "Visitor namespaces"
 	// VisitorSqExportSourceRudderStackID is from fixtures/visitors.
 	VisitorSqExportSourceRudderStackID = 974021
 	// VisitorSqExportSourceRudderStackVisitorID is from fixtures/visitors.
@@ -14611,6 +14641,18 @@ const (
 	VisitorStarkVanishedID = 7500
 	// VisitorStarkVanishedVisitorID is from fixtures/visitors.
 	VisitorStarkVanishedVisitorID = "dev-gone"
+	// VisitorVisitorNamespacesRudderStackID is from fixtures/visitors.
+	VisitorVisitorNamespacesRudderStackID = 993001
+	// VisitorVisitorNamespacesRudderStackOtherID is from fixtures/visitors.
+	VisitorVisitorNamespacesRudderStackOtherID = 993002
+	// VisitorVisitorNamespacesRudderStackOtherVisitorID is from fixtures/visitors.
+	VisitorVisitorNamespacesRudderStackOtherVisitorID = "rudder-anonymous-id"
+	// VisitorVisitorNamespacesRudderStackVisitorID is from fixtures/visitors.
+	VisitorVisitorNamespacesRudderStackVisitorID = "same-anonymous-id"
+	// VisitorVisitorNamespacesTrackerID is from fixtures/visitors.
+	VisitorVisitorNamespacesTrackerID = 993000
+	// VisitorVisitorNamespacesTrackerVisitorID is from fixtures/visitors.
+	VisitorVisitorNamespacesTrackerVisitorID = "same-anonymous-id"
 	// WayneCollectKey is from fixtures/workspaces.
 	WayneCollectKey = "omck_test_wayne_collect_key"
 	// WayneID is from fixtures/workspaces.
