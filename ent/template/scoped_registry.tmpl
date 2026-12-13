@@ -25,6 +25,10 @@ type ScopedEntity struct {
 	Name string
 	// Wrapper is the type of its scoped wrapper (*<Name>Scoped), whose methods the kind decides.
 	Wrapper reflect.Type
+	// UpdateBuilders are the types of every builder that updates the entity's rows: ent's raw
+	// bulk and by-id builders. A Workspace is write-once (ADR 0242), so none of them has a setter
+	// of the Workspace; the tests read them by reflection to hold it for an entity added later.
+	UpdateBuilders []reflect.Type
 	// AuditActions are the actions its Audit entries record (`<entity>.<verb>`, the entity being
 	// schema.Audited.Action and the verbs internal/entgen's Verbs gives its kind). None when the
 	// entity is not audited.
@@ -42,10 +46,11 @@ type ScopedEntity struct {
 	// BulkDelete is the conditional bulk delete of the row; it returns the rows deleted.
 	BulkDelete func(ctx context.Context, s *Scoped, id int64) (int, error)
 	// Replant re-creates the row with the id (read through the raw client) through the
-	// scoped client, without its workspace_id. remap rewrites every reference to a
-	// scoped entity (given by the entity name and the stored id). It returns the new
-	// row's workspace_id.
-	Replant func(ctx context.Context, s *Scoped, id int64, remap func(entity string, id int64) int64) (int64, error)
+	// scoped client, without its workspace_id, by the create, the bulk create or the upsert that
+	// via names. remap rewrites every reference to a scoped entity, given the edge, the entity and
+	// the stored id (0 where the row stores none; a nonzero answer then sets it), and the answer 0
+	// for a stored id leaves it unset. It returns the new row's workspace_id.
+	Replant func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(edge, entity string, id int64) int64) (int64, error)
 	// Refs lists the references an update can set.
 	Refs []ScopedRef
 }
@@ -56,15 +61,33 @@ type ScopedRef struct {
 	Name string
 	// Target is the referenced entity's schema name.
 	Target string
+	// OwnsKey is true when the foreign key is a column of the entity's own table. The other edges
+	// set the column of the target's rows, and ent refuses a target that is missing or taken
+	// before the database checks the key.
+	OwnsKey bool
 	// Set points the row with the id at the target row through the scoped client.
 	Set func(ctx context.Context, s *Scoped, id, target int64) error
 }
+
+// ReplantVia is the scoped write a ScopedEntity.Replant makes the row by.
+type ReplantVia int
+
+const (
+	// ReplantCreate is Create().Save.
+	ReplantCreate ReplantVia = iota
+	// ReplantBulk is CreateBulk of the one builder.
+	ReplantBulk
+	// ReplantUpsert is Create().OnConflictColumns(id).Ignore().Exec.
+	ReplantUpsert
+)
 
 const (
 	TypeOf_ScopedEntity   = TypeOther
 	EntityOf_ScopedEntity = ""
 	TypeOf_ScopedRef      = TypeOther
 	EntityOf_ScopedRef    = ""
+	TypeOf_ReplantVia     = TypeOther
+	EntityOf_ReplantVia   = ""
 )
 
 // ScopedEntities lists every Workspace-owned entity.
@@ -76,6 +99,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind: Kinds["{{ $N }}"],
 			Name: "{{ $N }}",
 			Wrapper: reflect.TypeFor[*{{ $N }}Scoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*{{ $N }}Update](), reflect.TypeFor[*{{ $N }}UpdateOne](), reflect.TypeFor[*{{ $N }}ScopedUpdateOne]()},
 			AuditActions: []string{ {{- range $v := auditVerbs $n }}"{{ (auditOf $n).Action }}.{{ $v }}", {{ end -}} },
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.{{ $N }}.Query().Where({{ $P }}.WorkspaceID(ws)).Order(Asc({{ $P }}.FieldID)).IDs(ctx)
@@ -95,17 +119,36 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.{{ $N }}().{{ $Del }}().Where({{ $P }}.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				{{ if replantFields $n }}src{{ else }}_{{ end }}, err := s.c.{{ $N }}.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.{{ $N }}().Create()
 				{{- range $f := replantFields $n }}
-				{{- /* The value copied: a reference remapped to its new row, a unique string made unique again. */}}
+				{{- with scopedRefTarget $f }}
+				{{- /* A reference is remapped to its new row; remap sees an unset one as 0 and may set it. */}}
+				{{- if or $f.Nillable $f.Optional }}
+				{
+					var stored int64
+					{{- if $f.Nillable }}
+					if src.{{ $f.StructField }} != nil {
+						stored = *src.{{ $f.StructField }}
+					}
+					{{- else }}
+					stored = src.{{ $f.StructField }}
+					{{- end }}
+					if to := remap("{{ scopedRefEdge $f }}", "{{ .Name }}", stored); to != 0 {
+						b.Set{{ $f.StructField }}(to)
+					}
+				}
+				{{- else }}
+				b.Set{{ $f.StructField }}(remap("{{ scopedRefEdge $f }}", "{{ .Name }}", src.{{ $f.StructField }}))
+				{{- end }}
+				{{- else }}
+				{{- /* A unique string made unique again. */}}
 				{{- $v := print "src." $f.StructField }}{{ if $f.Nillable }}{{ $v = print "*" $v }}{{ end }}
-				{{- with scopedRefTarget $f }}{{ $v = printf "remap(%q, %s)" .Name $v }}
-				{{- else }}{{ if uniqueString $n $f }}{{ $v = print $v ` + "-replanted"` }}{{ end }}{{ end }}
+				{{- if uniqueString $n $f }}{{ $v = print $v ` + "-replanted"` }}{{ end }}
 				{{- if $f.Nillable }}
 				if src.{{ $f.StructField }} != nil {
 					b.Set{{ $f.StructField }}({{ $v }})
@@ -118,6 +161,21 @@ func ScopedEntities() []*ScopedEntity {
 				b.Set{{ $f.StructField }}({{ $v }})
 				{{- end }}
 				{{- end }}
+				{{- end }}
+				switch via {
+				case ReplantBulk:
+					created, err := s.{{ $N }}().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns({{ $P }}.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -128,20 +186,12 @@ func ScopedEntities() []*ScopedEntity {
 				{{- range $e := scopedEdges $n }}
 				{{- if scopedEdgeMutable $e }}
 				{
-					Name: "{{ $e.Name }}", Target: "{{ $e.Type.Name }}",
+					Name: "{{ $e.Name }}", Target: "{{ $e.Type.Name }}", OwnsKey: {{ $e.OwnFK }},
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.{{ $N }}().UpdateOneID(id).{{ if $e.Unique }}{{ $e.MutationSet }}{{ else }}{{ $e.MutationAdd }}{{ end }}(target).Exec(ctx)
 					},
 				},
 				{{- end }}
-				{{- end }}
-				{{- range $r := scopedFieldRefs $n }}
-				{
-					Name: "{{ $r.Field.Name }}", Target: "{{ $r.Target.Name }}",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.{{ $N }}().UpdateOneID(id).Set{{ $r.Field.StructField }}(target).Exec(ctx)
-					},
-				},
 				{{- end }}
 			},
 		},

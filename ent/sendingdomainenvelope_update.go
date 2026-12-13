@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
@@ -35,20 +34,6 @@ func (_u *SendingDomainEnvelopeUpdate) Where(ps ...predicate.SendingDomainEnvelo
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SendingDomainEnvelopeUpdate) SetUpdatedAt(v time.Time) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SendingDomainEnvelopeUpdate) SetWorkspaceID(v int64) *SendingDomainEnvelopeUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableWorkspaceID(v *int64) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -208,20 +193,9 @@ func (_u *SendingDomainEnvelopeUpdate) SetNillableCheckedAt(v *time.Time) *Sendi
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SendingDomainEnvelopeUpdate) SetWorkspace(v *Workspace) *SendingDomainEnvelopeUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the SendingDomainEnvelopeMutation object of the builder.
 func (_u *SendingDomainEnvelopeUpdate) Mutation() *SendingDomainEnvelopeMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SendingDomainEnvelopeUpdate) ClearWorkspace() *SendingDomainEnvelopeUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -362,35 +336,6 @@ func (_u *SendingDomainEnvelopeUpdate) sqlSave(ctx context.Context) (_node int, 
 	if value, ok := _u.mutation.CheckedAt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldCheckedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingdomainenvelope.WorkspaceTable,
-			Columns: []string{sendingdomainenvelope.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingdomainenvelope.WorkspaceTable,
-			Columns: []string{sendingdomainenvelope.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -416,20 +361,6 @@ type SendingDomainEnvelopeUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SendingDomainEnvelopeUpdateOne) SetUpdatedAt(v time.Time) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SendingDomainEnvelopeUpdateOne) SetWorkspaceID(v int64) *SendingDomainEnvelopeUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableWorkspaceID(v *int64) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -589,20 +520,9 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetNillableCheckedAt(v *time.Time) *Se
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SendingDomainEnvelopeUpdateOne) SetWorkspace(v *Workspace) *SendingDomainEnvelopeUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the SendingDomainEnvelopeMutation object of the builder.
 func (_u *SendingDomainEnvelopeUpdateOne) Mutation() *SendingDomainEnvelopeMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SendingDomainEnvelopeUpdateOne) ClearWorkspace() *SendingDomainEnvelopeUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the SendingDomainEnvelopeUpdate builder.
@@ -772,35 +692,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if value, ok := _u.mutation.CheckedAt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldCheckedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingdomainenvelope.WorkspaceTable,
-			Columns: []string{sendingdomainenvelope.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingdomainenvelope.WorkspaceTable,
-			Columns: []string{sendingdomainenvelope.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SendingDomainEnvelope{config: _u.config}

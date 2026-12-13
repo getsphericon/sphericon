@@ -612,8 +612,12 @@ func (a *Module) RecordUserAction(ctx context.Context, tx *ent.Client, in UserAc
 // a change of the User reaches every Workspace of theirs, whoever made it (a staff member, an Owner
 // or Admin resetting their Second factor, ADR 0177).
 func (a *Module) RecordActionOnUser(ctx context.Context, tx *ent.Client, in ActionOnUser) error {
+	u, err := a.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
 	var ids []int64
-	if err := tx.Membership.Query().Where(membership.UserID(in.User.ID)).Select(membership.FieldWorkspaceID).Scan(ctx, &ids); err != nil {
+	if err := u.Membership.Query().Where(membership.UserID(in.User.ID)).Select(membership.FieldWorkspaceID).Scan(ctx, &ids); err != nil {
 		return err
 	}
 	return a.recordActionOnUserIn(ctx, tx, in, ids...)

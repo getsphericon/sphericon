@@ -162,13 +162,15 @@ const window = 24 * time.Hour
 // Module reads the limits as a user is shown them: the sends of the last 24 hours and the ceilings
 // they count against, at the clock.
 type Module struct {
-	client *ent.Client
-	now    func() time.Time
+	unscoped *ent.Unscoped
+	now      func() time.Time
 }
 
-// New builds the reads; client is the raw client of the read of several Workspaces' sends at once
+// New builds the reads; unscoped is the access across Workspaces of the read of several Workspaces' sends at once
 // (SentLast24hOf), and now is the clock the last 24 hours end at.
-func New(client *ent.Client, now func() time.Time) *Module { return &Module{client: client, now: now} }
+func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
+	return &Module{unscoped: unscoped, now: now}
+}
 
 // Usage counts the messages each of the Workspace's Integrations sent over the 24
 // hours before the clock, keyed by Integration id (an Integration that sent nothing is

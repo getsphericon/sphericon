@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // AutomationAuthorUpdate is the builder for updating AutomationAuthor entities.
@@ -35,20 +34,6 @@ func (_u *AutomationAuthorUpdate) Where(ps ...predicate.AutomationAuthor) *Autom
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationAuthorUpdate) SetUpdatedAt(v time.Time) *AutomationAuthorUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationAuthorUpdate) SetWorkspaceID(v int64) *AutomationAuthorUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableWorkspaceID(v *int64) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -192,11 +177,6 @@ func (_u *AutomationAuthorUpdate) ClearApprovedAt() *AutomationAuthorUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationAuthorUpdate) SetWorkspace(v *Workspace) *AutomationAuthorUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *AutomationAuthorUpdate) SetUser(v *User) *AutomationAuthorUpdate {
 	return _u.SetUserID(v.ID)
@@ -210,12 +190,6 @@ func (_u *AutomationAuthorUpdate) SetToken(v *ApiToken) *AutomationAuthorUpdate 
 // Mutation returns the AutomationAuthorMutation object of the builder.
 func (_u *AutomationAuthorUpdate) Mutation() *AutomationAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationAuthorUpdate) ClearWorkspace() *AutomationAuthorUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -328,35 +302,6 @@ func (_u *AutomationAuthorUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(automationauthor.FieldApprovedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationauthor.WorkspaceTable,
-			Columns: []string{automationauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationauthor.WorkspaceTable,
-			Columns: []string{automationauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -440,20 +385,6 @@ type AutomationAuthorUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationAuthorUpdateOne) SetUpdatedAt(v time.Time) *AutomationAuthorUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationAuthorUpdateOne) SetWorkspaceID(v int64) *AutomationAuthorUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableWorkspaceID(v *int64) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -597,11 +528,6 @@ func (_u *AutomationAuthorUpdateOne) ClearApprovedAt() *AutomationAuthorUpdateOn
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationAuthorUpdateOne) SetWorkspace(v *Workspace) *AutomationAuthorUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *AutomationAuthorUpdateOne) SetUser(v *User) *AutomationAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
@@ -615,12 +541,6 @@ func (_u *AutomationAuthorUpdateOne) SetToken(v *ApiToken) *AutomationAuthorUpda
 // Mutation returns the AutomationAuthorMutation object of the builder.
 func (_u *AutomationAuthorUpdateOne) Mutation() *AutomationAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationAuthorUpdateOne) ClearWorkspace() *AutomationAuthorUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -762,35 +682,6 @@ func (_u *AutomationAuthorUpdateOne) sqlSave(ctx context.Context) (_node *Automa
 	}
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(automationauthor.FieldApprovedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationauthor.WorkspaceTable,
-			Columns: []string{automationauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationauthor.WorkspaceTable,
-			Columns: []string{automationauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

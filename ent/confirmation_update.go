@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
@@ -35,20 +34,6 @@ func (_u *ConfirmationUpdate) Where(ps ...predicate.Confirmation) *ConfirmationU
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ConfirmationUpdate) SetUpdatedAt(v time.Time) *ConfirmationUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ConfirmationUpdate) SetWorkspaceID(v int64) *ConfirmationUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableWorkspaceID(v *int64) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -174,11 +159,6 @@ func (_u *ConfirmationUpdate) ClearContactID() *ConfirmationUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ConfirmationUpdate) SetWorkspace(v *Workspace) *ConfirmationUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *ConfirmationUpdate) SetContact(v *Contact) *ConfirmationUpdate {
 	return _u.SetContactID(v.ID)
@@ -187,12 +167,6 @@ func (_u *ConfirmationUpdate) SetContact(v *Contact) *ConfirmationUpdate {
 // Mutation returns the ConfirmationMutation object of the builder.
 func (_u *ConfirmationUpdate) Mutation() *ConfirmationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ConfirmationUpdate) ClearWorkspace() *ConfirmationUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -308,35 +282,6 @@ func (_u *ConfirmationUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.BrandCleared() {
 		_spec.ClearField(confirmation.FieldBrand, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   confirmation.WorkspaceTable,
-			Columns: []string{confirmation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   confirmation.WorkspaceTable,
-			Columns: []string{confirmation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -391,20 +336,6 @@ type ConfirmationUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ConfirmationUpdateOne) SetUpdatedAt(v time.Time) *ConfirmationUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ConfirmationUpdateOne) SetWorkspaceID(v int64) *ConfirmationUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableWorkspaceID(v *int64) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -530,11 +461,6 @@ func (_u *ConfirmationUpdateOne) ClearContactID() *ConfirmationUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ConfirmationUpdateOne) SetWorkspace(v *Workspace) *ConfirmationUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *ConfirmationUpdateOne) SetContact(v *Contact) *ConfirmationUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -543,12 +469,6 @@ func (_u *ConfirmationUpdateOne) SetContact(v *Contact) *ConfirmationUpdateOne {
 // Mutation returns the ConfirmationMutation object of the builder.
 func (_u *ConfirmationUpdateOne) Mutation() *ConfirmationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ConfirmationUpdateOne) ClearWorkspace() *ConfirmationUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -693,35 +613,6 @@ func (_u *ConfirmationUpdateOne) sqlSave(ctx context.Context) (_node *Confirmati
 	}
 	if _u.mutation.BrandCleared() {
 		_spec.ClearField(confirmation.FieldBrand, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   confirmation.WorkspaceTable,
-			Columns: []string{confirmation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   confirmation.WorkspaceTable,
-			Columns: []string{confirmation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -88,7 +88,7 @@ func runningImportMapped(t *testing.T, env *testhelper.TestEnv, file string, mem
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
-	ms, err := env.DB.Membership.Get(ctx, membershipID)
+	ms, err := env.Unscoped.Membership.Get(ctx, membershipID)
 	require.NoError(t, err)
 	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader(file), MembershipID: membershipID})
 	require.NoError(t, err)

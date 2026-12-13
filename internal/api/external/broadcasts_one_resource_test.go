@@ -123,7 +123,7 @@ func TestExternalBroadcastUpdateOfAnotherChannelIsRefused(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	got := pointers(t, rec)
 	assert.Equal(t, []string{"/channel"}, got)
-	assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name)
+	assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name)
 }
 
 // An update, Schedule and the Segment are conditional on If-Match (ADR 0222): 428 without it and 412
@@ -150,7 +150,7 @@ func TestExternalBroadcastWritesAreConditionalOnIfMatch(t *testing.T) {
 	for _, w := range writes {
 		assertPreconditions(t, env, bearer, w.method, "/api/broadcasts"+w.path, w.body, map[string]string{"Content-Type": w.contentType}, stale)
 	}
-	assert.Equal(t, "Moved", env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name, "a refused write changes nothing")
+	assert.Equal(t, "Moved", env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name, "a refused write changes nothing")
 }
 
 // A merge patch keeps the field it leaves out and clears the one it sets to null (RFC 7396).

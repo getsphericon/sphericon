@@ -45,9 +45,9 @@ func TestTelegramResumeFailureRollsBackTokenBindingConsentAndReceipt(t *testing.
 	failed := env.PostTelegramUpdate(t, bot, update)
 
 	require.Equal(t, http.StatusInternalServerError, failed.Code)
-	token := env.DB.StartToken.GetX(t.Context(), fixtures.StartTokenAcmeOpenID)
+	token := env.Unscoped.StartToken.GetX(t.Context(), fixtures.StartTokenAcmeOpenID)
 	assert.Nil(t, token.UsedAt)
-	bound := env.DB.Binding.Query().Where(binding.Destination("4101")).ExistX(t.Context())
+	bound := env.Unscoped.Binding.Query().Where(binding.Destination("4101")).ExistX(t.Context())
 	assert.False(t, bound)
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
@@ -60,9 +60,9 @@ func TestTelegramResumeFailureRollsBackTokenBindingConsentAndReceipt(t *testing.
 	retry := env.PostTelegramUpdate(t, bot, update)
 
 	require.Equal(t, http.StatusOK, retry.Code)
-	token = env.DB.StartToken.GetX(t.Context(), fixtures.StartTokenAcmeOpenID)
+	token = env.Unscoped.StartToken.GetX(t.Context(), fixtures.StartTokenAcmeOpenID)
 	assert.NotNil(t, token.UsedAt)
-	bound = env.DB.Binding.Query().Where(binding.Destination("4101"), binding.ContactID(fixtures.ContactLiamID)).ExistX(t.Context())
+	bound = env.Unscoped.Binding.Query().Where(binding.Destination("4101"), binding.ContactID(fixtures.ContactLiamID)).ExistX(t.Context())
 	assert.True(t, bound)
 	stopped = optedOut(t, env, optOutUser)
 	assert.False(t, stopped)
@@ -82,7 +82,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	user := mustInt(t, fixtures.BindingLiamDestination)
 	// The fixture's parked message has been received through this bot in this scenario.
-	env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
+	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
 		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactLiamID).SetDestination(fixtures.BindingLiamDestination).
 		SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())

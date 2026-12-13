@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/usage"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // UsageUpdate is the builder for updating Usage entities.
@@ -33,20 +32,6 @@ func (_u *UsageUpdate) Where(ps ...predicate.Usage) *UsageUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UsageUpdate) SetUpdatedAt(v time.Time) *UsageUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *UsageUpdate) SetWorkspaceID(v int64) *UsageUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *UsageUpdate) SetNillableWorkspaceID(v *int64) *UsageUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -105,20 +90,9 @@ func (_u *UsageUpdate) SetNillableComputedAt(v *time.Time) *UsageUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *UsageUpdate) SetWorkspace(v *Workspace) *UsageUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the UsageMutation object of the builder.
 func (_u *UsageUpdate) Mutation() *UsageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *UsageUpdate) ClearWorkspace() *UsageUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -206,35 +180,6 @@ func (_u *UsageUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.ComputedAt(); ok {
 		_spec.SetField(usage.FieldComputedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   usage.WorkspaceTable,
-			Columns: []string{usage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   usage.WorkspaceTable,
-			Columns: []string{usage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -260,20 +205,6 @@ type UsageUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UsageUpdateOne) SetUpdatedAt(v time.Time) *UsageUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *UsageUpdateOne) SetWorkspaceID(v int64) *UsageUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *UsageUpdateOne) SetNillableWorkspaceID(v *int64) *UsageUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -332,20 +263,9 @@ func (_u *UsageUpdateOne) SetNillableComputedAt(v *time.Time) *UsageUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *UsageUpdateOne) SetWorkspace(v *Workspace) *UsageUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the UsageMutation object of the builder.
 func (_u *UsageUpdateOne) Mutation() *UsageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *UsageUpdateOne) ClearWorkspace() *UsageUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the UsageUpdate builder.
@@ -462,35 +382,6 @@ func (_u *UsageUpdateOne) sqlSave(ctx context.Context) (_node *Usage, err error)
 	}
 	if value, ok := _u.mutation.ComputedAt(); ok {
 		_spec.SetField(usage.FieldComputedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   usage.WorkspaceTable,
-			Columns: []string{usage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   usage.WorkspaceTable,
-			Columns: []string{usage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Usage{config: _u.config}

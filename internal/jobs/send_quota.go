@@ -23,14 +23,14 @@ func (RefreshSendQuotasArgs) Kind() string { return "send_quota_refresh" }
 type RefreshSendQuotasWorker struct {
 	river.WorkerDefaults[RefreshSendQuotasArgs]
 
-	ent          *ent.Client
+	ent          *ent.Unscoped
 	integrations *integrations.Module
 }
 
 // NewRefreshSendQuotasWorker builds the worker that queues a quota read of every Integration due one,
 // which the Integrations module lists.
-func NewRefreshSendQuotasWorker(client *ent.Client, mod *integrations.Module) *RefreshSendQuotasWorker {
-	return &RefreshSendQuotasWorker{ent: client, integrations: mod}
+func NewRefreshSendQuotasWorker(unscoped *ent.Unscoped, mod *integrations.Module) *RefreshSendQuotasWorker {
+	return &RefreshSendQuotasWorker{ent: unscoped, integrations: mod}
 }
 
 // Work fans the hourly tick out into one RefreshIntegrationQuota job per Integration,
@@ -48,14 +48,14 @@ func (w *RefreshSendQuotasWorker) Work(ctx context.Context, _ *river.Job[Refresh
 type RefreshIntegrationQuotaWorker struct {
 	river.WorkerDefaults[integrations.RefreshQuotaArgs]
 
-	ent          *ent.Client
+	ent          *ent.Unscoped
 	integrations *integrations.Module
 }
 
 // NewRefreshIntegrationQuotaWorker builds the worker that reads one Integration's provider send quota
 // through its module.
-func NewRefreshIntegrationQuotaWorker(client *ent.Client, mod *integrations.Module) *RefreshIntegrationQuotaWorker {
-	return &RefreshIntegrationQuotaWorker{ent: client, integrations: mod}
+func NewRefreshIntegrationQuotaWorker(unscoped *ent.Unscoped, mod *integrations.Module) *RefreshIntegrationQuotaWorker {
+	return &RefreshIntegrationQuotaWorker{ent: unscoped, integrations: mod}
 }
 
 // Work reads the Integration's provider quota and stores it (integrations.Module.RefreshQuota). The

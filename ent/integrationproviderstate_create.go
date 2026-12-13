@@ -423,18 +423,6 @@ func (u *IntegrationProviderStateUpsert) UpdateUpdatedAt() *IntegrationProviderS
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IntegrationProviderStateUpsert) SetWorkspaceID(v int64) *IntegrationProviderStateUpsert {
-	u.Set(integrationproviderstate.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IntegrationProviderStateUpsert) UpdateWorkspaceID() *IntegrationProviderStateUpsert {
-	u.SetExcluded(integrationproviderstate.FieldWorkspaceID)
-	return u
-}
-
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (u *IntegrationProviderStateUpsert) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpsert {
 	u.Set(integrationproviderstate.FieldProviderMaxPerSecond, v)
@@ -587,6 +575,9 @@ func (u *IntegrationProviderStateUpsertOne) UpdateNewValues() *IntegrationProvid
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(integrationproviderstate.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(integrationproviderstate.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.IntegrationID(); exists {
 			s.SetIgnore(integrationproviderstate.FieldIntegrationID)
 		}
@@ -632,20 +623,6 @@ func (u *IntegrationProviderStateUpsertOne) SetUpdatedAt(v time.Time) *Integrati
 func (u *IntegrationProviderStateUpsertOne) UpdateUpdatedAt() *IntegrationProviderStateUpsertOne {
 	return u.Update(func(s *IntegrationProviderStateUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IntegrationProviderStateUpsertOne) SetWorkspaceID(v int64) *IntegrationProviderStateUpsertOne {
-	return u.Update(func(s *IntegrationProviderStateUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IntegrationProviderStateUpsertOne) UpdateWorkspaceID() *IntegrationProviderStateUpsertOne {
-	return u.Update(func(s *IntegrationProviderStateUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -988,6 +965,9 @@ func (u *IntegrationProviderStateUpsertBulk) UpdateNewValues() *IntegrationProvi
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(integrationproviderstate.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(integrationproviderstate.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.IntegrationID(); exists {
 				s.SetIgnore(integrationproviderstate.FieldIntegrationID)
 			}
@@ -1034,20 +1014,6 @@ func (u *IntegrationProviderStateUpsertBulk) SetUpdatedAt(v time.Time) *Integrat
 func (u *IntegrationProviderStateUpsertBulk) UpdateUpdatedAt() *IntegrationProviderStateUpsertBulk {
 	return u.Update(func(s *IntegrationProviderStateUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IntegrationProviderStateUpsertBulk) SetWorkspaceID(v int64) *IntegrationProviderStateUpsertBulk {
-	return u.Update(func(s *IntegrationProviderStateUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IntegrationProviderStateUpsertBulk) UpdateWorkspaceID() *IntegrationProviderStateUpsertBulk {
-	return u.Update(func(s *IntegrationProviderStateUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

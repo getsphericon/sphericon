@@ -44,7 +44,7 @@ func TestAnEditWhoseQuotaLookupIsNotFoundIsNotAStaleRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	_, notFound := env.DB.Integration.Get(ctx, 999999)
+	_, notFound := env.Unscoped.Integration.Get(ctx, 999999)
 	missed := ent.IsNotFound(notFound)
 	require.True(t, missed)
 	bus := events.New(entclient.Core.New(env.SQLDB), time.Now)

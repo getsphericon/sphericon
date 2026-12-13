@@ -302,18 +302,6 @@ func (u *RuleVersionTriggerUpsert) UpdateUpdatedAt() *RuleVersionTriggerUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleVersionTriggerUpsert) SetWorkspaceID(v int64) *RuleVersionTriggerUpsert {
-	u.Set(ruleversiontrigger.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleVersionTriggerUpsert) UpdateWorkspaceID() *RuleVersionTriggerUpsert {
-	u.SetExcluded(ruleversiontrigger.FieldWorkspaceID)
-	return u
-}
-
 // SetVersionID sets the "version_id" field.
 func (u *RuleVersionTriggerUpsert) SetVersionID(v int64) *RuleVersionTriggerUpsert {
 	u.Set(ruleversiontrigger.FieldVersionID, v)
@@ -358,6 +346,9 @@ func (u *RuleVersionTriggerUpsertOne) UpdateNewValues() *RuleVersionTriggerUpser
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(ruleversiontrigger.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(ruleversiontrigger.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -400,20 +391,6 @@ func (u *RuleVersionTriggerUpsertOne) SetUpdatedAt(v time.Time) *RuleVersionTrig
 func (u *RuleVersionTriggerUpsertOne) UpdateUpdatedAt() *RuleVersionTriggerUpsertOne {
 	return u.Update(func(s *RuleVersionTriggerUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleVersionTriggerUpsertOne) SetWorkspaceID(v int64) *RuleVersionTriggerUpsertOne {
-	return u.Update(func(s *RuleVersionTriggerUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleVersionTriggerUpsertOne) UpdateWorkspaceID() *RuleVersionTriggerUpsertOne {
-	return u.Update(func(s *RuleVersionTriggerUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -630,6 +607,9 @@ func (u *RuleVersionTriggerUpsertBulk) UpdateNewValues() *RuleVersionTriggerUpse
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(ruleversiontrigger.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(ruleversiontrigger.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -673,20 +653,6 @@ func (u *RuleVersionTriggerUpsertBulk) SetUpdatedAt(v time.Time) *RuleVersionTri
 func (u *RuleVersionTriggerUpsertBulk) UpdateUpdatedAt() *RuleVersionTriggerUpsertBulk {
 	return u.Update(func(s *RuleVersionTriggerUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleVersionTriggerUpsertBulk) SetWorkspaceID(v int64) *RuleVersionTriggerUpsertBulk {
-	return u.Update(func(s *RuleVersionTriggerUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleVersionTriggerUpsertBulk) UpdateWorkspaceID() *RuleVersionTriggerUpsertBulk {
-	return u.Update(func(s *RuleVersionTriggerUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

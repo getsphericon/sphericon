@@ -35,7 +35,7 @@ func (d *delivery) cancel(id int64) (broadcasts.Cancelled, error) {
 
 // messages are the ids of the Outbound messages of a recipient's send.
 func (d *delivery) messages(recipientID int64) []int64 {
-	ids, err := d.env.DB.OutboundMessage.Query().
+	ids, err := d.env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.BroadcastRecipientID(recipientID)).IDs(d.t.Context())
 	require.NoError(d.t, err)
 	return ids
@@ -108,7 +108,7 @@ func TestASkippedRacingCancelLoses(t *testing.T) {
 	d.env.UnsubscribeFromBroadcasts(d.t.Context(), fixtures.ContactAliceEmail)
 	alice := d.recipient(fixtures.ContactAliceID)
 	cancelled := make(chan broadcasts.Cancelled, 1)
-	d.env.DB.OutboundMessage.Use(cancelAfterTheClaim(d, cancelled))
+	d.env.Unscoped.OutboundMessage.Use(cancelAfterTheClaim(d, cancelled))
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
 
@@ -124,21 +124,21 @@ func TestASkippedRacingCancelLoses(t *testing.T) {
 func TestAPlanRacingCancelSchedulesNothing(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	cancelled := make(chan broadcasts.Cancelled, 1)
-	d.env.DB.BroadcastRecipient.Use(cancelAfterTheClaim(d, cancelled))
+	d.env.Unscoped.BroadcastRecipient.Use(cancelAfterTheClaim(d, cancelled))
 
 	out, sched := d.runQueued(fixtures.BroadcastSendingID, nil)
 
 	testhelper.Receive(t, cancelled, "Cancel landed after the first Recipients were written")
 	assert.Equal(t, jobrun.Outcome{}, out, "the plan job is stale")
 	assert.Empty(t, sched.sends)
-	rows := d.env.DB.BroadcastRecipient.Query().
+	rows := d.env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSendingID)).Order(ent.Asc(broadcastrecipient.FieldContactID)).
 		AllX(d.t.Context())
 	planned := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 	assert.Subset(t, planned, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
 		"the plan wrote the audience's recipients before Cancel landed")
 	recipientIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
-	messages := d.env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).IDsX(d.t.Context())
+	messages := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).IDsX(d.t.Context())
 	assert.Empty(t, messages, "a cancelled recipient has no message")
 	stats := d.stats()
 	// The fixtures give Acme's sending Broadcast an audience of 31 eligible Contacts.
@@ -231,7 +231,7 @@ func TestAClaimLeftBehindAfterCancelIsWithdrawn(t *testing.T) {
 	bob := d.recipient(fixtures.ContactBobID)
 	_, err := d.cancel(fixtures.BroadcastSendingID)
 	require.NoError(t, err)
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetCancelledAt(time.Now().Add(-2 * time.Hour)).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetCancelledAt(time.Now().Add(-2 * time.Hour)).ExecX(d.t.Context())
 	d.claim(bob, time.Hour) // written an hour after Cancel, its lease run out
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, bob))
@@ -303,7 +303,7 @@ func TestCancelWritesNoRowForTheUnsent(t *testing.T) {
 	_, err := d.cancel(fixtures.BroadcastSendingID)
 	require.NoError(t, err)
 
-	rows, err := d.env.DB.BroadcastRecipient.Query().
+	rows, err := d.env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSendingID)).IDs(d.t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{alice}, rows)

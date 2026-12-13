@@ -67,7 +67,7 @@ func newModule(env *testhelper.TestEnv) *outboundmessages.Module {
 func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.Module {
 	mods := testhelper.Module[outboundmessages.Modules](env)
 	mods.Chats = bindings.NewChats(env.Bus, now)
-	mods.Limits = providerlimit.New(env.DB, now)
+	mods.Limits = providerlimit.New(env.Unscoped, now)
 	mods.Standing = integrations.NewStanding(now)
 	mods.Caps = frequencycap.New(env.Bus, now)
 	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
@@ -99,7 +99,7 @@ func transactional(key, to string) outboundmessages.Request {
 
 func marketing(t *testing.T, env *testhelper.TestEnv, key string, contactID int64) outboundmessages.Request {
 	t.Helper()
-	c := env.DB.Contact.GetX(t.Context(), contactID)
+	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	return outboundmessages.Request{
 		Key:         key,
 		Destination: *c.Email,
@@ -151,7 +151,7 @@ func withBody(req outboundmessages.Request, body string) outboundmessages.Reques
 // other rows, so tests never assume an empty table).
 func byKey(t *testing.T, env *testhelper.TestEnv, key string) *ent.OutboundMessage {
 	t.Helper()
-	return env.DB.OutboundMessage.Query().
+	return env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(key)).
 		OnlyX(t.Context())
 }
@@ -188,7 +188,7 @@ func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 	assert.Empty(t, msgs[0].ListUnsubscribeURL, "transactional carries no unsubscribe header")
 	assert.NotContains(t, msgs[0].HTML, "unsubscribe")
 
-	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.Equal(t, outboundmessage.StatusSent, row.Status)
 	assert.Equal(t, outboundmessage.KindTransactional, row.Kind)
 	require.NotNil(t, row.SendingDomain)
@@ -226,7 +226,7 @@ func TestSuppressedDestinationIsSkippedEvenForTransactional(t *testing.T) {
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.Suppressed, res.SkippedReason)
 	assert.Empty(t, env.CustomerMail.Messages())
-	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.Equal(t, outboundmessage.StatusSkipped, row.Status, "the skip is recorded")
 	sent := sentEvents(t, env, res.MessageID)
 	assert.Empty(t, sent)
@@ -261,7 +261,7 @@ func TestMarketingCarriesFooterAndOneClickHeader(t *testing.T) {
 	msg := env.CustomerMail.Messages()[0]
 	assert.Contains(t, msg.HTML, "unsubscribe", "footer link")
 	assert.Contains(t, msg.ListUnsubscribeURL, "/e/u/", "RFC 8058 one-click URL")
-	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	require.NotNil(t, row.SendingSource)
 	assert.Equal(t, sendingsource.KindBroadcasts, *row.SendingSource)
 	require.NotNil(t, row.ContactID)
@@ -289,7 +289,7 @@ func TestRenderErrorIsAPermanentFailureOfThatMessage(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)
 	assert.Empty(t, env.CustomerMail.Messages(), "the raw template is never sent")
-	assert.Equal(t, outboundmessage.StatusFailed, env.DB.OutboundMessage.GetX(ctx, res.MessageID).Status)
+	assert.Equal(t, outboundmessage.StatusFailed, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).Status)
 }
 
 func TestSuspendedWorkspaceIsHeldNotConsumed(t *testing.T) {
@@ -390,7 +390,7 @@ func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
+	env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
 		SetProviderEnforcement(providers.EnforcementShutdown).ExecX(ctx)
 
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:stopped", "a@example.com"))
@@ -399,7 +399,7 @@ func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	assert.Equal(t, holdreason.ProviderStopped, res.Hold)
 	assert.Empty(t, env.CustomerMail.Messages(), "nothing is handed to a stopped account")
 
-	env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).ClearProviderEnforcement().ExecX(ctx)
+	env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).ClearProviderEnforcement().ExecX(ctx)
 	res, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:stopped", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome, "the same Request goes out once the account sends again")
@@ -477,14 +477,14 @@ func TestPreflightReportsHoldsWithoutRecording(t *testing.T) {
 	ctx := t.Context()
 	m := newModule(env)
 
-	before := env.DB.OutboundMessage.Query().IDsX(ctx)
+	before := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 	hold, err := m.Preflight(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.EmailContent{}, nil)
 	require.NoError(t, err)
 	assert.Empty(t, hold)
 	hold, err = m.Preflight(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.EmailContent{FromEmail: "x@news.acme.com"}, nil)
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.UnverifiedDomain, hold)
-	after := env.DB.OutboundMessage.Query().IDsX(ctx)
+	after := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 	assert.ElementsMatch(t, before, after, "a preflight records nothing")
 }
 
@@ -507,7 +507,7 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	before := env.DB.OutboundMessage.Query().IDsX(ctx)
+	before := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 
 	// Even a suppressed address can be the target of an explicit author preview.
 	res, err := m.SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TestRequest{To: suppressd,
@@ -518,7 +518,7 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	msgs := env.CustomerMail.Messages()
 	require.Equal(t, []string{suppressd}, testhelper.MailRecipients(msgs))
 	assert.Empty(t, msgs[0].ListUnsubscribeURL, "a preview carries no unsubscribe header")
-	after := env.DB.OutboundMessage.Query().IDsX(ctx)
+	after := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 	assert.ElementsMatch(t, before, after, "a test send records no Outbound message")
 	sent := sentEvents(t, env, 0)
 	assert.Empty(t, sent)
@@ -569,7 +569,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	s := &reentrantSender{EmailSender: env.CustomerMail}
 	s.onSend = func() {
 		// The outer attempt is "slow": its lease is expired, and a retry takes over.
-		env.DB.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:fence")).
+		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:fence")).
 			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		second, secondErr = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	}
@@ -594,7 +594,7 @@ func TestSendRefusesAForeignContactReference(t *testing.T) {
 
 	_, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
-	claimed := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:foreign-contact")).IDsX(t.Context())
+	claimed := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:foreign-contact")).IDsX(t.Context())
 	assert.Empty(t, claimed)
 }
 
@@ -613,7 +613,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
-	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.Nil(t, row.ContactID)
 	assert.Empty(t, row.Destination)
 	assert.Nil(t, row.Subject)
@@ -621,7 +621,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	envelopes := env.QueuedMessages(t, systemevent.EmailSent)
 	envelopeIDs := lo.Map(envelopes, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.ID })
 	require.Equal(t, []string{queued.Envelope.ID}, envelopeIDs)
-	sent := env.DB.Event.Query().Where(event.SourceID(queued.Envelope.SourceID())).OnlyX(ctx)
+	sent := env.Unscoped.Event.Query().Where(event.SourceID(queued.Envelope.SourceID())).OnlyX(ctx)
 	assert.Nil(t, sent.ContactID)
 	assert.Empty(t, sent.Email)
 }

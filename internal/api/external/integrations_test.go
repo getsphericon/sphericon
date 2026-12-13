@@ -25,7 +25,7 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "integrations:read is required")
 
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(14).SetMaxPerDay(50000).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(14).SetMaxPerDay(50000).ExecX(ctx)
 
 	list, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
@@ -110,7 +110,7 @@ func TestExternalIntegrationsListRedactsSecrets(t *testing.T) {
 			assert.NotContains(t, []string{"configEncrypted", "secret", "password", "secretAccessKey"}, key)
 		}
 	}
-	for _, row := range env.DB.Integration.Query().AllX(ctx) {
+	for _, row := range env.Unscoped.Integration.Query().AllX(ctx) {
 		assert.NotContains(t, string(body), row.ConfigEncrypted, "the sealed config is not echoed")
 	}
 	for _, needle := range []string{"AKIAEXAMPLE", "secretAccessKey", "password"} {

@@ -61,9 +61,9 @@ func TestReencryptRacingARuleEditKeepsTheEdit(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
-	draft := env.DB.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID)
+	draft := env.Unscoped.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID)
 	rotation, retired := rotated(t)
-	env.DB.RuleVersion.Intercept(raceOnRead(func(v *ent.RuleVersion) int64 { return v.ID }, draft.ID, func() {
+	env.Unscoped.RuleVersion.Intercept(raceOnRead(func(v *ent.RuleVersion) int64 { return v.ID }, draft.ID, func() {
 		_, err := module.Update(ctx, acme, fixtures.RuleSealedDraftID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleSealedDraftID)), Actions: &[]ruleaction.Action{{
 			Type: ruleaction.HTTP, ID: draft.Actions[0].ID, Body: `{"v":2}`,
 		}}})
@@ -73,7 +73,7 @@ func TestReencryptRacingARuleEditKeepsTheEdit(t *testing.T) {
 	_, err := reencrypt(ctx, env, rotation, &bytes.Buffer{})
 	require.NoError(t, err)
 
-	stored := env.DB.RuleVersion.GetX(ctx, draft.ID).Actions
+	stored := env.Unscoped.RuleVersion.GetX(ctx, draft.ID).Actions
 	storedIDs := lo.Map(stored, func(a ruleaction.Action, _ int) string { return a.ID })
 	require.Equal(t, []string{draft.Actions[0].ID}, storedIDs)
 	assert.JSONEq(t, `{"v":2}`, stored[0].Body, "the edit stays")
@@ -89,9 +89,9 @@ func TestReencryptRacingAnAutomationEditKeepsTheEdit(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	module := testhelper.Module[*automations.Module](env)
-	draft := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationSealedDraftVersionID)
+	draft := env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationSealedDraftVersionID)
 	rotation, retired := rotated(t)
-	env.DB.AutomationVersion.Intercept(raceOnRead(func(v *ent.AutomationVersion) int64 { return v.ID }, draft.ID, func() {
+	env.Unscoped.AutomationVersion.Intercept(raceOnRead(func(v *ent.AutomationVersion) int64 { return v.ID }, draft.ID, func() {
 		_, err := module.Update(ctx, acme, fixtures.AutomationSealedDraftID, automations.UpdateInput{Revision: new(env.AutomationRevision(ctx, t, fixtures.AutomationSealedDraftID)), Steps: new(automationstep.Root(automationstep.Step{
 			ID: draft.Steps.Steps[0].ID, Payload: automationstep.HTTP{Name: "notify", Body: `{"v":2}`},
 		}))})
@@ -101,7 +101,7 @@ func TestReencryptRacingAnAutomationEditKeepsTheEdit(t *testing.T) {
 	_, err := reencrypt(ctx, env, rotation, &bytes.Buffer{})
 	require.NoError(t, err)
 
-	stored := env.DB.AutomationVersion.GetX(ctx, draft.ID).Steps.Steps
+	stored := env.Unscoped.AutomationVersion.GetX(ctx, draft.ID).Steps.Steps
 	storedIDs := lo.Map(stored, func(s automationstep.Step, _ int) automationstep.ID { return s.ID })
 	require.Equal(t, []automationstep.ID{draft.Steps.Steps[0].ID}, storedIDs)
 
@@ -121,7 +121,7 @@ func TestReencryptGoesOnPastADraftRevertedMeanwhile(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
 	rotation, retired := rotated(t)
-	env.DB.Rule.Intercept(raceOnRead(func(r *ent.Rule) int64 { return r.ID }, fixtures.RuleTagClickedID, func() {
+	env.Unscoped.Rule.Intercept(raceOnRead(func(r *ent.Rule) int64 { return r.ID }, fixtures.RuleTagClickedID, func() {
 		_, err := module.Revert(ctx, acme, fixtures.RuleTagClickedID, new(testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleTagClickedID)))
 		require.NoError(t, err)
 	}))
@@ -129,8 +129,8 @@ func TestReencryptGoesOnPastADraftRevertedMeanwhile(t *testing.T) {
 	_, err := reencrypt(ctx, env, rotation, &bytes.Buffer{})
 
 	require.NoError(t, err)
-	assert.False(t, env.DB.RuleVersion.Query().Where(ruleversion.ID(fixtures.RuleTagClickedDraftVersionID)).ExistX(ctx), "the draft was reverted")
-	sealed := env.DB.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID).Actions
+	assert.False(t, env.Unscoped.RuleVersion.Query().Where(ruleversion.ID(fixtures.RuleTagClickedDraftVersionID)).ExistX(ctx), "the draft was reverted")
+	sealed := env.Unscoped.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID).Actions
 	_, err = retired.Decrypt(sealed[0].URL)
 	require.NoError(t, err, "a version after the reverted one is sealed under the new key")
 }
@@ -143,7 +143,7 @@ func TestReencryptDuringAnEditLeavesTheDraftToTheNextRun(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
-	draft := env.DB.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID)
+	draft := env.Unscoped.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID)
 	revision := testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleSealedDraftID)
 	rotation, retired := rotated(t)
 	var during []secrets.Count
@@ -174,7 +174,7 @@ func TestReencryptDuringAnEditLeavesTheDraftToTheNextRun(t *testing.T) {
 	assert.Positive(t, left, "the draft is left to the next run")
 	_, err = reencrypt(ctx, env, rotation, &bytes.Buffer{})
 	require.NoError(t, err)
-	stored := env.DB.RuleVersion.GetX(ctx, draft.ID).Actions
+	stored := env.Unscoped.RuleVersion.GetX(ctx, draft.ID).Actions
 	assert.JSONEq(t, `{"v":2}`, stored[0].Body, "the edit stays")
 	_, err = retired.Decrypt(stored[0].URL)
 	require.NoError(t, err, "the next run seals the edited draft")

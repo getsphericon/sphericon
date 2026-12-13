@@ -47,8 +47,8 @@ func testSendOverHTTP(t *testing.T, env *testhelper.TestEnv, email, to string) *
 func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	messagesBefore := env.DB.OutboundMessage.Query().IDsX(t.Context())
-	sentEventsBefore := env.DB.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
+	messagesBefore := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
+	sentEventsBefore := env.Unscoped.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
 
 	res, err := testSendAsJane(env, c, fixtures.OwnerJaneEmail)
 	require.NoError(t, err)
@@ -61,9 +61,9 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 	require.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
 	assert.Equal(t, testhelper.SystemFrom, sent[0].From)
 	assert.Empty(t, env.CustomerMail.Messages(), "no Integration is involved")
-	messagesAfter := env.DB.OutboundMessage.Query().IDsX(t.Context())
+	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, messagesBefore, messagesAfter, "a Test send leaves no Outbound message")
-	sentEventsAfter := env.DB.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
+	sentEventsAfter := env.Unscoped.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
 	assert.ElementsMatch(t, sentEventsBefore, sentEventsAfter, "and no email.sent Event")
 }
 
@@ -196,7 +196,7 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 func TestSiteTestSendOfABroadcastOnATestInboxIsCapturedEvenToAnotherAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastGlobexID).SetIntegrationID(fixtures.IntegrationGlobexInboxID).ExecX(t.Context())
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastGlobexID).SetIntegrationID(fixtures.IntegrationGlobexInboxID).ExecX(t.Context())
 
 	res, err := testSendAsJane(env, c, "stranger@example.com")
 	require.NoError(t, err)

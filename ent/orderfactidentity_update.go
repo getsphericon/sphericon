@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // OrderFactIdentityUpdate is the builder for updating OrderFactIdentity entities.
@@ -36,34 +35,9 @@ func (_u *OrderFactIdentityUpdate) SetUpdatedAt(v time.Time) *OrderFactIdentityU
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OrderFactIdentityUpdate) SetWorkspaceID(v int64) *OrderFactIdentityUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OrderFactIdentityUpdate) SetNillableWorkspaceID(v *int64) *OrderFactIdentityUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OrderFactIdentityUpdate) SetWorkspace(v *Workspace) *OrderFactIdentityUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the OrderFactIdentityMutation object of the builder.
 func (_u *OrderFactIdentityUpdate) Mutation() *OrderFactIdentityMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OrderFactIdentityUpdate) ClearWorkspace() *OrderFactIdentityUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -134,35 +108,6 @@ func (_u *OrderFactIdentityUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.CurrencyCleared() {
 		_spec.ClearField(orderfactidentity.FieldCurrency, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orderfactidentity.WorkspaceTable,
-			Columns: []string{orderfactidentity.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orderfactidentity.WorkspaceTable,
-			Columns: []string{orderfactidentity.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -191,34 +136,9 @@ func (_u *OrderFactIdentityUpdateOne) SetUpdatedAt(v time.Time) *OrderFactIdenti
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OrderFactIdentityUpdateOne) SetWorkspaceID(v int64) *OrderFactIdentityUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OrderFactIdentityUpdateOne) SetNillableWorkspaceID(v *int64) *OrderFactIdentityUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OrderFactIdentityUpdateOne) SetWorkspace(v *Workspace) *OrderFactIdentityUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the OrderFactIdentityMutation object of the builder.
 func (_u *OrderFactIdentityUpdateOne) Mutation() *OrderFactIdentityMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OrderFactIdentityUpdateOne) ClearWorkspace() *OrderFactIdentityUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the OrderFactIdentityUpdate builder.
@@ -318,35 +238,6 @@ func (_u *OrderFactIdentityUpdateOne) sqlSave(ctx context.Context) (_node *Order
 	}
 	if _u.mutation.CurrencyCleared() {
 		_spec.ClearField(orderfactidentity.FieldCurrency, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orderfactidentity.WorkspaceTable,
-			Columns: []string{orderfactidentity.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orderfactidentity.WorkspaceTable,
-			Columns: []string{orderfactidentity.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &OrderFactIdentity{config: _u.config}

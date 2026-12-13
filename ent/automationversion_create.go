@@ -514,18 +514,6 @@ func (u *AutomationVersionUpsert) UpdateUpdatedAt() *AutomationVersionUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationVersionUpsert) SetWorkspaceID(v int64) *AutomationVersionUpsert {
-	u.Set(automationversion.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationVersionUpsert) UpdateWorkspaceID() *AutomationVersionUpsert {
-	u.SetExcluded(automationversion.FieldWorkspaceID)
-	return u
-}
-
 // SetAutomationID sets the "automation_id" field.
 func (u *AutomationVersionUpsert) SetAutomationID(v int64) *AutomationVersionUpsert {
 	u.Set(automationversion.FieldAutomationID, v)
@@ -708,6 +696,9 @@ func (u *AutomationVersionUpsertOne) UpdateNewValues() *AutomationVersionUpsertO
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(automationversion.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(automationversion.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Version(); exists {
 			s.SetIgnore(automationversion.FieldVersion)
 		}
@@ -753,20 +744,6 @@ func (u *AutomationVersionUpsertOne) SetUpdatedAt(v time.Time) *AutomationVersio
 func (u *AutomationVersionUpsertOne) UpdateUpdatedAt() *AutomationVersionUpsertOne {
 	return u.Update(func(s *AutomationVersionUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationVersionUpsertOne) SetWorkspaceID(v int64) *AutomationVersionUpsertOne {
-	return u.Update(func(s *AutomationVersionUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationVersionUpsertOne) UpdateWorkspaceID() *AutomationVersionUpsertOne {
-	return u.Update(func(s *AutomationVersionUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1144,6 +1121,9 @@ func (u *AutomationVersionUpsertBulk) UpdateNewValues() *AutomationVersionUpsert
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(automationversion.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(automationversion.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Version(); exists {
 				s.SetIgnore(automationversion.FieldVersion)
 			}
@@ -1190,20 +1170,6 @@ func (u *AutomationVersionUpsertBulk) SetUpdatedAt(v time.Time) *AutomationVersi
 func (u *AutomationVersionUpsertBulk) UpdateUpdatedAt() *AutomationVersionUpsertBulk {
 	return u.Update(func(s *AutomationVersionUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationVersionUpsertBulk) SetWorkspaceID(v int64) *AutomationVersionUpsertBulk {
-	return u.Update(func(s *AutomationVersionUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationVersionUpsertBulk) UpdateWorkspaceID() *AutomationVersionUpsertBulk {
-	return u.Update(func(s *AutomationVersionUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

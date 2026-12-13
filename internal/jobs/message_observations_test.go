@@ -44,7 +44,7 @@ func TestMessageProjectionsKeepEarliestObservationsDespiteHandlingOrderAndWorker
 	expect := func(at time.Time) {
 		t.Helper()
 		env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-		msg := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+		msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 		for field, stamp := range map[string]*time.Time{"opened_at": msg.OpenedAt, "clicked_at": msg.ClickedAt, "delivered_at": msg.DeliveredAt, "bounced_at": msg.BouncedAt, "complained_at": msg.ComplainedAt} {
 			require.NotNil(t, stamp, field)
 			assert.True(t, at.Equal(*stamp), "%s retains the earliest accepted observation", field)
@@ -52,7 +52,7 @@ func TestMessageProjectionsKeepEarliestObservationsDespiteHandlingOrderAndWorker
 	}
 	publish(first)
 	publish(later)
-	before := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	before := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 	assert.Nil(t, before.OpenedAt, "publication leaves the report to its consumer")
 	now = later.Add(time.Hour)
 	env.PerformEnqueuedJobsNewestFirst(t, jobs.MessageObservationArgs{})
@@ -72,10 +72,10 @@ func TestAnonymousObservationsSurviveErasureInEitherHandlingOrder(t *testing.T) 
 		t.Run(name, func(t *testing.T) {
 			at := time.Date(2026, 11, 7, 10, 0, 0, 0, time.UTC)
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-			require.NoError(t, env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageErasableTransactionalID).ClearContactID().Exec(t.Context()))
+			require.NoError(t, env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageErasableTransactionalID).ClearContactID().Exec(t.Context()))
 			ids := []int64{fixtures.OutboundMessageErasableBroadcastID, fixtures.OutboundMessageErasableTransactionalID, fixtures.OutboundMessageErasableAutomationID}
 			for _, id := range ids {
-				msg := env.DB.OutboundMessage.GetX(t.Context(), id)
+				msg := env.Unscoped.OutboundMessage.GetX(t.Context(), id)
 				contactID := lo.FromPtr(msg.ContactID)
 				require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{
 					Action: systemevent.EmailOpened, WorkspaceID: fixtures.InitechID, ContactID: contactID,
@@ -98,7 +98,7 @@ func TestAnonymousObservationsSurviveErasureInEitherHandlingOrder(t *testing.T) 
 			require.NoError(t, err)
 			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 			for _, id := range ids {
-				msg := env.DB.OutboundMessage.GetX(t.Context(), id)
+				msg := env.Unscoped.OutboundMessage.GetX(t.Context(), id)
 				assert.Nil(t, msg.ContactID)
 				assert.Empty(t, msg.Destination)
 				require.NotNil(t, msg.OpenedAt)
@@ -117,6 +117,6 @@ func TestMessageObservationCannotUpdateAnotherWorkspace(t *testing.T) {
 		OutboundMessageID: fixtures.OutboundMessageTrackingSampleID,
 	}))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	msg := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 	assert.Nil(t, msg.OpenedAt)
 }

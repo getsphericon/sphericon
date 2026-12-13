@@ -145,7 +145,7 @@ func TestABranchTakesTheFirstPathWhoseConditionHolds(t *testing.T) {
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
 			rec := recordOf(t, env, runID, branch.ID)
-			run := env.DB.AutomationRun.GetX(t.Context(), runID)
+			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 			assert.Equal(t, automationsteprecord.OutcomePath, lo.FromPtr(rec.Outcome))
 			assert.Equal(t, tc.want, tookPath(rec))
 			assert.Equal(t, tc.outcomes, rec.PathOutcomes)

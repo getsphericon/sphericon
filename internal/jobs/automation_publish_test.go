@@ -60,7 +60,7 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 	assert.Empty(t, runIDs, "the draft's Trigger enrolls nobody")
 	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
-	run, err := env.DB.AutomationRun.Get(ctx, runID)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AutomationJobsGreetingVersionID, run.VersionID, "the Enrollment begins on the live version")
 
@@ -93,7 +93,7 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 
 	assert.ElementsMatch(t, []string{"Hi Alice", "Hi Alice", "Hijacked"}, subjectsOf(fs), "Alice finishes the old version, Bob gets the new one")
 	assert.ElementsMatch(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
-	stayed, err := env.DB.AutomationRun.Get(ctx, inFlight)
+	stayed, err := env.Unscoped.AutomationRun.Get(ctx, inFlight)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AutomationJobsGreetingVersionID, stayed.VersionID)
 }

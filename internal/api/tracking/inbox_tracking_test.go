@@ -43,7 +43,7 @@ func TestOpeningAndFollowingALinkOfACapturedMessageIsTrackedLikeAnyOther(t *test
 	require.NoError(t, err)
 
 	env.DeliverQueuedBroadcasts(t)
-	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexReaderEmail)).OnlyX(ctx)
+	kept := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexReaderEmail)).OnlyX(ctx)
 	pixel := capturedPixel.FindString(kept.HTML)
 	click := capturedClick.FindString(kept.HTML)
 	require.NotEmpty(t, pixel, "the message carries the open pixel")

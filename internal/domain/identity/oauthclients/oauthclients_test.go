@@ -71,7 +71,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	}
 	// The codes minted for this test's request: the fixtures hold codes of their own.
 	codes := func() int {
-		n, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge)).Count(t.Context())
+		n, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge)).Count(t.Context())
 		require.NoError(t, err)
 		return n
 	}
@@ -113,7 +113,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEmpty(t, u.Query().Get("code"))
 	assert.Equal(t, "st", u.Query().Get("state"))
-	stored, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge)).Only(t.Context())
+	stored, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"contacts:read"}, stored.Scopes)
 	assert.EqualValues(t, fixtures.AcmeID, stored.WorkspaceID)
@@ -147,7 +147,7 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 
 	require.ErrorIs(t, notMember, workspaces.ErrNotFound)
 	require.ErrorIs(t, none, workspaces.ErrNotFound)
-	minted, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).IDs(t.Context())
+	minted, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, minted)
 }
@@ -177,18 +177,18 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 	} {
 		c := good
 		mutate(&c)
-		_, err := clients.ClaimCodeIn(t.Context(), env.DB, c)
+		_, err := clients.ClaimCodeIn(t.Context(), env.Unscoped, c)
 		require.ErrorIs(t, err, oauthclients.ErrInvalidGrant, name)
 	}
 
-	grant, err := clients.ClaimCodeIn(t.Context(), env.DB, good)
+	grant, err := clients.ClaimCodeIn(t.Context(), env.Unscoped, good)
 	require.NoError(t, err, "no refused claim spent the code")
 	assert.EqualValues(t, fixtures.AcmeID, grant.WorkspaceID)
 	assert.EqualValues(t, fixtures.AcmeOwnerMembershipID, grant.MembershipID)
 	assert.Equal(t, []string{"contacts:read"}, grant.Scopes)
 	assert.Equal(t, "Fixture Connector", grant.Edges.Client.Name)
 
-	_, err = clients.ClaimCodeIn(t.Context(), env.DB, good)
+	_, err = clients.ClaimCodeIn(t.Context(), env.Unscoped, good)
 	require.ErrorIs(t, err, oauthclients.ErrInvalidGrant, "a code is spent once")
 }
 

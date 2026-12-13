@@ -24,7 +24,7 @@ func TestExternalContactsEraseByEmailErasesTheContact(t *testing.T) {
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 
-	gone, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
+	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, gone)
 }
@@ -68,7 +68,7 @@ func TestExternalContactsEraseByVisitorOfAContactErasesTheContact(t *testing.T) 
 		VisitorId: externalapi.NewOptString("vis-erasable-laptop"),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
-	gone, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
+	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, gone)
 }
@@ -82,7 +82,7 @@ func TestExternalContactErasuresByIDErasesTheContact(t *testing.T) {
 		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactErasableID)),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
-	gone, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
+	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, gone)
 }

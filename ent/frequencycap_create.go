@@ -322,18 +322,6 @@ func (u *FrequencyCapUpsert) UpdateUpdatedAt() *FrequencyCapUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *FrequencyCapUpsert) SetWorkspaceID(v int64) *FrequencyCapUpsert {
-	u.Set(frequencycap.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *FrequencyCapUpsert) UpdateWorkspaceID() *FrequencyCapUpsert {
-	u.SetExcluded(frequencycap.FieldWorkspaceID)
-	return u
-}
-
 // SetMaxMessages sets the "max_messages" field.
 func (u *FrequencyCapUpsert) SetMaxMessages(v int) *FrequencyCapUpsert {
 	u.Set(frequencycap.FieldMaxMessages, v)
@@ -402,6 +390,9 @@ func (u *FrequencyCapUpsertOne) UpdateNewValues() *FrequencyCapUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(frequencycap.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(frequencycap.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Channel(); exists {
 			s.SetIgnore(frequencycap.FieldChannel)
 		}
@@ -450,20 +441,6 @@ func (u *FrequencyCapUpsertOne) SetUpdatedAt(v time.Time) *FrequencyCapUpsertOne
 func (u *FrequencyCapUpsertOne) UpdateUpdatedAt() *FrequencyCapUpsertOne {
 	return u.Update(func(s *FrequencyCapUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *FrequencyCapUpsertOne) SetWorkspaceID(v int64) *FrequencyCapUpsertOne {
-	return u.Update(func(s *FrequencyCapUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *FrequencyCapUpsertOne) UpdateWorkspaceID() *FrequencyCapUpsertOne {
-	return u.Update(func(s *FrequencyCapUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -708,6 +685,9 @@ func (u *FrequencyCapUpsertBulk) UpdateNewValues() *FrequencyCapUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(frequencycap.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(frequencycap.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Channel(); exists {
 				s.SetIgnore(frequencycap.FieldChannel)
 			}
@@ -757,20 +737,6 @@ func (u *FrequencyCapUpsertBulk) SetUpdatedAt(v time.Time) *FrequencyCapUpsertBu
 func (u *FrequencyCapUpsertBulk) UpdateUpdatedAt() *FrequencyCapUpsertBulk {
 	return u.Update(func(s *FrequencyCapUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *FrequencyCapUpsertBulk) SetWorkspaceID(v int64) *FrequencyCapUpsertBulk {
-	return u.Update(func(s *FrequencyCapUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *FrequencyCapUpsertBulk) UpdateWorkspaceID() *FrequencyCapUpsertBulk {
-	return u.Update(func(s *FrequencyCapUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

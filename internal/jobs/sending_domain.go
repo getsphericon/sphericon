@@ -38,13 +38,13 @@ func (VerifySendingDomainArgs) InsertOpts() river.InsertOpts {
 type VerifySendingDomainWorker struct {
 	river.WorkerDefaults[VerifySendingDomainArgs]
 
-	ent     *ent.Client
+	ent     *ent.Unscoped
 	domains *sendingdomains.Module
 }
 
 // NewVerifySendingDomainWorker builds the worker that verifies one Sending domain.
-func NewVerifySendingDomainWorker(client *ent.Client, domains *sendingdomains.Module) *VerifySendingDomainWorker {
-	return &VerifySendingDomainWorker{ent: client, domains: domains}
+func NewVerifySendingDomainWorker(unscoped *ent.Unscoped, domains *sendingdomains.Module) *VerifySendingDomainWorker {
+	return &VerifySendingDomainWorker{ent: unscoped, domains: domains}
 }
 
 // Work reads the domain's Workspace by its id, before any scope exists, and checks it in that
@@ -105,16 +105,18 @@ func (VerifyTrackingDomainArgs) InsertOpts() river.InsertOpts {
 type VerifyTrackingDomainWorker struct {
 	river.WorkerDefaults[VerifyTrackingDomainArgs]
 
+	ent *ent.Unscoped
 	mod *trackingdomains.Module
 }
 
 // NewVerifyTrackingDomainWorker builds the worker that checks one Tracking domain.
-func NewVerifyTrackingDomainWorker(mod *trackingdomains.Module) *VerifyTrackingDomainWorker {
-	return &VerifyTrackingDomainWorker{mod: mod}
+func NewVerifyTrackingDomainWorker(unscoped *ent.Unscoped, mod *trackingdomains.Module) *VerifyTrackingDomainWorker {
+	return &VerifyTrackingDomainWorker{ent: unscoped, mod: mod}
 }
 
+// Work checks the host in the scope of the Workspace the job names.
 func (w *VerifyTrackingDomainWorker) Work(ctx context.Context, job *river.Job[VerifyTrackingDomainArgs]) error {
-	return w.mod.Recheck(ctx, job.Args.TrackingDomainID)
+	return w.mod.Recheck(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.TrackingDomainID)
 }
 
 type RecheckTrackingDomainsArgs struct{}
@@ -163,17 +165,19 @@ func (VerifyJoinDomainArgs) InsertOpts() river.InsertOpts {
 type VerifyJoinDomainWorker struct {
 	river.WorkerDefaults[VerifyJoinDomainArgs]
 
+	ent *ent.Unscoped
 	mod *joindomains.Module
 }
 
 // NewVerifyJoinDomainWorker builds the worker that verifies one Join domain.
-func NewVerifyJoinDomainWorker(mod *joindomains.Module) *VerifyJoinDomainWorker {
-	return &VerifyJoinDomainWorker{mod: mod}
+func NewVerifyJoinDomainWorker(unscoped *ent.Unscoped, mod *joindomains.Module) *VerifyJoinDomainWorker {
+	return &VerifyJoinDomainWorker{ent: unscoped, mod: mod}
 }
 
-// Work re-checks one domain. The Owners' mail is sent by the module, best-effort.
+// Work re-checks one domain in the scope of the Workspace the job names. The Owners' mail is sent by
+// the module, best-effort.
 func (w *VerifyJoinDomainWorker) Work(ctx context.Context, job *river.Job[VerifyJoinDomainArgs]) error {
-	_, err := w.mod.Recheck(ctx, job.Args.JoinDomainID)
+	_, err := w.mod.Recheck(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.JoinDomainID)
 	return err
 }
 

@@ -50,7 +50,7 @@ func TestMCPEnrollmentsMarkTheKeptResponseUntrusted(t *testing.T) {
 	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
 	require.NoError(t, err)
 	handAlice(t, env, "trial.started", nil)
-	runID, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).OnlyID(ctx)
+	runID, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).OnlyID(ctx)
 	require.NoError(t, err)
 	body, err := json.Marshal(map[string]any{"note": injection})
 	require.NoError(t, err)

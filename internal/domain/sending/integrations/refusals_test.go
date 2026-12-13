@@ -55,7 +55,7 @@ func defaultSavedJustBefore() ent.Hook {
 			if ok && im.Op().Is(ent.OpCreate) && !raced {
 				raced = true
 				// test writes: the default a concurrent request saves between this one's clear and its insert
-				im.Client().Integration.Create().SetWorkspaceID(fixtures.AcmeID).SetName("Saved meanwhile").
+				testhelper.UnscopedOf(im.Client()).Integration.Create().SetWorkspaceID(fixtures.AcmeID).SetName("Saved meanwhile").
 					SetChannel(channels.Email).SetProvider(providers.SMTP).SetConfigEncrypted("{}").
 					SetIngestKey("omik_test_savedmeanwhile").SetIsDefault(true).ExecX(ctx)
 			}

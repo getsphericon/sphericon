@@ -35,7 +35,7 @@ func TestAClaimTakenOverKeepsTheWaitOfTheAttemptThatTookIt(t *testing.T) {
 	s := &reentrantSender{EmailSender: env.CustomerMail}
 	s.onSend = func() {
 		// The first attempt outlives its lease, and the step's next attempt takes its claim over.
-		env.DB.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(retry.Key)).
+		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(retry.Key)).
 			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		taken, takenErr = m.Send(ctx, acme(env), retry)
 	}
@@ -60,15 +60,15 @@ func TestARecipientGivenUpBeforeAClaimKeepsItsWait(t *testing.T) {
 	ctx := t.Context()
 	since := time.Now().Add(-3 * time.Hour).Truncate(time.Microsecond)
 	id := env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID)
-	env.DB.BroadcastRecipient.UpdateOneID(id).SetDeferredSince(since).SetDeferralCause(deferralcause.ProviderLimit).
+	env.Unscoped.BroadcastRecipient.UpdateOneID(id).SetDeferredSince(since).SetDeferralCause(deferralcause.ProviderLimit).
 		SetDeferredUntil(time.Now()).ExecX(ctx)
-	rec := env.DB.BroadcastRecipient.GetX(ctx, id)
+	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, id)
 
 	res, err := newModule(env).FailRecipient(ctx, acme(env), outboundmessages.Failure{Recipient: rec, Cause: errors.New("content did not render")})
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)
-	msg := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	msg := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	require.NotNil(t, msg.DeferredSince)
 	assert.True(t, since.Equal(*msg.DeferredSince), "since when: %s", msg.DeferredSince)
 	assert.Equal(t, deferralcause.ProviderLimit, lo.FromPtr(msg.DeferralCause))

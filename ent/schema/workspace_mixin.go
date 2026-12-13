@@ -20,7 +20,7 @@ type WorkspaceMixin struct {
 
 func (WorkspaceMixin) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64(WorkspaceColumn),
+		field.Int64(WorkspaceColumn).Immutable(),
 	}
 }
 
@@ -30,6 +30,7 @@ func (m WorkspaceMixin) Edges() []ent.Edge {
 			Ref(m.Ref).
 			Field(WorkspaceColumn).
 			Required().
+			Immutable().
 			Unique(),
 	}
 }

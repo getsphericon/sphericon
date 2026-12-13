@@ -33,9 +33,9 @@ func TestAnErasureKeepsTheTrackingRefusalOfANumberByItsHash(t *testing.T) {
 	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactTexterID})
 	require.NoError(t, err)
 
-	named, err := env.DB.EngagementTrackingConsent.Query().Where(engagementtrackingconsent.Destination(fixtures.ContactTexterPhone)).Exist(ctx)
+	named, err := env.Unscoped.EngagementTrackingConsent.Query().Where(engagementtrackingconsent.Destination(fixtures.ContactTexterPhone)).Exist(ctx)
 	require.NoError(t, err)
-	kept, err := env.DB.EngagementTrackingConsent.Query().Where(
+	kept, err := env.Unscoped.EngagementTrackingConsent.Query().Where(
 		engagementtrackingconsent.ChannelEQ(channels.SMS), engagementtrackingconsent.Destination(sha256Hex(fixtures.ContactTexterPhone)),
 	).Only(ctx)
 	require.NoError(t, err)

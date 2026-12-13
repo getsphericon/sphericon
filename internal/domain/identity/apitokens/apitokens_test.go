@@ -103,7 +103,7 @@ func TestRevokeRetiresOnceAndIsWorkspaceScoped(t *testing.T) {
 
 // bootstrapModule is the module of an Instance whose bootstrap token is configured ("" for none).
 func bootstrapModule(env *testhelper.TestEnv, configured string) *apitokens.Module {
-	return apitokens.New(env.DB, testhelper.Module[*workspaces.Module](env), testhelper.Module[*oauthclients.Module](env), configured, time.Now)
+	return apitokens.New(env.Unscoped, testhelper.Module[*workspaces.Module](env), testhelper.Module[*oauthclients.Module](env), configured, time.Now)
 }
 
 // The bootstrap mints the first token, with no caller token to name a Workspace: into the oldest
@@ -118,7 +118,7 @@ func TestBootstrapMintsTheFirstTokenIntoTheOldestWorkspace(t *testing.T) {
 
 	minted, err := m.Bootstrap(t.Context(), "boot-secret", in)
 	require.NoError(t, err)
-	row := env.DB.ApiToken.GetX(t.Context(), minted.Token.ID)
+	row := env.Unscoped.ApiToken.GetX(t.Context(), minted.Token.ID)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID, "the oldest Workspace")
 	assert.Equal(t, []string{"tokens:write"}, row.Scopes)
 	assert.NotEmpty(t, minted.Value)

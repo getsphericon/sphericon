@@ -57,18 +57,18 @@ func assertNothingNames(t *testing.T, env *testhelper.TestEnv, number string) {
 	t.Helper()
 	ctx := t.Context()
 	digits := strings.TrimPrefix(number, "+")
-	evs := env.DB.Event.Query().Where(event.Phone(number)).IDsX(ctx)
+	evs := env.Unscoped.Event.Query().Where(event.Phone(number)).IDsX(ctx)
 	assert.Empty(t, evs, "no Event holds the number")
-	msgs := env.DB.OutboundMessage.Query().Where(outboundmessage.Or(
+	msgs := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Or(
 		outboundmessage.Destination(number), outboundmessage.FailureContains(digits))).IDsX(ctx)
 	assert.Empty(t, msgs, "no Outbound message holds it")
-	consents := env.DB.Confirmation.Query().Where(confirmation.Destination(number)).IDsX(ctx)
+	consents := env.Unscoped.Confirmation.Query().Where(confirmation.Destination(number)).IDsX(ctx)
 	assert.Empty(t, consents, "no Confirmation")
-	stops := env.DB.Unsubscribe.Query().Where(unsubscribe.Destination(number)).IDsX(ctx)
+	stops := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(number)).IDsX(ctx)
 	assert.Empty(t, stops, "no opt-out by the number")
-	numberSuppressions := env.DB.Suppression.Query().Where(entsuppression.Destination(number)).IDsX(ctx)
+	numberSuppressions := env.Unscoped.Suppression.Query().Where(entsuppression.Destination(number)).IDsX(ctx)
 	assert.Empty(t, numberSuppressions, "no Suppression by the number")
-	stamps := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(number)).IDsX(ctx)
+	stamps := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(number)).IDsX(ctx)
 	assert.Empty(t, stamps, "no consent stamp by the number")
 	envelopes := env.QueuedEnvelopes(t)
 	naming := lo.FilterMap(envelopes, func(e events.Envelope, _ int) (string, bool) {
@@ -119,11 +119,11 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	textIn(t, env, account, "SM0302", number, "STOP")
 	env.SuppressNumber(ctx, number)
 	kinds := []string{systemevent.SmsClicked, systemevent.SmsDelivered, systemevent.SmsSent, systemevent.SmsUnsubscribed}
-	keptEvents := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactTexterID), event.ActionIn(kinds...)).Order(event.ByAction()).AllX(ctx)
+	keptEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactTexterID), event.ActionIn(kinds...)).Order(event.ByAction()).AllX(ctx)
 	keptActions := lo.Map(keptEvents, func(e *ent.Event, _ int) string { return e.Action })
 	require.Equal(t, kinds, keptActions)
 	kept := lo.Map(keptEvents, func(e *ent.Event, _ int) int64 { return e.ID })
-	goneEvents := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactTexterID),
+	goneEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactTexterID),
 		event.ActionIn(systemevent.SmsReceived, systemevent.SmsConfirmed)).Order(event.ByAction()).AllX(ctx)
 	goneActions := lo.Map(goneEvents, func(e *ent.Event, _ int) string { return e.Action })
 	require.Equal(t, []string{systemevent.SmsConfirmed, systemevent.SmsReceived}, goneActions)
@@ -132,9 +132,9 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	eraseContact(t, env, fixtures.ContactTexterID)
 
 	assertNothingNames(t, env, number)
-	stillThere := env.DB.Event.Query().Where(event.IDIn(gone...)).ExistX(ctx)
+	stillThere := env.Unscoped.Event.Query().Where(event.IDIn(gone...)).ExistX(ctx)
 	assert.False(t, stillThere, "the person's words and consent proof are gone")
-	outlived := env.DB.Event.Query().Where(event.IDIn(kept...)).Order(event.ByAction()).AllX(ctx)
+	outlived := env.Unscoped.Event.Query().Where(event.IDIn(kept...)).Order(event.ByAction()).AllX(ctx)
 	keeps := lo.Map(outlived, func(e *ent.Event, _ int) erasedEvent {
 		return erasedEvent{Action: e.Action, ContactID: e.ContactID, Phone: e.Phone,
 			NamesSID: strings.Contains(lo.FromPtr(e.SourceID), sent.SID), Properties: len(e.Properties)}
@@ -143,7 +143,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 		{Action: systemevent.SmsClicked}, {Action: systemevent.SmsDelivered}, {Action: systemevent.SmsSent},
 		{Action: systemevent.SmsUnsubscribed},
 	}, keeps, "the facts keep no Contact, phone, provider reference, Destination or url")
-	texts := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationID(automationID)).AllX(ctx)
+	texts := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationID(automationID)).AllX(ctx)
 	anonymous := lo.Map(texts, func(m *ent.OutboundMessage, _ int) erasedMessage {
 		return erasedMessage{ContactID: m.ContactID, Destination: m.Destination, ProviderMessageID: m.ProviderMessageID}
 	})
@@ -156,9 +156,9 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	hash := erased[0].PhoneHash
 	sum := sha256.Sum256([]byte(number))
 	assert.Equal(t, hex.EncodeToString(sum[:]), hash, "the Erasure record holds the phone's hash, its lowercase hex SHA-256 (ADR 0045)")
-	optOut := env.DB.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.Destination(hash)).OnlyX(ctx)
+	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.Destination(hash)).OnlyX(ctx)
 	assert.Nil(t, optOut.ContactID, "the opt-out stays, by the hash, detached")
-	suppressed := env.DB.Suppression.Query().Where(entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(hash)).OnlyX(ctx)
+	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(hash)).OnlyX(ctx)
 	assert.Nil(t, suppressed.ContactID, "the Suppression stays, by the hash, detached")
 	// The Suppression is lifted, to see the opt-out refuse on its own.
 	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, suppressed.ID))
@@ -207,7 +207,7 @@ func TestAStartOlderThanAnErasedPersonsStopLiftsNothing(t *testing.T) {
 	}))
 	dec, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
-	stamps := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(number)).IDsX(ctx)
+	stamps := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(number)).IDsX(ctx)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
 	assert.Empty(t, stamps, "the START is compared with the stamp kept by the hash, and writes no number")
 }
@@ -226,13 +226,13 @@ func TestErasingAContactHashesTheStampOfANumberItHadBefore(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, Phone: former, DedupID: "late-start", ObservedAt: stopped.Add(-time.Minute),
 	}))
 	// The Contact moves to another number; the opt-out of the former one still names it.
-	env.DB.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone("+14155550188").ExecX(ctx)
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone("+14155550188").ExecX(ctx)
 
 	eraseContact(t, env, fixtures.ContactTexterID)
 
-	plain := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(former)).IDsX(ctx)
-	kept := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(phone.Hash(former))).OnlyX(ctx)
-	naming := env.DB.Event.Query().Where(event.Phone(former)).IDsX(ctx)
+	plain := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(former)).IDsX(ctx)
+	kept := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(phone.Hash(former))).OnlyX(ctx)
+	naming := env.Unscoped.Event.Query().Where(event.Phone(former)).IDsX(ctx)
 	assert.Empty(t, plain, "no consent stamp by the number")
 	require.NotNil(t, kept.OptOutOccurredAt, "the time of the stop stays, by the hash")
 	assert.True(t, stopped.Equal(*kept.OptOutOccurredAt), "the time of the stop stays, by the hash")
@@ -252,9 +252,9 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	consent := env.DB.Confirmation.Query().Where(confirmation.Destination(number)).OnlyX(ctx)
+	consent := env.Unscoped.Confirmation.Query().Where(confirmation.Destination(number)).OnlyX(ctx)
 	require.Nil(t, consent.ContactID, "recorded before the Contact")
-	contactless := env.DB.Event.Query().Where(event.Phone(number), event.ContactIDIsNil()).
+	contactless := env.Unscoped.Event.Query().Where(event.Phone(number), event.ContactIDIsNil()).
 		Order(event.ByAction()).Select(event.FieldAction).StringsX(ctx)
 	// The START records the number's consent again (channelstop's StartSMSIn), as the Confirmation did.
 	require.Equal(t, []string{systemevent.SmsConfirmed, systemevent.SmsConfirmed}, contactless)

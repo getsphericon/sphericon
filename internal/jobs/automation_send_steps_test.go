@@ -93,7 +93,7 @@ var (
 // tagNames is the names of the Contact's Tags, in name order.
 func tagNames(t *testing.T, env *testhelper.TestEnv, contactID int64) []string {
 	t.Helper()
-	names, err := env.DB.Tag.Query().
+	names, err := env.Unscoped.Tag.Query().
 		Where(tag.HasContactsWith(contact.ID(contactID))).
 		Order(ent.Asc(tag.FieldName)).
 		Select(tag.FieldName).
@@ -123,7 +123,7 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 			assert.Empty(t, fs.sent, "no email goes out")
-			assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status, "the skips do not end the Enrollment")
+			assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status, "the skips do not end the Enrollment")
 			tags := tagNames(t, env, contactID)
 			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 			skipped := map[externalapi.SkippedReason]int32{enrolled.reason: 1}
@@ -173,7 +173,7 @@ func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "no email goes out")
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
 	tags := tagNames(t, env, fixtures.ContactAliceID)
 	assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 	records := stepRecordsOf(t, env, runID)
@@ -194,7 +194,7 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 
 	assert.Equal(t, []string{"First", "Second"}, subjectsOf(fs))
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
 	figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
 	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(firstEmailStepID), 1, nil), sendStep(externalapi.StepId(secondEmailStepID), 1, nil)}, figures)
 }
@@ -206,7 +206,7 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 	unusable := map[string]func(env *testhelper.TestEnv){
 		"disabled": func(env *testhelper.TestEnv) {
-			env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(t.Context())
+			env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(t.Context())
 		},
 		"archived": func(env *testhelper.TestEnv) {
 			require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().Discard(t.Context(), fixtures.IntegrationAcmeMailgunID, time.Now()))
@@ -232,7 +232,7 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 
 			assert.Equal(t, []string{"First"}, subjectsOf(fs), "the default's step sent")
 			assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, through, "nothing fell back to the default")
-			run := env.DB.AutomationRun.GetX(ctx, runID)
+			run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 			assert.Equal(t, automationrun.StatusActive, run.Status)
 			heldStep := env.StepIDAt(t, runID, 2)
 			assert.Equal(t, heldStep, lo.FromPtr(run.CurrentStepID), "the Enrollment waits at the held step")
@@ -279,7 +279,7 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 		versionSendStep(1, externalapi.StepId(editableEmailStepID), 1, nil),
 		versionSendStep(2, externalapi.StepId(editableEmailStepID), 1, nil),
 	}, versionStepCounts(report.VersionSteps))
-	keys := env.DB.OutboundMessage.Query().
+	keys := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.AutomationRunIDIn(early, late)).
 		Order(ent.Asc(outboundmessage.FieldID)).
 		Select(outboundmessage.FieldIdempotencyKey).

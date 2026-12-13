@@ -112,10 +112,10 @@ func TestExternalContactsBatchUpsertReportsARowWithABadPhone(t *testing.T) {
 	assert.Contains(t, got.Results[1].Error.Value.Detail.Or(""), "phone")
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Results[2].Status)
 
-	good, err := env.DB.Contact.Get(ctx, testhelper.Key(got.Results[0].ContactId.Value))
+	good, err := env.Unscoped.Contact.Get(ctx, testhelper.Key(got.Results[0].ContactId.Value))
 	require.NoError(t, err)
 	assert.Equal(t, "+14155550102", lo.FromPtr(good.Phone))
-	local, err := env.DB.Contact.Get(ctx, testhelper.Key(got.Results[2].ContactId.Value))
+	local, err := env.Unscoped.Contact.Get(ctx, testhelper.Key(got.Results[2].ContactId.Value))
 	require.NoError(t, err)
 	assert.Equal(t, "+442079460958", lo.FromPtr(local.Phone))
 }

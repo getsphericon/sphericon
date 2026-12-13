@@ -59,7 +59,7 @@ func (ct *cappedTexter) queueText(t *testing.T) int64 {
 // requires each Sent: each takes a place.
 func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	t.Helper()
-	c := ct.env.DB.Contact.GetX(t.Context(), fixtures.ContactTexterID)
+	c := ct.env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactTexterID)
 	id := testhelper.Key(ct.account.Integration.ID)
 	for range n {
 		ct.texted++
@@ -103,7 +103,7 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	release := ct.start.Add(24 * time.Hour)
 	assert.False(t, due.Before(release), "queued at the release moment")
 	assert.Less(t, due.Sub(release), time.Minute, "with no more than a minute of jitter")
-	waiting := ct.env.DB.AutomationRun.GetX(ctx, runID)
+	waiting := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, waiting.Status)
 	textStep := ct.env.StepIDAt(t, runID, 0)
 	assert.Equal(t, textStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
@@ -120,9 +120,9 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 
 	texts := textBodies(ct.env.Twilio.Messages())
 	require.Equal(t, []string{"Sale", "Sale", "Sale", "Hi"}, texts)
-	done := ct.env.DB.AutomationRun.GetX(ctx, runID)
+	done := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusCompleted, done.Status)
-	msg := ct.env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
+	msg := ct.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
 	assert.Equal(t, deferralcause.FrequencyCap, lo.FromPtr(msg.DeferralCause), "the message keeps why it waited")
 }
@@ -154,12 +154,12 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	stepped = ct.env.RunNextStep(t, ct.stepper)
 	require.True(t, stepped)
 
-	moved := ct.env.DB.AutomationRun.GetX(ctx, runID)
+	moved := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, moved.Status)
 	tagStep := ct.env.StepIDAt(t, runID, 1)
 	assert.Equal(t, tagStep, lo.FromPtr(moved.CurrentStepID), "the Enrollment moves to its next step")
 	assert.Nil(t, moved.DeferredSince, "and no longer waits")
-	skipped := ct.env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
+	skipped := ct.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusSkipped, skipped.Status)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(skipped.SkippedReason))
 	require.NotNil(t, skipped.DeferredSince)

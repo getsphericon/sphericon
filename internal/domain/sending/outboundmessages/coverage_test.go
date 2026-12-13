@@ -127,7 +127,7 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 // makes it active, a past one lapses it.
 func liftHold(t *testing.T, env *testhelper.TestEnv, expires time.Time) {
 	t.Helper()
-	env.DB.Hold.UpdateOneID(fixtures.HoldAcmeLapsedID).SetExpiresAt(expires).ExecX(t.Context())
+	env.Unscoped.Hold.UpdateOneID(fixtures.HoldAcmeLapsedID).SetExpiresAt(expires).ExecX(t.Context())
 }
 
 // Send and Preflight read one gate and agree, on real rows, on an active Staff hold and a
@@ -366,7 +366,7 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 			require.NoError(t, err)
 
-			row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+			row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 			assert.Equal(t, tc.ref.Kind(), row.Kind)
 			assert.Equal(t, int64(fixtures.ContactAliceID), *row.ContactID)
 			tc.check(t, row)
@@ -398,7 +398,7 @@ func TestClaimErrors(t *testing.T) {
 				raced = true
 				// Another attempt records the same key as sent between our replay check and insert.
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				m.Client().OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).
 					SetStatus(outboundmessage.StatusSent).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
@@ -419,7 +419,7 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpCreate) && !raced {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				m.Client().OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
@@ -437,7 +437,7 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpCreate) && !raced {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				m.Client().OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").
 					SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
@@ -508,7 +508,7 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpUpdate) && !raced {
 				raced = true
 				// The other retry refreshes the claim token just before our conditional update.
-				env.DB.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(staleClaimKey)).
+				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(staleClaimKey)).
 					SetClaimedAt(time.Now().Add(-30 * time.Minute)).ExecX(ctx)
 			}
 			return next.Mutate(ctx, m)
@@ -526,7 +526,7 @@ func TestEligibilityFailureFailsClosedBeforeAnyClaim(t *testing.T) {
 	ctx := t.Context()
 
 	// The eligibility rule runs through the Workspace's Suppression query.
-	env.DB.Suppression.Intercept(ent.InterceptFunc(func(_ ent.Querier) ent.Querier {
+	env.Unscoped.Suppression.Intercept(ent.InterceptFunc(func(_ ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(_ context.Context, _ ent.Query) (ent.Value, error) {
 			return nil, errors.New("rule store unavailable")
 		})
@@ -535,7 +535,7 @@ func TestEligibilityFailureFailsClosedBeforeAnyClaim(t *testing.T) {
 	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:elig", "a@example.com"))
 	require.ErrorContains(t, err, "rule store unavailable")
 	assert.Empty(t, env.CustomerMail.Messages(), "fail closed: nothing is sent when eligibility cannot be checked")
-	rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey("tx:elig")).IDsX(ctx)
+	rows := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey("tx:elig")).IDsX(ctx)
 	assert.Empty(t, rows, "nothing was claimed")
 }
 
@@ -561,7 +561,7 @@ func TestFinishErrors(t *testing.T) {
 		const key = "transactional:fixture-stale-claim"
 		onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
 			if st, ok := m.Status(); ok && st == outboundmessage.StatusSkipped {
-				env.DB.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
+				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
 					SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 			}
 			return next.Mutate(ctx, m)
@@ -581,7 +581,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 	onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
 		if st, ok := m.Status(); ok && st == outboundmessage.StatusFailed {
 			// Another attempt takes the claim over just before this one writes.
-			env.DB.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
+			env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
 				SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		}
 		return next.Mutate(ctx, m)
@@ -616,7 +616,7 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 	ctx := t.Context()
 	req := transactional("tx:stale-sent", "a@example.com")
 	slow := takeoverSender{EmailSender: env.CustomerMail, takeOver: func(ctx context.Context) {
-		env.DB.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
+		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
 			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 	}}
 	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: slow}, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)

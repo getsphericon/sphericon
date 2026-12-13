@@ -56,7 +56,7 @@ func TestTheSkippedReasonColumnIsEverySkippedReason(t *testing.T) {
 func TestASkippedReasonOutsideTheListIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageStaleClaimID).
+	err := env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageStaleClaimID).
 		SetStatus(outboundmessage.StatusSkipped).SetSkippedReason("contact unsubscribed").Exec(t.Context())
 
 	require.Error(t, err)

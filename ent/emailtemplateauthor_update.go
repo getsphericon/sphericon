@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // EmailTemplateAuthorUpdate is the builder for updating EmailTemplateAuthor entities.
@@ -35,20 +34,6 @@ func (_u *EmailTemplateAuthorUpdate) Where(ps ...predicate.EmailTemplateAuthor) 
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EmailTemplateAuthorUpdate) SetUpdatedAt(v time.Time) *EmailTemplateAuthorUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *EmailTemplateAuthorUpdate) SetWorkspaceID(v int64) *EmailTemplateAuthorUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableWorkspaceID(v *int64) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -192,11 +177,6 @@ func (_u *EmailTemplateAuthorUpdate) ClearApprovedAt() *EmailTemplateAuthorUpdat
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateAuthorUpdate) SetWorkspace(v *Workspace) *EmailTemplateAuthorUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *EmailTemplateAuthorUpdate) SetUser(v *User) *EmailTemplateAuthorUpdate {
 	return _u.SetUserID(v.ID)
@@ -210,12 +190,6 @@ func (_u *EmailTemplateAuthorUpdate) SetToken(v *ApiToken) *EmailTemplateAuthorU
 // Mutation returns the EmailTemplateAuthorMutation object of the builder.
 func (_u *EmailTemplateAuthorUpdate) Mutation() *EmailTemplateAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateAuthorUpdate) ClearWorkspace() *EmailTemplateAuthorUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -328,35 +302,6 @@ func (_u *EmailTemplateAuthorUpdate) sqlSave(ctx context.Context) (_node int, er
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(emailtemplateauthor.FieldApprovedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplateauthor.WorkspaceTable,
-			Columns: []string{emailtemplateauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplateauthor.WorkspaceTable,
-			Columns: []string{emailtemplateauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -440,20 +385,6 @@ type EmailTemplateAuthorUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EmailTemplateAuthorUpdateOne) SetUpdatedAt(v time.Time) *EmailTemplateAuthorUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *EmailTemplateAuthorUpdateOne) SetWorkspaceID(v int64) *EmailTemplateAuthorUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableWorkspaceID(v *int64) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -597,11 +528,6 @@ func (_u *EmailTemplateAuthorUpdateOne) ClearApprovedAt() *EmailTemplateAuthorUp
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateAuthorUpdateOne) SetWorkspace(v *Workspace) *EmailTemplateAuthorUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *EmailTemplateAuthorUpdateOne) SetUser(v *User) *EmailTemplateAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
@@ -615,12 +541,6 @@ func (_u *EmailTemplateAuthorUpdateOne) SetToken(v *ApiToken) *EmailTemplateAuth
 // Mutation returns the EmailTemplateAuthorMutation object of the builder.
 func (_u *EmailTemplateAuthorUpdateOne) Mutation() *EmailTemplateAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateAuthorUpdateOne) ClearWorkspace() *EmailTemplateAuthorUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -762,35 +682,6 @@ func (_u *EmailTemplateAuthorUpdateOne) sqlSave(ctx context.Context) (_node *Ema
 	}
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(emailtemplateauthor.FieldApprovedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplateauthor.WorkspaceTable,
-			Columns: []string{emailtemplateauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplateauthor.WorkspaceTable,
-			Columns: []string{emailtemplateauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

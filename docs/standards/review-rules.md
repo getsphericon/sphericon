@@ -216,10 +216,10 @@ or `AGENTS.md`.
 ## Isolation
 
 18. **A Workspace's data is reached only through its scope** (ADR 0017). Every read and write of a
-    Workspace-owned row goes through the scope of that Workspace, which confines the statement to it
-    and checks every reference the write sets; a path without one is a named entry of the closed list
-    in `docs/architecture/workspace-scoping.md`. A row loaded through the scope is not written through
-    the client it still carries: it is updated by id through the scope.
+    Workspace-owned row goes through the scope of that Workspace, which confines the statement to it;
+    a path with no Workspace up front says so in its signature, and the packages that hold such
+    access are a closed list (ADR 0242). A row loaded through the scope is not written through the
+    client it still carries: it is updated by id through the scope.
 
 ## Closed sets
 

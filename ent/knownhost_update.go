@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // KnownHostUpdate is the builder for updating KnownHost entities.
@@ -36,34 +35,9 @@ func (_u *KnownHostUpdate) SetUpdatedAt(v time.Time) *KnownHostUpdate {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *KnownHostUpdate) SetWorkspaceID(v int64) *KnownHostUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *KnownHostUpdate) SetNillableWorkspaceID(v *int64) *KnownHostUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *KnownHostUpdate) SetWorkspace(v *Workspace) *KnownHostUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the KnownHostMutation object of the builder.
 func (_u *KnownHostUpdate) Mutation() *KnownHostMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *KnownHostUpdate) ClearWorkspace() *KnownHostUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -131,35 +105,6 @@ func (_u *KnownHostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(knownhost.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   knownhost.WorkspaceTable,
-			Columns: []string{knownhost.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   knownhost.WorkspaceTable,
-			Columns: []string{knownhost.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -188,34 +133,9 @@ func (_u *KnownHostUpdateOne) SetUpdatedAt(v time.Time) *KnownHostUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *KnownHostUpdateOne) SetWorkspaceID(v int64) *KnownHostUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *KnownHostUpdateOne) SetNillableWorkspaceID(v *int64) *KnownHostUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *KnownHostUpdateOne) SetWorkspace(v *Workspace) *KnownHostUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the KnownHostMutation object of the builder.
 func (_u *KnownHostUpdateOne) Mutation() *KnownHostMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *KnownHostUpdateOne) ClearWorkspace() *KnownHostUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the KnownHostUpdate builder.
@@ -312,35 +232,6 @@ func (_u *KnownHostUpdateOne) sqlSave(ctx context.Context) (_node *KnownHost, er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(knownhost.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   knownhost.WorkspaceTable,
-			Columns: []string{knownhost.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   knownhost.WorkspaceTable,
-			Columns: []string{knownhost.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &KnownHost{config: _u.config}

@@ -102,7 +102,8 @@ type Savepointer interface {
 // a transaction, so a refused write leaves the caller's transaction usable whoever opened it. The
 // error of the write is read against the declarations: a unique or exclusion violation of a
 // constraint declared a refusal is that refusal; any other error, a fault's or a foreign key's
-// violation included, is returned unchanged.
+// violation included, is returned unchanged (a scoped write has already read the violation of a
+// composite Workspace key as ent.ErrNotInWorkspace, which the savepoint then returns as it is).
 func (cs Constraints) Write(ctx context.Context, on Savepointer, write func() error) error {
 	return cs.read(on.Savepoint(ctx, write))
 }

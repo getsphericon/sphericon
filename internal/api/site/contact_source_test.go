@@ -20,7 +20,7 @@ func TestAContactCreatedByHandInTheSiteCarriesTheManualSource(t *testing.T) {
 	_, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("source-hand@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	created, err := env.DB.Contact.Query().Where(contact.Email("source-hand@example.com")).Only(ctx)
+	created, err := env.Unscoped.Contact.Query().Where(contact.Email("source-hand@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, contact.SourceManual, created.Source)
 }

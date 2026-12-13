@@ -45,7 +45,7 @@ func presentToken(t *testing.T, c *collectapi.Client, visitorID, token string) {
 // visitorContact is the Contact Acme's Visitor is bound to, 0 while it is anonymous or not seen.
 func visitorContact(t *testing.T, env *testhelper.TestEnv, visitorID string) int64 {
 	t.Helper()
-	vis, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(visitorID)).Only(t.Context())
+	vis, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(visitorID)).Only(t.Context())
 	if ent.IsNotFound(err) {
 		return 0
 	}
@@ -62,8 +62,8 @@ func TestALinkIdentityTokenBindsAnAnonymousVisitorAndStitchesItsPageViews(t *tes
 	presentToken(t, env.CollectAcme(t), device, linkToken(t, env, fixtures.ContactBobID))
 
 	bound := visitorContact(t, env, device)
-	stitched := env.DB.Event.Query().Where(event.VisitorID(device)).OnlyX(t.Context())
-	other := env.DB.Event.Query().Where(event.VisitorID(fixtures.EventAnonymousSecondVisitorID)).OnlyX(t.Context())
+	stitched := env.Unscoped.Event.Query().Where(event.VisitorID(device)).OnlyX(t.Context())
+	other := env.Unscoped.Event.Query().Where(event.VisitorID(fixtures.EventAnonymousSecondVisitorID)).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, bound)
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(stitched.ContactID))
 	assert.Nil(t, other.ContactID, "another device stays anonymous")
@@ -91,7 +91,7 @@ func TestALinkIdentityTokenHandsTheContactNoneOfTheVisitorsChats(t *testing.T) {
 	presentToken(t, env.CollectAcme(t), "dev-chat", linkToken(t, env, fixtures.ContactBobID))
 
 	bound := visitorContact(t, env, "dev-chat")
-	chat := env.DB.Binding.Query().Where(binding.Destination("6201")).OnlyX(t.Context())
+	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6201")).OnlyX(t.Context())
 	bobsChats := contactChats(t, env, fixtures.ContactBobEmail)
 	boundEvents := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	assert.EqualValues(t, fixtures.ContactBobID, bound)

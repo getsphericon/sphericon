@@ -75,7 +75,7 @@ func TestPropertyNotSetMeansAnExplicitNullNotAMissingKey(t *testing.T) {
 func TestPropertyTestFoldsIntoTheRestOfTheTree(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.OscorpID)
-	anna := env.DB.Contact.Query().Where(contact.Email(fixtures.OscorpAnnaEmail)).OnlyX(t.Context()).ID
+	anna := env.Unscoped.Contact.Query().Where(contact.Email(fixtures.OscorpAnnaEmail)).OnlyX(t.Context()).ID
 	props := map[string]any{"url": "https://x.test/pricing"}
 	hit := property("url", text("contains", "pricing"))
 	miss := property("url", text("contains", "docs"))

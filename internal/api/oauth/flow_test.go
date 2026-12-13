@@ -413,7 +413,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEmpty(t, tools.Tools)
 
-	row, err := env.DB.ApiToken.Query().Where(apitoken.Name("Test Agent")).Only(t.Context())
+	row, err := env.Unscoped.ApiToken.Query().Where(apitoken.Name("Test Agent")).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotContains(t, row.Scopes, "emails:send", "send-class scopes are opt-in")
 	assert.NotContains(t, row.Scopes, "mcp:send", "so is the MCP send lock's key")

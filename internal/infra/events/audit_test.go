@@ -30,7 +30,7 @@ func auditEntry(actorKind string) *events.AuditEntry {
 func TestAuditEntryIsNotProjectedToAnEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before, err := env.DB.Event.Query().IDs(ctx)
+	before, err := env.Unscoped.Event.Query().IDs(ctx)
 	require.NoError(t, err)
 
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
@@ -40,7 +40,7 @@ func TestAuditEntryIsNotProjectedToAnEvent(t *testing.T) {
 	expected := auditEntry(events.ActorUser)
 	require.Equal(t, []*events.AuditEntry{expected}, published)
 
-	after, err := env.DB.Event.Query().IDs(ctx)
+	after, err := env.Unscoped.Event.Query().IDs(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, before, after)
 	assert.True(t, events.IsUnprojected(events.NameAuditEntry))

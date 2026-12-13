@@ -158,7 +158,7 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 		account := env.AcmeTwilio(t)
 		id := testhelper.Key(account.Integration.ID)
 		f := awaitThenOn(t, env, clock, ending{}, automationstep.SMS{IntegrationID: &id, Text: text})
-		contact, err := env.DB.Contact.Get(t.Context(), fixtures.ContactTexterConfirmedID)
+		contact, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactTexterConfirmedID)
 		require.NoError(t, err)
 		f.enroll(t, contact)
 
@@ -176,7 +176,7 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 		env.BindTelegram(t, bot, fixtures.ContactBobID, 555001, 555001)
 		id := testhelper.Key(bot.Integration.ID)
 		f := awaitThenOn(t, env, clock, ending{}, automationstep.Telegram{IntegrationID: &id, Text: text})
-		contact, err := env.DB.Contact.Get(t.Context(), fixtures.ContactBobID)
+		contact, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactBobID)
 		require.NoError(t, err)
 		f.enroll(t, contact)
 
@@ -268,7 +268,7 @@ func TestTheTimeoutKeepsTheFirstEventToOccur(t *testing.T) {
 // keeps none, and the path the record says it took.
 func (f awaitedFlow) keptOf(t *testing.T, runID int64) (action *string, path automationstep.ID) {
 	t.Helper()
-	wait, err := f.env.DB.AutomationStepRecord.Query().
+	wait, err := f.env.Unscoped.AutomationStepRecord.Query().
 		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(f.wait)).
 		Only(t.Context())
 	require.NoError(t, err, "one record of the Wait for event")
@@ -413,7 +413,7 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 // write that depends on it does.
 func deleteOnceRead(env *testhelper.TestEnv, action string) {
 	done := false
-	env.DB.Event.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	env.Unscoped.Event.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			v, err := next.Query(ctx, q)
 			rows, _ := v.([]*ent.Event)
@@ -422,7 +422,7 @@ func deleteOnceRead(env *testhelper.TestEnv, action string) {
 				return v, err
 			}
 			done = true
-			return v, env.DB.Event.DeleteOneID(read.ID).Exec(ctx)
+			return v, env.Unscoped.Event.DeleteOneID(read.ID).Exec(ctx)
 		})
 	}))
 }

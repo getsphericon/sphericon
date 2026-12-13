@@ -316,18 +316,6 @@ func (u *AttentionItemUpsert) UpdateUpdatedAt() *AttentionItemUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AttentionItemUpsert) SetWorkspaceID(v int64) *AttentionItemUpsert {
-	u.Set(attentionitem.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AttentionItemUpsert) UpdateWorkspaceID() *AttentionItemUpsert {
-	u.SetExcluded(attentionitem.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -347,6 +335,9 @@ func (u *AttentionItemUpsertOne) UpdateNewValues() *AttentionItemUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(attentionitem.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(attentionitem.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.Kind(); exists {
 			s.SetIgnore(attentionitem.FieldKind)
@@ -402,20 +393,6 @@ func (u *AttentionItemUpsertOne) SetUpdatedAt(v time.Time) *AttentionItemUpsertO
 func (u *AttentionItemUpsertOne) UpdateUpdatedAt() *AttentionItemUpsertOne {
 	return u.Update(func(s *AttentionItemUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AttentionItemUpsertOne) SetWorkspaceID(v int64) *AttentionItemUpsertOne {
-	return u.Update(func(s *AttentionItemUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AttentionItemUpsertOne) UpdateWorkspaceID() *AttentionItemUpsertOne {
-	return u.Update(func(s *AttentionItemUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -604,6 +581,9 @@ func (u *AttentionItemUpsertBulk) UpdateNewValues() *AttentionItemUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(attentionitem.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(attentionitem.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Kind(); exists {
 				s.SetIgnore(attentionitem.FieldKind)
 			}
@@ -659,20 +639,6 @@ func (u *AttentionItemUpsertBulk) SetUpdatedAt(v time.Time) *AttentionItemUpsert
 func (u *AttentionItemUpsertBulk) UpdateUpdatedAt() *AttentionItemUpsertBulk {
 	return u.Update(func(s *AttentionItemUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AttentionItemUpsertBulk) SetWorkspaceID(v int64) *AttentionItemUpsertBulk {
-	return u.Update(func(s *AttentionItemUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AttentionItemUpsertBulk) UpdateWorkspaceID() *AttentionItemUpsertBulk {
-	return u.Update(func(s *AttentionItemUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

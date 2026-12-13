@@ -31,7 +31,7 @@ var secretGenericA = testhelper.SigningSecret("secret-A0123456789")
 
 func receiver(env *testhelper.TestEnv) *callbackinterpretation.Module {
 	clock := func() time.Time { return receiveClock }
-	return callbackinterpretation.New(env.DB, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), clock), bindings.NewChats(env.Bus, clock), clock)
+	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), clock), bindings.NewChats(env.Bus, clock), clock)
 }
 
 // bounce is a callback of the generic Preset reporting a hard bounce of dest, signed with secret.

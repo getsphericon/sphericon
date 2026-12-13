@@ -40,18 +40,18 @@ func TestIdentifyCreatesTheContactBindsTheDeviceAndStitchesEarlierEvents(t *test
 	})
 	require.NoError(t, err)
 
-	c, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("visitor@example.com")).Only(ctx)
+	c, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("visitor@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "pro", c.CustomFields["plan"])
 
-	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(device)).Only(ctx)
+	v, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(device)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, c.ID, lo.FromPtr(v.ContactID), "the device is bound to the contact")
 
-	stitched, err := env.DB.Event.Query().Where(event.VisitorID(device)).Only(ctx)
+	stitched, err := env.Unscoped.Event.Query().Where(event.VisitorID(device)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, c.ID, lo.FromPtr(stitched.ContactID), "pre-identify behavior is attached")
-	other, err := env.DB.Event.Query().Where(event.VisitorID(otherDevice)).Only(ctx)
+	other, err := env.Unscoped.Event.Query().Where(event.VisitorID(otherDevice)).Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, other.ContactID, "another device stays anonymous")
 }
@@ -64,10 +64,10 @@ func TestIdentifyReusesAnExistingContactAndDevice(t *testing.T) {
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), input))
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), input), "identify is idempotent")
 
-	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-known")).Only(ctx)
+	v, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-known")).Only(ctx)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(v.ContactID))
-	alice, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(fixtures.ContactAliceEmail)).Only(ctx)
+	alice, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(fixtures.ContactAliceEmail)).Only(ctx)
 	require.NoError(t, err, "no duplicate contact")
 	assert.EqualValues(t, fixtures.ContactAliceID, alice.ID)
 }
@@ -88,7 +88,7 @@ func TestIdentifyThatChangesNothingLeavesTheContactAsItWas(t *testing.T) {
 		require.NoError(t, err)
 	}
 	stored := func() (int64, time.Time) {
-		c, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("repeat@example.com")).Only(ctx)
+		c, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("repeat@example.com")).Only(ctx)
 		require.NoError(t, err)
 		return c.Revision, c.UpdatedAt
 	}
@@ -130,10 +130,10 @@ func TestAClaimLeavesAVisitorOfAnotherContactWhereItIs(t *testing.T) {
 	identify(fixtures.ContactAliceEmail)
 	identify("someone.else@example.com")
 
-	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-claimed")).Only(ctx)
+	v, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-claimed")).Only(ctx)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(v.ContactID), "the Visitor stays Alice's")
-	claimed, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("someone.else@example.com")).Only(ctx)
+	claimed, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("someone.else@example.com")).Only(ctx)
 	require.NoError(t, err, "the claimed Contact is created")
 	assert.NotEqualValues(t, fixtures.ContactAliceID, claimed.ID, "a Contact of its own")
 }
@@ -149,7 +149,7 @@ func TestAClaimFillsNoAliasKeyOfAContactThatExists(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	alice, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	assert.Nil(t, alice.Phone)
 	assert.Nil(t, alice.SubjectID)
@@ -176,7 +176,7 @@ func TestIdentifyRepeatingTraitsOfEveryTypeLeavesTheRevision(t *testing.T) {
 			Traits:    traits,
 		})
 		require.NoError(t, err)
-		c, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("typed@example.com")).Only(ctx)
+		c, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("typed@example.com")).Only(ctx)
 		require.NoError(t, err)
 		return c.Revision
 	}
@@ -197,7 +197,7 @@ func TestIdentifyRefusesWhatCannotBeIdentified(t *testing.T) {
 
 	err = testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-x"})
 	require.ErrorIs(t, err, contacts.ErrIdentityRequired)
-	devices, err := env.DB.Visitor.Query().Where(visitor.VisitorID("dev-x")).All(ctx)
+	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-x")).All(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, devices, "a refused identify leaves no device behind")
 }
@@ -220,7 +220,7 @@ func TestIdentifyRefusesFieldsLongerThanTheContract(t *testing.T) {
 	require.True(t, ok, "a form refusal: %v", err)
 	assert.ElementsMatch(t, []string{"subjectId", "phone", "timeZone", "locale"}, slices.Collect(maps.Keys(form.Messages())))
 	assert.Equal(t, "check the phone, subjectId, timeZone and locale", form.Detail(), "a form without labels names its fields")
-	seen, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-overlong")).Exist(ctx)
+	seen, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-overlong")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, seen, "the device is not recorded")
 }

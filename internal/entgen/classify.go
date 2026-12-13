@@ -29,12 +29,6 @@ type Audit struct {
 	Always []string
 }
 
-// ScopedRef is a plain field that references another Workspace-owned entity.
-type ScopedRef struct {
-	Field  *gen.Field
-	Target *gen.Type
-}
-
 // Schema is the classification of a graph: every entity's kind and its decoded annotations, which
 // the templates read through Funcs.
 type Schema struct {
@@ -64,13 +58,12 @@ type entity struct {
 	// version's column that names its owner.
 	version      *gen.Type
 	versionOwner *gen.Field
-	refs         []ScopedRef
 }
 
 // fieldAnnotations are the annotations of one field, decoded into their ent/schema types.
 type fieldAnnotations struct {
 	state     *schema.State
-	ref       *schema.ScopedRef
+	noKey     *schema.NoKey
 	unique    *schema.UniqueOverAll
 	notOwned  *schema.NotWorkspaceOwned
 	givenUp   bool
@@ -164,8 +157,8 @@ func (c *checker) fieldAnnotations(n *gen.Type, f *gen.Field) *fieldAnnotations 
 	if v, ok := decode[schema.State](c, where, f.Annotations); ok {
 		a.state = &v
 	}
-	if v, ok := decode[schema.ScopedRef](c, where, f.Annotations); ok {
-		a.ref = &v
+	if v, ok := decode[schema.NoKey](c, where, f.Annotations); ok {
+		a.noKey = &v
 	}
 	if v, ok := decode[schema.UniqueOverAll](c, where, f.Annotations); ok {
 		a.unique = &v
@@ -211,11 +204,6 @@ func (c *checker) relate(n *gen.Type) {
 	}
 	if through, ok := decode[schema.AuthoredThrough](c, n.Name, n.Annotations); ok {
 		e.through = c.authoredThrough(n, through)
-	}
-	for _, f := range n.Fields {
-		if t := c.refTarget(n, f); t != nil {
-			e.refs = append(e.refs, ScopedRef{Field: f, Target: t})
-		}
 	}
 	if !e.kind.Versioned {
 		return
@@ -390,27 +378,6 @@ func (c *checker) audit(n *gen.Type, a schema.Audited) *Audit {
 		}
 	}
 	return out
-}
-
-// refTarget is the entity the schema.ScopedRef of the plain field f names, or nil.
-func (c *checker) refTarget(n *gen.Type, f *gen.Field) *gen.Type {
-	ref := c.s.fields[f].ref
-	if ref == nil || ref.Entity == "" {
-		return nil
-	}
-	for _, t := range c.s.graph.Nodes {
-		if t.Name == ref.Entity {
-			if !c.s.entities[t].kind.WorkspaceOwned {
-				c.add(Problem{Entity: n.Name, Field: f.Name, Rule: RuleRefUnknownEntity,
-					Message: fmt.Sprintf("schema.ScopedRef names %q, which is not Workspace-owned: the scoped client checks only a Workspace-owned entity", ref.Entity)})
-				return nil
-			}
-			return t
-		}
-	}
-	c.add(Problem{Entity: n.Name, Field: f.Name, Rule: RuleRefUnknownEntity,
-		Message: fmt.Sprintf("schema.ScopedRef names an unknown entity %q", ref.Entity)})
-	return nil
 }
 
 // mixedInField is the field of n named name that a mixin declares, or nil.

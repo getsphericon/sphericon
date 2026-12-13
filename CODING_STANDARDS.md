@@ -199,8 +199,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   whose kind builds a write writes that type's entity where it is instantiated. The one writer besides the owner is the
   Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110), which may delete or purge a
   Workspace-owned table's rows through its scoped wrapper and write nothing else. The moves of `ent.VersionedStore` are not
-  read as writes: the store is the owner's `<N>VersionedStore`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. Not
-  read: `ent/`, test files, `internal/testhelper` and `e2e/` (test code). The fix of a finding is a
+  read as writes: the store is the owner's `<N>VersionedStore`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. The owner
+  rule does not read `ent/`, test files, `internal/testhelper` or `e2e/` (test code); the raw-client rule below does. The fix of a finding is a
   function of the owner that makes the write, which the writer calls. An entry point (a driver of
   `tools/analyzers/tier`) does not write through ent at all: there every write is a finding worded for the
   entry point. The HTTP handlers (`tier.IsHandler`: `internal/api/site`, `external`, `collect`, `staff`,
@@ -221,6 +221,17 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   A read includes use of an entity client, query, select or group-by builder, traversal, eager
   load, predicate, ordering, field or table constant, or entity-package enum type. A signature may
   accept or return a row. The order check skips generated files and test code.
+- **Rule 18, `entityaccess` (the raw client).** A Workspace-owned entity is reached through the
+  `*ent.Scoped` of its Workspace, or, where the code has no Workspace up front, through an
+  `*ent.Unscoped` (ADR 0242): a selector of one on an `*ent.Client` or an `*ent.Tx` is a finding in
+  every package of the module, test code included, but the generated `ent` package. The entities are
+  the manifest of kinds `ent.Kinds`, read through `entx` by a package fact of the declaring package,
+  so a file that reaches `env.DB.Contact` without importing `ent` is read too, and a new entity is
+  covered with nothing to declare. `*ent.Unscoped` is built only by the wiring, the job runner, the
+  bus (`events.Bus.UnscopedIn`) and the test harness (`testhelper.UnscopedOf`, `env.Unscoped`), as
+  easement's `ent.NewUnscoped` item says; a function that reaches across Workspaces takes it as its
+  scope argument or from its constructor, and the packages that hold the type are the list of
+  `docs/architecture/workspace-scoping.md`.
 - **Rule 18, `entityupdate`.** A loaded entity carries the raw client, so its `Update()` writes past the
   Workspace scope (ADR 0017): a method that starts a write on a type the manifest calls an entity is a
   finding in every package of the module, test code and `ent/schema` included, but the generated
@@ -230,7 +241,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   tier (`internal/domain`, `ee/domain`), test files not read, the analyzer refuses, on an exported
   operation (a method that takes a `context.Context`): more than two results, a second result that is
   not `error`, named results, a `[]error` result, more than two arguments after `ctx` and the scope
-  (`*ent.Scoped`, `*ent.WorkspaceLocked`, `*ent.DestinationLocked` or `*ent.Client`), a `now` argument, a `func() time.Time`
+  (`*ent.Scoped`, `*ent.WorkspaceLocked`, `*ent.DestinationLocked`, `*ent.Unscoped` or `*ent.Client`), a `now` argument, a `func() time.Time`
   argument and a client argument: a type with a method that takes a context, an `*http.Client` or an
   `*ent.Client` past the scope's slot (an entity or another type of the generated `ent` package is no
   client; a write through an entity is rule 18's). It refuses a constructor `New…` that takes
@@ -401,7 +412,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 
 ## Go tests
 
-- **Tests use the ent client or river's own API for data (rule 4)**: `env.DB`. What a publish
+- **Tests use the ent client or river's own API for data (rule 4)**: `env.DB` for the entities of no
+  Workspace and `env.Unscoped` for Workspace-owned rows of any Workspace (a transaction's is
+  `testhelper.UnscopedOf(tx)`), or the Workspace's `env.DB.Scoped(id)`. What a publish
   left is read the same way: its Event rows through ent (`env.StoredEvents`) and its event jobs
   through river (`env.QueuedEnvelopes`, `env.EventJobs`), and the queued jobs are worked through
   river's test executor (`env.PerformEnqueuedJobs`).

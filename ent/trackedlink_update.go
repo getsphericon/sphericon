@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // TrackedLinkUpdate is the builder for updating TrackedLink entities.
@@ -36,34 +35,9 @@ func (_u *TrackedLinkUpdate) SetUpdatedAt(v time.Time) *TrackedLinkUpdate {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *TrackedLinkUpdate) SetWorkspaceID(v int64) *TrackedLinkUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *TrackedLinkUpdate) SetNillableWorkspaceID(v *int64) *TrackedLinkUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *TrackedLinkUpdate) SetWorkspace(v *Workspace) *TrackedLinkUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the TrackedLinkMutation object of the builder.
 func (_u *TrackedLinkUpdate) Mutation() *TrackedLinkMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *TrackedLinkUpdate) ClearWorkspace() *TrackedLinkUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -131,35 +105,6 @@ func (_u *TrackedLinkUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(trackedlink.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackedlink.WorkspaceTable,
-			Columns: []string{trackedlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackedlink.WorkspaceTable,
-			Columns: []string{trackedlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -188,34 +133,9 @@ func (_u *TrackedLinkUpdateOne) SetUpdatedAt(v time.Time) *TrackedLinkUpdateOne 
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *TrackedLinkUpdateOne) SetWorkspaceID(v int64) *TrackedLinkUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *TrackedLinkUpdateOne) SetNillableWorkspaceID(v *int64) *TrackedLinkUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *TrackedLinkUpdateOne) SetWorkspace(v *Workspace) *TrackedLinkUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the TrackedLinkMutation object of the builder.
 func (_u *TrackedLinkUpdateOne) Mutation() *TrackedLinkMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *TrackedLinkUpdateOne) ClearWorkspace() *TrackedLinkUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the TrackedLinkUpdate builder.
@@ -312,35 +232,6 @@ func (_u *TrackedLinkUpdateOne) sqlSave(ctx context.Context) (_node *TrackedLink
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(trackedlink.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackedlink.WorkspaceTable,
-			Columns: []string{trackedlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackedlink.WorkspaceTable,
-			Columns: []string{trackedlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &TrackedLink{config: _u.config}

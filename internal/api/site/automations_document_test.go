@@ -124,7 +124,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 
 	_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Probe", Trigger: testhelper.SiteTrigger("probe.signup")}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	stored, err := env.DB.Automation.Query().
+	stored, err := env.Unscoped.Automation.Query().
 		Where(automation.WorkspaceID(fixtures.AcmeID), automation.NameIn("Refused", "Probe")).
 		Select(automation.FieldName).Strings(ctx)
 	require.NoError(t, err)
@@ -182,9 +182,9 @@ func TestSiteAutomationStepKeepsItsStyleWhenTheBrandKitChanges(t *testing.T) {
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	env.DB.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetAccentColor("#00aa00").ExecX(ctx)
+	env.Unscoped.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetAccentColor("#00aa00").ExecX(ctx)
 
-	stored := storedEmail(t, testhelper.LatestSteps(ctx, t, env.DB, testhelper.Key(created.ID)), 0)
+	stored := storedEmail(t, testhelper.LatestSteps(ctx, t, env.Unscoped, testhelper.Key(created.ID)), 0)
 	assert.Equal(t, &emailblocks.Style{
 		BackgroundColor: "#ffffff", TextColor: "#202124", AccentColor: "#1a73e8", ButtonTextColor: "#ffffff",
 		HeadingFont: "Arial, sans-serif", BodyFont: "Arial, sans-serif", ButtonRadius: 4,

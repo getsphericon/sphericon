@@ -483,18 +483,6 @@ func (u *WebhookEndpointUpsert) UpdateUpdatedAt() *WebhookEndpointUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *WebhookEndpointUpsert) SetWorkspaceID(v int64) *WebhookEndpointUpsert {
-	u.Set(webhookendpoint.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *WebhookEndpointUpsert) UpdateWorkspaceID() *WebhookEndpointUpsert {
-	u.SetExcluded(webhookendpoint.FieldWorkspaceID)
-	return u
-}
-
 // SetRevision sets the "revision" field.
 func (u *WebhookEndpointUpsert) SetRevision(v int64) *WebhookEndpointUpsert {
 	u.Set(webhookendpoint.FieldRevision, v)
@@ -635,6 +623,9 @@ func (u *WebhookEndpointUpsertOne) UpdateNewValues() *WebhookEndpointUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(webhookendpoint.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(webhookendpoint.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.APIVersion(); exists {
 			s.SetIgnore(webhookendpoint.FieldAPIVersion)
 		}
@@ -680,20 +671,6 @@ func (u *WebhookEndpointUpsertOne) SetUpdatedAt(v time.Time) *WebhookEndpointUps
 func (u *WebhookEndpointUpsertOne) UpdateUpdatedAt() *WebhookEndpointUpsertOne {
 	return u.Update(func(s *WebhookEndpointUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *WebhookEndpointUpsertOne) SetWorkspaceID(v int64) *WebhookEndpointUpsertOne {
-	return u.Update(func(s *WebhookEndpointUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *WebhookEndpointUpsertOne) UpdateWorkspaceID() *WebhookEndpointUpsertOne {
-	return u.Update(func(s *WebhookEndpointUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1022,6 +999,9 @@ func (u *WebhookEndpointUpsertBulk) UpdateNewValues() *WebhookEndpointUpsertBulk
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(webhookendpoint.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(webhookendpoint.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.APIVersion(); exists {
 				s.SetIgnore(webhookendpoint.FieldAPIVersion)
 			}
@@ -1068,20 +1048,6 @@ func (u *WebhookEndpointUpsertBulk) SetUpdatedAt(v time.Time) *WebhookEndpointUp
 func (u *WebhookEndpointUpsertBulk) UpdateUpdatedAt() *WebhookEndpointUpsertBulk {
 	return u.Update(func(s *WebhookEndpointUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *WebhookEndpointUpsertBulk) SetWorkspaceID(v int64) *WebhookEndpointUpsertBulk {
-	return u.Update(func(s *WebhookEndpointUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *WebhookEndpointUpsertBulk) UpdateWorkspaceID() *WebhookEndpointUpsertBulk {
-	return u.Update(func(s *WebhookEndpointUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

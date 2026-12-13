@@ -34,13 +34,13 @@ func stored[T any](t *testing.T, env *testhelper.TestEnv, id int64) T {
 
 func editSMTP(env *testhelper.TestEnv, id int64, c integrations.SMTPConfig) error {
 	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), env.DB.Scoped(fixtures.AcmeID), id,
-		integrations.UpdateInput{Revision: new(env.DB.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(integrations.ConfigInput{SMTP: &c})})
+		integrations.UpdateInput{Revision: new(env.Unscoped.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(integrations.ConfigInput{SMTP: &c})})
 	return err
 }
 
 func editSES(env *testhelper.TestEnv, id int64, c integrations.SESConfig) error {
 	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), env.DB.Scoped(fixtures.AcmeID), id,
-		integrations.UpdateInput{Revision: new(env.DB.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(integrations.ConfigInput{SES: &c})})
+		integrations.UpdateInput{Revision: new(env.Unscoped.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(integrations.ConfigInput{SES: &c})})
 	return err
 }
 
@@ -108,7 +108,7 @@ func compatibleReady(t *testing.T, env *testhelper.TestEnv) int64 {
 	require.NoError(t, err)
 	sealed, err := env.Cipher.Encrypt(config)
 	require.NoError(t, err)
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).
 		SetConfigEncrypted(sealed).SetMaxPerSecond(1).SetMaxPerDay(200).ExecX(t.Context())
 	return fixtures.IntegrationAcmeSesID
 }

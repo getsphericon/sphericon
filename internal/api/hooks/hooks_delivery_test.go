@@ -34,7 +34,7 @@ const sesAliceProviderMessageID = "ses-msg-alice-1"
 
 func sesAliceMessage(t *testing.T, env *testhelper.TestEnv) *ent.OutboundMessage {
 	t.Helper()
-	m, err := env.DB.OutboundMessage.Get(t.Context(), fixtures.OutboundMessageSesAliceID)
+	m, err := env.Unscoped.OutboundMessage.Get(t.Context(), fixtures.OutboundMessageSesAliceID)
 	require.NoError(t, err)
 	return m
 }
@@ -73,7 +73,7 @@ func TestSESDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 func TestSESDeliveryStampIsSetOnce(t *testing.T) {
 	env := setupHooks(t)
 	first := hookClock.Add(-time.Hour)
-	require.NoError(t, env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageSesAliceID).SetDeliveredAt(first).Exec(t.Context()))
+	require.NoError(t, env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageSesAliceID).SetDeliveredAt(first).Exec(t.Context()))
 
 	postNotice(t, env, "delivery")
 	postNotice(t, env, "delivery")

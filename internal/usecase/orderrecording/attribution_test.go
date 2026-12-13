@@ -85,7 +85,7 @@ func creditedMessage(o *ent.Order) int64 {
 
 func TestAnOrderIsCreditedToTheBroadcastTheContactClicked(t *testing.T) {
 	env := testhelper.Setup(t)
-	click := env.DB.Event.GetX(t.Context(), fixtures.EventClickerBroadcastClickID)
+	click := env.Unscoped.Event.GetX(t.Context(), fixtures.EventClickerBroadcastClickID)
 
 	o := placeOrder(t, env, fixtures.ContactClickerBroadcastID, "C-1")
 

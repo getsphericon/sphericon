@@ -33,7 +33,7 @@ func TestSiteContactsUpdateEmptyClearsUnchangedKeeps(t *testing.T) {
 	fetched, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: params.ID})
 	require.NoError(t, err)
 	assert.Empty(t, fetched.FirstName)
-	stored := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	stored := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	assert.Nil(t, stored.FirstName, "an empty text is stored as none")
 }
 

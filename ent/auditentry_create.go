@@ -565,18 +565,6 @@ func (u *AuditEntryUpsert) UpdateUpdatedAt() *AuditEntryUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AuditEntryUpsert) SetWorkspaceID(v int64) *AuditEntryUpsert {
-	u.Set(auditentry.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AuditEntryUpsert) UpdateWorkspaceID() *AuditEntryUpsert {
-	u.SetExcluded(auditentry.FieldWorkspaceID)
-	return u
-}
-
 // SetIP sets the "ip" field.
 func (u *AuditEntryUpsert) SetIP(v string) *AuditEntryUpsert {
 	u.Set(auditentry.FieldIP, v)
@@ -632,6 +620,9 @@ func (u *AuditEntryUpsertOne) UpdateNewValues() *AuditEntryUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(auditentry.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(auditentry.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.EntryKey(); exists {
 			s.SetIgnore(auditentry.FieldEntryKey)
@@ -723,20 +714,6 @@ func (u *AuditEntryUpsertOne) SetUpdatedAt(v time.Time) *AuditEntryUpsertOne {
 func (u *AuditEntryUpsertOne) UpdateUpdatedAt() *AuditEntryUpsertOne {
 	return u.Update(func(s *AuditEntryUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AuditEntryUpsertOne) SetWorkspaceID(v int64) *AuditEntryUpsertOne {
-	return u.Update(func(s *AuditEntryUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AuditEntryUpsertOne) UpdateWorkspaceID() *AuditEntryUpsertOne {
-	return u.Update(func(s *AuditEntryUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -967,6 +944,9 @@ func (u *AuditEntryUpsertBulk) UpdateNewValues() *AuditEntryUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(auditentry.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(auditentry.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.EntryKey(); exists {
 				s.SetIgnore(auditentry.FieldEntryKey)
 			}
@@ -1058,20 +1038,6 @@ func (u *AuditEntryUpsertBulk) SetUpdatedAt(v time.Time) *AuditEntryUpsertBulk {
 func (u *AuditEntryUpsertBulk) UpdateUpdatedAt() *AuditEntryUpsertBulk {
 	return u.Update(func(s *AuditEntryUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AuditEntryUpsertBulk) SetWorkspaceID(v int64) *AuditEntryUpsertBulk {
-	return u.Update(func(s *AuditEntryUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AuditEntryUpsertBulk) UpdateWorkspaceID() *AuditEntryUpsertBulk {
-	return u.Update(func(s *AuditEntryUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

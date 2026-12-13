@@ -116,7 +116,11 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 	}
 	var inv *ent.Invitation
 	if p.InvitationID != nil {
-		inv, err = tx.Invitation.Query().
+		u, err := a.bus.UnscopedIn(tx)
+		if err != nil {
+			return CompletedSignup{}, err
+		}
+		inv, err = u.Invitation.Query().
 			Where(invitation.ID(*p.InvitationID), invitations.PendingAt(now)).
 			Only(ctx)
 		if err != nil {

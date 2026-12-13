@@ -69,7 +69,7 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 	require.NoError(t, err)
 	assert.True(t, updated.Draft.Value.Steps.Steps[0].OneOf.HttpStep.HasSecret)
 
-	steps := testhelper.LatestSteps(ctx, t, env.DB, testhelper.Key(res.ID))
+	steps := testhelper.LatestSteps(ctx, t, env.Unscoped, testhelper.Key(res.ID))
 	call := storedHTTP(t, steps, 0)
 	opened, err := httpcall.Open(env.Cipher, call.Call)
 	require.NoError(t, err)
@@ -93,7 +93,7 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 // sealedValues returns the ciphertext of the first step's URL, secret and header values.
 func sealedValues(t *testing.T, env *testhelper.TestEnv, id int64) []string {
 	t.Helper()
-	call := storedHTTP(t, testhelper.LatestSteps(t.Context(), t, env.DB, id), 0)
+	call := storedHTTP(t, testhelper.LatestSteps(t.Context(), t, env.Unscoped, id), 0)
 	out := make([]string, 0, 2+len(call.Headers))
 	out = append(out, call.URL, call.Secret)
 	for _, h := range call.Headers {

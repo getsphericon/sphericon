@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // WebhookAttemptUpdate is the builder for updating WebhookAttempt entities.
@@ -36,34 +35,9 @@ func (_u *WebhookAttemptUpdate) SetUpdatedAt(v time.Time) *WebhookAttemptUpdate 
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *WebhookAttemptUpdate) SetWorkspaceID(v int64) *WebhookAttemptUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *WebhookAttemptUpdate) SetNillableWorkspaceID(v *int64) *WebhookAttemptUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *WebhookAttemptUpdate) SetWorkspace(v *Workspace) *WebhookAttemptUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the WebhookAttemptMutation object of the builder.
 func (_u *WebhookAttemptUpdate) Mutation() *WebhookAttemptMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *WebhookAttemptUpdate) ClearWorkspace() *WebhookAttemptUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -140,35 +114,6 @@ func (_u *WebhookAttemptUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.ErrorKindCleared() {
 		_spec.ClearField(webhookattempt.FieldErrorKind, field.TypeEnum)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookattempt.WorkspaceTable,
-			Columns: []string{webhookattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookattempt.WorkspaceTable,
-			Columns: []string{webhookattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -197,34 +142,9 @@ func (_u *WebhookAttemptUpdateOne) SetUpdatedAt(v time.Time) *WebhookAttemptUpda
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *WebhookAttemptUpdateOne) SetWorkspaceID(v int64) *WebhookAttemptUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *WebhookAttemptUpdateOne) SetNillableWorkspaceID(v *int64) *WebhookAttemptUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *WebhookAttemptUpdateOne) SetWorkspace(v *Workspace) *WebhookAttemptUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the WebhookAttemptMutation object of the builder.
 func (_u *WebhookAttemptUpdateOne) Mutation() *WebhookAttemptMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *WebhookAttemptUpdateOne) ClearWorkspace() *WebhookAttemptUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the WebhookAttemptUpdate builder.
@@ -330,35 +250,6 @@ func (_u *WebhookAttemptUpdateOne) sqlSave(ctx context.Context) (_node *WebhookA
 	}
 	if _u.mutation.ErrorKindCleared() {
 		_spec.ClearField(webhookattempt.FieldErrorKind, field.TypeEnum)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookattempt.WorkspaceTable,
-			Columns: []string{webhookattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookattempt.WorkspaceTable,
-			Columns: []string{webhookattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WebhookAttempt{config: _u.config}

@@ -25,7 +25,7 @@ func TestAnOAuthCodeOfOneWorkspaceCannotBeClaimedInAnother(t *testing.T) {
 		SetUsedAt(time.Now()).
 		Save(ctx)
 	require.NoError(t, err)
-	code, err := env.DB.OAuthCode.Get(ctx, fixtures.OAuthCodeAcmeID)
+	code, err := env.Unscoped.OAuthCode.Get(ctx, fixtures.OAuthCodeAcmeID)
 	require.NoError(t, err)
 	assert.Zero(t, claimed)
 	assert.Nil(t, code.UsedAt, "Acme's code is left unused")

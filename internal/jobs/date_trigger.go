@@ -25,13 +25,13 @@ func (DateTickArgs) Kind() string { return "automation_date_tick" }
 type DateTickWorker struct {
 	river.WorkerDefaults[DateTickArgs]
 
-	ent         *ent.Client
+	ent         *ent.Unscoped
 	automations *automations.Module
 }
 
-// NewDateTickWorker builds the tick over the raw client the cross-Workspace read takes.
-func NewDateTickWorker(client *ent.Client, module *automations.Module) *DateTickWorker {
-	return &DateTickWorker{ent: client, automations: module}
+// NewDateTickWorker builds the tick over the access across Workspaces its read takes.
+func NewDateTickWorker(unscoped *ent.Unscoped, module *automations.Module) *DateTickWorker {
+	return &DateTickWorker{ent: unscoped, automations: module}
 }
 
 func (w *DateTickWorker) Work(ctx context.Context, _ *river.Job[DateTickArgs]) error {
@@ -64,13 +64,13 @@ func (DecideOccurrencesArgs) InsertOpts() river.InsertOpts {
 type DecideOccurrencesWorker struct {
 	river.WorkerDefaults[DecideOccurrencesArgs]
 
-	ent   *ent.Client
+	ent   *ent.Unscoped
 	steps *automations.StepExecution
 }
 
-// NewDecideOccurrencesWorker builds the worker over the raw client the job entry point scopes from.
-func NewDecideOccurrencesWorker(client *ent.Client, steps *automations.StepExecution) *DecideOccurrencesWorker {
-	return &DecideOccurrencesWorker{ent: client, steps: steps}
+// NewDecideOccurrencesWorker builds the worker over the Unscoped the job entry point scopes from.
+func NewDecideOccurrencesWorker(unscoped *ent.Unscoped, steps *automations.StepExecution) *DecideOccurrencesWorker {
+	return &DecideOccurrencesWorker{ent: unscoped, steps: steps}
 }
 
 func (w *DecideOccurrencesWorker) Work(ctx context.Context, job *river.Job[DecideOccurrencesArgs]) error {

@@ -44,14 +44,14 @@ func TestSitePublicConfirmationsPerform(t *testing.T) {
 	ctx := t.Context()
 	anon := env.SiteAnonymous(t)
 
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
 		Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/confirm/")
 	count := func() int {
-		n, err := env.DB.Confirmation.Query().Where(
+		n, err := env.Unscoped.Confirmation.Query().Where(
 			confirmation.WorkspaceID(fixtures.AcmeID),
 			confirmation.DestinationEQ(*c.Email),
 		).Count(ctx)
@@ -90,7 +90,7 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 	ctx := t.Context()
 	anon := env.SiteAnonymous(t)
 
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email,
 		Source:  sendingsource.Broadcasts(), Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
@@ -98,7 +98,7 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/u/")
 	optedOut := func() bool {
-		ok, err := env.DB.Unsubscribe.Query().Where(
+		ok, err := env.Unscoped.Unsubscribe.Query().Where(
 			unsubscribe.WorkspaceID(fixtures.AcmeID),
 			unsubscribe.DestinationEQ(*c.Email),
 			unsubscribes.FromSource(sendingsource.Broadcasts()),
@@ -121,7 +121,7 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 func TestAnOptOutOnTheUnsubscribePageIsRecordedAsLink(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
@@ -148,7 +148,7 @@ func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
 		Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})

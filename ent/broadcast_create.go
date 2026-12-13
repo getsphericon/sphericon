@@ -840,18 +840,6 @@ func (u *BroadcastUpsert) UpdateUpdatedAt() *BroadcastUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BroadcastUpsert) SetWorkspaceID(v int64) *BroadcastUpsert {
-	u.Set(broadcast.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BroadcastUpsert) UpdateWorkspaceID() *BroadcastUpsert {
-	u.SetExcluded(broadcast.FieldWorkspaceID)
-	return u
-}
-
 // SetArchivedAt sets the "archived_at" field.
 func (u *BroadcastUpsert) SetArchivedAt(v time.Time) *BroadcastUpsert {
 	u.Set(broadcast.FieldArchivedAt, v)
@@ -1334,6 +1322,9 @@ func (u *BroadcastUpsertOne) UpdateNewValues() *BroadcastUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(broadcast.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(broadcast.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Channel(); exists {
 			s.SetIgnore(broadcast.FieldChannel)
 		}
@@ -1379,20 +1370,6 @@ func (u *BroadcastUpsertOne) SetUpdatedAt(v time.Time) *BroadcastUpsertOne {
 func (u *BroadcastUpsertOne) UpdateUpdatedAt() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BroadcastUpsertOne) SetWorkspaceID(v int64) *BroadcastUpsertOne {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BroadcastUpsertOne) UpdateWorkspaceID() *BroadcastUpsertOne {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -2120,6 +2097,9 @@ func (u *BroadcastUpsertBulk) UpdateNewValues() *BroadcastUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(broadcast.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(broadcast.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Channel(); exists {
 				s.SetIgnore(broadcast.FieldChannel)
 			}
@@ -2166,20 +2146,6 @@ func (u *BroadcastUpsertBulk) SetUpdatedAt(v time.Time) *BroadcastUpsertBulk {
 func (u *BroadcastUpsertBulk) UpdateUpdatedAt() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BroadcastUpsertBulk) SetWorkspaceID(v int64) *BroadcastUpsertBulk {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BroadcastUpsertBulk) UpdateWorkspaceID() *BroadcastUpsertBulk {
-	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

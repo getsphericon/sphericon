@@ -41,7 +41,7 @@ func TestIdentifyRecordsCustomFieldChanges(t *testing.T) {
 
 	assert.Equal(t, []map[string]any{{"key": "plan", "value": "pro"}}, afterSet, "a value where there was none")
 	assert.Equal(t, afterSet, afterRest, "a claim neither repeats, replaces nor clears")
-	assert.False(t, env.DB.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("undefined_trait")).ExistX(t.Context()),
+	assert.False(t, env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("undefined_trait")).ExistX(t.Context()),
 		"no Custom field is defined through the collect key")
 }
 

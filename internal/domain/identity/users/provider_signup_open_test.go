@@ -36,7 +36,7 @@ func TestAProviderUserOfAnInvitationIsCreatedWhateverTheSwitch(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, false)
 	require.NoError(t, err)
-	invitation := env.DB.Invitation.GetX(t.Context(), fixtures.InvitationAcmeColleagueID)
+	invitation := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationAcmeColleagueID)
 
 	var created *ent.User
 	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {

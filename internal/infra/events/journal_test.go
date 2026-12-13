@@ -102,10 +102,10 @@ func TestJournalFailureRollsBackTheProducerAndItsQueuedWork(t *testing.T) {
 			return next.Mutate(ctx, mutation)
 		})
 	})
-	before := env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	before := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, pub events.Publisher) error {
 		// test writes: publication's failure must undo its producer's state change
-		if err := tx.Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName("Rolled back").Exec(t.Context()); err != nil {
+		if err := testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName("Rolled back").Exec(t.Context()); err != nil {
 			return err
 		}
 		publishErr := pub.Publish(t.Context(), &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID})
@@ -113,7 +113,7 @@ func TestJournalFailureRollsBackTheProducerAndItsQueuedWork(t *testing.T) {
 		return nil
 	})
 	require.ErrorIs(t, err, boom, "even an ignored publication failure prevents commit")
-	assert.Equal(t, before.FirstName, env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID).FirstName)
+	assert.Equal(t, before.FirstName, env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID).FirstName)
 	createdEvents := env.QueuedEvents(t, systemevent.ContactCreated)
 	assert.Empty(t, createdEvents)
 	assert.Empty(t, env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID), eventjournalentry.Name(systemevent.ContactCreated)).IDsX(t.Context()))

@@ -237,7 +237,7 @@ func TestRefreshQuotaFailureKeepsTheLastKnownStanding(t *testing.T) {
 // failStateWrites makes every write to an Integration's provider state that which picks fail with
 // err.
 func failStateWrites(env *testhelper.TestEnv, which func(*ent.IntegrationProviderStateMutation) bool, err error) {
-	env.DB.IntegrationProviderState.Use(func(next ent.Mutator) ent.Mutator {
+	env.Unscoped.IntegrationProviderState.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if state, ok := m.(*ent.IntegrationProviderStateMutation); ok && which(state) {
 				return nil, err

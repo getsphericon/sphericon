@@ -64,7 +64,7 @@ func TestSiteInvitationAcceptNewUser(t *testing.T) {
 	u, err := env.DB.User.Query().Where(entuser.Email("invited@acme.test")).Only(ctx)
 	require.NoError(t, err)
 	assert.NotNil(t, u.EmailVerifiedAt, "invite-link acceptance verifies the email")
-	m, err := env.DB.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(ctx)
+	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, membership.RoleMember, m.Role)
 
@@ -89,7 +89,7 @@ func TestSiteInvitationAcceptExistingUser(t *testing.T) {
 		siteapi.SitePublicInvitationsAcceptParams{Token: fixtures.InvitationAcmeOscarToken})
 	require.NoError(t, err)
 
-	m, err := env.DB.Membership.Query().Where(membership.UserID(existing.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(ctx)
+	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(existing.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, membership.RoleAdmin, m.Role)
 }

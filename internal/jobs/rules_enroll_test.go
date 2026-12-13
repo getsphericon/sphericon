@@ -23,7 +23,7 @@ func TestRuleActionEnrollsTheContactInAnAutomation(t *testing.T) {
 
 	results := f.Results
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Succeeded}}, results)
-	run, err := env.DB.AutomationRun.Query().
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactBobID)).
 		Only(t.Context())
 	require.NoError(t, err)
@@ -44,7 +44,7 @@ func TestRuleActionSkipsAnAutomationThatIsNotActive(t *testing.T) {
 		require.Equal(t, []ruleaction.Outcome{ruleaction.Skipped}, resultOutcomes(res))
 		assert.NotEmpty(t, res[0].Detail)
 	}
-	enrolled := env.DB.AutomationRun.Query().
+	enrolled := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingInactiveID, fixtures.AutomationJobsSingleEmailID)).
 		IDsX(t.Context())
 	assert.Empty(t, enrolled)
@@ -65,7 +65,7 @@ func TestAnAutomationDeactivatedAfterTheRuleJobsCheckEnrollsNobody(t *testing.T)
 
 	require.ErrorIs(t, err, automations.ErrInactive)
 	assert.False(t, made.Enrolled)
-	enrolled := env.DB.AutomationRun.Query().
+	enrolled := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactBobID)).
 		ExistX(ctx)
 	assert.False(t, enrolled)
@@ -74,7 +74,7 @@ func TestAnAutomationDeactivatedAfterTheRuleJobsCheckEnrollsNobody(t *testing.T)
 func TestRuleActionSkipsAContactAlreadyEnrolled(t *testing.T) {
 	env := testhelper.Setup(t)
 	greeting := func() []int64 {
-		return env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID)).IDsX(t.Context())
+		return env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID)).IDsX(t.Context())
 	}
 	before := greeting()
 
@@ -97,12 +97,12 @@ func TestRuleActionSkipsAContactAlreadyEnrolled(t *testing.T) {
 func TestARuleEnrollmentBeginsWhenTheEventTheRuleFiredOnOccurred(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	fired, err := env.DB.Event.Get(ctx, fixtures.EventRecoveryRuleTriggerID)
+	fired, err := env.Unscoped.Event.Get(ctx, fixtures.EventRecoveryRuleTriggerID)
 	require.NoError(t, err)
 
 	f := fireAndRun(t, env, fixtures.ContactPaidBeforeEnrolledID, fixtures.EventRecoveryRuleTriggerAction, *fired.SourceID)
 
-	run, err := env.DB.AutomationRun.Query().
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactPaidBeforeEnrolledID)).
 		Only(ctx)
 	require.NoError(t, err)

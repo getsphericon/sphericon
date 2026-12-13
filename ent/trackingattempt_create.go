@@ -541,18 +541,6 @@ func (u *TrackingAttemptUpsert) UpdateUpdatedAt() *TrackingAttemptUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackingAttemptUpsert) SetWorkspaceID(v int64) *TrackingAttemptUpsert {
-	u.Set(trackingattempt.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackingAttemptUpsert) UpdateWorkspaceID() *TrackingAttemptUpsert {
-	u.SetExcluded(trackingattempt.FieldWorkspaceID)
-	return u
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *TrackingAttemptUpsert) SetContactID(v int64) *TrackingAttemptUpsert {
 	u.Set(trackingattempt.FieldContactID, v)
@@ -795,6 +783,9 @@ func (u *TrackingAttemptUpsertOne) UpdateNewValues() *TrackingAttemptUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(trackingattempt.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(trackingattempt.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.RequestID(); exists {
 			s.SetIgnore(trackingattempt.FieldRequestID)
 		}
@@ -843,20 +834,6 @@ func (u *TrackingAttemptUpsertOne) SetUpdatedAt(v time.Time) *TrackingAttemptUps
 func (u *TrackingAttemptUpsertOne) UpdateUpdatedAt() *TrackingAttemptUpsertOne {
 	return u.Update(func(s *TrackingAttemptUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackingAttemptUpsertOne) SetWorkspaceID(v int64) *TrackingAttemptUpsertOne {
-	return u.Update(func(s *TrackingAttemptUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackingAttemptUpsertOne) UpdateWorkspaceID() *TrackingAttemptUpsertOne {
-	return u.Update(func(s *TrackingAttemptUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1304,6 +1281,9 @@ func (u *TrackingAttemptUpsertBulk) UpdateNewValues() *TrackingAttemptUpsertBulk
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(trackingattempt.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(trackingattempt.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.RequestID(); exists {
 				s.SetIgnore(trackingattempt.FieldRequestID)
 			}
@@ -1353,20 +1333,6 @@ func (u *TrackingAttemptUpsertBulk) SetUpdatedAt(v time.Time) *TrackingAttemptUp
 func (u *TrackingAttemptUpsertBulk) UpdateUpdatedAt() *TrackingAttemptUpsertBulk {
 	return u.Update(func(s *TrackingAttemptUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackingAttemptUpsertBulk) SetWorkspaceID(v int64) *TrackingAttemptUpsertBulk {
-	return u.Update(func(s *TrackingAttemptUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackingAttemptUpsertBulk) UpdateWorkspaceID() *TrackingAttemptUpsertBulk {
-	return u.Update(func(s *TrackingAttemptUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

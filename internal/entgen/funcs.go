@@ -129,9 +129,8 @@ func (s *Schema) Funcs() template.FuncMap {
 		"discardClears": func(n *gen.Type) []*gen.Field {
 			return s.fieldsOf(n, func(a *fieldAnnotations) bool { return a.givenUp })
 		},
-		// scopedFieldRefs lists the annotated plain fields of n that hold a reference.
-		"scopedFieldRefs": func(n *gen.Type) []ScopedRef { return s.entities[n].refs },
 		"scopedRefTarget": s.scopedRefTarget,
+		"scopedRefEdge":   s.scopedRefEdge,
 	}
 }
 
@@ -291,21 +290,22 @@ func (s *Schema) stateForm(f *gen.Field) string {
 	return string(st.Form)
 }
 
-// scopedRefTarget returns the Workspace-owned entity a field references (an edge field or an
-// annotated plain field), or nil.
+// scopedRefEdge returns the name of the edge an edge field is the column of.
+func (s *Schema) scopedRefEdge(f *gen.Field) string {
+	e, err := f.Edge()
+	if err != nil {
+		return ""
+	}
+	return e.Name
+}
+
+// scopedRefTarget returns the Workspace-owned entity an edge field references, or nil.
 func (s *Schema) scopedRefTarget(f *gen.Field) *gen.Type {
 	if f.IsEdgeField() {
 		if e, err := f.Edge(); err == nil && s.kind(e.Type).WorkspaceOwned {
 			return e.Type
 		}
 		return nil
-	}
-	for _, e := range s.entities {
-		for _, r := range e.refs {
-			if r.Field == f {
-				return r.Target
-			}
-		}
 	}
 	return nil
 }

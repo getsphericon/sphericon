@@ -26,7 +26,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 	ctx := t.Context()
 
 	t.Run("an Enrollment's Automation is its version's", func(t *testing.T) {
-		runs, err := env.DB.AutomationRun.Query().WithVersion().All(ctx)
+		runs, err := env.Unscoped.AutomationRun.Query().WithVersion().All(ctx)
 		require.NoError(t, err)
 		assertCopiesAgree(t, "automation run", runs, func(r *ent.AutomationRun) (int64, int64, int64) {
 			return r.ID, r.AutomationID, r.Edges.Version.AutomationID
@@ -34,7 +34,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 	})
 
 	t.Run("a Firing's Rule is its version's", func(t *testing.T) {
-		firings, err := env.DB.RuleFiring.Query().WithVersion().All(ctx)
+		firings, err := env.Unscoped.RuleFiring.Query().WithVersion().All(ctx)
 		require.NoError(t, err)
 		assertCopiesAgree(t, "rule firing", firings, func(f *ent.RuleFiring) (int64, int64, int64) {
 			return f.ID, f.RuleID, f.Edges.Version.RuleID
@@ -42,7 +42,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 	})
 
 	t.Run("a message's Automation is its version's", func(t *testing.T) {
-		messages, err := env.DB.OutboundMessage.Query().
+		messages, err := env.Unscoped.OutboundMessage.Query().
 			Where(outboundmessage.Or(outboundmessage.AutomationIDNotNil(), outboundmessage.AutomationVersionIDNotNil())).
 			WithAutomationVersion().
 			All(ctx)
@@ -53,7 +53,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 	})
 
 	t.Run("a message's Contact is its Enrollment's", func(t *testing.T) {
-		messages, err := env.DB.OutboundMessage.Query().
+		messages, err := env.Unscoped.OutboundMessage.Query().
 			Where(outboundmessage.AutomationRunIDNotNil()).
 			WithAutomationRun().
 			All(ctx)
@@ -64,7 +64,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 	})
 
 	t.Run("a message's Contact is its recipient's", func(t *testing.T) {
-		messages, err := env.DB.OutboundMessage.Query().
+		messages, err := env.Unscoped.OutboundMessage.Query().
 			Where(outboundmessage.BroadcastRecipientIDNotNil()).
 			WithBroadcastRecipient().
 			All(ctx)
@@ -75,7 +75,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 	})
 
 	t.Run("an Order's credited Automation is its credited version's", func(t *testing.T) {
-		orders, err := env.DB.Order.Query().
+		orders, err := env.Unscoped.Order.Query().
 			Where(order.Or(order.AutomationIDNotNil(), order.CreditedVersionIDNotNil())).
 			WithCreditedVersion().
 			All(ctx)
@@ -87,7 +87,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 
 	// An Event about an Automation and no message (an enrollment, an unsubscribe) has no version.
 	t.Run("an Event's Automation is its version's", func(t *testing.T) {
-		events, err := env.DB.Event.Query().
+		events, err := env.Unscoped.Event.Query().
 			Where(event.AutomationVersionIDNotNil()).
 			WithAutomationVersion().
 			All(ctx)

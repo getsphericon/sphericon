@@ -54,7 +54,7 @@ func trackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
 // noTrackingDomains is the send's modules over Tracking domains of an Instance that offers none.
 func noTrackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
 	mods := testhelper.Module[outboundmessages.Modules](env)
-	mods.TrackingDomains = trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})
+	mods.TrackingDomains = trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{Now: time.Now})
 	return mods
 }
 
@@ -83,7 +83,7 @@ func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {
 		{"feature off", fixtures.UmbrellaID, noTrackingDomains(env)},
 	}
 	for _, c := range cases {
-		domain, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(c.ws), sendingdomains.Verified()).First(t.Context())
+		domain, err := env.Unscoped.SendingDomain.Query().Where(sendingdomain.WorkspaceID(c.ws), sendingdomains.Verified()).First(t.Context())
 		require.NoError(t, err, c.name)
 		msg := sendFrom(t, env, tracked(env, c.mods), c.ws, "th:"+c.name, domain.Domain)
 		assert.Contains(t, msg.HTML, "http://local/e/c/", c.name)
@@ -105,7 +105,7 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 	// The host lookup is the last Tracking domain query of a tracked send: count them on a first
 	// send, then fail that last one.
 	var count, failAt int
-	env.DB.TrackingDomain.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	env.Unscoped.TrackingDomain.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			count++
 			if count == failAt {
@@ -132,7 +132,7 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 	require.ErrorIs(t, err, lookup)
 	require.ErrorContains(t, err, "tracking host", "it is the host lookup that failed")
 	assert.NotEqual(t, outboundmessages.Failed, res.Outcome)
-	row := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKeyContains("th:lookup")).OnlyX(ctx)
+	row := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKeyContains("th:lookup")).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusPending, row.Status, "the claim stays open for the retry")
 
 	failAt = 0

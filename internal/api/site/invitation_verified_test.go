@@ -23,7 +23,7 @@ func isMemberOfAcme(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	t.Helper()
 	u, err := env.DB.User.Query().Where(user.Email(email)).Only(t.Context())
 	require.NoError(t, err)
-	ok, err := env.DB.Membership.Query().
+	ok, err := env.Unscoped.Membership.Query().
 		Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
 	require.NoError(t, err)
 	return ok

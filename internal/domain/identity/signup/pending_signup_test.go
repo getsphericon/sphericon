@@ -42,7 +42,7 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 		fixtures.DataNoticeKey + "@" + fixtures.DataNoticeCurrentLabel + ": shown from provider_screen",
 	}, decided)
 	r.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	login, err := r.env.DB.AuditEntry.Query().Where(auditentry.Action(events.ActionUserLogin), auditentry.TargetID(testhelper.ID(done.User.ID))).Only(t.Context())
+	login, err := r.env.Unscoped.AuditEntry.Query().Where(auditentry.Action(events.ActionUserLogin), auditentry.TargetID(testhelper.ID(done.User.ID))).Only(t.Context())
 	require.NoError(t, err, "one login, in the User's first Workspace")
 	assert.Equal(t, fixtures.PendingSignupOpenProvider, login.Diff["method"])
 }

@@ -33,7 +33,7 @@ func TestSendTransactionalRefusesARequestThatCannotBeSent(t *testing.T) {
 	require.ErrorIs(t, err, outboundmessages.ErrTransactionalInvalidVariables)
 	require.ErrorContains(t, err, `variable "name"`)
 
-	left, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("a@example.com")).IDs(ctx)
+	left, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination("a@example.com")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, left, "a refused request leaves no send record")
 }
@@ -49,7 +49,7 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	msg, err := env.DB.OutboundMessage.Get(ctx, res.MessageID)
+	msg, err := env.Unscoped.OutboundMessage.Get(ctx, res.MessageID)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.TransactionalSent, res.Status)
 	assert.Equal(t, "receipt@example.com", res.Destination)

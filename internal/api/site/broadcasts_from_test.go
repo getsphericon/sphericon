@@ -88,7 +88,7 @@ func TestSiteBroadcastsTrimTheFromTheEditorSends(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "news@"+fixtures.SendingDomainVerifiedDomain, res.Content.FromEmail)
 	assert.Empty(t, res.Content.FromName)
-	assert.Nil(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).FromName)
+	assert.Nil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).FromName)
 }
 
 // A Broadcast is not scheduled from a From on no verified Sending domain (ADR 0233): the site API
@@ -107,7 +107,7 @@ func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
 	details := testhelper.FieldDetails(refused.Errors)
 	require.Contains(t, details, "/content/fromEmail")
 	assert.Contains(t, details["/content/fromEmail"][0], "hello@lost.acme.com")
-	row := env.DB.Broadcast.GetX(ctx, id)
+	row := env.Unscoped.Broadcast.GetX(ctx, id)
 	assert.Equal(t, broadcast.StatusDraft, row.Status)
 }
 
@@ -123,15 +123,15 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 			siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 		return err
 	}
-	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(ctx)
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(ctx)
 
 	disabled := send(fixtures.BroadcastDraftID)
 	blank := send(fixtures.BroadcastSmsBlankDraftID)
 
 	testhelper.SiteRefusal(t, disabled, http.StatusConflict, "the disabled Send route")
 	testhelper.SiteRefusal(t, blank, http.StatusBadRequest, "the SMS with nothing to send")
-	emailRow := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	smsRow := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSmsBlankDraftID)
+	emailRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	smsRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSmsBlankDraftID)
 	assert.Equal(t, broadcast.StatusDraft, emailRow.Status)
 	assert.Equal(t, broadcast.StatusDraft, smsRow.Status)
 }

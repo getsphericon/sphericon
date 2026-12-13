@@ -376,18 +376,6 @@ func (u *IdempotencyKeyUpsert) UpdateUpdatedAt() *IdempotencyKeyUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IdempotencyKeyUpsert) SetWorkspaceID(v int64) *IdempotencyKeyUpsert {
-	u.Set(idempotencykey.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IdempotencyKeyUpsert) UpdateWorkspaceID() *IdempotencyKeyUpsert {
-	u.SetExcluded(idempotencykey.FieldWorkspaceID)
-	return u
-}
-
 // SetCompletedAt sets the "completed_at" field.
 func (u *IdempotencyKeyUpsert) SetCompletedAt(v time.Time) *IdempotencyKeyUpsert {
 	u.Set(idempotencykey.FieldCompletedAt, v)
@@ -486,6 +474,9 @@ func (u *IdempotencyKeyUpsertOne) UpdateNewValues() *IdempotencyKeyUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(idempotencykey.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(idempotencykey.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.APITokenID(); exists {
 			s.SetIgnore(idempotencykey.FieldAPITokenID)
 		}
@@ -537,20 +528,6 @@ func (u *IdempotencyKeyUpsertOne) SetUpdatedAt(v time.Time) *IdempotencyKeyUpser
 func (u *IdempotencyKeyUpsertOne) UpdateUpdatedAt() *IdempotencyKeyUpsertOne {
 	return u.Update(func(s *IdempotencyKeyUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IdempotencyKeyUpsertOne) SetWorkspaceID(v int64) *IdempotencyKeyUpsertOne {
-	return u.Update(func(s *IdempotencyKeyUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IdempotencyKeyUpsertOne) UpdateWorkspaceID() *IdempotencyKeyUpsertOne {
-	return u.Update(func(s *IdempotencyKeyUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -830,6 +807,9 @@ func (u *IdempotencyKeyUpsertBulk) UpdateNewValues() *IdempotencyKeyUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(idempotencykey.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(idempotencykey.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.APITokenID(); exists {
 				s.SetIgnore(idempotencykey.FieldAPITokenID)
 			}
@@ -882,20 +862,6 @@ func (u *IdempotencyKeyUpsertBulk) SetUpdatedAt(v time.Time) *IdempotencyKeyUpse
 func (u *IdempotencyKeyUpsertBulk) UpdateUpdatedAt() *IdempotencyKeyUpsertBulk {
 	return u.Update(func(s *IdempotencyKeyUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IdempotencyKeyUpsertBulk) SetWorkspaceID(v int64) *IdempotencyKeyUpsertBulk {
-	return u.Update(func(s *IdempotencyKeyUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IdempotencyKeyUpsertBulk) UpdateWorkspaceID() *IdempotencyKeyUpsertBulk {
-	return u.Update(func(s *IdempotencyKeyUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

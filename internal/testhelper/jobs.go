@@ -221,8 +221,8 @@ func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundme
 	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{})
 	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
 	workers := performers{}
-	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.DB, del))
-	add(t, workers, env.SQLDB, cfg, jobs.NewSendRecipientWorker(env.DB, del))
+	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))
+	add(t, workers, env.SQLDB, cfg, jobs.NewSendRecipientWorker(env.Unscoped, del))
 	for range maxBroadcastJobRuns {
 		job := env.oldestWaiting(t, broadcasts.SendArgs{}.Kind(), jobs.SendRecipientArgs{}.Kind())
 		if job == nil {
@@ -246,7 +246,7 @@ func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundme
 func (env *TestEnv) SendBroadcastThrough(t *testing.T, mod *outboundmessages.Module, id int64) error {
 	t.Helper()
 	ctx := t.Context()
-	b := env.DB.Broadcast.GetX(ctx, id)
+	b := env.Unscoped.Broadcast.GetX(ctx, id)
 	env.claimBroadcast(t, b)
 	return env.DeliverQueuedBroadcastsThrough(t, mod)
 }
@@ -302,7 +302,7 @@ func (env *TestEnv) RunNextStep(t *testing.T, mod *automations.StepExecution) bo
 func (env *TestEnv) stepWorker(t *testing.T, mod *automations.StepExecution) performFunc {
 	t.Helper()
 	p := performers{}
-	add(t, p, env.SQLDB, jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus)), jobs.NewRunStepWorker(env.DB, mod))
+	add(t, p, env.SQLDB, jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus)), jobs.NewRunStepWorker(env.Unscoped, mod))
 	return p[automations.RunStepArgs{}.Kind()]
 }
 

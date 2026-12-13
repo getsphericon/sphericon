@@ -21,7 +21,7 @@ func TestExternalTemplatesMapABlankNameTo400(t *testing.T) {
 func TestExternalTemplatesUpdateMapsABlankNameTo400(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	_, err := c.TemplatesUpdate(t.Context(), &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("")},
 		externalapi.TemplatesUpdateParams{ID: templateID(tmpl), IfMatch: testhelper.ETag(tmpl.Revision)})

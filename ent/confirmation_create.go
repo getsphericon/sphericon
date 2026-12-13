@@ -407,18 +407,6 @@ func (u *ConfirmationUpsert) UpdateUpdatedAt() *ConfirmationUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ConfirmationUpsert) SetWorkspaceID(v int64) *ConfirmationUpsert {
-	u.Set(confirmation.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ConfirmationUpsert) UpdateWorkspaceID() *ConfirmationUpsert {
-	u.SetExcluded(confirmation.FieldWorkspaceID)
-	return u
-}
-
 // SetChannel sets the "channel" field.
 func (u *ConfirmationUpsert) SetChannel(v channels.Channel) *ConfirmationUpsert {
 	u.Set(confirmation.FieldChannel, v)
@@ -547,6 +535,9 @@ func (u *ConfirmationUpsertOne) UpdateNewValues() *ConfirmationUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(confirmation.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(confirmation.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -589,20 +580,6 @@ func (u *ConfirmationUpsertOne) SetUpdatedAt(v time.Time) *ConfirmationUpsertOne
 func (u *ConfirmationUpsertOne) UpdateUpdatedAt() *ConfirmationUpsertOne {
 	return u.Update(func(s *ConfirmationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ConfirmationUpsertOne) SetWorkspaceID(v int64) *ConfirmationUpsertOne {
-	return u.Update(func(s *ConfirmationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ConfirmationUpsertOne) UpdateWorkspaceID() *ConfirmationUpsertOne {
-	return u.Update(func(s *ConfirmationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -917,6 +894,9 @@ func (u *ConfirmationUpsertBulk) UpdateNewValues() *ConfirmationUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(confirmation.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(confirmation.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -960,20 +940,6 @@ func (u *ConfirmationUpsertBulk) SetUpdatedAt(v time.Time) *ConfirmationUpsertBu
 func (u *ConfirmationUpsertBulk) UpdateUpdatedAt() *ConfirmationUpsertBulk {
 	return u.Update(func(s *ConfirmationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ConfirmationUpsertBulk) SetWorkspaceID(v int64) *ConfirmationUpsertBulk {
-	return u.Update(func(s *ConfirmationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ConfirmationUpsertBulk) UpdateWorkspaceID() *ConfirmationUpsertBulk {
-	return u.Update(func(s *ConfirmationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

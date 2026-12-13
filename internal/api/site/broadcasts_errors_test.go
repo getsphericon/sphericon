@@ -66,7 +66,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: acme, ID: idStr(fixtures.BroadcastGlobexID)})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		kept, err := env.DB.Broadcast.Query().Where(broadcast.ID(fixtures.BroadcastGlobexID), broadcast.ArchivedAtIsNil()).Exist(ctx)
+		kept, err := env.Unscoped.Broadcast.Query().Where(broadcast.ID(fixtures.BroadcastGlobexID), broadcast.ArchivedAtIsNil()).Exist(ctx)
 		require.NoError(t, err)
 		assert.True(t, kept)
 	})
@@ -88,7 +88,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "ok", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)
 
-		stored, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn("x", "ok")).
+		stored, err := env.Unscoped.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn("x", "ok")).
 			Select(broadcast.FieldName).Strings(ctx)
 		require.NoError(t, err)
 		assert.Equal(t, []string{"ok"}, stored, "rejected creates persisted nothing")
@@ -100,7 +100,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusConflict)
 		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(idStr(fixtures.BroadcastSentID))))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme, ID: idStr(fixtures.BroadcastSentID)})
 		testhelper.SiteRefusal(t, err, http.StatusConflict)
-		stored, err := env.DB.Broadcast.Get(ctx, fixtures.BroadcastSendingID)
+		stored, err := env.Unscoped.Broadcast.Get(ctx, fixtures.BroadcastSendingID)
 		require.NoError(t, err)
 		assert.Equal(t, broadcast.StatusSending, stored.Status)
 	})

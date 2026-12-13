@@ -27,8 +27,20 @@ const (
 
 // The types ent generates and the reads and writes their methods start.
 const (
-	TypeOf_Client   = TypeOther
-	EntityOf_Client = ""
+	TypeOf_Client         = TypeOther
+	EntityOf_Client       = ""
+	TypeOf_Tx             = TypeOther
+	EntityOf_Tx           = ""
+	TypeOf_Unscoped       = TypeOther
+	EntityOf_Unscoped     = ""
+	TypeOf_Kind           = TypeOther
+	EntityOf_Kind         = ""
+	TypeOf_SchemaKind     = TypeOther
+	EntityOf_SchemaKind   = ""
+	TypeOf_PersonClient   = TypeOther
+	EntityOf_PersonClient = ""
+	TypeOf_WidgetClient   = TypeOther
+	EntityOf_WidgetClient = ""
 
 	TypeOf_Workspace   = TypeEntity
 	EntityOf_Workspace = "Workspace"

@@ -32,7 +32,7 @@ import (
 // textTo is the marketing SMS Request of key to the confirmed ContactTexter, through the account.
 func textTo(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, key string) outboundmessages.Request {
 	t.Helper()
-	c := env.DB.Contact.GetX(t.Context(), fixtures.ContactTexterID)
+	c := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactTexterID)
 	id := testhelper.Key(account.Integration.ID)
 	return outboundmessages.Request{
 		Ref:           outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID},
@@ -67,7 +67,7 @@ func sendText(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Reques
 func TestTheProviderLimitOfATwilioIntegrationPacesItsTexts(t *testing.T) {
 	env := testhelper.Setup(t)
 	account := connectConfirmedTexter(t, env)
-	env.DB.Integration.UpdateOneID(testhelper.Key(account.Integration.ID)).SetMaxPerDay(1).ExecX(t.Context())
+	env.Unscoped.Integration.UpdateOneID(testhelper.Key(account.Integration.ID)).SetMaxPerDay(1).ExecX(t.Context())
 
 	first := sendText(t, env, textTo(t, env, account, "sms:1"))
 	second := sendText(t, env, textTo(t, env, account, "sms:2"))
@@ -94,14 +94,14 @@ func TestATextTwilioRefusesAsOptedOutRecordsTheOptOutAndIsSkipped(t *testing.T) 
 
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.UnsubscribedEverything, res.SkippedReason)
-	msg := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	msg := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
 	assert.Equal(t, skipreason.UnsubscribedEverything, lo.FromPtr(msg.SkippedReason))
-	stop := env.DB.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.DestinationEQ(fixtures.ContactTexterPhone)).OnlyX(ctx)
+	stop := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.DestinationEQ(fixtures.ContactTexterPhone)).OnlyX(ctx)
 	assert.Equal(t, sendingsource.KindEverything, stop.SendingSource)
 	assert.Equal(t, unsubscribe.ViaRefusedSend, lo.FromPtr(stop.Via))
 	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(stop.ContactID))
-	consented := env.DB.Confirmation.Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(fixtures.ContactTexterPhone)).ExistX(ctx)
+	consented := env.Unscoped.Confirmation.Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(fixtures.ContactTexterPhone)).ExistX(ctx)
 	assert.False(t, consented, "the refused number's consent ends with its stop")
 	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, nil)
 	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed.Data["contactId"]))

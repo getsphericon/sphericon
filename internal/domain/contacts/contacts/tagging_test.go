@@ -41,7 +41,7 @@ func TestApplyAutoCreatesOnFirstUseAndIsIdempotent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, got.ID, again.ID, "applying twice reuses the one Tag")
 
-	created, err := env.DB.Tag.Query().Where(tag.WorkspaceID(fixtures.AcmeID), tag.Name("churn-risk")).Only(ctx)
+	created, err := env.Unscoped.Tag.Query().Where(tag.WorkspaceID(fixtures.AcmeID), tag.Name("churn-risk")).Only(ctx)
 	require.NoError(t, err, "one Tag of the name is created")
 	assert.Equal(t, got.ID, created.ID)
 
@@ -69,7 +69,7 @@ func TestApplyRejectsBlankNameAndUnknownContact(t *testing.T) {
 	_, err = c.ApplyTag(ctx, globex, fixtures.ContactAliceID, "x")
 	require.ErrorIs(t, err, contacts.ErrNotFound)
 
-	made, err := env.DB.Tag.Query().Where(tag.Name("x")).IDs(ctx)
+	made, err := env.Unscoped.Tag.Query().Where(tag.Name("x")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, made, "a failed apply creates no Tag")
 }
@@ -86,7 +86,7 @@ func TestRemoveDetachesAndKeepsTheTag(t *testing.T) {
 	assert.Equal(t, []string{"newsletter"}, catalogueNames(got.Items))
 
 	// The Tag stays in the catalogue, and contact 3 keeps it.
-	exists, err := env.DB.Tag.Query().Where(tag.Name(fixtures.TagVipName)).Exist(ctx)
+	exists, err := env.Unscoped.Tag.Query().Where(tag.Name(fixtures.TagVipName)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, exists)
 	c3, err := m.ForContact(ctx, acme, fixtures.ContactCarolID, allTags)

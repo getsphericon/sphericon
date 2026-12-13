@@ -60,11 +60,11 @@ func pendingHTTPRule(t *testing.T, env *testhelper.TestEnv, firingID int64) *htt
 }
 
 func (h *httpRuleHarness) reload() *ent.RuleFiring {
-	return h.env.DB.RuleFiring.GetX(context.Background(), h.firingID)
+	return h.env.Unscoped.RuleFiring.GetX(context.Background(), h.firingID)
 }
 
 func (h *httpRuleHarness) worker(client webhook.Doer) *jobs.RunRuleHTTPWorker {
-	return jobs.NewRunRuleHTTPWorker(h.env.DB, rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), testhelper.Module[*knownhosts.Module](h.env), client, func() time.Time { return h.clock }), lowestDraw)
+	return jobs.NewRunRuleHTTPWorker(h.env.Unscoped, rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), testhelper.Module[*knownhosts.Module](h.env), client, func() time.Time { return h.clock }), lowestDraw)
 }
 
 func (h *httpRuleHarness) allowing() *jobs.RunRuleHTTPWorker {
@@ -101,7 +101,7 @@ func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 
 	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
 
-	f := env.DB.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)
+	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)
 	results := f.Results
 	require.Equal(t, []ruleaction.Outcome{ruleaction.Pending, ruleaction.Succeeded}, resultOutcomes(results), "the next Action does not wait for the call")
 	assert.Equal(t, ruleaction.Result{Type: ruleaction.HTTP, Status: ruleaction.Pending}, results[0])
@@ -267,7 +267,7 @@ func TestAnHTTPActionAlreadyRecordedIsNotCalledAgain(t *testing.T) {
 func TestAnHTTPActionOfAnErasedFiringCallsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	h := pendingHTTPRule(t, env, fixtures.RuleFiringQuahogHookPendingID)
-	env.DB.RuleFiring.DeleteOneID(h.firingID).ExecX(t.Context())
+	env.Unscoped.RuleFiring.DeleteOneID(h.firingID).ExecX(t.Context())
 
 	require.NoError(t, h.attempt(h.allowing(), 1))
 

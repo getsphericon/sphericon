@@ -71,7 +71,7 @@ func TestSenderThatConfirmsOnAcceptanceIsStampedDeliveredOnce(t *testing.T) {
 	assert.True(t, again.Replayed)
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.NotNil(t, row.DeliveredAt)
 	assert.Nil(t, row.BouncedAt)
 	assert.Nil(t, row.ComplainedAt)
@@ -86,7 +86,7 @@ func TestSenderThatDoesNotConfirmIsNotStampedDelivered(t *testing.T) {
 	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.Nil(t, env.DB.OutboundMessage.GetX(ctx, res.MessageID).DeliveredAt)
+	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).DeliveredAt)
 	delivered := env.QueuedMatching(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": res.MessageID})
 	assert.Empty(t, delivered)
 }

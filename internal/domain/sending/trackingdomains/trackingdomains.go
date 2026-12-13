@@ -8,9 +8,9 @@
 // ways in; the role and the state each move through a lifecycle table (ADR 0046) whose write is a
 // compare-and-swap.
 //
-// It holds the raw client for the job's side only: Due lists the verified hosts of every Workspace
-// and Recheck loads a row by id before any scope exists. Every write goes through the Workspace's
-// scope. The resolver, the probe client and the clock are injected, so nothing here reads the
+// It holds the raw client for the job's side only: Due lists the verified hosts of every Workspace,
+// and Recheck takes the scope of the Workspace its job names. Every write goes through the
+// Workspace's scope. The resolver, the probe client and the clock are injected, so nothing here reads the
 // network or the wall clock by itself.
 package trackingdomains
 
@@ -107,14 +107,14 @@ type Config struct {
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	client   *ent.Client
+	client   *ent.Unscoped
 	bus      *events.Bus
 	check    *Checker
 	ownHosts []string
 	now      func() time.Time
 }
 
-func New(client *ent.Client, bus *events.Bus, cfg Config) *Module {
+func New(client *ent.Unscoped, bus *events.Bus, cfg Config) *Module {
 	now := cfg.Now
 	if now == nil {
 		panic("trackingdomains: Config.Now is required: the module reads the Instance clock")
@@ -466,19 +466,20 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, err
 	return m.Get(ctx, s, id)
 }
 
-// Recheck is the job's check of one Tracking domain by id. A row gone meanwhile is no error.
-func (m *Module) Recheck(ctx context.Context, id int64) error {
+// Recheck is the job's check of one Tracking domain by id, read through the scope of the Workspace
+// the job names. A row gone meanwhile, or another Workspace's, is no error.
+func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) error {
 	if m.check == nil {
 		return nil
 	}
-	row, err := m.client.TrackingDomain.Get(ctx, id)
+	row, err := s.TrackingDomain().Get(ctx, id)
 	if ent.IsNotFound(err) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	return m.checkRow(ctx, m.client.Scoped(row.WorkspaceID), row)
+	return m.checkRow(ctx, s, row)
 }
 
 // Due returns up to limit Tracking domains whose host is verified, retired ones included, so a host

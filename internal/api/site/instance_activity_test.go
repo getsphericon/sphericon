@@ -83,7 +83,7 @@ func TestInstanceActivityRecordsSignUpStartOnlyOnce(t *testing.T) {
 	usr := userByEmail(t, env, address)
 	start := soleActivityEvent(t, env, reader, fixtures.AcmeID, action)
 	id := requireInternalContact(t, reader, fixtures.AcmeID, start)
-	row, err := env.DB.Contact.Get(t.Context(), testhelper.Key(id))
+	row, err := env.Unscoped.Contact.Get(t.Context(), testhelper.Key(id))
 	require.NoError(t, err)
 	assert.Equal(t, usr.ID, lo.FromPtr(row.UserID), "the Internal Contact refers to its User")
 	assert.Equal(t, contact.SourceInstance, row.Source)

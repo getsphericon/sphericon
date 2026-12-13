@@ -45,13 +45,13 @@ func (SendRecipientArgs) InsertOpts() river.InsertOpts {
 type SendBroadcastWorker struct {
 	river.WorkerDefaults[broadcasts.SendArgs]
 
-	ent *ent.Client
+	ent *ent.Unscoped
 	del *broadcasts.Delivery
 }
 
 // NewSendBroadcastWorker builds the worker that plans a Broadcast's audience through del.
-func NewSendBroadcastWorker(client *ent.Client, del *broadcasts.Delivery) *SendBroadcastWorker {
-	return &SendBroadcastWorker{ent: client, del: del}
+func NewSendBroadcastWorker(unscoped *ent.Unscoped, del *broadcasts.Delivery) *SendBroadcastWorker {
+	return &SendBroadcastWorker{ent: unscoped, del: del}
 }
 
 // Timeout gives the plan phase room to resolve a large audience and enqueue the
@@ -101,13 +101,13 @@ func (RecipientJobs) Schedule(ctx context.Context, workspaceID, broadcastID int6
 type SendRecipientWorker struct {
 	river.WorkerDefaults[SendRecipientArgs]
 
-	ent *ent.Client
+	ent *ent.Unscoped
 	del *broadcasts.Delivery
 }
 
 // NewSendRecipientWorker builds the worker that sends one Broadcast recipient through del.
-func NewSendRecipientWorker(client *ent.Client, del *broadcasts.Delivery) *SendRecipientWorker {
-	return &SendRecipientWorker{ent: client, del: del}
+func NewSendRecipientWorker(unscoped *ent.Unscoped, del *broadcasts.Delivery) *SendRecipientWorker {
+	return &SendRecipientWorker{ent: unscoped, del: del}
 }
 
 // Work is the river adapter over the module's recipient job: it hands the module the attempt and
@@ -123,24 +123,24 @@ func (w *SendRecipientWorker) Work(ctx context.Context, job *river.Job[SendRecip
 
 // broadcastScope reads the Workspace of the Broadcast row and scopes to it (the job entry point,
 // ADR 0017); a Broadcast that no longer exists is an error.
-func broadcastScope(ctx context.Context, client *ent.Client, broadcastID int64) (*ent.Scoped, error) {
-	b, err := client.Broadcast.Query().Where(broadcast.ID(broadcastID)).Select(broadcast.FieldWorkspaceID).Only(ctx)
+func broadcastScope(ctx context.Context, unscoped *ent.Unscoped, broadcastID int64) (*ent.Scoped, error) {
+	b, err := unscoped.Broadcast.Query().Where(broadcast.ID(broadcastID)).Select(broadcast.FieldWorkspaceID).Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("load broadcast %d: %w", broadcastID, err)
 	}
-	return client.Scoped(b.WorkspaceID), nil
+	return unscoped.Scoped(b.WorkspaceID), nil
 }
 
 // recipientScope reads the Workspace of the recipient row and scopes to it (the job entry point,
 // ADR 0017); the delivery reads the row again in that scope. It returns nil, nil for a recipient
 // that no longer exists.
-func recipientScope(ctx context.Context, client *ent.Client, recipientID int64) (*ent.Scoped, error) {
-	rec, err := client.BroadcastRecipient.Query().Where(broadcastrecipient.ID(recipientID)).Select(broadcastrecipient.FieldWorkspaceID).Only(ctx)
+func recipientScope(ctx context.Context, unscoped *ent.Unscoped, recipientID int64) (*ent.Scoped, error) {
+	rec, err := unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(recipientID)).Select(broadcastrecipient.FieldWorkspaceID).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("load recipient %d: %w", recipientID, err)
 	}
-	return client.Scoped(rec.WorkspaceID), nil
+	return unscoped.Scoped(rec.WorkspaceID), nil
 }

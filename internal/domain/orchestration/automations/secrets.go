@@ -19,9 +19,9 @@ import (
 // each field is sealed on its own, as the Secret re-encryption sweeps them
 // (secrets.Cipher.Reencrypt). A version is rewritten whole on the revision of its Automation, which
 // every edit of a version moves (ADR 0169): a rewrite that loses to an edit reads the version again.
-// They read and write on the raw client, and use it for nothing else
+// They read and write through the access across Workspaces, and use it for nothing else
 // (docs/architecture/workspace-scoping.md, Workspace scoping).
-func SecretSweeps(c *ent.Client) []secrets.Sweep {
+func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: automationversion.Table + "." + automationversion.FieldSteps,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
@@ -35,7 +35,7 @@ func SecretSweeps(c *ent.Client) []secrets.Sweep {
 }
 
 // guardedSteps is the steps of the Automation version id, written on its Automation's revision.
-func guardedSteps(c *ent.Client, id int64) secrets.Guarded[automationstep.Path] {
+func guardedSteps(c *ent.Unscoped, id int64) secrets.Guarded[automationstep.Path] {
 	var owner, workspace int64
 	return secrets.Guarded[automationstep.Path]{
 		// The Automation is read first: an edit between the two reads leaves an older revision with
@@ -68,13 +68,14 @@ func guardedSteps(c *ent.Client, id int64) secrets.Guarded[automationstep.Path] 
 				return false, err
 			}
 			defer func() { _ = tx.Rollback() }()
-			if took, err := events.TryLockWorkspace(ctx, tx.Client(), workspace); err != nil || !took {
+			u := c.InTx(tx)
+			if took, err := events.TryLockWorkspace(ctx, u, workspace); err != nil || !took {
 				return false, err
 			}
-			if held, err := tx.Automation.Query().Where(automation.ID(owner), automation.Revision(revision)).Exist(ctx); err != nil || !held {
+			if held, err := u.Automation.Query().Where(automation.ID(owner), automation.Revision(revision)).Exist(ctx); err != nil || !held {
 				return false, err
 			}
-			if err := tx.AutomationVersion.UpdateOneID(id).SetSteps(steps).Exec(ctx); err != nil {
+			if err := u.AutomationVersion.UpdateOneID(id).SetSteps(steps).Exec(ctx); err != nil {
 				return false, err
 			}
 			return true, tx.Commit()

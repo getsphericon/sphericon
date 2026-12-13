@@ -23,7 +23,7 @@ import (
 // limited sets the Provider limit of the Acme default Integration (nil = none).
 func limited(t *testing.T, env *testhelper.TestEnv, perSecond, perDay *int) {
 	t.Helper()
-	upd := env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID)
+	upd := env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID)
 	if perSecond != nil {
 		upd.SetMaxPerSecond(*perSecond)
 	}
@@ -169,7 +169,7 @@ func TestNoLimitMeansNoLimiterStateAndNoDeferral(t *testing.T) {
 		res := send(t, m, env, key)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	limiters, err := env.DB.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
+	limiters, err := env.Unscoped.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, limiters)
 }
@@ -256,7 +256,7 @@ func TestUnlimitedIntegrationKeepsNoStateForTransactional(t *testing.T) {
 	res, err := m.Send(t.Context(), acme(env), transactional("tx:1", "a@example.com"))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
-	limiters, err := env.DB.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
+	limiters, err := env.Unscoped.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, limiters)
 }

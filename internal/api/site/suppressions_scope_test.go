@@ -25,7 +25,7 @@ func TestSiteSuppressionsDeleteForeignIDIsNotFound(t *testing.T) {
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	exists, err := env.DB.Suppression.Query().Where(suppression.ID(fixtures.SuppressionGlobexID)).Exist(ctx)
+	exists, err := env.Unscoped.Suppression.Query().Where(suppression.ID(fixtures.SuppressionGlobexID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, exists, "the other Workspace's row is untouched")
 }

@@ -17,7 +17,10 @@
 // where it is instantiated. The moves of `ent.VersionedStore` carry on a write already started: the
 // store is the owner's <N>VersionedStore, bound by the owner (counted there) and handed to the lifecycle in
 // internal/domain/orchestration/versioneddefinition.
-// Generated code (ent/) and test code are not read: test files, the test harness
+//
+// Apart from those, a selector of a Workspace-owned entity on an *ent.Client or an *ent.Tx is
+// refused in every package and file, test code included (rawclient.go, ADR 0242). The rest below
+// reads product code only. Generated code (ent/) and test code are not read: test files, the test harness
 // (internal/testhelper, which only tests import) and the end-to-end suite (e2e/, behind its build
 // tag).
 //
@@ -203,10 +206,11 @@ const eraser = "internal/usecase/workspacedeletion"
 
 // Analyzer reports writes outside the owner and reads outside the dependency order.
 var Analyzer = &analysis.Analyzer{
-	Name:     "entityaccess",
-	Doc:      "checks writes to ent tables against their owners and reads against the dependency order",
-	Requires: []*analysis.Analyzer{inspect.Analyzer},
-	Run:      run,
+	Name:      "entityaccess",
+	Doc:       "checks writes to ent tables against their owners and reads against the dependency order",
+	Requires:  []*analysis.Analyzer{inspect.Analyzer},
+	FactTypes: []analysis.Fact{(*entx.WorkspaceOwned)(nil)},
+	Run:       run,
 }
 
 // checker holds what a package's findings depend on: its path, whether it is an entry point and
@@ -222,7 +226,15 @@ type checker struct {
 }
 
 func run(pass *analysis.Pass) (any, error) {
+	entx.ExportWorkspaceOwned(pass)
 	path := pass.Pkg.Path()
+	if strings.HasPrefix(path, tier.Module) {
+		insp, err := analysisx.Inspector(pass)
+		if err != nil {
+			return nil, err
+		}
+		checker{pass: pass, path: path}.rawClient(insp)
+	}
 	if !strings.HasPrefix(path, tier.Module) || tier.IsTestOrGenerated(path) {
 		return nil, nil
 	}

@@ -69,7 +69,7 @@ func TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun(t *testing
 	env.ClearPostalAddress(t, fixtures.AcmeID)
 	tick := attentionReceiver(t, env, nil)
 	require.Empty(t, tick())
-	_, err := env.DB.AttentionItem.Delete().Where(attentionitem.Kind("postalAddressMissing")).Exec(ctx)
+	_, err := env.Unscoped.AttentionItem.Delete().Where(attentionitem.Kind("postalAddressMissing")).Exec(ctx)
 	require.NoError(t, err)
 
 	deliveries := tick()

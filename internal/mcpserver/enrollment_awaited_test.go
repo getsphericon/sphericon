@@ -52,7 +52,7 @@ func TestMCPEnrollmentsMarkTheKeptEventUntrusted(t *testing.T) {
 	require.NoError(t, err)
 	handAlice(t, env, "trial.started", nil)
 	handAlice(t, env, "order.created", map[string]any{"note": injection})
-	runID, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).OnlyID(ctx)
+	runID, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).OnlyID(ctx)
 	require.NoError(t, err)
 	session := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 

@@ -330,18 +330,6 @@ func (u *DownloadLinkUpsert) UpdateUpdatedAt() *DownloadLinkUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *DownloadLinkUpsert) SetWorkspaceID(v int64) *DownloadLinkUpsert {
-	u.Set(downloadlink.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *DownloadLinkUpsert) UpdateWorkspaceID() *DownloadLinkUpsert {
-	u.SetExcluded(downloadlink.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -361,6 +349,9 @@ func (u *DownloadLinkUpsertOne) UpdateNewValues() *DownloadLinkUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(downloadlink.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(downloadlink.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.Purpose(); exists {
 			s.SetIgnore(downloadlink.FieldPurpose)
@@ -419,20 +410,6 @@ func (u *DownloadLinkUpsertOne) SetUpdatedAt(v time.Time) *DownloadLinkUpsertOne
 func (u *DownloadLinkUpsertOne) UpdateUpdatedAt() *DownloadLinkUpsertOne {
 	return u.Update(func(s *DownloadLinkUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *DownloadLinkUpsertOne) SetWorkspaceID(v int64) *DownloadLinkUpsertOne {
-	return u.Update(func(s *DownloadLinkUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *DownloadLinkUpsertOne) UpdateWorkspaceID() *DownloadLinkUpsertOne {
-	return u.Update(func(s *DownloadLinkUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -621,6 +598,9 @@ func (u *DownloadLinkUpsertBulk) UpdateNewValues() *DownloadLinkUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(downloadlink.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(downloadlink.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Purpose(); exists {
 				s.SetIgnore(downloadlink.FieldPurpose)
 			}
@@ -679,20 +659,6 @@ func (u *DownloadLinkUpsertBulk) SetUpdatedAt(v time.Time) *DownloadLinkUpsertBu
 func (u *DownloadLinkUpsertBulk) UpdateUpdatedAt() *DownloadLinkUpsertBulk {
 	return u.Update(func(s *DownloadLinkUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *DownloadLinkUpsertBulk) SetWorkspaceID(v int64) *DownloadLinkUpsertBulk {
-	return u.Update(func(s *DownloadLinkUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *DownloadLinkUpsertBulk) UpdateWorkspaceID() *DownloadLinkUpsertBulk {
-	return u.Update(func(s *DownloadLinkUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

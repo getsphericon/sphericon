@@ -25,12 +25,12 @@ func TestAutomationTagSteps(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent)
-	names, err := env.DB.Tag.Query().
+	names, err := env.Unscoped.Tag.Query().
 		Where(tag.HasContactsWith(contact.ID(fixtures.ContactAliceID))).
 		Order(ent.Asc(tag.FieldName)).
 		Select(tag.FieldName).
 		Strings(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"engaged", "newsletter"}, names)
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).Status)
 }

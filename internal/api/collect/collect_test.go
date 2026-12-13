@@ -65,7 +65,7 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 
 	// Identify upserts a Contact (not a separate tracking profile) and merges the traits of the
 	// defined Custom fields as their values.
-	ct, err := env.DB.Contact.Query().
+	ct, err := env.Unscoped.Contact.Query().
 		Where(contact.Email("trav@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "pro", ct.CustomFields["plan"])
@@ -74,7 +74,7 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 	assert.Equal(t, int64(fixtures.AcmeID), ct.WorkspaceID) // scoped to the key's workspace
 
 	// A trait no Custom field is defined for is dropped: the public collect key defines none (ADR 0171).
-	visitsDefined, err := env.DB.CustomField.Query().
+	visitsDefined, err := env.Unscoped.CustomField.Query().
 		Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("visits")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, visitsDefined)
@@ -131,12 +131,12 @@ func TestCollectIdentifyStitchesAnonymousEvents(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	ct, err := env.DB.Contact.Query().Where(contact.Email("stitch@example.com")).Only(ctx)
+	ct, err := env.Unscoped.Contact.Query().Where(contact.Email("stitch@example.com")).Only(ctx)
 	require.NoError(t, err)
 
 	// The previously anonymous event is now attached to the Contact (the stitch UPDATE
 	// actually ran — not a no-op).
-	ev, err := env.DB.Event.Query().Where(event.VisitorID(device)).Only(ctx)
+	ev, err := env.Unscoped.Event.Query().Where(event.VisitorID(device)).Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, ev.ContactID)
 	assert.Equal(t, ct.ID, *ev.ContactID)
@@ -145,7 +145,7 @@ func TestCollectIdentifyStitchesAnonymousEvents(t *testing.T) {
 	// segment (which joins Contact↔Event on contact_id, per ADR 0002).
 	pred, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"page_view","operator":"atLeast","times":1}]}`))
 	require.NoError(t, err)
-	matched, err := env.DB.Contact.Query().Where(contact.IDEQ(ct.ID), pred).IDs(ctx)
+	matched, err := env.Unscoped.Contact.Query().Where(contact.IDEQ(ct.ID), pred).IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{ct.ID}, matched, "stitched anonymous event must make the contact match the segment")
 }

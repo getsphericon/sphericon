@@ -41,7 +41,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	assert.Equal(t, res.ID, againRes.ID, "idempotent: same entry returned")
 
 	// The row is persisted under the workspace (selected from the DB by its key).
-	exists, err := env.DB.Suppression.Query().
+	exists, err := env.Unscoped.Suppression.Query().
 		Where(suppression.WorkspaceID(fixtures.AcmeID), suppression.Destination("blocked@example.com")).
 		Exist(ctx)
 	require.NoError(t, err)
@@ -51,7 +51,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 
-	row, err := env.DB.Suppression.Get(ctx, testhelper.Key(res.ID))
+	row, err := env.Unscoped.Suppression.Get(ctx, testhelper.Key(res.ID))
 	require.NoError(t, err)
 	assert.NotNil(t, row.LiftedAt, "the lifted row stays with its lift time")
 	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "blocked@example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts())})

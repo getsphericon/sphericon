@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ErasureUpdate is the builder for updating Erasure entities.
@@ -33,20 +32,6 @@ func (_u *ErasureUpdate) Where(ps ...predicate.Erasure) *ErasureUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ErasureUpdate) SetUpdatedAt(v time.Time) *ErasureUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ErasureUpdate) SetWorkspaceID(v int64) *ErasureUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ErasureUpdate) SetNillableWorkspaceID(v *int64) *ErasureUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -90,20 +75,9 @@ func (_u *ErasureUpdate) ClearPhoneHashEncrypted() *ErasureUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ErasureUpdate) SetWorkspace(v *Workspace) *ErasureUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ErasureMutation object of the builder.
 func (_u *ErasureUpdate) Mutation() *ErasureMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ErasureUpdate) ClearWorkspace() *ErasureUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -186,35 +160,6 @@ func (_u *ErasureUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.PhoneHashEncryptedCleared() {
 		_spec.ClearField(erasure.FieldPhoneHashEncrypted, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   erasure.WorkspaceTable,
-			Columns: []string{erasure.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   erasure.WorkspaceTable,
-			Columns: []string{erasure.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -240,20 +185,6 @@ type ErasureUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ErasureUpdateOne) SetUpdatedAt(v time.Time) *ErasureUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ErasureUpdateOne) SetWorkspaceID(v int64) *ErasureUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ErasureUpdateOne) SetNillableWorkspaceID(v *int64) *ErasureUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -297,20 +228,9 @@ func (_u *ErasureUpdateOne) ClearPhoneHashEncrypted() *ErasureUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ErasureUpdateOne) SetWorkspace(v *Workspace) *ErasureUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ErasureMutation object of the builder.
 func (_u *ErasureUpdateOne) Mutation() *ErasureMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ErasureUpdateOne) ClearWorkspace() *ErasureUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the ErasureUpdate builder.
@@ -422,35 +342,6 @@ func (_u *ErasureUpdateOne) sqlSave(ctx context.Context) (_node *Erasure, err er
 	}
 	if _u.mutation.PhoneHashEncryptedCleared() {
 		_spec.ClearField(erasure.FieldPhoneHashEncrypted, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   erasure.WorkspaceTable,
-			Columns: []string{erasure.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   erasure.WorkspaceTable,
-			Columns: []string{erasure.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Erasure{config: _u.config}

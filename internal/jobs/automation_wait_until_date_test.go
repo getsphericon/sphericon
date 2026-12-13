@@ -38,7 +38,7 @@ func enrollOnItsTrigger(t *testing.T, env *testhelper.TestEnv, clock *testhelper
 // updateContact changes the Acme Contact through the contacts module, as a write of /api does.
 func updateContact(t *testing.T, env *testhelper.TestEnv, contactID int64, in contacts.UpdateInput) {
 	t.Helper()
-	held, err := env.DB.Contact.Get(t.Context(), contactID)
+	held, err := env.Unscoped.Contact.Get(t.Context(), contactID)
 	require.NoError(t, err)
 	in.Revision = new(held.Revision)
 	_, err = testhelper.Module[*contacts.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactID, in)
@@ -58,7 +58,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 
 	runID := enrollOnItsTrigger(t, env, clock, fixtures.AutomationJobsWaitUntilDateID, fixtures.ContactLiamID)
 
-	waiting := env.DB.AutomationRun.GetX(ctx, runID)
+	waiting := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
 	waitStep := env.StepIDAt(t, runID, 0)
 	require.NotNil(t, waiting.ResumeAt)
@@ -71,7 +71,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	clock.Set(sunday)
 	env.RunQueuedSteps(t, stepper)
 
-	ended := env.DB.AutomationRun.GetX(ctx, runID)
+	ended := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusCompleted, ended.Status)
 	assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "at its moment the email after the Wait until is sent")
 }
@@ -100,7 +100,7 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 
 			env.RunQueuedSteps(t, stepper)
 
-			ended := env.DB.AutomationRun.GetX(ctx, runID)
+			ended := env.Unscoped.AutomationRun.GetX(ctx, runID)
 			records := stepRecordsOf(t, env, runID)
 			steps := []automationstep.ID{env.StepIDAt(t, runID, 0), env.StepIDAt(t, runID, 1)}
 			require.Equal(t, steps, recordStepIDs(records))
@@ -133,7 +133,7 @@ func TestAWaitUntilTheNextBirthdayWaitsForThisYearsOrNextYears(t *testing.T) {
 
 			runID := enrollOnItsTrigger(t, env, clock, fixtures.AutomationJobsWaitUntilBirthdayID, fixtures.ContactLiamID)
 
-			run := env.DB.AutomationRun.GetX(ctx, runID)
+			run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 			require.NotNil(t, run.ResumeAt)
 			assert.WithinDuration(t, tc.want, *run.ResumeAt, 0)
 		})

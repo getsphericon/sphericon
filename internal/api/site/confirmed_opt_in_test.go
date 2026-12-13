@@ -109,7 +109,7 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 // grandfatheredOfAcme are the addresses of Acme's grandfathered Confirmations.
 func grandfatheredOfAcme(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	destinations, err := env.DB.Confirmation.Query().
+	destinations, err := env.Unscoped.Confirmation.Query().
 		Where(confirmation.WorkspaceID(fixtures.AcmeID), confirmation.ProvenanceEQ(confirmation.ProvenanceGrandfathered)).
 		Select(confirmation.FieldDestination).Strings(t.Context())
 	require.NoError(t, err)
@@ -170,7 +170,7 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	require.NotEmpty(t, before)
 	// historyOf are the addresses of Acme's marketing.confirmed Events stored as history.
 	historyOf := func() []string {
-		stored, err := env.DB.Event.Query().
+		stored, err := env.Unscoped.Event.Query().
 			Where(event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.MarketingConfirmed), event.Not(events.Live())).
 			All(t.Context())
 		require.NoError(t, err)
@@ -196,7 +196,7 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 		assert.NotEqual(t, systemevent.MarketingConfirmed, queued.Name, "no webhook endpoint receives it")
 	}
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
-	enrolled, err := env.DB.AutomationRun.Query().
+	enrolled, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnMarketingConfirmedID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, enrolled, "the Automation triggered by marketing.confirmed enrolls nobody")
@@ -238,7 +238,7 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 	_, err = setConfirmedOptIn(t, owner, true)
 	require.NoError(t, err)
 	confirmationIDs := func() []int64 {
-		ids, err := env.DB.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
+		ids, err := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
 		require.NoError(t, err)
 		return ids
 	}

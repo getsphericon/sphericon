@@ -753,18 +753,6 @@ func (u *IntegrationUpsert) UpdateUpdatedAt() *IntegrationUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IntegrationUpsert) SetWorkspaceID(v int64) *IntegrationUpsert {
-	u.Set(integration.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IntegrationUpsert) UpdateWorkspaceID() *IntegrationUpsert {
-	u.SetExcluded(integration.FieldWorkspaceID)
-	return u
-}
-
 // SetDiscardedAt sets the "discarded_at" field.
 func (u *IntegrationUpsert) SetDiscardedAt(v time.Time) *IntegrationUpsert {
 	u.Set(integration.FieldDiscardedAt, v)
@@ -965,6 +953,9 @@ func (u *IntegrationUpsertOne) UpdateNewValues() *IntegrationUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(integration.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(integration.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Channel(); exists {
 			s.SetIgnore(integration.FieldChannel)
 		}
@@ -1013,20 +1004,6 @@ func (u *IntegrationUpsertOne) SetUpdatedAt(v time.Time) *IntegrationUpsertOne {
 func (u *IntegrationUpsertOne) UpdateUpdatedAt() *IntegrationUpsertOne {
 	return u.Update(func(s *IntegrationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IntegrationUpsertOne) SetWorkspaceID(v int64) *IntegrationUpsertOne {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IntegrationUpsertOne) UpdateWorkspaceID() *IntegrationUpsertOne {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1425,6 +1402,9 @@ func (u *IntegrationUpsertBulk) UpdateNewValues() *IntegrationUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(integration.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(integration.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Channel(); exists {
 				s.SetIgnore(integration.FieldChannel)
 			}
@@ -1474,20 +1454,6 @@ func (u *IntegrationUpsertBulk) SetUpdatedAt(v time.Time) *IntegrationUpsertBulk
 func (u *IntegrationUpsertBulk) UpdateUpdatedAt() *IntegrationUpsertBulk {
 	return u.Update(func(s *IntegrationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IntegrationUpsertBulk) SetWorkspaceID(v int64) *IntegrationUpsertBulk {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IntegrationUpsertBulk) UpdateWorkspaceID() *IntegrationUpsertBulk {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

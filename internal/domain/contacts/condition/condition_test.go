@@ -119,7 +119,7 @@ func TestTagConditions(t *testing.T) {
 	count := func(g conditiontree.Segment) int {
 		p, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), g)
 		require.NoError(t, err)
-		n, err := env.DB.Contact.Query().
+		n, err := env.Unscoped.Contact.Query().
 			Where(contact.WorkspaceID(fixtures.AcmeID), contact.IDIn(fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactCarolID), p).
 			Count(ctx)
 		require.NoError(t, err)
@@ -170,7 +170,7 @@ func TestTelegramConditions(t *testing.T) {
 		g := segmentOf(l)
 		p, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), g)
 		require.NoError(t, err)
-		ids, err := env.DB.Contact.Query().
+		ids, err := env.Unscoped.Contact.Query().
 			Where(contact.WorkspaceID(fixtures.AcmeID), contact.IDIn(liam, emma, alice), p).
 			IDs(ctx)
 		require.NoError(t, err)
@@ -181,7 +181,7 @@ func TestTelegramConditions(t *testing.T) {
 	assert.ElementsMatch(t, []int64{emma, alice}, matching(unbound))
 
 	// Live: unbinding Liam moves him to the complement.
-	env.DB.Binding.DeleteOneID(fixtures.BindingLiamID).ExecX(ctx)
+	env.Unscoped.Binding.DeleteOneID(fixtures.BindingLiamID).ExecX(ctx)
 	assert.Empty(t, matching(bound))
 	assert.ElementsMatch(t, []int64{liam, emma, alice}, matching(unbound))
 

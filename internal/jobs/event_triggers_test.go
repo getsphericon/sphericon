@@ -175,7 +175,7 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	firings, err := env.DB.RuleFiring.Query().
+	firings, err := env.Unscoped.RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleSecondRevisitID), rulefiring.ContactID(fixtures.ContactLiamID)).All(ctx)
 	require.NoError(t, err)
 	fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) string { return f.SourceID })

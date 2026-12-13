@@ -22,7 +22,7 @@ import (
 // heldMod is an Outbound module whose send gate reads Staff holds on the test clock, as the
 // running application's does.
 func heldMod(env *testhelper.TestEnv, clock *testhelper.Clock, resolver outboundmessages.Senders) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, holds.New(env.DB, func() bool { return true }, 0, clock.Now), resolver, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	return outboundmessages.New(env.Bus, holds.New(env.Unscoped, func() bool { return true }, 0, clock.Now), resolver, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 }
 
 func setHold(t *testing.T, env *testhelper.TestEnv, expires time.Time) {
@@ -50,7 +50,7 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.StaffHold, held.Reason)
-	pending := stillPending(ctx, env.DB, ids[1])
+	pending := stillPending(ctx, env.Unscoped, ids[1])
 	assert.True(t, pending, "the recipient is neither failed nor consumed")
 	sentBeforeTheHold := fs.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentBeforeTheHold)
@@ -58,7 +58,7 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	clock.Advance(2 * time.Hour)
 	retryErr := deliverRecipient(ctx, env, mod, ids[1])
 	require.NoError(t, retryErr, "the retry goes through with no one clearing anything")
-	pending = stillPending(ctx, env.DB, ids[1])
+	pending = stillPending(ctx, env.Unscoped, ids[1])
 	assert.False(t, pending)
 	sent := fs.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail, fixtures.ContactCarolEmail}, sent)
@@ -71,7 +71,7 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	fs := &fakeSender{}
 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	enrolled := env.DB.AutomationRun.Query().
+	enrolled := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).
 		OnlyX(ctx)
 	setHold(t, env, clock.Now().Add(time.Hour))
@@ -79,7 +79,7 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	held := stepperAt(env, heldMod(env, clock, resolvingTo(fs)), clock.Now)
 	ran := env.RunNextStep(t, held)
 	require.True(t, ran)
-	run := env.DB.AutomationRun.GetX(ctx, enrolled.ID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, enrolled.ID)
 	assert.Equal(t, automationrun.StatusActive, run.Status)
 	firstStep := env.StepIDAt(t, enrolled.ID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))

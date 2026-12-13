@@ -221,7 +221,7 @@ func TestTheBucketsFollowXTimeRate(t *testing.T) {
 
 	rapid.Check(t, func(t *rapid.T) {
 		// Each run starts from no limiter rows, so the first reservation creates them full.
-		env.DB.ProviderLimiter.Delete().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).ExecX(t.Context())
+		env.Unscoped.ProviderLimiter.Delete().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).ExecX(t.Context())
 		_, err := s.SendCapLimiter().Delete().Exec(t.Context())
 		require.NoError(t, err)
 		limits, sendCap := drawLimits(t)

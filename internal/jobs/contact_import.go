@@ -21,15 +21,15 @@ const contactImportTry = 20 * time.Minute
 type RunContactImportWorker struct {
 	river.WorkerDefaults[contactimports.RunArgs]
 
-	ent     *ent.Client
+	ent     *ent.Unscoped
 	imports *contactimports.Module
 	now     func() time.Time
 }
 
 // NewRunContactImportWorker builds the worker that runs an import through imports, its tries
 // timed by now.
-func NewRunContactImportWorker(client *ent.Client, imports *contactimports.Module, now func() time.Time) *RunContactImportWorker {
-	return &RunContactImportWorker{ent: client, imports: imports, now: now}
+func NewRunContactImportWorker(unscoped *ent.Unscoped, imports *contactimports.Module, now func() time.Time) *RunContactImportWorker {
+	return &RunContactImportWorker{ent: unscoped, imports: imports, now: now}
 }
 
 // Timeout leaves a try the batch it is writing when it yields.

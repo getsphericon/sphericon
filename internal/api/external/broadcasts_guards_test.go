@@ -28,7 +28,7 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 
-			stored, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn(name, strings.TrimSpace(name))).IDs(ctx)
+			stored, err := env.Unscoped.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn(name, strings.TrimSpace(name))).IDs(ctx)
 			require.NoError(t, err)
 			assert.Empty(t, stored, "nothing is stored")
 		})
@@ -41,7 +41,7 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 				externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
-			assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
+			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
 		})
 	}
 }
@@ -59,7 +59,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
 	assert.False(t, failed.Detail.IsSet(), "the 500 names no cause")
 	assert.Empty(t, env.CustomerMail.Messages())
-	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
 }
 
 // The report carries the reason a broadcast is held.
@@ -67,7 +67,7 @@ func TestExternalBroadcastReportCarriesTheHoldReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, authorScopes...)
-	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetHoldReason(holdreason.WorkspaceSuspended).ExecX(ctx)
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetHoldReason(holdreason.WorkspaceSuspended).ExecX(ctx)
 
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: draftBroadcast})
 	require.NoError(t, err)

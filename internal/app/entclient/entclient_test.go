@@ -27,17 +27,17 @@ func TestEveryUpdateThatChangesSomethingMovesTheRevision(t *testing.T) {
 	id := int64(fixtures.WebhookCodebasicsID)
 	revision := func() int64 {
 		t.Helper()
-		return env.DB.WebhookEndpoint.GetX(ctx, id).Revision
+		return env.Unscoped.WebhookEndpoint.GetX(ctx, id).Revision
 	}
 	before := revision()
 
-	env.DB.WebhookEndpoint.UpdateOneID(id).SetURL("https://hooks.example.com/renamed").ExecX(ctx)
+	env.Unscoped.WebhookEndpoint.UpdateOneID(id).SetURL("https://hooks.example.com/renamed").ExecX(ctx)
 	assert.Equal(t, before+1, revision(), "a column an editor sends")
 
-	env.DB.WebhookEndpoint.UpdateOneID(id).AddHealthGeneration(1).ExecX(ctx)
+	env.Unscoped.WebhookEndpoint.UpdateOneID(id).AddHealthGeneration(1).ExecX(ctx)
 	assert.Equal(t, before+2, revision(), "a column no editor sends")
 
-	env.DB.WebhookEndpoint.UpdateOneID(id).SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonGone).ExecX(ctx)
+	env.Unscoped.WebhookEndpoint.UpdateOneID(id).SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonGone).ExecX(ctx)
 	assert.Equal(t, before+3, revision(), "a job's write")
 }
 
@@ -46,11 +46,11 @@ func TestEveryUpdateThatChangesSomethingMovesTheRevision(t *testing.T) {
 func TestAnUpdateOfNoColumnMovesTheRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID).Revision
+	before := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).Revision
 
-	env.DB.Contact.UpdateOneID(fixtures.ContactAliceID).ExecX(ctx)
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactAliceID).ExecX(ctx)
 
-	assert.Equal(t, before+1, env.DB.Contact.GetX(ctx, fixtures.ContactAliceID).Revision)
+	assert.Equal(t, before+1, env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).Revision)
 }
 
 // A write that changes nothing writes nothing (ADR 0119): an update that sets every column it names
@@ -59,11 +59,11 @@ func TestAnUpdateOfNoColumnMovesTheRevision(t *testing.T) {
 func TestAnUpdateThatChangesNothingWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	before := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
-	got := env.DB.EmailTemplate.UpdateOneID(before.ID).SetName(before.Name).SetSubject(before.Subject).SaveX(ctx)
+	got := env.Unscoped.EmailTemplate.UpdateOneID(before.ID).SetName(before.Name).SetSubject(before.Subject).SaveX(ctx)
 
-	after := env.DB.EmailTemplate.GetX(ctx, before.ID)
+	after := env.Unscoped.EmailTemplate.GetX(ctx, before.ID)
 	assert.Equal(t, before.Revision, after.Revision)
 	assert.True(t, before.UpdatedAt.Equal(after.UpdatedAt), "updated_at stays")
 	assert.Equal(t, before.Revision, got.Revision, "the update returns the row as it is")
@@ -83,20 +83,20 @@ func TestWhatAnUnchangedWriteIs(t *testing.T) {
 		{
 			name: "JSON with its keys reordered",
 			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":1,"b":{"c":2,"d":3}}`)).ExecX(ctx)
+				env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":1,"b":{"c":2,"d":3}}`)).ExecX(ctx)
 			},
 			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"b":{"d":3,"c":2},"a":1}`)).Exec(ctx)
+				return env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"b":{"d":3,"c":2},"a":1}`)).Exec(ctx)
 			},
 			unchanged: true,
 		},
 		{
 			name: "JSON of another value",
 			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":1}`)).ExecX(ctx)
+				env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":1}`)).ExecX(ctx)
 			},
 			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":2}`)).Exec(ctx)
+				return env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":2}`)).Exec(ctx)
 			},
 		},
 		{
@@ -121,10 +121,10 @@ func TestWhatAnUnchangedWriteIs(t *testing.T) {
 		{
 			name: "a sealed column sealed anew",
 			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetConfigEncrypted(seal(t, `{"key":"same"}`)).ExecX(ctx)
+				env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetConfigEncrypted(seal(t, `{"key":"same"}`)).ExecX(ctx)
 			},
 			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetConfigEncrypted(seal(t, `{"key":"same"}`)).Exec(ctx)
+				return env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetConfigEncrypted(seal(t, `{"key":"same"}`)).Exec(ctx)
 			},
 		},
 		{
@@ -183,9 +183,9 @@ func TestWhatAnUnchangedWriteIs(t *testing.T) {
 func TestANoOpOverAStaleRevisionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	before := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
-	err := env.DB.EmailTemplate.UpdateOneID(before.ID).Where(emailtemplate.Revision(before.Revision - 1)).SetName(before.Name).Exec(ctx)
+	err := env.Unscoped.EmailTemplate.UpdateOneID(before.ID).Where(emailtemplate.Revision(before.Revision - 1)).SetName(before.Name).Exec(ctx)
 
 	assert.True(t, ent.IsNotFound(err), "%v", err)
 }
@@ -197,7 +197,7 @@ func TestAChangeIsWrittenWithoutReadingTheRowFirst(t *testing.T) {
 	ctx := t.Context()
 	queries := testhelper.CountQueries(env)
 
-	env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetName("Renamed").ExecX(ctx)
+	env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetName("Renamed").ExecX(ctx)
 
 	read := queries.Load()
 	assert.Zero(t, read)
@@ -208,13 +208,13 @@ func TestAChangeIsWrittenWithoutReadingTheRowFirst(t *testing.T) {
 func TestAConditionedWriteMovesOnlyItsRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	other := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID).Revision
-	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	other := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID).Revision
+	welcome := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
-	env.DB.EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).SetSubject("Renamed").ExecX(ctx)
+	env.Unscoped.EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).SetSubject("Renamed").ExecX(ctx)
 
-	assert.Equal(t, welcome.Revision+1, env.DB.EmailTemplate.GetX(ctx, welcome.ID).Revision)
-	assert.Equal(t, other, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID).Revision)
+	assert.Equal(t, welcome.Revision+1, env.Unscoped.EmailTemplate.GetX(ctx, welcome.ID).Revision)
+	assert.Equal(t, other, env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID).Revision)
 }
 
 // A write that changes nothing inside a transaction leaves the transaction's other writes, before
@@ -222,17 +222,17 @@ func TestAConditionedWriteMovesOnlyItsRow(t *testing.T) {
 func TestANoOpInsideATransactionKeepsItsOtherWrites(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	welcome := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
 	env.Feed(t, func(tx *ent.Client) error {
-		tx.EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetName("Before").ExecX(ctx)
-		tx.EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).ExecX(ctx)
-		return tx.EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetSubject("After").Exec(ctx)
+		testhelper.UnscopedOf(tx).EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetName("Before").ExecX(ctx)
+		testhelper.UnscopedOf(tx).EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).ExecX(ctx)
+		return testhelper.UnscopedOf(tx).EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetSubject("After").Exec(ctx)
 	})
 
-	authored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID)
+	authored := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID)
 	assert.Equal(t, []string{"Before", "After"}, []string{authored.Name, authored.Subject})
-	assert.Equal(t, welcome.Revision, env.DB.EmailTemplate.GetX(ctx, welcome.ID).Revision)
+	assert.Equal(t, welcome.Revision, env.Unscoped.EmailTemplate.GetX(ctx, welcome.ID).Revision)
 }
 
 // The hooks after Revision record nothing for a write that changes nothing: it reaches them as a
@@ -280,9 +280,9 @@ type stamp struct {
 }
 
 func revisionOf(ctx context.Context, env *testhelper.TestEnv) stamp {
-	tpl := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	tpl := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
-	in := env.DB.Integration.GetX(ctx, fixtures.IntegrationAcmeDefaultID)
+	in := env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeDefaultID)
 	return stamp{tpl.Revision, ws.Revision, in.Revision, tpl.UpdatedAt.UTC(), ws.UpdatedAt.UTC(), in.UpdatedAt.UTC()}
 }
 

@@ -30,7 +30,7 @@ func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 	params := siteapi.SiteWebhooksUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)}
 	read, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
 	require.NoError(t, err)
-	before := env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
+	before := env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
 
 	failure := &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}
 	require.NoError(t, testhelper.Module[*webhookendpoints.Module](env).RecordDelivery(ctx, env.DB.Scoped(fixtures.AcmeID), before, failure))
@@ -38,17 +38,17 @@ func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, int32(1), failed.Failure.Value.ConsecutiveFailures, "the Webhook shows the failure")
 	assert.Equal(t, read.Revision, failed.Revision)
-	afterFailure := env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
+	afterFailure := env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
 	assert.Equal(t, before.UpdatedAt, afterFailure.UpdatedAt, "the failure leaves the endpoint's row")
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), URL: siteapi.NewOptString("https://hooks.example.com/kept")}, params)
 	require.NoError(t, err)
 
-	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).
+	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).
 		SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonPersistentFailure).ExecX(ctx)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), Enabled: siteapi.NewOptBool(true)}, params)
 
 	require.NoError(t, err)
-	assert.Nil(t, env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID).DisabledAt, "the save turned the endpoint back on")
+	assert.Nil(t, env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID).DisabledAt, "the save turned the endpoint back on")
 }
 
 // Two renames of an Integration made on one revision: the revision is not compared, so the second
@@ -66,21 +66,21 @@ func TestSiteIntegrationRenamesOnOneRevisionAreWrittenOverAQuotaRead(t *testing.
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
-	before := env.DB.Integration.GetX(ctx, testhelper.Key(created.ID))
+	before := env.Unscoped.Integration.GetX(ctx, testhelper.Key(created.ID))
 
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
 	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewNilInt32(14), read.ProviderLimit.PerSecond.Limit, "the Integration shows the limit the read found")
 	assert.Equal(t, created.Revision, read.Revision)
-	afterRead := env.DB.Integration.GetX(ctx, testhelper.Key(created.ID))
+	afterRead := env.Unscoped.Integration.GetX(ctx, testhelper.Key(created.ID))
 	assert.Equal(t, before.UpdatedAt, afterRead.UpdatedAt, "the quota read leaves the Integration's row")
 	first, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("First")}, params)
 	require.NoError(t, err)
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("Second")}, params)
 
 	require.NoError(t, err)
-	stored := env.DB.Integration.GetX(ctx, testhelper.Key(created.ID))
+	stored := env.Unscoped.Integration.GetX(ctx, testhelper.Key(created.ID))
 	assert.Equal(t, "Second", stored.Name)
 	assert.EqualValues(t, first.Revision+1, stored.Revision)
 }
@@ -99,12 +99,12 @@ func TestSiteIntegrationRegeneratedKeyMovesTheRevisionAndOutlivesAnOlderEdit(t *
 	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	require.NoError(t, err)
 	assert.Equal(t, read.Revision+1, regenerated.Revision)
-	key := env.DB.Integration.GetX(ctx, testhelper.Key(id)).IngestKey
+	key := env.Unscoped.Integration.GetX(ctx, testhelper.Key(id)).IngestKey
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("Renamed")},
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 
 	require.NoError(t, err)
-	stored := env.DB.Integration.GetX(ctx, testhelper.Key(id))
+	stored := env.Unscoped.Integration.GetX(ctx, testhelper.Key(id))
 	assert.Equal(t, "Renamed", stored.Name)
 	assert.Equal(t, key, stored.IngestKey)
 }

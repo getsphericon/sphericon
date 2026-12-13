@@ -103,7 +103,7 @@ func TestSecondFactorResetNeedsAMembershipInTheWorkspace(t *testing.T) {
 func TestAdminCannotResetAnOwnersSecondFactor(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Membership.UpdateOneID(fixtures.GlobexMaryMembershipID).SetRole(membership.RoleAdmin).Exec(t.Context())
+		return testhelper.UnscopedOf(tx).Membership.UpdateOneID(fixtures.GlobexMaryMembershipID).SetRole(membership.RoleAdmin).Exec(t.Context())
 	})
 
 	err := resetSecondFactor(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.GlobexOwnerMembershipID)

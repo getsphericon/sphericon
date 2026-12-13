@@ -56,12 +56,12 @@ func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T)
 	require.NoError(t, err, "the Integration can send when it is published")
 	_, err = m.Deactivate(ctx, s, fixtures.AutomationHoldDemoID)
 	require.NoError(t, err)
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(ctx)
 
 	_, err = m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
-	status := env.DB.Automation.GetX(ctx, fixtures.AutomationHoldDemoID).ActivityState
+	status := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationHoldDemoID).ActivityState
 	assert.Equal(t, automation.ActivityStateInactive, status)
 }
 

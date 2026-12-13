@@ -25,7 +25,7 @@ import (
 
 func runStatus(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id int64) automationrun.Status {
 	t.Helper()
-	return env.DB.AutomationRun.GetX(ctx, id).Status
+	return env.Unscoped.AutomationRun.GetX(ctx, id).Status
 }
 
 // systemMailRecipients is the address of every message the System sender sent, in order.
@@ -37,7 +37,7 @@ func TestRunStepOutcomes(t *testing.T) {
 	t.Run("a finished run stays finished and the step ends quietly", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		id := int64(fixtures.AutomationRunJobsEmptyStepsID)
-		env.DB.AutomationRun.UpdateOneID(id).SetStatus(automationrun.StatusFailed).ExecX(t.Context())
+		env.Unscoped.AutomationRun.UpdateOneID(id).SetStatus(automationrun.StatusFailed).ExecX(t.Context())
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 		status := runStatus(t.Context(), t, env, id)
@@ -106,12 +106,12 @@ func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}})
 	require.NoError(t, err)
 
-	enrolled, err := env.DB.AutomationRun.Query().
+	enrolled, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingID, fixtures.AutomationJobsGreetingInactiveID)).
 		Only(ctx)
 	require.NoError(t, err, "Bob is enrolled once")
 	assert.EqualValues(t, fixtures.AutomationJobsGreetingID, enrolled.AutomationID)
-	assert.False(t, env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingInactiveID)).ExistX(ctx), "the inactive one enrolled nobody")
+	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingInactiveID)).ExistX(ctx), "the inactive one enrolled nobody")
 }
 
 // A failing System sender leaves the owners' notice waiting for its next attempt, and a healthy
@@ -136,7 +136,7 @@ func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	gone := dnstest.Resolver(t, nil).LookupTXT
-	w := jobs.NewVerifySendingDomainWorker(env.DB, sendingdomains.New(env.DB, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
+	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Unscoped, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
 
 	err := testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
 	require.NoError(t, err)
@@ -150,7 +150,7 @@ func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, alertedAgain)
 
 	// A failing send on a fresh flip leaves the check done.
-	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetVerifiedAt(time.Now()).ClearVerificationLostAt().ExecX(ctx)
+	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetVerifiedAt(time.Now()).ClearVerificationLostAt().ExecX(ctx)
 	env.SystemMail.SetErr(errors.New("smtp down"))
 	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
 	require.NoError(t, err)

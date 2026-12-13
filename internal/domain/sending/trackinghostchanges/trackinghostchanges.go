@@ -72,6 +72,7 @@ func logChange(next ent.Mutator) ent.Mutator {
 			return next.Mutate(ctx, m)
 		}
 		c := mu.Client()
+		u := entclient.NewUnscoped(c)
 		if mu.Op().Is(ent.OpCreate) {
 			v, err := next.Mutate(ctx, m)
 			if err != nil {
@@ -87,7 +88,7 @@ func logChange(next ent.Mutator) ent.Mutator {
 		if err != nil {
 			return nil, err
 		}
-		before, err := c.TrackingDomain.Query().Where(trackingdomain.IDIn(ids...)).All(ctx)
+		before, err := u.TrackingDomain.Query().Where(trackingdomain.IDIn(ids...)).All(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -97,7 +98,7 @@ func logChange(next ent.Mutator) ent.Mutator {
 		}
 		after := map[int64]*entclient.TrackingDomain{}
 		if !mu.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
-			rows, err := c.TrackingDomain.Query().Where(trackingdomain.IDIn(ids...)).All(ctx)
+			rows, err := u.TrackingDomain.Query().Where(trackingdomain.IDIn(ids...)).All(ctx)
 			if err != nil {
 				return nil, err
 			}

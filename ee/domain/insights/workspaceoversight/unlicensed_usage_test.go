@@ -31,7 +31,7 @@ type usageRow struct {
 // usageRows reads every Usage row, in id order.
 func usageRows(t *testing.T, h *harness) []usageRow {
 	t.Helper()
-	rows := h.env.DB.Usage.Query().Order(usage.ByID()).AllX(t.Context())
+	rows := h.env.Unscoped.Usage.Query().Order(usage.ByID()).AllX(t.Context())
 	return lo.Map(rows, func(u *ent.Usage, _ int) usageRow {
 		return usageRow{id: u.ID, workspaceID: u.WorkspaceID, period: u.PeriodStart.UTC(), metric: u.Metric, value: u.Value, computedAt: u.ComputedAt.UTC()}
 	})

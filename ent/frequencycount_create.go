@@ -334,18 +334,6 @@ func (u *FrequencyCountUpsert) UpdateUpdatedAt() *FrequencyCountUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *FrequencyCountUpsert) SetWorkspaceID(v int64) *FrequencyCountUpsert {
-	u.Set(frequencycount.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *FrequencyCountUpsert) UpdateWorkspaceID() *FrequencyCountUpsert {
-	u.SetExcluded(frequencycount.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -365,6 +353,9 @@ func (u *FrequencyCountUpsertOne) UpdateNewValues() *FrequencyCountUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(frequencycount.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(frequencycount.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.OutboundMessageID(); exists {
 			s.SetIgnore(frequencycount.FieldOutboundMessageID)
@@ -420,20 +411,6 @@ func (u *FrequencyCountUpsertOne) SetUpdatedAt(v time.Time) *FrequencyCountUpser
 func (u *FrequencyCountUpsertOne) UpdateUpdatedAt() *FrequencyCountUpsertOne {
 	return u.Update(func(s *FrequencyCountUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *FrequencyCountUpsertOne) SetWorkspaceID(v int64) *FrequencyCountUpsertOne {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *FrequencyCountUpsertOne) UpdateWorkspaceID() *FrequencyCountUpsertOne {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -622,6 +599,9 @@ func (u *FrequencyCountUpsertBulk) UpdateNewValues() *FrequencyCountUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(frequencycount.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(frequencycount.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.OutboundMessageID(); exists {
 				s.SetIgnore(frequencycount.FieldOutboundMessageID)
 			}
@@ -677,20 +657,6 @@ func (u *FrequencyCountUpsertBulk) SetUpdatedAt(v time.Time) *FrequencyCountUpse
 func (u *FrequencyCountUpsertBulk) UpdateUpdatedAt() *FrequencyCountUpsertBulk {
 	return u.Update(func(s *FrequencyCountUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *FrequencyCountUpsertBulk) SetWorkspaceID(v int64) *FrequencyCountUpsertBulk {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *FrequencyCountUpsertBulk) UpdateWorkspaceID() *FrequencyCountUpsertBulk {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

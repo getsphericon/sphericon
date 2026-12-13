@@ -39,19 +39,19 @@ func TestAnErasureCancelsTheContactsUnsentBroadcastRecipients(t *testing.T) {
 	eraseErasable(t, env)
 
 	for _, id := range []int64{fixtures.BroadcastRecipientErasablePendingID, fixtures.BroadcastRecipientErasableSoloID} {
-		ok := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(id)).ExistX(ctx)
+		ok := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(id)).ExistX(ctx)
 		assert.Falsef(t, ok, "unsent recipient %d is gone", id)
 	}
 	// The bystander's pending recipient is untouched, and so is the sent row (it stays as an
 	// anonymous delivery record).
-	stillPending := env.DB.BroadcastRecipient.Query().
+	stillPending := env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.ID(fixtures.BroadcastRecipientBystanderPendingID), broadcasts.Pending()).ExistX(ctx)
 	assert.True(t, stillPending)
-	assert.True(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableID)).ExistX(ctx))
+	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableID)).ExistX(ctx))
 	// A Broadcast left with nothing pending settles; one with a pending recipient keeps sending.
-	solo := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
+	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
 	assert.Equal(t, broadcast.StatusSent, solo.Status)
-	still := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
+	still := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
 	assert.Equal(t, broadcast.StatusSending, still.Status)
 	// The figures follow the recipient rows: one pending recipient removed from each Broadcast, so
 	// reports' rates do not divide by recipients that are gone.
@@ -145,8 +145,8 @@ func TestAnErasureCancelsTheQueuedHTTPStepCallsOfTheContactsRuns(t *testing.T) {
 	})
 	assert.ElementsMatch(t, []int64{fixtures.AutomationRunBystanderHTTPFailedID, fixtures.AutomationRunHTTPFailedID}, left)
 	// The failure excerpt lives on the run: it goes with the Enrollment, others keep theirs.
-	assert.False(t, env.DB.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableHTTPFailedID)).ExistX(ctx))
-	kept := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunBystanderHTTPFailedID)
+	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableHTTPFailedID)).ExistX(ctx))
+	kept := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunBystanderHTTPFailedID)
 	require.NotNil(t, kept.FailureExcerpt)
 	assert.Equal(t, fixtures.ContactBystanderEmail+" rejected", *kept.FailureExcerpt)
 }
@@ -161,8 +161,8 @@ func TestAnErasureCancelsTheContactsRuleFiringsAndQueuedEvaluations(t *testing.T
 
 	eraseErasable(t, env)
 
-	assert.False(t, env.DB.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx))
-	assert.True(t, env.DB.RuleFiring.Query().Where(rulefiring.ID(fixtures.RuleFiringBystanderID)).ExistX(ctx))
+	assert.False(t, env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx))
+	assert.True(t, env.Unscoped.RuleFiring.Query().Where(rulefiring.ID(fixtures.RuleFiringBystanderID)).ExistX(ctx))
 	queued := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
 	contactIDs := argIDs(queued, "contact_id")
 	assert.Equal(t, []int64{fixtures.ContactBystanderID}, contactIDs)

@@ -34,7 +34,7 @@ var audienceScopes = []apitokens.Scope{
 // recipientEmails is the addresses of the Broadcast's Recipients.
 func recipientEmails(t *testing.T, env *testhelper.TestEnv, broadcastID int64) []string {
 	t.Helper()
-	rows, err := env.DB.BroadcastRecipient.Query().
+	rows, err := env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(broadcastID)).
 		WithContact().
 		All(t.Context())
@@ -219,7 +219,7 @@ func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 	c := env.ExternalScoped(t, audienceScopes...)
 	broken := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`
 	brokenCondition := testhelper.SegmentCondition(t, broken)
-	err := env.DB.Segment.UpdateOneID(fixtures.SegmentProPlanID).SetCondition(brokenCondition).Exec(t.Context())
+	err := env.Unscoped.Segment.UpdateOneID(fixtures.SegmentProPlanID).SetCondition(brokenCondition).Exec(t.Context())
 	require.NoError(t, err)
 	id := entityIDString(fixtures.BroadcastProSegmentID)
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})

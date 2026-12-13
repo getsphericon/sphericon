@@ -42,12 +42,12 @@ var (
 // issues the tokens whose request names no Workspace scope yet: it exchanges an authorization code
 // or a refresh token for an Agent connection (ADR 0016, ADR 0061), the token endpoint's operations, and
 // mints the first token of an Instance by its bootstrap token (Bootstrap). A code or a refresh
-// token is a secret that names its grant before any Workspace scope exists, so the module holds the
-// raw *ent.Client (one of the closed list of docs/architecture/workspace-scoping.md, Workspace
-// scoping): it opens the exchange's transaction and scopes the Agent connection's writes to the
-// Workspace the claimed grant names.
+// token is a secret that names its grant before any Workspace scope exists, so the module holds an
+// *ent.Unscoped (docs/architecture/workspace-scoping.md, Workspace scoping): it opens the
+// exchange's transaction and scopes the Agent connection's writes to the Workspace the claimed
+// grant names.
 type Module struct {
-	ent        *ent.Client
+	ent        *ent.Unscoped
 	workspaces *workspaces.Module
 	clients    *oauthclients.Module
 	// bootstrapToken is the Instance's bootstrap token (SPHERICON_BOOTSTRAP_TOKEN), "" for none.
@@ -59,7 +59,7 @@ type Module struct {
 // Workspaces the bootstrap mints into, the OAuth clients whose codes an exchange claims, the
 // Instance's bootstrap token ("" when it has none) and the Instance clock, which a token is revoked
 // and an exchange expires by.
-func New(client *ent.Client, ws *workspaces.Module, clients *oauthclients.Module, bootstrapToken string, now func() time.Time) *Module {
+func New(client *ent.Unscoped, ws *workspaces.Module, clients *oauthclients.Module, bootstrapToken string, now func() time.Time) *Module {
 	return &Module{ent: client, workspaces: ws, clients: clients, bootstrapToken: bootstrapToken, now: now}
 }
 
@@ -84,7 +84,7 @@ type RefreshInput struct {
 // grant. The code is claimed through oauthclients.Module.ClaimCodeIn, which checks the request first.
 func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*Issued, error) {
 	var out *Issued
-	err := m.inTx(ctx, func(tx *ent.Client) error {
+	err := m.inTx(ctx, func(tx *ent.Unscoped) error {
 		now := m.now()
 		grant, err := m.clients.ClaimCodeIn(ctx, tx, in)
 		if err != nil {
@@ -140,7 +140,7 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 	}
 
 	var access, next string
-	err = m.inTx(ctx, func(tx *ent.Client) error {
+	err = m.inTx(ctx, func(tx *ent.Unscoped) error {
 		now := m.now()
 		// Single use: only the request that flips used_at wins.
 		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
@@ -223,7 +223,7 @@ func rotateAgentConnection(ctx context.Context, s *ent.Scoped, token *ent.ApiTok
 
 // newRefreshToken stores a fresh refresh token of the client clientRowID for the grant of the
 // Agent connection apiTokenID on the transaction tx, valid from now, and returns its plaintext.
-func newRefreshToken(ctx context.Context, tx *ent.Client, clientRowID, apiTokenID int64, now time.Time) (string, error) {
+func newRefreshToken(ctx context.Context, tx *ent.Unscoped, clientRowID, apiTokenID int64, now time.Time) (string, error) {
 	plain := credentials.GenerateTokenSecret()
 	_, err := tx.OAuthRefreshToken.Create().
 		SetTokenHash(credentials.HashSecret(plain)).
@@ -252,12 +252,12 @@ func (m *Module) revokeGrant(ctx context.Context, token *ent.ApiToken) error {
 }
 
 // inTx runs fn in a transaction, committing when it returns nil.
-func (m *Module) inTx(ctx context.Context, fn func(tx *ent.Client) error) error {
+func (m *Module) inTx(ctx context.Context, fn func(tx *ent.Unscoped) error) error {
 	tx, err := m.ent.Tx(ctx)
 	if err != nil {
 		return err
 	}
-	if err := fn(tx.Client()); err != nil {
+	if err := fn(m.ent.InTx(tx)); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 	return tx.Commit()

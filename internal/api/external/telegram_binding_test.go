@@ -43,7 +43,7 @@ func onBot(bot testhelper.TelegramBot) *int64 {
 
 func bindingsOf(t *testing.T, env *testhelper.TestEnv, destination string) []string {
 	t.Helper()
-	rows := env.DB.Binding.Query().Where(binding.Destination(destination)).AllX(t.Context())
+	rows := env.Unscoped.Binding.Query().Where(binding.Destination(destination)).AllX(t.Context())
 	out := make([]string, 0, len(rows))
 	for _, b := range rows {
 		out = append(out, fmt.Sprintf("contact:%d", *b.ContactID))

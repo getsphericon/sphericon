@@ -65,7 +65,7 @@ func sendGlobexTransactional(t *testing.T, env *testhelper.TestEnv, to string) (
 func newGlobexCaptures(t *testing.T, env *testhelper.TestEnv, kept ...int64) []*ent.CapturedMessage {
 	t.Helper()
 	known := append([]int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, kept...)
-	captured, err := env.DB.CapturedMessage.Query().
+	captured, err := env.Unscoped.CapturedMessage.Query().
 		Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.IDNotIn(known...)).
 		Order(ent.Asc(capturedmessage.FieldID)).All(t.Context())
 	require.NoError(t, err)
@@ -93,7 +93,7 @@ func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T
 	kind, ok := created.Config.OneOf.GetInboxConfig()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.InboxConfigKindInbox, kind.Kind)
-	defaults := env.DB.Integration.Query().
+	defaults := env.Unscoped.Integration.Query().
 		Where(integration.WorkspaceID(fixtures.AcmeID), integration.IsDefault(true)).IDsX(t.Context())
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, defaults, "the existing default is untouched")
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
@@ -110,7 +110,7 @@ func TestSiteTestInboxCanBeChosenAsTheDefaultLikeAnyIntegration(t *testing.T) {
 
 	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
-	row := env.DB.Integration.GetX(t.Context(), fixtures.IntegrationGlobexInboxID)
+	row := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationGlobexInboxID)
 	assert.True(t, row.IsDefault)
 }
 
@@ -210,7 +210,7 @@ func TestTheOutboundMessageOfACapturedSendIsStampedDeliveredOnceAndNothingBounce
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	row := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(testhelper.Key(sent.ID))).OnlyX(t.Context())
+	row := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.ID(testhelper.Key(sent.ID))).OnlyX(t.Context())
 	assert.NotNil(t, row.DeliveredAt)
 	assert.Nil(t, row.BouncedAt)
 	assert.Nil(t, row.ComplainedAt)
@@ -247,9 +247,9 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	assert.Equal(t, fixtures.ContactGlobexReaderEmail, captured.Recipient)
 	assert.Equal(t, siteapi.CapturedMessageSurfaceBroadcast, captured.Surface)
 	assert.False(t, captured.SendingSource.Null, "a marketing send carries its Sending source")
-	unsubscribed := env.DB.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexEmail)).IDsX(t.Context())
+	unsubscribed := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexEmail)).IDsX(t.Context())
 	assert.Empty(t, unsubscribed, "a Contact unsubscribed from Broadcasts is skipped as for any Integration")
-	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).Status
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).Status
 	assert.Equal(t, broadcast.StatusSent, status)
 }
 
@@ -271,7 +271,7 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 	captured := newGlobexCaptures(t, env)
 	require.NoError(t, delivered, "nothing was queued")
 	assert.Empty(t, captured)
-	row := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID)
+	row := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID)
 	assert.Equal(t, broadcast.StatusDraft, row.Status)
 }
 
@@ -321,7 +321,7 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 	sent, err := sendGlobexTransactional(t, env, "ada@example.com")
 	require.NoError(t, err)
-	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.OutboundMessageID(testhelper.Key(sent.ID))).OnlyX(t.Context())
+	kept := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.OutboundMessageID(testhelper.Key(sent.ID))).OnlyX(t.Context())
 
 	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Enabled: siteapi.NewOptBool(false),

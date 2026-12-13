@@ -46,7 +46,7 @@ func TestSiteAuthVerifyNamesEveryFirstWorkspacePersonal(t *testing.T) {
 		require.NoError(t, err)
 		ws, err := env.DB.Workspace.Query().Where(workspace.HasMembershipsWith(membership.UserID(u.ID))).Only(t.Context())
 		require.NoError(t, err)
-		m, err := env.DB.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(ws.ID)).Only(t.Context())
+		m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(ws.ID)).Only(t.Context())
 		require.NoError(t, err)
 		return ws, m.Role
 	}

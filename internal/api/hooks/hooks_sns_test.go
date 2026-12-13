@@ -294,8 +294,8 @@ func setupPreviewHooks(t *testing.T, opts ...testhelper.Option) (*testhelper.Tes
 
 func sendSESPreview(t *testing.T, env *testhelper.TestEnv, address string) {
 	t.Helper()
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetEnabled(true).ExecX(t.Context())
-	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(t.Context())
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetEnabled(true).ExecX(t.Context())
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(t.Context())
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(address)},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})

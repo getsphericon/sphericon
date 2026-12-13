@@ -79,7 +79,7 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	// Trigger event fires nothing.
 	fired, err := m.Evaluate(ctx, acme(env), rules.Event{ContactID: fixtures.ContactAliceID, Action: "rule_vip", SourceID: "evt-748", RecordedAt: time.Now()})
 	require.NoError(t, err)
-	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.SourceID("evt-748")).Only(ctx)
+	firing, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.SourceID("evt-748")).Only(ctx)
 	require.NoError(t, err)
 	require.Equal(t, []int64{firing.ID}, fired)
 	assert.EqualValues(t, fixtures.RuleVipOnlyID, firing.VersionID, "the Firing stands on the live version")

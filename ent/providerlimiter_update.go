@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ProviderLimiterUpdate is the builder for updating ProviderLimiter entities.
@@ -33,20 +32,6 @@ func (_u *ProviderLimiterUpdate) Where(ps ...predicate.ProviderLimiter) *Provide
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ProviderLimiterUpdate) SetUpdatedAt(v time.Time) *ProviderLimiterUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ProviderLimiterUpdate) SetWorkspaceID(v int64) *ProviderLimiterUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ProviderLimiterUpdate) SetNillableWorkspaceID(v *int64) *ProviderLimiterUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -118,20 +103,9 @@ func (_u *ProviderLimiterUpdate) SetNillableRefilledAt(v *time.Time) *ProviderLi
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ProviderLimiterUpdate) SetWorkspace(v *Workspace) *ProviderLimiterUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ProviderLimiterMutation object of the builder.
 func (_u *ProviderLimiterUpdate) Mutation() *ProviderLimiterMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ProviderLimiterUpdate) ClearWorkspace() *ProviderLimiterUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -223,35 +197,6 @@ func (_u *ProviderLimiterUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.RefilledAt(); ok {
 		_spec.SetField(providerlimiter.FieldRefilledAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   providerlimiter.WorkspaceTable,
-			Columns: []string{providerlimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   providerlimiter.WorkspaceTable,
-			Columns: []string{providerlimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -277,20 +222,6 @@ type ProviderLimiterUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ProviderLimiterUpdateOne) SetUpdatedAt(v time.Time) *ProviderLimiterUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ProviderLimiterUpdateOne) SetWorkspaceID(v int64) *ProviderLimiterUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ProviderLimiterUpdateOne) SetNillableWorkspaceID(v *int64) *ProviderLimiterUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -362,20 +293,9 @@ func (_u *ProviderLimiterUpdateOne) SetNillableRefilledAt(v *time.Time) *Provide
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ProviderLimiterUpdateOne) SetWorkspace(v *Workspace) *ProviderLimiterUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ProviderLimiterMutation object of the builder.
 func (_u *ProviderLimiterUpdateOne) Mutation() *ProviderLimiterMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ProviderLimiterUpdateOne) ClearWorkspace() *ProviderLimiterUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the ProviderLimiterUpdate builder.
@@ -496,35 +416,6 @@ func (_u *ProviderLimiterUpdateOne) sqlSave(ctx context.Context) (_node *Provide
 	}
 	if value, ok := _u.mutation.RefilledAt(); ok {
 		_spec.SetField(providerlimiter.FieldRefilledAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   providerlimiter.WorkspaceTable,
-			Columns: []string{providerlimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   providerlimiter.WorkspaceTable,
-			Columns: []string{providerlimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ProviderLimiter{config: _u.config}

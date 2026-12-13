@@ -84,7 +84,10 @@ type Retention struct {
 type Deps struct {
 	// Ent is the raw client of the job entry points (ADR 0017), which scope to a loaded row's
 	// Workspace, and of the instance-wide prunes.
-	Ent      *ent.Client
+	Ent *ent.Client
+	// Unscoped is the access across Workspaces the wiring builds once: the workers that load a row
+	// naming a Workspace and the instance-wide prunes take it (ADR 0242).
+	Unscoped *ent.Unscoped
 	Outbound *outboundmessages.Module
 	// Broadcasts records an unsubscribe on the Broadcast that sent the message, and
 	// BroadcastDelivery plans and sends a Broadcast, its sends scheduled as RecipientJobs.
@@ -165,6 +168,7 @@ type Deps struct {
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.
 func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.Extension) (*Client, error) {
 	entClient, mod, systemSender := deps.Ent, deps.Outbound, deps.SystemSender
+	unscoped := deps.Unscoped
 	now := deps.Clock
 	if now == nil {
 		return nil, errors.New("jobs: Deps.Clock is required: the workers read the Instance clock")
@@ -173,31 +177,31 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 		return nil, errors.New("jobs: Deps.Workspaces is required: the job runner cancels a job of an erased Workspace")
 	}
 	workers := river.NewWorkers()
-	river.AddWorker(workers, NewSendBroadcastWorker(entClient, deps.BroadcastDelivery))
-	river.AddWorker(workers, NewSendRecipientWorker(entClient, deps.BroadcastDelivery))
+	river.AddWorker(workers, NewSendBroadcastWorker(unscoped, deps.BroadcastDelivery))
+	river.AddWorker(workers, NewSendRecipientWorker(unscoped, deps.BroadcastDelivery))
 	river.AddWorker(workers, NewSendConfirmationWorker(entClient, deps.ConfirmationRequests))
 	river.AddWorker(workers, NewDeleteImageFilesWorker(deps.Images))
 	stepper := deps.StepExecution
-	river.AddWorker(workers, NewEvaluateTriggerWorker(entClient, stepper))
-	river.AddWorker(workers, NewRunStepWorker(entClient, stepper))
-	river.AddWorker(workers, NewLateNoticeWorker(entClient, deps.Callbacks))
-	river.AddWorker(workers, NewEvaluateRulesWorker(entClient, deps.Rules))
-	river.AddWorker(workers, NewRunRuleActionsWorker(entClient, deps.Rules, stepper))
-	river.AddWorker(workers, NewRunRuleHTTPWorker(entClient, deps.Rules, rand.Float64))
-	river.AddWorker(workers, NewRunHTTPStepWorker(entClient, stepper, rand.Float64))
-	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, deps.Endpoints, rand.Float64))
+	river.AddWorker(workers, NewEvaluateTriggerWorker(unscoped, stepper))
+	river.AddWorker(workers, NewRunStepWorker(unscoped, stepper))
+	river.AddWorker(workers, NewLateNoticeWorker(unscoped, deps.Callbacks))
+	river.AddWorker(workers, NewEvaluateRulesWorker(unscoped, deps.Rules))
+	river.AddWorker(workers, NewRunRuleActionsWorker(unscoped, deps.Rules, stepper))
+	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.Rules, rand.Float64))
+	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, stepper, rand.Float64))
+	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
 	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
-	river.AddWorker(workers, NewVerifySendingDomainWorker(entClient, deps.SendingDomains))
-	river.AddWorker(workers, NewRunContactImportWorker(entClient, deps.ContactImports, now))
-	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, entClient))
-	river.AddWorker(workers, NewVerifyJoinDomainWorker(deps.JoinDomains))
-	river.AddWorker(workers, NewVerifyTrackingDomainWorker(deps.TrackingDomains))
+	river.AddWorker(workers, NewVerifySendingDomainWorker(unscoped, deps.SendingDomains))
+	river.AddWorker(workers, NewRunContactImportWorker(unscoped, deps.ContactImports, now))
+	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, unscoped))
+	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
+	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))
 	// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
-	river.AddWorker(workers, NewRefreshIntegrationQuotaWorker(entClient, deps.Integrations))
-	river.AddWorker(workers, NewReleaseWebhookWorker(entClient, deps.Integrations))
-	river.AddWorker(workers, NewDecideOccurrencesWorker(entClient, stepper))
+	river.AddWorker(workers, NewRefreshIntegrationQuotaWorker(unscoped, deps.Integrations))
+	river.AddWorker(workers, NewReleaseWebhookWorker(unscoped, deps.Integrations))
+	river.AddWorker(workers, NewDecideOccurrencesWorker(unscoped, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
 	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
@@ -374,7 +378,7 @@ func scheduled[A river.JobArgs](when schedule, worker river.Worker[A]) periodic 
 // corePeriodic are the core's periodic jobs over deps, each worker with its schedule: a periodic
 // job is added here and nowhere else.
 func corePeriodic(deps Deps) []periodic {
-	entClient := deps.Ent
+	unscoped := deps.Unscoped
 	return []periodic{
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
@@ -383,15 +387,15 @@ func corePeriodic(deps Deps) []periodic {
 		// Tracking domains are re-checked on their own cadence (ADR 0038, ADR 0071).
 		scheduled[RecheckTrackingDomainsArgs](every(15*time.Minute), NewRecheckTrackingDomainsWorker(deps.TrackingDomains)),
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
-		scheduled[DateTickArgs](every(time.Minute), NewDateTickWorker(entClient, deps.Automations)),
-		scheduled[AttentionTickArgs](every(5*time.Minute), NewAttentionTickWorker(entClient, deps.Endpoints)),
+		scheduled[DateTickArgs](every(time.Minute), NewDateTickWorker(unscoped, deps.Automations)),
+		scheduled[AttentionTickArgs](every(5*time.Minute), NewAttentionTickWorker(unscoped, deps.Endpoints)),
 		// SES send quota discovery (ADR 0023): refreshed hourly because quotas grow as an
 		// account matures.
-		scheduled[RefreshSendQuotasArgs](every(time.Hour), NewRefreshSendQuotasWorker(entClient, deps.Integrations)),
+		scheduled[RefreshSendQuotasArgs](every(time.Hour), NewRefreshSendQuotasWorker(unscoped, deps.Integrations)),
 		// Drop failed-attempt rows past their window (ADR 0025).
 		scheduled(every(time.Hour), NewPruneWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).
-		scheduled[RemindSecondFactorArgs](every(secondFactorReminderInterval), NewRemindSecondFactorWorker(deps.SecondFactor)),
+		scheduled[RemindSecondFactorArgs](every(secondFactorReminderInterval), NewRemindSecondFactorWorker(deps.SecondFactor, unscoped)),
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
 		scheduled[RefreshPrivateRelayArgs](every(privateRelayRefreshInterval), NewRefreshPrivateRelayWorker(deps.Machine)),
 		// Look up the Mailbox providers of the recipient domains new delivery Events name and of
@@ -416,7 +420,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled(dailyUTC(4), NewPruneWorker[PruneStartTokensArgs](deps)),
 		// Delete the CSV imports' abandoned uploads and expired reports, and queue again a run whose
 		// job is gone (ADR 0138).
-		scheduled[SweepContactImportsArgs](every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, entClient)),
+		scheduled[SweepContactImportsArgs](every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, unscoped)),
 		// Delete the expired pending sign-ups of the Sign-in providers hourly (ADR 0062).
 		scheduled(every(pendingSignupsInterval), NewPruneWorker[PrunePendingSignupsArgs](deps)),
 	}

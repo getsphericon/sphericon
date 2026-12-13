@@ -28,6 +28,9 @@ func (*Module) Record(context.Context, *ent.Scoped, Actor, string) (*Result, err
 
 func (*Module) Purge(context.Context, *ent.Client, int64) error { return nil }
 
+// Sweep takes the access across Workspaces in the scope's slot.
+func (*Module) Sweep(context.Context, *ent.Unscoped) error { return nil }
+
 // Rename takes the scope that stands for the Workspace lock and an entity: neither is a client.
 func (*Module) Rename(context.Context, *ent.WorkspaceLocked, *ent.User, string) error { return nil }
 

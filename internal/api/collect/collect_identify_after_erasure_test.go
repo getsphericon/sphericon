@@ -34,7 +34,7 @@ func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivi
 	})
 	require.NoError(t, err)
 
-	fresh, err := env.DB.Contact.Query().
+	fresh, err := env.Unscoped.Contact.Query().
 		Where(contact.WorkspaceID(fixtures.InitechID), contact.Email(fixtures.ContactErasableEmail)).Only(ctx)
 	require.NoError(t, err, "Identify created a new Contact for the returning address")
 	assert.NotEqual(t, int64(fixtures.ContactErasableID), fresh.ID, "it is not the erased row")
@@ -47,7 +47,7 @@ func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivi
 	assert.False(t, transactional.Eligible, "the surviving Suppression refuses even a transactional send")
 	assert.Equal(t, skipreason.Suppressed, transactional.Reason)
 
-	require.NoError(t, env.DB.Suppression.DeleteOneID(fixtures.SuppressionErasableID).Exec(ctx))
+	require.NoError(t, env.Unscoped.Suppression.DeleteOneID(fixtures.SuppressionErasableID).Exec(ctx))
 	broadcasts, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: "email", Destination: fixtures.ContactErasableEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.False(t, broadcasts.Eligible, "the surviving Unsubscribe refuses the new Contact")

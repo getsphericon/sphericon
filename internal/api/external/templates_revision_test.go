@@ -28,7 +28,7 @@ func TestExternalTemplateUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
 	assert.Equal(t, externalapi.ProblemCodeRevisionChanged, refused.Code)
-	stored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	stored := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	assert.Equal(t, "First", stored.Subject)
 	assert.EqualValues(t, first.Response.Revision, stored.Revision)
 }
@@ -48,6 +48,6 @@ func TestExternalRuleUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
 	assert.Equal(t, externalapi.ProblemCodeRevisionChanged, refused.Code)
-	stored := env.DB.Rule.GetX(ctx, id)
+	stored := env.Unscoped.Rule.GetX(ctx, id)
 	assert.Equal(t, "First", stored.Name)
 }

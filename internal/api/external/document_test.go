@@ -99,7 +99,7 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 		assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/buttonRadius")
 	}
 
-	stored := env.DB.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Hostile", "Bad style")).IDsX(ctx)
+	stored := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Hostile", "Bad style")).IDsX(ctx)
 	assert.Empty(t, stored, "nothing is stored")
 }
 
@@ -142,7 +142,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 
 	// An invalid document of a draft written in the editor is refused with every reason.
 	authored := externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), ID: entityIDString(fixtures.BroadcastAuthoredID)}
-	stored := *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
+	stored := *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
 		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}),
@@ -150,7 +150,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	r := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/content/doc/0/props/level")
 	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/content/doc/1/props/url")
-	assert.Equal(t, stored, *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
+	assert.Equal(t, stored, *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
 }
 
 // An external read-then-write keeps an email step's content (ADR 0218): the step carries its
@@ -160,7 +160,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	ctx := t.Context()
-	kit := env.DB.BrandKit.GetX(ctx, fixtures.BrandKitAcmeID)
+	kit := env.Unscoped.BrandKit.GetX(ctx, fixtures.BrandKitAcmeID)
 
 	res, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Authored", Trigger: testhelper.ExternalTrigger("authored.signup"),
@@ -210,7 +210,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/doc/0/props/level")
-	stored := testhelper.LatestSteps(ctx, t, env.DB, testhelper.Key(res.Response.ID))
+	stored := testhelper.LatestSteps(ctx, t, env.Unscoped, testhelper.Key(res.Response.ID))
 	assert.Contains(t, stored.Steps[0].Payload.(automationstep.Email).Body, "Second")
 }
 

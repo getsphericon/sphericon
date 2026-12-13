@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
@@ -34,20 +33,6 @@ func (_u *WebhookEndpointHealthUpdate) Where(ps ...predicate.WebhookEndpointHeal
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *WebhookEndpointHealthUpdate) SetUpdatedAt(v time.Time) *WebhookEndpointHealthUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *WebhookEndpointHealthUpdate) SetWorkspaceID(v int64) *WebhookEndpointHealthUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillableWorkspaceID(v *int64) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -165,20 +150,9 @@ func (_u *WebhookEndpointHealthUpdate) ClearLastFailureAt() *WebhookEndpointHeal
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *WebhookEndpointHealthUpdate) SetWorkspace(v *Workspace) *WebhookEndpointHealthUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the WebhookEndpointHealthMutation object of the builder.
 func (_u *WebhookEndpointHealthUpdate) Mutation() *WebhookEndpointHealthMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *WebhookEndpointHealthUpdate) ClearWorkspace() *WebhookEndpointHealthUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -290,35 +264,6 @@ func (_u *WebhookEndpointHealthUpdate) sqlSave(ctx context.Context) (_node int, 
 	if _u.mutation.LastFailureAtCleared() {
 		_spec.ClearField(webhookendpointhealth.FieldLastFailureAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookendpointhealth.WorkspaceTable,
-			Columns: []string{webhookendpointhealth.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookendpointhealth.WorkspaceTable,
-			Columns: []string{webhookendpointhealth.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -344,20 +289,6 @@ type WebhookEndpointHealthUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *WebhookEndpointHealthUpdateOne) SetUpdatedAt(v time.Time) *WebhookEndpointHealthUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *WebhookEndpointHealthUpdateOne) SetWorkspaceID(v int64) *WebhookEndpointHealthUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillableWorkspaceID(v *int64) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -475,20 +406,9 @@ func (_u *WebhookEndpointHealthUpdateOne) ClearLastFailureAt() *WebhookEndpointH
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *WebhookEndpointHealthUpdateOne) SetWorkspace(v *Workspace) *WebhookEndpointHealthUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the WebhookEndpointHealthMutation object of the builder.
 func (_u *WebhookEndpointHealthUpdateOne) Mutation() *WebhookEndpointHealthMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *WebhookEndpointHealthUpdateOne) ClearWorkspace() *WebhookEndpointHealthUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the WebhookEndpointHealthUpdate builder.
@@ -629,35 +549,6 @@ func (_u *WebhookEndpointHealthUpdateOne) sqlSave(ctx context.Context) (_node *W
 	}
 	if _u.mutation.LastFailureAtCleared() {
 		_spec.ClearField(webhookendpointhealth.FieldLastFailureAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookendpointhealth.WorkspaceTable,
-			Columns: []string{webhookendpointhealth.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webhookendpointhealth.WorkspaceTable,
-			Columns: []string{webhookendpointhealth.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WebhookEndpointHealth{config: _u.config}

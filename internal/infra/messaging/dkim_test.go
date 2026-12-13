@@ -156,7 +156,7 @@ func TestDKIMSignsListUnsubscribeHeadersAndSurvivesRefolding(t *testing.T) {
 	domains := testhelper.Module[*sendingdomains.Module](env)
 	scope := env.DB.Scoped(fixtures.AcmeID)
 
-	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 
 	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
@@ -196,7 +196,7 @@ func TestDKIMTransactionalLeavesOneClickOut(t *testing.T) {
 	domains := testhelper.Module[*sendingdomains.Module](env)
 	scope := env.DB.Scoped(fixtures.AcmeID)
 
-	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 
 	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
@@ -225,7 +225,7 @@ func TestDKIMSignatureCryptoVerifies(t *testing.T) {
 	domains := testhelper.Module[*sendingdomains.Module](env)
 	scope := env.DB.Scoped(fixtures.AcmeID)
 
-	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 
 	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")

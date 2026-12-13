@@ -332,9 +332,9 @@ type CodeClaim struct {
 // the code's challenge), so a refused request leaves the code to the right one; then it marks the
 // code used through the scope of the code's Workspace, so it is exchanged once. ErrInvalidGrant for an unknown, expired or
 // used code, one a concurrent request claimed first, or a request it was not issued for.
-func (s *Module) ClaimCodeIn(ctx context.Context, tx *ent.Client, c CodeClaim) (*ent.OAuthCode, error) {
+func (s *Module) ClaimCodeIn(ctx context.Context, unscoped *ent.Unscoped, c CodeClaim) (*ent.OAuthCode, error) {
 	now := s.now()
-	grant, err := tx.OAuthCode.Query().
+	grant, err := unscoped.OAuthCode.Query().
 		Where(oauthcode.CodeHash(credentials.HashSecret(c.Code))).
 		WithClient().
 		Only(ctx)
@@ -352,7 +352,7 @@ func (s *Module) ClaimCodeIn(ctx context.Context, tx *ent.Client, c CodeClaim) (
 
 	// Single use: only the request that flips used_at wins.
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		claimed, err := tx.Scoped(grant.WorkspaceID).OAuthCode().Update().
+		claimed, err := unscoped.Scoped(grant.WorkspaceID).OAuthCode().Update().
 			Where(oauthcode.ID(grant.ID), oauthcode.UsedAtIsNil(), oauthcode.ExpiresAtGT(now)).
 			SetUsedAt(now).
 			Save(ctx)

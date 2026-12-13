@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // RuleVersionTriggerUpdate is the builder for updating RuleVersionTrigger entities.
@@ -34,20 +33,6 @@ func (_u *RuleVersionTriggerUpdate) Where(ps ...predicate.RuleVersionTrigger) *R
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *RuleVersionTriggerUpdate) SetUpdatedAt(v time.Time) *RuleVersionTriggerUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *RuleVersionTriggerUpdate) SetWorkspaceID(v int64) *RuleVersionTriggerUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *RuleVersionTriggerUpdate) SetNillableWorkspaceID(v *int64) *RuleVersionTriggerUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -79,11 +64,6 @@ func (_u *RuleVersionTriggerUpdate) SetNillableAction(v *string) *RuleVersionTri
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *RuleVersionTriggerUpdate) SetWorkspace(v *Workspace) *RuleVersionTriggerUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetVersion sets the "version" edge to the RuleVersion entity.
 func (_u *RuleVersionTriggerUpdate) SetVersion(v *RuleVersion) *RuleVersionTriggerUpdate {
 	return _u.SetVersionID(v.ID)
@@ -92,12 +72,6 @@ func (_u *RuleVersionTriggerUpdate) SetVersion(v *RuleVersion) *RuleVersionTrigg
 // Mutation returns the RuleVersionTriggerMutation object of the builder.
 func (_u *RuleVersionTriggerUpdate) Mutation() *RuleVersionTriggerMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *RuleVersionTriggerUpdate) ClearWorkspace() *RuleVersionTriggerUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVersion clears the "version" edge to the RuleVersion entity.
@@ -182,35 +156,6 @@ func (_u *RuleVersionTriggerUpdate) sqlSave(ctx context.Context) (_node int, err
 	if value, ok := _u.mutation.Action(); ok {
 		_spec.SetField(ruleversiontrigger.FieldAction, field.TypeString, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleversiontrigger.WorkspaceTable,
-			Columns: []string{ruleversiontrigger.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleversiontrigger.WorkspaceTable,
-			Columns: []string{ruleversiontrigger.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.VersionCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -268,20 +213,6 @@ func (_u *RuleVersionTriggerUpdateOne) SetUpdatedAt(v time.Time) *RuleVersionTri
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *RuleVersionTriggerUpdateOne) SetWorkspaceID(v int64) *RuleVersionTriggerUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *RuleVersionTriggerUpdateOne) SetNillableWorkspaceID(v *int64) *RuleVersionTriggerUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetVersionID sets the "version_id" field.
 func (_u *RuleVersionTriggerUpdateOne) SetVersionID(v int64) *RuleVersionTriggerUpdateOne {
 	_u.mutation.SetVersionID(v)
@@ -310,11 +241,6 @@ func (_u *RuleVersionTriggerUpdateOne) SetNillableAction(v *string) *RuleVersion
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *RuleVersionTriggerUpdateOne) SetWorkspace(v *Workspace) *RuleVersionTriggerUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetVersion sets the "version" edge to the RuleVersion entity.
 func (_u *RuleVersionTriggerUpdateOne) SetVersion(v *RuleVersion) *RuleVersionTriggerUpdateOne {
 	return _u.SetVersionID(v.ID)
@@ -323,12 +249,6 @@ func (_u *RuleVersionTriggerUpdateOne) SetVersion(v *RuleVersion) *RuleVersionTr
 // Mutation returns the RuleVersionTriggerMutation object of the builder.
 func (_u *RuleVersionTriggerUpdateOne) Mutation() *RuleVersionTriggerMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *RuleVersionTriggerUpdateOne) ClearWorkspace() *RuleVersionTriggerUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVersion clears the "version" edge to the RuleVersion entity.
@@ -442,35 +362,6 @@ func (_u *RuleVersionTriggerUpdateOne) sqlSave(ctx context.Context) (_node *Rule
 	}
 	if value, ok := _u.mutation.Action(); ok {
 		_spec.SetField(ruleversiontrigger.FieldAction, field.TypeString, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleversiontrigger.WorkspaceTable,
-			Columns: []string{ruleversiontrigger.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleversiontrigger.WorkspaceTable,
-			Columns: []string{ruleversiontrigger.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VersionCleared() {
 		edge := &sqlgraph.EdgeSpec{

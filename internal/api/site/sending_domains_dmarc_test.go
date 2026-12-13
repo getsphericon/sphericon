@@ -21,7 +21,7 @@ func TestARecheckAnswersWithTheDMARCLookupAndAReadShowsTheSame(t *testing.T) {
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainVerifiedID)}
-	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	zone.PublishTXT(t, "sphericon._domainkey.mail.acme.com.", dom.DkimPublicKey)
 

@@ -1,5 +1,5 @@
-// Package refunknownentity is a schema internal/entgen's tests load: a ScopedRef that names an unknown entity.
-package refunknownentity
+// Package nokeyreason is a schema internal/entgen's tests load: a reference with no key and no reason.
+package nokeyreason
 
 import (
 	"entgo.io/ent"
@@ -26,6 +26,6 @@ func (Thing) Mixin() []ent.Mixin {
 
 func (Thing) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("ghost_id").Annotations(schema.ScopedRef{Entity: "Ghost"}),
+		field.Int64("gone_id").Annotations(schema.NoKey{}),
 	}
 }

@@ -20,7 +20,7 @@ func TestSiteRulesDryRunShowsTheActionsAndWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	firings := env.DB.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
+	firings := env.Unscoped.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
 	tags := contactTagPairs(t, env)
 	params := siteapi.SiteRulesDryRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)}
 
@@ -32,7 +32,7 @@ func TestSiteRulesDryRunShowsTheActionsAndWritesNothing(t *testing.T) {
 	types := lo.Map(res.Actions, func(a siteapi.RuleDryRunAction, _ int) string { return a.Type })
 	require.Equal(t, []string{"apply_tag"}, types)
 	assert.Contains(t, res.Actions[0].Summary, "rule-clicked")
-	firingsAfter := env.DB.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
+	firingsAfter := env.Unscoped.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
 	assert.Equal(t, firings, firingsAfter, "no Firing")
 	tagsAfter := contactTagPairs(t, env)
 	assert.Equal(t, tags, tagsAfter, "no Tag change")
@@ -48,7 +48,7 @@ type contactTagPair struct {
 func contactTagPairs(t *testing.T, env *testhelper.TestEnv) []contactTagPair {
 	t.Helper()
 	var pairs []contactTagPair
-	err := env.DB.ContactTag.Query().
+	err := env.Unscoped.ContactTag.Query().
 		Order(ent.Asc(contacttag.FieldContactID), ent.Asc(contacttag.FieldTagID)).
 		Select(contacttag.FieldContactID, contacttag.FieldTagID).
 		Scan(t.Context(), &pairs)

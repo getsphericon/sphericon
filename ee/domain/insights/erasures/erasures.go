@@ -28,7 +28,7 @@ var _ = db.Declare(
 // Module is the Erasures stream's store: the consumer that adds an Erasure. No Erasure is deleted
 // by age (ADR 0215).
 type Module struct {
-	client *ent.Client
+	client *ent.Unscoped
 	lic    *licensekey.License
 	cipher *secrets.Cipher
 }
@@ -36,7 +36,7 @@ type Module struct {
 // New builds the module over the raw client (an envelope carries only a Workspace id, ADR 0017),
 // the license whose `export` feature switches it on and the Instance's cipher, which seals the
 // hashes a row stores.
-func New(client *ent.Client, lic *licensekey.License, cipher *secrets.Cipher) *Module {
+func New(client *ent.Unscoped, lic *licensekey.License, cipher *secrets.Cipher) *Module {
 	return &Module{client: client, lic: lic, cipher: cipher}
 }
 
@@ -60,7 +60,7 @@ func (m *Module) Record(ctx context.Context, env events.Envelope) error {
 	return record(ctx, m.client, m.cipher, env, erased)
 }
 
-func record(ctx context.Context, client *ent.Client, cipher *secrets.Cipher, env events.Envelope, e *events.ContactErased) error {
+func record(ctx context.Context, client *ent.Unscoped, cipher *secrets.Cipher, env events.Envelope, e *events.ContactErased) error {
 	create := client.Scoped(env.WorkspaceID).Erasure().Create().
 		SetErasureKey(env.ID).
 		SetSubjectID(e.SubjectID).
@@ -101,7 +101,7 @@ func seal(cipher *secrets.Cipher, hash string) (*string, error) {
 
 // SecretSweeps are the sealed hashes of every Erasure, as the Secret re-encryption sweeps them
 // (secrets.Cipher.Reencrypt), on the raw client.
-func SecretSweeps(c *ent.Client) []secrets.Sweep {
+func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 	sweep := func(column string, value func(*ent.Erasure) *string, swap func(*ent.ErasureUpdate, string, string) *ent.ErasureUpdate) secrets.Sweep {
 		return secrets.Sweep{
 			Column: erasure.Table + "." + column,

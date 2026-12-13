@@ -52,11 +52,11 @@ func sendRows(t *testing.T, env *testhelper.TestEnv) keptSends {
 	t.Helper()
 	ctx := t.Context()
 	return keptSends{
-		recipients: env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSentID)).
+		recipients: env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSentID)).
 			Order(broadcastrecipient.ByID()).IDsX(ctx),
-		broadcast: env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastSentID)).
+		broadcast: env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastSentID)).
 			Order(outboundmessage.ByID()).IDsX(ctx),
-		automation: env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationID(fixtures.AutomationOnboardingDripID)).
+		automation: env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationID(fixtures.AutomationOnboardingDripID)).
 			Order(outboundmessage.ByID()).IDsX(ctx),
 	}
 }

@@ -26,9 +26,8 @@ func (UserTombstone) Fields() []ent.Field {
 		field.Int64("user_id").
 			Unique().
 			Immutable().
-			Annotations(ScopedRef{
-				Unchecked: true,
-				Reason:    "tombstone of a deleted User: the entry outlives the User row, because the deletion is what the operator's control plane reads the feed for",
+			Annotations(NoKey{
+				Reason: "tombstone of a deleted User: the entry outlives the User row, because the deletion is what the operator's control plane reads the feed for",
 			}),
 		// The feed position the deletion took, in the same order as users.feed_position.
 		field.Int64("feed_position").

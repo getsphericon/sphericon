@@ -109,7 +109,7 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 			assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
-			issued, err := env.DB.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeMemberMembershipID)).Exist(t.Context())
+			issued, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeMemberMembershipID)).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, issued, "a refused consent issues no code")
 		})
@@ -168,7 +168,7 @@ func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"}, externalapi.SuppressionsCreateParams{})
 	refusedSuppression := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedSuppression.Code)
-	added, err := env.DB.Suppression.Query().Where(suppression.Destination("bounded@example.com")).Exist(t.Context())
+	added, err := env.Unscoped.Suppression.Query().Where(suppression.Destination("bounded@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, added, "the refused call suppressed nothing")
 }
@@ -184,7 +184,7 @@ func assertMelsAgentConnectionEnded(t *testing.T, env *testhelper.TestEnv) {
 	refreshed := exchange(t, env, refreshForm(fixtures.VehementMemberRefreshToken))
 	refresh := decodeToken(t, refreshed)
 	assert.Equal(t, "invalid_grant", refresh.Error)
-	remaining, err := env.DB.ApiToken.Query().Where(apitoken.MembershipID(fixtures.VehementMemberMembershipID)).Exist(t.Context())
+	remaining, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.VehementMemberMembershipID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, remaining)
 }

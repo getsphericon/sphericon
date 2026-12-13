@@ -33,7 +33,7 @@ func TestExternalUpsertOverwritesCoreAttributes(t *testing.T) {
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
-	stored, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	stored, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	assert.Equal(t, "Alicia", lo.FromPtr(stored.FirstName), "a given attribute replaces the stored one")
 	assert.Nil(t, stored.LastName, "null clears")

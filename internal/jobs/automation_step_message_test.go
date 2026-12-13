@@ -94,7 +94,7 @@ func dontTrack(t *testing.T, env *testhelper.TestEnv) {
 // sentMessageOf is the message the Enrollment's run of the send Step left.
 func sentMessageOf(t *testing.T, env *testhelper.TestEnv, runID int64, step automationstep.ID) int64 {
 	t.Helper()
-	id, err := env.DB.OutboundMessage.Query().
+	id, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.AutomationRunID(runID), outboundmessage.AutomationStepID(step)).
 		OnlyID(t.Context())
 	require.NoError(t, err)

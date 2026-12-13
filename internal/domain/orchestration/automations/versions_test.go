@@ -20,7 +20,7 @@ import (
 
 func versionsOf(t *testing.T, env *testhelper.TestEnv, automationID int64) []int {
 	t.Helper()
-	rows, err := env.DB.AutomationVersion.Query().
+	rows, err := env.Unscoped.AutomationVersion.Query().
 		Where(automationversion.AutomationID(automationID)).
 		Order(automationversion.ByVersion()).All(t.Context())
 	require.NoError(t, err)
@@ -81,9 +81,9 @@ func draftSteps(t *testing.T, a *ent.Automation) []automationstep.Payload {
 func versionOfRun(t *testing.T, env *testhelper.TestEnv, runID int64) int {
 	t.Helper()
 	ctx := t.Context()
-	run, err := env.DB.AutomationRun.Get(ctx, runID)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
-	v, err := env.DB.AutomationVersion.Get(ctx, run.VersionID)
+	v, err := env.Unscoped.AutomationVersion.Get(ctx, run.VersionID)
 	require.NoError(t, err)
 	return v.Version
 }
@@ -214,6 +214,6 @@ func TestFixtureAutomationHasEnrollmentsOnTwoVersions(t *testing.T) {
 	ctx := t.Context()
 	versions := versionsOf(t, env, fixtures.AutomationOnboardingDripID)
 	assert.Equal(t, []int{1, 2}, versions)
-	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion1ID, env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion1ID).VersionID)
-	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion2ID, env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion2ID).VersionID)
+	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion1ID, env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion1ID).VersionID)
+	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion2ID, env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion2ID).VersionID)
 }

@@ -97,7 +97,7 @@ func TestResolverErrors(t *testing.T) {
 	require.Error(t, err)
 	require.NotErrorIs(t, err, messaging.ErrNoProvider)
 
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationGlobexID).SetConfigEncrypted("not-a-ciphertext").SetIsDefault(true).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationGlobexID).SetConfigEncrypted("not-a-ciphertext").SetIsDefault(true).ExecX(ctx)
 	integ, err := integrations.NewRoutes().ForSend(ctx, env.DB.Scoped(fixtures.GlobexID), channels.Email, nil)
 	require.NoError(t, err)
 	_, err = resolver.EmailSender(ctx, env.DB.Scoped(fixtures.GlobexID), integ)

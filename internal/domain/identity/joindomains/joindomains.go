@@ -2,13 +2,12 @@
 // Owner proves control of with a DNS TXT record so that, in a later step, Users with an
 // address on it can join the Workspace. /site is a thin adapter over it.
 //
-// It is one of the few holders of the raw *ent.Client (docs/architecture/workspace-scoping.md): a domain is verified by
+// It is a holder of an *ent.Unscoped (docs/architecture/workspace-scoping.md): a domain is verified by
 // one Workspace across the Instance, so looking up who holds it, and moving it from the
 // Workspace that held it to the one that now proves it, happens before and across
 // Workspace scopes. Everything else goes through the caller's *ent.Scoped. The periodic
-// re-check of verified domains (Due, Recheck) runs on the raw client too: a job lists the
-// due domains of every Workspace and scopes to each one's Workspace only after its row is
-// loaded.
+// re-check of verified domains lists the due domains of every Workspace (Due), and the check of
+// one (Recheck) takes the scope of the Workspace its job names.
 package joindomains
 
 import (
@@ -65,18 +64,18 @@ type Record struct {
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	client *ent.Client
-	bus    *events.Bus
-	lookup domainname.TXTLookup
-	now    func() time.Time
+	unscoped *ent.Unscoped
+	bus      *events.Bus
+	lookup   domainname.TXTLookup
+	now      func() time.Time
 }
 
 // New builds the module. lookup is the injectable TXT resolver Sending domain
 // verification uses; now is the clock the check times are stamped with. A Workspace that loses a
 // verified domain publishes events.JoinDomainLost in the transaction of the loss, which tells its
 // Owners (ADR 0105).
-func New(client *ent.Client, bus *events.Bus, lookup domainname.TXTLookup, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, lookup: lookup, now: now}
+func New(unscoped *ent.Unscoped, bus *events.Bus, lookup domainname.TXTLookup, now func() time.Time) *Module {
+	return &Module{unscoped: unscoped, bus: bus, lookup: lookup, now: now}
 }
 
 // RecordOf derives the TXT record to publish for a stored domain.
@@ -209,7 +208,7 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.Join
 // only its id and its Workspace (the check job names both), least-recently-checked first with
 // never-checked ones before the rest (plain ascending order would put NULLs last in Postgres).
 func (m *Module) Due(ctx context.Context, limit int) ([]*ent.JoinDomain, error) {
-	return m.client.JoinDomain.Query().
+	return m.unscoped.JoinDomain.Query().
 		Where(joindomain.VerifiedAtNotNil()).
 		Order(joindomain.ByLastCheckedAt(sql.OrderAsc(), sql.OrderNullsFirst())).
 		Limit(limit).
@@ -223,8 +222,10 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.JoinDomain, error) 
 // verification it read is reverted: one made since (the domain handed over and verified again)
 // stays. A resolver failure is returned and changes nothing, so the job retries. A domain that is
 // not verified (it changed since the job was queued) is left alone. Memberships are never touched.
-func (m *Module) Recheck(ctx context.Context, id int64) (bool, error) {
-	row, err := m.client.JoinDomain.Get(ctx, id)
+// The domain is read through the scope of the Workspace the job names, so another Workspace's id is
+// not found.
+func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	row, err := s.JoinDomain().Get(ctx, id)
 	if err != nil {
 		return false, err
 	}
@@ -237,7 +238,6 @@ func (m *Module) Recheck(ctx context.Context, id int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	s := m.client.Scoped(row.WorkspaceID)
 	if published {
 		return false, events.Unaudited(s).JoinDomain().UpdateOneID(id).SetLastCheckedAt(m.now()).Exec(ctx)
 	}
@@ -270,14 +270,14 @@ func lost(row *ent.JoinDomain) *events.JoinDomainLost {
 // Workspace, or nil when none does. It is the Instance-wide lookup that runs before any
 // Workspace scope exists.
 func (m *Module) Holder(ctx context.Context, domain string) (*ent.JoinDomain, error) {
-	return m.HolderIn(ctx, m.client, domain)
+	return m.HolderIn(ctx, m.unscoped, domain)
 }
 
 // HolderIn is Holder on the transaction tx, so a transaction can read the holder it is about
 // to join people to (the domain-join step of the users module). It reads the stored
 // verification only and never looks at DNS.
-func (m *Module) HolderIn(ctx context.Context, tx *ent.Client, domain string) (*ent.JoinDomain, error) {
-	row, err := tx.JoinDomain.Query().
+func (m *Module) HolderIn(ctx context.Context, u *ent.Unscoped, domain string) (*ent.JoinDomain, error) {
+	row, err := u.JoinDomain.Query().
 		Where(joindomain.Domain(domain), joindomain.VerifiedAtNotNil()).
 		Only(ctx)
 	if ent.IsNotFound(err) {

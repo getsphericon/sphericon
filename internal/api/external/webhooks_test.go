@@ -40,7 +40,7 @@ func TestExternalWebhooksCRUD(t *testing.T) {
 	assert.Equal(t, []string{systemevent.ContactCreated}, res.Response.EventTypes)
 
 	// A signing secret was generated and stored encrypted, just not exposed.
-	row, err := env.DB.WebhookEndpoint.Query().Where(webhookendpoint.URL("https://example.com/hook")).Only(ctx)
+	row, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL("https://example.com/hook")).Only(ctx)
 	require.NoError(t, err)
 	assert.NotEmpty(t, row.SecretEncrypted)
 
@@ -48,7 +48,7 @@ func TestExternalWebhooksCRUD(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, updated.Response.Enabled)
 	assert.Empty(t, updated.Response.EventTypes)
-	after, err := env.DB.WebhookEndpoint.Get(ctx, row.ID)
+	after, err := env.Unscoped.WebhookEndpoint.Get(ctx, row.ID)
 	require.NoError(t, err)
 	assert.Equal(t, row.SecretEncrypted, after.SecretEncrypted, "update keeps the secret")
 

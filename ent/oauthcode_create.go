@@ -421,18 +421,6 @@ func (u *OAuthCodeUpsert) UpdateUpdatedAt() *OAuthCodeUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OAuthCodeUpsert) SetWorkspaceID(v int64) *OAuthCodeUpsert {
-	u.Set(oauthcode.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OAuthCodeUpsert) UpdateWorkspaceID() *OAuthCodeUpsert {
-	u.SetExcluded(oauthcode.FieldWorkspaceID)
-	return u
-}
-
 // SetScopes sets the "scopes" field.
 func (u *OAuthCodeUpsert) SetScopes(v []string) *OAuthCodeUpsert {
 	u.Set(oauthcode.FieldScopes, v)
@@ -519,6 +507,9 @@ func (u *OAuthCodeUpsertOne) UpdateNewValues() *OAuthCodeUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(oauthcode.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(oauthcode.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.CodeHash(); exists {
 			s.SetIgnore(oauthcode.FieldCodeHash)
 		}
@@ -570,20 +561,6 @@ func (u *OAuthCodeUpsertOne) SetUpdatedAt(v time.Time) *OAuthCodeUpsertOne {
 func (u *OAuthCodeUpsertOne) UpdateUpdatedAt() *OAuthCodeUpsertOne {
 	return u.Update(func(s *OAuthCodeUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OAuthCodeUpsertOne) SetWorkspaceID(v int64) *OAuthCodeUpsertOne {
-	return u.Update(func(s *OAuthCodeUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OAuthCodeUpsertOne) UpdateWorkspaceID() *OAuthCodeUpsertOne {
-	return u.Update(func(s *OAuthCodeUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -849,6 +826,9 @@ func (u *OAuthCodeUpsertBulk) UpdateNewValues() *OAuthCodeUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(oauthcode.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(oauthcode.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.CodeHash(); exists {
 				s.SetIgnore(oauthcode.FieldCodeHash)
 			}
@@ -901,20 +881,6 @@ func (u *OAuthCodeUpsertBulk) SetUpdatedAt(v time.Time) *OAuthCodeUpsertBulk {
 func (u *OAuthCodeUpsertBulk) UpdateUpdatedAt() *OAuthCodeUpsertBulk {
 	return u.Update(func(s *OAuthCodeUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OAuthCodeUpsertBulk) SetWorkspaceID(v int64) *OAuthCodeUpsertBulk {
-	return u.Update(func(s *OAuthCodeUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OAuthCodeUpsertBulk) UpdateWorkspaceID() *OAuthCodeUpsertBulk {
-	return u.Update(func(s *OAuthCodeUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

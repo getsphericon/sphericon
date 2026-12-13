@@ -59,12 +59,12 @@ func TestCollectIdentifyAssertsPhoneAndSubjectID(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	ct, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.SubjectID("crm-77")).Only(ctx)
+	ct, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.SubjectID("crm-77")).Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, ct.Phone)
 	assert.Equal(t, "+14155550117", *ct.Phone)
 
-	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-phone")).Only(ctx)
+	v, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-phone")).Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, v.ContactID)
 	assert.Equal(t, ct.ID, *v.ContactID)
@@ -82,10 +82,10 @@ func TestCollectIdentifyIsScopedToTheKeysWorkspace(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	globexAlice, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.GlobexID), contact.Email(fixtures.ContactAliceEmail)).Only(ctx)
+	globexAlice, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.GlobexID), contact.Email(fixtures.ContactAliceEmail)).Only(ctx)
 	require.NoError(t, err)
 	assert.NotEqual(t, int64(fixtures.ContactAliceID), globexAlice.ID, "Acme's Alice is untouched")
-	acmeDevices, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("shared-device")).IDs(ctx)
+	acmeDevices, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("shared-device")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, acmeDevices)
 }
@@ -97,7 +97,7 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorId: "dev-anon-only"})
 	require.Error(t, err, "nothing to identify the visitor by")
 
-	devices, err := env.DB.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).IDs(ctx)
+	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, devices, "a refused identify leaves no device behind")
 
@@ -105,7 +105,7 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 		VisitorId: "   ", Email: collectapi.NewOptNilEmailAddress("blank@example.com"),
 	})
 	require.Error(t, err, "a blank visitor id")
-	exists, err := env.DB.Contact.Query().Where(contact.Email("blank@example.com")).Exist(ctx)
+	exists, err := env.Unscoped.Contact.Query().Where(contact.Email("blank@example.com")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 }

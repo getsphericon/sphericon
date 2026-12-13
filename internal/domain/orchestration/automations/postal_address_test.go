@@ -48,7 +48,7 @@ func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
-	status := env.DB.Automation.GetX(t.Context(), fixtures.AutomationHoldDemoID).ActivityState
+	status := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationHoldDemoID).ActivityState
 	assert.Equal(t, automation.ActivityStateInactive, status)
 }
 

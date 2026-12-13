@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // FrequencyCapUpdate is the builder for updating FrequencyCap entities.
@@ -33,20 +32,6 @@ func (_u *FrequencyCapUpdate) Where(ps ...predicate.FrequencyCap) *FrequencyCapU
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *FrequencyCapUpdate) SetUpdatedAt(v time.Time) *FrequencyCapUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *FrequencyCapUpdate) SetWorkspaceID(v int64) *FrequencyCapUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *FrequencyCapUpdate) SetNillableWorkspaceID(v *int64) *FrequencyCapUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -104,20 +89,9 @@ func (_u *FrequencyCapUpdate) ClearPeriodMinutes() *FrequencyCapUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *FrequencyCapUpdate) SetWorkspace(v *Workspace) *FrequencyCapUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the FrequencyCapMutation object of the builder.
 func (_u *FrequencyCapUpdate) Mutation() *FrequencyCapMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *FrequencyCapUpdate) ClearWorkspace() *FrequencyCapUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -206,35 +180,6 @@ func (_u *FrequencyCapUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.PeriodMinutesCleared() {
 		_spec.ClearField(frequencycap.FieldPeriodMinutes, field.TypeInt)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   frequencycap.WorkspaceTable,
-			Columns: []string{frequencycap.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   frequencycap.WorkspaceTable,
-			Columns: []string{frequencycap.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -260,20 +205,6 @@ type FrequencyCapUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *FrequencyCapUpdateOne) SetUpdatedAt(v time.Time) *FrequencyCapUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *FrequencyCapUpdateOne) SetWorkspaceID(v int64) *FrequencyCapUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *FrequencyCapUpdateOne) SetNillableWorkspaceID(v *int64) *FrequencyCapUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -331,20 +262,9 @@ func (_u *FrequencyCapUpdateOne) ClearPeriodMinutes() *FrequencyCapUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *FrequencyCapUpdateOne) SetWorkspace(v *Workspace) *FrequencyCapUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the FrequencyCapMutation object of the builder.
 func (_u *FrequencyCapUpdateOne) Mutation() *FrequencyCapMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *FrequencyCapUpdateOne) ClearWorkspace() *FrequencyCapUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the FrequencyCapUpdate builder.
@@ -462,35 +382,6 @@ func (_u *FrequencyCapUpdateOne) sqlSave(ctx context.Context) (_node *FrequencyC
 	}
 	if _u.mutation.PeriodMinutesCleared() {
 		_spec.ClearField(frequencycap.FieldPeriodMinutes, field.TypeInt)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   frequencycap.WorkspaceTable,
-			Columns: []string{frequencycap.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   frequencycap.WorkspaceTable,
-			Columns: []string{frequencycap.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &FrequencyCap{config: _u.config}

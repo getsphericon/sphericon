@@ -31,9 +31,9 @@ import (
 func automationEmailTo(t *testing.T, env *testhelper.TestEnv, contactID int64, stepID automationstep.ID, waited outboundmessages.Waited) outboundmessages.Request {
 	t.Helper()
 	ctx := t.Context()
-	automation := env.DB.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
-	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
-	c := env.DB.Contact.GetX(ctx, contactID)
+	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
+	c := env.Unscoped.Contact.GetX(ctx, contactID)
 	return outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, stepID, nil, c, outboundmessages.EmailContent{Subject: "Hi", Body: htmlBody}, waited)
 }
 
@@ -48,7 +48,7 @@ func sendTo(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, r
 // keyHolds reports whether an Outbound message of Acme is recorded under key.
 func keyHolds(t *testing.T, env *testhelper.TestEnv, key string) bool {
 	t.Helper()
-	return env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(key)).ExistX(t.Context())
+	return env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(key)).ExistX(t.Context())
 }
 
 // Alice got three Broadcast emails an hour apart under a cap of three a day: an Automation email
@@ -121,7 +121,7 @@ func TestAnUnsubscribedContactsSendOverTheCapIsSkippedNotDeferred(t *testing.T) 
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
 	capEmail(t, env, 1)
-	leo := env.DB.Contact.GetX(t.Context(), fixtures.ContactOptedOutOfWelcomeID)
+	leo := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactOptedOutOfWelcomeID)
 	seed := sendTo(t, m, env, marketing(t, env, "unsub:seed", leo.ID))
 	require.Equal(t, outboundmessages.Sent, seed.Outcome)
 	req := automationEmailTo(t, env, leo.ID, automationstep.MustParseID("3b8f5d2c-9e4a-5f7b-a1d3-0e2f4a6b8c93"), outboundmessages.Waited{})

@@ -106,7 +106,7 @@ func TestArchivedAutomationEnrollsNobody(t *testing.T) {
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](id))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	run, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(id), automationrun.ContactID(fixtures.ContactAliceID)).Only(ctx)
+	run, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(id), automationrun.ContactID(fixtures.ContactAliceID)).Only(ctx)
 	require.NoError(t, err)
 	queued = env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	runIDs := lo.Map(queued, func(args map[string]any, _ int) any { return args["run_id"] })

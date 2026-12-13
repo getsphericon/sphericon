@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ContactImportChunkUpdate is the builder for updating ContactImportChunk entities.
@@ -36,34 +35,9 @@ func (_u *ContactImportChunkUpdate) SetUpdatedAt(v time.Time) *ContactImportChun
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactImportChunkUpdate) SetWorkspaceID(v int64) *ContactImportChunkUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactImportChunkUpdate) SetNillableWorkspaceID(v *int64) *ContactImportChunkUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactImportChunkUpdate) SetWorkspace(v *Workspace) *ContactImportChunkUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ContactImportChunkMutation object of the builder.
 func (_u *ContactImportChunkUpdate) Mutation() *ContactImportChunkMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactImportChunkUpdate) ClearWorkspace() *ContactImportChunkUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -134,35 +108,6 @@ func (_u *ContactImportChunkUpdate) sqlSave(ctx context.Context) (_node int, err
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimportchunk.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportchunk.WorkspaceTable,
-			Columns: []string{contactimportchunk.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportchunk.WorkspaceTable,
-			Columns: []string{contactimportchunk.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -191,34 +136,9 @@ func (_u *ContactImportChunkUpdateOne) SetUpdatedAt(v time.Time) *ContactImportC
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactImportChunkUpdateOne) SetWorkspaceID(v int64) *ContactImportChunkUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactImportChunkUpdateOne) SetNillableWorkspaceID(v *int64) *ContactImportChunkUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactImportChunkUpdateOne) SetWorkspace(v *Workspace) *ContactImportChunkUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ContactImportChunkMutation object of the builder.
 func (_u *ContactImportChunkUpdateOne) Mutation() *ContactImportChunkMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactImportChunkUpdateOne) ClearWorkspace() *ContactImportChunkUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the ContactImportChunkUpdate builder.
@@ -318,35 +238,6 @@ func (_u *ContactImportChunkUpdateOne) sqlSave(ctx context.Context) (_node *Cont
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimportchunk.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportchunk.WorkspaceTable,
-			Columns: []string{contactimportchunk.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportchunk.WorkspaceTable,
-			Columns: []string{contactimportchunk.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ContactImportChunk{config: _u.config}

@@ -41,7 +41,7 @@ var ruleDraftSecret = testhelper.SigningSecret("rule-draft")
 // client, and the report of the run is written to out. It returns what the run counted and what
 // the report returned. The Enterprise Edition's columns are swept in its own tests.
 func reencrypt(ctx context.Context, env *testhelper.TestEnv, cipher *secrets.Cipher, out *bytes.Buffer) ([]secrets.Count, error) {
-	sweeps := app.SecretSweeps(env.DB)
+	sweeps := app.SecretSweeps(env.DB, env.Unscoped)
 	counts, err := cipher.Reencrypt(ctx, sweeps...)
 	return counts, commandline.WriteReencryptionReport(out, counts, err)
 }
@@ -67,12 +67,12 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 
 	// An Enrollment stands on the first version of the Slack Automation (fixture), so editing its
 	// steps leaves that version as it was and adds a second: both hold sealed secrets.
-	slack := testhelper.LatestSteps(ctx, t, env.DB, fixtures.AutomationNotifySlackID)
+	slack := testhelper.LatestSteps(ctx, t, env.Unscoped, fixtures.AutomationNotifySlackID)
 	_, err = testhelper.Module[*automations.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: new(env.AutomationRevision(ctx, t, fixtures.AutomationNotifySlackID)), Steps: new(automationstep.Root(
 		automationstep.Step{ID: slack.Steps[0].ID, Payload: automationstep.HTTP{Name: "notify", URL: "https://hooks.example.test/v2", Body: `{"v":2}`, Secret: testhelper.SigningSecret("second-version")}},
 	))})
 	require.NoError(t, err)
-	slackVersions, err := env.DB.AutomationVersion.Query().Where(automationversion.AutomationID(fixtures.AutomationNotifySlackID)).
+	slackVersions, err := env.Unscoped.AutomationVersion.Query().Where(automationversion.AutomationID(fixtures.AutomationNotifySlackID)).
 		Order(automationversion.ByVersion()).Select(automationversion.FieldVersion).Ints(ctx)
 	require.NoError(t, err)
 	require.Equal(t, []int{1, 2}, slackVersions)
@@ -82,7 +82,7 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	rotated := keysetCipher(t, rotatedKeyset)
 
 	// The fixtures were sealed under the old key; the rotated keyset still reads them.
-	integrationRows, err := env.DB.Integration.Query().All(ctx)
+	integrationRows, err := env.Unscoped.Integration.Query().All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, integrationRows)
 	for _, row := range integrationRows {
@@ -113,7 +113,7 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	require.NoError(t, err)
 	retired := keysetCipher(t, retiredKeyset)
 
-	integrationRows, err = env.DB.Integration.Query().All(ctx)
+	integrationRows, err = env.Unscoped.Integration.Query().All(ctx)
 	require.NoError(t, err)
 	for _, row := range integrationRows {
 		_, err := retired.Decrypt(row.ConfigEncrypted)
@@ -126,13 +126,13 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		_, err := retired.Decrypt(row.ParamsEncrypted)
 		require.NoError(t, err, "integration %d params", row.ID)
 	}
-	webhooks, err := env.DB.WebhookEndpoint.Query().All(ctx)
+	webhooks, err := env.Unscoped.WebhookEndpoint.Query().All(ctx)
 	require.NoError(t, err)
 	for _, row := range webhooks {
 		_, err := retired.Decrypt(row.SecretEncrypted)
 		require.NoError(t, err, "webhook endpoint %d", row.ID)
 	}
-	domains, err := env.DB.SendingDomain.Query().All(ctx)
+	domains, err := env.Unscoped.SendingDomain.Query().All(ctx)
 	require.NoError(t, err)
 	for _, row := range domains {
 		_, err := retired.Decrypt(row.DkimPrivateKeyEncrypted)
@@ -156,7 +156,7 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		_, err := retired.Decrypt(row.SecretEncrypted)
 		require.NoError(t, err, "second factor %d", row.ID)
 	}
-	rows, err := env.DB.AutomationVersion.Query().All(ctx)
+	rows, err := env.Unscoped.AutomationVersion.Query().All(ctx)
 	require.NoError(t, err)
 	var sealedFields int
 	for _, row := range rows {
@@ -283,7 +283,7 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	require.NoError(t, err)
 	opener := rules.New(keysetCipher(t, retiredKeyset), env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 
-	versions, err := env.DB.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleHTTPExecutionID)).Order(ruleversion.ByVersion()).All(ctx)
+	versions, err := env.Unscoped.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleHTTPExecutionID)).Order(ruleversion.ByVersion()).All(ctx)
 	require.NoError(t, err)
 	versionNumbers := lo.Map(versions, func(v *ent.RuleVersion, _ int) int { return v.Version })
 	require.Equal(t, []int{1, 2, 3}, versionNumbers)

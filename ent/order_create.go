@@ -572,18 +572,6 @@ func (u *OrderUpsert) UpdateUpdatedAt() *OrderUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OrderUpsert) SetWorkspaceID(v int64) *OrderUpsert {
-	u.Set(order.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OrderUpsert) UpdateWorkspaceID() *OrderUpsert {
-	u.SetExcluded(order.FieldWorkspaceID)
-	return u
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *OrderUpsert) SetContactID(v int64) *OrderUpsert {
 	u.Set(order.FieldContactID, v)
@@ -790,6 +778,9 @@ func (u *OrderUpsertOne) UpdateNewValues() *OrderUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(order.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(order.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.OrderID(); exists {
 			s.SetIgnore(order.FieldOrderID)
 		}
@@ -838,20 +829,6 @@ func (u *OrderUpsertOne) SetUpdatedAt(v time.Time) *OrderUpsertOne {
 func (u *OrderUpsertOne) UpdateUpdatedAt() *OrderUpsertOne {
 	return u.Update(func(s *OrderUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OrderUpsertOne) SetWorkspaceID(v int64) *OrderUpsertOne {
-	return u.Update(func(s *OrderUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OrderUpsertOne) UpdateWorkspaceID() *OrderUpsertOne {
-	return u.Update(func(s *OrderUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1257,6 +1234,9 @@ func (u *OrderUpsertBulk) UpdateNewValues() *OrderUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(order.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(order.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.OrderID(); exists {
 				s.SetIgnore(order.FieldOrderID)
 			}
@@ -1306,20 +1286,6 @@ func (u *OrderUpsertBulk) SetUpdatedAt(v time.Time) *OrderUpsertBulk {
 func (u *OrderUpsertBulk) UpdateUpdatedAt() *OrderUpsertBulk {
 	return u.Update(func(s *OrderUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OrderUpsertBulk) SetWorkspaceID(v int64) *OrderUpsertBulk {
-	return u.Update(func(s *OrderUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OrderUpsertBulk) UpdateWorkspaceID() *OrderUpsertBulk {
-	return u.Update(func(s *OrderUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

@@ -54,6 +54,8 @@ func (s *ExportStreams) Licensed() bool { return s != nil && s.lic.Has(licenseke
 type Edition struct {
 	lic    *licensekey.License
 	client *ent.Client
+	// unscoped is the access across Workspaces the wiring built, which the Secret re-encryption sweeps with.
+	unscoped *ent.Unscoped
 
 	// Audit is the Audit log: its consumer, which the Enterprise jobs run, and its read side
 	// (auditlog.Reader), which auditlog.Log serves the surfaces over; unlicensed, it reports so and
@@ -85,8 +87,11 @@ type Edition struct {
 // Deps are the core services the Edition is built over, each the one the composition root
 // built for the rest of the instance.
 type Deps struct {
-	// Client is the raw ent client of the cross-Workspace reads and writes.
+	// Client is the raw ent client, for the entities of no Workspace and a bus transaction.
 	Client *ent.Client
+	// Unscoped reaches the Workspace-owned entities across Workspaces (the Audit log's and the
+	// Erasures' consumers).
+	Unscoped *ent.Unscoped
 	// Bus is the domain-event bus every write of the Edition goes through. It is built
 	// before the Edition, over clients that carry the Edition's ent hooks (Hooks).
 	Bus *events.Bus
@@ -120,17 +125,18 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 	if now == nil {
 		return nil, errors.New("ee: workspaceoversight.Config.Clock is required: the Edition reads the Instance clock")
 	}
-	auditLog := auditentries.NewLog(deps.Client, lic, deps.Bus)
+	auditLog := auditentries.NewLog(deps.Unscoped, lic, deps.Bus)
 	usage := usages.New(deps.Client, lic, now)
 	e := &Edition{
 		lic:        lic,
 		client:     deps.Client,
+		unscoped:   deps.Unscoped,
 		bus:        deps.Bus,
 		suspend:    deps.Suspender,
 		workspaces: deps.Workspaces,
 		now:        now,
 		Audit:      auditLog,
-		Erasures:   erasures.New(deps.Client, lic, deps.Cipher),
+		Erasures:   erasures.New(deps.Unscoped, lic, deps.Cipher),
 		Usage:      usage,
 		Export:     &ExportStreams{lic: lic},
 
@@ -138,7 +144,7 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 	}
 	// One Holds for the send path and the console's Enterprise sections: Staff holds count under
 	// the `staff` license, which the console checks before every call.
-	e.holds = holds.New(deps.Client, e.HoldsHonoured, staffCfg.HoldMaxExpiry, now)
+	e.holds = holds.New(deps.Unscoped, e.HoldsHonoured, staffCfg.HoldMaxExpiry, now)
 	e.Staff = workspaceoversight.New(deps.Client, deps.Bus, lic, auditLog, usage, deps.Suspender, deps.Workspaces, deps.Reputation, deps.Memberships, deps.ConsentRecords, e.holds, deps.ProviderLimits, staffCfg)
 	if lic.Has(licensekey.FeatureStaff) {
 		if staffSessions == nil {
@@ -160,7 +166,9 @@ func Hooks(lic *licensekey.License, now func() time.Time) []entgo.Hook {
 // SecretSweeps are the Edition's columns of stored secrets, which the Secret re-encryption sweeps
 // with the core's: the Erasures' sealed hashes (ADR 0045), whatever the License key, since a row
 // stored under a license outlives it.
-func (e *Edition) SecretSweeps() []secrets.Sweep { return erasures.SecretSweeps(e.client) }
+func (e *Edition) SecretSweeps() []secrets.Sweep {
+	return erasures.SecretSweeps(e.unscoped)
+}
 
 // StaffSections is the Enterprise part of the /staff API (ADR 0026, ADR 0063) for the
 // composition root to mount behind the core one, or nil without the `staff` license, in

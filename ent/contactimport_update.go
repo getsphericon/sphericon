@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 )
 
@@ -37,20 +36,6 @@ func (_u *ContactImportUpdate) Where(ps ...predicate.ContactImport) *ContactImpo
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ContactImportUpdate) SetUpdatedAt(v time.Time) *ContactImportUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactImportUpdate) SetWorkspaceID(v int64) *ContactImportUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactImportUpdate) SetNillableWorkspaceID(v *int64) *ContactImportUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -468,11 +453,6 @@ func (_u *ContactImportUpdate) ClearReportExpiresAt() *ContactImportUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactImportUpdate) SetWorkspace(v *Workspace) *ContactImportUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetMembership sets the "membership" edge to the Membership entity.
 func (_u *ContactImportUpdate) SetMembership(v *Membership) *ContactImportUpdate {
 	return _u.SetMembershipID(v.ID)
@@ -511,12 +491,6 @@ func (_u *ContactImportUpdate) AddReportRows(v ...*ContactImportReportRow) *Cont
 // Mutation returns the ContactImportMutation object of the builder.
 func (_u *ContactImportUpdate) Mutation() *ContactImportMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactImportUpdate) ClearWorkspace() *ContactImportUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearMembership clears the "membership" edge to the Membership entity.
@@ -748,35 +722,6 @@ func (_u *ContactImportUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.ReportExpiresAtCleared() {
 		_spec.ClearField(contactimport.FieldReportExpiresAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimport.WorkspaceTable,
-			Columns: []string{contactimport.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimport.WorkspaceTable,
-			Columns: []string{contactimport.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.MembershipCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -921,20 +866,6 @@ type ContactImportUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ContactImportUpdateOne) SetUpdatedAt(v time.Time) *ContactImportUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactImportUpdateOne) SetWorkspaceID(v int64) *ContactImportUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactImportUpdateOne) SetNillableWorkspaceID(v *int64) *ContactImportUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -1352,11 +1283,6 @@ func (_u *ContactImportUpdateOne) ClearReportExpiresAt() *ContactImportUpdateOne
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactImportUpdateOne) SetWorkspace(v *Workspace) *ContactImportUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetMembership sets the "membership" edge to the Membership entity.
 func (_u *ContactImportUpdateOne) SetMembership(v *Membership) *ContactImportUpdateOne {
 	return _u.SetMembershipID(v.ID)
@@ -1395,12 +1321,6 @@ func (_u *ContactImportUpdateOne) AddReportRows(v ...*ContactImportReportRow) *C
 // Mutation returns the ContactImportMutation object of the builder.
 func (_u *ContactImportUpdateOne) Mutation() *ContactImportMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactImportUpdateOne) ClearWorkspace() *ContactImportUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearMembership clears the "membership" edge to the Membership entity.
@@ -1661,35 +1581,6 @@ func (_u *ContactImportUpdateOne) sqlSave(ctx context.Context) (_node *ContactIm
 	}
 	if _u.mutation.ReportExpiresAtCleared() {
 		_spec.ClearField(contactimport.FieldReportExpiresAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimport.WorkspaceTable,
-			Columns: []string{contactimport.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimport.WorkspaceTable,
-			Columns: []string{contactimport.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.MembershipCleared() {
 		edge := &sqlgraph.EdgeSpec{

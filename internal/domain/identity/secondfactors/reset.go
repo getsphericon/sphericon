@@ -36,7 +36,11 @@ func (m *Module) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, c
 		if err != nil {
 			return err
 		}
-		err = m.members.SecondFactorResetElsewhereIn(ctx, tx, memberships.SecondFactorResetElsewhereInput{CallerID: caller.User().ID, Target: target})
+		unscoped, err := m.bus.UnscopedIn(tx)
+		if err != nil {
+			return err
+		}
+		err = m.members.SecondFactorResetElsewhereIn(ctx, unscoped, memberships.SecondFactorResetElsewhereInput{CallerID: caller.User().ID, Target: target})
 		if err != nil {
 			return err
 		}

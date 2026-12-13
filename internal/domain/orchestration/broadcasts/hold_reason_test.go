@@ -29,7 +29,7 @@ func TestTheBroadcastHoldReasonIsEveryReasonASendIsHeldFor(t *testing.T) {
 func TestABroadcastHoldReasonOutsideTheDeclaredOnesIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason("kept").Exec(t.Context())
+	err := env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason("kept").Exec(t.Context())
 
 	require.Error(t, err)
 	assert.True(t, ent.IsValidationError(err), "got %v", err)

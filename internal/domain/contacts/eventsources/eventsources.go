@@ -50,14 +50,14 @@ type Issued struct {
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	client *ent.Client
-	bus    *events.Bus
-	now    func() time.Time
+	unscoped *ent.Unscoped
+	bus      *events.Bus
+	now      func() time.Time
 }
 
 // New builds the module.
-func New(client *ent.Client, bus *events.Bus, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, now: now}
+func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time) *Module {
+	return &Module{unscoped: unscoped, bus: bus, now: now}
 }
 
 // List returns the Workspace's Event sources, oldest first: every platform that was connected,
@@ -154,7 +154,7 @@ func (m *Module) Resolve(ctx context.Context, presented string) (*ent.EventSourc
 	if parsed == nil {
 		return nil, ErrKeyInvalid
 	}
-	row, err := m.client.EventSource.Query().
+	row, err := m.unscoped.EventSource.Query().
 		Where(eventsource.KeyPrefix(parsed.Prefix), eventsource.HasWorkspaceWith(workspaces.Live())).
 		WithWorkspace().
 		Only(ctx)

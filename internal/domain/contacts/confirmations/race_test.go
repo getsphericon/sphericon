@@ -51,7 +51,7 @@ func TestAConfirmationThatLosesTheRaceAnswersWithTheOneThatStands(t *testing.T) 
 	require.NoError(t, errs["second request"])
 	require.NotNil(t, second)
 	assert.Equal(t, first.ID, second.ID, "the second request answers with the Confirmation that stands")
-	logged, err := env.DB.Event.Query().Where(
+	logged, err := env.Unscoped.Event.Query().Where(
 		event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.SmsConfirmed), event.Phone(number),
 	).Only(ctx)
 	require.NoError(t, err, "only the request that wrote the Confirmation publishes its proof")

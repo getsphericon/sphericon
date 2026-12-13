@@ -322,18 +322,6 @@ func (u *TrackedLinkUpsert) UpdateUpdatedAt() *TrackedLinkUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackedLinkUpsert) SetWorkspaceID(v int64) *TrackedLinkUpsert {
-	u.Set(trackedlink.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackedLinkUpsert) UpdateWorkspaceID() *TrackedLinkUpsert {
-	u.SetExcluded(trackedlink.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -353,6 +341,9 @@ func (u *TrackedLinkUpsertOne) UpdateNewValues() *TrackedLinkUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(trackedlink.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(trackedlink.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.OutboundMessageID(); exists {
 			s.SetIgnore(trackedlink.FieldOutboundMessageID)
@@ -405,20 +396,6 @@ func (u *TrackedLinkUpsertOne) SetUpdatedAt(v time.Time) *TrackedLinkUpsertOne {
 func (u *TrackedLinkUpsertOne) UpdateUpdatedAt() *TrackedLinkUpsertOne {
 	return u.Update(func(s *TrackedLinkUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackedLinkUpsertOne) SetWorkspaceID(v int64) *TrackedLinkUpsertOne {
-	return u.Update(func(s *TrackedLinkUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackedLinkUpsertOne) UpdateWorkspaceID() *TrackedLinkUpsertOne {
-	return u.Update(func(s *TrackedLinkUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -607,6 +584,9 @@ func (u *TrackedLinkUpsertBulk) UpdateNewValues() *TrackedLinkUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(trackedlink.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(trackedlink.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.OutboundMessageID(); exists {
 				s.SetIgnore(trackedlink.FieldOutboundMessageID)
 			}
@@ -659,20 +639,6 @@ func (u *TrackedLinkUpsertBulk) SetUpdatedAt(v time.Time) *TrackedLinkUpsertBulk
 func (u *TrackedLinkUpsertBulk) UpdateUpdatedAt() *TrackedLinkUpsertBulk {
 	return u.Update(func(s *TrackedLinkUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackedLinkUpsertBulk) SetWorkspaceID(v int64) *TrackedLinkUpsertBulk {
-	return u.Update(func(s *TrackedLinkUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackedLinkUpsertBulk) UpdateWorkspaceID() *TrackedLinkUpsertBulk {
-	return u.Update(func(s *TrackedLinkUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

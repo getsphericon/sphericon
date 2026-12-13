@@ -112,7 +112,7 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	draft := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	draft := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name: "Bad",
@@ -124,7 +124,7 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/0/props/level")
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/1/props/url")
-	assert.Empty(t, env.DB.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(ctx), "nothing is stored")
+	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(ctx), "nothing is stored")
 
 	teal := springStyle
 	teal.AccentColor = "teal"
@@ -141,7 +141,7 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/style/accentColor")
-	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, draft.Name, after.Name, "nothing is stored")
 	assert.Equal(t, draft.Body, after.Body)
 }

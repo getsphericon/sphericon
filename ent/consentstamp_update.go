@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ConsentStampUpdate is the builder for updating ConsentStamp entities.
@@ -33,20 +32,6 @@ func (_u *ConsentStampUpdate) Where(ps ...predicate.ConsentStamp) *ConsentStampU
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ConsentStampUpdate) SetUpdatedAt(v time.Time) *ConsentStampUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ConsentStampUpdate) SetWorkspaceID(v int64) *ConsentStampUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableWorkspaceID(v *int64) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -178,20 +163,9 @@ func (_u *ConsentStampUpdate) ClearEngagementTrackingOccurredAt() *ConsentStampU
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ConsentStampUpdate) SetWorkspace(v *Workspace) *ConsentStampUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ConsentStampMutation object of the builder.
 func (_u *ConsentStampUpdate) Mutation() *ConsentStampMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ConsentStampUpdate) ClearWorkspace() *ConsentStampUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -303,35 +277,6 @@ func (_u *ConsentStampUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.EngagementTrackingOccurredAtCleared() {
 		_spec.ClearField(consentstamp.FieldEngagementTrackingOccurredAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   consentstamp.WorkspaceTable,
-			Columns: []string{consentstamp.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   consentstamp.WorkspaceTable,
-			Columns: []string{consentstamp.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -357,20 +302,6 @@ type ConsentStampUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ConsentStampUpdateOne) SetUpdatedAt(v time.Time) *ConsentStampUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ConsentStampUpdateOne) SetWorkspaceID(v int64) *ConsentStampUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableWorkspaceID(v *int64) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -502,20 +433,9 @@ func (_u *ConsentStampUpdateOne) ClearEngagementTrackingOccurredAt() *ConsentSta
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ConsentStampUpdateOne) SetWorkspace(v *Workspace) *ConsentStampUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ConsentStampMutation object of the builder.
 func (_u *ConsentStampUpdateOne) Mutation() *ConsentStampMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ConsentStampUpdateOne) ClearWorkspace() *ConsentStampUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the ConsentStampUpdate builder.
@@ -656,35 +576,6 @@ func (_u *ConsentStampUpdateOne) sqlSave(ctx context.Context) (_node *ConsentSta
 	}
 	if _u.mutation.EngagementTrackingOccurredAtCleared() {
 		_spec.ClearField(consentstamp.FieldEngagementTrackingOccurredAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   consentstamp.WorkspaceTable,
-			Columns: []string{consentstamp.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   consentstamp.WorkspaceTable,
-			Columns: []string{consentstamp.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ConsentStamp{config: _u.config}

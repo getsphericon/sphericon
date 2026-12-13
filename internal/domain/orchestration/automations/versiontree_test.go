@@ -34,7 +34,7 @@ type versionLoads struct {
 // recordStepLoads records every read of an Automation version that loads its steps.
 func recordStepLoads(env *testhelper.TestEnv) *versionLoads {
 	loads := &versionLoads{}
-	env.DB.AutomationVersion.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	env.Unscoped.AutomationVersion.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			v, err := next.Query(ctx, q)
 			if qc := entgo.QueryFromContext(ctx); qc != nil && (len(qc.Fields) == 0 || slices.Contains(qc.Fields, automationversion.FieldSteps)) {
@@ -121,7 +121,7 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	_, err = steps.ExecuteHTTP(ctx, s, in)
 	require.Error(t, err, "the version is sealed under the key the cipher no longer holds")
 
-	sweeps := automations.SecretSweeps(env.DB)
+	sweeps := automations.SecretSweeps(env.Unscoped)
 	columns := lo.Map(sweeps, func(sw secrets.Sweep, _ int) string { return sw.Column })
 	require.Equal(t, []string{automationversion.Table + "." + automationversion.FieldSteps}, columns)
 	outcome, err := sweeps[0].Rewrite(ctx, rotated, fixtures.AutomationHTTPExecutionVersionID)

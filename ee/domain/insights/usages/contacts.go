@@ -162,7 +162,7 @@ func workspacesOf(ctx context.Context, mu *ent.ContactMutation, identifiedOnly b
 	if err != nil || len(ids) == 0 {
 		return nil, err
 	}
-	q := mu.Client().Contact.Query().Where(contact.IDIn(ids...))
+	q := ent.NewUnscoped(mu.Client()).Contact.Query().Where(contact.IDIn(ids...))
 	if identifiedOnly {
 		q = q.Where(identified())
 	}

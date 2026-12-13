@@ -368,18 +368,6 @@ func (u *ContactDateUpsert) UpdateUpdatedAt() *ContactDateUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactDateUpsert) SetWorkspaceID(v int64) *ContactDateUpsert {
-	u.Set(contactdate.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactDateUpsert) UpdateWorkspaceID() *ContactDateUpsert {
-	u.SetExcluded(contactdate.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -399,6 +387,9 @@ func (u *ContactDateUpsertOne) UpdateNewValues() *ContactDateUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(contactdate.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(contactdate.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.ContactID(); exists {
 			s.SetIgnore(contactdate.FieldContactID)
@@ -463,20 +454,6 @@ func (u *ContactDateUpsertOne) SetUpdatedAt(v time.Time) *ContactDateUpsertOne {
 func (u *ContactDateUpsertOne) UpdateUpdatedAt() *ContactDateUpsertOne {
 	return u.Update(func(s *ContactDateUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactDateUpsertOne) SetWorkspaceID(v int64) *ContactDateUpsertOne {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactDateUpsertOne) UpdateWorkspaceID() *ContactDateUpsertOne {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -665,6 +642,9 @@ func (u *ContactDateUpsertBulk) UpdateNewValues() *ContactDateUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(contactdate.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(contactdate.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.ContactID(); exists {
 				s.SetIgnore(contactdate.FieldContactID)
 			}
@@ -729,20 +709,6 @@ func (u *ContactDateUpsertBulk) SetUpdatedAt(v time.Time) *ContactDateUpsertBulk
 func (u *ContactDateUpsertBulk) UpdateUpdatedAt() *ContactDateUpsertBulk {
 	return u.Update(func(s *ContactDateUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactDateUpsertBulk) SetWorkspaceID(v int64) *ContactDateUpsertBulk {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactDateUpsertBulk) UpdateWorkspaceID() *ContactDateUpsertBulk {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

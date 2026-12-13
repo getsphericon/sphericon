@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // BroadcastAuthorUpdate is the builder for updating BroadcastAuthor entities.
@@ -35,20 +34,6 @@ func (_u *BroadcastAuthorUpdate) Where(ps ...predicate.BroadcastAuthor) *Broadca
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BroadcastAuthorUpdate) SetUpdatedAt(v time.Time) *BroadcastAuthorUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BroadcastAuthorUpdate) SetWorkspaceID(v int64) *BroadcastAuthorUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableWorkspaceID(v *int64) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -192,11 +177,6 @@ func (_u *BroadcastAuthorUpdate) ClearApprovedAt() *BroadcastAuthorUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BroadcastAuthorUpdate) SetWorkspace(v *Workspace) *BroadcastAuthorUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *BroadcastAuthorUpdate) SetUser(v *User) *BroadcastAuthorUpdate {
 	return _u.SetUserID(v.ID)
@@ -210,12 +190,6 @@ func (_u *BroadcastAuthorUpdate) SetToken(v *ApiToken) *BroadcastAuthorUpdate {
 // Mutation returns the BroadcastAuthorMutation object of the builder.
 func (_u *BroadcastAuthorUpdate) Mutation() *BroadcastAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BroadcastAuthorUpdate) ClearWorkspace() *BroadcastAuthorUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -328,35 +302,6 @@ func (_u *BroadcastAuthorUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(broadcastauthor.FieldApprovedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastauthor.WorkspaceTable,
-			Columns: []string{broadcastauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastauthor.WorkspaceTable,
-			Columns: []string{broadcastauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -440,20 +385,6 @@ type BroadcastAuthorUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BroadcastAuthorUpdateOne) SetUpdatedAt(v time.Time) *BroadcastAuthorUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BroadcastAuthorUpdateOne) SetWorkspaceID(v int64) *BroadcastAuthorUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableWorkspaceID(v *int64) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -597,11 +528,6 @@ func (_u *BroadcastAuthorUpdateOne) ClearApprovedAt() *BroadcastAuthorUpdateOne 
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BroadcastAuthorUpdateOne) SetWorkspace(v *Workspace) *BroadcastAuthorUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *BroadcastAuthorUpdateOne) SetUser(v *User) *BroadcastAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
@@ -615,12 +541,6 @@ func (_u *BroadcastAuthorUpdateOne) SetToken(v *ApiToken) *BroadcastAuthorUpdate
 // Mutation returns the BroadcastAuthorMutation object of the builder.
 func (_u *BroadcastAuthorUpdateOne) Mutation() *BroadcastAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BroadcastAuthorUpdateOne) ClearWorkspace() *BroadcastAuthorUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -762,35 +682,6 @@ func (_u *BroadcastAuthorUpdateOne) sqlSave(ctx context.Context) (_node *Broadca
 	}
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(broadcastauthor.FieldApprovedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastauthor.WorkspaceTable,
-			Columns: []string{broadcastauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastauthor.WorkspaceTable,
-			Columns: []string{broadcastauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -432,18 +432,6 @@ func (u *ConsentStampUpsert) UpdateUpdatedAt() *ConsentStampUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ConsentStampUpsert) SetWorkspaceID(v int64) *ConsentStampUpsert {
-	u.Set(consentstamp.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ConsentStampUpsert) UpdateWorkspaceID() *ConsentStampUpsert {
-	u.SetExcluded(consentstamp.FieldWorkspaceID)
-	return u
-}
-
 // SetDestination sets the "destination" field.
 func (u *ConsentStampUpsert) SetDestination(v string) *ConsentStampUpsert {
 	u.Set(consentstamp.FieldDestination, v)
@@ -578,6 +566,9 @@ func (u *ConsentStampUpsertOne) UpdateNewValues() *ConsentStampUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(consentstamp.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(consentstamp.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Channel(); exists {
 			s.SetIgnore(consentstamp.FieldChannel)
 		}
@@ -629,20 +620,6 @@ func (u *ConsentStampUpsertOne) SetUpdatedAt(v time.Time) *ConsentStampUpsertOne
 func (u *ConsentStampUpsertOne) UpdateUpdatedAt() *ConsentStampUpsertOne {
 	return u.Update(func(s *ConsentStampUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ConsentStampUpsertOne) SetWorkspaceID(v int64) *ConsentStampUpsertOne {
-	return u.Update(func(s *ConsentStampUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ConsentStampUpsertOne) UpdateWorkspaceID() *ConsentStampUpsertOne {
-	return u.Update(func(s *ConsentStampUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -964,6 +941,9 @@ func (u *ConsentStampUpsertBulk) UpdateNewValues() *ConsentStampUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(consentstamp.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(consentstamp.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Channel(); exists {
 				s.SetIgnore(consentstamp.FieldChannel)
 			}
@@ -1016,20 +996,6 @@ func (u *ConsentStampUpsertBulk) SetUpdatedAt(v time.Time) *ConsentStampUpsertBu
 func (u *ConsentStampUpsertBulk) UpdateUpdatedAt() *ConsentStampUpsertBulk {
 	return u.Update(func(s *ConsentStampUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ConsentStampUpsertBulk) SetWorkspaceID(v int64) *ConsentStampUpsertBulk {
-	return u.Update(func(s *ConsentStampUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ConsentStampUpsertBulk) UpdateWorkspaceID() *ConsentStampUpsertBulk {
-	return u.Update(func(s *ConsentStampUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

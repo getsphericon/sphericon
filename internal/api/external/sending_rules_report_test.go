@@ -46,7 +46,7 @@ func TestExternalBroadcastReportCountsTheSkippedByReasonAndTheWaitingByCause(t *
 	carol := env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactCarolID)
 	env.SuppressDestination(ctx, fixtures.ContactAliceEmail)
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(ctx)
-	env.DB.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(time.Now()).ExecX(ctx)
+	env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(time.Now()).ExecX(ctx)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	require.NoError(t, del.SendRecipient(ctx, s, alice))
 	var deferred *broadcasts.DeferredError
@@ -66,7 +66,7 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).ExecX(ctx)
 	receipt, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, acme, outboundmessages.Request{
 		Ref: outboundmessages.TransactionalRef{}, Key: "tx:receipt", Destination: "a@example.com",
 		Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
@@ -82,7 +82,7 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	require.True(t, ranFirst)
 	ranSecond := env.RunNextStep(t, stepper)
 	require.True(t, ranSecond)
-	waiting := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).OnlyX(ctx)
+	waiting := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).OnlyX(ctx)
 	step := env.StepIDAt(t, waiting.ID, 0)
 
 	report := automationReport(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationHoldDemoID)})

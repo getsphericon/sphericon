@@ -30,7 +30,7 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	ctx := t.Context()
 	at := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
 	// A claim gives a Contact that exists no alias key (ADR 0171): Alice holds hers already.
-	require.NoError(t, env.DB.Contact.UpdateOneID(fixtures.ContactAliceID).SetSubjectID("alice-1").Exec(ctx))
+	require.NoError(t, env.Unscoped.Contact.UpdateOneID(fixtures.ContactAliceID).SetSubjectID("alice-1").Exec(ctx))
 
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
 		VisitorID: "dev-id", Email: new(fixtures.ContactAliceEmail), SubjectID: new("alice-1"),
@@ -58,7 +58,7 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	assert.Equal(t, "dev-anon", anon.VisitorID)
 	assert.True(t, anon.OccurredAt.IsZero())
 
-	unseen, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-anon")).Only(ctx)
+	unseen, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-anon")).Only(ctx)
 	require.NoError(t, err, "an unseen device is recorded on first event")
 	assert.Nil(t, unseen.ContactID, "an unidentified device is anonymous")
 }

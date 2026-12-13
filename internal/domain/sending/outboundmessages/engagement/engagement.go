@@ -56,7 +56,7 @@ type Hit struct {
 
 // Recorder records the opens and clicks of Outbound messages.
 type Recorder struct {
-	client   *ent.Client
+	client   *ent.Unscoped
 	bus      *events.Bus
 	contacts *contacts.Module
 	consents *engagementtracking.Module
@@ -67,7 +67,7 @@ type Recorder struct {
 
 // New builds the Recorder. people reads the Contact a message went to and consents whether its
 // Destination is tracked; now is the Instance clock a hit is observed at.
-func New(client *ent.Client, bus *events.Bus, people *contacts.Module, consents *engagementtracking.Module, tracker *messagetoken.Tracker, detector *privaterelayranges.Detector, now func() time.Time) *Recorder {
+func New(client *ent.Unscoped, bus *events.Bus, people *contacts.Module, consents *engagementtracking.Module, tracker *messagetoken.Tracker, detector *privaterelayranges.Detector, now func() time.Time) *Recorder {
 	return &Recorder{client: client, bus: bus, contacts: people, consents: consents, tracker: tracker, detector: detector, now: now}
 }
 

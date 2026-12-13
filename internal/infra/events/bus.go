@@ -200,7 +200,7 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 	}
 	var rowID int64
 	if projected {
-		rowID, err = storeEvent(ctx, p.client, env, projection)
+		rowID, err = storeEvent(ctx, ent.NewUnscoped(p.client), env, projection)
 		if err != nil {
 			return err
 		}

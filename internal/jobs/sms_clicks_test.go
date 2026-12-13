@@ -58,7 +58,7 @@ func smsShortPaths(t *testing.T, env *testhelper.TestEnv) []string {
 // trackedLinksOf are the tracked links of the Outbound messages the predicate selects, oldest first.
 func trackedLinksOf(t *testing.T, env *testhelper.TestEnv, messages predicate.OutboundMessage) []*ent.TrackedLink {
 	t.Helper()
-	return env.DB.TrackedLink.Query().Where(trackedlink.HasOutboundMessageWith(messages)).Order(trackedlink.ByID()).AllX(t.Context())
+	return env.Unscoped.TrackedLink.Query().Where(trackedlink.HasOutboundMessageWith(messages)).Order(trackedlink.ByID()).AllX(t.Context())
 }
 
 // shortPathsOf are the `/c/<token>` paths of the links, in their order.
@@ -106,7 +106,7 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	assert.Regexp(t, `^Sale: https?://\S+/c/\S{11} or your cart https?://\S+/c/\S{11}\. Stop: `, body,
 		"the punctuation after a link stays text")
 	clicked := func() bool {
-		return env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx).ClickedAt != nil
+		return env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx).ClickedAt != nil
 	}
 
 	for _, preview := range []string{whatsAppUA, iMessageUA} {
@@ -165,7 +165,7 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	env.LacunaTwilio(t)
 	s := env.DB.Scoped(fixtures.LacunaID)
 	id := int64(fixtures.BroadcastLacunaSmsOfferID)
-	b := env.DB.Broadcast.GetX(ctx, id)
+	b := env.Unscoped.Broadcast.GetX(ctx, id)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 
 	err := mod.SendSMSBroadcastTest(ctx, s, b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
@@ -184,9 +184,9 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	assert.Equal(t, smsOffer, resp.Header().Get("Location"))
 	smsClicked := env.QueuedMatching(t, systemevent.SmsClicked, nil)
 	assert.Empty(t, smsClicked, "a Test send's click records nothing")
-	messages := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).IDsX(ctx)
+	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).IDsX(ctx)
 	assert.Empty(t, messages, "a Test send records no message")
-	unattached := env.DB.TrackedLink.Query().Where(trackedlink.OutboundMessageIDIsNil()).AllX(ctx)
+	unattached := env.Unscoped.TrackedLink.Query().Where(trackedlink.OutboundMessageIDIsNil()).AllX(ctx)
 	unattachedPaths := shortPathsOf(unattached)
 	assert.Equal(t, []string{path}, unattachedPaths)
 }
@@ -219,8 +219,8 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	triggers := consume()
 	triggered := triggerContacts(triggers)
 	require.Equal(t, []int64{fixtures.ContactTexterConfirmedID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
-	run, err := env.DB.AutomationRun.Query().
+	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnSmsClickedID), automationrun.ContactID(fixtures.ContactTexterConfirmedID)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, systemevent.SmsClicked, *run.EventAction)

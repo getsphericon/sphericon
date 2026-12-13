@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ImageUpdate is the builder for updating Image entities.
@@ -34,20 +33,6 @@ func (_u *ImageUpdate) Where(ps ...predicate.Image) *ImageUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ImageUpdate) SetUpdatedAt(v time.Time) *ImageUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ImageUpdate) SetWorkspaceID(v int64) *ImageUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ImageUpdate) SetNillableWorkspaceID(v *int64) *ImageUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -71,11 +56,6 @@ func (_u *ImageUpdate) ClearMembershipID() *ImageUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ImageUpdate) SetWorkspace(v *Workspace) *ImageUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetMembership sets the "membership" edge to the Membership entity.
 func (_u *ImageUpdate) SetMembership(v *Membership) *ImageUpdate {
 	return _u.SetMembershipID(v.ID)
@@ -84,12 +64,6 @@ func (_u *ImageUpdate) SetMembership(v *Membership) *ImageUpdate {
 // Mutation returns the ImageMutation object of the builder.
 func (_u *ImageUpdate) Mutation() *ImageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ImageUpdate) ClearWorkspace() *ImageUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearMembership clears the "membership" edge to the Membership entity.
@@ -163,35 +137,6 @@ func (_u *ImageUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(image.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   image.WorkspaceTable,
-			Columns: []string{image.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   image.WorkspaceTable,
-			Columns: []string{image.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.MembershipCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -249,20 +194,6 @@ func (_u *ImageUpdateOne) SetUpdatedAt(v time.Time) *ImageUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ImageUpdateOne) SetWorkspaceID(v int64) *ImageUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ImageUpdateOne) SetNillableWorkspaceID(v *int64) *ImageUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetMembershipID sets the "membership_id" field.
 func (_u *ImageUpdateOne) SetMembershipID(v int64) *ImageUpdateOne {
 	_u.mutation.SetMembershipID(v)
@@ -283,11 +214,6 @@ func (_u *ImageUpdateOne) ClearMembershipID() *ImageUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ImageUpdateOne) SetWorkspace(v *Workspace) *ImageUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetMembership sets the "membership" edge to the Membership entity.
 func (_u *ImageUpdateOne) SetMembership(v *Membership) *ImageUpdateOne {
 	return _u.SetMembershipID(v.ID)
@@ -296,12 +222,6 @@ func (_u *ImageUpdateOne) SetMembership(v *Membership) *ImageUpdateOne {
 // Mutation returns the ImageMutation object of the builder.
 func (_u *ImageUpdateOne) Mutation() *ImageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ImageUpdateOne) ClearWorkspace() *ImageUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearMembership clears the "membership" edge to the Membership entity.
@@ -404,35 +324,6 @@ func (_u *ImageUpdateOne) sqlSave(ctx context.Context) (_node *Image, err error)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(image.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   image.WorkspaceTable,
-			Columns: []string{image.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   image.WorkspaceTable,
-			Columns: []string{image.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.MembershipCleared() {
 		edge := &sqlgraph.EdgeSpec{

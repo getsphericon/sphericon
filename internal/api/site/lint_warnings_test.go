@@ -62,7 +62,7 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	assert.Equal(t, hiddenWarning, got[siteapi.LintCodeHiddenCharacters])
 
 	// Warnings never block: the template is stored, its body rendered from the document.
-	row := env.DB.EmailTemplate.GetX(ctx, testhelper.Key(created.ID))
+	row := env.Unscoped.EmailTemplate.GetX(ctx, testhelper.Key(created.ID))
 	assert.Contains(t, row.Body, hiddenText)
 }
 

@@ -165,7 +165,7 @@ func TestTheSameUrlOfAMessageKeepsOneShortLink(t *testing.T) {
 
 	assert.Equal(t, []string{text[0], text[0]}, text)
 	assert.Equal(t, text[:1], buttons, "the text and the button share the token")
-	links := env.DB.TrackedLink.Query().Where(trackedlink.URL(buttonLink)).AllX(t.Context())
+	links := env.Unscoped.TrackedLink.Query().Where(trackedlink.URL(buttonLink)).AllX(t.Context())
 	linkPaths := shortPathsOf(links)
 	assert.Equal(t, text[:1], linkPaths)
 }
@@ -209,7 +209,7 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	require.NoError(t, sendErr)
 	text, buttons := shortPaths(t, env, benChat)
 	clicked := func() bool {
-		return env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBenID)).OnlyX(ctx).ClickedAt != nil
+		return env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBenID)).OnlyX(ctx).ClickedAt != nil
 	}
 
 	resp := follow(t, env, text[0], telegramUA)
@@ -259,8 +259,8 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 	triggers := consume()
 	triggered := triggerContacts(triggers)
 	require.Equal(t, []int64{fixtures.ContactLiamID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
-	run, err := env.DB.AutomationRun.Query().
+	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnTelegramClickedID), automationrun.ContactID(fixtures.ContactLiamID)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, systemevent.TelegramClicked, *run.EventAction)

@@ -13,7 +13,7 @@ import (
 // SecretSweeps are the DKIM private keys of the Sending domains of every Workspace, the discarded
 // ones included, as the Secret re-encryption sweeps them (secrets.Cipher.Reencrypt). They read and
 // swap on the raw client, and use it for nothing else (docs/architecture/workspace-scoping.md, Workspace scoping).
-func SecretSweeps(c *ent.Client) []secrets.Sweep {
+func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: sendingdomain.Table + "." + sendingdomain.FieldDkimPrivateKeyEncrypted,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {

@@ -46,17 +46,17 @@ func TestSiteContactsExportIsForOwnersAndAdmins(t *testing.T) {
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	ctx := t.Context()
-	wantEvents := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactExportSubjectID)).IDsX(ctx)
+	wantEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactExportSubjectID)).IDsX(ctx)
 	eventIDs := lo.Map(doc.Events, func(e siteapi.ContactExportEvent, _ int) int64 { return testhelper.Key(e.ID) })
 	assert.ElementsMatch(t, wantEvents, eventIDs)
 	// The Contact's messages and the ones sent to its address with no Contact named, such as a
 	// Transactional send.
-	wantMessages := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Or(
+	wantMessages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Or(
 		outboundmessage.ContactID(fixtures.ContactExportSubjectID), outboundmessage.Destination(fixtures.ContactExportSubjectEmail),
 	)).IDsX(ctx)
 	messageIDs := lo.Map(doc.OutboundMessages, func(m siteapi.ContactExportOutboundMessage, _ int) int64 { return testhelper.Key(m.ID) })
 	assert.ElementsMatch(t, wantMessages, messageIDs)
-	wantRecipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ContactID(fixtures.ContactExportSubjectID)).IDsX(ctx)
+	wantRecipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ContactID(fixtures.ContactExportSubjectID)).IDsX(ctx)
 	recipientIDs := lo.Map(doc.BroadcastRecipients, func(r siteapi.ContactExportBroadcastRecipient, _ int) int64 { return testhelper.Key(r.ID) })
 	assert.ElementsMatch(t, wantRecipients, recipientIDs)
 

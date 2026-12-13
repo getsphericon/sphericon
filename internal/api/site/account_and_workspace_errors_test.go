@@ -56,7 +56,7 @@ func TestSiteEventsListFiltersByContact(t *testing.T) {
 	require.NoError(t, err)
 	page := res
 	assert.Less(t, page.TotalItems, allPage.TotalItems, "the contact filter narrows the list")
-	want, err := env.DB.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.ContactID(fixtures.ContactAliceID)).IDs(ctx)
+	want, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.ContactID(fixtures.ContactAliceID)).IDs(ctx)
 	require.NoError(t, err)
 	listed := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) int64 { return testhelper.Key(item.ID) })
 	assert.ElementsMatch(t, want, listed, "exactly alice's events")

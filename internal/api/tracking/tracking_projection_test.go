@@ -23,10 +23,10 @@ func TestTrackingRecordsItsFactBeforeTheReportProjection(t *testing.T) {
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/e/o/"+token, nil)
 	w := env.Serve(req)
 	assert.Equal(t, http.StatusOK, w.Code)
-	before := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	before := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 	assert.Nil(t, before.OpenedAt)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	after := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	after := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 	require.NotNil(t, after.OpenedAt)
 	assert.True(t, at.Equal(*after.OpenedAt))
 }

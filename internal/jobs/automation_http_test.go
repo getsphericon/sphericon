@@ -172,7 +172,7 @@ func (h *httpStepHarness) stepper() *automations.StepExecution {
 func (h *httpStepHarness) worker(allow webhook.Allowlist) *jobs.RunHTTPStepWorker {
 	steps := automations.NewStepExecution(h.Bus, newMod(h.TestEnv, resolvingTo(h.sender)), testhelper.Module[*contacts.Module](h.TestEnv), noFence, h.cipher,
 		h.rcv.routed(webhook.NewClientAllowing(2*time.Second, allow)), func() time.Time { return h.clock })
-	return jobs.NewRunHTTPStepWorker(h.DB, steps, lowestDraw)
+	return jobs.NewRunHTTPStepWorker(h.Unscoped, steps, lowestDraw)
 }
 
 // attempt works the HTTP step as river's attempt-th try; the last one is the job's MaxAttempts.
@@ -192,13 +192,13 @@ func (h *httpStepHarness) attemptStep(w *jobs.RunHTTPStepWorker, runID int64, st
 // httpStepOf is the id of the HTTP step of the Enrollment's version, its first Step in every
 // Automation these tests run.
 func (h *httpStepHarness) httpStepOf(runID int64) automationstep.ID {
-	run := h.DB.AutomationRun.GetX(context.Background(), runID)
-	st, _ := automationstep.First(h.DB.AutomationVersion.GetX(context.Background(), run.VersionID).Steps)
+	run := h.Unscoped.AutomationRun.GetX(context.Background(), runID)
+	st, _ := automationstep.First(h.Unscoped.AutomationVersion.GetX(context.Background(), run.VersionID).Steps)
 	return st.ID
 }
 
 func (h *httpStepHarness) run(runID int64) *automationrunView {
-	r := h.DB.AutomationRun.GetX(context.Background(), runID)
+	r := h.Unscoped.AutomationRun.GetX(context.Background(), runID)
 	return &automationrunView{status: r.Status, step: lo.FromPtr(r.CurrentStepID), kind: r.FailureKind, httpStatus: r.FailureStatus, excerpt: r.FailureExcerpt}
 }
 
@@ -393,7 +393,7 @@ func TestHTTPStepOfAnErasedContactSendsNothing(t *testing.T) {
 	runID := int64(fixtures.AutomationRunQuahogHookID)
 	step := h.httpStepOf(runID)
 	h.Feed(t, func(tx *ent.Client) error {
-		return tx.Contact.DeleteOneID(fixtures.ContactQuahogQuinnID).Exec(t.Context())
+		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactQuahogQuinnID).Exec(t.Context())
 	})
 
 	require.NoError(t, h.attemptStep(h.worker(h.rcv.allow), runID, step, 1))

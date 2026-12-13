@@ -64,7 +64,7 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 				OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID,
 			}
 			require.NoError(t, u.RecordLink(t.Context(), s, target))
-			r := env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
+			r := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
 			assert.Nil(t, r.UnsubscribedAt, "the opt-out commits before its report projection")
 			queued := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 			want := jobArgs(t, jobs.BroadcastUnsubscribeEventArgs{
@@ -76,13 +76,13 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 			err := client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)})
 			require.NoError(t, err)
 			env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
-			r = env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
+			r = env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
 			assert.Zero(t, r.ContactID)
 			require.NotNil(t, r.UnsubscribedAt)
 			assert.True(t, at.Equal(*r.UnsubscribedAt), "the anonymous count retains the accepted fact's time")
 			env.RetryJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 			env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
-			again := env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
+			again := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
 			assert.Equal(t, r.UnsubscribedAt, again.UnsubscribedAt)
 		})
 	}

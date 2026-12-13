@@ -96,6 +96,10 @@ type ScopedEntity struct {
 	Name string
 	// Wrapper is the type of its scoped wrapper (*<Name>Scoped), whose methods the kind decides.
 	Wrapper reflect.Type
+	// UpdateBuilders are the types of every builder that updates the entity's rows: ent's raw
+	// bulk and by-id builders. A Workspace is write-once (ADR 0242), so none of them has a setter
+	// of the Workspace; the tests read them by reflection to hold it for an entity added later.
+	UpdateBuilders []reflect.Type
 	// AuditActions are the actions its Audit entries record (`<entity>.<verb>`, the entity being
 	// schema.Audited.Action and the verbs internal/entgen's Verbs gives its kind). None when the
 	// entity is not audited.
@@ -113,10 +117,11 @@ type ScopedEntity struct {
 	// BulkDelete is the conditional bulk delete of the row; it returns the rows deleted.
 	BulkDelete func(ctx context.Context, s *Scoped, id int64) (int, error)
 	// Replant re-creates the row with the id (read through the raw client) through the
-	// scoped client, without its workspace_id. remap rewrites every reference to a
-	// scoped entity (given by the entity name and the stored id). It returns the new
-	// row's workspace_id.
-	Replant func(ctx context.Context, s *Scoped, id int64, remap func(entity string, id int64) int64) (int64, error)
+	// scoped client, without its workspace_id, by the create, the bulk create or the upsert that
+	// via names. remap rewrites every reference to a scoped entity, given the edge, the entity and
+	// the stored id (0 where the row stores none; a nonzero answer then sets it), and the answer 0
+	// for a stored id leaves it unset. It returns the new row's workspace_id.
+	Replant func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(edge, entity string, id int64) int64) (int64, error)
 	// Refs lists the references an update can set.
 	Refs []ScopedRef
 }
@@ -127,25 +132,44 @@ type ScopedRef struct {
 	Name string
 	// Target is the referenced entity's schema name.
 	Target string
+	// OwnsKey is true when the foreign key is a column of the entity's own table. The other edges
+	// set the column of the target's rows, and ent refuses a target that is missing or taken
+	// before the database checks the key.
+	OwnsKey bool
 	// Set points the row with the id at the target row through the scoped client.
 	Set func(ctx context.Context, s *Scoped, id, target int64) error
 }
+
+// ReplantVia is the scoped write a ScopedEntity.Replant makes the row by.
+type ReplantVia int
+
+const (
+	// ReplantCreate is Create().Save.
+	ReplantCreate ReplantVia = iota
+	// ReplantBulk is CreateBulk of the one builder.
+	ReplantBulk
+	// ReplantUpsert is Create().OnConflictColumns(id).Ignore().Exec.
+	ReplantUpsert
+)
 
 const (
 	TypeOf_ScopedEntity   = TypeOther
 	EntityOf_ScopedEntity = ""
 	TypeOf_ScopedRef      = TypeOther
 	EntityOf_ScopedRef    = ""
+	TypeOf_ReplantVia     = TypeOther
+	EntityOf_ReplantVia   = ""
 )
 
 // ScopedEntities lists every Workspace-owned entity.
 func ScopedEntities() []*ScopedEntity {
 	return []*ScopedEntity{
 		{
-			Kind:         Kinds["ApiToken"],
-			Name:         "ApiToken",
-			Wrapper:      reflect.TypeFor[*ApiTokenScoped](),
-			AuditActions: []string{"api_token.create", "api_token.update", "api_token.delete"},
+			Kind:           Kinds["ApiToken"],
+			Name:           "ApiToken",
+			Wrapper:        reflect.TypeFor[*ApiTokenScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ApiTokenUpdate](), reflect.TypeFor[*ApiTokenUpdateOne](), reflect.TypeFor[*ApiTokenScopedUpdateOne]()},
+			AuditActions:   []string{"api_token.create", "api_token.update", "api_token.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ApiToken.Query().Where(apitoken.WorkspaceID(ws)).Order(Asc(apitoken.FieldID)).IDs(ctx)
 			},
@@ -164,7 +188,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ApiToken().Delete().Where(apitoken.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ApiToken.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -184,11 +208,31 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastUsedAt != nil {
 					b.SetLastUsedAt(*src.LastUsedAt)
 				}
-				if src.MembershipID != nil {
-					b.SetMembershipID(remap("Membership", *src.MembershipID))
+				{
+					var stored int64
+					if src.MembershipID != nil {
+						stored = *src.MembershipID
+					}
+					if to := remap("membership", "Membership", stored); to != 0 {
+						b.SetMembershipID(to)
+					}
 				}
 				if src.OauthClientID != nil {
 					b.SetOauthClientID(*src.OauthClientID)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ApiToken().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(apitoken.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -198,7 +242,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "idempotency_keys", Target: "IdempotencyKey",
+					Name: "idempotency_keys", Target: "IdempotencyKey", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.ApiToken().UpdateOneID(id).AddIdempotencyKeyIDs(target).Exec(ctx)
 					},
@@ -206,10 +250,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["AttentionBaseline"],
-			Name:         "AttentionBaseline",
-			Wrapper:      reflect.TypeFor[*AttentionBaselineScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AttentionBaseline"],
+			Name:           "AttentionBaseline",
+			Wrapper:        reflect.TypeFor[*AttentionBaselineScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AttentionBaselineUpdate](), reflect.TypeFor[*AttentionBaselineUpdateOne](), reflect.TypeFor[*AttentionBaselineScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AttentionBaseline.Query().Where(attentionbaseline.WorkspaceID(ws)).Order(Asc(attentionbaseline.FieldID)).IDs(ctx)
 			},
@@ -228,12 +273,26 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AttentionBaseline().Delete().Where(attentionbaseline.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				_, err := s.c.AttentionBaseline.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.AttentionBaseline().Create()
+				switch via {
+				case ReplantBulk:
+					created, err := s.AttentionBaseline().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(attentionbaseline.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -243,10 +302,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["AttentionItem"],
-			Name:         "AttentionItem",
-			Wrapper:      reflect.TypeFor[*AttentionItemScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AttentionItem"],
+			Name:           "AttentionItem",
+			Wrapper:        reflect.TypeFor[*AttentionItemScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AttentionItemUpdate](), reflect.TypeFor[*AttentionItemUpdateOne](), reflect.TypeFor[*AttentionItemScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AttentionItem.Query().Where(attentionitem.WorkspaceID(ws)).Order(Asc(attentionitem.FieldID)).IDs(ctx)
 			},
@@ -265,7 +325,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AttentionItem().Delete().Where(attentionitem.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AttentionItem.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -275,6 +335,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetObjectType(src.ObjectType)
 				b.SetObjectID(src.ObjectID)
 				b.SetStartedAt(src.StartedAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.AttentionItem().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(attentionitem.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -284,10 +358,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["AuditEntry"],
-			Name:         "AuditEntry",
-			Wrapper:      reflect.TypeFor[*AuditEntryScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AuditEntry"],
+			Name:           "AuditEntry",
+			Wrapper:        reflect.TypeFor[*AuditEntryScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AuditEntryUpdate](), reflect.TypeFor[*AuditEntryUpdateOne](), reflect.TypeFor[*AuditEntryScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AuditEntry.Query().Where(auditentry.WorkspaceID(ws)).Order(Asc(auditentry.FieldID)).IDs(ctx)
 			},
@@ -306,7 +381,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AuditEntry().Delete().Where(auditentry.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AuditEntry.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -356,6 +431,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UserAgent != nil {
 					b.SetUserAgent(*src.UserAgent)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AuditEntry().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(auditentry.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -365,10 +454,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Automation"],
-			Name:         "Automation",
-			Wrapper:      reflect.TypeFor[*AutomationScoped](),
-			AuditActions: []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"},
+			Kind:           Kinds["Automation"],
+			Name:           "Automation",
+			Wrapper:        reflect.TypeFor[*AutomationScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationUpdate](), reflect.TypeFor[*AutomationUpdateOne](), reflect.TypeFor[*AutomationScopedUpdateOne]()},
+			AuditActions:   []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Automation.Query().Where(automation.WorkspaceID(ws)).Order(Asc(automation.FieldID)).IDs(ctx)
 			},
@@ -387,7 +477,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Automation().Purge().Where(automation.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Automation.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -402,6 +492,20 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Automation().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(automation.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -410,19 +514,19 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "versions", Target: "AutomationVersion",
+					Name: "versions", Target: "AutomationVersion", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "runs", Target: "AutomationRun",
+					Name: "runs", Target: "AutomationRun", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).AddRunIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "occurrence_cursor", Target: "AutomationOccurrenceCursor",
+					Name: "occurrence_cursor", Target: "AutomationOccurrenceCursor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).SetOccurrenceCursorID(target).Exec(ctx)
 					},
@@ -430,10 +534,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["AutomationAuthor"],
-			Name:         "AutomationAuthor",
-			Wrapper:      reflect.TypeFor[*AutomationAuthorScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AutomationAuthor"],
+			Name:           "AutomationAuthor",
+			Wrapper:        reflect.TypeFor[*AutomationAuthorScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationAuthorUpdate](), reflect.TypeFor[*AutomationAuthorUpdateOne](), reflect.TypeFor[*AutomationAuthorScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationAuthor.Query().Where(automationauthor.WorkspaceID(ws)).Order(Asc(automationauthor.FieldID)).IDs(ctx)
 			},
@@ -452,13 +557,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AutomationAuthor().Delete().Where(automationauthor.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AutomationAuthor.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.AutomationAuthor().Create()
-				b.SetAutomationID(remap("Automation", src.AutomationID))
+				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetKind(src.Kind)
 				if src.UserID != nil {
 					b.SetUserID(*src.UserID)
@@ -466,8 +571,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UserName != nil {
 					b.SetUserName(*src.UserName)
 				}
-				if src.TokenID != nil {
-					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "ApiToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
 				}
 				if src.TokenName != nil {
 					b.SetTokenName(*src.TokenName)
@@ -481,6 +592,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ApprovedAt != nil {
 					b.SetApprovedAt(*src.ApprovedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AutomationAuthor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(automationauthor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -489,7 +614,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken",
+					Name: "token", Target: "ApiToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -497,10 +622,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["AutomationOccurrenceCursor"],
-			Name:         "AutomationOccurrenceCursor",
-			Wrapper:      reflect.TypeFor[*AutomationOccurrenceCursorScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AutomationOccurrenceCursor"],
+			Name:           "AutomationOccurrenceCursor",
+			Wrapper:        reflect.TypeFor[*AutomationOccurrenceCursorScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationOccurrenceCursorUpdate](), reflect.TypeFor[*AutomationOccurrenceCursorUpdateOne](), reflect.TypeFor[*AutomationOccurrenceCursorScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationOccurrenceCursor.Query().Where(automationoccurrencecursor.WorkspaceID(ws)).Order(Asc(automationoccurrencecursor.FieldID)).IDs(ctx)
 			},
@@ -519,13 +645,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AutomationOccurrenceCursor().Delete().Where(automationoccurrencecursor.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AutomationOccurrenceCursor.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.AutomationOccurrenceCursor().Create()
-				b.SetAutomationID(remap("Automation", src.AutomationID))
+				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetSpanStart(src.SpanStart)
 				b.SetDecidedThrough(src.DecidedThrough)
 				if src.WorkspaceZone != nil {
@@ -533,6 +659,20 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.ContactsSeenThrough != nil {
 					b.SetContactsSeenThrough(*src.ContactsSeenThrough)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AutomationOccurrenceCursor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(automationoccurrencecursor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -543,10 +683,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["AutomationRun"],
-			Name:         "AutomationRun",
-			Wrapper:      reflect.TypeFor[*AutomationRunScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AutomationRun"],
+			Name:           "AutomationRun",
+			Wrapper:        reflect.TypeFor[*AutomationRunScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationRunUpdate](), reflect.TypeFor[*AutomationRunUpdateOne](), reflect.TypeFor[*AutomationRunScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationRun.Query().Where(automationrun.WorkspaceID(ws)).Order(Asc(automationrun.FieldID)).IDs(ctx)
 			},
@@ -565,15 +706,15 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AutomationRun().Delete().Where(automationrun.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AutomationRun.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.AutomationRun().Create()
-				b.SetAutomationID(remap("Automation", src.AutomationID))
-				b.SetContactID(remap("Contact", src.ContactID))
-				b.SetVersionID(remap("AutomationVersion", src.VersionID))
+				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
+				b.SetVersionID(remap("version", "AutomationVersion", src.VersionID))
 				b.SetStatus(src.Status)
 				b.SetBeganAt(src.BeganAt)
 				if src.EventAction != nil {
@@ -585,8 +726,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.TriggerSourceID != nil {
 					b.SetTriggerSourceID(*src.TriggerSourceID)
 				}
-				if src.FiringID != nil {
-					b.SetFiringID(remap("RuleFiring", *src.FiringID))
+				{
+					var stored int64
+					if src.FiringID != nil {
+						stored = *src.FiringID
+					}
+					if to := remap("firing", "RuleFiring", stored); to != 0 {
+						b.SetFiringID(to)
+					}
 				}
 				if src.Occurrence != nil {
 					b.SetOccurrence(*src.Occurrence)
@@ -620,6 +767,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.FailureExcerpt != nil {
 					b.SetFailureExcerpt(*src.FailureExcerpt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AutomationRun().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(automationrun.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -628,13 +789,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationRun().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "step_records", Target: "AutomationStepRecord",
+					Name: "step_records", Target: "AutomationStepRecord", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationRun().UpdateOneID(id).AddStepRecordIDs(target).Exec(ctx)
 					},
@@ -642,10 +803,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["AutomationSkippedEntry"],
-			Name:         "AutomationSkippedEntry",
-			Wrapper:      reflect.TypeFor[*AutomationSkippedEntryScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AutomationSkippedEntry"],
+			Name:           "AutomationSkippedEntry",
+			Wrapper:        reflect.TypeFor[*AutomationSkippedEntryScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationSkippedEntryUpdate](), reflect.TypeFor[*AutomationSkippedEntryUpdateOne](), reflect.TypeFor[*AutomationSkippedEntryScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationSkippedEntry.Query().Where(automationskippedentry.WorkspaceID(ws)).Order(Asc(automationskippedentry.FieldID)).IDs(ctx)
 			},
@@ -664,25 +826,45 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AutomationSkippedEntry().Delete().Where(automationskippedentry.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AutomationSkippedEntry.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.AutomationSkippedEntry().Create()
-				b.SetAutomationID(remap("Automation", src.AutomationID))
-				b.SetContactID(remap("Contact", src.ContactID))
+				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				if src.SourceID != nil {
 					b.SetSourceID(*src.SourceID)
 				}
-				if src.FiringID != nil {
-					b.SetFiringID(remap("RuleFiring", *src.FiringID))
+				{
+					var stored int64
+					if src.FiringID != nil {
+						stored = *src.FiringID
+					}
+					if to := remap("firing", "RuleFiring", stored); to != 0 {
+						b.SetFiringID(to)
+					}
 				}
 				if src.Occurrence != nil {
 					b.SetOccurrence(*src.Occurrence)
 				}
 				b.SetReason(src.Reason)
 				b.SetOccurredAt(src.OccurredAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.AutomationSkippedEntry().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(automationskippedentry.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -692,10 +874,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["AutomationStepRecord"],
-			Name:         "AutomationStepRecord",
-			Wrapper:      reflect.TypeFor[*AutomationStepRecordScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AutomationStepRecord"],
+			Name:           "AutomationStepRecord",
+			Wrapper:        reflect.TypeFor[*AutomationStepRecordScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationStepRecordUpdate](), reflect.TypeFor[*AutomationStepRecordUpdateOne](), reflect.TypeFor[*AutomationStepRecordScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationStepRecord.Query().Where(automationsteprecord.WorkspaceID(ws)).Order(Asc(automationsteprecord.FieldID)).IDs(ctx)
 			},
@@ -714,13 +897,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AutomationStepRecord().Delete().Where(automationsteprecord.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AutomationStepRecord.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.AutomationStepRecord().Create()
-				b.SetRunID(remap("AutomationRun", src.RunID))
+				b.SetRunID(remap("run", "AutomationRun", src.RunID))
 				b.SetStepID(src.StepID)
 				b.SetReachedAt(src.ReachedAt)
 				if src.LeftAt != nil {
@@ -768,6 +951,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.HTTPDropped != nil {
 					b.SetHTTPDropped(*src.HTTPDropped)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AutomationStepRecord().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(automationsteprecord.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -777,10 +974,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["AutomationVersion"],
-			Name:         "AutomationVersion",
-			Wrapper:      reflect.TypeFor[*AutomationVersionScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["AutomationVersion"],
+			Name:           "AutomationVersion",
+			Wrapper:        reflect.TypeFor[*AutomationVersionScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationVersionUpdate](), reflect.TypeFor[*AutomationVersionUpdateOne](), reflect.TypeFor[*AutomationVersionScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationVersion.Query().Where(automationversion.WorkspaceID(ws)).Order(Asc(automationversion.FieldID)).IDs(ctx)
 			},
@@ -799,13 +997,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.AutomationVersion().Delete().Where(automationversion.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.AutomationVersion.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.AutomationVersion().Create()
-				b.SetAutomationID(remap("Automation", src.AutomationID))
+				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetVersion(src.Version)
 				b.SetPublicationState(src.PublicationState)
 				b.SetSteps(src.Steps)
@@ -825,6 +1023,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EnrollmentKey != nil {
 					b.SetEnrollmentKey(*src.EnrollmentKey)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AutomationVersion().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(automationversion.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -833,13 +1045,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "automation", Target: "Automation",
+					Name: "automation", Target: "Automation", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationVersion().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "runs", Target: "AutomationRun",
+					Name: "runs", Target: "AutomationRun", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationVersion().UpdateOneID(id).AddRunIDs(target).Exec(ctx)
 					},
@@ -847,10 +1059,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["Binding"],
-			Name:         "Binding",
-			Wrapper:      reflect.TypeFor[*BindingScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Binding"],
+			Name:           "Binding",
+			Wrapper:        reflect.TypeFor[*BindingScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BindingUpdate](), reflect.TypeFor[*BindingUpdateOne](), reflect.TypeFor[*BindingScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Binding.Query().Where(binding.WorkspaceID(ws)).Order(Asc(binding.FieldID)).IDs(ctx)
 			},
@@ -869,25 +1082,51 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Binding().Delete().Where(binding.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Binding.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.Binding().Create()
-				b.SetIntegrationID(remap("Integration", src.IntegrationID))
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				if src.ChatID != nil {
 					b.SetChatID(*src.ChatID)
 				}
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
-				if src.VisitorID != nil {
-					b.SetVisitorID(remap("Visitor", *src.VisitorID))
+				{
+					var stored int64
+					if src.VisitorID != nil {
+						stored = *src.VisitorID
+					}
+					if to := remap("visitor", "Visitor", stored); to != 0 {
+						b.SetVisitorID(to)
+					}
 				}
 				b.SetBoundAt(src.BoundAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Binding().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(binding.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -896,13 +1135,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Binding().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "visitor", Target: "Visitor",
+					Name: "visitor", Target: "Visitor", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Binding().UpdateOneID(id).SetVisitorID(target).Exec(ctx)
 					},
@@ -910,10 +1149,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["BrandKit"],
-			Name:         "BrandKit",
-			Wrapper:      reflect.TypeFor[*BrandKitScoped](),
-			AuditActions: []string{"brand_kit.create", "brand_kit.update", "brand_kit.delete"},
+			Kind:           Kinds["BrandKit"],
+			Name:           "BrandKit",
+			Wrapper:        reflect.TypeFor[*BrandKitScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BrandKitUpdate](), reflect.TypeFor[*BrandKitUpdateOne](), reflect.TypeFor[*BrandKitScopedUpdateOne]()},
+			AuditActions:   []string{"brand_kit.create", "brand_kit.update", "brand_kit.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BrandKit.Query().Where(brandkit.WorkspaceID(ws)).Order(Asc(brandkit.FieldID)).IDs(ctx)
 			},
@@ -932,7 +1172,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.BrandKit().Delete().Where(brandkit.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.BrandKit.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -949,6 +1189,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetButtonTextColor(src.ButtonTextColor)
 				b.SetButtonRadius(src.ButtonRadius)
 				b.SetFooterText(src.FooterText)
+				switch via {
+				case ReplantBulk:
+					created, err := s.BrandKit().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(brandkit.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -958,10 +1212,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Broadcast"],
-			Name:         "Broadcast",
-			Wrapper:      reflect.TypeFor[*BroadcastScoped](),
-			AuditActions: []string{"broadcast.create", "broadcast.update", "broadcast.delete", "broadcast.archive", "broadcast.unarchive"},
+			Kind:           Kinds["Broadcast"],
+			Name:           "Broadcast",
+			Wrapper:        reflect.TypeFor[*BroadcastScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastUpdate](), reflect.TypeFor[*BroadcastUpdateOne](), reflect.TypeFor[*BroadcastScopedUpdateOne]()},
+			AuditActions:   []string{"broadcast.create", "broadcast.update", "broadcast.delete", "broadcast.archive", "broadcast.unarchive"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Broadcast.Query().Where(broadcast.WorkspaceID(ws)).Order(Asc(broadcast.FieldID)).IDs(ctx)
 			},
@@ -980,7 +1235,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Broadcast().Purge().Where(broadcast.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Broadcast.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1027,14 +1282,26 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Doc).IsZero() {
 					b.SetDoc(src.Doc)
 				}
-				if src.SegmentID != nil {
-					b.SetSegmentID(remap("Segment", *src.SegmentID))
+				{
+					var stored int64
+					if src.SegmentID != nil {
+						stored = *src.SegmentID
+					}
+					if to := remap("segment", "Segment", stored); to != 0 {
+						b.SetSegmentID(to)
+					}
 				}
 				if !reflect.ValueOf(src.Condition).IsZero() {
 					b.SetCondition(src.Condition)
 				}
-				if src.IntegrationID != nil {
-					b.SetIntegrationID(remap("Integration", *src.IntegrationID))
+				{
+					var stored int64
+					if src.IntegrationID != nil {
+						stored = *src.IntegrationID
+					}
+					if to := remap("integration", "Integration", stored); to != 0 {
+						b.SetIntegrationID(to)
+					}
 				}
 				b.SetStatus(src.Status)
 				if src.ScheduledAt != nil {
@@ -1058,6 +1325,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastScheduledAt != nil {
 					b.SetLastScheduledAt(*src.LastScheduledAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Broadcast().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(broadcast.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1066,19 +1347,19 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "recipients", Target: "BroadcastRecipient",
+					Name: "recipients", Target: "BroadcastRecipient", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).AddRecipientIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "segment", Target: "Segment",
+					Name: "segment", Target: "Segment", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).SetSegmentID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "integration", Target: "Integration",
+					Name: "integration", Target: "Integration", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
 					},
@@ -1086,10 +1367,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["BroadcastAuthor"],
-			Name:         "BroadcastAuthor",
-			Wrapper:      reflect.TypeFor[*BroadcastAuthorScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["BroadcastAuthor"],
+			Name:           "BroadcastAuthor",
+			Wrapper:        reflect.TypeFor[*BroadcastAuthorScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastAuthorUpdate](), reflect.TypeFor[*BroadcastAuthorUpdateOne](), reflect.TypeFor[*BroadcastAuthorScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BroadcastAuthor.Query().Where(broadcastauthor.WorkspaceID(ws)).Order(Asc(broadcastauthor.FieldID)).IDs(ctx)
 			},
@@ -1108,13 +1390,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.BroadcastAuthor().Delete().Where(broadcastauthor.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.BroadcastAuthor.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.BroadcastAuthor().Create()
-				b.SetBroadcastID(remap("Broadcast", src.BroadcastID))
+				b.SetBroadcastID(remap("broadcast", "Broadcast", src.BroadcastID))
 				b.SetKind(src.Kind)
 				if src.UserID != nil {
 					b.SetUserID(*src.UserID)
@@ -1122,8 +1404,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UserName != nil {
 					b.SetUserName(*src.UserName)
 				}
-				if src.TokenID != nil {
-					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "ApiToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
 				}
 				if src.TokenName != nil {
 					b.SetTokenName(*src.TokenName)
@@ -1137,6 +1425,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ApprovedAt != nil {
 					b.SetApprovedAt(*src.ApprovedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastAuthor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(broadcastauthor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1145,7 +1447,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken",
+					Name: "token", Target: "ApiToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.BroadcastAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -1153,10 +1455,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["BroadcastRecipient"],
-			Name:         "BroadcastRecipient",
-			Wrapper:      reflect.TypeFor[*BroadcastRecipientScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["BroadcastRecipient"],
+			Name:           "BroadcastRecipient",
+			Wrapper:        reflect.TypeFor[*BroadcastRecipientScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastRecipientUpdate](), reflect.TypeFor[*BroadcastRecipientUpdateOne](), reflect.TypeFor[*BroadcastRecipientScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BroadcastRecipient.Query().Where(broadcastrecipient.WorkspaceID(ws)).Order(Asc(broadcastrecipient.FieldID)).IDs(ctx)
 			},
@@ -1175,15 +1478,19 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.BroadcastRecipient().Delete().Where(broadcastrecipient.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.BroadcastRecipient.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.BroadcastRecipient().Create()
-				b.SetBroadcastID(remap("Broadcast", src.BroadcastID))
-				if !reflect.ValueOf(src.ContactID).IsZero() {
-					b.SetContactID(remap("Contact", src.ContactID))
+				b.SetBroadcastID(remap("broadcast", "Broadcast", src.BroadcastID))
+				{
+					var stored int64
+					stored = src.ContactID
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
 				if src.DeferredUntil != nil {
 					b.SetDeferredUntil(*src.DeferredUntil)
@@ -1197,6 +1504,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UnsubscribedAt != nil {
 					b.SetUnsubscribedAt(*src.UnsubscribedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastRecipient().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(broadcastrecipient.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1205,13 +1526,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "broadcast", Target: "Broadcast",
+					Name: "broadcast", Target: "Broadcast", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.BroadcastRecipient().UpdateOneID(id).SetBroadcastID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.BroadcastRecipient().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
@@ -1219,10 +1540,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["CapturedMessage"],
-			Name:         "CapturedMessage",
-			Wrapper:      reflect.TypeFor[*CapturedMessageScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["CapturedMessage"],
+			Name:           "CapturedMessage",
+			Wrapper:        reflect.TypeFor[*CapturedMessageScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*CapturedMessageUpdate](), reflect.TypeFor[*CapturedMessageUpdateOne](), reflect.TypeFor[*CapturedMessageScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(ws)).Order(Asc(capturedmessage.FieldID)).IDs(ctx)
 			},
@@ -1241,22 +1563,34 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.CapturedMessage().Delete().Where(capturedmessage.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.CapturedMessage.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.CapturedMessage().Create()
-				b.SetIntegrationID(remap("Integration", src.IntegrationID))
-				if src.OutboundMessageID != nil {
-					b.SetOutboundMessageID(remap("OutboundMessage", *src.OutboundMessageID))
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
+				{
+					var stored int64
+					if src.OutboundMessageID != nil {
+						stored = *src.OutboundMessageID
+					}
+					if to := remap("outbound_message", "OutboundMessage", stored); to != 0 {
+						b.SetOutboundMessageID(to)
+					}
 				}
 				b.SetSurface(src.Surface)
 				if src.SendingSource != nil {
 					b.SetSendingSource(*src.SendingSource)
 				}
-				if src.AutomationID != nil {
-					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
 				}
 				b.SetRecipient(src.Recipient)
 				b.SetFromEmail(src.FromEmail)
@@ -1269,6 +1603,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetHeaders(src.Headers)
 				b.SetLinks(src.Links)
 				b.SetFromUnverified(src.FromUnverified)
+				switch via {
+				case ReplantBulk:
+					created, err := s.CapturedMessage().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(capturedmessage.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1277,7 +1625,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "outbound_message", Target: "OutboundMessage",
+					Name: "outbound_message", Target: "OutboundMessage", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.CapturedMessage().UpdateOneID(id).SetOutboundMessageID(target).Exec(ctx)
 					},
@@ -1285,10 +1633,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["Confirmation"],
-			Name:         "Confirmation",
-			Wrapper:      reflect.TypeFor[*ConfirmationScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Confirmation"],
+			Name:           "Confirmation",
+			Wrapper:        reflect.TypeFor[*ConfirmationScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConfirmationUpdate](), reflect.TypeFor[*ConfirmationUpdateOne](), reflect.TypeFor[*ConfirmationScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Confirmation.Query().Where(confirmation.WorkspaceID(ws)).Order(Asc(confirmation.FieldID)).IDs(ctx)
 			},
@@ -1307,7 +1656,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Confirmation().Delete().Where(confirmation.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Confirmation.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1325,8 +1674,28 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Brand != nil {
 					b.SetBrand(*src.Brand)
 				}
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Confirmation().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(confirmation.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -1336,7 +1705,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Confirmation().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
@@ -1344,10 +1713,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["ConsentStamp"],
-			Name:         "ConsentStamp",
-			Wrapper:      reflect.TypeFor[*ConsentStampScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["ConsentStamp"],
+			Name:           "ConsentStamp",
+			Wrapper:        reflect.TypeFor[*ConsentStampScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConsentStampUpdate](), reflect.TypeFor[*ConsentStampUpdateOne](), reflect.TypeFor[*ConsentStampScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConsentStamp.Query().Where(consentstamp.WorkspaceID(ws)).Order(Asc(consentstamp.FieldID)).IDs(ctx)
 			},
@@ -1366,7 +1736,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ConsentStamp().Delete().Where(consentstamp.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ConsentStamp.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1375,8 +1745,14 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetSendingSource(src.SendingSource)
-				if src.AutomationID != nil {
-					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
 				}
 				if src.OptOutOccurredAt != nil {
 					b.SetOptOutOccurredAt(*src.OptOutOccurredAt)
@@ -1393,6 +1769,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EngagementTrackingOccurredAt != nil {
 					b.SetEngagementTrackingOccurredAt(*src.EngagementTrackingOccurredAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ConsentStamp().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(consentstamp.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1402,10 +1792,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Contact"],
-			Name:         "Contact",
-			Wrapper:      reflect.TypeFor[*ContactScoped](),
-			AuditActions: []string{"contact.create", "contact.update", "contact.delete"},
+			Kind:           Kinds["Contact"],
+			Name:           "Contact",
+			Wrapper:        reflect.TypeFor[*ContactScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactUpdate](), reflect.TypeFor[*ContactUpdateOne](), reflect.TypeFor[*ContactScopedUpdateOne]()},
+			AuditActions:   []string{"contact.create", "contact.update", "contact.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Contact.Query().Where(contact.WorkspaceID(ws)).Order(Asc(contact.FieldID)).IDs(ctx)
 			},
@@ -1424,7 +1815,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Contact().Delete().Where(contact.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Contact.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1471,6 +1862,20 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.CustomFields).IsZero() {
 					b.SetCustomFields(src.CustomFields)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Contact().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(contact.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1479,37 +1884,37 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "visitors", Target: "Visitor",
+					Name: "visitors", Target: "Visitor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddVisitorIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "bindings", Target: "Binding",
+					Name: "bindings", Target: "Binding", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddBindingIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "start_tokens", Target: "StartToken",
+					Name: "start_tokens", Target: "StartToken", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddStartTokenIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "dates", Target: "ContactDate",
+					Name: "dates", Target: "ContactDate", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddDateIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "events", Target: "Event",
+					Name: "events", Target: "Event", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddEventIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "orders", Target: "Order",
+					Name: "orders", Target: "Order", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddOrderIDs(target).Exec(ctx)
 					},
@@ -1517,10 +1922,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["ContactDate"],
-			Name:         "ContactDate",
-			Wrapper:      reflect.TypeFor[*ContactDateScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["ContactDate"],
+			Name:           "ContactDate",
+			Wrapper:        reflect.TypeFor[*ContactDateScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactDateUpdate](), reflect.TypeFor[*ContactDateUpdateOne](), reflect.TypeFor[*ContactDateScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactDate.Query().Where(contactdate.WorkspaceID(ws)).Order(Asc(contactdate.FieldID)).IDs(ctx)
 			},
@@ -1539,19 +1945,33 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ContactDate().Delete().Where(contactdate.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ContactDate.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.ContactDate().Create()
-				b.SetContactID(remap("Contact", src.ContactID))
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				b.SetKind(src.Kind)
 				b.SetKey(src.Key)
 				b.SetDate(src.Date)
 				b.SetMonthDay(src.MonthDay)
 				b.SetWrittenAt(src.WrittenAt)
 				b.SetSendLocked(src.SendLocked)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ContactDate().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(contactdate.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1561,10 +1981,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["ContactImport"],
-			Name:         "ContactImport",
-			Wrapper:      reflect.TypeFor[*ContactImportScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["ContactImport"],
+			Name:           "ContactImport",
+			Wrapper:        reflect.TypeFor[*ContactImportScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactImportUpdate](), reflect.TypeFor[*ContactImportUpdateOne](), reflect.TypeFor[*ContactImportScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactImport.Query().Where(contactimport.WorkspaceID(ws)).Order(Asc(contactimport.FieldID)).IDs(ctx)
 			},
@@ -1583,14 +2004,20 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ContactImport().Delete().Where(contactimport.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ContactImport.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.ContactImport().Create()
-				if src.MembershipID != nil {
-					b.SetMembershipID(remap("Membership", *src.MembershipID))
+				{
+					var stored int64
+					if src.MembershipID != nil {
+						stored = *src.MembershipID
+					}
+					if to := remap("membership", "Membership", stored); to != 0 {
+						b.SetMembershipID(to)
+					}
 				}
 				b.SetMemberName(src.MemberName)
 				b.SetState(src.State)
@@ -1628,6 +2055,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ReportExpiresAt != nil {
 					b.SetReportExpiresAt(*src.ReportExpiresAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ContactImport().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(contactimport.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1636,19 +2077,19 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "membership", Target: "Membership",
+					Name: "membership", Target: "Membership", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.ContactImport().UpdateOneID(id).SetMembershipID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "chunks", Target: "ContactImportChunk",
+					Name: "chunks", Target: "ContactImportChunk", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.ContactImport().UpdateOneID(id).AddChunkIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "report_rows", Target: "ContactImportReportRow",
+					Name: "report_rows", Target: "ContactImportReportRow", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.ContactImport().UpdateOneID(id).AddReportRowIDs(target).Exec(ctx)
 					},
@@ -1656,10 +2097,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["ContactImportChunk"],
-			Name:         "ContactImportChunk",
-			Wrapper:      reflect.TypeFor[*ContactImportChunkScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["ContactImportChunk"],
+			Name:           "ContactImportChunk",
+			Wrapper:        reflect.TypeFor[*ContactImportChunkScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactImportChunkUpdate](), reflect.TypeFor[*ContactImportChunkUpdateOne](), reflect.TypeFor[*ContactImportChunkScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactImportChunk.Query().Where(contactimportchunk.WorkspaceID(ws)).Order(Asc(contactimportchunk.FieldID)).IDs(ctx)
 			},
@@ -1678,15 +2120,29 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ContactImportChunk().Delete().Where(contactimportchunk.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ContactImportChunk.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.ContactImportChunk().Create()
-				b.SetContactImportID(remap("ContactImport", src.ContactImportID))
+				b.SetContactImportID(remap("contact_import", "ContactImport", src.ContactImportID))
 				b.SetSeq(src.Seq)
 				b.SetData(src.Data)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ContactImportChunk().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(contactimportchunk.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1696,10 +2152,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["ContactImportReportRow"],
-			Name:         "ContactImportReportRow",
-			Wrapper:      reflect.TypeFor[*ContactImportReportRowScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["ContactImportReportRow"],
+			Name:           "ContactImportReportRow",
+			Wrapper:        reflect.TypeFor[*ContactImportReportRowScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactImportReportRowUpdate](), reflect.TypeFor[*ContactImportReportRowUpdateOne](), reflect.TypeFor[*ContactImportReportRowScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactImportReportRow.Query().Where(contactimportreportrow.WorkspaceID(ws)).Order(Asc(contactimportreportrow.FieldID)).IDs(ctx)
 			},
@@ -1718,16 +2175,30 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ContactImportReportRow().Delete().Where(contactimportreportrow.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ContactImportReportRow.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.ContactImportReportRow().Create()
-				b.SetContactImportID(remap("ContactImport", src.ContactImportID))
+				b.SetContactImportID(remap("contact_import", "ContactImport", src.ContactImportID))
 				b.SetRow(src.Row)
 				b.SetCells(src.Cells)
 				b.SetIssues(src.Issues)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ContactImportReportRow().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(contactimportreportrow.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1737,10 +2208,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["ControlGroupPeriod"],
-			Name:         "ControlGroupPeriod",
-			Wrapper:      reflect.TypeFor[*ControlGroupPeriodScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["ControlGroupPeriod"],
+			Name:           "ControlGroupPeriod",
+			Wrapper:        reflect.TypeFor[*ControlGroupPeriodScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ControlGroupPeriodUpdate](), reflect.TypeFor[*ControlGroupPeriodUpdateOne](), reflect.TypeFor[*ControlGroupPeriodScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ControlGroupPeriod.Query().Where(controlgroupperiod.WorkspaceID(ws)).Order(Asc(controlgroupperiod.FieldID)).IDs(ctx)
 			},
@@ -1759,7 +2231,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ControlGroupPeriod().Delete().Where(controlgroupperiod.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ControlGroupPeriod.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1771,6 +2243,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EndedAt != nil {
 					b.SetEndedAt(*src.EndedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ControlGroupPeriod().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(controlgroupperiod.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1780,10 +2266,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["CustomField"],
-			Name:         "CustomField",
-			Wrapper:      reflect.TypeFor[*CustomFieldScoped](),
-			AuditActions: []string{"custom_field.create", "custom_field.update", "custom_field.delete"},
+			Kind:           Kinds["CustomField"],
+			Name:           "CustomField",
+			Wrapper:        reflect.TypeFor[*CustomFieldScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*CustomFieldUpdate](), reflect.TypeFor[*CustomFieldUpdateOne](), reflect.TypeFor[*CustomFieldScopedUpdateOne]()},
+			AuditActions:   []string{"custom_field.create", "custom_field.update", "custom_field.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.CustomField.Query().Where(customfield.WorkspaceID(ws)).Order(Asc(customfield.FieldID)).IDs(ctx)
 			},
@@ -1802,7 +2289,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.CustomField().Delete().Where(customfield.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.CustomField.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1812,6 +2299,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetKey(src.Key)
 				b.SetName(src.Name)
 				b.SetType(src.Type)
+				switch via {
+				case ReplantBulk:
+					created, err := s.CustomField().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(customfield.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1821,10 +2322,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["DownloadLink"],
-			Name:         "DownloadLink",
-			Wrapper:      reflect.TypeFor[*DownloadLinkScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["DownloadLink"],
+			Name:           "DownloadLink",
+			Wrapper:        reflect.TypeFor[*DownloadLinkScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*DownloadLinkUpdate](), reflect.TypeFor[*DownloadLinkUpdateOne](), reflect.TypeFor[*DownloadLinkScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.DownloadLink.Query().Where(downloadlink.WorkspaceID(ws)).Order(Asc(downloadlink.FieldID)).IDs(ctx)
 			},
@@ -1843,7 +2345,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.DownloadLink().Delete().Where(downloadlink.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.DownloadLink.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1854,6 +2356,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetSessionHash(src.SessionHash)
 				b.SetPayload(src.Payload)
 				b.SetExpiresAt(src.ExpiresAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.DownloadLink().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(downloadlink.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1863,10 +2379,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["EmailTemplate"],
-			Name:         "EmailTemplate",
-			Wrapper:      reflect.TypeFor[*EmailTemplateScoped](),
-			AuditActions: []string{"template.create", "template.update", "template.delete"},
+			Kind:           Kinds["EmailTemplate"],
+			Name:           "EmailTemplate",
+			Wrapper:        reflect.TypeFor[*EmailTemplateScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EmailTemplateUpdate](), reflect.TypeFor[*EmailTemplateUpdateOne](), reflect.TypeFor[*EmailTemplateScopedUpdateOne]()},
+			AuditActions:   []string{"template.create", "template.update", "template.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EmailTemplate.Query().Where(emailtemplate.WorkspaceID(ws)).Order(Asc(emailtemplate.FieldID)).IDs(ctx)
 			},
@@ -1885,7 +2402,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.EmailTemplate().Delete().Where(emailtemplate.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.EmailTemplate.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -1900,6 +2417,20 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Doc).IsZero() {
 					b.SetDoc(src.Doc)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.EmailTemplate().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(emailtemplate.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1908,13 +2439,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "transactional_use", Target: "EmailTemplateTransactionalUse",
+					Name: "transactional_use", Target: "EmailTemplateTransactionalUse", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.EmailTemplate().UpdateOneID(id).SetTransactionalUseID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "authors", Target: "EmailTemplateAuthor",
+					Name: "authors", Target: "EmailTemplateAuthor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.EmailTemplate().UpdateOneID(id).AddAuthorIDs(target).Exec(ctx)
 					},
@@ -1922,10 +2453,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["EmailTemplateAuthor"],
-			Name:         "EmailTemplateAuthor",
-			Wrapper:      reflect.TypeFor[*EmailTemplateAuthorScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["EmailTemplateAuthor"],
+			Name:           "EmailTemplateAuthor",
+			Wrapper:        reflect.TypeFor[*EmailTemplateAuthorScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EmailTemplateAuthorUpdate](), reflect.TypeFor[*EmailTemplateAuthorUpdateOne](), reflect.TypeFor[*EmailTemplateAuthorScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EmailTemplateAuthor.Query().Where(emailtemplateauthor.WorkspaceID(ws)).Order(Asc(emailtemplateauthor.FieldID)).IDs(ctx)
 			},
@@ -1944,13 +2476,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.EmailTemplateAuthor().Delete().Where(emailtemplateauthor.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.EmailTemplateAuthor.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.EmailTemplateAuthor().Create()
-				b.SetEmailTemplateID(remap("EmailTemplate", src.EmailTemplateID))
+				b.SetEmailTemplateID(remap("email_template", "EmailTemplate", src.EmailTemplateID))
 				b.SetKind(src.Kind)
 				if src.UserID != nil {
 					b.SetUserID(*src.UserID)
@@ -1958,8 +2490,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UserName != nil {
 					b.SetUserName(*src.UserName)
 				}
-				if src.TokenID != nil {
-					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "ApiToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
 				}
 				if src.TokenName != nil {
 					b.SetTokenName(*src.TokenName)
@@ -1973,6 +2511,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ApprovedAt != nil {
 					b.SetApprovedAt(*src.ApprovedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.EmailTemplateAuthor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(emailtemplateauthor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1981,7 +2533,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken",
+					Name: "token", Target: "ApiToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.EmailTemplateAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -1989,10 +2541,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["EmailTemplateTransactionalUse"],
-			Name:         "EmailTemplateTransactionalUse",
-			Wrapper:      reflect.TypeFor[*EmailTemplateTransactionalUseScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["EmailTemplateTransactionalUse"],
+			Name:           "EmailTemplateTransactionalUse",
+			Wrapper:        reflect.TypeFor[*EmailTemplateTransactionalUseScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EmailTemplateTransactionalUseUpdate](), reflect.TypeFor[*EmailTemplateTransactionalUseUpdateOne](), reflect.TypeFor[*EmailTemplateTransactionalUseScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EmailTemplateTransactionalUse.Query().Where(emailtemplatetransactionaluse.WorkspaceID(ws)).Order(Asc(emailtemplatetransactionaluse.FieldID)).IDs(ctx)
 			},
@@ -2011,13 +2564,27 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.EmailTemplateTransactionalUse().Delete().Where(emailtemplatetransactionaluse.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.EmailTemplateTransactionalUse.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.EmailTemplateTransactionalUse().Create()
-				b.SetTemplateID(remap("EmailTemplate", src.TemplateID))
+				b.SetTemplateID(remap("template", "EmailTemplate", src.TemplateID))
+				switch via {
+				case ReplantBulk:
+					created, err := s.EmailTemplateTransactionalUse().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(emailtemplatetransactionaluse.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2027,10 +2594,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["EngagementTrackingConsent"],
-			Name:         "EngagementTrackingConsent",
-			Wrapper:      reflect.TypeFor[*EngagementTrackingConsentScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["EngagementTrackingConsent"],
+			Name:           "EngagementTrackingConsent",
+			Wrapper:        reflect.TypeFor[*EngagementTrackingConsentScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EngagementTrackingConsentUpdate](), reflect.TypeFor[*EngagementTrackingConsentUpdateOne](), reflect.TypeFor[*EngagementTrackingConsentScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EngagementTrackingConsent.Query().Where(engagementtrackingconsent.WorkspaceID(ws)).Order(Asc(engagementtrackingconsent.FieldID)).IDs(ctx)
 			},
@@ -2049,7 +2617,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.EngagementTrackingConsent().Delete().Where(engagementtrackingconsent.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.EngagementTrackingConsent.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2059,6 +2627,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetDestination(src.Destination)
 				b.SetState(src.State)
 				b.SetProvenance(src.Provenance)
+				switch via {
+				case ReplantBulk:
+					created, err := s.EngagementTrackingConsent().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(engagementtrackingconsent.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2068,10 +2650,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Erasure"],
-			Name:         "Erasure",
-			Wrapper:      reflect.TypeFor[*ErasureScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Erasure"],
+			Name:           "Erasure",
+			Wrapper:        reflect.TypeFor[*ErasureScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ErasureUpdate](), reflect.TypeFor[*ErasureUpdateOne](), reflect.TypeFor[*ErasureScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Erasure.Query().Where(erasure.WorkspaceID(ws)).Order(Asc(erasure.FieldID)).IDs(ctx)
 			},
@@ -2090,7 +2673,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Erasure().Delete().Where(erasure.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Erasure.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2109,6 +2692,20 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetPhoneHashEncrypted(*src.PhoneHashEncrypted)
 				}
 				b.SetErasedAt(src.ErasedAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Erasure().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(erasure.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2118,10 +2715,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Event"],
-			Name:         "Event",
-			Wrapper:      reflect.TypeFor[*EventScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Event"],
+			Name:           "Event",
+			Wrapper:        reflect.TypeFor[*EventScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventUpdate](), reflect.TypeFor[*EventUpdateOne](), reflect.TypeFor[*EventScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Event.Query().Where(event.WorkspaceID(ws)).Order(Asc(event.FieldID)).IDs(ctx)
 			},
@@ -2140,7 +2738,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Event().Delete().Where(event.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Event.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2149,14 +2747,26 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SourceID != nil {
 					b.SetSourceID(*src.SourceID)
 				}
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
 				if src.VisitorID != nil {
 					b.SetVisitorID(*src.VisitorID)
 				}
-				if src.EventSourceID != nil {
-					b.SetEventSourceID(remap("EventSource", *src.EventSourceID))
+				{
+					var stored int64
+					if src.EventSourceID != nil {
+						stored = *src.EventSourceID
+					}
+					if to := remap("event_source", "EventSource", stored); to != 0 {
+						b.SetEventSourceID(to)
+					}
 				}
 				if !reflect.ValueOf(src.SubjectID).IsZero() {
 					b.SetSubjectID(src.SubjectID)
@@ -2178,14 +2788,32 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetEmailInComplaintRate(src.EmailInComplaintRate)
 				b.SetMachine(src.Machine)
 				b.SetCaptured(src.Captured)
-				if src.BroadcastID != nil {
-					b.SetBroadcastID(remap("Broadcast", *src.BroadcastID))
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
 				}
-				if src.AutomationID != nil {
-					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
 				}
-				if src.AutomationVersionID != nil {
-					b.SetAutomationVersionID(remap("AutomationVersion", *src.AutomationVersionID))
+				{
+					var stored int64
+					if src.AutomationVersionID != nil {
+						stored = *src.AutomationVersionID
+					}
+					if to := remap("automation_version", "AutomationVersion", stored); to != 0 {
+						b.SetAutomationVersionID(to)
+					}
 				}
 				if src.AutomationStepID != nil {
 					b.SetAutomationStepID(*src.AutomationStepID)
@@ -2195,6 +2823,20 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetBackfill(src.Backfill)
 				b.SetSendLocked(src.SendLocked)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Event().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(event.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2203,31 +2845,31 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Event().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "event_source", Target: "EventSource",
+					Name: "event_source", Target: "EventSource", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Event().UpdateOneID(id).SetEventSourceID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "broadcast", Target: "Broadcast",
+					Name: "broadcast", Target: "Broadcast", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Event().UpdateOneID(id).SetBroadcastID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "automation", Target: "Automation",
+					Name: "automation", Target: "Automation", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Event().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "automation_version", Target: "AutomationVersion",
+					Name: "automation_version", Target: "AutomationVersion", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Event().UpdateOneID(id).SetAutomationVersionID(target).Exec(ctx)
 					},
@@ -2235,10 +2877,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["EventSource"],
-			Name:         "EventSource",
-			Wrapper:      reflect.TypeFor[*EventSourceScoped](),
-			AuditActions: []string{"event_source.create", "event_source.update", "event_source.delete"},
+			Kind:           Kinds["EventSource"],
+			Name:           "EventSource",
+			Wrapper:        reflect.TypeFor[*EventSourceScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceUpdate](), reflect.TypeFor[*EventSourceUpdateOne](), reflect.TypeFor[*EventSourceScopedUpdateOne]()},
+			AuditActions:   []string{"event_source.create", "event_source.update", "event_source.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EventSource.Query().Where(eventsource.WorkspaceID(ws)).Order(Asc(eventsource.FieldID)).IDs(ctx)
 			},
@@ -2257,7 +2900,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.EventSource().Delete().Where(eventsource.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.EventSource.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2274,6 +2917,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.KeyIssuedAt != nil {
 					b.SetKeyIssuedAt(*src.KeyIssuedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.EventSource().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(eventsource.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2282,7 +2939,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "visitors", Target: "Visitor",
+					Name: "visitors", Target: "Visitor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.EventSource().UpdateOneID(id).AddVisitorIDs(target).Exec(ctx)
 					},
@@ -2290,10 +2947,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["FrequencyCap"],
-			Name:         "FrequencyCap",
-			Wrapper:      reflect.TypeFor[*FrequencyCapScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["FrequencyCap"],
+			Name:           "FrequencyCap",
+			Wrapper:        reflect.TypeFor[*FrequencyCapScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*FrequencyCapUpdate](), reflect.TypeFor[*FrequencyCapUpdateOne](), reflect.TypeFor[*FrequencyCapScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.FrequencyCap.Query().Where(frequencycap.WorkspaceID(ws)).Order(Asc(frequencycap.FieldID)).IDs(ctx)
 			},
@@ -2312,7 +2970,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.FrequencyCap().Delete().Where(frequencycap.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.FrequencyCap.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2328,6 +2986,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.PeriodMinutes != nil {
 					b.SetPeriodMinutes(*src.PeriodMinutes)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.FrequencyCap().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(frequencycap.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2337,10 +3009,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["FrequencyCount"],
-			Name:         "FrequencyCount",
-			Wrapper:      reflect.TypeFor[*FrequencyCountScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["FrequencyCount"],
+			Name:           "FrequencyCount",
+			Wrapper:        reflect.TypeFor[*FrequencyCountScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*FrequencyCountUpdate](), reflect.TypeFor[*FrequencyCountUpdateOne](), reflect.TypeFor[*FrequencyCountScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.FrequencyCount.Query().Where(frequencycount.WorkspaceID(ws)).Order(Asc(frequencycount.FieldID)).IDs(ctx)
 			},
@@ -2359,16 +3032,30 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.FrequencyCount().Delete().Where(frequencycount.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.FrequencyCount.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.FrequencyCount().Create()
-				b.SetOutboundMessageID(remap("OutboundMessage", src.OutboundMessageID))
+				b.SetOutboundMessageID(remap("outbound_message", "OutboundMessage", src.OutboundMessageID))
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetCountedAt(src.CountedAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.FrequencyCount().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(frequencycount.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2378,10 +3065,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["HeldOrderEvent"],
-			Name:         "HeldOrderEvent",
-			Wrapper:      reflect.TypeFor[*HeldOrderEventScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["HeldOrderEvent"],
+			Name:           "HeldOrderEvent",
+			Wrapper:        reflect.TypeFor[*HeldOrderEventScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*HeldOrderEventUpdate](), reflect.TypeFor[*HeldOrderEventUpdateOne](), reflect.TypeFor[*HeldOrderEventScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.HeldOrderEvent.Query().Where(heldorderevent.WorkspaceID(ws)).Order(Asc(heldorderevent.FieldID)).IDs(ctx)
 			},
@@ -2400,7 +3088,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.HeldOrderEvent().Delete().Where(heldorderevent.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.HeldOrderEvent.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2412,6 +3100,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetEventID(src.EventID)
 				b.SetOccurredAt(src.OccurredAt)
 				b.SetSubmicroNanos(src.SubmicroNanos)
+				switch via {
+				case ReplantBulk:
+					created, err := s.HeldOrderEvent().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(heldorderevent.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2421,10 +3123,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Hold"],
-			Name:         "Hold",
-			Wrapper:      reflect.TypeFor[*HoldScoped](),
-			AuditActions: []string{"hold.create", "hold.update", "hold.delete"},
+			Kind:           Kinds["Hold"],
+			Name:           "Hold",
+			Wrapper:        reflect.TypeFor[*HoldScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*HoldUpdate](), reflect.TypeFor[*HoldUpdateOne](), reflect.TypeFor[*HoldScopedUpdateOne]()},
+			AuditActions:   []string{"hold.create", "hold.update", "hold.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Hold.Query().Where(hold.WorkspaceID(ws)).Order(Asc(hold.FieldID)).IDs(ctx)
 			},
@@ -2443,7 +3146,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Hold().Delete().Where(hold.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Hold.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2463,6 +3166,20 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetStaffMemberID(*src.StaffMemberID)
 				}
 				b.SetSetBy(src.SetBy)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Hold().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(hold.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2472,10 +3189,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["IdempotencyKey"],
-			Name:         "IdempotencyKey",
-			Wrapper:      reflect.TypeFor[*IdempotencyKeyScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["IdempotencyKey"],
+			Name:           "IdempotencyKey",
+			Wrapper:        reflect.TypeFor[*IdempotencyKeyScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IdempotencyKeyUpdate](), reflect.TypeFor[*IdempotencyKeyUpdateOne](), reflect.TypeFor[*IdempotencyKeyScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IdempotencyKey.Query().Where(idempotencykey.WorkspaceID(ws)).Order(Asc(idempotencykey.FieldID)).IDs(ctx)
 			},
@@ -2494,13 +3212,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.IdempotencyKey().Delete().Where(idempotencykey.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.IdempotencyKey.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.IdempotencyKey().Create()
-				b.SetAPITokenID(remap("ApiToken", src.APITokenID))
+				b.SetAPITokenID(remap("api_token", "ApiToken", src.APITokenID))
 				b.SetKey(src.Key)
 				b.SetRequestHash(src.RequestHash)
 				if src.CompletedAt != nil {
@@ -2515,6 +3233,20 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.ResponseBody).IsZero() {
 					b.SetResponseBody(src.ResponseBody)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.IdempotencyKey().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(idempotencykey.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2524,10 +3256,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["IdentitySecret"],
-			Name:         "IdentitySecret",
-			Wrapper:      reflect.TypeFor[*IdentitySecretScoped](),
-			AuditActions: []string{"identity_secret.create", "identity_secret.update", "identity_secret.delete"},
+			Kind:           Kinds["IdentitySecret"],
+			Name:           "IdentitySecret",
+			Wrapper:        reflect.TypeFor[*IdentitySecretScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IdentitySecretUpdate](), reflect.TypeFor[*IdentitySecretUpdateOne](), reflect.TypeFor[*IdentitySecretScopedUpdateOne]()},
+			AuditActions:   []string{"identity_secret.create", "identity_secret.update", "identity_secret.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IdentitySecret.Query().Where(identitysecret.WorkspaceID(ws)).Order(Asc(identitysecret.FieldID)).IDs(ctx)
 			},
@@ -2546,13 +3279,27 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.IdentitySecret().Delete().Where(identitysecret.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.IdentitySecret.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.IdentitySecret().Create()
 				b.SetSecretEncrypted(src.SecretEncrypted)
+				switch via {
+				case ReplantBulk:
+					created, err := s.IdentitySecret().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(identitysecret.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2562,10 +3309,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Image"],
-			Name:         "Image",
-			Wrapper:      reflect.TypeFor[*ImageScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Image"],
+			Name:           "Image",
+			Wrapper:        reflect.TypeFor[*ImageScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ImageUpdate](), reflect.TypeFor[*ImageUpdateOne](), reflect.TypeFor[*ImageScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Image.Query().Where(image.WorkspaceID(ws)).Order(Asc(image.FieldID)).IDs(ctx)
 			},
@@ -2584,19 +3332,39 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Image().Delete().Where(image.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Image.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.Image().Create()
-				if src.MembershipID != nil {
-					b.SetMembershipID(remap("Membership", *src.MembershipID))
+				{
+					var stored int64
+					if src.MembershipID != nil {
+						stored = *src.MembershipID
+					}
+					if to := remap("membership", "Membership", stored); to != 0 {
+						b.SetMembershipID(to)
+					}
 				}
 				b.SetType(src.Type)
 				b.SetSize(src.Size)
 				b.SetKey(src.Key + "-replanted")
 				b.SetURL(src.URL)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Image().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(image.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2605,7 +3373,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "membership", Target: "Membership",
+					Name: "membership", Target: "Membership", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Image().UpdateOneID(id).SetMembershipID(target).Exec(ctx)
 					},
@@ -2613,10 +3381,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["Integration"],
-			Name:         "Integration",
-			Wrapper:      reflect.TypeFor[*IntegrationScoped](),
-			AuditActions: []string{"integration.create", "integration.update", "integration.delete", "integration.discard"},
+			Kind:           Kinds["Integration"],
+			Name:           "Integration",
+			Wrapper:        reflect.TypeFor[*IntegrationScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationUpdate](), reflect.TypeFor[*IntegrationUpdateOne](), reflect.TypeFor[*IntegrationScopedUpdateOne]()},
+			AuditActions:   []string{"integration.create", "integration.update", "integration.delete", "integration.discard"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Integration.Query().Where(integration.WorkspaceID(ws)).Order(Asc(integration.FieldID)).IDs(ctx)
 			},
@@ -2635,7 +3404,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Integration().Purge().Where(integration.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Integration.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2664,6 +3433,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.MaxPerDay != nil {
 					b.SetMaxPerDay(*src.MaxPerDay)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Integration().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(integration.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2672,43 +3455,43 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "test_send_receipts", Target: "TestSendReceipt",
+					Name: "test_send_receipts", Target: "TestSendReceipt", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddTestSendReceiptIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "provider_limiter", Target: "ProviderLimiter",
+					Name: "provider_limiter", Target: "ProviderLimiter", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).SetProviderLimiterID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "provider_state", Target: "IntegrationProviderState",
+					Name: "provider_state", Target: "IntegrationProviderState", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).SetProviderStateID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "captured_messages", Target: "CapturedMessage",
+					Name: "captured_messages", Target: "CapturedMessage", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddCapturedMessageIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "bindings", Target: "Binding",
+					Name: "bindings", Target: "Binding", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddBindingIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "start_tokens", Target: "StartToken",
+					Name: "start_tokens", Target: "StartToken", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddStartTokenIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "envelopes", Target: "SendingDomainEnvelope",
+					Name: "envelopes", Target: "SendingDomainEnvelope", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddEnvelopeIDs(target).Exec(ctx)
 					},
@@ -2716,10 +3499,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["IntegrationProviderState"],
-			Name:         "IntegrationProviderState",
-			Wrapper:      reflect.TypeFor[*IntegrationProviderStateScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["IntegrationProviderState"],
+			Name:           "IntegrationProviderState",
+			Wrapper:        reflect.TypeFor[*IntegrationProviderStateScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationProviderStateUpdate](), reflect.TypeFor[*IntegrationProviderStateUpdateOne](), reflect.TypeFor[*IntegrationProviderStateScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IntegrationProviderState.Query().Where(integrationproviderstate.WorkspaceID(ws)).Order(Asc(integrationproviderstate.FieldID)).IDs(ctx)
 			},
@@ -2738,13 +3522,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.IntegrationProviderState().Delete().Where(integrationproviderstate.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.IntegrationProviderState.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.IntegrationProviderState().Create()
-				b.SetIntegrationID(remap("Integration", src.IntegrationID))
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				if src.ProviderMaxPerSecond != nil {
 					b.SetProviderMaxPerSecond(*src.ProviderMaxPerSecond)
 				}
@@ -2764,6 +3548,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ProviderQuotaFailedAt != nil {
 					b.SetProviderQuotaFailedAt(*src.ProviderQuotaFailedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.IntegrationProviderState().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(integrationproviderstate.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2773,10 +3571,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Invitation"],
-			Name:         "Invitation",
-			Wrapper:      reflect.TypeFor[*InvitationScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Invitation"],
+			Name:           "Invitation",
+			Wrapper:        reflect.TypeFor[*InvitationScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*InvitationUpdate](), reflect.TypeFor[*InvitationUpdateOne](), reflect.TypeFor[*InvitationScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Invitation.Query().Where(invitation.WorkspaceID(ws)).Order(Asc(invitation.FieldID)).IDs(ctx)
 			},
@@ -2795,7 +3594,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Invitation().Delete().Where(invitation.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Invitation.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2813,6 +3612,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.AcceptedAt != nil {
 					b.SetAcceptedAt(*src.AcceptedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Invitation().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(invitation.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2822,10 +3635,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["JoinDomain"],
-			Name:         "JoinDomain",
-			Wrapper:      reflect.TypeFor[*JoinDomainScoped](),
-			AuditActions: []string{"join_domain.create", "join_domain.update", "join_domain.delete"},
+			Kind:           Kinds["JoinDomain"],
+			Name:           "JoinDomain",
+			Wrapper:        reflect.TypeFor[*JoinDomainScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*JoinDomainUpdate](), reflect.TypeFor[*JoinDomainUpdateOne](), reflect.TypeFor[*JoinDomainScopedUpdateOne]()},
+			AuditActions:   []string{"join_domain.create", "join_domain.update", "join_domain.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.JoinDomain.Query().Where(joindomain.WorkspaceID(ws)).Order(Asc(joindomain.FieldID)).IDs(ctx)
 			},
@@ -2844,7 +3658,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.JoinDomain().Delete().Where(joindomain.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.JoinDomain.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2858,6 +3672,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastCheckedAt != nil {
 					b.SetLastCheckedAt(*src.LastCheckedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.JoinDomain().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(joindomain.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2867,10 +3695,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["KnownHost"],
-			Name:         "KnownHost",
-			Wrapper:      reflect.TypeFor[*KnownHostScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["KnownHost"],
+			Name:           "KnownHost",
+			Wrapper:        reflect.TypeFor[*KnownHostScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*KnownHostUpdate](), reflect.TypeFor[*KnownHostUpdateOne](), reflect.TypeFor[*KnownHostScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.KnownHost.Query().Where(knownhost.WorkspaceID(ws)).Order(Asc(knownhost.FieldID)).IDs(ctx)
 			},
@@ -2889,7 +3718,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.KnownHost().Delete().Where(knownhost.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.KnownHost.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2898,6 +3727,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetHost(src.Host)
 				if src.UserID != nil {
 					b.SetUserID(*src.UserID)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.KnownHost().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(knownhost.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -2908,10 +3751,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Membership"],
-			Name:         "Membership",
-			Wrapper:      reflect.TypeFor[*MembershipScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Membership"],
+			Name:           "Membership",
+			Wrapper:        reflect.TypeFor[*MembershipScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*MembershipUpdate](), reflect.TypeFor[*MembershipUpdateOne](), reflect.TypeFor[*MembershipScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Membership.Query().Where(membership.WorkspaceID(ws)).Order(Asc(membership.FieldID)).IDs(ctx)
 			},
@@ -2930,7 +3774,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Membership().Delete().Where(membership.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Membership.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -2942,6 +3786,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SecondFactorRemindedAt != nil {
 					b.SetSecondFactorRemindedAt(*src.SecondFactorRemindedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Membership().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(membership.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2950,25 +3808,25 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "agent_connections", Target: "ApiToken",
+					Name: "agent_connections", Target: "ApiToken", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Membership().UpdateOneID(id).AddAgentConnectionIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "oauth_codes", Target: "OAuthCode",
+					Name: "oauth_codes", Target: "OAuthCode", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Membership().UpdateOneID(id).AddOauthCodeIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "contact_imports", Target: "ContactImport",
+					Name: "contact_imports", Target: "ContactImport", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Membership().UpdateOneID(id).AddContactImportIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "images", Target: "Image",
+					Name: "images", Target: "Image", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Membership().UpdateOneID(id).AddImageIDs(target).Exec(ctx)
 					},
@@ -2976,10 +3834,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["OAuthCode"],
-			Name:         "OAuthCode",
-			Wrapper:      reflect.TypeFor[*OAuthCodeScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["OAuthCode"],
+			Name:           "OAuthCode",
+			Wrapper:        reflect.TypeFor[*OAuthCodeScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OAuthCodeUpdate](), reflect.TypeFor[*OAuthCodeUpdateOne](), reflect.TypeFor[*OAuthCodeScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OAuthCode.Query().Where(oauthcode.WorkspaceID(ws)).Order(Asc(oauthcode.FieldID)).IDs(ctx)
 			},
@@ -2998,7 +3857,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.OAuthCode().Delete().Where(oauthcode.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.OAuthCode.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3013,7 +3872,21 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetUsedAt(*src.UsedAt)
 				}
 				b.SetClientID(src.ClientID)
-				b.SetMembershipID(remap("Membership", src.MembershipID))
+				b.SetMembershipID(remap("membership", "Membership", src.MembershipID))
+				switch via {
+				case ReplantBulk:
+					created, err := s.OAuthCode().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(oauthcode.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3022,7 +3895,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "membership", Target: "Membership",
+					Name: "membership", Target: "Membership", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OAuthCode().UpdateOneID(id).SetMembershipID(target).Exec(ctx)
 					},
@@ -3030,10 +3903,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["Order"],
-			Name:         "Order",
-			Wrapper:      reflect.TypeFor[*OrderScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Order"],
+			Name:           "Order",
+			Wrapper:        reflect.TypeFor[*OrderScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderUpdate](), reflect.TypeFor[*OrderUpdateOne](), reflect.TypeFor[*OrderScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Order.Query().Where(order.WorkspaceID(ws)).Order(Asc(order.FieldID)).IDs(ctx)
 			},
@@ -3052,25 +3926,43 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Order().Delete().Where(order.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Order.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.Order().Create()
 				b.SetOrderID(src.OrderID)
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
 				b.SetCurrency(src.Currency)
 				if !reflect.ValueOf(src.Lines).IsZero() {
 					b.SetLines(src.Lines)
 				}
-				if src.BroadcastID != nil {
-					b.SetBroadcastID(remap("Broadcast", *src.BroadcastID))
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
 				}
-				if src.AutomationID != nil {
-					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
 				}
 				if src.CreditedClickAt != nil {
 					b.SetCreditedClickAt(*src.CreditedClickAt)
@@ -3078,8 +3970,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.CreditedMessageID != nil {
 					b.SetCreditedMessageID(*src.CreditedMessageID)
 				}
-				if src.CreditedVersionID != nil {
-					b.SetCreditedVersionID(remap("AutomationVersion", *src.CreditedVersionID))
+				{
+					var stored int64
+					if src.CreditedVersionID != nil {
+						stored = *src.CreditedVersionID
+					}
+					if to := remap("credited_version", "AutomationVersion", stored); to != 0 {
+						b.SetCreditedVersionID(to)
+					}
 				}
 				if src.CreditedStepID != nil {
 					b.SetCreditedStepID(*src.CreditedStepID)
@@ -3090,6 +3988,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.CreditedTrackingWithdrawnAt != nil {
 					b.SetCreditedTrackingWithdrawnAt(*src.CreditedTrackingWithdrawnAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Order().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(order.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3098,31 +4010,31 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Order().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "broadcast", Target: "Broadcast",
+					Name: "broadcast", Target: "Broadcast", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Order().UpdateOneID(id).SetBroadcastID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "automation", Target: "Automation",
+					Name: "automation", Target: "Automation", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Order().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "credited_version", Target: "AutomationVersion",
+					Name: "credited_version", Target: "AutomationVersion", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Order().UpdateOneID(id).SetCreditedVersionID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "movements", Target: "OrderMovement",
+					Name: "movements", Target: "OrderMovement", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Order().UpdateOneID(id).AddMovementIDs(target).Exec(ctx)
 					},
@@ -3130,10 +4042,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["OrderFact"],
-			Name:         "OrderFact",
-			Wrapper:      reflect.TypeFor[*OrderFactScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["OrderFact"],
+			Name:           "OrderFact",
+			Wrapper:        reflect.TypeFor[*OrderFactScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderFactUpdate](), reflect.TypeFor[*OrderFactUpdateOne](), reflect.TypeFor[*OrderFactScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OrderFact.Query().Where(orderfact.WorkspaceID(ws)).Order(Asc(orderfact.FieldID)).IDs(ctx)
 			},
@@ -3152,7 +4065,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.OrderFact().Delete().Where(orderfact.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.OrderFact.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3174,6 +4087,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.RefundKey != nil {
 					b.SetRefundKey(*src.RefundKey)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.OrderFact().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(orderfact.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3183,10 +4110,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["OrderFactIdentity"],
-			Name:         "OrderFactIdentity",
-			Wrapper:      reflect.TypeFor[*OrderFactIdentityScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["OrderFactIdentity"],
+			Name:           "OrderFactIdentity",
+			Wrapper:        reflect.TypeFor[*OrderFactIdentityScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderFactIdentityUpdate](), reflect.TypeFor[*OrderFactIdentityUpdateOne](), reflect.TypeFor[*OrderFactIdentityScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OrderFactIdentity.Query().Where(orderfactidentity.WorkspaceID(ws)).Order(Asc(orderfactidentity.FieldID)).IDs(ctx)
 			},
@@ -3205,7 +4133,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.OrderFactIdentity().Delete().Where(orderfactidentity.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.OrderFactIdentity.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3217,6 +4145,20 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetCurrency(src.Currency)
 				}
 				b.SetOccurrenceTime(src.OccurrenceTime)
+				switch via {
+				case ReplantBulk:
+					created, err := s.OrderFactIdentity().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(orderfactidentity.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3226,10 +4168,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["OrderMovement"],
-			Name:         "OrderMovement",
-			Wrapper:      reflect.TypeFor[*OrderMovementScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["OrderMovement"],
+			Name:           "OrderMovement",
+			Wrapper:        reflect.TypeFor[*OrderMovementScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderMovementUpdate](), reflect.TypeFor[*OrderMovementUpdateOne](), reflect.TypeFor[*OrderMovementScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OrderMovement.Query().Where(ordermovement.WorkspaceID(ws)).Order(Asc(ordermovement.FieldID)).IDs(ctx)
 			},
@@ -3248,17 +4191,31 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.OrderMovement().Delete().Where(ordermovement.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.OrderMovement.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.OrderMovement().Create()
-				b.SetOrderID(remap("Order", src.OrderID))
+				b.SetOrderID(remap("order", "Order", src.OrderID))
 				b.SetKind(src.Kind)
 				b.SetCurrency(src.Currency)
 				b.SetAmount(src.Amount)
 				b.SetOccurredAt(src.OccurredAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.OrderMovement().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(ordermovement.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3268,10 +4225,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["OutboundMessage"],
-			Name:         "OutboundMessage",
-			Wrapper:      reflect.TypeFor[*OutboundMessageScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["OutboundMessage"],
+			Name:           "OutboundMessage",
+			Wrapper:        reflect.TypeFor[*OutboundMessageScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OutboundMessageUpdate](), reflect.TypeFor[*OutboundMessageUpdateOne](), reflect.TypeFor[*OutboundMessageScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(ws)).Order(Asc(outboundmessage.FieldID)).IDs(ctx)
 			},
@@ -3290,7 +4248,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.OutboundMessage().Delete().Where(outboundmessage.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.OutboundMessage.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3305,8 +4263,14 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Destinations).IsZero() {
 					b.SetDestinations(src.Destinations)
 				}
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
 				if src.SendingSource != nil {
 					b.SetSendingSource(*src.SendingSource)
@@ -3364,20 +4328,50 @@ func ScopedEntities() []*ScopedEntity {
 				if src.TrackingWithdrawnAt != nil {
 					b.SetTrackingWithdrawnAt(*src.TrackingWithdrawnAt)
 				}
-				if src.BroadcastID != nil {
-					b.SetBroadcastID(remap("Broadcast", *src.BroadcastID))
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
 				}
-				if src.BroadcastRecipientID != nil {
-					b.SetBroadcastRecipientID(remap("BroadcastRecipient", *src.BroadcastRecipientID))
+				{
+					var stored int64
+					if src.BroadcastRecipientID != nil {
+						stored = *src.BroadcastRecipientID
+					}
+					if to := remap("broadcast_recipient", "BroadcastRecipient", stored); to != 0 {
+						b.SetBroadcastRecipientID(to)
+					}
 				}
-				if src.AutomationID != nil {
-					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
 				}
-				if src.AutomationRunID != nil {
-					b.SetAutomationRunID(remap("AutomationRun", *src.AutomationRunID))
+				{
+					var stored int64
+					if src.AutomationRunID != nil {
+						stored = *src.AutomationRunID
+					}
+					if to := remap("automation_run", "AutomationRun", stored); to != 0 {
+						b.SetAutomationRunID(to)
+					}
 				}
-				if src.AutomationVersionID != nil {
-					b.SetAutomationVersionID(remap("AutomationVersion", *src.AutomationVersionID))
+				{
+					var stored int64
+					if src.AutomationVersionID != nil {
+						stored = *src.AutomationVersionID
+					}
+					if to := remap("automation_version", "AutomationVersion", stored); to != 0 {
+						b.SetAutomationVersionID(to)
+					}
 				}
 				if src.AutomationVersionNumber != nil {
 					b.SetAutomationVersionNumber(*src.AutomationVersionNumber)
@@ -3385,17 +4379,43 @@ func ScopedEntities() []*ScopedEntity {
 				if src.AutomationStepID != nil {
 					b.SetAutomationStepID(*src.AutomationStepID)
 				}
-				if src.IntegrationID != nil {
-					b.SetIntegrationID(remap("Integration", *src.IntegrationID))
+				{
+					var stored int64
+					if src.IntegrationID != nil {
+						stored = *src.IntegrationID
+					}
+					if to := remap("integration", "Integration", stored); to != 0 {
+						b.SetIntegrationID(to)
+					}
 				}
-				if src.TemplateID != nil {
-					b.SetTemplateID(remap("EmailTemplate", *src.TemplateID))
+				{
+					var stored int64
+					if src.TemplateID != nil {
+						stored = *src.TemplateID
+					}
+					if to := remap("template", "EmailTemplate", stored); to != 0 {
+						b.SetTemplateID(to)
+					}
 				}
 				if src.Subject != nil {
 					b.SetSubject(*src.Subject)
 				}
 				if src.AppOrigin != nil {
 					b.SetAppOrigin(*src.AppOrigin)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.OutboundMessage().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(outboundmessage.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -3405,43 +4425,43 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "tracked_links", Target: "TrackedLink",
+					Name: "tracked_links", Target: "TrackedLink", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).AddTrackedLinkIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "frequency_counts", Target: "FrequencyCount",
+					Name: "frequency_counts", Target: "FrequencyCount", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).AddFrequencyCountIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "integration", Target: "Integration",
+					Name: "integration", Target: "Integration", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "broadcast_recipient", Target: "BroadcastRecipient",
+					Name: "broadcast_recipient", Target: "BroadcastRecipient", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).SetBroadcastRecipientID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "automation_run", Target: "AutomationRun",
+					Name: "automation_run", Target: "AutomationRun", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).SetAutomationRunID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "template", Target: "EmailTemplate",
+					Name: "template", Target: "EmailTemplate", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).SetTemplateID(target).Exec(ctx)
 					},
@@ -3449,10 +4469,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["ProviderLimiter"],
-			Name:         "ProviderLimiter",
-			Wrapper:      reflect.TypeFor[*ProviderLimiterScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["ProviderLimiter"],
+			Name:           "ProviderLimiter",
+			Wrapper:        reflect.TypeFor[*ProviderLimiterScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ProviderLimiterUpdate](), reflect.TypeFor[*ProviderLimiterUpdateOne](), reflect.TypeFor[*ProviderLimiterScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ProviderLimiter.Query().Where(providerlimiter.WorkspaceID(ws)).Order(Asc(providerlimiter.FieldID)).IDs(ctx)
 			},
@@ -3471,13 +4492,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.ProviderLimiter().Delete().Where(providerlimiter.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.ProviderLimiter.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.ProviderLimiter().Create()
-				b.SetIntegrationID(remap("Integration", src.IntegrationID))
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				if src.SecondTokens != nil {
 					b.SetSecondTokens(*src.SecondTokens)
 				}
@@ -3485,6 +4506,20 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetDayTokens(*src.DayTokens)
 				}
 				b.SetRefilledAt(src.RefilledAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ProviderLimiter().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(providerlimiter.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3494,10 +4529,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Rule"],
-			Name:         "Rule",
-			Wrapper:      reflect.TypeFor[*RuleScoped](),
-			AuditActions: []string{"rule.create", "rule.update", "rule.delete", "rule.discard", "rule.publish", "rule.revert", "rule.deactivate"},
+			Kind:           Kinds["Rule"],
+			Name:           "Rule",
+			Wrapper:        reflect.TypeFor[*RuleScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleUpdate](), reflect.TypeFor[*RuleUpdateOne](), reflect.TypeFor[*RuleScopedUpdateOne]()},
+			AuditActions:   []string{"rule.create", "rule.update", "rule.delete", "rule.discard", "rule.publish", "rule.revert", "rule.deactivate"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Rule.Query().Where(rule.WorkspaceID(ws)).Order(Asc(rule.FieldID)).IDs(ctx)
 			},
@@ -3516,7 +4552,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Rule().Purge().Where(rule.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Rule.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3531,6 +4567,20 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Rule().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(rule.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3539,13 +4589,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "versions", Target: "RuleVersion",
+					Name: "versions", Target: "RuleVersion", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Rule().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "firings", Target: "RuleFiring",
+					Name: "firings", Target: "RuleFiring", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Rule().UpdateOneID(id).AddFiringIDs(target).Exec(ctx)
 					},
@@ -3553,10 +4603,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["RuleAuthor"],
-			Name:         "RuleAuthor",
-			Wrapper:      reflect.TypeFor[*RuleAuthorScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["RuleAuthor"],
+			Name:           "RuleAuthor",
+			Wrapper:        reflect.TypeFor[*RuleAuthorScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleAuthorUpdate](), reflect.TypeFor[*RuleAuthorUpdateOne](), reflect.TypeFor[*RuleAuthorScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleAuthor.Query().Where(ruleauthor.WorkspaceID(ws)).Order(Asc(ruleauthor.FieldID)).IDs(ctx)
 			},
@@ -3575,13 +4626,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.RuleAuthor().Delete().Where(ruleauthor.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.RuleAuthor.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.RuleAuthor().Create()
-				b.SetRuleID(remap("Rule", src.RuleID))
+				b.SetRuleID(remap("rule", "Rule", src.RuleID))
 				b.SetKind(src.Kind)
 				if src.UserID != nil {
 					b.SetUserID(*src.UserID)
@@ -3589,8 +4640,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UserName != nil {
 					b.SetUserName(*src.UserName)
 				}
-				if src.TokenID != nil {
-					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "ApiToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
 				}
 				if src.TokenName != nil {
 					b.SetTokenName(*src.TokenName)
@@ -3604,6 +4661,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ApprovedAt != nil {
 					b.SetApprovedAt(*src.ApprovedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.RuleAuthor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(ruleauthor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3612,7 +4683,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken",
+					Name: "token", Target: "ApiToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -3620,10 +4691,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["RuleFiring"],
-			Name:         "RuleFiring",
-			Wrapper:      reflect.TypeFor[*RuleFiringScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["RuleFiring"],
+			Name:           "RuleFiring",
+			Wrapper:        reflect.TypeFor[*RuleFiringScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleFiringUpdate](), reflect.TypeFor[*RuleFiringUpdateOne](), reflect.TypeFor[*RuleFiringScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleFiring.Query().Where(rulefiring.WorkspaceID(ws)).Order(Asc(rulefiring.FieldID)).IDs(ctx)
 			},
@@ -3642,23 +4714,37 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.RuleFiring().Delete().Where(rulefiring.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.RuleFiring.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.RuleFiring().Create()
-				b.SetRuleID(remap("Rule", src.RuleID))
-				b.SetContactID(remap("Contact", src.ContactID))
+				b.SetRuleID(remap("rule", "Rule", src.RuleID))
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				b.SetAction(src.Action)
 				b.SetSourceID(src.SourceID)
-				b.SetVersionID(remap("RuleVersion", src.VersionID))
+				b.SetVersionID(remap("version", "RuleVersion", src.VersionID))
 				if !reflect.ValueOf(src.Properties).IsZero() {
 					b.SetProperties(src.Properties)
 				}
 				b.SetResults(src.Results)
 				if src.CompletedAt != nil {
 					b.SetCompletedAt(*src.CompletedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.RuleFiring().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(rulefiring.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -3668,7 +4754,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleFiring().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
@@ -3676,10 +4762,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["RuleVersion"],
-			Name:         "RuleVersion",
-			Wrapper:      reflect.TypeFor[*RuleVersionScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["RuleVersion"],
+			Name:           "RuleVersion",
+			Wrapper:        reflect.TypeFor[*RuleVersionScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleVersionUpdate](), reflect.TypeFor[*RuleVersionUpdateOne](), reflect.TypeFor[*RuleVersionScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleVersion.Query().Where(ruleversion.WorkspaceID(ws)).Order(Asc(ruleversion.FieldID)).IDs(ctx)
 			},
@@ -3698,17 +4785,31 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.RuleVersion().Delete().Where(ruleversion.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.RuleVersion.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.RuleVersion().Create()
-				b.SetRuleID(remap("Rule", src.RuleID))
+				b.SetRuleID(remap("rule", "Rule", src.RuleID))
 				b.SetVersion(src.Version)
 				b.SetPublicationState(src.PublicationState)
 				b.SetCondition(src.Condition)
 				b.SetActions(src.Actions)
+				switch via {
+				case ReplantBulk:
+					created, err := s.RuleVersion().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(ruleversion.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3717,19 +4818,19 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "rule", Target: "Rule",
+					Name: "rule", Target: "Rule", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleVersion().UpdateOneID(id).SetRuleID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "triggers", Target: "RuleVersionTrigger",
+					Name: "triggers", Target: "RuleVersionTrigger", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleVersion().UpdateOneID(id).AddTriggerIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "firings", Target: "RuleFiring",
+					Name: "firings", Target: "RuleFiring", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleVersion().UpdateOneID(id).AddFiringIDs(target).Exec(ctx)
 					},
@@ -3737,10 +4838,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["RuleVersionTrigger"],
-			Name:         "RuleVersionTrigger",
-			Wrapper:      reflect.TypeFor[*RuleVersionTriggerScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["RuleVersionTrigger"],
+			Name:           "RuleVersionTrigger",
+			Wrapper:        reflect.TypeFor[*RuleVersionTriggerScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleVersionTriggerUpdate](), reflect.TypeFor[*RuleVersionTriggerUpdateOne](), reflect.TypeFor[*RuleVersionTriggerScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleVersionTrigger.Query().Where(ruleversiontrigger.WorkspaceID(ws)).Order(Asc(ruleversiontrigger.FieldID)).IDs(ctx)
 			},
@@ -3759,14 +4861,28 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.RuleVersionTrigger().Delete().Where(ruleversiontrigger.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.RuleVersionTrigger.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.RuleVersionTrigger().Create()
-				b.SetVersionID(remap("RuleVersion", src.VersionID))
+				b.SetVersionID(remap("version", "RuleVersion", src.VersionID))
 				b.SetAction(src.Action)
+				switch via {
+				case ReplantBulk:
+					created, err := s.RuleVersionTrigger().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(ruleversiontrigger.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3775,7 +4891,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "version", Target: "RuleVersion",
+					Name: "version", Target: "RuleVersion", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleVersionTrigger().UpdateOneID(id).SetVersionID(target).Exec(ctx)
 					},
@@ -3783,10 +4899,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["Segment"],
-			Name:         "Segment",
-			Wrapper:      reflect.TypeFor[*SegmentScoped](),
-			AuditActions: []string{"segment.create", "segment.update", "segment.delete", "segment.archive", "segment.unarchive"},
+			Kind:           Kinds["Segment"],
+			Name:           "Segment",
+			Wrapper:        reflect.TypeFor[*SegmentScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentUpdate](), reflect.TypeFor[*SegmentUpdateOne](), reflect.TypeFor[*SegmentScopedUpdateOne]()},
+			AuditActions:   []string{"segment.create", "segment.update", "segment.delete", "segment.archive", "segment.unarchive"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Segment.Query().Where(segment.WorkspaceID(ws)).Order(Asc(segment.FieldID)).IDs(ctx)
 			},
@@ -3805,7 +4922,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Segment().Purge().Where(segment.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Segment.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3817,6 +4934,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
 				b.SetCondition(src.Condition)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Segment().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(segment.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3825,7 +4956,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "authors", Target: "SegmentAuthor",
+					Name: "authors", Target: "SegmentAuthor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Segment().UpdateOneID(id).AddAuthorIDs(target).Exec(ctx)
 					},
@@ -3833,10 +4964,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["SegmentAuthor"],
-			Name:         "SegmentAuthor",
-			Wrapper:      reflect.TypeFor[*SegmentAuthorScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["SegmentAuthor"],
+			Name:           "SegmentAuthor",
+			Wrapper:        reflect.TypeFor[*SegmentAuthorScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentAuthorUpdate](), reflect.TypeFor[*SegmentAuthorUpdateOne](), reflect.TypeFor[*SegmentAuthorScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SegmentAuthor.Query().Where(segmentauthor.WorkspaceID(ws)).Order(Asc(segmentauthor.FieldID)).IDs(ctx)
 			},
@@ -3855,13 +4987,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.SegmentAuthor().Delete().Where(segmentauthor.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.SegmentAuthor.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.SegmentAuthor().Create()
-				b.SetSegmentID(remap("Segment", src.SegmentID))
+				b.SetSegmentID(remap("segment", "Segment", src.SegmentID))
 				b.SetKind(src.Kind)
 				if src.UserID != nil {
 					b.SetUserID(*src.UserID)
@@ -3869,8 +5001,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UserName != nil {
 					b.SetUserName(*src.UserName)
 				}
-				if src.TokenID != nil {
-					b.SetTokenID(remap("ApiToken", *src.TokenID))
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "ApiToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
 				}
 				if src.TokenName != nil {
 					b.SetTokenName(*src.TokenName)
@@ -3884,6 +5022,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ApprovedAt != nil {
 					b.SetApprovedAt(*src.ApprovedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.SegmentAuthor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(segmentauthor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3892,7 +5044,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "token", Target: "ApiToken",
+					Name: "token", Target: "ApiToken", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.SegmentAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
 					},
@@ -3900,10 +5052,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["SendCapLimiter"],
-			Name:         "SendCapLimiter",
-			Wrapper:      reflect.TypeFor[*SendCapLimiterScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["SendCapLimiter"],
+			Name:           "SendCapLimiter",
+			Wrapper:        reflect.TypeFor[*SendCapLimiterScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendCapLimiterUpdate](), reflect.TypeFor[*SendCapLimiterUpdateOne](), reflect.TypeFor[*SendCapLimiterScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendCapLimiter.Query().Where(sendcaplimiter.WorkspaceID(ws)).Order(Asc(sendcaplimiter.FieldID)).IDs(ctx)
 			},
@@ -3922,7 +5075,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.SendCapLimiter().Delete().Where(sendcaplimiter.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.SendCapLimiter.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3932,6 +5085,20 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetDayTokens(*src.DayTokens)
 				}
 				b.SetRefilledAt(src.RefilledAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.SendCapLimiter().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(sendcaplimiter.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3941,10 +5108,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["SendingDomain"],
-			Name:         "SendingDomain",
-			Wrapper:      reflect.TypeFor[*SendingDomainScoped](),
-			AuditActions: []string{"sending_domain.create", "sending_domain.update", "sending_domain.delete", "sending_domain.discard"},
+			Kind:           Kinds["SendingDomain"],
+			Name:           "SendingDomain",
+			Wrapper:        reflect.TypeFor[*SendingDomainScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendingDomainUpdate](), reflect.TypeFor[*SendingDomainUpdateOne](), reflect.TypeFor[*SendingDomainScopedUpdateOne]()},
+			AuditActions:   []string{"sending_domain.create", "sending_domain.update", "sending_domain.delete", "sending_domain.discard"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendingDomain.Query().Where(sendingdomain.WorkspaceID(ws)).Order(Asc(sendingdomain.FieldID)).IDs(ctx)
 			},
@@ -3963,7 +5131,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.SendingDomain().Purge().Where(sendingdomain.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.SendingDomain.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -3991,6 +5159,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.DmarcFoundAt != nil {
 					b.SetDmarcFoundAt(*src.DmarcFoundAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.SendingDomain().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(sendingdomain.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3999,7 +5181,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "envelopes", Target: "SendingDomainEnvelope",
+					Name: "envelopes", Target: "SendingDomainEnvelope", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.SendingDomain().UpdateOneID(id).AddEnvelopeIDs(target).Exec(ctx)
 					},
@@ -4007,10 +5189,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["SendingDomainEnvelope"],
-			Name:         "SendingDomainEnvelope",
-			Wrapper:      reflect.TypeFor[*SendingDomainEnvelopeScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["SendingDomainEnvelope"],
+			Name:           "SendingDomainEnvelope",
+			Wrapper:        reflect.TypeFor[*SendingDomainEnvelopeScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendingDomainEnvelopeUpdate](), reflect.TypeFor[*SendingDomainEnvelopeUpdateOne](), reflect.TypeFor[*SendingDomainEnvelopeScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendingDomainEnvelope.Query().Where(sendingdomainenvelope.WorkspaceID(ws)).Order(Asc(sendingdomainenvelope.FieldID)).IDs(ctx)
 			},
@@ -4029,14 +5212,14 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.SendingDomainEnvelope().Delete().Where(sendingdomainenvelope.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.SendingDomainEnvelope.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.SendingDomainEnvelope().Create()
-				b.SetSendingDomainID(remap("SendingDomain", src.SendingDomainID))
-				b.SetIntegrationID(remap("Integration", src.IntegrationID))
+				b.SetSendingDomainID(remap("sending_domain", "SendingDomain", src.SendingDomainID))
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				b.SetState(src.State)
 				if src.MailFromDomain != nil {
 					b.SetMailFromDomain(*src.MailFromDomain)
@@ -4056,6 +5239,20 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetMailFromMxStatus(src.MailFromMxStatus)
 				b.SetMailFromSpfStatus(src.MailFromSpfStatus)
 				b.SetCheckedAt(src.CheckedAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.SendingDomainEnvelope().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(sendingdomainenvelope.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4065,10 +5262,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["SendingWindow"],
-			Name:         "SendingWindow",
-			Wrapper:      reflect.TypeFor[*SendingWindowScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["SendingWindow"],
+			Name:           "SendingWindow",
+			Wrapper:        reflect.TypeFor[*SendingWindowScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendingWindowUpdate](), reflect.TypeFor[*SendingWindowUpdateOne](), reflect.TypeFor[*SendingWindowScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendingWindow.Query().Where(sendingwindow.WorkspaceID(ws)).Order(Asc(sendingwindow.FieldID)).IDs(ctx)
 			},
@@ -4087,7 +5285,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.SendingWindow().Delete().Where(sendingwindow.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.SendingWindow.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -4139,6 +5337,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SundayCloses != nil {
 					b.SetSundayCloses(*src.SundayCloses)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.SendingWindow().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(sendingwindow.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4148,10 +5360,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["StartToken"],
-			Name:         "StartToken",
-			Wrapper:      reflect.TypeFor[*StartTokenScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["StartToken"],
+			Name:           "StartToken",
+			Wrapper:        reflect.TypeFor[*StartTokenScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*StartTokenUpdate](), reflect.TypeFor[*StartTokenUpdateOne](), reflect.TypeFor[*StartTokenScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.StartToken.Query().Where(starttoken.WorkspaceID(ws)).Order(Asc(starttoken.FieldID)).IDs(ctx)
 			},
@@ -4170,23 +5383,49 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.StartToken().Delete().Where(starttoken.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.StartToken.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.StartToken().Create()
-				b.SetIntegrationID(remap("Integration", src.IntegrationID))
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
-				if src.VisitorID != nil {
-					b.SetVisitorID(remap("Visitor", *src.VisitorID))
+				{
+					var stored int64
+					if src.VisitorID != nil {
+						stored = *src.VisitorID
+					}
+					if to := remap("visitor", "Visitor", stored); to != 0 {
+						b.SetVisitorID(to)
+					}
 				}
 				b.SetTokenHash(src.TokenHash)
 				b.SetExpiresAt(src.ExpiresAt)
 				if src.UsedAt != nil {
 					b.SetUsedAt(*src.UsedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.StartToken().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(starttoken.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -4197,10 +5436,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Suppression"],
-			Name:         "Suppression",
-			Wrapper:      reflect.TypeFor[*SuppressionScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Suppression"],
+			Name:           "Suppression",
+			Wrapper:        reflect.TypeFor[*SuppressionScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SuppressionUpdate](), reflect.TypeFor[*SuppressionUpdateOne](), reflect.TypeFor[*SuppressionScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Suppression.Query().Where(suppression.WorkspaceID(ws)).Order(Asc(suppression.FieldID)).IDs(ctx)
 			},
@@ -4219,7 +5459,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Suppression().Delete().Where(suppression.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Suppression.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -4228,11 +5468,31 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetReason(src.Reason)
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
 				if src.LiftedAt != nil {
 					b.SetLiftedAt(*src.LiftedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Suppression().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(suppression.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -4242,7 +5502,7 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Suppression().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
@@ -4250,10 +5510,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["Tag"],
-			Name:         "Tag",
-			Wrapper:      reflect.TypeFor[*TagScoped](),
-			AuditActions: []string{"tag.create", "tag.update", "tag.delete"},
+			Kind:           Kinds["Tag"],
+			Name:           "Tag",
+			Wrapper:        reflect.TypeFor[*TagScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TagUpdate](), reflect.TypeFor[*TagUpdateOne](), reflect.TypeFor[*TagScopedUpdateOne]()},
+			AuditActions:   []string{"tag.create", "tag.update", "tag.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Tag.Query().Where(tag.WorkspaceID(ws)).Order(Asc(tag.FieldID)).IDs(ctx)
 			},
@@ -4272,7 +5533,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Tag().Delete().Where(tag.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Tag.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -4280,6 +5541,20 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.Tag().Create()
 				b.SetName(src.Name)
 				b.SetNameKey(src.NameKey)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Tag().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(tag.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4289,10 +5564,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["TestSendReceipt"],
-			Name:         "TestSendReceipt",
-			Wrapper:      reflect.TypeFor[*TestSendReceiptScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["TestSendReceipt"],
+			Name:           "TestSendReceipt",
+			Wrapper:        reflect.TypeFor[*TestSendReceiptScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TestSendReceiptUpdate](), reflect.TypeFor[*TestSendReceiptUpdateOne](), reflect.TypeFor[*TestSendReceiptScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TestSendReceipt.Query().Where(testsendreceipt.WorkspaceID(ws)).Order(Asc(testsendreceipt.FieldID)).IDs(ctx)
 			},
@@ -4311,16 +5587,30 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.TestSendReceipt().Delete().Where(testsendreceipt.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.TestSendReceipt.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.TestSendReceipt().Create()
-				b.SetIntegrationID(remap("Integration", src.IntegrationID))
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				b.SetDestinationDigest(src.DestinationDigest)
 				if src.ProviderIDDigest != nil {
 					b.SetProviderIDDigest(*src.ProviderIDDigest)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.TestSendReceipt().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(testsendreceipt.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -4331,10 +5621,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["TrackedLink"],
-			Name:         "TrackedLink",
-			Wrapper:      reflect.TypeFor[*TrackedLinkScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["TrackedLink"],
+			Name:           "TrackedLink",
+			Wrapper:        reflect.TypeFor[*TrackedLinkScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TrackedLinkUpdate](), reflect.TypeFor[*TrackedLinkUpdateOne](), reflect.TypeFor[*TrackedLinkScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TrackedLink.Query().Where(trackedlink.WorkspaceID(ws)).Order(Asc(trackedlink.FieldID)).IDs(ctx)
 			},
@@ -4353,17 +5644,37 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.TrackedLink().Delete().Where(trackedlink.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.TrackedLink.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.TrackedLink().Create()
-				if src.OutboundMessageID != nil {
-					b.SetOutboundMessageID(remap("OutboundMessage", *src.OutboundMessageID))
+				{
+					var stored int64
+					if src.OutboundMessageID != nil {
+						stored = *src.OutboundMessageID
+					}
+					if to := remap("outbound_message", "OutboundMessage", stored); to != 0 {
+						b.SetOutboundMessageID(to)
+					}
 				}
 				b.SetToken(src.Token + "-replanted")
 				b.SetURL(src.URL)
+				switch via {
+				case ReplantBulk:
+					created, err := s.TrackedLink().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(trackedlink.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4373,10 +5684,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["TrackingAttempt"],
-			Name:         "TrackingAttempt",
-			Wrapper:      reflect.TypeFor[*TrackingAttemptScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["TrackingAttempt"],
+			Name:           "TrackingAttempt",
+			Wrapper:        reflect.TypeFor[*TrackingAttemptScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TrackingAttemptUpdate](), reflect.TypeFor[*TrackingAttemptUpdateOne](), reflect.TypeFor[*TrackingAttemptScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TrackingAttempt.Query().Where(trackingattempt.WorkspaceID(ws)).Order(Asc(trackingattempt.FieldID)).IDs(ctx)
 			},
@@ -4395,14 +5707,20 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.TrackingAttempt().Delete().Where(trackingattempt.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.TrackingAttempt.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.TrackingAttempt().Create()
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
 				b.SetRequestID(src.RequestID)
 				b.SetSource(src.Source)
@@ -4416,8 +5734,14 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.VisitorID).IsZero() {
 					b.SetVisitorID(src.VisitorID)
 				}
-				if src.EventSourceID != nil {
-					b.SetEventSourceID(remap("EventSource", *src.EventSourceID))
+				{
+					var stored int64
+					if src.EventSourceID != nil {
+						stored = *src.EventSourceID
+					}
+					if to := remap("event_source", "EventSource", stored); to != 0 {
+						b.SetEventSourceID(to)
+					}
 				}
 				if !reflect.ValueOf(src.SubjectID).IsZero() {
 					b.SetSubjectID(src.SubjectID)
@@ -4438,6 +5762,20 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.IdentityVerification).IsZero() {
 					b.SetIdentityVerification(src.IdentityVerification)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.TrackingAttempt().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(trackingattempt.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4446,13 +5784,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.TrackingAttempt().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "event_source", Target: "EventSource",
+					Name: "event_source", Target: "EventSource", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.TrackingAttempt().UpdateOneID(id).SetEventSourceID(target).Exec(ctx)
 					},
@@ -4460,10 +5798,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["TrackingDomain"],
-			Name:         "TrackingDomain",
-			Wrapper:      reflect.TypeFor[*TrackingDomainScoped](),
-			AuditActions: []string{"tracking_domain.create", "tracking_domain.update", "tracking_domain.delete"},
+			Kind:           Kinds["TrackingDomain"],
+			Name:           "TrackingDomain",
+			Wrapper:        reflect.TypeFor[*TrackingDomainScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TrackingDomainUpdate](), reflect.TypeFor[*TrackingDomainUpdateOne](), reflect.TypeFor[*TrackingDomainScopedUpdateOne]()},
+			AuditActions:   []string{"tracking_domain.create", "tracking_domain.update", "tracking_domain.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TrackingDomain.Query().Where(trackingdomain.WorkspaceID(ws)).Order(Asc(trackingdomain.FieldID)).IDs(ctx)
 			},
@@ -4482,7 +5821,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.TrackingDomain().Delete().Where(trackingdomain.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.TrackingDomain.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -4504,6 +5843,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.StateChangedAt != nil {
 					b.SetStateChangedAt(*src.StateChangedAt)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.TrackingDomain().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(trackingdomain.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4513,10 +5866,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Unsubscribe"],
-			Name:         "Unsubscribe",
-			Wrapper:      reflect.TypeFor[*UnsubscribeScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Unsubscribe"],
+			Name:           "Unsubscribe",
+			Wrapper:        reflect.TypeFor[*UnsubscribeScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*UnsubscribeUpdate](), reflect.TypeFor[*UnsubscribeUpdateOne](), reflect.TypeFor[*UnsubscribeScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(ws)).Order(Asc(unsubscribe.FieldID)).IDs(ctx)
 			},
@@ -4535,7 +5889,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Unsubscribe().Delete().Where(unsubscribe.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Unsubscribe.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -4544,14 +5898,40 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetSendingSource(src.SendingSource)
-				if src.AutomationID != nil {
-					b.SetAutomationID(remap("Automation", *src.AutomationID))
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
 				}
 				if src.Via != nil {
 					b.SetVia(*src.Via)
 				}
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Unsubscribe().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(unsubscribe.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -4561,13 +5941,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Unsubscribe().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "automation", Target: "Automation",
+					Name: "automation", Target: "Automation", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Unsubscribe().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
 					},
@@ -4575,10 +5955,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["Usage"],
-			Name:         "Usage",
-			Wrapper:      reflect.TypeFor[*UsageScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Usage"],
+			Name:           "Usage",
+			Wrapper:        reflect.TypeFor[*UsageScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*UsageUpdate](), reflect.TypeFor[*UsageUpdateOne](), reflect.TypeFor[*UsageScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Usage.Query().Where(usage.WorkspaceID(ws)).Order(Asc(usage.FieldID)).IDs(ctx)
 			},
@@ -4597,7 +5978,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Usage().Delete().Where(usage.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Usage.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -4610,6 +5991,20 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetFinalizedAt(*src.FinalizedAt)
 				}
 				b.SetComputedAt(src.ComputedAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Usage().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(usage.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4619,10 +6014,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["Visitor"],
-			Name:         "Visitor",
-			Wrapper:      reflect.TypeFor[*VisitorScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["Visitor"],
+			Name:           "Visitor",
+			Wrapper:        reflect.TypeFor[*VisitorScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*VisitorUpdate](), reflect.TypeFor[*VisitorUpdateOne](), reflect.TypeFor[*VisitorScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Visitor.Query().Where(visitor.WorkspaceID(ws)).Order(Asc(visitor.FieldID)).IDs(ctx)
 			},
@@ -4641,20 +6037,46 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.Visitor().Delete().Where(visitor.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.Visitor.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.Visitor().Create()
 				b.SetVisitorID(src.VisitorID)
-				if src.EventSourceID != nil {
-					b.SetEventSourceID(remap("EventSource", *src.EventSourceID))
+				{
+					var stored int64
+					if src.EventSourceID != nil {
+						stored = *src.EventSourceID
+					}
+					if to := remap("event_source", "EventSource", stored); to != 0 {
+						b.SetEventSourceID(to)
+					}
 				}
-				if src.ContactID != nil {
-					b.SetContactID(remap("Contact", *src.ContactID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
 				}
 				b.SetLastSeenAt(src.LastSeenAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Visitor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(visitor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4663,19 +6085,19 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "bindings", Target: "Binding",
+					Name: "bindings", Target: "Binding", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Visitor().UpdateOneID(id).AddBindingIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "start_tokens", Target: "StartToken",
+					Name: "start_tokens", Target: "StartToken", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Visitor().UpdateOneID(id).AddStartTokenIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "contact", Target: "Contact",
+					Name: "contact", Target: "Contact", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Visitor().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
@@ -4683,10 +6105,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["WebhookAttempt"],
-			Name:         "WebhookAttempt",
-			Wrapper:      reflect.TypeFor[*WebhookAttemptScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["WebhookAttempt"],
+			Name:           "WebhookAttempt",
+			Wrapper:        reflect.TypeFor[*WebhookAttemptScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookAttemptUpdate](), reflect.TypeFor[*WebhookAttemptUpdateOne](), reflect.TypeFor[*WebhookAttemptScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WebhookAttempt.Query().Where(webhookattempt.WorkspaceID(ws)).Order(Asc(webhookattempt.FieldID)).IDs(ctx)
 			},
@@ -4705,13 +6128,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.WebhookAttempt().Delete().Where(webhookattempt.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.WebhookAttempt.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.WebhookAttempt().Create()
-				b.SetWebhookEndpointID(remap("WebhookEndpoint", src.WebhookEndpointID))
+				b.SetWebhookEndpointID(remap("webhook_endpoint", "WebhookEndpoint", src.WebhookEndpointID))
 				b.SetDeliveryID(src.DeliveryID)
 				b.SetEventType(src.EventType)
 				if src.HTTPStatus != nil {
@@ -4719,6 +6142,20 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.ErrorKind != nil {
 					b.SetErrorKind(*src.ErrorKind)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.WebhookAttempt().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(webhookattempt.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -4729,10 +6166,11 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:         Kinds["WebhookEndpoint"],
-			Name:         "WebhookEndpoint",
-			Wrapper:      reflect.TypeFor[*WebhookEndpointScoped](),
-			AuditActions: []string{"webhook_endpoint.create", "webhook_endpoint.update", "webhook_endpoint.delete"},
+			Kind:           Kinds["WebhookEndpoint"],
+			Name:           "WebhookEndpoint",
+			Wrapper:        reflect.TypeFor[*WebhookEndpointScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookEndpointUpdate](), reflect.TypeFor[*WebhookEndpointUpdateOne](), reflect.TypeFor[*WebhookEndpointScopedUpdateOne]()},
+			AuditActions:   []string{"webhook_endpoint.create", "webhook_endpoint.update", "webhook_endpoint.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WebhookEndpoint.Query().Where(webhookendpoint.WorkspaceID(ws)).Order(Asc(webhookendpoint.FieldID)).IDs(ctx)
 			},
@@ -4751,7 +6189,7 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.WebhookEndpoint().Delete().Where(webhookendpoint.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.WebhookEndpoint.Get(ctx, id)
 				if err != nil {
 					return 0, err
@@ -4773,6 +6211,20 @@ func ScopedEntities() []*ScopedEntity {
 				if src.DisabledReason != nil {
 					b.SetDisabledReason(*src.DisabledReason)
 				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.WebhookEndpoint().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(webhookendpoint.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -4781,13 +6233,13 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "attempts", Target: "WebhookAttempt",
+					Name: "attempts", Target: "WebhookAttempt", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.WebhookEndpoint().UpdateOneID(id).AddAttemptIDs(target).Exec(ctx)
 					},
 				},
 				{
-					Name: "health", Target: "WebhookEndpointHealth",
+					Name: "health", Target: "WebhookEndpointHealth", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.WebhookEndpoint().UpdateOneID(id).SetHealthID(target).Exec(ctx)
 					},
@@ -4795,10 +6247,11 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:         Kinds["WebhookEndpointHealth"],
-			Name:         "WebhookEndpointHealth",
-			Wrapper:      reflect.TypeFor[*WebhookEndpointHealthScoped](),
-			AuditActions: []string{},
+			Kind:           Kinds["WebhookEndpointHealth"],
+			Name:           "WebhookEndpointHealth",
+			Wrapper:        reflect.TypeFor[*WebhookEndpointHealthScoped](),
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookEndpointHealthUpdate](), reflect.TypeFor[*WebhookEndpointHealthUpdateOne](), reflect.TypeFor[*WebhookEndpointHealthScopedUpdateOne]()},
+			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WebhookEndpointHealth.Query().Where(webhookendpointhealth.WorkspaceID(ws)).Order(Asc(webhookendpointhealth.FieldID)).IDs(ctx)
 			},
@@ -4817,13 +6270,13 @@ func ScopedEntities() []*ScopedEntity {
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
 				return s.WebhookEndpointHealth().Delete().Where(webhookendpointhealth.ID(id)).Exec(ctx)
 			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.WebhookEndpointHealth.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
 				b := s.WebhookEndpointHealth().Create()
-				b.SetWebhookEndpointID(remap("WebhookEndpoint", src.WebhookEndpointID))
+				b.SetWebhookEndpointID(remap("webhook_endpoint", "WebhookEndpoint", src.WebhookEndpointID))
 				if src.ConsecutiveFailures != nil {
 					b.SetConsecutiveFailures(*src.ConsecutiveFailures)
 				}
@@ -4838,6 +6291,20 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.LastFailureAt != nil {
 					b.SetLastFailureAt(*src.LastFailureAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.WebhookEndpointHealth().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(webhookendpointhealth.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

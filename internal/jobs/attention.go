@@ -21,15 +21,15 @@ type AttentionTickWorker struct {
 	river.WorkerDefaults[AttentionTickArgs]
 
 	endpoints *webhookendpoints.Module
-	client    *ent.Client
+	unscoped  *ent.Unscoped
 }
 
-func NewAttentionTickWorker(client *ent.Client, endpoints *webhookendpoints.Module) *AttentionTickWorker {
-	return &AttentionTickWorker{client: client, endpoints: endpoints}
+func NewAttentionTickWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module) *AttentionTickWorker {
+	return &AttentionTickWorker{unscoped: unscoped, endpoints: endpoints}
 }
 
 func (w *AttentionTickWorker) Work(ctx context.Context, _ *river.Job[AttentionTickArgs]) error {
-	ids, err := w.endpoints.AttentionDue(ctx, w.client)
+	ids, err := w.endpoints.AttentionDue(ctx, w.unscoped)
 	if err != nil {
 		return err
 	}

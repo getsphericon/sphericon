@@ -82,7 +82,7 @@ func TestSendLeavesTheBroadcastADraftWhenTheJobCannotBeQueued(t *testing.T) {
 	_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID))
 
 	require.ErrorIs(t, err, boom)
-	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status)
 }
 
 // The claim and the job are one transaction, so a request that dies with its queue cannot
@@ -96,7 +96,7 @@ func TestSendLeavesTheBroadcastADraftWhenTheQueueAndTheRequestFailTogether(t *te
 	_, err := testhelper.Module[*broadcasts.Module](env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID))
 
 	require.Error(t, err)
-	got := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, got.Status, "a Broadcast whose job was never queued must not stay claimed")
 }
 
@@ -128,7 +128,7 @@ func TestScheduleLeavesTheBroadcastADraftWithNoTimeWhenTheJobCannotBeQueued(t *t
 	_, err := testhelper.Module[*broadcasts.Module](env).Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
 
 	require.ErrorIs(t, err, boom)
-	got := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, got.Status)
 	assert.Nil(t, got.ScheduledAt)
 }
@@ -177,8 +177,8 @@ func TestTheTableNamesWhyAStatusRefusesAMove(t *testing.T) {
 	require.ErrorIs(t, schedule(fixtures.BroadcastArchivedID, revision(fixtures.BroadcastArchivedID)), broadcasts.ErrArchived)
 	require.ErrorIs(t, send(fixtures.BroadcastDraftID, revision(fixtures.BroadcastDraftID)+1), broadcasts.ErrRevisionChanged)
 	require.ErrorIs(t, schedule(fixtures.BroadcastScheduledID, revision(fixtures.BroadcastScheduledID)+1), broadcasts.ErrRevisionChanged)
-	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status)
-	assert.Equal(t, broadcast.StatusScheduled, env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastScheduledID).Status)
+	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusScheduled, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastScheduledID).Status)
 }
 
 func TestUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {
@@ -190,7 +190,7 @@ func TestUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {
 
 	assert.Equal(t, broadcast.StatusDraft, b.Status)
 	assert.Nil(t, b.ScheduledAt)
-	got := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastScheduledID)
+	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastScheduledID)
 	assert.Equal(t, broadcast.StatusDraft, got.Status)
 	assert.Nil(t, got.ScheduledAt)
 }

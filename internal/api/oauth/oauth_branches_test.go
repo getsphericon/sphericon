@@ -62,11 +62,11 @@ func TestAnExpiredCodeCannotBeExchanged(t *testing.T) {
 	code := consent(t, env, approval("contacts:read", false)).Query().Get("code")
 	hash := credentials.HashSecret(code)
 	expiresAt := time.Now().Add(-time.Minute)
-	require.NoError(t, env.DB.OAuthCode.Update().
+	require.NoError(t, env.Unscoped.OAuthCode.Update().
 		Where(oauthcode.CodeHash(hash)).
 		SetExpiresAt(expiresAt).
 		Exec(t.Context()))
-	expiredCode, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeHash(hash)).Only(t.Context())
+	expiredCode, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeHash(hash)).Only(t.Context())
 	require.NoError(t, err)
 	require.WithinDuration(t, expiresAt, expiredCode.ExpiresAt, time.Millisecond)
 
@@ -76,7 +76,7 @@ func TestAnExpiredCodeCannotBeExchanged(t *testing.T) {
 	refusal := errorOf(t, rec)
 	assert.Equal(t, "invalid_grant", refusal)
 	assert.NotContains(t, rec.Body.String(), "access_token")
-	used, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeHash(hash), oauthcode.UsedAtNotNil()).Exist(t.Context())
+	used, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeHash(hash), oauthcode.UsedAtNotNil()).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, used, "an expired code is not consumed")
 }
@@ -128,7 +128,7 @@ func TestStorageFailureIsAServerError(t *testing.T) {
 	mux := http.NewServeMux()
 	closed := testhelper.ClosedClient(t)
 	clients := oauthclients.New(closed, oauthclients.NewFetcher(webhook.Allowlist{}), nil, time.Now)
-	oauth.New(apitokens.New(closed, nil, clients, "", time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
+	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), nil, clients, "", time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
 	do := func(req *http.Request) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)

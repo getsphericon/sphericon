@@ -21,11 +21,11 @@ const ReminderLead = 24 * time.Hour
 // events.SecondFactorReminderDue in its transaction, so a concurrent or repeated call never
 // reminds twice and the reminder's Notice exists iff the claim commits (ADR 0105). A reminder from
 // an earlier grace (the requirement switched off and on again) does not count. It lists the
-// Memberships of every Workspace, so it works on the raw client; each claim is scoped to the
+// Memberships of every Workspace, so it takes the access across Workspaces u; each claim is scoped to the
 // Workspace of the Membership it loaded.
-func (m *Module) RemindDeadlines(ctx context.Context) error {
+func (m *Module) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
 	now := m.now()
-	members, err := m.ent.Membership.Query().
+	members, err := u.Membership.Query().
 		Where(membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
 		WithWorkspace().
 		All(ctx)
@@ -42,7 +42,7 @@ func (m *Module) RemindDeadlines(ctx context.Context) error {
 		if !ok || now.Before(deadline.Add(-ReminderLead)) || !now.Before(deadline) {
 			continue
 		}
-		if err := m.remindOnce(ctx, m.ent.Scoped(ms.WorkspaceID), ms, deadline); err != nil {
+		if err := m.remindOnce(ctx, u.Scoped(ms.WorkspaceID), ms, deadline); err != nil {
 			errs = append(errs, err)
 		}
 	}

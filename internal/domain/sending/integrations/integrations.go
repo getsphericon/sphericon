@@ -585,7 +585,7 @@ func HoldsWebhook(row *ent.Integration) bool {
 // Nor is a bot connected again since, which a kept Integration of any Workspace now holds: deleting
 // its webhook would take the new Integration's (ADR 0145). That read crosses Workspaces, so it
 // takes the job's raw client; an error of the read is returned for the job to retry.
-func (m *Module) ReleaseWebhook(ctx context.Context, client *ent.Client, row *ent.Integration) error {
+func (m *Module) ReleaseWebhook(ctx context.Context, client *ent.Unscoped, row *ent.Integration) error {
 	held := heldOf(row.Provider)
 	if held == nil || row.DiscardedAt == nil {
 		return nil

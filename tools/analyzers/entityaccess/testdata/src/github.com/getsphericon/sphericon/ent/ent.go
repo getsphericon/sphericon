@@ -38,7 +38,49 @@ func (*TagClient) UpdateOneID(int64) *TagUpdate    { return &TagUpdate{} }
 func (*TagClient) DeleteOneID(int64) *TagDeleteOne { return &TagDeleteOne{} }
 func (*TagClient) Query() *TagQuery                { return &TagQuery{} }
 
-type Client struct{ Tag *TagClient }
+type Client struct {
+	Tag    *TagClient
+	Widget *WidgetClient
+	Person *PersonClient
+}
+
+type Tx struct {
+	Tag    *TagClient
+	Widget *WidgetClient
+	Person *PersonClient
+}
+
+func (*Tx) Client() *Client { return &Client{} }
+
+// Unscoped has the entity clients as fields of its own and holds the raw client privately, as the
+// generated one does.
+type Unscoped struct {
+	c      *Client
+	Tag    *TagClient
+	Widget *WidgetClient
+	Person *PersonClient
+}
+
+func NewUnscoped(c *Client) *Unscoped {
+	return &Unscoped{c: c, Tag: c.Tag, Widget: c.Widget, Person: c.Person}
+}
+
+// Widget is a Workspace-owned entity and Person one of no Workspace, as Kinds says.
+type WidgetClient struct{}
+
+type PersonClient struct{}
+
+type SchemaKind struct{ WorkspaceOwned bool }
+
+type Kind struct {
+	SchemaKind
+	Table string
+}
+
+var Kinds = map[string]Kind{
+	"Widget": {Table: "widgets", SchemaKind: SchemaKind{WorkspaceOwned: true}},
+	"Person": {Table: "people", SchemaKind: SchemaKind{}},
+}
 
 type Workspace struct{}
 

@@ -50,7 +50,7 @@ func agentConnectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string
 	t.Helper()
 	parsed := credentials.APIToken.Parse(accessToken)
 	require.NotNil(t, parsed, "an access token is an API token")
-	row, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(t.Context())
+	row, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(t.Context())
 	require.NoError(t, err)
 	return row
 }
@@ -58,7 +58,7 @@ func agentConnectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string
 // agentConnection is the fixture Agent connection with the id, as it is stored now.
 func agentConnection(t *testing.T, env *testhelper.TestEnv, id int64) *ent.ApiToken {
 	t.Helper()
-	return env.DB.ApiToken.GetX(t.Context(), id)
+	return env.Unscoped.ApiToken.GetX(t.Context(), id)
 }
 
 // The access tokens of the fixture Agent connections (fixtures/api_tokens.yml), as the client was issued
@@ -116,7 +116,7 @@ func TestAnExpiredAccessTokenIsRefused(t *testing.T) {
 	require.NotEqual(t, http.StatusUnauthorized, live)
 
 	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
-	_, err := env.DB.ApiToken.UpdateOneID(row.ID).SetExpiresAt(row.CreatedAt.Add(-time.Minute)).Save(t.Context())
+	_, err := env.Unscoped.ApiToken.UpdateOneID(row.ID).SetExpiresAt(row.CreatedAt.Add(-time.Minute)).Save(t.Context())
 	require.NoError(t, err)
 
 	expired := mcpStatus(t, env, valsAgentConnection)

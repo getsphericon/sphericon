@@ -25,7 +25,7 @@ func setup(t *testing.T) (*testhelper.TestEnv, *joindomains.Module, *dnstest.Zon
 	t.Helper()
 	zone := dnstest.NewZone(t)
 	env := testhelper.Setup(t, testhelper.WithTXTLookup(zone.LookupTXT))
-	return env, joindomains.New(env.DB, env.Bus, zone.LookupTXT, time.Now), zone
+	return env, joindomains.New(env.Unscoped, env.Bus, zone.LookupTXT, time.Now), zone
 }
 
 func acting(env *testhelper.TestEnv, workspaceID int64) *ent.Scoped {
@@ -50,7 +50,7 @@ func TestAddRefusesADomainTheWorkspaceHas(t *testing.T) {
 // joindomain_domain refuses the late one with ErrHeldElsewhere, and its claim stays pending.
 func TestVerifyLosesToAWorkspaceThatVerifiedInBetween(t *testing.T) {
 	env, m, zone := setup(t)
-	claim, err := env.DB.JoinDomain.Get(t.Context(), fixtures.JoinDomainGlobexHeldClaimID)
+	claim, err := env.Unscoped.JoinDomain.Get(t.Context(), fixtures.JoinDomainGlobexHeldClaimID)
 	require.NoError(t, err)
 	record := joindomains.RecordOf(claim)
 	// Only Globex publishes: Acme's hold is stale, so the domain moves to Globex.
@@ -76,9 +76,9 @@ func TestRecheckLeavesAVerificationMadeSinceItsRead(t *testing.T) {
 	lookup := goneOnLookup(zone, joindomains.RecordOf(acme).Host, 1, func(ctx context.Context) error {
 		return handedOverAndBack(ctx, t, env, zone, m, acme, globex)
 	})
-	m = joindomains.New(env.DB, env.Bus, lookup, time.Now)
+	m = joindomains.New(env.Unscoped, env.Bus, lookup, time.Now)
 
-	flipped, err := m.Recheck(t.Context(), acme.ID)
+	flipped, err := m.Recheck(t.Context(), env.DB.Scoped(acme.WorkspaceID), acme.ID)
 
 	require.NoError(t, err)
 	assert.False(t, flipped, "the stale Recheck reverts nothing")
@@ -101,7 +101,7 @@ func TestVerifyLeavesAHolderVerifiedAgainSinceItsRead(t *testing.T) {
 	lookup := goneOnLookup(zone, record.Host, 2, func(ctx context.Context) error {
 		return revertedAndVerifiedAgain(ctx, t, env, zone, m, acme)
 	})
-	m = joindomains.New(env.DB, env.Bus, lookup, time.Now)
+	m = joindomains.New(env.Unscoped, env.Bus, lookup, time.Now)
 
 	_, err := m.Verify(t.Context(), acting(env, fixtures.GlobexID), globex.ID)
 
@@ -116,7 +116,7 @@ func TestVerifyLeavesAHolderVerifiedAgainSinceItsRead(t *testing.T) {
 // Workspace, and the domain stays as the first one verified it.
 func TestVerifyThatReadTheClaimBeforeAConcurrentVerifyIsRefused(t *testing.T) {
 	env, _, zone := setup(t)
-	pending, err := env.DB.JoinDomain.Get(t.Context(), fixtures.JoinDomainPendingID)
+	pending, err := env.Unscoped.JoinDomain.Get(t.Context(), fixtures.JoinDomainPendingID)
 	require.NoError(t, err)
 	record := joindomains.RecordOf(pending)
 	zone.PublishTXT(t, record.Host, record.Value)
@@ -125,7 +125,7 @@ func TestVerifyThatReadTheClaimBeforeAConcurrentVerifyIsRefused(t *testing.T) {
 		_, err := m.Verify(ctx, acting(env, fixtures.AcmeID), pending.ID)
 		return err
 	}, zone.LookupTXT)
-	m = joindomains.New(env.DB, env.Bus, lookup, time.Now)
+	m = joindomains.New(env.Unscoped, env.Bus, lookup, time.Now)
 
 	_, err = m.Verify(t.Context(), acting(env, fixtures.AcmeID), pending.ID)
 
@@ -139,7 +139,7 @@ func TestVerifyThatReadTheClaimBeforeAConcurrentVerifyIsRefused(t *testing.T) {
 // writes in the refused check's transaction and rolls back with it, so only the refusal is asserted.
 func TestVerifyWhoseWriteLosesToAConcurrentVerifyIsRefused(t *testing.T) {
 	env, m, zone := setup(t)
-	pending, err := env.DB.JoinDomain.Get(t.Context(), fixtures.JoinDomainPendingID)
+	pending, err := env.Unscoped.JoinDomain.Get(t.Context(), fixtures.JoinDomainPendingID)
 	require.NoError(t, err)
 	record := joindomains.RecordOf(pending)
 	zone.PublishTXT(t, record.Host, record.Value)
@@ -165,7 +165,7 @@ func globexVerifies(_ context.Context, m ent.Mutation) bool {
 // first, as a concurrent check that found its record would.
 func heldAgainJustBefore(next ent.Mutator) ent.Mutator {
 	return hook.JoinDomainFunc(func(ctx context.Context, m *ent.JoinDomainMutation) (ent.Value, error) {
-		if err := m.Client().JoinDomain.UpdateOneID(fixtures.JoinDomainAcmeHeldID).SetVerifiedAt(time.Now()).Exec(ctx); err != nil {
+		if err := testhelper.UnscopedOf(m.Client()).JoinDomain.UpdateOneID(fixtures.JoinDomainAcmeHeldID).SetVerifiedAt(time.Now()).Exec(ctx); err != nil {
 			return nil, err
 		}
 		return next.Mutate(ctx, m)
@@ -176,9 +176,9 @@ func heldAgainJustBefore(next ent.Mutator) ent.Mutator {
 // Globex's, pending. Neither record is published.
 func heldClaims(t *testing.T, env *testhelper.TestEnv) (acme, globex *ent.JoinDomain) {
 	t.Helper()
-	acme, err := env.DB.JoinDomain.Get(t.Context(), fixtures.JoinDomainAcmeHeldID)
+	acme, err := env.Unscoped.JoinDomain.Get(t.Context(), fixtures.JoinDomainAcmeHeldID)
 	require.NoError(t, err)
-	globex, err = env.DB.JoinDomain.Get(t.Context(), fixtures.JoinDomainGlobexHeldClaimID)
+	globex, err = env.Unscoped.JoinDomain.Get(t.Context(), fixtures.JoinDomainGlobexHeldClaimID)
 	require.NoError(t, err)
 	return acme, globex
 }
@@ -186,7 +186,7 @@ func heldClaims(t *testing.T, env *testhelper.TestEnv) (acme, globex *ent.JoinDo
 // reread is the claim's row as it is stored now.
 func reread(t *testing.T, env *testhelper.TestEnv, claim *ent.JoinDomain) *ent.JoinDomain {
 	t.Helper()
-	row, err := env.DB.JoinDomain.Get(t.Context(), claim.ID)
+	row, err := env.Unscoped.JoinDomain.Get(t.Context(), claim.ID)
 	require.NoError(t, err)
 	return row
 }
@@ -238,7 +238,7 @@ func handedOverAndBack(ctx context.Context, t *testing.T, env *testhelper.TestEn
 // then Acme publish it and verify the domain anew.
 func revertedAndVerifiedAgain(ctx context.Context, t *testing.T, env *testhelper.TestEnv, zone *dnstest.Zone, m *joindomains.Module, acme *ent.JoinDomain) error {
 	t.Helper()
-	if _, err := m.Recheck(ctx, acme.ID); err != nil {
+	if _, err := m.Recheck(ctx, env.DB.Scoped(acme.WorkspaceID), acme.ID); err != nil {
 		return err
 	}
 	record := joindomains.RecordOf(acme)
@@ -268,7 +268,7 @@ func verifiedOnceJustBefore() ent.Hook {
 				return next.Mutate(ctx, m)
 			}
 			done = true
-			if err := m.Client().JoinDomain.UpdateOneID(fixtures.JoinDomainPendingID).SetVerifiedAt(time.Now()).Exec(ctx); err != nil {
+			if err := testhelper.UnscopedOf(m.Client()).JoinDomain.UpdateOneID(fixtures.JoinDomainPendingID).SetVerifiedAt(time.Now()).Exec(ctx); err != nil {
 				return nil, err
 			}
 			return next.Mutate(ctx, m)
@@ -295,7 +295,7 @@ func TestVerifyOfADomainVerifiedHereLooksNothingUp(t *testing.T) {
 func TestRecheckOfAPendingDomainChangesNothing(t *testing.T) {
 	env, m, _ := setup(t)
 
-	lost, err := m.Recheck(t.Context(), fixtures.JoinDomainPendingID)
+	lost, err := m.Recheck(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.JoinDomainPendingID)
 
 	require.NoError(t, err)
 	assert.False(t, lost)

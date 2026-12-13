@@ -757,18 +757,6 @@ func (u *EventUpsert) UpdateUpdatedAt() *EventUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EventUpsert) SetWorkspaceID(v int64) *EventUpsert {
-	u.Set(event.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EventUpsert) UpdateWorkspaceID() *EventUpsert {
-	u.SetExcluded(event.FieldWorkspaceID)
-	return u
-}
-
 // SetSourceID sets the "source_id" field.
 func (u *EventUpsert) SetSourceID(v string) *EventUpsert {
 	u.Set(event.FieldSourceID, v)
@@ -1023,6 +1011,9 @@ func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(event.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(event.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Action(); exists {
 			s.SetIgnore(event.FieldAction)
 		}
@@ -1089,20 +1080,6 @@ func (u *EventUpsertOne) SetUpdatedAt(v time.Time) *EventUpsertOne {
 func (u *EventUpsertOne) UpdateUpdatedAt() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EventUpsertOne) SetWorkspaceID(v int64) *EventUpsertOne {
-	return u.Update(func(s *EventUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EventUpsertOne) UpdateWorkspaceID() *EventUpsertOne {
-	return u.Update(func(s *EventUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1564,6 +1541,9 @@ func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(event.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(event.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Action(); exists {
 				s.SetIgnore(event.FieldAction)
 			}
@@ -1631,20 +1611,6 @@ func (u *EventUpsertBulk) SetUpdatedAt(v time.Time) *EventUpsertBulk {
 func (u *EventUpsertBulk) UpdateUpdatedAt() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EventUpsertBulk) SetWorkspaceID(v int64) *EventUpsertBulk {
-	return u.Update(func(s *EventUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EventUpsertBulk) UpdateWorkspaceID() *EventUpsertBulk {
-	return u.Update(func(s *EventUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

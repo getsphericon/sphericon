@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // OAuthCodeUpdate is the builder for updating OAuthCode entities.
@@ -36,20 +35,6 @@ func (_u *OAuthCodeUpdate) Where(ps ...predicate.OAuthCode) *OAuthCodeUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OAuthCodeUpdate) SetUpdatedAt(v time.Time) *OAuthCodeUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OAuthCodeUpdate) SetWorkspaceID(v int64) *OAuthCodeUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OAuthCodeUpdate) SetNillableWorkspaceID(v *int64) *OAuthCodeUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -127,11 +112,6 @@ func (_u *OAuthCodeUpdate) SetNillableMembershipID(v *int64) *OAuthCodeUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OAuthCodeUpdate) SetWorkspace(v *Workspace) *OAuthCodeUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetClient sets the "client" edge to the OAuthClient entity.
 func (_u *OAuthCodeUpdate) SetClient(v *OAuthClient) *OAuthCodeUpdate {
 	return _u.SetClientID(v.ID)
@@ -145,12 +125,6 @@ func (_u *OAuthCodeUpdate) SetMembership(v *Membership) *OAuthCodeUpdate {
 // Mutation returns the OAuthCodeMutation object of the builder.
 func (_u *OAuthCodeUpdate) Mutation() *OAuthCodeMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OAuthCodeUpdate) ClearWorkspace() *OAuthCodeUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearClient clears the "client" edge to the OAuthClient entity.
@@ -253,35 +227,6 @@ func (_u *OAuthCodeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(oauthcode.FieldUsedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthcode.WorkspaceTable,
-			Columns: []string{oauthcode.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthcode.WorkspaceTable,
-			Columns: []string{oauthcode.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ClientCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -368,20 +313,6 @@ func (_u *OAuthCodeUpdateOne) SetUpdatedAt(v time.Time) *OAuthCodeUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OAuthCodeUpdateOne) SetWorkspaceID(v int64) *OAuthCodeUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OAuthCodeUpdateOne) SetNillableWorkspaceID(v *int64) *OAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetScopes sets the "scopes" field.
 func (_u *OAuthCodeUpdateOne) SetScopes(v []string) *OAuthCodeUpdateOne {
 	_u.mutation.SetScopes(v)
@@ -456,11 +387,6 @@ func (_u *OAuthCodeUpdateOne) SetNillableMembershipID(v *int64) *OAuthCodeUpdate
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OAuthCodeUpdateOne) SetWorkspace(v *Workspace) *OAuthCodeUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetClient sets the "client" edge to the OAuthClient entity.
 func (_u *OAuthCodeUpdateOne) SetClient(v *OAuthClient) *OAuthCodeUpdateOne {
 	return _u.SetClientID(v.ID)
@@ -474,12 +400,6 @@ func (_u *OAuthCodeUpdateOne) SetMembership(v *Membership) *OAuthCodeUpdateOne {
 // Mutation returns the OAuthCodeMutation object of the builder.
 func (_u *OAuthCodeUpdateOne) Mutation() *OAuthCodeMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OAuthCodeUpdateOne) ClearWorkspace() *OAuthCodeUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearClient clears the "client" edge to the OAuthClient entity.
@@ -611,35 +531,6 @@ func (_u *OAuthCodeUpdateOne) sqlSave(ctx context.Context) (_node *OAuthCode, er
 	}
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(oauthcode.FieldUsedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthcode.WorkspaceTable,
-			Columns: []string{oauthcode.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthcode.WorkspaceTable,
-			Columns: []string{oauthcode.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ClientCleared() {
 		edge := &sqlgraph.EdgeSpec{

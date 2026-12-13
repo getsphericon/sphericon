@@ -25,7 +25,7 @@ func TestSiteContactsEraseIsRefusedForMembers(t *testing.T) {
 	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	still, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).Exist(ctx)
+	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, still)
 }
@@ -40,7 +40,7 @@ func TestSiteContactsDeleteByOwnerErases(t *testing.T) {
 	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactLiamID)})
 	require.NoError(t, err)
 
-	msg, err := env.DB.OutboundMessage.Get(ctx, fixtures.OutboundMessageWelcomeID)
+	msg, err := env.Unscoped.OutboundMessage.Get(ctx, fixtures.OutboundMessageWelcomeID)
 	require.NoError(t, err)
 	assert.Empty(t, msg.Destination, "the delivery record no longer carries the address")
 	assert.Nil(t, msg.ContactID)

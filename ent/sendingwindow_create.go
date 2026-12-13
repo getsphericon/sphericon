@@ -538,18 +538,6 @@ func (u *SendingWindowUpsert) UpdateUpdatedAt() *SendingWindowUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingWindowUpsert) SetWorkspaceID(v int64) *SendingWindowUpsert {
-	u.Set(sendingwindow.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingWindowUpsert) UpdateWorkspaceID() *SendingWindowUpsert {
-	u.SetExcluded(sendingwindow.FieldWorkspaceID)
-	return u
-}
-
 // SetMondayOpens sets the "monday_opens" field.
 func (u *SendingWindowUpsert) SetMondayOpens(v int) *SendingWindowUpsert {
 	u.Set(sendingwindow.FieldMondayOpens, v)
@@ -906,6 +894,9 @@ func (u *SendingWindowUpsertOne) UpdateNewValues() *SendingWindowUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(sendingwindow.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(sendingwindow.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Channel(); exists {
 			s.SetIgnore(sendingwindow.FieldChannel)
 		}
@@ -954,20 +945,6 @@ func (u *SendingWindowUpsertOne) SetUpdatedAt(v time.Time) *SendingWindowUpsertO
 func (u *SendingWindowUpsertOne) UpdateUpdatedAt() *SendingWindowUpsertOne {
 	return u.Update(func(s *SendingWindowUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingWindowUpsertOne) SetWorkspaceID(v int64) *SendingWindowUpsertOne {
-	return u.Update(func(s *SendingWindowUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingWindowUpsertOne) UpdateWorkspaceID() *SendingWindowUpsertOne {
-	return u.Update(func(s *SendingWindowUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1548,6 +1525,9 @@ func (u *SendingWindowUpsertBulk) UpdateNewValues() *SendingWindowUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(sendingwindow.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(sendingwindow.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Channel(); exists {
 				s.SetIgnore(sendingwindow.FieldChannel)
 			}
@@ -1597,20 +1577,6 @@ func (u *SendingWindowUpsertBulk) SetUpdatedAt(v time.Time) *SendingWindowUpsert
 func (u *SendingWindowUpsertBulk) UpdateUpdatedAt() *SendingWindowUpsertBulk {
 	return u.Update(func(s *SendingWindowUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingWindowUpsertBulk) SetWorkspaceID(v int64) *SendingWindowUpsertBulk {
-	return u.Update(func(s *SendingWindowUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingWindowUpsertBulk) UpdateWorkspaceID() *SendingWindowUpsertBulk {
-	return u.Update(func(s *SendingWindowUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

@@ -78,7 +78,7 @@ func TestExternalSuppressionsCreateIsIdempotent(t *testing.T) {
 	got := gotAnswer.Response
 	assert.Equal(t, externalapi.SuppressionReasonBounce, got.Reason, "existing reason kept")
 
-	kept, err := env.DB.Suppression.Query().Where(suppression.DestinationEQ(fixtures.SuppressionGhostBounceDestination)).IDs(t.Context())
+	kept, err := env.Unscoped.Suppression.Query().Where(suppression.DestinationEQ(fixtures.SuppressionGhostBounceDestination)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.SuppressionGhostBounceID}, kept, "the fixture Suppression, and no second one")
 }
@@ -116,7 +116,7 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 		_, err := c.UnsubscribesCreate(t.Context(), in, externalapi.UnsubscribesCreateParams{})
 		require.NoError(t, err)
 	}
-	sources, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
+	sources, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{string(sendingsource.KindEverything)}, sources)
 	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)))
@@ -177,7 +177,7 @@ func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
 		}, externalapi.UnsubscribesCreateParams{})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
-	written, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
+	written, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, written)
 }

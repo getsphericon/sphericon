@@ -35,7 +35,7 @@ func publishErased(t *testing.T, env *testhelper.TestEnv) {
 // erases.
 func erasureKeys(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	keys, err := env.DB.Erasure.Query().
+	keys, err := env.Unscoped.Erasure.Query().
 		Where(erasure.WorkspaceID(fixtures.InitechID), erasure.SubjectID("user-erased")).
 		Select(erasure.FieldErasureKey).
 		Strings(t.Context())
@@ -95,7 +95,7 @@ func TestAnErasuresHashesAreStoredSealedAndSurviveARotation(t *testing.T) {
 	}))
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	stored := func() string {
-		row, err := env.DB.Erasure.Query().Where(erasure.SubjectID("user-sealed")).Only(ctx)
+		row, err := env.Unscoped.Erasure.Query().Where(erasure.SubjectID("user-sealed")).Only(ctx)
 		require.NoError(t, err)
 		require.NotNil(t, row.PhoneHashEncrypted)
 		return *row.PhoneHashEncrypted
@@ -111,7 +111,7 @@ func TestAnErasuresHashesAreStoredSealedAndSurviveARotation(t *testing.T) {
 	require.NoError(t, err)
 	rotated, err := secrets.NewCipher(rotatedKeyset)
 	require.NoError(t, err)
-	sweeps := erasures.SecretSweeps(env.DB)
+	sweeps := erasures.SecretSweeps(env.Unscoped)
 	_, err = rotated.Reencrypt(ctx, sweeps...)
 	require.NoError(t, err)
 	again, err := rotated.Reencrypt(ctx, sweeps...)

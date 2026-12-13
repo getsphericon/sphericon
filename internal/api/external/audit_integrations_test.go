@@ -21,7 +21,7 @@ import (
 // tokenActor is the actor of the one fresh token `ExternalScoped` just minted.
 func tokenActor(t *testing.T, env *testhelper.TestEnv) events.Actor {
 	t.Helper()
-	tok, err := env.DB.ApiToken.Query().Where(apitoken.Name("actor-token"), apitoken.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
+	tok, err := env.Unscoped.ApiToken.Query().Where(apitoken.Name("actor-token"), apitoken.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
 	require.NoError(t, err)
 	return events.Actor{
 		Kind: events.ActorAPIToken, ID: testhelper.ID(tok.ID), Name: tok.Name,

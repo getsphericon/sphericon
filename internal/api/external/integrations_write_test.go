@@ -211,7 +211,7 @@ func TestExternalIntegrationsAreWorkspaceIsolated(t *testing.T) {
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: globex})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	row, err := env.DB.Integration.Get(ctx, fixtures.IntegrationGlobexID)
+	row, err := env.Unscoped.Integration.Get(ctx, fixtures.IntegrationGlobexID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.IntegrationGlobexName, row.Name)
 }

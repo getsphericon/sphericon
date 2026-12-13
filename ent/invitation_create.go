@@ -422,18 +422,6 @@ func (u *InvitationUpsert) UpdateUpdatedAt() *InvitationUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *InvitationUpsert) SetWorkspaceID(v int64) *InvitationUpsert {
-	u.Set(invitation.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateWorkspaceID() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldWorkspaceID)
-	return u
-}
-
 // SetEmail sets the "email" field.
 func (u *InvitationUpsert) SetEmail(v string) *InvitationUpsert {
 	u.Set(invitation.FieldEmail, v)
@@ -544,6 +532,9 @@ func (u *InvitationUpsertOne) UpdateNewValues() *InvitationUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(invitation.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(invitation.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -586,20 +577,6 @@ func (u *InvitationUpsertOne) SetUpdatedAt(v time.Time) *InvitationUpsertOne {
 func (u *InvitationUpsertOne) UpdateUpdatedAt() *InvitationUpsertOne {
 	return u.Update(func(s *InvitationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *InvitationUpsertOne) SetWorkspaceID(v int64) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateWorkspaceID() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -893,6 +870,9 @@ func (u *InvitationUpsertBulk) UpdateNewValues() *InvitationUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(invitation.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(invitation.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -936,20 +916,6 @@ func (u *InvitationUpsertBulk) SetUpdatedAt(v time.Time) *InvitationUpsertBulk {
 func (u *InvitationUpsertBulk) UpdateUpdatedAt() *InvitationUpsertBulk {
 	return u.Update(func(s *InvitationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *InvitationUpsertBulk) SetWorkspaceID(v int64) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateWorkspaceID() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

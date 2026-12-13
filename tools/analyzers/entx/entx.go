@@ -9,9 +9,12 @@ package entx
 import (
 	"go/ast"
 	"go/constant"
+	"go/token"
 	"go/types"
 	"iter"
 	"strings"
+
+	"golang.org/x/tools/go/analysis"
 
 	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 )
@@ -198,4 +201,90 @@ func StateWrite(named *types.Named, method string) (field string, clears, ok boo
 		return f, true, true
 	}
 	return "", false, false
+}
+
+// WorkspaceOwned is the package fact of the ent package: the entities its manifest of kinds
+// (`Kinds`, ent/template/kinds.tmpl) marks Workspace-owned. `Kinds` is a variable, so go/types cannot
+// read its value from a dependent package; an analyzer that declares this fact has it exported when
+// the ent package is analysed (ExportWorkspaceOwned) and reads it in every package that imports it
+// (OwnedEntities).
+type WorkspaceOwned struct{ Entities map[string]bool }
+
+// AFact marks WorkspaceOwned as an analysis fact.
+func (*WorkspaceOwned) AFact() {}
+
+// ExportWorkspaceOwned reads the `Kinds` declaration of the ent package under analysis and exports
+// the Workspace-owned entities as a fact. It does nothing in any other package.
+func ExportWorkspaceOwned(pass *analysis.Pass) {
+	if pass.Pkg.Path() != Path {
+		return
+	}
+	owned := make(map[string]bool)
+	for _, file := range pass.Files {
+		for _, decl := range file.Decls {
+			gen, ok := decl.(*ast.GenDecl)
+			if !ok || gen.Tok != token.VAR {
+				continue
+			}
+			for _, spec := range gen.Specs {
+				vs, ok := spec.(*ast.ValueSpec)
+				if !ok || len(vs.Names) != 1 || vs.Names[0].Name != "Kinds" || len(vs.Values) != 1 {
+					continue
+				}
+				if lit, ok := vs.Values[0].(*ast.CompositeLit); ok {
+					collectOwned(lit, owned)
+				}
+			}
+		}
+	}
+	pass.ExportPackageFact(&WorkspaceOwned{Entities: owned})
+}
+
+// collectOwned reads each `"Entity": {..., WorkspaceOwned: true, ...}` element of the Kinds literal.
+func collectOwned(lit *ast.CompositeLit, owned map[string]bool) {
+	for _, elt := range lit.Elts {
+		kv, ok := elt.(*ast.KeyValueExpr)
+		if !ok {
+			continue
+		}
+		name, ok := kv.Key.(*ast.BasicLit)
+		if !ok || name.Kind != token.STRING {
+			continue
+		}
+		if mentionsOwned(kv.Value) {
+			owned[strings.Trim(name.Value, `"`)] = true
+		}
+	}
+}
+
+func mentionsOwned(e ast.Expr) bool {
+	found := false
+	ast.Inspect(e, func(n ast.Node) bool {
+		kv, ok := n.(*ast.KeyValueExpr)
+		if !ok {
+			return !found
+		}
+		key, _ := kv.Key.(*ast.Ident)
+		val, _ := kv.Value.(*ast.Ident)
+		if key != nil && val != nil && key.Name == "WorkspaceOwned" && val.Name == "true" {
+			found = true
+		}
+		return !found
+	})
+	return found
+}
+
+// OwnedEntities returns the Workspace-owned entities of the ent package pkg, the package that
+// declares the type a selection is made on, or nil when its fact is not known. The package under
+// analysis need not import it: a file that reaches `env.DB.Contact` through another package's struct
+// is read by the fact of the package that declares `DB`'s type.
+func OwnedEntities(pass *analysis.Pass, pkg *types.Package) map[string]bool {
+	if pkg == nil || pkg.Path() != Path {
+		return nil
+	}
+	var fact WorkspaceOwned
+	if pass.ImportPackageFact(pkg, &fact) {
+		return fact.Entities
+	}
+	return nil
 }

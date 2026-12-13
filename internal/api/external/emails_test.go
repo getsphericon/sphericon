@@ -22,7 +22,7 @@ import (
 )
 
 // variablesTemplate is the fixture template whose subject and body take the variables name and code.
-func variablesTemplate(db *ent.Client) *ent.EmailTemplate {
+func variablesTemplate(db *ent.Unscoped) *ent.EmailTemplate {
 	return db.EmailTemplate.GetX(context.Background(), fixtures.TemplateWithVariablesID)
 }
 
@@ -36,7 +36,7 @@ func TestExternalEmailsSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
@@ -101,7 +101,7 @@ func TestExternalEmailsSendRejectsUnverifiedDomain(t *testing.T) {
 	env.CustomerMail.SetErr(messaging.ErrUnverifiedSendingDomain)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
@@ -109,7 +109,7 @@ func TestExternalEmailsSendRejectsUnverifiedDomain(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "want 400 refused")
 
-	recorded, err := env.DB.OutboundMessage.Query().
+	recorded, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.DestinationEQ("customer@example.com")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, recorded, "a hold records no message")
@@ -121,7 +121,7 @@ func TestExternalEmailsSendSuppressed(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
@@ -138,7 +138,7 @@ func TestExternalEmailsSendIgnoresUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
@@ -156,7 +156,7 @@ func TestExternalEmailsSendCrossWorkspaceTemplate(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	otherTmpl := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateGlobexID)
+	otherTmpl := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateGlobexID)
 
 	// Token belongs to workspace 1; referencing ws2's template id must 404.
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
@@ -183,7 +183,7 @@ func TestExternalEmailsSendMissingTemplate(t *testing.T) {
 func TestExternalEmailsSendScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
@@ -199,9 +199,9 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
-	contact := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	contact := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 
 	sentMessage, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
@@ -228,7 +228,7 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	send := func() *externalapi.MessageResource {
 		res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
@@ -248,7 +248,7 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{"once@example.com"}, recipients, "the email is sent exactly once")
 
-	recorded, err := env.DB.OutboundMessage.Query().
+	recorded, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("once@example.com")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{testhelper.Key(first.ID)}, recorded, "one record for the key")
@@ -260,7 +260,7 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
@@ -269,7 +269,7 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageStatusSkipped, res.Status)
 
-	rec, err := env.DB.OutboundMessage.Query().
+	rec, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination(fixtures.SuppressionGhostBounceDestination)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.StatusSkipped, rec.Status)
@@ -284,7 +284,7 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
 	ctx := t.Context()
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 
 	sent, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId: templateID(tmpl), Destination: "follow@example.com",
@@ -321,7 +321,7 @@ func TestExternalMessagesGetReadsASkippedSendWithItsReason(t *testing.T) {
 	ctx := t.Context()
 
 	sent, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: templateID(variablesTemplate(env.DB)), Destination: fixtures.SuppressionGhostBounceDestination,
+		TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
@@ -337,7 +337,7 @@ func TestExternalMessagesGetOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	ctx := t.Context()
 	acme := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
 	sent, err := acme.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: templateID(variablesTemplate(env.DB)), Destination: "acme-only@example.com",
+		TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: "acme-only@example.com",
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 

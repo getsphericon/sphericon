@@ -71,9 +71,9 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 			clearSingleton(ctx, t, committing, e, ids)
 			ids, err = e.IDs(ctx, c, acme)
 			require.NoError(t, err)
-			remap := func(entity string, _ int64) int64 { return firstID(ctx, t, c, entities, entity, acme) }
+			remap := remapInto(ctx, t, c, entities, acme)
 
-			_, err = e.Replant(ctx, failing, foreign[0], remap)
+			_, err = e.Replant(ctx, failing, foreign[0], ent.ReplantCreate, remap)
 			require.ErrorIs(t, err, errAfterWrite, "create")
 			after, err := e.IDs(ctx, c, acme)
 			require.NoError(t, err)
@@ -83,7 +83,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 
 			// test writes: the row the rolled-back updates and deletes aim at stands on nothing, which a
 			// fixture row cannot promise (a delete of one with rows on it fails before the write).
-			_, err = e.Replant(ctx, committing, foreign[0], remap)
+			_, err = e.Replant(ctx, committing, foreign[0], ent.ReplantCreate, remap)
 			require.NoError(t, err)
 			planted, err := e.IDs(ctx, c, acme)
 			require.NoError(t, err)

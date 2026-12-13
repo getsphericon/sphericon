@@ -34,7 +34,7 @@ func TestSendToAnErasedContactIsDroppedAtTheChokepoint(t *testing.T) {
 	assert.Equal(t, skipreason.ContactErased, res.SkippedReason)
 	after := env.CustomerMail.Messages()
 	assert.Equal(t, before, after, "nothing reached the provider")
-	_, err = env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("bc:erased")).Only(ctx)
+	_, err = env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("bc:erased")).Only(ctx)
 	assert.True(t, ent.IsNotFound(err), "no claim or record keeps the address")
 }
 
@@ -57,6 +57,6 @@ func TestSendToAnErasedContactIdIsRefusedAtTheClaim(t *testing.T) {
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
 	after := env.CustomerMail.Messages()
 	assert.Equal(t, before, after, "nothing reached the provider")
-	_, err = env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:erased-id")).Only(ctx)
+	_, err = env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:erased-id")).Only(ctx)
 	assert.True(t, ent.IsNotFound(err))
 }

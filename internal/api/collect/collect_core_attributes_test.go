@@ -39,7 +39,7 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 	})
 	require.NoError(t, err)
 
-	ct, err := env.DB.Contact.Query().Where(contact.Email("core.traits@example.com")).Only(ctx)
+	ct, err := env.Unscoped.Contact.Query().Where(contact.Email("core.traits@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "Ada", lo.FromPtr(ct.FirstName))
 	assert.Equal(t, "GB", lo.FromPtr(ct.Country))
@@ -47,7 +47,7 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 	assert.Equal(t, "en-GB", lo.FromPtr(ct.Locale))
 	assert.Empty(t, ct.CustomFields, "no trait became a Custom field")
 
-	exists, err := env.DB.CustomField.Query().
+	exists, err := env.Unscoped.CustomField.Query().
 		Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.KeyIn("firstName", "country", "timeZone")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
@@ -62,7 +62,7 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 	})
 	require.NoError(t, err)
 
-	again, err := env.DB.Contact.Get(ctx, ct.ID)
+	again, err := env.Unscoped.Contact.Get(ctx, ct.ID)
 	require.NoError(t, err)
 	assert.Equal(t, "Ada", lo.FromPtr(again.FirstName), "a claim never replaces")
 	assert.Equal(t, "GB", lo.FromPtr(again.Country), "a claim never clears")

@@ -119,7 +119,7 @@ func TestOnlyRecipientBouncesFromAPresetReportingDeliveryCount(t *testing.T) {
 
 func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.T) {
 	r := newBounceRun(t, fixtures.ContactAliceEmail)
-	message := r.env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSesAliceID)
+	message := r.env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSesAliceID)
 	sent := *message.SentAt
 	// Two reports precede the linked send, two follow it. Its late delivery leaves
 	// just those two, even though all four were received before the delivery.
@@ -146,7 +146,7 @@ func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.
 
 func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	r := newBounceRun(t, fixtures.ContactAliceEmail)
-	msg := r.env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSesAliceID)
+	msg := r.env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSesAliceID)
 	r.clock.Set(msg.SentAt.Add(day))
 	for i := range 5 {
 		r.clock.Advance(2 * day)

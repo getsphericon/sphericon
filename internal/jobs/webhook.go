@@ -41,7 +41,7 @@ func (DeliverWebhookArgs) InsertOpts() river.InsertOpts {
 type DeliverWebhookWorker struct {
 	hookRetries[DeliverWebhookArgs]
 
-	ent *ent.Client
+	ent *ent.Unscoped
 	// mod sends the delivery, keeps the endpoint's failure state and disables it, which tells the
 	// owners.
 	mod *webhookendpoints.Module
@@ -50,17 +50,17 @@ type DeliverWebhookWorker struct {
 // NewDeliverWebhookWorker builds the worker that delivers a webhook through endpoints, spreading
 // its retries by jitter; an endpoint the delivery turns off is published by the module, which
 // tells the owners (ADR 0105).
-func NewDeliverWebhookWorker(client *ent.Client, endpoints *webhookendpoints.Module, jitter webhook.HookJitter) *DeliverWebhookWorker {
+func NewDeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module, jitter webhook.HookJitter) *DeliverWebhookWorker {
 	return &DeliverWebhookWorker{
 		jitter: jitter,
-		ent:    client,
+		ent:    unscoped,
 		mod:    endpoints,
 	}
 }
 
 func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverWebhookArgs]) error {
 	// Job entry point: the args carry only the endpoint id, so the Workspace is not
-	// known up front and this one read uses the raw client (ADR 0017).
+	// known up front and this one read uses the Unscoped (ADR 0017).
 	e, err := w.ent.WebhookEndpoint.Get(ctx, job.Args.EndpointID)
 	if ent.IsNotFound(err) {
 		return nil // endpoint deleted since enqueue; drop the delivery

@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
@@ -40,20 +39,6 @@ func (_u *AutomationVersionUpdate) Where(ps ...predicate.AutomationVersion) *Aut
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationVersionUpdate) SetUpdatedAt(v time.Time) *AutomationVersionUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationVersionUpdate) SetWorkspaceID(v int64) *AutomationVersionUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableWorkspaceID(v *int64) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -216,11 +201,6 @@ func (_u *AutomationVersionUpdate) ClearEnrollmentKey() *AutomationVersionUpdate
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationVersionUpdate) SetWorkspace(v *Workspace) *AutomationVersionUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_u *AutomationVersionUpdate) SetAutomation(v *Automation) *AutomationVersionUpdate {
 	return _u.SetAutomationID(v.ID)
@@ -244,12 +224,6 @@ func (_u *AutomationVersionUpdate) AddRuns(v ...*AutomationRun) *AutomationVersi
 // Mutation returns the AutomationVersionMutation object of the builder.
 func (_u *AutomationVersionUpdate) Mutation() *AutomationVersionMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationVersionUpdate) ClearWorkspace() *AutomationVersionUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearAutomation clears the "automation" edge to the Automation entity.
@@ -407,35 +381,6 @@ func (_u *AutomationVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.EnrollmentKeyCleared() {
 		_spec.ClearField(automationversion.FieldEnrollmentKey, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationversion.WorkspaceTable,
-			Columns: []string{automationversion.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationversion.WorkspaceTable,
-			Columns: []string{automationversion.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.AutomationCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -535,20 +480,6 @@ type AutomationVersionUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationVersionUpdateOne) SetUpdatedAt(v time.Time) *AutomationVersionUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationVersionUpdateOne) SetWorkspaceID(v int64) *AutomationVersionUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableWorkspaceID(v *int64) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -711,11 +642,6 @@ func (_u *AutomationVersionUpdateOne) ClearEnrollmentKey() *AutomationVersionUpd
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationVersionUpdateOne) SetWorkspace(v *Workspace) *AutomationVersionUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_u *AutomationVersionUpdateOne) SetAutomation(v *Automation) *AutomationVersionUpdateOne {
 	return _u.SetAutomationID(v.ID)
@@ -739,12 +665,6 @@ func (_u *AutomationVersionUpdateOne) AddRuns(v ...*AutomationRun) *AutomationVe
 // Mutation returns the AutomationVersionMutation object of the builder.
 func (_u *AutomationVersionUpdateOne) Mutation() *AutomationVersionMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationVersionUpdateOne) ClearWorkspace() *AutomationVersionUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearAutomation clears the "automation" edge to the Automation entity.
@@ -931,35 +851,6 @@ func (_u *AutomationVersionUpdateOne) sqlSave(ctx context.Context) (_node *Autom
 	}
 	if _u.mutation.EnrollmentKeyCleared() {
 		_spec.ClearField(automationversion.FieldEnrollmentKey, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationversion.WorkspaceTable,
-			Columns: []string{automationversion.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationversion.WorkspaceTable,
-			Columns: []string{automationversion.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AutomationCleared() {
 		edge := &sqlgraph.EdgeSpec{

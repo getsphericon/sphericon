@@ -29,7 +29,7 @@ import (
 func sentText(t *testing.T, env *testhelper.TestEnv) (testhelper.TwilioAccount, twiliotest.Message, *ent.OutboundMessage) {
 	t.Helper()
 	account := env.AcmeTwilio(t)
-	msg := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundTexterSmsID)
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundTexterSmsID)
 	text := twiliotest.Message{
 		Account: account.Account.SID, SID: lo.FromPtr(msg.ProviderMessageID), To: msg.Destination,
 		From: testhelper.TwilioNumber, StatusCallback: account.Integration.HookUrl,
@@ -51,7 +51,7 @@ func TestADeliveredReportStampsTheTextAndRecordsSmsDelivered(t *testing.T) {
 	report(t, env, account, text, "delivered", "")
 	report(t, env, account, text, "delivered", "")
 
-	got := env.DB.OutboundMessage.GetX(t.Context(), msg.ID)
+	got := env.Unscoped.OutboundMessage.GetX(t.Context(), msg.ID)
 	assert.NotNil(t, got.DeliveredAt)
 	assert.Nil(t, got.UndeliveredAt)
 	// A redelivered report records nothing more.
@@ -71,7 +71,7 @@ func TestAnUndeliveredOrFailedReportStampsTheTextWithTheErrorCodeAndRecordsSmsUn
 
 			report(t, env, account, text, status, "30003")
 
-			got := env.DB.OutboundMessage.GetX(t.Context(), msg.ID)
+			got := env.Unscoped.OutboundMessage.GetX(t.Context(), msg.ID)
 			assert.NotNil(t, got.UndeliveredAt)
 			assert.Equal(t, "30003", lo.FromPtr(got.UndeliveredCode))
 			assert.Nil(t, got.DeliveredAt)
@@ -81,7 +81,7 @@ func TestAnUndeliveredOrFailedReportStampsTheTextWithTheErrorCodeAndRecordsSmsUn
 			})
 			delivered := env.QueuedMatching(t, systemevent.SmsDelivered, nil)
 			assert.Empty(t, delivered)
-			suppressions := env.DB.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).IDsX(t.Context())
+			suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).IDsX(t.Context())
 			assert.Empty(t, suppressions, "an unreachable handset is no dead number")
 		})
 	}
@@ -109,7 +109,7 @@ func TestAReportNeverMovesATextBackwards(t *testing.T) {
 
 			report(t, env, account, text, c.then, c.thenCode)
 
-			got := env.DB.OutboundMessage.GetX(t.Context(), msg.ID)
+			got := env.Unscoped.OutboundMessage.GetX(t.Context(), msg.ID)
 			state := finalState{Delivered: got.DeliveredAt != nil, Undelivered: got.UndeliveredAt != nil, Code: lo.FromPtr(got.UndeliveredCode)}
 			assert.Equal(t, c.want, state)
 			reports := env.QueuedEnvelopes(t, systemevent.SmsDelivered, systemevent.SmsUndelivered)
@@ -134,12 +134,12 @@ func TestAReportOfAnUnknownTextChangesNothing(t *testing.T) {
 	report(t, env, account, stranger, "delivered", "")
 	report(t, env, account, stranger, "undelivered", "30005")
 
-	got := env.DB.OutboundMessage.GetX(t.Context(), msg.ID)
+	got := env.Unscoped.OutboundMessage.GetX(t.Context(), msg.ID)
 	assert.Nil(t, got.DeliveredAt)
 	assert.Nil(t, got.UndeliveredAt)
 	reports := env.QueuedEnvelopes(t, systemevent.SmsDelivered, systemevent.SmsUndelivered)
 	assert.Empty(t, reports)
-	suppressions := env.DB.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).IDsX(t.Context())
+	suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).IDsX(t.Context())
 	assert.Empty(t, suppressions)
 }
 
@@ -153,7 +153,7 @@ func TestAnUndeliveredReportOfADeadNumberSuppressesIt(t *testing.T) {
 
 			report(t, env, account, text, "undelivered", code)
 
-			suppressed := env.DB.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).OnlyX(t.Context())
+			suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).OnlyX(t.Context())
 			assert.Equal(t, fixtures.ContactTexterPhone, suppressed.Destination)
 			assert.Equal(t, entsuppression.ReasonBounce, suppressed.Reason)
 			assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(suppressed.ContactID))

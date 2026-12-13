@@ -142,7 +142,7 @@ func (m *Module) release(ctx context.Context, row *ent.Integration) {
 // Workspace, so no scope's Query leaves the discarded ones out, and it does. A bot is known by
 // its id, the token's part before the colon, which a new token of the bot keeps. An Integration
 // whose config does not open is passed over: it cannot be told apart.
-func (m *Module) heldByAnother(ctx context.Context, client *ent.Client, id int64, token string) (bool, error) {
+func (m *Module) heldByAnother(ctx context.Context, client *ent.Unscoped, id int64, token string) (bool, error) {
 	kept, err := client.Integration.Query().
 		Where(integration.ProviderEQ(providers.Telegram), integration.DiscardedAtIsNil(), Live(), integration.IDNEQ(id)).
 		All(ctx)
@@ -298,7 +298,7 @@ func holdsTelegramWebhook(row *ent.Integration) bool {
 
 // releaseDeletedTelegram lets the bot of a deleted Telegram Integration go of its webhook
 // (ReleaseWebhook), unless a kept Integration of any Workspace is of the bot now.
-func (m *Module) releaseDeletedTelegram(ctx context.Context, client *ent.Client, row *ent.Integration) error {
+func (m *Module) releaseDeletedTelegram(ctx context.Context, client *ent.Unscoped, row *ent.Integration) error {
 	cfg, err := m.telegramConfigOf(row)
 	if err != nil {
 		slog.WarnContext(ctx, "telegram: open the config to delete the bot's webhook failed", "integration_id", row.ID, "err", err)

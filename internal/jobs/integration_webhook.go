@@ -14,14 +14,14 @@ import (
 type ReleaseWebhookWorker struct {
 	river.WorkerDefaults[integrations.ReleaseWebhookArgs]
 
-	ent          *ent.Client
+	ent          *ent.Unscoped
 	integrations *integrations.Module
 }
 
 // NewReleaseWebhookWorker builds the worker that lets a deleted Telegram bot go of its webhook
 // through its module.
-func NewReleaseWebhookWorker(client *ent.Client, mod *integrations.Module) *ReleaseWebhookWorker {
-	return &ReleaseWebhookWorker{ent: client, integrations: mod}
+func NewReleaseWebhookWorker(unscoped *ent.Unscoped, mod *integrations.Module) *ReleaseWebhookWorker {
+	return &ReleaseWebhookWorker{ent: unscoped, integrations: mod}
 }
 
 // Work releases the webhook of the Integration the deletion queued the job for

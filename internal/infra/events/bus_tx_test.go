@@ -38,13 +38,13 @@ func TestWithinTxRollsBackOnError(t *testing.T) {
 
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		// test writes: transaction commit and rollback through the bus is the subject
-		tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("rolled-back@example.com").SetAction("x").ExecX(ctx)
+		testhelper.UnscopedOf(tx).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("rolled-back@example.com").SetAction("x").ExecX(ctx)
 		require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "rolled-back@example.com"}))
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
 
-	exists, err := env.DB.Event.Query().Where(event.SubjectID("rolled-back@example.com")).Exist(ctx)
+	exists, err := env.Unscoped.Event.Query().Where(event.SubjectID("rolled-back@example.com")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists, "the state write is rolled back")
 	matchingCreated := createdFor(t, env, "rolled-back@example.com")
@@ -58,7 +58,7 @@ func TestWithinTxOwnsTheCommitOfAnUpdate(t *testing.T) {
 	ctx := t.Context()
 	rename := func(name, email string, result error) error {
 		return env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-			tx.Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName(name).ExecX(ctx)
+			testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName(name).ExecX(ctx)
 			require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}))
 			return result
 		})
@@ -68,7 +68,7 @@ func TestWithinTxOwnsTheCommitOfAnUpdate(t *testing.T) {
 	boom := errors.New("producer failed")
 	require.ErrorIs(t, rename("Discarded", "discarded@example.com", boom), boom)
 
-	assert.Equal(t, "Committed", *env.DB.Contact.GetX(ctx, fixtures.ContactAliceID).FirstName)
+	assert.Equal(t, "Committed", *env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).FirstName)
 	committedCreated := createdFor(t, env, "committed@example.com")
 	assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "committed@example.com"}}, committedCreated, "the event commits with the update")
 	matchingCreated := createdFor(t, env, "discarded@example.com")
@@ -111,7 +111,7 @@ func TestWithinTxRollsBackWhenWorkBeforeCommitFails(t *testing.T) {
 
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		// test writes: the rollback of this write is the subject
-		tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("before-commit@example.com").SetAction("x").ExecX(ctx)
+		testhelper.UnscopedOf(tx).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("before-commit@example.com").SetAction("x").ExecX(ctx)
 		u, ok := tx.Underlying()
 		require.True(t, ok)
 		u.(*db.Tx).BeforeCommit("key", func() db.PreCommit { return &preCommit{err: boom} })
@@ -119,7 +119,7 @@ func TestWithinTxRollsBackWhenWorkBeforeCommitFails(t *testing.T) {
 	})
 
 	require.ErrorIs(t, err, boom)
-	exists, err := env.DB.Event.Query().Where(event.SubjectID("before-commit@example.com")).Exist(ctx)
+	exists, err := env.Unscoped.Event.Query().Where(event.SubjectID("before-commit@example.com")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 }

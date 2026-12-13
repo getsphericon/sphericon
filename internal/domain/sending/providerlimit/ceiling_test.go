@@ -94,7 +94,7 @@ func sesPerDay(n int) providerlimit.Reservation {
 // a Provider limit of ceiling per day, so the bucket was last written empty at that ceiling.
 func emptied(t *testing.T, b *providerlimit.Buckets, env *testhelper.TestEnv, now time.Time, ceiling int) {
 	t.Helper()
-	require.NoError(t, env.DB.ProviderLimiter.UpdateOneID(fixtures.ProviderLimiterAcmeID).
+	require.NoError(t, env.Unscoped.ProviderLimiter.UpdateOneID(fixtures.ProviderLimiterAcmeID).
 		SetDayTokens(1).SetRefilledAt(now).Exec(t.Context()))
 	n, _ := granted(t, b, env, sesPerDay(ceiling), 1)
 	require.Equal(t, 1, n, "the one token at the starting ceiling")

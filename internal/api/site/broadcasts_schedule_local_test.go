@@ -61,7 +61,7 @@ func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/scheduledAt")
-	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
 }
 
 // Send now asks the share outside the Sending window without a time: it is now. Lacuna's texters

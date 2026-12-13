@@ -33,7 +33,7 @@ func TestExternalSourceIdentityIsScopedToItsWorkspace(t *testing.T) {
 		fact := &events.CollectedEvent{WorkspaceID: workspaceID, Action: "receipt.scoped", DedupID: "same-upstream-id"}
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	}
-	rows := env.DB.Event.Query().Where(event.Action("receipt.scoped")).AllX(t.Context())
+	rows := env.Unscoped.Event.Query().Where(event.Action("receipt.scoped")).AllX(t.Context())
 	workspaces := lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.WorkspaceID })
 	assert.ElementsMatch(t, []int64{fixtures.AcmeID, fixtures.InitechID}, workspaces)
 }
@@ -66,18 +66,18 @@ func TestInternalFactRunsItsSubscriberOnceAndRollsBackFailedConsumption(t *testi
 			return nil
 		},
 	})
-	before := env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	before := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 	fact := &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "upstream:one"}
 	err := env.Bus.Publish(t.Context(), fact)
 	require.ErrorIs(t, err, boom)
-	after := env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	after := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 	assert.Equal(t, before.FirstName, after.FirstName)
 	fail = false
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
-	after = env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	after = env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 	assert.Equal(t, "Observed", *after.FirstName)
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
-	receipt := env.DB.Event.Query().Where(event.Action("receipt.handled")).OnlyX(t.Context())
+	receipt := env.Unscoped.Event.Query().Where(event.Action("receipt.handled")).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.AcmeID, receipt.WorkspaceID)
 }
 

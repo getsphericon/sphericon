@@ -32,7 +32,7 @@ const quotaTimeout = 15 * time.Second
 // SES's quota changes over time; the Test inbox's ceiling is fixed and read when it is saved
 // (discoverQuota), and SMTP has none. A deleted Integration is not kept working (ADR 0099): nobody
 // sends with its credential. The read crosses Workspaces, so it takes the job's raw client.
-func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Client, limit int) ([]*ent.Integration, error) {
+func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, limit int) ([]*ent.Integration, error) {
 	// The moment of the last check is the Integration's provider state (ADR 0168): the read orders
 	// the states and names each one's Integration.
 	states, err := client.IntegrationProviderState.Query().

@@ -43,7 +43,7 @@ func lastClick(t *testing.T, env *testhelper.TestEnv, contactID int64) *orders.C
 
 func TestTheCreditOfABroadcastClickIsTheBroadcastItsMessageAndTheClicksTime(t *testing.T) {
 	env := testhelper.Setup(t)
-	click := env.DB.Event.GetX(t.Context(), fixtures.EventClickerBroadcastClickID)
+	click := env.Unscoped.Event.GetX(t.Context(), fixtures.EventClickerBroadcastClickID)
 
 	credit := lastClick(t, env, fixtures.ContactClickerBroadcastID)
 

@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // AutomationUpdate is the builder for updating Automation entities.
@@ -36,20 +35,6 @@ func (_u *AutomationUpdate) Where(ps ...predicate.Automation) *AutomationUpdate 
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationUpdate) SetUpdatedAt(v time.Time) *AutomationUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationUpdate) SetWorkspaceID(v int64) *AutomationUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableWorkspaceID(v *int64) *AutomationUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -142,11 +127,6 @@ func (_u *AutomationUpdate) SetNillableName(v *string) *AutomationUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationUpdate) SetWorkspace(v *Workspace) *AutomationUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (_u *AutomationUpdate) AddVersionIDs(ids ...int64) *AutomationUpdate {
 	_u.mutation.AddVersionIDs(ids...)
@@ -199,12 +179,6 @@ func (_u *AutomationUpdate) SetOccurrenceCursor(v *AutomationOccurrenceCursor) *
 // Mutation returns the AutomationMutation object of the builder.
 func (_u *AutomationUpdate) Mutation() *AutomationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationUpdate) ClearWorkspace() *AutomationUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVersions clears all "versions" edges to the AutomationVersion entity.
@@ -359,35 +333,6 @@ func (_u *AutomationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(automation.FieldName, field.TypeString, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automation.WorkspaceTable,
-			Columns: []string{automation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automation.WorkspaceTable,
-			Columns: []string{automation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.VersionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -535,20 +480,6 @@ func (_u *AutomationUpdateOne) SetUpdatedAt(v time.Time) *AutomationUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationUpdateOne) SetWorkspaceID(v int64) *AutomationUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableWorkspaceID(v *int64) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetArchivedAt sets the "archived_at" field.
 func (_u *AutomationUpdateOne) SetArchivedAt(v time.Time) *AutomationUpdateOne {
 	_u.mutation.SetArchivedAt(v)
@@ -638,11 +569,6 @@ func (_u *AutomationUpdateOne) SetNillableName(v *string) *AutomationUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationUpdateOne) SetWorkspace(v *Workspace) *AutomationUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (_u *AutomationUpdateOne) AddVersionIDs(ids ...int64) *AutomationUpdateOne {
 	_u.mutation.AddVersionIDs(ids...)
@@ -695,12 +621,6 @@ func (_u *AutomationUpdateOne) SetOccurrenceCursor(v *AutomationOccurrenceCursor
 // Mutation returns the AutomationMutation object of the builder.
 func (_u *AutomationUpdateOne) Mutation() *AutomationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationUpdateOne) ClearWorkspace() *AutomationUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVersions clears all "versions" edges to the AutomationVersion entity.
@@ -884,35 +804,6 @@ func (_u *AutomationUpdateOne) sqlSave(ctx context.Context) (_node *Automation, 
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(automation.FieldName, field.TypeString, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automation.WorkspaceTable,
-			Columns: []string{automation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automation.WorkspaceTable,
-			Columns: []string{automation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VersionsCleared() {
 		edge := &sqlgraph.EdgeSpec{

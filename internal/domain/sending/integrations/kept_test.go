@@ -48,7 +48,7 @@ func TestASendRequiresAnEnabledIntegrationOfItsWorkspace(t *testing.T) {
 	_, err = routes.ForSend(ctx, other, channels.Email, &id)
 	require.ErrorIs(t, err, messaging.ErrNoProvider, "another Workspace's Integration")
 
-	env.DB.Integration.UpdateOneID(id).SetEnabled(false).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(id).SetEnabled(false).ExecX(ctx)
 	_, err = routes.ForSend(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, &id)
 	require.ErrorIs(t, err, messaging.ErrNoProvider, "a disabled Integration")
 }

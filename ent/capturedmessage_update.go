@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // CapturedMessageUpdate is the builder for updating CapturedMessage entities.
@@ -34,20 +33,6 @@ func (_u *CapturedMessageUpdate) Where(ps ...predicate.CapturedMessage) *Capture
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *CapturedMessageUpdate) SetUpdatedAt(v time.Time) *CapturedMessageUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *CapturedMessageUpdate) SetWorkspaceID(v int64) *CapturedMessageUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *CapturedMessageUpdate) SetNillableWorkspaceID(v *int64) *CapturedMessageUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -71,11 +56,6 @@ func (_u *CapturedMessageUpdate) ClearOutboundMessageID() *CapturedMessageUpdate
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *CapturedMessageUpdate) SetWorkspace(v *Workspace) *CapturedMessageUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetOutboundMessage sets the "outbound_message" edge to the OutboundMessage entity.
 func (_u *CapturedMessageUpdate) SetOutboundMessage(v *OutboundMessage) *CapturedMessageUpdate {
 	return _u.SetOutboundMessageID(v.ID)
@@ -84,12 +64,6 @@ func (_u *CapturedMessageUpdate) SetOutboundMessage(v *OutboundMessage) *Capture
 // Mutation returns the CapturedMessageMutation object of the builder.
 func (_u *CapturedMessageUpdate) Mutation() *CapturedMessageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *CapturedMessageUpdate) ClearWorkspace() *CapturedMessageUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearOutboundMessage clears the "outbound_message" edge to the OutboundMessage entity.
@@ -172,35 +146,6 @@ func (_u *CapturedMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.FromNameCleared() {
 		_spec.ClearField(capturedmessage.FieldFromName, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   capturedmessage.WorkspaceTable,
-			Columns: []string{capturedmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   capturedmessage.WorkspaceTable,
-			Columns: []string{capturedmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.OutboundMessageCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -258,20 +203,6 @@ func (_u *CapturedMessageUpdateOne) SetUpdatedAt(v time.Time) *CapturedMessageUp
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *CapturedMessageUpdateOne) SetWorkspaceID(v int64) *CapturedMessageUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *CapturedMessageUpdateOne) SetNillableWorkspaceID(v *int64) *CapturedMessageUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetOutboundMessageID sets the "outbound_message_id" field.
 func (_u *CapturedMessageUpdateOne) SetOutboundMessageID(v int64) *CapturedMessageUpdateOne {
 	_u.mutation.SetOutboundMessageID(v)
@@ -292,11 +223,6 @@ func (_u *CapturedMessageUpdateOne) ClearOutboundMessageID() *CapturedMessageUpd
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *CapturedMessageUpdateOne) SetWorkspace(v *Workspace) *CapturedMessageUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetOutboundMessage sets the "outbound_message" edge to the OutboundMessage entity.
 func (_u *CapturedMessageUpdateOne) SetOutboundMessage(v *OutboundMessage) *CapturedMessageUpdateOne {
 	return _u.SetOutboundMessageID(v.ID)
@@ -305,12 +231,6 @@ func (_u *CapturedMessageUpdateOne) SetOutboundMessage(v *OutboundMessage) *Capt
 // Mutation returns the CapturedMessageMutation object of the builder.
 func (_u *CapturedMessageUpdateOne) Mutation() *CapturedMessageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *CapturedMessageUpdateOne) ClearWorkspace() *CapturedMessageUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearOutboundMessage clears the "outbound_message" edge to the OutboundMessage entity.
@@ -422,35 +342,6 @@ func (_u *CapturedMessageUpdateOne) sqlSave(ctx context.Context) (_node *Capture
 	}
 	if _u.mutation.FromNameCleared() {
 		_spec.ClearField(capturedmessage.FieldFromName, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   capturedmessage.WorkspaceTable,
-			Columns: []string{capturedmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   capturedmessage.WorkspaceTable,
-			Columns: []string{capturedmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.OutboundMessageCleared() {
 		edge := &sqlgraph.EdgeSpec{

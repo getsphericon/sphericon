@@ -57,7 +57,7 @@ func TestTelegramStopReachesTheMessagesContactButNoVisitorsOnlyOnTransitions(t *
 	botA := env.AcmeTelegram(t)
 	// The received message names Liam; Emma's fixture Visitor has the chat too, but a Visitor's
 	// Binding reaches no Contact (ADR 0171).
-	env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
+	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
 		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactLiamID).SetDestination(fixtures.BindingEmmaPhoneDestination).
 		SetIntegrationID(testhelper.Key(botA.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())

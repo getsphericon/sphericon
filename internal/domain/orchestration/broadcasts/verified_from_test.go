@@ -22,7 +22,7 @@ func TestAScheduledBroadcastWhoseFromLosesItsDomainIsStillHeldAtSendTime(t *test
 	scheduled := int64(fixtures.BroadcastDraftID)
 	_, err := testhelper.Module[*broadcasts.Module](d.env).Schedule(ctx, d.s, scheduled, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, d.t, d.s, scheduled), ScheduledAt: time.Now().Add(time.Hour)})
 	require.NoError(t, err)
-	d.env.DB.Broadcast.UpdateOneID(scheduled).SetFromEmail("noreply@" + fixtures.SendingDomainUnverifiedDomain).ExecX(ctx)
+	d.env.Unscoped.Broadcast.UpdateOneID(scheduled).SetFromEmail("noreply@" + fixtures.SendingDomainUnverifiedDomain).ExecX(ctx)
 
 	_, err = d.del.Plan(ctx, d.s, scheduled)
 

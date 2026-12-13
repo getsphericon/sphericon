@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -34,20 +33,6 @@ func (_u *IntegrationProviderStateUpdate) Where(ps ...predicate.IntegrationProvi
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *IntegrationProviderStateUpdate) SetUpdatedAt(v time.Time) *IntegrationProviderStateUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *IntegrationProviderStateUpdate) SetWorkspaceID(v int64) *IntegrationProviderStateUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableWorkspaceID(v *int64) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -199,20 +184,9 @@ func (_u *IntegrationProviderStateUpdate) ClearProviderQuotaFailedAt() *Integrat
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *IntegrationProviderStateUpdate) SetWorkspace(v *Workspace) *IntegrationProviderStateUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the IntegrationProviderStateMutation object of the builder.
 func (_u *IntegrationProviderStateUpdate) Mutation() *IntegrationProviderStateMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *IntegrationProviderStateUpdate) ClearWorkspace() *IntegrationProviderStateUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -333,35 +307,6 @@ func (_u *IntegrationProviderStateUpdate) sqlSave(ctx context.Context) (_node in
 	if _u.mutation.ProviderQuotaFailedAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldProviderQuotaFailedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integrationproviderstate.WorkspaceTable,
-			Columns: []string{integrationproviderstate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integrationproviderstate.WorkspaceTable,
-			Columns: []string{integrationproviderstate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -387,20 +332,6 @@ type IntegrationProviderStateUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *IntegrationProviderStateUpdateOne) SetUpdatedAt(v time.Time) *IntegrationProviderStateUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *IntegrationProviderStateUpdateOne) SetWorkspaceID(v int64) *IntegrationProviderStateUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableWorkspaceID(v *int64) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -552,20 +483,9 @@ func (_u *IntegrationProviderStateUpdateOne) ClearProviderQuotaFailedAt() *Integ
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *IntegrationProviderStateUpdateOne) SetWorkspace(v *Workspace) *IntegrationProviderStateUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the IntegrationProviderStateMutation object of the builder.
 func (_u *IntegrationProviderStateUpdateOne) Mutation() *IntegrationProviderStateMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *IntegrationProviderStateUpdateOne) ClearWorkspace() *IntegrationProviderStateUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the IntegrationProviderStateUpdate builder.
@@ -715,35 +635,6 @@ func (_u *IntegrationProviderStateUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.ProviderQuotaFailedAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldProviderQuotaFailedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integrationproviderstate.WorkspaceTable,
-			Columns: []string{integrationproviderstate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integrationproviderstate.WorkspaceTable,
-			Columns: []string{integrationproviderstate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &IntegrationProviderState{config: _u.config}

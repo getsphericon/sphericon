@@ -571,18 +571,6 @@ func (u *AutomationStepRecordUpsert) UpdateUpdatedAt() *AutomationStepRecordUpse
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationStepRecordUpsert) SetWorkspaceID(v int64) *AutomationStepRecordUpsert {
-	u.Set(automationsteprecord.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationStepRecordUpsert) UpdateWorkspaceID() *AutomationStepRecordUpsert {
-	u.SetExcluded(automationsteprecord.FieldWorkspaceID)
-	return u
-}
-
 // SetLeftAt sets the "left_at" field.
 func (u *AutomationStepRecordUpsert) SetLeftAt(v time.Time) *AutomationStepRecordUpsert {
 	u.Set(automationsteprecord.FieldLeftAt, v)
@@ -831,6 +819,9 @@ func (u *AutomationStepRecordUpsertOne) UpdateNewValues() *AutomationStepRecordU
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(automationsteprecord.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(automationsteprecord.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.RunID(); exists {
 			s.SetIgnore(automationsteprecord.FieldRunID)
 		}
@@ -891,20 +882,6 @@ func (u *AutomationStepRecordUpsertOne) SetUpdatedAt(v time.Time) *AutomationSte
 func (u *AutomationStepRecordUpsertOne) UpdateUpdatedAt() *AutomationStepRecordUpsertOne {
 	return u.Update(func(s *AutomationStepRecordUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationStepRecordUpsertOne) SetWorkspaceID(v int64) *AutomationStepRecordUpsertOne {
-	return u.Update(func(s *AutomationStepRecordUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationStepRecordUpsertOne) UpdateWorkspaceID() *AutomationStepRecordUpsertOne {
-	return u.Update(func(s *AutomationStepRecordUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1359,6 +1336,9 @@ func (u *AutomationStepRecordUpsertBulk) UpdateNewValues() *AutomationStepRecord
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(automationsteprecord.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(automationsteprecord.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.RunID(); exists {
 				s.SetIgnore(automationsteprecord.FieldRunID)
 			}
@@ -1420,20 +1400,6 @@ func (u *AutomationStepRecordUpsertBulk) SetUpdatedAt(v time.Time) *AutomationSt
 func (u *AutomationStepRecordUpsertBulk) UpdateUpdatedAt() *AutomationStepRecordUpsertBulk {
 	return u.Update(func(s *AutomationStepRecordUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationStepRecordUpsertBulk) SetWorkspaceID(v int64) *AutomationStepRecordUpsertBulk {
-	return u.Update(func(s *AutomationStepRecordUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationStepRecordUpsertBulk) UpdateWorkspaceID() *AutomationStepRecordUpsertBulk {
-	return u.Update(func(s *AutomationStepRecordUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

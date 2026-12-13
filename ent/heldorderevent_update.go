@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // HeldOrderEventUpdate is the builder for updating HeldOrderEvent entities.
@@ -36,34 +35,9 @@ func (_u *HeldOrderEventUpdate) SetUpdatedAt(v time.Time) *HeldOrderEventUpdate 
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *HeldOrderEventUpdate) SetWorkspaceID(v int64) *HeldOrderEventUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *HeldOrderEventUpdate) SetNillableWorkspaceID(v *int64) *HeldOrderEventUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *HeldOrderEventUpdate) SetWorkspace(v *Workspace) *HeldOrderEventUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the HeldOrderEventMutation object of the builder.
 func (_u *HeldOrderEventUpdate) Mutation() *HeldOrderEventMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *HeldOrderEventUpdate) ClearWorkspace() *HeldOrderEventUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -131,35 +105,6 @@ func (_u *HeldOrderEventUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(heldorderevent.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   heldorderevent.WorkspaceTable,
-			Columns: []string{heldorderevent.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   heldorderevent.WorkspaceTable,
-			Columns: []string{heldorderevent.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -188,34 +133,9 @@ func (_u *HeldOrderEventUpdateOne) SetUpdatedAt(v time.Time) *HeldOrderEventUpda
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *HeldOrderEventUpdateOne) SetWorkspaceID(v int64) *HeldOrderEventUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *HeldOrderEventUpdateOne) SetNillableWorkspaceID(v *int64) *HeldOrderEventUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *HeldOrderEventUpdateOne) SetWorkspace(v *Workspace) *HeldOrderEventUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the HeldOrderEventMutation object of the builder.
 func (_u *HeldOrderEventUpdateOne) Mutation() *HeldOrderEventMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *HeldOrderEventUpdateOne) ClearWorkspace() *HeldOrderEventUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the HeldOrderEventUpdate builder.
@@ -312,35 +232,6 @@ func (_u *HeldOrderEventUpdateOne) sqlSave(ctx context.Context) (_node *HeldOrde
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(heldorderevent.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   heldorderevent.WorkspaceTable,
-			Columns: []string{heldorderevent.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   heldorderevent.WorkspaceTable,
-			Columns: []string{heldorderevent.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &HeldOrderEvent{config: _u.config}

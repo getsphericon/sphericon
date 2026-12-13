@@ -46,7 +46,7 @@ func TestEventsReportLastOccurrenceIsTheNewestOccurredAt(t *testing.T) {
 	env := testhelper.Setup(t)
 	rows := eventActions(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
 
-	newest := env.DB.Event.GetX(t.Context(), fixtures.EventAcmeReportViewNewestID)
+	newest := env.Unscoped.Event.GetX(t.Context(), fixtures.EventAcmeReportViewNewestID)
 	view := actionRow(t, rows, "report_view")
 	assert.True(t, newest.OccurredAt.Equal(view.LastAt), "last %s, newest %s", view.LastAt, newest.OccurredAt)
 }

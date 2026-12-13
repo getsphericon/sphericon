@@ -28,7 +28,7 @@ func TestARuleDeletedAfterEvaluateReadItRecordsNoFiring(t *testing.T) {
 	// before it fires, reaches its Firing while the Delete is still waiting.
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
-	_, err = tx.Rule.Query().Where(rule.ID(fixtures.RuleTagClickedID)).ForUpdate().Only(ctx)
+	_, err = testhelper.UnscopedOf(tx.Client()).Rule.Query().Where(rule.ID(fixtures.RuleTagClickedID)).ForUpdate().Only(ctx)
 	require.NoError(t, err)
 	remove := testhelper.Writer{Name: "delete", Run: func() error { return m.Delete(ctx, s, fixtures.RuleTagClickedID) }}
 	fire := testhelper.Writer{Name: "evaluate", Run: func() error {
@@ -41,7 +41,7 @@ func TestARuleDeletedAfterEvaluateReadItRecordsNoFiring(t *testing.T) {
 	errs := env.QueueBehind(t, func() { _ = tx.Rollback() }, remove, fire)
 
 	require.Equal(t, map[string]error{"delete": nil, "evaluate": nil}, errs)
-	fired, err := client.RuleFiring.Query().
+	fired, err := testhelper.UnscopedOf(client).RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-deleted")).
 		Exist(ctx)
 	require.NoError(t, err)

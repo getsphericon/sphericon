@@ -66,7 +66,7 @@ func TestEveryOpenIsAnEventAndTheRollupIsStampedOnce(t *testing.T) {
 		assert.EqualValues(t, fixtures.BroadcastSentUntrackedID, got.BroadcastID)
 	}
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	require.NotNil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt)
+	require.NotNil(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt)
 	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
 	assert.Equal(t, 1, stats.Opened, "unique opens count the recipient once")
 }
@@ -85,7 +85,7 @@ func TestOpenAndClickAreStampedAtTheInstanceClock(t *testing.T) {
 	require.Equal(t, http.StatusOK, opened.Code)
 	require.Equal(t, http.StatusFound, clicked.Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	msg := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
+	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
 	require.NotNil(t, msg.OpenedAt)
 	require.NotNil(t, msg.ClickedAt)
 	assert.WithinDuration(t, at, *msg.OpenedAt, time.Microsecond, "opened at the Instance clock")

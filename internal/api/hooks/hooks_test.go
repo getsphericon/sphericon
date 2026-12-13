@@ -66,7 +66,7 @@ func failureBody(id, destination string, hard bool) string {
 
 func suppressed(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	t.Helper()
-	ok, err := env.DB.Suppression.Query().
+	ok, err := env.Unscoped.Suppression.Query().
 		Where(suppression.WorkspaceID(fixtures.AcmeID), suppression.Destination(email), suppression.LiftedAtIsNil()).
 		Exist(t.Context())
 	require.NoError(t, err)
@@ -263,7 +263,7 @@ func TestHookSuppressesALiftedDestinationAgain(t *testing.T) {
 	bounce := signedPost(t, env, key, secretA, "msg_1", failureBody("evt_again", fixtures.ContactLiftedEmail, true))
 	require.Equal(t, http.StatusOK, bounce.Code)
 
-	active, err := env.DB.Suppression.Query().
+	active, err := env.Unscoped.Suppression.Query().
 		Where(suppression.WorkspaceID(fixtures.AcmeID), suppression.Destination(fixtures.ContactLiftedEmail), suppression.LiftedAtIsNil()).
 		Only(t.Context())
 	require.NoError(t, err)

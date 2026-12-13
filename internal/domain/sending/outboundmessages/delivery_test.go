@@ -21,12 +21,12 @@ func TestAFinalReportStampsNothingOnATextThatWasNotSent(t *testing.T) {
 		t.Run(string(result), func(t *testing.T) {
 			env := testhelper.Setup(t)
 			// test writes: no fixture text is pending; the sent one is put back before the provider's answer.
-			env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundTexterSmsID).SetStatus(outboundmessage.StatusPending).ExecX(t.Context())
+			env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundTexterSmsID).SetStatus(outboundmessage.StatusPending).ExecX(t.Context())
 
 			err := testhelper.Module[*outboundmessages.Module](env).StampFinal(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.OutboundTexterSmsID, outboundmessages.StampFinalInput{Result: result, Code: "30003", At: time.Now()})
 
 			require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-			got := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundTexterSmsID)
+			got := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundTexterSmsID)
 			assert.Nil(t, got.DeliveredAt)
 			assert.Nil(t, got.UndeliveredAt)
 			assert.Nil(t, got.UndeliveredCode)

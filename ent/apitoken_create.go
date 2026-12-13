@@ -511,18 +511,6 @@ func (u *ApiTokenUpsert) UpdateUpdatedAt() *ApiTokenUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ApiTokenUpsert) SetWorkspaceID(v int64) *ApiTokenUpsert {
-	u.Set(apitoken.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ApiTokenUpsert) UpdateWorkspaceID() *ApiTokenUpsert {
-	u.SetExcluded(apitoken.FieldWorkspaceID)
-	return u
-}
-
 // SetName sets the "name" field.
 func (u *ApiTokenUpsert) SetName(v string) *ApiTokenUpsert {
 	u.Set(apitoken.FieldName, v)
@@ -633,6 +621,9 @@ func (u *ApiTokenUpsertOne) UpdateNewValues() *ApiTokenUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(apitoken.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(apitoken.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Prefix(); exists {
 			s.SetIgnore(apitoken.FieldPrefix)
 		}
@@ -687,20 +678,6 @@ func (u *ApiTokenUpsertOne) SetUpdatedAt(v time.Time) *ApiTokenUpsertOne {
 func (u *ApiTokenUpsertOne) UpdateUpdatedAt() *ApiTokenUpsertOne {
 	return u.Update(func(s *ApiTokenUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ApiTokenUpsertOne) SetWorkspaceID(v int64) *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ApiTokenUpsertOne) UpdateWorkspaceID() *ApiTokenUpsertOne {
-	return u.Update(func(s *ApiTokenUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -994,6 +971,9 @@ func (u *ApiTokenUpsertBulk) UpdateNewValues() *ApiTokenUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(apitoken.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(apitoken.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Prefix(); exists {
 				s.SetIgnore(apitoken.FieldPrefix)
 			}
@@ -1049,20 +1029,6 @@ func (u *ApiTokenUpsertBulk) SetUpdatedAt(v time.Time) *ApiTokenUpsertBulk {
 func (u *ApiTokenUpsertBulk) UpdateUpdatedAt() *ApiTokenUpsertBulk {
 	return u.Update(func(s *ApiTokenUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ApiTokenUpsertBulk) SetWorkspaceID(v int64) *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ApiTokenUpsertBulk) UpdateWorkspaceID() *ApiTokenUpsertBulk {
-	return u.Update(func(s *ApiTokenUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

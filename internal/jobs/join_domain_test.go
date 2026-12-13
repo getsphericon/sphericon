@@ -26,7 +26,7 @@ const (
 )
 
 func joinModule(env *testhelper.TestEnv, zone *dnstest.Zone) *joindomains.Module {
-	return joindomains.New(env.DB, env.Bus, zone.LookupTXT, time.Now)
+	return joindomains.New(env.Unscoped, env.Bus, zone.LookupTXT, time.Now)
 }
 
 func TestVerifyJoinDomainWorkerKeepsADomainWhoseRecordIsStillPublished(t *testing.T) {
@@ -36,11 +36,11 @@ func TestVerifyJoinDomainWorkerKeepsADomainWhoseRecordIsStillPublished(t *testin
 	zone.PublishTXT(t, acmeJoinRecord, acmeJoinToken)
 	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(ctx)
 
-	err := jobs.NewVerifyJoinDomainWorker(joinModule(env, zone)).
-		Work(ctx, job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainVerifiedID}))
+	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, zone)).
+		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.AcmeID, JoinDomainID: fixtures.JoinDomainVerifiedID}))
 
 	require.NoError(t, err)
-	row := env.DB.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID)
+	row := env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID)
 	assert.NotNil(t, row.VerifiedAt, "a published record keeps the domain verified")
 	assert.WithinDuration(t, time.Now(), *row.LastCheckedAt, time.Minute)
 	assert.Empty(t, env.SystemMail.Messages())
@@ -52,14 +52,14 @@ func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordIsGoneAndMailsTheOwnersO
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	zone := dnstest.NewZone(t)
-	w := jobs.NewVerifyJoinDomainWorker(joinModule(env, zone))
+	w := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, zone))
 	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(ctx)
-	args := job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainVerifiedID})
+	args := job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.AcmeID, JoinDomainID: fixtures.JoinDomainVerifiedID})
 
 	require.NoError(t, w.Work(ctx, args))
 	require.NoError(t, w.Work(ctx, args), "the next tick finds it already unverified")
 
-	row := env.DB.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID)
+	row := env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID)
 	assert.Nil(t, row.VerifiedAt)
 	msgs := env.SystemMail.Messages()
 	mailedTo := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
@@ -76,24 +76,24 @@ func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordCarriesAnotherValue(t *t
 	zone := dnstest.NewZone(t)
 	zone.PublishTXT(t, acmeJoinRecord, "sphericon-join=someone-else")
 
-	err := jobs.NewVerifyJoinDomainWorker(joinModule(env, zone)).
-		Work(ctx, job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainVerifiedID}))
+	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, zone)).
+		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.AcmeID, JoinDomainID: fixtures.JoinDomainVerifiedID}))
 
 	require.NoError(t, err)
-	assert.Nil(t, env.DB.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID).VerifiedAt)
+	assert.Nil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID).VerifiedAt)
 }
 
 func TestVerifyJoinDomainWorkerKeepsStateOnAResolverFailureAndRetries(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	failing := dnstest.Resolver(t, map[string]mockdns.Zone{acmeJoinRecord + ".": {Err: errors.New("servfail")}})
-	mod := joindomains.New(env.DB, env.Bus, failing.LookupTXT, time.Now)
+	mod := joindomains.New(env.Unscoped, env.Bus, failing.LookupTXT, time.Now)
 
-	err := jobs.NewVerifyJoinDomainWorker(mod).
-		Work(ctx, job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainVerifiedID}))
+	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, mod).
+		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.AcmeID, JoinDomainID: fixtures.JoinDomainVerifiedID}))
 
 	require.Error(t, err, "a failing resolver fails the job so river retries it")
-	assert.NotNil(t, env.DB.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID).VerifiedAt)
+	assert.NotNil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID).VerifiedAt)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -101,11 +101,11 @@ func TestVerifyJoinDomainWorkerLeavesAPendingDomainAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := jobs.NewVerifyJoinDomainWorker(joinModule(env, dnstest.NewZone(t))).
-		Work(ctx, job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainPendingID}))
+	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, dnstest.NewZone(t))).
+		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.AcmeID, JoinDomainID: fixtures.JoinDomainPendingID}))
 
 	require.NoError(t, err)
-	assert.Nil(t, env.DB.JoinDomain.GetX(ctx, fixtures.JoinDomainPendingID).LastCheckedAt, "pending domains are not re-checked")
+	assert.Nil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainPendingID).LastCheckedAt, "pending domains are not re-checked")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -114,17 +114,17 @@ func TestVerifyJoinDomainWorkerSurvivesAFailingMail(t *testing.T) {
 	ctx := t.Context()
 	env.SystemMail.SetErr(errors.New("smtp down"))
 
-	err := jobs.NewVerifyJoinDomainWorker(joinModule(env, dnstest.NewZone(t))).
-		Work(ctx, job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainVerifiedID}))
+	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, dnstest.NewZone(t))).
+		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.AcmeID, JoinDomainID: fixtures.JoinDomainVerifiedID}))
 
 	require.NoError(t, err)
-	assert.Nil(t, env.DB.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID).VerifiedAt, "the flip is stored")
+	assert.Nil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID).VerifiedAt, "the flip is stored")
 }
 
 func TestRecheckJoinDomainsWorkerQueuesOnlyVerifiedDomains(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := t.Context()
-	verified := e.DB.JoinDomain.Query().Where(joindomain.VerifiedAtNotNil()).IDsX(ctx)
+	verified := e.Unscoped.JoinDomain.Query().Where(joindomain.VerifiedAtNotNil()).IDsX(ctx)
 	require.NotEmpty(t, verified)
 
 	err := jobs.NewRecheckJoinDomainsWorker(joinModule(e.TestEnv, dnstest.NewZone(t))).
@@ -148,7 +148,7 @@ func TestJoinDomainsDueAreTheVerifiedOnes(t *testing.T) {
 
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.JoinDomain, _ int) int64 { return d.ID })
-	verified := env.DB.JoinDomain.Query().Where(joindomain.VerifiedAtNotNil()).IDsX(t.Context())
+	verified := env.Unscoped.JoinDomain.Query().Where(joindomain.VerifiedAtNotNil()).IDsX(t.Context())
 	assert.ElementsMatch(t, verified, ids, "the pending domains are not due")
 	assert.Subset(t, ids, []int64{fixtures.JoinDomainVerifiedID, fixtures.JoinDomainHooliID})
 }

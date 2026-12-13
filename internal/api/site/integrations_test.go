@@ -126,7 +126,7 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 
 	// Stored config must be ciphertext, never the plaintext password.
 	rowID := testhelper.Key(res.ID)
-	row, err := env.DB.Integration.Get(ctx, rowID)
+	row, err := env.Unscoped.Integration.Get(ctx, rowID)
 	require.NoError(t, err)
 	assert.NotEmpty(t, row.ConfigEncrypted)
 	assert.NotContains(t, row.ConfigEncrypted, "s3cret-pass", "password is not stored in cleartext")

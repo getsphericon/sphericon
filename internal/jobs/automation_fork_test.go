@@ -35,7 +35,7 @@ func TestAnEndInAForksPathCompletesTheEnrollmentBeforeTheStepsAfterTheFork(t *te
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
-	aliceRun := env.DB.AutomationRun.GetX(t.Context(), alice)
+	aliceRun := env.Unscoped.AutomationRun.GetX(t.Context(), alice)
 	assert.Equal(t, automationrun.StatusCompleted, aliceRun.Status)
 	assert.Equal(t, end.ID, lo.FromPtr(aliceRun.CurrentStepID), "it ended on the End inside the path")
 	aliceEnd := recordOf(t, env, alice, end.ID)
@@ -72,7 +72,7 @@ type place struct {
 // placeOf reads the Enrollment's place, its Step records and the step jobs queued.
 func placeOf(t *testing.T, env *testhelper.TestEnv, runID int64) place {
 	t.Helper()
-	run := env.DB.AutomationRun.GetX(t.Context(), runID)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	records := lo.Map(stepRecordsOf(t, env, runID), func(r *ent.AutomationStepRecord, _ int) kept {
 		return kept{r.StepID, lo.FromPtr(r.PathID), r.PathOutcomes, r.ReachedAt, lo.FromPtr(r.LeftAt)}
 	})

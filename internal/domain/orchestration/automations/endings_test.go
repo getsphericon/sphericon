@@ -35,7 +35,7 @@ const (
 // statusOf is the status an Enrollment is in now.
 func statusOf(t *testing.T, env *testhelper.TestEnv, runID int64) automationrun.Status {
 	t.Helper()
-	run, err := env.DB.AutomationRun.Get(t.Context(), runID)
+	run, err := env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
 	return run.Status
 }
@@ -52,7 +52,7 @@ func handEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, action st
 // stored.
 func onlyRun(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) *ent.AutomationRun {
 	t.Helper()
-	run, err := env.DB.AutomationRun.Query().
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
 		Only(t.Context())
 	require.NoError(t, err, "one Enrollment of the Contact in the Automation")
@@ -62,7 +62,7 @@ func onlyRun(t *testing.T, env *testhelper.TestEnv, automationID, contactID int6
 // runsOf is the Contact's Enrollments in the Automation, oldest first.
 func runsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []*ent.AutomationRun {
 	t.Helper()
-	runs, err := env.DB.AutomationRun.Query().
+	runs, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
 		Order(ent.Asc(automationrun.FieldID)).
 		All(t.Context())
@@ -83,7 +83,7 @@ func triggerRecovery(t *testing.T, env *testhelper.TestEnv, contactID int64, at 
 // its Contact.
 func recoveryRun(t *testing.T, env *testhelper.TestEnv) (runID, contactID int64) {
 	t.Helper()
-	run, err := env.DB.AutomationRun.Get(t.Context(), fixtures.AutomationRunRecoveryActiveID)
+	run, err := env.Unscoped.AutomationRun.Get(t.Context(), fixtures.AutomationRunRecoveryActiveID)
 	require.NoError(t, err)
 	return run.ID, run.ContactID
 }
@@ -125,7 +125,7 @@ func TestAnEnrollmentEndedByAnEventLeavesTheStepItStoodOn(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			runID, contactID := recoveryRun(t, env)
-			standing, err := env.DB.AutomationRun.Get(t.Context(), runID)
+			standing, err := env.Unscoped.AutomationRun.Get(t.Context(), runID)
 			require.NoError(t, err)
 			at := time.Now().Add(-time.Minute).Truncate(time.Microsecond)
 
@@ -169,7 +169,7 @@ func TestAnEventAfterTheTriggerEndsAnEnrollmentMadeAfterIt(t *testing.T) {
 	triggered := time.Now().Add(-2 * time.Minute)
 	paid := triggered.Add(time.Minute)
 	runID := triggerRecovery(t, env, c.ID, triggered)
-	run, err := env.DB.AutomationRun.Get(ctx, runID)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
 	require.Equal(t, automationrun.StatusActive, run.Status)
 	paidBeforeWritten := paid.Before(run.CreatedAt)
@@ -194,7 +194,7 @@ func TestAnEnrollmentEndsWhenItsEndingEventOccurred(t *testing.T) {
 
 	handEvent(t, env, c.ID, recoveryGoal, paid)
 
-	run, err := env.DB.AutomationRun.Get(ctx, runID)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
 	require.NotNil(t, run.EndedAt)
 	assert.WithinDuration(t, paid, *run.EndedAt, time.Microsecond)
@@ -205,14 +205,14 @@ func TestAnEnrollmentEndsWhenItsEndingEventOccurred(t *testing.T) {
 func TestAnEnrollmentMadeEndedEndsWhenThatEventOccurred(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	closed, err := env.DB.Event.Query().
+	closed, err := env.Unscoped.Event.Query().
 		Where(event.ContactID(fixtures.ContactPaidBeforeEnrolledID), event.Action(recoveryExit)).
 		Only(ctx)
 	require.NoError(t, err)
 
 	runID := triggerRecovery(t, env, fixtures.ContactPaidBeforeEnrolledID, time.Now().Add(-6*24*time.Hour))
 
-	run, err := env.DB.AutomationRun.Get(ctx, runID)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
 	assert.Equal(t, automationrun.StatusExited, run.Status)
 	assert.Equal(t, &closed.OccurredAt, run.EndedAt)
@@ -231,7 +231,7 @@ func TestAStepEndsAnEnrollmentAtTheStepExecutionsClock(t *testing.T) {
 	require.NoError(t, steps.Step(ctx, s, fixtures.AutomationRunTagOnEngagementAliceID, firstStep))
 	env.RunQueuedSteps(t, steps)
 
-	run, err := env.DB.AutomationRun.Get(ctx, fixtures.AutomationRunTagOnEngagementAliceID)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, fixtures.AutomationRunTagOnEngagementAliceID)
 	require.NoError(t, err)
 	require.NotNil(t, run.EndedAt)
 	assert.True(t, at.Equal(*run.EndedAt), "ended at %s", run.EndedAt)

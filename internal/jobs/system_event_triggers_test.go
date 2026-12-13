@@ -68,9 +68,9 @@ func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 	triggers := triggersOn(t, env, systemevent.ContactTagged)
 	triggered := triggerContacts(triggers)
 	require.Equal(t, []int64{fixtures.ContactLiamID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
-	run, err := env.DB.AutomationRun.Query().
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnContactTaggedID), automationrun.ContactID(fixtures.ContactLiamID)).
 		Only(ctx)
 	require.NoError(t, err)
@@ -99,14 +99,14 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 		RecordedAt: evaluations[0].RecordedAt, Properties: evaluations[0].Properties,
 	})
 	require.NoError(t, err)
-	firedRules := lo.Map(fired, func(id int64, _ int) int64 { return env.DB.RuleFiring.GetX(ctx, id).RuleID })
+	firedRules := lo.Map(fired, func(id int64, _ int) int64 { return env.Unscoped.RuleFiring.GetX(ctx, id).RuleID })
 	require.Equal(t, []int64{fixtures.RuleEnrollmentCompletedID}, firedRules)
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, acme, fired[0]))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
 	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
 		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.ContactTagged })
 	aliceTags := tagNames(t, env, fixtures.ContactAliceID)
-	firing := env.DB.RuleFiring.GetX(ctx, fired[0])
+	firing := env.Unscoped.RuleFiring.GetX(ctx, fired[0])
 
 	assert.EqualValues(t, fixtures.RuleEnrollmentCompletedID, firing.RuleID)
 	assert.Contains(t, aliceTags, "completed-an-automation")
@@ -126,7 +126,7 @@ func (r *triggerRouter) deliver(t *testing.T) []string {
 	triggers := queuedArgs[jobs.EvaluateTriggerArgs](t, r.env, jobs.EvaluateTriggerArgs{}.Kind())
 	actions := make([]string, 0, len(triggers)-r.evaluated)
 	for _, args := range triggers[r.evaluated:] {
-		require.NoError(t, jobs.NewEvaluateTriggerWorker(r.env.DB, testhelper.Module[*automations.StepExecution](r.env)).Work(t.Context(), job(args)))
+		require.NoError(t, jobs.NewEvaluateTriggerWorker(r.env.Unscoped, testhelper.Module[*automations.StepExecution](r.env)).Work(t.Context(), job(args)))
 		actions = append(actions, args.Action)
 	}
 	r.evaluated = len(triggers)
@@ -145,7 +145,7 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 	router := &triggerRouter{env: env}
 	runs := func() []*ent.AutomationRun {
 		t.Helper()
-		return env.DB.AutomationRun.Query().
+		return env.Unscoped.AutomationRun.Query().
 			Where(automationrun.AutomationID(fixtures.AutomationOnMarketingConfirmedID), automationrun.ContactID(fixtures.ContactTexterID)).
 			AllX(ctx)
 	}

@@ -61,13 +61,13 @@ type MXLookup func(ctx context.Context, domain string) ([]*net.MX, error)
 
 // Module keeps the recipient domains' records.
 type Module struct {
-	client *ent.Client
+	client *ent.Unscoped
 	lookup MXLookup
 	now    func() time.Time
 }
 
 // New builds the module over the raw client and the host's resolver; now is the Instance clock.
-func New(client *ent.Client, lookup MXLookup, now func() time.Time) *Module {
+func New(client *ent.Unscoped, lookup MXLookup, now func() time.Time) *Module {
 	return &Module{client: client, lookup: lookup, now: now}
 }
 

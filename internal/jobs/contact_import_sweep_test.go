@@ -41,12 +41,12 @@ func TestTheSweepDeletesAbandonedUploadsAndOldReports(t *testing.T) {
 	young, err := imports.Upload(ctx, env.DB.Scoped(fixtures.AcmeID), contactimports.UploadInput{File: strings.NewReader("email\na@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
 	exists := func(id int64) bool {
-		ok, err := env.DB.ContactImport.Query().Where(contactimport.ID(id)).Exist(ctx)
+		ok, err := env.Unscoped.ContactImport.Query().Where(contactimport.ID(id)).Exist(ctx)
 		require.NoError(t, err)
 		return ok
 	}
 	reportRows := func(id int64) int {
-		n, err := env.DB.ContactImportReportRow.Query().Where(contactimportreportrow.ContactImportID(id)).Count(ctx)
+		n, err := env.Unscoped.ContactImportReportRow.Query().Where(contactimportreportrow.ContactImportID(id)).Count(ctx)
 		require.NoError(t, err)
 		return n
 	}

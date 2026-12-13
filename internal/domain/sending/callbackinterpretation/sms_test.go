@@ -67,7 +67,7 @@ func TestAReplyFromAKnownNumberInALocalFormatIsRecordedOnItsContact(t *testing.T
 func TestATextFromAnUnknownNumberCreatesNoContactAndNoEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
-	contacts := env.DB.Contact.Query().IDsX(t.Context())
+	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 	before := lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.ID })
 
 	stranger := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
@@ -77,7 +77,7 @@ func TestATextFromAnUnknownNumberCreatesNoContactAndNoEvent(t *testing.T) {
 
 	require.Equal(t, http.StatusOK, stranger.Code, stranger.Body.String())
 	require.Equal(t, http.StatusOK, notANumber.Code, notANumber.Body.String())
-	contactsAfter := env.DB.Contact.Query().IDsX(t.Context())
+	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, contacts, contactsAfter)
 	after := lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.ID })
 	assert.Equal(t, before, after)

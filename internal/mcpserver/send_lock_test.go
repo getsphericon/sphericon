@@ -50,11 +50,11 @@ func reactTo(t *testing.T, env *testhelper.TestEnv) {
 func checkReactions(t *testing.T, env *testhelper.TestEnv, email string, automationID int64, allowed bool) {
 	t.Helper()
 	ctx := t.Context()
-	written, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.HalcyonID), contact.Email(email)).Only(ctx)
+	written, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.HalcyonID), contact.Email(email)).Only(ctx)
 	require.NoError(t, err)
-	enrollments, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(automationID), automationrun.ContactID(written.ID)).Select(automationrun.FieldAutomationID).Ints(ctx)
+	enrollments, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(automationID), automationrun.ContactID(written.ID)).Select(automationrun.FieldAutomationID).Ints(ctx)
 	require.NoError(t, err)
-	firings, err := env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleHalcyonAgentWritesID), rulefiring.ContactID(written.ID)).Select(rulefiring.FieldRuleID).Ints(ctx)
+	firings, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleHalcyonAgentWritesID), rulefiring.ContactID(written.ID)).Select(rulefiring.FieldRuleID).Ints(ctx)
 	require.NoError(t, err)
 	if allowed {
 		assert.Equal(t, []int{int(automationID)}, enrollments)
@@ -198,7 +198,7 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendStillEndsAnEnrollm
 				map[string]any{"subjectId": "ida", "email": fixtures.ContactHalcyonIdaEmail, "action": action},
 			}})
 			reactTo(t, env)
-			run, err := env.DB.AutomationRun.Get(t.Context(), fixtures.AutomationRunHalcyonCourseIdaID)
+			run, err := env.Unscoped.AutomationRun.Get(t.Context(), fixtures.AutomationRunHalcyonCourseIdaID)
 			require.NoError(t, err)
 
 			assert.Equal(t, want, run.Status)
@@ -269,11 +269,11 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitFor
 			}
 
 			record(halcyonWriter(t, env, withSend), "halcyon_trial", clock.Now())
-			run, err := env.DB.AutomationRun.Query().
+			run, err := env.Unscoped.AutomationRun.Query().
 				Where(automationrun.AutomationID(automationID), automationrun.ContactID(fixtures.ContactHalcyonIdaID)).Only(ctx)
 			require.NoError(t, err)
 			record(halcyonWriter(t, env, c.scopes), "halcyon_bought", clock.Now().Add(time.Minute))
-			onArrival, err := env.DB.AutomationRun.Get(ctx, run.ID)
+			onArrival, err := env.Unscoped.AutomationRun.Get(ctx, run.ID)
 			require.NoError(t, err)
 			clock.Advance(2 * time.Hour)
 			require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, halcyon, run.ID, wait.ID))

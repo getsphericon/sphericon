@@ -79,7 +79,7 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 
 	done := runImport(t, env, owner, imp, in)
 	states := emailStates(t, env, "ann.moved@example.com", "bob.moved@example.com", "carl.moved@example.com", "dora.moved@example.com")
-	unsubscribed := env.DB.Event.Query().Where(
+	unsubscribed := env.Unscoped.Event.Query().Where(
 		event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.EmailUnsubscribed), event.EmailHasSuffix(".moved@example.com"),
 	).AllX(t.Context())
 
@@ -147,7 +147,7 @@ func TestAnImportedSMSStopOlderThanTheNumbersReturnIsNotCounted(t *testing.T) {
 	in.Columns[2] = timeColumn(1)
 
 	done := runImport(t, env, owner, imp, in)
-	imported, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Phone(returned)).Only(t.Context())
+	imported, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Phone(returned)).Only(t.Context())
 	require.NoError(t, err)
 	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), imported.ID)
 	require.NoError(t, err)

@@ -39,7 +39,7 @@ const repeatOrder = "repeat_order"
 // byOrdinalOf is the Contact's Enrollments in the Automation, the first first.
 func byOrdinalOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []*ent.AutomationRun {
 	t.Helper()
-	return env.DB.AutomationRun.Query().
+	return env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
 		Order(ent.Asc(automationrun.FieldOrdinal)).
 		AllX(t.Context())
@@ -93,7 +93,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	assert.Equal(t, automationrun.StatusExited, runs[0].Status, "the unsubscribe exited the Enrollment active when it arrived")
 	second := runs[1]
 	assert.Equal(t, automationrun.StatusCompleted, second.Status, "the opt-out does not exit an Enrollment that began after it")
-	sends := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(second.ID)).AllX(ctx)
+	sends := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(second.ID)).AllX(ctx)
 	sentOn := lo.Map(sends, func(msg *ent.OutboundMessage, _ int) channels.Channel { return msg.Channel })
 	require.ElementsMatch(t, []channels.Channel{channels.Email, channels.SMS}, sentOn)
 	byChannel := lo.KeyBy(sends, func(msg *ent.OutboundMessage) channels.Channel { return msg.Channel })
@@ -122,7 +122,7 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "ineligible destination receives no email")
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
 	records := stepRecordsOf(t, env, runID)
 	require.NotEmpty(t, records)
 	assert.Equal(t, skipreason.UnsubscribedSource, lo.FromPtr(records[0].SkipReason), "the send it skipped says why")
@@ -135,7 +135,7 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 	env := testhelper.Setup(t)
 	onClick := int64(fixtures.AutomationOuroborosOnClickID)
 	onlyActive(t, env, onClick)
-	env.DB.AutomationVersion.UpdateOneID(fixtures.AutomationOuroborosOnClickVersionID).SetEntryPolicy(automationversion.EntryPolicyAgain).ExecX(t.Context())
+	env.Unscoped.AutomationVersion.UpdateOneID(fixtures.AutomationOuroborosOnClickVersionID).SetEntryPolicy(automationversion.EntryPolicyAgain).ExecX(t.Context())
 	click := func(at time.Time) *events.EmailEngagement {
 		return &events.EmailEngagement{
 			Action: systemevent.EmailClicked, WorkspaceID: fixtures.OuroborosID, ContactID: fixtures.ContactOuroborosUmaID,

@@ -26,7 +26,7 @@ import (
 
 // domains is the module over the test's database, its checks resolving through lookup.
 func domains(env *testhelper.TestEnv, lookup domainname.TXTLookup) *sendingdomains.Module {
-	return sendingdomains.New(env.DB, env.Bus, nil, lookup, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now)
+	return sendingdomains.New(env.Unscoped, env.Bus, nil, lookup, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now)
 }
 
 // acme is the scope of the Workspace the checked fixture domains belong to.
@@ -41,7 +41,7 @@ func TestDue_neverCheckedFirstAndArchivedSkipped(t *testing.T) {
 
 	// Fixtures: the verified domain has last_checked_at set; the unverified one is never
 	// checked (NULL). NULLS FIRST must surface it ahead.
-	due, err := sendingdomains.New(env.DB, env.Bus, nil, nil, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now).Due(t.Context(), 100)
+	due, err := sendingdomains.New(env.Unscoped, env.Bus, nil, nil, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now).Due(t.Context(), 100)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.SendingDomain, _ int) int64 { return d.ID })
 	require.Contains(t, ids, int64(fixtures.SendingDomainUnverifiedID))
@@ -54,7 +54,7 @@ func TestDue_neverCheckedFirstAndArchivedSkipped(t *testing.T) {
 func TestVerify_becomesVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
+	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	require.False(t, sendingdomains.IsVerified(dom))
 
@@ -63,7 +63,7 @@ func TestVerify_becomesVerified(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, sendingdomains.IsVerified(row.Domain))
 
-	reloaded, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
+	reloaded, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	assert.True(t, sendingdomains.IsVerified(reloaded))
 	require.NotNil(t, reloaded.VerifiedAt)
@@ -81,7 +81,7 @@ func TestVerify_flipsToUnverifiedWhenRecordGoneAndEmailsOwner(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, sendingdomains.IsVerified(row.Domain))
 
-	reloaded, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	reloaded, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.False(t, sendingdomains.IsVerified(reloaded), "a verified domain loses verification when its DKIM DNS is gone")
 	require.NotNil(t, reloaded.VerificationLostAt, "the loss is visible in the data")
@@ -100,7 +100,7 @@ func TestVerify_flipsToUnverifiedWhenRecordGoneAndEmailsOwner(t *testing.T) {
 	require.NoError(t, err)
 	afterRecheck := env.SystemMail.Messages()
 	assert.Equal(t, msgs, afterRecheck, "the recheck tells nobody again")
-	again, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	again, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.True(t, lostAt.Equal(*again.VerificationLostAt), "a repeated check keeps the first loss moment")
 }
@@ -108,7 +108,7 @@ func TestVerify_flipsToUnverifiedWhenRecordGoneAndEmailsOwner(t *testing.T) {
 func TestVerify_verifiedAgainClearsTheLoss(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	err = domains(env, dnstest.Resolver(t, nil).LookupTXT).Recheck(ctx, acme(env), dom.ID)
 	require.NoError(t, err)
@@ -118,7 +118,7 @@ func TestVerify_verifiedAgainClearsTheLoss(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.True(t, sendingdomains.IsVerified(verified.Domain))
-	row, err := env.DB.SendingDomain.Get(ctx, dom.ID)
+	row, err := env.Unscoped.SendingDomain.Get(ctx, dom.ID)
 	require.NoError(t, err)
 	assert.True(t, sendingdomains.IsVerified(row))
 	assert.Nil(t, row.VerificationLostAt)
@@ -134,7 +134,7 @@ func TestVerify_aFailingNoticeNeverFailsTheCheck(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, sendingdomains.IsVerified(checked.Domain))
-	row, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	row, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.False(t, sendingdomains.IsVerified(row))
 	assert.NotNil(t, row.VerificationLostAt)
@@ -143,12 +143,12 @@ func TestVerify_aFailingNoticeNeverFailsTheCheck(t *testing.T) {
 func TestRecheck_withoutASystemSenderStillFlips(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 	ctx := t.Context()
-	m := sendingdomains.New(env.DB, env.Bus, nil, dnstest.Resolver(t, nil).LookupTXT, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now)
+	m := sendingdomains.New(env.Unscoped, env.Bus, nil, dnstest.Resolver(t, nil).LookupTXT, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now)
 
 	err := m.Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 
 	require.NoError(t, err)
-	row, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	row, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.False(t, sendingdomains.IsVerified(row))
 	assert.NotNil(t, row.VerificationLostAt)
@@ -170,7 +170,7 @@ func TestRecheck_resolverErrorDoesNotChangeState(t *testing.T) {
 	err := domains(env, lookup).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 	require.Error(t, err)
 
-	reloaded, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	reloaded, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.True(t, sendingdomains.IsVerified(reloaded), "a transient resolver failure must not flip verified")
 }
@@ -204,7 +204,7 @@ func TestRecheck_staleCheckDoesNotReportASecondFlip(t *testing.T) {
 func TestRecheck_aCheckUnderAMovedSelectorDoesNotVerify(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	dom, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
+	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	published := dnstest.Resolver(t, map[string]mockdns.Zone{
 		dom.DkimSelector + "._domainkey." + dom.Domain + ".": {TXT: []string{dom.DkimPublicKey}},
@@ -220,7 +220,7 @@ func TestRecheck_aCheckUnderAMovedSelectorDoesNotVerify(t *testing.T) {
 	err = domains(env, moving).Recheck(ctx, acme(env), dom.ID)
 
 	require.NoError(t, err)
-	row, err := env.DB.SendingDomain.Get(ctx, dom.ID)
+	row, err := env.Unscoped.SendingDomain.Get(ctx, dom.ID)
 	require.NoError(t, err)
 	assert.Equal(t, "moved", row.DkimSelector)
 	assert.False(t, sendingdomains.IsVerified(row), "a record nobody checked under the new selector verifies nothing")
@@ -255,14 +255,14 @@ func TestRecheck_aPublishedDMARCRecordMakesTheDomainBulkReady(t *testing.T) {
 		t.Helper()
 		err := m.Recheck(ctx, acme(env), fixtures.SendingDomainUnverifiedID)
 		require.NoError(t, err)
-		row, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
+		row, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 		require.NoError(t, err)
 		return row.DmarcFoundAt
 	}
 
 	none := check()
 	assert.Nil(t, none, "news.acme.com publishes no DMARC record")
-	looked, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
+	looked, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	assert.NotNil(t, looked.DmarcCheckedAt, "a lookup that found nothing is still a lookup")
 
@@ -288,7 +288,7 @@ func TestRecheck_aPublishedDMARCRecordMakesTheDomainBulkReady(t *testing.T) {
 func TestRecheck_aFailedDMARCLookupChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	before, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	require.NotNil(t, before.DmarcFoundAt)
 	lookup := dnstest.Resolver(t, map[string]mockdns.Zone{
@@ -299,7 +299,7 @@ func TestRecheck_aFailedDMARCLookupChangesNothing(t *testing.T) {
 	err = domains(env, lookup).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 
 	require.NoError(t, err)
-	after, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	after, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	require.NotNil(t, after.DmarcFoundAt)
 	assert.Equal(t, *before.DmarcFoundAt, *after.DmarcFoundAt)
@@ -322,7 +322,7 @@ func TestRecheck_aFirstDMARCLookupThatFailsLeavesTheDomainUnjudged(t *testing.T)
 	err := domains(env, lookup).Recheck(ctx, acme(env), fixtures.SendingDomainUnverifiedID)
 
 	require.NoError(t, err)
-	row, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
+	row, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	assert.NotNil(t, row.LastCheckedAt, "the DKIM check was stored")
 	assert.Nil(t, row.DmarcCheckedAt)
@@ -334,14 +334,14 @@ func TestRecheck_aFirstDMARCLookupThatFailsLeavesTheDomainUnjudged(t *testing.T)
 func TestRecheck_aDeletedDomainChangesNothingAndNotifiesNoOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainArchivedID)
+	before, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainArchivedID)
 	require.NoError(t, err)
 	require.True(t, sendingdomains.IsVerified(before), "the deleted fixture domain was verified")
 
 	err = domains(env, dnstest.Resolver(t, nil).LookupTXT).Recheck(ctx, acme(env), fixtures.SendingDomainArchivedID)
 
 	require.NoError(t, err)
-	after, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainArchivedID)
+	after, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainArchivedID)
 	require.NoError(t, err)
 	assert.Equal(t, before.LastCheckedAt, after.LastCheckedAt)
 	assert.Equal(t, before.VerificationLostAt, after.VerificationLostAt)
@@ -356,7 +356,7 @@ func TestRecheck_aDomainDeletedDuringTheCheckNotifiesNoOne(t *testing.T) {
 	gone := dnstest.Resolver(t, nil).LookupTXT
 	deleting := func(ctx context.Context, name string) ([]string, error) {
 		if dkimLookup(name) {
-			env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDiscardedAt(time.Now()).ExecX(ctx)
+			env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDiscardedAt(time.Now()).ExecX(ctx)
 		}
 		return gone(ctx, name)
 	}
@@ -364,7 +364,7 @@ func TestRecheck_aDomainDeletedDuringTheCheckNotifiesNoOne(t *testing.T) {
 	err := domains(env, deleting).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 
 	require.NoError(t, err)
-	row, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
+	row, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.Nil(t, row.VerificationLostAt)
 	assert.Empty(t, env.SystemMail.Messages())

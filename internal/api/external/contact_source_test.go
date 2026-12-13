@@ -24,9 +24,9 @@ func TestContactsCreatedThroughTheExternalAPICarryTheAPISource(t *testing.T) {
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
-	single, err := env.DB.Contact.Query().Where(contact.Email("source-single@example.com")).Only(ctx)
+	single, err := env.Unscoped.Contact.Query().Where(contact.Email("source-single@example.com")).Only(ctx)
 	require.NoError(t, err)
-	batch, err := env.DB.Contact.Query().Where(contact.Email("source-batch@example.com")).Only(ctx)
+	batch, err := env.Unscoped.Contact.Query().Where(contact.Email("source-batch@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, contact.SourceAPI, single.Source)
 	assert.Equal(t, contact.SourceAPI, batch.Source)

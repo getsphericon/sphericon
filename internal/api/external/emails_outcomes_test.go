@@ -32,7 +32,7 @@ func TestExternalEmailsSendFailedRenderKeepsItsAnswerUnderTheIdempotencyKey(t *t
 	first := testhelper.ExternalRefusal(t, send(), http.StatusBadRequest)
 	assert.Contains(t, first.Detail.Value, "message content cannot be rendered")
 
-	rec, err := env.DB.OutboundMessage.Query().
+	rec, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("render@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.StatusFailed, rec.Status)
@@ -48,7 +48,7 @@ func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	tmpl := variablesTemplate(env.DB)
+	tmpl := variablesTemplate(env.Unscoped)
 	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
 
 	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
@@ -57,7 +57,7 @@ func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
 	assert.Empty(t, env.CustomerMail.Messages())
-	recorded, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("held@example.com")).IDs(ctx)
+	recorded, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination("held@example.com")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, recorded, "a hold records nothing")
 }

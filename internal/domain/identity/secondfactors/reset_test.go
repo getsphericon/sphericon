@@ -49,7 +49,7 @@ func resetReese(t *testing.T, env *testhelper.TestEnv, caller memberships.Caller
 func resetEntries(t *testing.T, env *testhelper.TestEnv) []*ent.AuditEntry {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	got, err := env.DB.AuditEntry.Query().
+	got, err := env.Unscoped.AuditEntry.Query().
 		Where(auditentry.Action(events.ActionUserSecondFactorReset)).
 		Order(ent.Asc(auditentry.FieldWorkspaceID)).
 		All(t.Context())
@@ -165,7 +165,7 @@ func TestResetIsRefusedWhenTheCallerIsNoMemberOfAnotherWorkspaceOfTheMember(t *t
 func TestResetIsRefusedWhenTheCallerIsAPlainMemberOfAnotherWorkspaceOfTheMember(t *testing.T) {
 	env, _ := setup(t)
 	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Membership.UpdateOneID(fixtures.GringottsAbeMembershipID).SetRole(membership.RoleMember).Exec(t.Context())
+		return testhelper.UnscopedOf(tx).Membership.UpdateOneID(fixtures.GringottsAbeMembershipID).SetRole(membership.RoleMember).Exec(t.Context())
 	})
 	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
 
@@ -182,7 +182,7 @@ func TestResetIsRefusedWhenTheCallerIsAPlainMemberOfAnotherWorkspaceOfTheMember(
 func TestResetIsRefusedWhenTheMemberIsAnOwnerOfAnotherWorkspaceTheCallerOnlyAdministers(t *testing.T) {
 	env, _ := setup(t)
 	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Membership.UpdateOneID(fixtures.GringottsReeseMembershipID).SetRole(membership.RoleOwner).Exec(t.Context())
+		return testhelper.UnscopedOf(tx).Membership.UpdateOneID(fixtures.GringottsReeseMembershipID).SetRole(membership.RoleOwner).Exec(t.Context())
 	})
 	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
 
@@ -224,7 +224,7 @@ func TestStaffResetIsAuditedInEveryWorkspaceOfTheUser(t *testing.T) {
 	assert.Empty(t, factor.SecretEncrypted)
 	assert.Greater(t, env.DB.User.GetX(ctx, fixtures.SecondFactorSamID).SessionEpoch, before.SessionEpoch, "every session ends")
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	got, err := env.DB.AuditEntry.Query().
+	got, err := env.Unscoped.AuditEntry.Query().
 		Where(auditentry.Action(events.ActionUserSecondFactorReset)).
 		Order(ent.Asc(auditentry.FieldWorkspaceID)).
 		All(ctx)

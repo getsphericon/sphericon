@@ -44,7 +44,7 @@ func TestSiteBroadcastContentOfAnotherChannelIsRefused(t *testing.T) {
 	ctx := t.Context()
 	in := &siteapi.SiteCreateEmailBroadcastInput{Name: "No channel", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))}
 	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	noChannel := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
 		delete(body["content"].(map[string]any), "channel")
@@ -56,8 +56,8 @@ func TestSiteBroadcastContentOfAnotherChannelIsRefused(t *testing.T) {
 		body["content"].(map[string]any)["channel"] = "telegram"
 	}))
 	_, converted := elsewhere.SiteEmailBroadcastsUpdate(ctx, update, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
-	stored := env.DB.Broadcast.Query().Where(broadcast.Name("No channel")).IDsX(ctx)
-	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("No channel")).IDsX(ctx)
+	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	testhelper.SiteRefusal(t, unnamed, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, converted, http.StatusBadRequest)
@@ -73,7 +73,7 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	sms := siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeSmsID))
-	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, created := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "Through SMS",
@@ -84,7 +84,7 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	_, updated := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.IntegrationId = siteapi.NewNilEntityId(sms.Value)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
-	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	refusedCreate := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
 	assert.Contains(t, refusedCreate.Detail.Value, "another channel")

@@ -26,19 +26,100 @@ forbid_symbol:
   - name: github.com/riverqueue/river.NewPeriodicJob
     allow: *job-schedulers
     because: *river-scheduling-because
-  # The raw ent client: its holders are the closed list of docs/architecture/workspace-scoping.md
-  # (Workspace scoping), kept in step with it. `allow` names the components that hold it whole: the
-  # composition roots, the security handlers, the job runner internal/jobs (the Enterprise one,
-  # ee/jobs, takes its modules from the wiring and holds none), the Workspaces and Memberships at the
-  # bottom of identity, the unchecked operations of identity that join their use case's raw
-  # transaction, ent and test support. `allow_in` names the other holders package by package: the
-  # domain modules, the use cases whose rows belong to no Workspace when they start (so there is no
-  # *ent.Scoped to take), and the bus, the database package's schema guard and the Login throttle,
-  # whose counters belong to an address. Each pattern is the package's own files (`<package>/*.go`),
-  # so its unchecked and reader subpackages stay without the client. A package is the unit, so the
-  # doc's narrower grants (`capturedmessages` only `Purge`, `automations` only `FenceOn`, `bindings`
-  # only `PruneStartTokens`, and the like) are left to review.
+  # The raw ent client, and its members: a Workspace-owned entity is no longer one of them, so a
+  # holder here needs an entity of no Workspace or a transaction. The analyzer `entityaccess`
+  # (rule 18, ADR 0242) refuses a Workspace-owned entity on an *ent.Client or an *ent.Tx in every
+  # package, test code included; what reaches across Workspaces is the *ent.Unscoped below. The
+  # holders are the list of docs/architecture/workspace-scoping.md (Holders of `*ent.Unscoped` and the rule), kept in step
+  # with it. `allow` names the components that hold it whole: the composition roots, the security
+  # handlers, the job runner internal/jobs (the Enterprise one, ee/jobs, takes its modules from the
+  # wiring and holds none), the Workspaces and Memberships at the bottom of identity, the unchecked
+  # operations of identity that join their use case's raw transaction, ent and test support.
+  # `allow_in` names the other holders package by package (each pattern is the package's own files, so
+  # its unchecked and reader subpackages stay without the client): the packages that use an entity of
+  # no Workspace, each with what it is for, and the packages that open or receive a bus
+  # transaction's *ent.Client. An *ent.Unscoped has its own entity clients, `Scoped` and `Tx`, and
+  # returns no *ent.Client, so holding one is no use of this item.
   - name: github.com/getsphericon/sphericon/ent.Client
+    allow:
+      [
+        api-auth,
+        domain-identity-base,
+        domain-identity-unchecked,
+        ee-edition,
+        ent,
+        runner,
+        testsupport,
+        wiring,
+      ]
+    allow_in:
+      # Consent records, which belong to the User
+      - internal/domain/identity/consentrecords/*.go
+      # Users and the Workspace row, read by the id an event names
+      - internal/domain/identity/noticedelivery/*.go
+      # OAuth clients, which belong to no Workspace
+      - internal/domain/identity/oauthclients/*.go
+      # a User's Passkeys and their challenges
+      - internal/domain/identity/passkeys/*.go
+      # a User's Second factor and Recovery codes
+      - internal/domain/identity/secondfactors/*.go
+      # Sign-up items and Legal documents, set by the Instance
+      - internal/domain/identity/signupitems/*.go
+      # Sign-up survey responses, which belong to the User
+      - internal/domain/identity/signupsurveyresponses/*.go
+      # the Sign-up setting of the Instance and Users
+      - internal/domain/identity/signupswitch/*.go
+      # Staff members and their invitations
+      - internal/domain/identity/staffmembers/*.go
+      # the default Send cap and the Workspace row
+      - internal/domain/identity/suspension/*.go
+      # Users, their identities, Pending sign-ups and the Workspace row
+      - internal/domain/identity/users/*.go
+      # the service feed of Users
+      - internal/domain/identity/usertombstones/*.go
+      # the Instance audit log
+      - internal/domain/instance/instanceauditentries/*.go
+      # the Instance's state and the Workspace row
+      - internal/domain/instance/instancestates/*.go
+      # the Private relay ranges of Machine engagement
+      - internal/domain/sending/privaterelayranges/*.go
+      # the Tracking host change log, whose rows outlive their Workspace
+      - internal/domain/sending/trackinghostchanges/*.go
+      # the schema state and the Workspace row, for the schema guard
+      - internal/infra/db/*.go
+      # the event journal and receipts, which a null Workspace may own, and the Workspace row
+      - internal/infra/events/*.go
+      # the Login throttle's attempts, which belong to an address
+      - internal/infra/throttle/*.go
+      # Service credentials, which belong to no Workspace
+      - ee/domain/identity/servicecredentials/*.go
+      # the Workspace row, read to judge it
+      - ee/domain/insights/abusedetector/*.go
+      # the Workspace row and the Usage hook
+      - ee/domain/insights/usages/*.go
+      # the Workspace rows, Users and tombstones of the Staff console
+      - ee/domain/insights/workspaceoversight/*.go
+      # the Workspace rows its tick fans out over
+      - ee/usecase/auditlogretention/*.go
+      # A bus transaction's *ent.Client, named as the parameter of the callback of events.Bus.WithinTx
+      # and its siblings: the callback's type is the client, and these packages read or write in it
+      # the entities of no Workspace (Users, identities, tombstones, the Workspace row). They reach a
+      # Workspace-owned entity through the bus's Unscoped (Bus.UnscopedIn) or a scope, never the client.
+      - internal/domain/identity/signup/*.go
+      - internal/usecase/contacterasure/*.go
+      - internal/usecase/instanceactivity/*.go
+      - internal/usecase/unverifieduserprune/*.go
+      - internal/usecase/userdeletion/*.go
+      - internal/usecase/workspacedeletion/*.go
+      - internal/usecase/workspaceview/*.go
+      # the hook that runs on the client of the mutation, and finds the Workspace a change belongs to
+      - internal/domain/identity/workspacefeed/*.go
+    because: a handler, a domain module or a use case takes a *ent.Scoped so every query is workspace-bound, a use case the one its driver built; raw access is the closed list of docs/architecture/workspace-scoping.md (Workspace scoping), a small package of its own named in this item, never a field of a module, a use case or a handler
+  # Access across Workspaces (ADR 0242): the type a function holds to reach a Workspace-owned entity
+  # with no Workspace up front, and its constructor. Its holders are the packages that name it; the
+  # signature that takes it, not the package, is the grant to reach across Workspaces, and a
+  # function that knows its Workspace takes the *ent.Scoped.
+  - name: github.com/getsphericon/sphericon/ent.Unscoped
     allow:
       [
         api-auth,
@@ -56,22 +137,13 @@ forbid_symbol:
       - internal/domain/contacts/contactimports/*.go
       - internal/domain/contacts/eventsources/*.go
       - internal/domain/identity/apitokens/*.go
-      - internal/domain/identity/consentrecords/*.go
       - internal/domain/identity/idempotencykeys/*.go
       - internal/domain/identity/invitations/*.go
       - internal/domain/identity/joindomains/*.go
-      - internal/domain/identity/noticedelivery/*.go
       - internal/domain/identity/oauthclients/*.go
-      - internal/domain/identity/passkeys/*.go
       - internal/domain/identity/secondfactors/*.go
       - internal/domain/identity/signup/*.go
-      - internal/domain/identity/signupitems/*.go
-      - internal/domain/identity/signupsurveyresponses/*.go
-      - internal/domain/identity/signupswitch/*.go
-      - internal/domain/identity/staffmembers/*.go
-      - internal/domain/identity/suspension/*.go
       - internal/domain/identity/users/*.go
-      - internal/domain/identity/usertombstones/*.go
       - internal/domain/identity/workspacefeed/*.go
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
@@ -80,8 +152,6 @@ forbid_symbol:
       - internal/domain/sending/integrations/*.go
       - internal/domain/sending/mailboxproviders/*.go
       - internal/domain/sending/outboundmessages/engagement/*.go
-      - internal/domain/sending/outboundmessages/outboundmessagesunchecked/*.go
-      - internal/domain/sending/privaterelayranges/*.go
       - internal/domain/sending/providerlimit/*.go
       - internal/domain/sending/sendingdomains/*.go
       - internal/domain/sending/trackingdomains/*.go
@@ -90,24 +160,29 @@ forbid_symbol:
       - internal/domain/orchestration/rules/*.go
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/instance/instancestates/*.go
-      - internal/domain/instance/instanceauditentries/*.go
-      - internal/usecase/instanceactivity/*.go
-      - internal/usecase/unverifieduserprune/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go
       - internal/usecase/workspacedeletion/*.go
       - internal/usecase/workspaceview/*.go
       - internal/infra/db/*.go
       - internal/infra/events/*.go
-      - internal/infra/throttle/*.go
-      - ee/domain/identity/servicecredentials/*.go
-      - ee/domain/insights/abusedetector/*.go
       - ee/domain/insights/auditentries/*.go
       - ee/domain/insights/erasures/*.go
       - ee/domain/insights/usages/*.go
       - ee/domain/insights/workspaceoversight/*.go
       - ee/usecase/auditlogretention/*.go
-    because: a handler, a domain module or a use case takes a *ent.Scoped so every query is workspace-bound, a use case the one its driver built; raw access is the closed list of docs/architecture/workspace-scoping.md (Workspace scoping), a small package of its own named in this item, never a field of a module, a use case or a handler
+    because: &unscoped-because access across Workspaces is a type held by the wiring, the job runner, the bus, the test harness and the few domain packages that reach a Workspace-owned entity with no Workspace up front (ADR 0242, docs/architecture/workspace-scoping.md); a function that knows its Workspace takes the *ent.Scoped
+  - name: github.com/getsphericon/sphericon/ent.NewUnscoped
+    allow: [ent, runner, testsupport, wiring]
+    allow_in:
+      # the bus builds the Unscoped of its own transaction (Bus.UnscopedIn), for the modules that run in it
+      - internal/infra/events/*.go
+      # an ent hook runs on the mutation's own client, which no *ent.Unscoped hands over: each reads
+      # across Workspaces on it to find the Workspace a change belongs to
+      - internal/domain/identity/workspacefeed/*.go
+      - internal/domain/sending/trackinghostchanges/*.go
+      - ee/domain/insights/usages/*.go
+    because: "only the wiring, the job runner, the bus and the test harness build the access across Workspaces, and the ent hooks that read across Workspaces on the client of the mutation they run on (ADR 0242, docs/architecture/workspace-scoping.md): a module receives an *ent.Unscoped from its constructor or its operation's scope argument, or asks the bus for its transaction's (Bus.UnscopedIn)"
   # The ent client's hooks and the upgrade types: only the wiring installs and reads them.
   - name: github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed.Hook
     allow: &client-builders [wiring]
@@ -963,10 +1038,18 @@ examples:
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: rejected
     because: a domain module outside the closed list of raw-client holders takes a *ent.Scoped
-  - from: internal/domain/contacts/bindings/bindings.go
+  - from: internal/domain/identity/passkeys/passkeys.go
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: allowed
-    because: the Bindings are in the closed list of raw-client holders
+    because: the Passkeys belong to a User, an entity of no Workspace
+  - from: internal/domain/contacts/bindings/bindings.go
+    symbol: github.com/getsphericon/sphericon/ent.Client
+    expect: rejected
+    because: the Bindings reach their Workspace-owned rows through an *ent.Unscoped, which is no use of the raw client
+  - from: internal/domain/contacts/bindings/bindings.go
+    symbol: github.com/getsphericon/sphericon/ent.Unscoped
+    expect: allowed
+    because: the Bindings' Instance-wide purge of Start tokens takes an *ent.Unscoped
   - from: internal/domain/sending/integrations/integrationsunchecked/integrationsunchecked.go
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: rejected

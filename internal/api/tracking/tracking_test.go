@@ -71,12 +71,12 @@ func TestConfirmEndpoint(t *testing.T) {
 		return env.Serve(req)
 	}
 
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	cPath := confirmPath(t, tr, linktarget.Confirmation{
 		Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	confirmed := func() bool {
-		ok, err := env.DB.Confirmation.Query().Where(
+		ok, err := env.Unscoped.Confirmation.Query().Where(
 			confirmation.WorkspaceID(fixtures.AcmeID),
 			confirmation.ChannelEQ(channels.Email),
 			confirmation.DestinationEQ(*c.Email),
@@ -104,12 +104,12 @@ func TestConfirmEndpoint(t *testing.T) {
 	resp = post(sitePath)
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	assert.True(t, confirmed(), "the site operation records the confirmation")
-	row := env.DB.Confirmation.Query().Where(confirmation.DestinationEQ(*c.Email)).OnlyX(ctx)
+	row := env.Unscoped.Confirmation.Query().Where(confirmation.DestinationEQ(*c.Email)).OnlyX(ctx)
 	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, row.Provenance)
 
 	// A repeated POST is a complete no-op: still one row.
 	post(sitePath)
-	again, err := env.DB.Confirmation.Query().Where(confirmation.DestinationEQ(*c.Email)).Only(ctx)
+	again, err := env.Unscoped.Confirmation.Query().Where(confirmation.DestinationEQ(*c.Email)).Only(ctx)
 	require.NoError(t, err, "repeated POST does not duplicate the confirmation")
 	assert.Equal(t, row.ID, again.ID, "repeated POST does not duplicate the confirmation")
 
@@ -130,10 +130,10 @@ func TestUnsubscribeEverythingInvalidatesConfirmation(t *testing.T) {
 		env.Server.ServeHTTP(httptest.NewRecorder(), req)
 	}
 
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactLiamID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactLiamID)
 
 	confExists := func() bool {
-		ok, err := env.DB.Confirmation.Query().Where(
+		ok, err := env.Unscoped.Confirmation.Query().Where(
 			confirmation.WorkspaceID(fixtures.AcmeID),
 			confirmation.DestinationEQ(*c.Email),
 		).Exist(ctx)
@@ -166,9 +166,9 @@ func TestTrackingEndpoints(t *testing.T) {
 
 	// A recipient in fixture workspace Acme. Alice is not already
 	// unsubscribed from broadcasts (bob is, in the fixtures).
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
-	b := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSentUntrackedID)
-	rec := env.DB.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientUntrackedID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentUntrackedID)
+	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientUntrackedID)
 
 	token, err := tr.Token(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID))
 	require.NoError(t, err)
@@ -188,7 +188,7 @@ func TestTrackingEndpoints(t *testing.T) {
 	assert.Equal(t, "image/gif", resp.Header().Get("Content-Type"))
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt)
+	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt)
 	afterOpen := figures(t, env, b.ID)
 	assert.Equal(t, 1, afterOpen.Opened)
 
@@ -200,7 +200,7 @@ func TestTrackingEndpoints(t *testing.T) {
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, "https://dest.test/x", resp.Header().Get("Location"))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).ClickedAt)
+	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).ClickedAt)
 	afterClick := figures(t, env, b.ID)
 	assert.Equal(t, 1, afterClick.Clicked)
 
@@ -214,7 +214,7 @@ func TestTrackingEndpoints(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, BroadcastID: b.ID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID,
 	})
 	optedOut := func() bool {
-		ok, err := env.DB.Unsubscribe.Query().Where(
+		ok, err := env.Unscoped.Unsubscribe.Query().Where(
 			unsubscribe.WorkspaceID(fixtures.AcmeID),
 			unsubscribe.ChannelEQ(channels.Email),
 			unsubscribe.DestinationEQ(*c.Email),
@@ -238,14 +238,14 @@ func TestTrackingEndpoints(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 	afterPost := figures(t, env, b.ID)
 	assert.Equal(t, 1, afterPost.Unsubscribed)
-	unsubscribedAt := env.DB.BroadcastRecipient.GetX(ctx, rec.ID).UnsubscribedAt
+	unsubscribedAt := env.Unscoped.BroadcastRecipient.GetX(ctx, rec.ID).UnsubscribedAt
 	require.NotNil(t, unsubscribedAt, "the recipient records the unsubscribe")
 
 	// A repeated POST (mailbox retry / double click) must not double-count.
 	post(uPath)
 	afterRepeat := figures(t, env, b.ID)
 	assert.Equal(t, 1, afterRepeat.Unsubscribed)
-	assert.True(t, unsubscribedAt.Equal(*env.DB.BroadcastRecipient.GetX(ctx, rec.ID).UnsubscribedAt), "set once")
+	assert.True(t, unsubscribedAt.Equal(*env.Unscoped.BroadcastRecipient.GetX(ctx, rec.ID).UnsubscribedAt), "set once")
 
 	// Each endpoint published an engagement event, which its consumers' jobs carry. Assert all
 	// three events were published for this recipient (an open or a click names the address the
@@ -266,7 +266,7 @@ func TestUnsubscribeEventNamesTheEmailTheLinkWasIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	tr := env.Tracker
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	target := linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, OutboundMessageID: fixtures.OutboundMessageWelcomeID,
@@ -290,7 +290,7 @@ func TestUnsubscribeEventNamesTheEmailTheLinkWasIn(t *testing.T) {
 func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, OutboundMessageID: fixtures.OutboundMessageWelcomeID,
@@ -320,7 +320,7 @@ func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
 func TestAOneClickUnsubscribeReachesAWebhookWithHowThePersonStopped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.EmailUnsubscribed}).ExecX(ctx)
+	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.EmailUnsubscribed}).ExecX(ctx)
 	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail,
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
@@ -351,9 +351,9 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 		return env.Serve(req)
 	}
 
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
-	a := env.DB.Automation.GetX(ctx, fixtures.AutomationTagOnEngagementID)
-	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	a := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationTagOnEngagementID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID)
 	require.Equal(t, c.ID, run.ContactID, "Alice is enrolled")
 
 	// POST performs the opt-out (GET only renders the confirm page — ADR 0012).
@@ -364,14 +364,14 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 	}))
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 
-	optedOut, err := env.DB.Unsubscribe.Query().Where(
+	optedOut, err := env.Unscoped.Unsubscribe.Query().Where(
 		unsubscribe.WorkspaceID(fixtures.AcmeID),
 		unsubscribe.DestinationEQ(*c.Email),
 		unsubscribes.FromSource(sendingsource.Automation(a.ID)),
 	).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, optedOut, "records the automation-scoped opt-out")
-	assert.Equal(t, automationrun.StatusExited, env.DB.AutomationRun.GetX(ctx, run.ID).Status,
+	assert.Equal(t, automationrun.StatusExited, env.Unscoped.AutomationRun.GetX(ctx, run.ID).Status,
 		"the active enrollment is exited")
 }
 
@@ -380,7 +380,7 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 func TestUnsubscribeFromAnAutomationPublishesTheExitBeforeTheUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email,
@@ -400,7 +400,7 @@ func TestUnsubscribeFromAnAutomationPublishesTheExitBeforeTheUnsubscribe(t *test
 func TestUnsubscribeFromAKeyedAutomationExitsEveryEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email,
@@ -411,7 +411,7 @@ func TestUnsubscribeFromAKeyedAutomationExitsEveryEnrollment(t *testing.T) {
 
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	for _, id := range []int64{fixtures.AutomationRunOrderSeriesAID, fixtures.AutomationRunOrderSeriesBID} {
-		assert.Equal(t, automationrun.StatusExited, env.DB.AutomationRun.GetX(ctx, id).Status, "the Enrollment %d is exited", id)
+		assert.Equal(t, automationrun.StatusExited, env.Unscoped.AutomationRun.GetX(ctx, id).Status, "the Enrollment %d is exited", id)
 	}
 }
 
@@ -433,8 +433,8 @@ func TestUnsubscribeEverythingEscalation(t *testing.T) {
 		return env.Serve(req)
 	}
 
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
-	b := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSentID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID)
 
 	// GET the source unsubscribe → confirm-page redirect carrying the escalation
 	// URL in ?all=.
@@ -467,7 +467,7 @@ func TestUnsubscribeEverythingEscalation(t *testing.T) {
 
 	// Both scopes now exist for the destination.
 	for _, src := range []sendingsource.Source{sendingsource.Broadcasts(), sendingsource.Everything()} {
-		exists, err := env.DB.Unsubscribe.Query().Where(
+		exists, err := env.Unscoped.Unsubscribe.Query().Where(
 			unsubscribe.WorkspaceID(fixtures.AcmeID),
 			unsubscribe.DestinationEQ(*c.Email),
 			unsubscribes.FromSource(src),

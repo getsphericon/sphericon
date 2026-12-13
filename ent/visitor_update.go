@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // VisitorUpdate is the builder for updating Visitor entities.
@@ -36,20 +35,6 @@ func (_u *VisitorUpdate) Where(ps ...predicate.Visitor) *VisitorUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *VisitorUpdate) SetUpdatedAt(v time.Time) *VisitorUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *VisitorUpdate) SetWorkspaceID(v int64) *VisitorUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *VisitorUpdate) SetNillableWorkspaceID(v *int64) *VisitorUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -101,11 +86,6 @@ func (_u *VisitorUpdate) SetNillableLastSeenAt(v *time.Time) *VisitorUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *VisitorUpdate) SetWorkspace(v *Workspace) *VisitorUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
 func (_u *VisitorUpdate) AddBindingIDs(ids ...int64) *VisitorUpdate {
 	_u.mutation.AddBindingIDs(ids...)
@@ -144,12 +124,6 @@ func (_u *VisitorUpdate) SetContact(v *Contact) *VisitorUpdate {
 // Mutation returns the VisitorMutation object of the builder.
 func (_u *VisitorUpdate) Mutation() *VisitorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *VisitorUpdate) ClearWorkspace() *VisitorUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearBindings clears all "bindings" edges to the Binding entity.
@@ -275,35 +249,6 @@ func (_u *VisitorUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.LastSeenAt(); ok {
 		_spec.SetField(visitor.FieldLastSeenAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   visitor.WorkspaceTable,
-			Columns: []string{visitor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   visitor.WorkspaceTable,
-			Columns: []string{visitor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BindingsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -452,20 +397,6 @@ func (_u *VisitorUpdateOne) SetUpdatedAt(v time.Time) *VisitorUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *VisitorUpdateOne) SetWorkspaceID(v int64) *VisitorUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *VisitorUpdateOne) SetNillableWorkspaceID(v *int64) *VisitorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetVisitorID sets the "visitor_id" field.
 func (_u *VisitorUpdateOne) SetVisitorID(v string) *VisitorUpdateOne {
 	_u.mutation.SetVisitorID(v)
@@ -514,11 +445,6 @@ func (_u *VisitorUpdateOne) SetNillableLastSeenAt(v *time.Time) *VisitorUpdateOn
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *VisitorUpdateOne) SetWorkspace(v *Workspace) *VisitorUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
 func (_u *VisitorUpdateOne) AddBindingIDs(ids ...int64) *VisitorUpdateOne {
 	_u.mutation.AddBindingIDs(ids...)
@@ -557,12 +483,6 @@ func (_u *VisitorUpdateOne) SetContact(v *Contact) *VisitorUpdateOne {
 // Mutation returns the VisitorMutation object of the builder.
 func (_u *VisitorUpdateOne) Mutation() *VisitorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *VisitorUpdateOne) ClearWorkspace() *VisitorUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearBindings clears all "bindings" edges to the Binding entity.
@@ -718,35 +638,6 @@ func (_u *VisitorUpdateOne) sqlSave(ctx context.Context) (_node *Visitor, err er
 	}
 	if value, ok := _u.mutation.LastSeenAt(); ok {
 		_spec.SetField(visitor.FieldLastSeenAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   visitor.WorkspaceTable,
-			Columns: []string{visitor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   visitor.WorkspaceTable,
-			Columns: []string{visitor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BindingsCleared() {
 		edge := &sqlgraph.EdgeSpec{

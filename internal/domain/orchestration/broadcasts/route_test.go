@@ -30,7 +30,7 @@ func TestScheduleIsRefusedWhileTheBroadcastsIntegrationCannotSend(t *testing.T) 
 	_, err = m.Schedule(ctx, s, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
-	got := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, got.Status)
 	assert.Nil(t, got.ScheduledAt)
 	queued := env.JobsOf(t, sendKind)
@@ -41,14 +41,14 @@ func TestScheduleIsRefusedWhileTheBroadcastsIntegrationCannotSend(t *testing.T) 
 // through the default in its place: the plan records the same reason a send would.
 func TestPlanHoldsABroadcastWhoseNamedIntegrationCannotSend(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
 
 	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.NoIntegration, held.Reason)
-	b := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
+	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.NoIntegration, *b.HoldReason)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
@@ -60,7 +60,7 @@ func TestPlanHoldsABroadcastWhoseNamedIntegrationCannotSend(t *testing.T) {
 // an unlimited one would be) but held with the reason a send through that route gets.
 func TestPaceHoldsABroadcastWhoseRouteCannotSend(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
 
 	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastDraftID, make([]int64, 3))
 
@@ -70,7 +70,7 @@ func TestPaceHoldsABroadcastWhoseRouteCannotSend(t *testing.T) {
 	route, err := d.out.Route(d.t.Context(), d.s, channels.Email, new(int64(fixtures.IntegrationAcmeSesID)))
 	require.NoError(t, err)
 	assert.Equal(t, route.Hold, held.Reason, "the pace holds for the reason the route gives")
-	hold := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).HoldReason
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).HoldReason
 	require.NotNil(t, hold)
 	assert.Equal(t, holdreason.NoIntegration, *hold)
 }
@@ -78,8 +78,8 @@ func TestPaceHoldsABroadcastWhoseRouteCannotSend(t *testing.T) {
 // A sending Broadcast whose route cannot send has no estimate: it is blocked, not busy.
 func TestProgressHasNoEstimateWhileTheRouteCannotSend(t *testing.T) {
 	d := newDelivery(t, atFixedNow())
-	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetMaxPerSecond(2).ExecX(d.t.Context())
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
+	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetMaxPerSecond(2).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
 	d.recipient(fixtures.ContactAliceID)
 
 	detail, err := d.detail()

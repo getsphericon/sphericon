@@ -373,18 +373,6 @@ func (u *ErasureUpsert) UpdateUpdatedAt() *ErasureUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ErasureUpsert) SetWorkspaceID(v int64) *ErasureUpsert {
-	u.Set(erasure.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ErasureUpsert) UpdateWorkspaceID() *ErasureUpsert {
-	u.SetExcluded(erasure.FieldWorkspaceID)
-	return u
-}
-
 // SetEmailHashEncrypted sets the "email_hash_encrypted" field.
 func (u *ErasureUpsert) SetEmailHashEncrypted(v string) *ErasureUpsert {
 	u.Set(erasure.FieldEmailHashEncrypted, v)
@@ -440,6 +428,9 @@ func (u *ErasureUpsertOne) UpdateNewValues() *ErasureUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(erasure.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(erasure.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.ErasureKey(); exists {
 			s.SetIgnore(erasure.FieldErasureKey)
@@ -498,20 +489,6 @@ func (u *ErasureUpsertOne) SetUpdatedAt(v time.Time) *ErasureUpsertOne {
 func (u *ErasureUpsertOne) UpdateUpdatedAt() *ErasureUpsertOne {
 	return u.Update(func(s *ErasureUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ErasureUpsertOne) SetWorkspaceID(v int64) *ErasureUpsertOne {
-	return u.Update(func(s *ErasureUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ErasureUpsertOne) UpdateWorkspaceID() *ErasureUpsertOne {
-	return u.Update(func(s *ErasureUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -742,6 +719,9 @@ func (u *ErasureUpsertBulk) UpdateNewValues() *ErasureUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(erasure.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(erasure.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.ErasureKey(); exists {
 				s.SetIgnore(erasure.FieldErasureKey)
 			}
@@ -800,20 +780,6 @@ func (u *ErasureUpsertBulk) SetUpdatedAt(v time.Time) *ErasureUpsertBulk {
 func (u *ErasureUpsertBulk) UpdateUpdatedAt() *ErasureUpsertBulk {
 	return u.Update(func(s *ErasureUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ErasureUpsertBulk) SetWorkspaceID(v int64) *ErasureUpsertBulk {
-	return u.Update(func(s *ErasureUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ErasureUpsertBulk) UpdateWorkspaceID() *ErasureUpsertBulk {
-	return u.Update(func(s *ErasureUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

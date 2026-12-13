@@ -57,7 +57,7 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	})
 	_, err = c.SiteContactsUpdate(ctx, taken, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "bob cannot take alice's email")
-	bob, err := env.DB.Contact.Get(ctx, fixtures.ContactBobID)
+	bob, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactBobID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactBobEmail, *bob.Email)
 
@@ -66,7 +66,7 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: acme, ID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	stillThere, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).Exist(ctx)
+	stillThere, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, stillThere)
 }
@@ -165,7 +165,7 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	badScope.Scope = siteapi.NewOptString("bogus")
 	_, err = owner.SiteOAuthDecide(ctx, badScope)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	codes, err := env.DB.OAuthCode.Query().Where(oauthcode.WorkspaceID(fixtures.AcmeID), oauthcode.IDNEQ(fixtures.OAuthCodeAcmeID)).IDs(ctx)
+	codes, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.WorkspaceID(fixtures.AcmeID), oauthcode.IDNEQ(fixtures.OAuthCodeAcmeID)).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, codes, "rejected decisions mint no code")
 

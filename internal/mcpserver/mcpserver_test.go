@@ -152,7 +152,7 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	answer := res.Text
 	assert.Contains(t, answer, "HTTP 409 Conflict")
 	assert.Contains(t, answer, `"postal_address_required"`)
-	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status
 	assert.Equal(t, broadcast.StatusDraft, status)
 }
 
@@ -166,7 +166,7 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	res := call(t, s, "broadcasts_schedule", args)
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "mcp:send")
-	b, err := env.DB.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
+	b, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusDraft, b.Status, "the refused call changed nothing")
 
@@ -181,13 +181,13 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 	res = call(t, s, "broadcasts_schedule", args)
 	require.False(t, res.IsError, res.Text)
-	b, err = env.DB.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
+	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusScheduled, b.Status)
 
 	res = call(t, s, "broadcasts_unschedule", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, res.IsError, res.Text)
-	b, err = env.DB.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
+	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusDraft, b.Status)
 }
@@ -242,7 +242,7 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, `"status":"cancelled"`)
 	assert.Contains(t, res.Text, `"unsent":0`)
-	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastSendingID).Status
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastSendingID).Status
 	assert.Equal(t, broadcast.StatusCancelled, status)
 }
 
@@ -484,7 +484,7 @@ type integrationLimitItem struct {
 // with the same scope the /api read needs.
 func TestMCPIntegrationsListReadsProviderLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(14).ExecX(t.Context())
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(14).ExecX(t.Context())
 
 	denied := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)), "integrations_list", nil)
 	assert.True(t, denied.IsError, "integrations:read is required")

@@ -184,7 +184,7 @@ func TestPublishAndDeactivateFlipTheStatus(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, automation.ActivityStateActive, on.ActivityState)
 
-	stored, err := env.DB.Automation.Get(ctx, fixtures.AutomationWelcomeSeriesID)
+	stored, err := env.Unscoped.Automation.Get(ctx, fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 	assert.Equal(t, automation.ActivityStateActive, stored.ActivityState)
 }
@@ -215,7 +215,7 @@ func TestOperationsNeverReachAnotherWorkspacesAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	foreign := env.DB.Automation.GetX(ctx, fixtures.AutomationGlobexID)
+	foreign := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationGlobexID)
 
 	_, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
@@ -233,7 +233,7 @@ func TestOperationsNeverReachAnotherWorkspacesAutomation(t *testing.T) {
 	_, err = m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), 999999)
 	require.ErrorIs(t, err, automations.ErrNotFound, "an unknown id")
 
-	stored, err := env.DB.Automation.Get(ctx, foreign.ID)
+	stored, err := env.Unscoped.Automation.Get(ctx, foreign.ID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
 	assert.Equal(t, automation.ActivityStateInactive, stored.ActivityState)

@@ -467,18 +467,6 @@ func (u *AutomationAuthorUpsert) UpdateUpdatedAt() *AutomationAuthorUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationAuthorUpsert) SetWorkspaceID(v int64) *AutomationAuthorUpsert {
-	u.Set(automationauthor.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationAuthorUpsert) UpdateWorkspaceID() *AutomationAuthorUpsert {
-	u.SetExcluded(automationauthor.FieldWorkspaceID)
-	return u
-}
-
 // SetUserID sets the "user_id" field.
 func (u *AutomationAuthorUpsert) SetUserID(v int64) *AutomationAuthorUpsert {
 	u.Set(automationauthor.FieldUserID, v)
@@ -625,6 +613,9 @@ func (u *AutomationAuthorUpsertOne) UpdateNewValues() *AutomationAuthorUpsertOne
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(automationauthor.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(automationauthor.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(automationauthor.FieldAutomationID)
 		}
@@ -673,20 +664,6 @@ func (u *AutomationAuthorUpsertOne) SetUpdatedAt(v time.Time) *AutomationAuthorU
 func (u *AutomationAuthorUpsertOne) UpdateUpdatedAt() *AutomationAuthorUpsertOne {
 	return u.Update(func(s *AutomationAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationAuthorUpsertOne) SetWorkspaceID(v int64) *AutomationAuthorUpsertOne {
-	return u.Update(func(s *AutomationAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationAuthorUpsertOne) UpdateWorkspaceID() *AutomationAuthorUpsertOne {
-	return u.Update(func(s *AutomationAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1022,6 +999,9 @@ func (u *AutomationAuthorUpsertBulk) UpdateNewValues() *AutomationAuthorUpsertBu
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(automationauthor.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(automationauthor.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(automationauthor.FieldAutomationID)
 			}
@@ -1071,20 +1051,6 @@ func (u *AutomationAuthorUpsertBulk) SetUpdatedAt(v time.Time) *AutomationAuthor
 func (u *AutomationAuthorUpsertBulk) UpdateUpdatedAt() *AutomationAuthorUpsertBulk {
 	return u.Update(func(s *AutomationAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationAuthorUpsertBulk) SetWorkspaceID(v int64) *AutomationAuthorUpsertBulk {
-	return u.Update(func(s *AutomationAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationAuthorUpsertBulk) UpdateWorkspaceID() *AutomationAuthorUpsertBulk {
-	return u.Update(func(s *AutomationAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

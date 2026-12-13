@@ -69,7 +69,7 @@ func TestAnOrderAfterAClickOnAnSMSShortLinkNamesTheClickedText(t *testing.T) {
 	require.NotEmpty(t, paths)
 	resp := follow(t, env, paths[0], browserUA)
 	require.Equal(t, http.StatusFound, resp.Code)
-	text, err := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).Only(t.Context())
+	text, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).Only(t.Context())
 	require.NoError(t, err)
 
 	o := orderAfterClick(t, env, fixtures.LacunaID, fixtures.ContactLacunaBeaID)
@@ -93,7 +93,7 @@ func TestAnOrderAfterAClickOnATelegramShortLinkNamesTheClickedMessage(t *testing
 	require.NotEmpty(t, text)
 	resp := follow(t, env, text[0], browserUA)
 	require.Equal(t, http.StatusFound, resp.Code)
-	sent, err := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationID(automationID), outboundmessage.ContactID(fixtures.ContactBobID)).Only(t.Context())
+	sent, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationID(automationID), outboundmessage.ContactID(fixtures.ContactBobID)).Only(t.Context())
 	require.NoError(t, err)
 
 	o := orderAfterClick(t, env, fixtures.AcmeID, fixtures.ContactBobID)

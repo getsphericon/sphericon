@@ -47,9 +47,8 @@ func (AuditEntry) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable().
-			Annotations(ScopedRef{
-				Unchecked: true,
-				Reason:    "snapshot of the actor's id: the entry outlives the User, token or Staff member that acted, and the id is a string whose table depends on actor_kind",
+			Annotations(NoKey{
+				Reason: "snapshot of the actor's id: the entry outlives the User, token or Staff member that acted, and the id is a string whose table depends on actor_kind",
 			}),
 		// Snapshot of the actor's display name (a User's name), so the entry stays
 		// readable after the actor is gone.
@@ -72,9 +71,8 @@ func (AuditEntry) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable().
-			Annotations(ScopedRef{
-				Unchecked: true,
-				Reason:    "snapshot of the token's id: the entry outlives the token that acted, and the id is the token's public id",
+			Annotations(NoKey{
+				Reason: "snapshot of the token's id: the entry outlives the token that acted, and the id is the token's public id",
 			}),
 		// Snapshot of the token's name.
 		field.String("credential_token_name").
@@ -103,9 +101,8 @@ func (AuditEntry) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable().
-			Annotations(ScopedRef{
-				Unchecked: true,
-				Reason:    "snapshot of the target's id: the entry outlives the row it reports, and the id is a string whose table depends on target_type",
+			Annotations(NoKey{
+				Reason: "snapshot of the target's id: the entry outlives the row it reports, and the id is a string whose table depends on target_type",
 			}),
 		// Snapshot of the target's name; absent for a Contact (personal data).
 		field.String("target_name").

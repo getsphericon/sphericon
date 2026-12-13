@@ -32,8 +32,8 @@ func TestSiteContactSaveAfterATagWasAppliedWinsAndDropsTheTag(t *testing.T) {
 	_, err = c.SiteContactsUpdate(ctx, form, params)
 
 	require.NoError(t, err)
-	stored := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	stored := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	assert.Equal(t, "Renamed", *stored.FirstName)
-	names := env.DB.Contact.QueryTags(stored).Select(tag.FieldName).StringsX(ctx)
+	names := env.Unscoped.Contact.QueryTags(stored).Select(tag.FieldName).StringsX(ctx)
 	assert.NotContains(t, names, "from-automation")
 }

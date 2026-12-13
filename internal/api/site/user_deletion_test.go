@@ -133,7 +133,7 @@ func TestAUserWithASecondFactorConfirmsWithTheirCodeAndItsRowsGo(t *testing.T) {
 	identities, err := env.DB.UserIdentity.Query().Where(useridentity.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, identities)
-	memberships, err := env.DB.Membership.Query().Where(membership.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
+	memberships, err := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, memberships)
 }
@@ -201,7 +201,7 @@ func TestTheOnlyOwnerOfAWorkspaceInItsDeletionWindowIsNotBlocked(t *testing.T) {
 	require.NoError(t, err)
 	exists := userExists(t, env, fixtures.DeletedWorkspaceOwnerDanEmail)
 	assert.False(t, exists)
-	left, err := env.DB.Membership.Query().Where(membership.WorkspaceID(fixtures.BluthID)).IDs(t.Context())
+	left, err := env.Unscoped.Membership.Query().Where(membership.WorkspaceID(fixtures.BluthID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, left)
 }

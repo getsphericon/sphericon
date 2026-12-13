@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // IntegrationUpdate is the builder for updating Integration entities.
@@ -40,20 +39,6 @@ func (_u *IntegrationUpdate) Where(ps ...predicate.Integration) *IntegrationUpda
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *IntegrationUpdate) SetUpdatedAt(v time.Time) *IntegrationUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *IntegrationUpdate) SetWorkspaceID(v int64) *IntegrationUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableWorkspaceID(v *int64) *IntegrationUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -262,11 +247,6 @@ func (_u *IntegrationUpdate) ClearMaxPerDay() *IntegrationUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *IntegrationUpdate) SetWorkspace(v *Workspace) *IntegrationUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
 func (_u *IntegrationUpdate) AddTestSendReceiptIDs(ids ...int64) *IntegrationUpdate {
 	_u.mutation.AddTestSendReceiptIDs(ids...)
@@ -383,12 +363,6 @@ func (_u *IntegrationUpdate) AddEnvelopes(v ...*SendingDomainEnvelope) *Integrat
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdate) Mutation() *IntegrationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *IntegrationUpdate) ClearWorkspace() *IntegrationUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
@@ -659,35 +633,6 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.MaxPerDayCleared() {
 		_spec.ClearField(integration.FieldMaxPerDay, field.TypeInt)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.WorkspaceTable,
-			Columns: []string{integration.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.WorkspaceTable,
-			Columns: []string{integration.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.TestSendReceiptsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1000,20 +945,6 @@ func (_u *IntegrationUpdateOne) SetUpdatedAt(v time.Time) *IntegrationUpdateOne 
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *IntegrationUpdateOne) SetWorkspaceID(v int64) *IntegrationUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableWorkspaceID(v *int64) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetDiscardedAt sets the "discarded_at" field.
 func (_u *IntegrationUpdateOne) SetDiscardedAt(v time.Time) *IntegrationUpdateOne {
 	_u.mutation.SetDiscardedAt(v)
@@ -1219,11 +1150,6 @@ func (_u *IntegrationUpdateOne) ClearMaxPerDay() *IntegrationUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *IntegrationUpdateOne) SetWorkspace(v *Workspace) *IntegrationUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
 func (_u *IntegrationUpdateOne) AddTestSendReceiptIDs(ids ...int64) *IntegrationUpdateOne {
 	_u.mutation.AddTestSendReceiptIDs(ids...)
@@ -1340,12 +1266,6 @@ func (_u *IntegrationUpdateOne) AddEnvelopes(v ...*SendingDomainEnvelope) *Integ
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdateOne) Mutation() *IntegrationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *IntegrationUpdateOne) ClearWorkspace() *IntegrationUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
@@ -1646,35 +1566,6 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	}
 	if _u.mutation.MaxPerDayCleared() {
 		_spec.ClearField(integration.FieldMaxPerDay, field.TypeInt)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.WorkspaceTable,
-			Columns: []string{integration.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.WorkspaceTable,
-			Columns: []string{integration.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.TestSendReceiptsCleared() {
 		edge := &sqlgraph.EdgeSpec{

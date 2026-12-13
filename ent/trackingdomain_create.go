@@ -410,18 +410,6 @@ func (u *TrackingDomainUpsert) UpdateUpdatedAt() *TrackingDomainUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackingDomainUpsert) SetWorkspaceID(v int64) *TrackingDomainUpsert {
-	u.Set(trackingdomain.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackingDomainUpsert) UpdateWorkspaceID() *TrackingDomainUpsert {
-	u.SetExcluded(trackingdomain.FieldWorkspaceID)
-	return u
-}
-
 // SetRole sets the "role" field.
 func (u *TrackingDomainUpsert) SetRole(v trackingdomain.Role) *TrackingDomainUpsert {
 	u.Set(trackingdomain.FieldRole, v)
@@ -538,6 +526,9 @@ func (u *TrackingDomainUpsertOne) UpdateNewValues() *TrackingDomainUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(trackingdomain.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(trackingdomain.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Host(); exists {
 			s.SetIgnore(trackingdomain.FieldHost)
 		}
@@ -586,20 +577,6 @@ func (u *TrackingDomainUpsertOne) SetUpdatedAt(v time.Time) *TrackingDomainUpser
 func (u *TrackingDomainUpsertOne) UpdateUpdatedAt() *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackingDomainUpsertOne) SetWorkspaceID(v int64) *TrackingDomainUpsertOne {
-	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackingDomainUpsertOne) UpdateWorkspaceID() *TrackingDomainUpsertOne {
-	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -900,6 +877,9 @@ func (u *TrackingDomainUpsertBulk) UpdateNewValues() *TrackingDomainUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(trackingdomain.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(trackingdomain.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Host(); exists {
 				s.SetIgnore(trackingdomain.FieldHost)
 			}
@@ -949,20 +929,6 @@ func (u *TrackingDomainUpsertBulk) SetUpdatedAt(v time.Time) *TrackingDomainUpse
 func (u *TrackingDomainUpsertBulk) UpdateUpdatedAt() *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TrackingDomainUpsertBulk) SetWorkspaceID(v int64) *TrackingDomainUpsertBulk {
-	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TrackingDomainUpsertBulk) UpdateWorkspaceID() *TrackingDomainUpsertBulk {
-	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

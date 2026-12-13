@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // AutomationOccurrenceCursorUpdate is the builder for updating AutomationOccurrenceCursor entities.
@@ -33,20 +32,6 @@ func (_u *AutomationOccurrenceCursorUpdate) Where(ps ...predicate.AutomationOccu
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationOccurrenceCursorUpdate) SetUpdatedAt(v time.Time) *AutomationOccurrenceCursorUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationOccurrenceCursorUpdate) SetWorkspaceID(v int64) *AutomationOccurrenceCursorUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableWorkspaceID(v *int64) *AutomationOccurrenceCursorUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -118,20 +103,9 @@ func (_u *AutomationOccurrenceCursorUpdate) ClearContactsSeenThrough() *Automati
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationOccurrenceCursorUpdate) SetWorkspace(v *Workspace) *AutomationOccurrenceCursorUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AutomationOccurrenceCursorMutation object of the builder.
 func (_u *AutomationOccurrenceCursorUpdate) Mutation() *AutomationOccurrenceCursorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationOccurrenceCursorUpdate) ClearWorkspace() *AutomationOccurrenceCursorUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -220,35 +194,6 @@ func (_u *AutomationOccurrenceCursorUpdate) sqlSave(ctx context.Context) (_node 
 	if _u.mutation.ContactsSeenThroughCleared() {
 		_spec.ClearField(automationoccurrencecursor.FieldContactsSeenThrough, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationoccurrencecursor.WorkspaceTable,
-			Columns: []string{automationoccurrencecursor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationoccurrencecursor.WorkspaceTable,
-			Columns: []string{automationoccurrencecursor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -274,20 +219,6 @@ type AutomationOccurrenceCursorUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationOccurrenceCursorUpdateOne) SetUpdatedAt(v time.Time) *AutomationOccurrenceCursorUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetWorkspaceID(v int64) *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableWorkspaceID(v *int64) *AutomationOccurrenceCursorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -359,20 +290,9 @@ func (_u *AutomationOccurrenceCursorUpdateOne) ClearContactsSeenThrough() *Autom
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetWorkspace(v *Workspace) *AutomationOccurrenceCursorUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AutomationOccurrenceCursorMutation object of the builder.
 func (_u *AutomationOccurrenceCursorUpdateOne) Mutation() *AutomationOccurrenceCursorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationOccurrenceCursorUpdateOne) ClearWorkspace() *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the AutomationOccurrenceCursorUpdate builder.
@@ -490,35 +410,6 @@ func (_u *AutomationOccurrenceCursorUpdateOne) sqlSave(ctx context.Context) (_no
 	}
 	if _u.mutation.ContactsSeenThroughCleared() {
 		_spec.ClearField(automationoccurrencecursor.FieldContactsSeenThrough, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationoccurrencecursor.WorkspaceTable,
-			Columns: []string{automationoccurrencecursor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationoccurrencecursor.WorkspaceTable,
-			Columns: []string{automationoccurrencecursor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AutomationOccurrenceCursor{config: _u.config}

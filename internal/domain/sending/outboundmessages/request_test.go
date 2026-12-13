@@ -21,11 +21,11 @@ func TestRequestConstructorsDeduplicateTheSameLogicalSend(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	// A recipient still to be sent (the fixture recipients already have their message).
-	rec := env.DB.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
-	bc := env.DB.Broadcast.GetX(ctx, rec.BroadcastID)
-	contact := env.DB.Contact.GetX(ctx, rec.ContactID)
-	automation := env.DB.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
-	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
+	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
+	bc := env.Unscoped.Broadcast.GetX(ctx, rec.BroadcastID)
+	contact := env.Unscoped.Contact.GetX(ctx, rec.ContactID)
+	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
 
 	builders := map[string]func() outboundmessages.Request{
 		"broadcast recipient": func() outboundmessages.Request {
@@ -79,11 +79,11 @@ func TestConstructorsKeepTheStoredKeyFormats(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	// A recipient still to be sent (the fixture recipients already have their message).
-	rec := env.DB.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
-	bc := env.DB.Broadcast.GetX(ctx, rec.BroadcastID)
-	contact := env.DB.Contact.GetX(ctx, rec.ContactID)
-	automation := env.DB.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
-	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
+	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
+	bc := env.Unscoped.Broadcast.GetX(ctx, rec.BroadcastID)
+	contact := env.Unscoped.Contact.GetX(ctx, rec.ContactID)
+	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
 
 	recipient, err := outboundmessages.BroadcastRecipient(bc, rec, contact)
 	require.NoError(t, err)
@@ -94,7 +94,7 @@ func TestConstructorsKeepTheStoredKeyFormats(t *testing.T) {
 		res, err := newModule(env).Send(ctx, s, req)
 		require.NoError(t, err)
 		require.NotZero(t, res.MessageID, want)
-		assert.Equal(t, want, env.DB.OutboundMessage.GetX(ctx, res.MessageID).IdempotencyKey)
+		assert.Equal(t, want, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).IdempotencyKey)
 	}
 }
 

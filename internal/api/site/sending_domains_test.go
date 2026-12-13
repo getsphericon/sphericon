@@ -45,7 +45,7 @@ func TestSiteSendingDomainsCRUD(t *testing.T) {
 
 	// ...but it is persisted encrypted (never the plaintext PEM) and decryptable.
 	id := testhelper.Key(res.ID)
-	row, err := env.DB.SendingDomain.Get(ctx, id)
+	row, err := env.Unscoped.SendingDomain.Get(ctx, id)
 	require.NoError(t, err)
 	assert.NotContains(t, row.DkimPrivateKeyEncrypted, "PRIVATE KEY", "stored key must be ciphertext, not PEM")
 	assert.NotEmpty(t, row.DkimPrivateKeyEncrypted)
@@ -100,7 +100,7 @@ func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {
 	require.NoError(t, err)
 
 	// The list holds Acme's fixture rows, read dynamically (don't hardcode the dataset).
-	want, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(fixtures.AcmeID), sendingdomain.DiscardedAtIsNil()).IDs(ctx)
+	want, err := env.Unscoped.SendingDomain.Query().Where(sendingdomain.WorkspaceID(fixtures.AcmeID), sendingdomain.DiscardedAtIsNil()).IDs(ctx)
 	require.NoError(t, err)
 	listed := lo.Map(page.Items, func(d siteapi.SendingDomainResource, _ int) int64 { return testhelper.Key(d.ID) })
 	assert.ElementsMatch(t, want, listed)

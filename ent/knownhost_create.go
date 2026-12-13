@@ -304,18 +304,6 @@ func (u *KnownHostUpsert) UpdateUpdatedAt() *KnownHostUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *KnownHostUpsert) SetWorkspaceID(v int64) *KnownHostUpsert {
-	u.Set(knownhost.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *KnownHostUpsert) UpdateWorkspaceID() *KnownHostUpsert {
-	u.SetExcluded(knownhost.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -335,6 +323,9 @@ func (u *KnownHostUpsertOne) UpdateNewValues() *KnownHostUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(knownhost.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(knownhost.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.Host(); exists {
 			s.SetIgnore(knownhost.FieldHost)
@@ -384,20 +375,6 @@ func (u *KnownHostUpsertOne) SetUpdatedAt(v time.Time) *KnownHostUpsertOne {
 func (u *KnownHostUpsertOne) UpdateUpdatedAt() *KnownHostUpsertOne {
 	return u.Update(func(s *KnownHostUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *KnownHostUpsertOne) SetWorkspaceID(v int64) *KnownHostUpsertOne {
-	return u.Update(func(s *KnownHostUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *KnownHostUpsertOne) UpdateWorkspaceID() *KnownHostUpsertOne {
-	return u.Update(func(s *KnownHostUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -586,6 +563,9 @@ func (u *KnownHostUpsertBulk) UpdateNewValues() *KnownHostUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(knownhost.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(knownhost.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Host(); exists {
 				s.SetIgnore(knownhost.FieldHost)
 			}
@@ -635,20 +615,6 @@ func (u *KnownHostUpsertBulk) SetUpdatedAt(v time.Time) *KnownHostUpsertBulk {
 func (u *KnownHostUpsertBulk) UpdateUpdatedAt() *KnownHostUpsertBulk {
 	return u.Update(func(s *KnownHostUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *KnownHostUpsertBulk) SetWorkspaceID(v int64) *KnownHostUpsertBulk {
-	return u.Update(func(s *KnownHostUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *KnownHostUpsertBulk) UpdateWorkspaceID() *KnownHostUpsertBulk {
-	return u.Update(func(s *KnownHostUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

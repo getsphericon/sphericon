@@ -16,7 +16,7 @@ import (
 
 func TestIntegrationsDueForQuotaRefreshAreTheSESOnes(t *testing.T) {
 	env := testhelper.Setup(t)
-	due, err := testhelper.Module[*integrations.Module](env).DueForQuotaRefresh(t.Context(), env.DB, 100)
+	due, err := testhelper.Module[*integrations.Module](env).DueForQuotaRefresh(t.Context(), env.Unscoped, 100)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(i *ent.Integration, _ int) int64 { return i.ID })
 	assert.Contains(t, ids, int64(fixtures.IntegrationAcmeSesID))
@@ -29,9 +29,9 @@ func TestIntegrationsDueForQuotaRefreshAreTheSESOnes(t *testing.T) {
 // provider is not asked for its quota.
 func TestIntegrationsDueForQuotaRefreshLeaveADeletedIntegrationOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetDiscardedAt(time.Now()).ExecX(t.Context())
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetDiscardedAt(time.Now()).ExecX(t.Context())
 
-	due, err := testhelper.Module[*integrations.Module](env).DueForQuotaRefresh(t.Context(), env.DB, 100)
+	due, err := testhelper.Module[*integrations.Module](env).DueForQuotaRefresh(t.Context(), env.Unscoped, 100)
 
 	require.NoError(t, err)
 	ids := lo.Map(due, func(i *ent.Integration, _ int) int64 { return i.ID })

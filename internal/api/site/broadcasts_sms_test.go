@@ -193,7 +193,7 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	assert.Equal(t, testhelper.TwilioNumber, texts[0].From)
 	assert.Equal(t, "Hi Alex, stop: ", texts[0].Body, "sample merge data, no unsubscribe link")
 	assert.Empty(t, texts[0].StatusCallback, "no delivery report: there is no message for it to land on")
-	messages := env.DB.OutboundMessage.Query().Where(outboundmessage.Or(
+	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Or(
 		outboundmessage.BroadcastID(fixtures.BroadcastLacunaSmsStopID), outboundmessage.Destination("+14155550199"),
 	)).IDsX(ctx)
 	assert.Empty(t, messages, "a Test send leaves no Outbound message")
@@ -224,7 +224,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 
 	refused := testhelper.SiteRefusal(t, deadNumber, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not a valid mobile number (error 21614)")
-	suppressed := env.DB.Suppression.Query().Where(entsuppression.Destination("+14155550199")).ExistX(ctx)
+	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.Destination("+14155550199")).ExistX(ctx)
 	assert.False(t, suppressed, "a typed number is not suppressed")
 	testhelper.SiteRefusal(t, refusedAccount, http.StatusBadRequest)
 	assert.NoError(t, scheduled, "the Integration is not held by a Test send")

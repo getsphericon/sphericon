@@ -284,18 +284,6 @@ func (u *EmailTemplateTransactionalUseUpsert) UpdateUpdatedAt() *EmailTemplateTr
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateTransactionalUseUpsert) SetWorkspaceID(v int64) *EmailTemplateTransactionalUseUpsert {
-	u.Set(emailtemplatetransactionaluse.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateTransactionalUseUpsert) UpdateWorkspaceID() *EmailTemplateTransactionalUseUpsert {
-	u.SetExcluded(emailtemplatetransactionaluse.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -315,6 +303,9 @@ func (u *EmailTemplateTransactionalUseUpsertOne) UpdateNewValues() *EmailTemplat
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(emailtemplatetransactionaluse.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(emailtemplatetransactionaluse.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.TemplateID(); exists {
 			s.SetIgnore(emailtemplatetransactionaluse.FieldTemplateID)
@@ -361,20 +352,6 @@ func (u *EmailTemplateTransactionalUseUpsertOne) SetUpdatedAt(v time.Time) *Emai
 func (u *EmailTemplateTransactionalUseUpsertOne) UpdateUpdatedAt() *EmailTemplateTransactionalUseUpsertOne {
 	return u.Update(func(s *EmailTemplateTransactionalUseUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateTransactionalUseUpsertOne) SetWorkspaceID(v int64) *EmailTemplateTransactionalUseUpsertOne {
-	return u.Update(func(s *EmailTemplateTransactionalUseUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateTransactionalUseUpsertOne) UpdateWorkspaceID() *EmailTemplateTransactionalUseUpsertOne {
-	return u.Update(func(s *EmailTemplateTransactionalUseUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -563,6 +540,9 @@ func (u *EmailTemplateTransactionalUseUpsertBulk) UpdateNewValues() *EmailTempla
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(emailtemplatetransactionaluse.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(emailtemplatetransactionaluse.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.TemplateID(); exists {
 				s.SetIgnore(emailtemplatetransactionaluse.FieldTemplateID)
 			}
@@ -609,20 +589,6 @@ func (u *EmailTemplateTransactionalUseUpsertBulk) SetUpdatedAt(v time.Time) *Ema
 func (u *EmailTemplateTransactionalUseUpsertBulk) UpdateUpdatedAt() *EmailTemplateTransactionalUseUpsertBulk {
 	return u.Update(func(s *EmailTemplateTransactionalUseUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateTransactionalUseUpsertBulk) SetWorkspaceID(v int64) *EmailTemplateTransactionalUseUpsertBulk {
-	return u.Update(func(s *EmailTemplateTransactionalUseUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateTransactionalUseUpsertBulk) UpdateWorkspaceID() *EmailTemplateTransactionalUseUpsertBulk {
-	return u.Update(func(s *EmailTemplateTransactionalUseUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

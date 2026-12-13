@@ -41,7 +41,7 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 
 	inviteToAcme(t, env, "NewUser@Example.com")
 
-	exists, err := env.DB.Invitation.Query().Where(entinvitation.Email("newuser@example.com")).Exist(t.Context())
+	exists, err := env.Unscoped.Invitation.Query().Where(entinvitation.Email("newuser@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.True(t, exists)
 
@@ -49,7 +49,7 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 		&siteapi.SiteCreateInvitationInput{Email: "newuser@example.com", Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	emails, err := env.DB.Invitation.Query().Where(entinvitation.EmailEqualFold("newuser@example.com")).
+	emails, err := env.Unscoped.Invitation.Query().Where(entinvitation.EmailEqualFold("newuser@example.com")).
 		Select(entinvitation.FieldEmail).Strings(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"newuser@example.com"}, emails, "the same address in another case renews the one invitation")

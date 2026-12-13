@@ -322,18 +322,6 @@ func (u *EngagementTrackingConsentUpsert) UpdateUpdatedAt() *EngagementTrackingC
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EngagementTrackingConsentUpsert) SetWorkspaceID(v int64) *EngagementTrackingConsentUpsert {
-	u.Set(engagementtrackingconsent.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EngagementTrackingConsentUpsert) UpdateWorkspaceID() *EngagementTrackingConsentUpsert {
-	u.SetExcluded(engagementtrackingconsent.FieldWorkspaceID)
-	return u
-}
-
 // SetDestination sets the "destination" field.
 func (u *EngagementTrackingConsentUpsert) SetDestination(v string) *EngagementTrackingConsentUpsert {
 	u.Set(engagementtrackingconsent.FieldDestination, v)
@@ -390,6 +378,9 @@ func (u *EngagementTrackingConsentUpsertOne) UpdateNewValues() *EngagementTracki
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(engagementtrackingconsent.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(engagementtrackingconsent.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Channel(); exists {
 			s.SetIgnore(engagementtrackingconsent.FieldChannel)
 		}
@@ -435,20 +426,6 @@ func (u *EngagementTrackingConsentUpsertOne) SetUpdatedAt(v time.Time) *Engageme
 func (u *EngagementTrackingConsentUpsertOne) UpdateUpdatedAt() *EngagementTrackingConsentUpsertOne {
 	return u.Update(func(s *EngagementTrackingConsentUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EngagementTrackingConsentUpsertOne) SetWorkspaceID(v int64) *EngagementTrackingConsentUpsertOne {
-	return u.Update(func(s *EngagementTrackingConsentUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EngagementTrackingConsentUpsertOne) UpdateWorkspaceID() *EngagementTrackingConsentUpsertOne {
-	return u.Update(func(s *EngagementTrackingConsentUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -679,6 +656,9 @@ func (u *EngagementTrackingConsentUpsertBulk) UpdateNewValues() *EngagementTrack
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(engagementtrackingconsent.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(engagementtrackingconsent.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Channel(); exists {
 				s.SetIgnore(engagementtrackingconsent.FieldChannel)
 			}
@@ -725,20 +705,6 @@ func (u *EngagementTrackingConsentUpsertBulk) SetUpdatedAt(v time.Time) *Engagem
 func (u *EngagementTrackingConsentUpsertBulk) UpdateUpdatedAt() *EngagementTrackingConsentUpsertBulk {
 	return u.Update(func(s *EngagementTrackingConsentUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EngagementTrackingConsentUpsertBulk) SetWorkspaceID(v int64) *EngagementTrackingConsentUpsertBulk {
-	return u.Update(func(s *EngagementTrackingConsentUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EngagementTrackingConsentUpsertBulk) UpdateWorkspaceID() *EngagementTrackingConsentUpsertBulk {
-	return u.Update(func(s *EngagementTrackingConsentUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

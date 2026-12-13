@@ -388,18 +388,6 @@ func (u *EventSourceUpsert) UpdateUpdatedAt() *EventSourceUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EventSourceUpsert) SetWorkspaceID(v int64) *EventSourceUpsert {
-	u.Set(eventsource.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateWorkspaceID() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldWorkspaceID)
-	return u
-}
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (u *EventSourceUpsert) SetKeyPrefix(v string) *EventSourceUpsert {
 	u.Set(eventsource.FieldKeyPrefix, v)
@@ -486,6 +474,9 @@ func (u *EventSourceUpsertOne) UpdateNewValues() *EventSourceUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(eventsource.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(eventsource.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Platform(); exists {
 			s.SetIgnore(eventsource.FieldPlatform)
 		}
@@ -531,20 +522,6 @@ func (u *EventSourceUpsertOne) SetUpdatedAt(v time.Time) *EventSourceUpsertOne {
 func (u *EventSourceUpsertOne) UpdateUpdatedAt() *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EventSourceUpsertOne) SetWorkspaceID(v int64) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateWorkspaceID() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -810,6 +787,9 @@ func (u *EventSourceUpsertBulk) UpdateNewValues() *EventSourceUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(eventsource.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(eventsource.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Platform(); exists {
 				s.SetIgnore(eventsource.FieldPlatform)
 			}
@@ -856,20 +836,6 @@ func (u *EventSourceUpsertBulk) SetUpdatedAt(v time.Time) *EventSourceUpsertBulk
 func (u *EventSourceUpsertBulk) UpdateUpdatedAt() *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EventSourceUpsertBulk) SetWorkspaceID(v int64) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateWorkspaceID() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

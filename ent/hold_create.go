@@ -388,18 +388,6 @@ func (u *HoldUpsert) UpdateUpdatedAt() *HoldUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *HoldUpsert) SetWorkspaceID(v int64) *HoldUpsert {
-	u.Set(hold.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *HoldUpsert) UpdateWorkspaceID() *HoldUpsert {
-	u.SetExcluded(hold.FieldWorkspaceID)
-	return u
-}
-
 // SetReasonCode sets the "reason_code" field.
 func (u *HoldUpsert) SetReasonCode(v string) *HoldUpsert {
 	u.Set(hold.FieldReasonCode, v)
@@ -504,6 +492,9 @@ func (u *HoldUpsertOne) UpdateNewValues() *HoldUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(hold.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(hold.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Key(); exists {
 			s.SetIgnore(hold.FieldKey)
 		}
@@ -552,20 +543,6 @@ func (u *HoldUpsertOne) SetUpdatedAt(v time.Time) *HoldUpsertOne {
 func (u *HoldUpsertOne) UpdateUpdatedAt() *HoldUpsertOne {
 	return u.Update(func(s *HoldUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *HoldUpsertOne) SetWorkspaceID(v int64) *HoldUpsertOne {
-	return u.Update(func(s *HoldUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *HoldUpsertOne) UpdateWorkspaceID() *HoldUpsertOne {
-	return u.Update(func(s *HoldUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -852,6 +829,9 @@ func (u *HoldUpsertBulk) UpdateNewValues() *HoldUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(hold.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(hold.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Key(); exists {
 				s.SetIgnore(hold.FieldKey)
 			}
@@ -901,20 +881,6 @@ func (u *HoldUpsertBulk) SetUpdatedAt(v time.Time) *HoldUpsertBulk {
 func (u *HoldUpsertBulk) UpdateUpdatedAt() *HoldUpsertBulk {
 	return u.Update(func(s *HoldUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *HoldUpsertBulk) SetWorkspaceID(v int64) *HoldUpsertBulk {
-	return u.Update(func(s *HoldUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *HoldUpsertBulk) UpdateWorkspaceID() *HoldUpsertBulk {
-	return u.Update(func(s *HoldUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

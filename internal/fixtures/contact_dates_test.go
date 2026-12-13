@@ -27,9 +27,9 @@ func keyRow(workspaceID, contactID int64, k datetrigger.Keyed) string {
 func TestFixtureContactDatesAreTheKeysOfTheirContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	held, err := env.DB.Contact.Query().All(ctx)
+	held, err := env.Unscoped.Contact.Query().All(ctx)
 	require.NoError(t, err)
-	stored, err := env.DB.ContactDate.Query().All(ctx)
+	stored, err := env.Unscoped.ContactDate.Query().All(ctx)
 	require.NoError(t, err)
 
 	want := lo.FlatMap(held, func(c *ent.Contact, _ int) []string {

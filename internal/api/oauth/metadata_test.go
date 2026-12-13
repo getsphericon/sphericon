@@ -186,7 +186,7 @@ func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
 	decision.ClientId, decision.RedirectUri = m.ClientID, metadataRedirectURI
 	_, err = actor.SiteOAuthDecide(t.Context(), &decision)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	codes, err := env.DB.OAuthCode.Query().Where(oauthcode.HasClientWith(oauthclient.ClientID(m.ClientID))).IDs(t.Context())
+	codes, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.HasClientWith(oauthclient.ClientID(m.ClientID))).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, codes, "no authorization code is minted for a refused client")
 }

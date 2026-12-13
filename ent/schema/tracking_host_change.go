@@ -36,9 +36,8 @@ func (TrackingHostChange) Fields() []ent.Field {
 			Immutable().
 			Annotations(NotWorkspaceOwned{
 				Reason: "the entry outlives the Workspace row it reports, read by a platform service across Workspaces",
-			}, ScopedRef{
-				Unchecked: true,
-				Reason:    "tombstone of the Workspace that held the host: the entry outlives the Workspace row, because the removal of a host is what the platform service reads the log for",
+			}, NoKey{
+				Reason: "tombstone of the Workspace that held the host: the entry outlives the Workspace row, because the removal of a host is what the platform service reads the log for",
 			}),
 		// The Tracking domain's host.
 		field.String("host").

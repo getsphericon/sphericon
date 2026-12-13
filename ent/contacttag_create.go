@@ -235,18 +235,6 @@ type (
 	}
 )
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactTagUpsert) SetWorkspaceID(v int64) *ContactTagUpsert {
-	u.Set(contacttag.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactTagUpsert) UpdateWorkspaceID() *ContactTagUpsert {
-	u.SetExcluded(contacttag.FieldWorkspaceID)
-	return u
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *ContactTagUpsert) SetContactID(v int64) *ContactTagUpsert {
 	u.Set(contacttag.FieldContactID, v)
@@ -281,6 +269,11 @@ func (u *ContactTagUpsert) UpdateTagID() *ContactTagUpsert {
 //		Exec(ctx)
 func (u *ContactTagUpsertOne) UpdateNewValues() *ContactTagUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(contacttag.FieldWorkspaceID)
+		}
+	}))
 	return u
 }
 
@@ -309,20 +302,6 @@ func (u *ContactTagUpsertOne) Update(set func(*ContactTagUpsert)) *ContactTagUps
 		set(&ContactTagUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactTagUpsertOne) SetWorkspaceID(v int64) *ContactTagUpsertOne {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactTagUpsertOne) UpdateWorkspaceID() *ContactTagUpsertOne {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.UpdateWorkspaceID()
-	})
 }
 
 // SetContactID sets the "contact_id" field.
@@ -503,6 +482,13 @@ type ContactTagUpsertBulk struct {
 //		Exec(ctx)
 func (u *ContactTagUpsertBulk) UpdateNewValues() *ContactTagUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(contacttag.FieldWorkspaceID)
+			}
+		}
+	}))
 	return u
 }
 
@@ -531,20 +517,6 @@ func (u *ContactTagUpsertBulk) Update(set func(*ContactTagUpsert)) *ContactTagUp
 		set(&ContactTagUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactTagUpsertBulk) SetWorkspaceID(v int64) *ContactTagUpsertBulk {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactTagUpsertBulk) UpdateWorkspaceID() *ContactTagUpsertBulk {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.UpdateWorkspaceID()
-	})
 }
 
 // SetContactID sets the "contact_id" field.

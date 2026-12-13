@@ -3,10 +3,15 @@ package scopedclient_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
+
+	"github.com/jackc/pgerrcode"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/samber/lo"
@@ -15,6 +20,13 @@ import (
 )
 
 const acme, globex int64 = fixtures.AcmeID, fixtures.GlobexID
+
+// missingID is the id of no row of any table.
+const missingID int64 = 1 << 40
+
+// refusable runs a write under the savepoint of ADR 0106, as a caller that must go on after a
+// refused reference does; it declares no constraint, since the scoped client reads the reference.
+var refusable = db.Declare()
 
 // firstID returns the lowest id of the entity's rows in the Workspace, read through
 // the raw client. A missing row means a fixture row is missing for the entity.
@@ -26,6 +38,18 @@ func firstID(ctx context.Context, t *testing.T, c *ent.Client, entities []*ent.S
 	require.NoError(t, err)
 	require.NotEmpty(t, ids, "add a %s fixture row to workspace %d", name, ws)
 	return ids[0]
+}
+
+// remapInto points every reference a replanted row stores at the first row of the Workspace; a
+// reference the source row does not store stays unset.
+func remapInto(ctx context.Context, t *testing.T, c *ent.Client, entities []*ent.ScopedEntity, ws int64) func(edge, entity string, stored int64) int64 {
+	t.Helper()
+	return func(_, entity string, stored int64) int64 {
+		if stored == 0 {
+			return 0
+		}
+		return firstID(ctx, t, c, entities, entity, ws)
+	}
 }
 
 // inAcme runs write on Acme's scope in a transaction of the bus, as production makes every write
@@ -50,7 +74,10 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 	}
 	for attempt := 0; ; attempt++ {
 		exhausted := false
-		remap := func(target string, _ int64) int64 {
+		remap := func(_, target string, stored int64) int64 {
+			if stored == 0 {
+				return 0
+			}
 			ids := acmeIDs[target]
 			require.NotEmpty(t, ids, "add a %s fixture row to workspace %d", target, acme)
 			exhausted = attempt >= len(ids)
@@ -58,7 +85,7 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 		}
 		var ws int64
 		err := inAcme(ctx, env, func(scoped *ent.Scoped) (err error) {
-			ws, err = e.Replant(ctx, scoped, from, remap)
+			ws, err = e.Replant(ctx, scoped, from, ent.ReplantCreate, remap)
 			return err
 		})
 		if err == nil {
@@ -68,6 +95,73 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 			return 0, err
 		}
 	}
+}
+
+// requireRefused holds err to be ErrNotInWorkspace naming the edge. A unique key over the reference
+// itself (a row per endpoint) is checked before the foreign key, and Globex's row already holds its
+// target, so that refusal of a foreign row stands for it; a missing row has no such row.
+func requireRefused(t *testing.T, err error, missing bool, edge, target, what string) {
+	t.Helper()
+	unique, isPg := errors.AsType[*pgconn.PgError](err)
+	if isPg && unique.Code == pgerrcode.UniqueViolation && !missing {
+		return
+	}
+	require.ErrorIs(t, err, ent.ErrNotInWorkspace, "edge %s -> %s, %s", edge, target, what)
+	require.ErrorContains(t, err, edge+": "+target, "the refusal names the edge")
+}
+
+// replantRefusing re-creates the Globex row in Acme by via with the edge bad set to the id to and
+// every other reference at an Acme row, and returns the error. A unique key that does not hold the
+// bad edge is checked before the foreign key, so it tries the next Acme rows for the other
+// references, as replantInAcme does, and last makes room as replantMakingRoom does.
+func replantRefusing(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*ent.ScopedEntity, e *ent.ScopedEntity, own []int64, from int64, via ent.ReplantVia, bad string, to int64) error {
+	t.Helper()
+	acmeIDs := map[string][]int64{}
+	for _, te := range entities {
+		ids, err := te.IDs(ctx, env.DB, acme)
+		require.NoError(t, err)
+		acmeIDs[te.Name] = ids
+	}
+	try := func(attempt int, makeRoom bool) (retry bool, err error) {
+		exhausted, varied := false, false
+		err = inAcme(ctx, env, func(scoped *ent.Scoped) error {
+			clearSingleton(ctx, t, scoped, e, own)
+			if makeRoom {
+				for _, id := range own {
+					if err := e.Delete(ctx, scoped, id); err != nil {
+						return err
+					}
+				}
+			}
+			_, err := e.Replant(ctx, scoped, from, via, func(edge, target string, stored int64) int64 {
+				if edge == bad {
+					return to
+				}
+				if stored == 0 {
+					return 0
+				}
+				ids := acmeIDs[target]
+				require.NotEmpty(t, ids, "add a %s fixture row to workspace %d", target, acme)
+				varied = true
+				exhausted = attempt >= len(ids)
+				return ids[attempt%len(ids)]
+			})
+			return err
+		})
+		clash := err != nil && !errors.Is(err, ent.ErrNotInWorkspace) && ent.IsConstraintError(err)
+		return clash && varied && !exhausted, err
+	}
+	for attempt := 0; ; attempt++ {
+		retry, err := try(attempt, false)
+		if err == nil || errors.Is(err, ent.ErrNotInWorkspace) || !ent.IsConstraintError(err) {
+			return err
+		}
+		if !retry {
+			break
+		}
+	}
+	_, err := try(0, true)
+	return err
 }
 
 // clearSingleton removes a singleton entity's own row (a Workspace holds at most one), so the
@@ -165,11 +259,57 @@ func TestScopedClientIsolation(t *testing.T) {
 					target := firstID(ctx, t, env.DB, entities, ref.Target, globex)
 					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], target) })
 					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
+					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
-					// The same reference to an own row is accepted.
+					// A row that does not exist answers as another Workspace's does.
+					err = inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], missingID) })
+					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "missing ref %s -> %s", ref.Name, ref.Target)
+					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
+
+					// Through the refusable-write savepoint the caller's transaction goes on.
+					require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+						scoped := tx.Scoped(acme)
+						refused := refusable.Write(ctx, scoped, func() error { return ref.Set(ctx, scoped, own[0], target) })
+						require.ErrorIs(t, refused, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
+						return e.Touch(ctx, scoped, own[0])
+					}), "the transaction runs its next statement after the refusal of %s", ref.Name)
+				}
+				// The same reference to an own row is accepted.
+				for _, ref := range e.Refs {
 					ownTarget := firstID(ctx, t, env.DB, entities, ref.Target, acme)
-					err = inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], ownTarget) })
+					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], ownTarget) })
 					assert.NotErrorIs(t, err, ent.ErrNotInWorkspace, "own ref %s -> %s", ref.Name, ref.Target)
+				}
+			})
+
+			t.Run("a create, a bulk create and an upsert refuse a foreign or a missing reference", func(t *testing.T) {
+				// remap names every reference the row sets, an unset one included, so the edges are
+				// read from a create that is rolled back.
+				type edge struct{ name, target string }
+				var edges []edge
+				errSeen := errors.New("edges seen")
+				err := inAcme(ctx, env, func(scoped *ent.Scoped) error {
+					clearSingleton(ctx, t, scoped, e, own)
+					_, replantErr := e.Replant(ctx, scoped, foreign[0], ent.ReplantCreate, func(name, target string, _ int64) int64 {
+						edges = append(edges, edge{name, target})
+						return 0
+					})
+					// the create is rolled back either way: its own error is not what is read here
+					return errors.Join(errSeen, replantErr)
+				})
+				require.ErrorIs(t, err, errSeen)
+
+				for _, bad := range edges {
+					targets := map[string]int64{
+						"another Workspace's row": firstID(ctx, t, env.DB, entities, bad.target, globex),
+						"a missing row":           missingID,
+					}
+					for _, via := range []ent.ReplantVia{ent.ReplantCreate, ent.ReplantBulk, ent.ReplantUpsert} {
+						for what, to := range targets {
+							err := replantRefusing(ctx, t, env, entities, e, own, foreign[0], via, bad.name, to)
+							requireRefused(t, err, to == missingID, bad.name, bad.target, fmt.Sprintf("via %d, set to %s", via, what))
+						}
+					}
 				}
 			})
 
@@ -186,15 +326,45 @@ func TestScopedClientIsolation(t *testing.T) {
 
 				referenced := false
 				err = inAcme(ctx, env, func(scoped *ent.Scoped) error {
-					_, err := e.Replant(ctx, scoped, foreign[0], func(_ string, id int64) int64 {
-						referenced = true
+					_, err := e.Replant(ctx, scoped, foreign[0], ent.ReplantCreate, func(_, _ string, id int64) int64 {
+						referenced = referenced || id != 0
 						return id // keeps pointing at the Globex row
 					})
 					return err
 				})
-				refused := !referenced || errors.Is(err, ent.ErrNotInWorkspace)
+				// A unique key over the reference (a row per endpoint) is checked before the foreign
+				// key, so the row is refused all the same: it is not created either way.
+				unique, ok := errors.AsType[*pgconn.PgError](err)
+				refused := !referenced || errors.Is(err, ent.ErrNotInWorkspace) || ok && unique.Code == pgerrcode.UniqueViolation
 				assert.True(t, refused, "a reference to a foreign row is refused: %v", err)
 			})
 		})
 	}
+}
+
+// A Workspace is write-once (ADR 0242): no update builder of a Workspace-owned entity, ent's own or
+// the scoped client's, has a setter that names a Workspace. Read from the registry, so an entity
+// added later is covered.
+func TestNoUpdateBuilderCanNameAWorkspace(t *testing.T) {
+	for _, e := range ent.ScopedEntities() {
+		require.NotEmpty(t, e.UpdateBuilders, e.Name)
+		for _, b := range e.UpdateBuilders {
+			for _, name := range []string{"SetWorkspaceID", "SetNillableWorkspaceID", "SetWorkspace", "ClearWorkspace"} {
+				_, has := b.MethodByName(name)
+				assert.False(t, has, "%s has %s: a row could move to another Workspace", b, name)
+			}
+		}
+	}
+}
+
+// The scoped client reads a refused reference by the name of the key the database holds, which Atlas
+// shortens when it is long (email_template_transactional_u_<md5>), so the names it knows are held
+// against the database's own: a key it does not know would answer as a bare constraint error.
+func TestEveryCompositeWorkspaceKeyIsKnownByItsDatabaseName(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	inDatabase := testhelper.CompositeWorkspaceKeys(t, env.SQLDB)
+	known := ent.WorkspaceKeyNames()
+
+	assert.ElementsMatch(t, inDatabase, known)
 }

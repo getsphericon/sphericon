@@ -45,7 +45,7 @@ func turnOnLinkIdentity(t *testing.T, env *testhelper.TestEnv, ownerEmail string
 // readerClickTo is the click path of a link to dest in the message the Globex reader was sent.
 func readerClickTo(t *testing.T, env *testhelper.TestEnv, dest string) string {
 	t.Helper()
-	id := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactGlobexReaderEmail), outboundmessage.BroadcastID(fixtures.BroadcastGlobexID)).OnlyIDX(t.Context())
+	id := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactGlobexReaderEmail), outboundmessage.BroadcastID(fixtures.BroadcastGlobexID)).OnlyIDX(t.Context())
 	return clickPathTo(t, env, id, dest)
 }
 
@@ -109,7 +109,7 @@ func TestAShortTrackedLinkCarriesTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	turnOnLinkIdentity(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "example.com")
 
-	short := env.DB.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID)
+	short := env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID)
 	followed := trackingGet(t, env, "/c/"+short.Token)
 
 	require.Equal(t, http.StatusFound, followed.Code)

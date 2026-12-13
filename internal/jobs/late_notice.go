@@ -15,14 +15,14 @@ import (
 type LateNoticeWorker struct {
 	river.WorkerDefaults[callbackinterpretation.LateNoticeArgs]
 
-	ent    *ent.Client
+	ent    *ent.Unscoped
 	ingest *callbackinterpretation.Module
 }
 
-// NewLateNoticeWorker builds the worker over the raw client the job entry point scopes from and
+// NewLateNoticeWorker builds the worker over the Unscoped the job entry point scopes from and
 // the Callback interpretation the container built (ADR 0111).
-func NewLateNoticeWorker(client *ent.Client, ingest *callbackinterpretation.Module) *LateNoticeWorker {
-	return &LateNoticeWorker{ent: client, ingest: ingest}
+func NewLateNoticeWorker(unscoped *ent.Unscoped, ingest *callbackinterpretation.Module) *LateNoticeWorker {
+	return &LateNoticeWorker{ent: unscoped, ingest: ingest}
 }
 
 func (w *LateNoticeWorker) Work(ctx context.Context, job *river.Job[callbackinterpretation.LateNoticeArgs]) error {

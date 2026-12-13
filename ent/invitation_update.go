@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // InvitationUpdate is the builder for updating Invitation entities.
@@ -35,20 +34,6 @@ func (_u *InvitationUpdate) Where(ps ...predicate.Invitation) *InvitationUpdate 
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *InvitationUpdate) SetUpdatedAt(v time.Time) *InvitationUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *InvitationUpdate) SetWorkspaceID(v int64) *InvitationUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableWorkspaceID(v *int64) *InvitationUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -154,11 +139,6 @@ func (_u *InvitationUpdate) ClearAcceptedAt() *InvitationUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *InvitationUpdate) SetWorkspace(v *Workspace) *InvitationUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetInviterID sets the "inviter" edge to the User entity by ID.
 func (_u *InvitationUpdate) SetInviterID(id int64) *InvitationUpdate {
 	_u.mutation.SetInviterID(id)
@@ -196,12 +176,6 @@ func (_u *InvitationUpdate) AddPendingSignups(v ...*PendingSignup) *InvitationUp
 // Mutation returns the InvitationMutation object of the builder.
 func (_u *InvitationUpdate) Mutation() *InvitationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *InvitationUpdate) ClearWorkspace() *InvitationUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearInviter clears the "inviter" edge to the User entity.
@@ -332,35 +306,6 @@ func (_u *InvitationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.AcceptedAtCleared() {
 		_spec.ClearField(invitation.FieldAcceptedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invitation.WorkspaceTable,
-			Columns: []string{invitation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invitation.WorkspaceTable,
-			Columns: []string{invitation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.InviterCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -460,20 +405,6 @@ type InvitationUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *InvitationUpdateOne) SetUpdatedAt(v time.Time) *InvitationUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *InvitationUpdateOne) SetWorkspaceID(v int64) *InvitationUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableWorkspaceID(v *int64) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -579,11 +510,6 @@ func (_u *InvitationUpdateOne) ClearAcceptedAt() *InvitationUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *InvitationUpdateOne) SetWorkspace(v *Workspace) *InvitationUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetInviterID sets the "inviter" edge to the User entity by ID.
 func (_u *InvitationUpdateOne) SetInviterID(id int64) *InvitationUpdateOne {
 	_u.mutation.SetInviterID(id)
@@ -621,12 +547,6 @@ func (_u *InvitationUpdateOne) AddPendingSignups(v ...*PendingSignup) *Invitatio
 // Mutation returns the InvitationMutation object of the builder.
 func (_u *InvitationUpdateOne) Mutation() *InvitationMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *InvitationUpdateOne) ClearWorkspace() *InvitationUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearInviter clears the "inviter" edge to the User entity.
@@ -786,35 +706,6 @@ func (_u *InvitationUpdateOne) sqlSave(ctx context.Context) (_node *Invitation, 
 	}
 	if _u.mutation.AcceptedAtCleared() {
 		_spec.ClearField(invitation.FieldAcceptedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invitation.WorkspaceTable,
-			Columns: []string{invitation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invitation.WorkspaceTable,
-			Columns: []string{invitation.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.InviterCleared() {
 		edge := &sqlgraph.EdgeSpec{

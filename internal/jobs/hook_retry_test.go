@@ -36,7 +36,7 @@ func lowestDraw() float64 { return 0 }
 // sends through doer on the clock now and holds no license; its retries draw lowestDraw.
 func deliverWebhookWorker(env *testhelper.TestEnv, doer webhook.Doer, now func() time.Time) *jobs.DeliverWebhookWorker {
 	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, doer, now)
-	return jobs.NewDeliverWebhookWorker(env.DB, endpoints, lowestDraw)
+	return jobs.NewDeliverWebhookWorker(env.Unscoped, endpoints, lowestDraw)
 }
 
 func TestHookSnoozeReadsRetryAfter(t *testing.T) {

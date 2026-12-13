@@ -141,7 +141,7 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 func storeWelcomeEmailBody(t *testing.T, env *testhelper.TestEnv, i int, html string) {
 	t.Helper()
 	ctx := t.Context()
-	draft, err := env.DB.AutomationVersion.Query().
+	draft, err := env.Unscoped.AutomationVersion.Query().
 		Where(automationversion.AutomationID(fixtures.AutomationWelcomeSeriesID)).
 		Order(ent.Desc(automationversion.FieldVersion)).
 		First(ctx)
@@ -149,7 +149,7 @@ func storeWelcomeEmailBody(t *testing.T, env *testhelper.TestEnv, i int, html st
 	email := storedEmail(t, draft.Steps, i)
 	email.Body = html
 	draft.Steps.Steps[i].Payload = email
-	env.DB.AutomationVersion.UpdateOne(draft).SetSteps(draft.Steps).ExecX(ctx)
+	env.Unscoped.AutomationVersion.UpdateOne(draft).SetSteps(draft.Steps).ExecX(ctx)
 }
 
 // welcomeEmail is an email Step of the Welcome series, written in the editor.

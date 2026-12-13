@@ -325,18 +325,6 @@ func (u *TestSendReceiptUpsert) UpdateUpdatedAt() *TestSendReceiptUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TestSendReceiptUpsert) SetWorkspaceID(v int64) *TestSendReceiptUpsert {
-	u.Set(testsendreceipt.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TestSendReceiptUpsert) UpdateWorkspaceID() *TestSendReceiptUpsert {
-	u.SetExcluded(testsendreceipt.FieldWorkspaceID)
-	return u
-}
-
 // SetProviderIDDigest sets the "provider_id_digest" field.
 func (u *TestSendReceiptUpsert) SetProviderIDDigest(v string) *TestSendReceiptUpsert {
 	u.Set(testsendreceipt.FieldProviderIDDigest, v)
@@ -374,6 +362,9 @@ func (u *TestSendReceiptUpsertOne) UpdateNewValues() *TestSendReceiptUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(testsendreceipt.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(testsendreceipt.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.IntegrationID(); exists {
 			s.SetIgnore(testsendreceipt.FieldIntegrationID)
@@ -423,20 +414,6 @@ func (u *TestSendReceiptUpsertOne) SetUpdatedAt(v time.Time) *TestSendReceiptUps
 func (u *TestSendReceiptUpsertOne) UpdateUpdatedAt() *TestSendReceiptUpsertOne {
 	return u.Update(func(s *TestSendReceiptUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TestSendReceiptUpsertOne) SetWorkspaceID(v int64) *TestSendReceiptUpsertOne {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TestSendReceiptUpsertOne) UpdateWorkspaceID() *TestSendReceiptUpsertOne {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -646,6 +623,9 @@ func (u *TestSendReceiptUpsertBulk) UpdateNewValues() *TestSendReceiptUpsertBulk
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(testsendreceipt.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(testsendreceipt.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.IntegrationID(); exists {
 				s.SetIgnore(testsendreceipt.FieldIntegrationID)
 			}
@@ -695,20 +675,6 @@ func (u *TestSendReceiptUpsertBulk) SetUpdatedAt(v time.Time) *TestSendReceiptUp
 func (u *TestSendReceiptUpsertBulk) UpdateUpdatedAt() *TestSendReceiptUpsertBulk {
 	return u.Update(func(s *TestSendReceiptUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TestSendReceiptUpsertBulk) SetWorkspaceID(v int64) *TestSendReceiptUpsertBulk {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TestSendReceiptUpsertBulk) UpdateWorkspaceID() *TestSendReceiptUpsertBulk {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

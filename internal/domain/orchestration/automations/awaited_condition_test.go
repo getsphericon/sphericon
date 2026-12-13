@@ -138,7 +138,7 @@ func (f awaitedFlow) recordOf(t *testing.T, runID int64, i int) (*ent.Automation
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
 	st := version.Steps.Steps[i]
-	record, err := f.env.DB.AutomationStepRecord.Query().
+	record, err := f.env.Unscoped.AutomationStepRecord.Query().
 		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(st.ID)).
 		Only(ctx)
 	require.NoError(t, err, "one record of the Step")

@@ -36,7 +36,7 @@ func eraseErasable(t *testing.T, env *testhelper.TestEnv) {
 
 func eventByID(t *testing.T, env *testhelper.TestEnv, id int64) *ent.Event {
 	t.Helper()
-	e, err := env.DB.Event.Get(t.Context(), id)
+	e, err := env.Unscoped.Event.Get(t.Context(), id)
 	require.NoError(t, err)
 	return e
 }
@@ -48,12 +48,12 @@ func TestExternalContactsEraseNeedsTheEraseScope(t *testing.T) {
 
 	err := initechClient(t, env, "contacts:read", "contacts:write").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "contacts:write does not erase")
-	still, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
+	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, still)
 
 	eraseErasable(t, env)
-	gone, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
+	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, gone)
 }
@@ -74,7 +74,7 @@ func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
 			Action string `json:"action"`
 			Count  int    `json:"count"`
 		}
-		require.NoError(t, env.DB.Event.Query().
+		require.NoError(t, env.Unscoped.Event.Query().
 			Where(event.WorkspaceID(fixtures.InitechID)).
 			GroupBy(event.FieldAction).
 			Aggregate(ent.As(ent.Count(), "count")).
@@ -112,7 +112,7 @@ func TestExternalContactsEraseIsWorkspaceScoped(t *testing.T) {
 		externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactErasableID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	still, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
+	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, still)
 	sent := eventByID(t, env, fixtures.EventErasableSentID)
@@ -132,7 +132,7 @@ func TestExternalContactsEraseDoesNotBlockReappearance(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEqual(t, entityIDString(fixtures.ContactErasableID), created.Response.ID)
 
-	optOuts, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
+	optOuts, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.UnsubscribeErasableID}, optOuts, "the opt-out outlives the gap")
 }

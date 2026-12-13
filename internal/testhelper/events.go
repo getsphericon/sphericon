@@ -135,7 +135,7 @@ func (env *TestEnv) FieldChanges(t *testing.T) []map[string]any {
 // publish stored, loaded history included.
 func (env *TestEnv) StoredEvents(t *testing.T, actions ...string) []*ent.Event {
 	t.Helper()
-	q := env.DB.Event.Query().Order(event.ByID())
+	q := env.Unscoped.Event.Query().Order(event.ByID())
 	if len(actions) > 0 {
 		q = q.Where(event.ActionIn(actions...))
 	}

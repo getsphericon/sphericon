@@ -435,18 +435,6 @@ func (u *OrderFactUpsert) UpdateUpdatedAt() *OrderFactUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OrderFactUpsert) SetWorkspaceID(v int64) *OrderFactUpsert {
-	u.Set(orderfact.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OrderFactUpsert) UpdateWorkspaceID() *OrderFactUpsert {
-	u.SetExcluded(orderfact.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -466,6 +454,9 @@ func (u *OrderFactUpsertOne) UpdateNewValues() *OrderFactUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(orderfact.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(orderfact.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.Version(); exists {
 			s.SetIgnore(orderfact.FieldVersion)
@@ -539,20 +530,6 @@ func (u *OrderFactUpsertOne) SetUpdatedAt(v time.Time) *OrderFactUpsertOne {
 func (u *OrderFactUpsertOne) UpdateUpdatedAt() *OrderFactUpsertOne {
 	return u.Update(func(s *OrderFactUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OrderFactUpsertOne) SetWorkspaceID(v int64) *OrderFactUpsertOne {
-	return u.Update(func(s *OrderFactUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OrderFactUpsertOne) UpdateWorkspaceID() *OrderFactUpsertOne {
-	return u.Update(func(s *OrderFactUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -741,6 +718,9 @@ func (u *OrderFactUpsertBulk) UpdateNewValues() *OrderFactUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(orderfact.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(orderfact.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Version(); exists {
 				s.SetIgnore(orderfact.FieldVersion)
 			}
@@ -814,20 +794,6 @@ func (u *OrderFactUpsertBulk) SetUpdatedAt(v time.Time) *OrderFactUpsertBulk {
 func (u *OrderFactUpsertBulk) UpdateUpdatedAt() *OrderFactUpsertBulk {
 	return u.Update(func(s *OrderFactUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *OrderFactUpsertBulk) SetWorkspaceID(v int64) *OrderFactUpsertBulk {
-	return u.Update(func(s *OrderFactUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *OrderFactUpsertBulk) UpdateWorkspaceID() *OrderFactUpsertBulk {
-	return u.Update(func(s *OrderFactUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

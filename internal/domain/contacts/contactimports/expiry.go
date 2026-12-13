@@ -30,34 +30,34 @@ type Swept struct {
 // Sweep is the periodic sweep of the imports of every Workspace (ADR 0138): it deletes what they
 // keep past its time (expire) and lists the imports that run. It is Instance-wide, so it reads and
 // writes through the raw client its river job hands it, by the module's clock.
-func (m *Module) Sweep(ctx context.Context, client *ent.Client) (Swept, error) {
-	expired, err := m.expire(ctx, client)
+func (m *Module) Sweep(ctx context.Context, unscoped *ent.Unscoped) (Swept, error) {
+	expired, err := m.expire(ctx, unscoped)
 	if err != nil {
 		return Swept{}, err
 	}
-	running, err := runningIn(ctx, client)
+	running, err := runningIn(ctx, unscoped)
 	return Swept{Expired: expired, Running: running}, err
 }
 
 // expire deletes what the imports of every Workspace keep past its time: an import uploaded or
 // ready for longer than UploadKept, with its file, and the refused rows' report of an import whose
 // report expired, the import itself kept with its counts.
-func (m *Module) expire(ctx context.Context, client *ent.Client) (Expired, error) {
+func (m *Module) expire(ctx context.Context, unscoped *ent.Unscoped) (Expired, error) {
 	now := m.now()
-	uploads, err := client.ContactImport.Delete().
+	uploads, err := unscoped.ContactImport.Delete().
 		Where(contactimport.StateIn(contactimport.StateUploaded, contactimport.StateReady), contactimport.CreatedAtLT(now.Add(-UploadKept))).
 		Exec(ctx)
 	if err != nil {
 		return Expired{}, fmt.Errorf("contactimports: delete abandoned uploads: %w", err)
 	}
-	ids, err := client.ContactImport.Query().Where(contactimport.ReportExpiresAtLT(now)).IDs(ctx)
+	ids, err := unscoped.ContactImport.Query().Where(contactimport.ReportExpiresAtLT(now)).IDs(ctx)
 	if err != nil || len(ids) == 0 {
 		return Expired{Uploads: uploads}, err
 	}
-	if _, err := client.ContactImportReportRow.Delete().Where(contactimportreportrow.ContactImportIDIn(ids...)).Exec(ctx); err != nil {
+	if _, err := unscoped.ContactImportReportRow.Delete().Where(contactimportreportrow.ContactImportIDIn(ids...)).Exec(ctx); err != nil {
 		return Expired{}, fmt.Errorf("contactimports: delete expired reports: %w", err)
 	}
-	if err := client.ContactImport.Update().Where(contactimport.IDIn(ids...)).ClearReportExpiresAt().Exec(ctx); err != nil {
+	if err := unscoped.ContactImport.Update().Where(contactimport.IDIn(ids...)).ClearReportExpiresAt().Exec(ctx); err != nil {
 		return Expired{}, err
 	}
 	return Expired{Uploads: uploads, Reports: len(ids)}, nil
@@ -69,8 +69,8 @@ type Running struct {
 }
 
 // runningIn are the running imports of every Workspace.
-func runningIn(ctx context.Context, client *ent.Client) ([]Running, error) {
-	imps, err := client.ContactImport.Query().Where(contactimport.StateEQ(contactimport.StateRunning)).
+func runningIn(ctx context.Context, unscoped *ent.Unscoped) ([]Running, error) {
+	imps, err := unscoped.ContactImport.Query().Where(contactimport.StateEQ(contactimport.StateRunning)).
 		Select(contactimport.FieldID, contactimport.FieldWorkspaceID).All(ctx)
 	if err != nil {
 		return nil, err

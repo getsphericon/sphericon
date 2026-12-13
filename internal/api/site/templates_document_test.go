@@ -139,7 +139,7 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	welcome := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.TemplateWelcomeID)}
 
 	for _, tc := range []struct {
@@ -175,7 +175,7 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/0/props/level")
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/1/props/url")
-	after := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	after := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	assert.Equal(t, welcome.Name, after.Name, "nothing is stored")
 	assert.Equal(t, welcome.Body, after.Body)
 }

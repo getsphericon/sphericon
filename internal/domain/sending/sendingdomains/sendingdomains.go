@@ -65,7 +65,7 @@ var selectorPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
 	// client reads the Sending domains of every Workspace, before any scope exists (Due).
-	client *ent.Client
+	client *ent.Unscoped
 	bus    *events.Bus
 	cipher *secrets.Cipher
 	// dns resolves the DNS records a check reads.
@@ -81,7 +81,7 @@ type Module struct {
 // stored and its loss published in one, which tells the Owners, ADR 0105), lookup resolves the
 // DNS records a check reads, integs are the Workspace's email Integrations whose envelopes
 // a check reads (ADR 0184), and now is the Instance clock.
-func New(client *ent.Client, bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.Module, now func() time.Time) *Module {
+func New(client *ent.Unscoped, bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.Module, now func() time.Time) *Module {
 	return &Module{client: client, bus: bus, cipher: cipher, dns: NewDNS(lookup), lookupMX: lookupMX, integrations: integs, now: now}
 }
 

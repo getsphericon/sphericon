@@ -127,7 +127,7 @@ func deletesOf(typ string) hook.Condition {
 // writeInitechEvent writes an Event of Initech and adds its id to written.
 func writeInitechEvent(ctx context.Context, client *ent.Client, written *[]int64) error {
 	// test writes: a concurrent write simulated inside a hook is the race under test
-	e, err := client.Event.Create().SetWorkspaceID(fixtures.InitechID).SetAction("written.during.erasure").Save(ctx)
+	e, err := testhelper.UnscopedOf(client).Event.Create().SetWorkspaceID(fixtures.InitechID).SetAction("written.during.erasure").Save(ctx)
 	if err != nil {
 		return err
 	}
@@ -218,7 +218,7 @@ func TestEraseDueRemovesRowsWrittenWhileItDeletes(t *testing.T) {
 	runErase(t, env)
 
 	require.NotEmpty(t, written, "deleting Initech's Contacts wrote Events after the Events step")
-	left, err := env.DB.Event.Query().Where(event.IDIn(written...)).IDs(t.Context())
+	left, err := env.Unscoped.Event.Query().Where(event.IDIn(written...)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, left, "the Events written while it deleted are erased")
 	for name, ids := range rowsOf(t, env, fixtures.InitechID) {
