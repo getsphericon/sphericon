@@ -2117,6 +2117,10 @@ const (
 	AutomationRunRespondedWaitID = 933536
 	// AutomationRunTagOnEngagementAliceID is from fixtures/automation_runs.
 	AutomationRunTagOnEngagementAliceID = 1100
+	// AutomationRunTcSingleEmailTessID is from fixtures/automation_runs.
+	AutomationRunTcSingleEmailTessID = 1020000
+	// AutomationRunTcSingleEmailTomID is from fixtures/automation_runs.
+	AutomationRunTcSingleEmailTomID = 1020001
 	// AutomationRunWaitsAgainFirstID is from fixtures/automation_runs.
 	AutomationRunWaitsAgainFirstID = 933526
 	// AutomationRunWaitsAgainSecondID is from fixtures/automation_runs.
@@ -2221,6 +2225,12 @@ const (
 	AutomationTagOnEngagementName = "Tag on engagement"
 	// AutomationTagOnEngagementVersionID is from fixtures/automation_versions.
 	AutomationTagOnEngagementVersionID = 104
+	// AutomationTcSingleEmailID is from fixtures/automations.
+	AutomationTcSingleEmailID = 1020000
+	// AutomationTcSingleEmailName is from fixtures/automations.
+	AutomationTcSingleEmailName = "Tc single email"
+	// AutomationTcSingleEmailVersionID is from fixtures/automation_versions.
+	AutomationTcSingleEmailVersionID = 1020000
 	// AutomationTimedConsentWelcomeID is from fixtures/automations.
 	AutomationTimedConsentWelcomeID = 995070
 	// AutomationTimedConsentWelcomeName is from fixtures/automations.
@@ -6287,6 +6297,14 @@ const (
 	ContactThrottledCatEmail = "cat@throttled.example.com"
 	// ContactThrottledCatID is from fixtures/contacts.
 	ContactThrottledCatID = 946213
+	// ContactTrackConsentTessEmail is from fixtures/contacts.
+	ContactTrackConsentTessEmail = "tess@trackconsent.example"
+	// ContactTrackConsentTessID is from fixtures/contacts.
+	ContactTrackConsentTessID = 1020000
+	// ContactTrackConsentTomEmail is from fixtures/contacts.
+	ContactTrackConsentTomEmail = "tom@trackconsent.example"
+	// ContactTrackConsentTomID is from fixtures/contacts.
+	ContactTrackConsentTomID = 1020001
 	// ContactUnsubscribedEverythingEmail is from fixtures/contacts.
 	ContactUnsubscribedEverythingEmail = "scarlett.sql@codebasics.dev"
 	// ContactUnsubscribedEverythingID is from fixtures/contacts.
@@ -10509,6 +10527,14 @@ const (
 	IntegrationThrottledDefaultName = "Throttled SMTP"
 	// IntegrationThrottledDefaultProvider is from fixtures/integrations.
 	IntegrationThrottledDefaultProvider = "smtp"
+	// IntegrationTrackConsentAutomationID is from fixtures/integrations.
+	IntegrationTrackConsentAutomationID = 1020000
+	// IntegrationTrackConsentAutomationIngestKey is from fixtures/integrations.
+	IntegrationTrackConsentAutomationIngestKey = "omik_test_integrationtrackconsentautomation"
+	// IntegrationTrackConsentAutomationName is from fixtures/integrations.
+	IntegrationTrackConsentAutomationName = "Mailpit (dev SMTP)"
+	// IntegrationTrackConsentAutomationProvider is from fixtures/integrations.
+	IntegrationTrackConsentAutomationProvider = "smtp"
 	// IntegrationTrackErasureBotID is from fixtures/integrations.
 	IntegrationTrackErasureBotID = 995010
 	// IntegrationTrackErasureBotIngestKey is from fixtures/integrations.
@@ -14053,6 +14079,10 @@ const (
 	SendingDomainThrottledDomain = "mail.throttled.test"
 	// SendingDomainThrottledID is from fixtures/sending_domains.
 	SendingDomainThrottledID = 946200
+	// SendingDomainTrackConsentDomain is from fixtures/sending_domains.
+	SendingDomainTrackConsentDomain = "trackconsent.example"
+	// SendingDomainTrackConsentID is from fixtures/sending_domains.
+	SendingDomainTrackConsentID = 1020000
 	// SendingDomainUmbrellaDomain is from fixtures/sending_domains.
 	SendingDomainUmbrellaDomain = "mail.umbrella.test"
 	// SendingDomainUmbrellaID is from fixtures/sending_domains.
@@ -15441,6 +15471,12 @@ const (
 	TokyoOwnerName = "Tokyo owner"
 	// TokyoOwnerPassword is from fixtures/users.
 	TokyoOwnerPassword = "password"
+	// TrackConsentAutomationCollectKey is from fixtures/workspaces.
+	TrackConsentAutomationCollectKey = "omck_test_trackconsentautomation_collect_key"
+	// TrackConsentAutomationID is from fixtures/workspaces.
+	TrackConsentAutomationID = 1020000
+	// TrackConsentAutomationName is from fixtures/workspaces.
+	TrackConsentAutomationName = "Track consent automation"
 	// TrackErasureCollectKey is from fixtures/workspaces.
 	TrackErasureCollectKey = "omck_test_trackerasure_collect_key"
 	// TrackErasureID is from fixtures/workspaces.
@@ -15589,6 +15625,10 @@ const (
 	TrackingRefuserSMSDestination = "+14155550302"
 	// TrackingRefuserSMSID is from fixtures/engagement_tracking_consents.
 	TrackingRefuserSMSID = 4
+	// TrackingRefuserTessDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserTessDestination = "tess@trackconsent.example"
+	// TrackingRefuserTessID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserTessID = 1020000
 	// TrailAuditEntryNewAction is from fixtures/audit_entries.
 	TrailAuditEntryNewAction = "membership.update"
 	// TrailAuditEntryNewID is from fixtures/audit_entries.

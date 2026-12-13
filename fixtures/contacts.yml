@@ -5987,3 +5987,22 @@
   workspace_id: 1010000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# --- TrackConsentAutomation: Tess, whose address refused tracking and who stands on the email step of a single-email
+# Automation (internal/jobs/automation_tracking_consent_test.go) ---
+- id: 1020000 # fixture: ContactTrackConsentTess
+  source: manual
+  revision: 1
+  email: tess@trackconsent.example
+  first_name: Tess
+  workspace_id: 1020000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- TrackConsentAutomation: Tom, whose address recorded no consent, on the same email step ---
+- id: 1020001 # fixture: ContactTrackConsentTom
+  source: manual
+  revision: 1
+  email: tom@trackconsent.example
+  first_name: Tom
+  workspace_id: 1020000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -1849,3 +1849,18 @@
   path_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000101'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# TrackConsentAutomation: Tess and Tom reached the email step of AutomationTcSingleEmail.
+- id: 1020000
+  run_id: 1020000
+  workspace_id: 1020000
+  step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1020001
+  run_id: 1020001
+  workspace_id: 1020000
+  step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
