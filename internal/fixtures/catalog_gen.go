@@ -1673,6 +1673,12 @@ const (
 	AutomationPaymentRecoveryName = "Payment recovery"
 	// AutomationPaymentRecoveryVersionID is from fixtures/automation_versions.
 	AutomationPaymentRecoveryVersionID = 108
+	// AutomationPgRecoveryID is from fixtures/automations.
+	AutomationPgRecoveryID = 1020001
+	// AutomationPgRecoveryName is from fixtures/automations.
+	AutomationPgRecoveryName = "Pg recovery"
+	// AutomationPgRecoveryVersionID is from fixtures/automation_versions.
+	AutomationPgRecoveryVersionID = 1020001
 	// AutomationPostlessActiveID is from fixtures/automations.
 	AutomationPostlessActiveID = 900101
 	// AutomationPostlessActiveName is from fixtures/automations.
@@ -2011,6 +2017,8 @@ const (
 	AutomationRunJobsSingleEmailLiamID = 7550
 	// AutomationRunJobsSystemTagAliceID is from fixtures/automation_runs.
 	AutomationRunJobsSystemTagAliceID = 7551
+	// AutomationRunJobsWaitFirstBobID is from fixtures/automation_runs.
+	AutomationRunJobsWaitFirstBobID = 1020002
 	// AutomationRunJobsWelcomeLeoID is from fixtures/automation_runs.
 	AutomationRunJobsWelcomeLeoID = 1010003
 	// AutomationRunJtHeldID is from fixtures/automation_runs.
@@ -2085,6 +2093,8 @@ const (
 	AutomationRunOrderSeriesBID = 15551
 	// AutomationRunPatientWaitingID is from fixtures/automation_runs.
 	AutomationRunPatientWaitingID = 903401
+	// AutomationRunPgRecoveryPiaID is from fixtures/automation_runs.
+	AutomationRunPgRecoveryPiaID = 1020003
 	// AutomationRunQuahogHookEventID is from fixtures/automation_runs.
 	AutomationRunQuahogHookEventID = 7651
 	// AutomationRunQuahogHookExitedID is from fixtures/automation_runs.
@@ -6025,6 +6035,10 @@ const (
 	ContactPatientEmail = "contact@patient.example.com"
 	// ContactPatientID is from fixtures/contacts.
 	ContactPatientID = 903400
+	// ContactPayGoalPiaEmail is from fixtures/contacts.
+	ContactPayGoalPiaEmail = "pia@paygoal.example"
+	// ContactPayGoalPiaID is from fixtures/contacts.
+	ContactPayGoalPiaID = 1020006
 	// ContactPaymentFailedEmail is from fixtures/contacts.
 	ContactPaymentFailedEmail = "payment.failed@codebasics.dev"
 	// ContactPaymentFailedID is from fixtures/contacts.
@@ -12401,6 +12415,12 @@ const (
 	PaxSecondFactorID = 2
 	// PaxSecondFactorTotpSecret is from fixtures/second_factors.
 	PaxSecondFactorTotpSecret = "JBSWY3DPEHPK3PXP"
+	// PayGoalCollectKey is from fixtures/workspaces.
+	PayGoalCollectKey = "omck_test_paygoal_collect_key"
+	// PayGoalID is from fixtures/workspaces.
+	PayGoalID = 1020002
+	// PayGoalName is from fixtures/workspaces.
+	PayGoalName = "Pay goal"
 	// PendingSignupExpiredEmail is from fixtures/pending_signups.
 	PendingSignupExpiredEmail = "gone.visitor@gmail.com"
 	// PendingSignupExpiredID is from fixtures/pending_signups.

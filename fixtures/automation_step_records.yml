@@ -1864,3 +1864,20 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# AutomationRunJobsWaitFirstBob reached the wait and is due to leave it tomorrow.
+- id: 1020002
+  run_id: 1020002
+  workspace_id: 1
+  step_id: 'e56de4d8-43e8-54a7-ab16-fed5210bd92b'
+  reached_at: '{{daysAgo 1}}'
+  due_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# AutomationRunPgRecoveryPia reached its first email.
+- id: 1020003
+  run_id: 1020003
+  workspace_id: 1020002
+  step_id: 'a5a7184a-a358-5884-bba4-52f54f15fcd6'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

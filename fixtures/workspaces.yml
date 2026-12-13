@@ -3853,3 +3853,16 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# PayGoal: a Workspace of its own for the Enrollment a payment_succeeded goal Event ends before its next step
+# (internal/jobs/automation_test.go): a payment recovery Automation and Pia, standing on its first email.
+- id: 1020002 # fixture: PayGoal
+  revision: 1
+  name: Pay goal
+  collect_key: omck_test_paygoal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

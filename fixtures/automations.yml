@@ -2751,3 +2751,11 @@
   workspace_id: 1020000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# AutomationPgRecovery: AutomationPaymentRecovery in a Workspace of its own (internal/jobs/automation_test.go).
+- id: 1020001 # fixture: AutomationPgRecovery
+  revision: 1
+  name: Pg recovery
+  activity_state: active
+  workspace_id: 1020002
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
