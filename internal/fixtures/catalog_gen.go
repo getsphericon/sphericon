@@ -14595,6 +14595,10 @@ const (
 	VisitorGlobexID = 900
 	// VisitorGlobexVisitorID is from fixtures/visitors.
 	VisitorGlobexVisitorID = "vis-globex-1"
+	// VisitorLiamID is from fixtures/visitors.
+	VisitorLiamID = 100
+	// VisitorLiamVisitorID is from fixtures/visitors.
+	VisitorLiamVisitorID = "vis-liam-laptop"
 	// VisitorSqExportSourceRudderStackID is from fixtures/visitors.
 	VisitorSqExportSourceRudderStackID = 974021
 	// VisitorSqExportSourceRudderStackVisitorID is from fixtures/visitors.

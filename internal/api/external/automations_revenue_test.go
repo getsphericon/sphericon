@@ -19,9 +19,12 @@ import (
 func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the shop's cart event is the first step of the revenue scenario, which the report is checked after
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	// test writes: the shop's cart event is the first step of the revenue scenario, which the report is checked after
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the shop's Order is the step that earns the revenue the report is checked for
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
@@ -44,12 +47,17 @@ func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 func TestADefaultsWithdrawalTakesACreditedTextOutOfTheAutomationReportsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the tracking grant before the send decides which texts the withdrawal leaves tracked
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone)
+	// test writes: the shop's cart event is the first step of the revenue scenario, which the report is checked after
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	// test writes: the shop's cart event is the first step of the revenue scenario, which the report is checked after
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the shop's Order is the step that earns the revenue the report is checked for
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
+	// test writes: turning the default off is the withdrawal whose effect on the report the test checks
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
 

@@ -82,6 +82,7 @@ func TestACallOfABoundAnonymousIdIsRecordedOnItsContact(t *testing.T) {
 func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T) {
 	env := setup(t)
 	scoped := env.DB.Scoped(fixtures.StarkID)
+	// test writes: the tracker Visitor of the same id as an Event source Visitor is what the test asserts stays apart
 	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(t.Context(), scoped, []visitors.CollectEventInput{{VisitorID: anonymousID, Action: "Tracker Viewed"}}))
 	deliverSegment(t, env, "track_anonymous")
 
@@ -132,6 +133,7 @@ func TestATrackerIdentifyOfTheSameIdStitchesNoAttemptOfAnEventSource(t *testing.
 	scoped := env.DB.Scoped(fixtures.StarkID)
 	deliverSegment(t, env, "track_anonymous")
 
+	// test writes: the tracker's bind of the id to a Contact is the operation whose effect on the source's attempt is asserted
 	_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), scoped, visitors.BindInput{
 		Visitor: visitors.Ref{VisitorID: anonymousID}, ContactID: fixtures.ContactStarkFullID})
 	require.NoError(t, err)
@@ -173,10 +175,12 @@ func TestRevokingTheKeyClosesTheIntakeAndIssuingOneAgainKeepsTheVisitorsBindings
 	scoped := env.DB.Scoped(fixtures.StarkID)
 	deliverSegment(t, env, "identify_anonymous")
 
+	// test writes: revoking the key is the operation that closes the intake, which the test asserts
 	require.NoError(t, sources.RevokeKey(t.Context(), scoped, eventsource.PlatformSegment))
 	closed := deliverSegment(t, env, "track_anonymous")
 	require.Equal(t, http.StatusUnauthorized, closed.Code, closed.Body.String())
 
+	// test writes: issuing the key again is the operation whose reopened intake and kept bindings the test asserts
 	issued, err := sources.IssueKey(t.Context(), scoped, eventsource.PlatformSegment)
 	require.NoError(t, err)
 	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: recorded(t, "segment", "track_anonymous")})

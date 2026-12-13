@@ -26,8 +26,10 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 	scoped := env.DB.Scoped(fixtures.AcmeID)
 	rudder := int64(fixtures.EventSourceAcmeRudderStackID)
 	const sameID = "same-anonymous-id"
+	// test writes: the tracker Visitor of the same text as an Event source Visitor is the data the erasure is checked against
 	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, scoped,
 		[]visitors.CollectEventInput{{VisitorID: sameID, Action: "Tracker Viewed"}}))
+	// test writes: the Event source Visitor of the same text is the data the erasure is checked against
 	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
 		EventSourceID: rudder, VisitorID: sameID, Action: "Platform Viewed"}))
 	client := env.ExternalScoped(t, apitokens.ScopeContactsErase)

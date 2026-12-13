@@ -62,12 +62,14 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /broadcasts/email": func(t *testing.T) created {
 			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{Name: "Located"})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
 		"POST /broadcasts/sms": func(t *testing.T) created {
 			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSmsBroadcastInput{
 				Name: "Located", Content: testhelper.ExternalSMSContent("Hi"),
 				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(twilio.Integration.ID))),
@@ -77,6 +79,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /broadcasts/telegram": func(t *testing.T) created {
 			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 				Name: "Located", Content: testhelper.ExternalTelegramContent("Hi"),
 				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(bot.Integration.ID))),

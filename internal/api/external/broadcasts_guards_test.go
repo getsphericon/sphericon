@@ -24,6 +24,7 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
+			// test writes: the create over /api is the operation under test: the guards refuse the request
 			_, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID))})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
@@ -37,6 +38,7 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
 
+			// test writes: the update over /api is the operation under test: the guards refuse the request
 			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
 				externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -54,6 +56,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 
+	// test writes: the test send over /api is the operation under test: the guards refuse the request
 	_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
 		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)

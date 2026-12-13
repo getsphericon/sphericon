@@ -321,6 +321,7 @@ func deleteActivityWorkspace(ctx context.Context, owner *siteapi.Client) error {
 }
 
 func deleteWorkspaceOf(ctx context.Context, owner *siteapi.Client, id int64, name string) error {
+	// test writes: deleting the Workspace is the operation whose effect on the Instance activity destination the callers assert
 	_, err := owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: name},
 		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
 	return err
@@ -455,6 +456,7 @@ func TestRolledBackSendingDomainVerificationDoesNotRecordActivity(t *testing.T) 
 	zone.PublishTXT(t, "sphericon._domainkey.news.acme.com.", dom.DkimPublicKey)
 	params := siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](dom.ID)}
 
+	// test writes: the verification that rolls back is the operation whose missing activity the test asserts
 	_, err = acme.SiteSendingDomainsVerify(t.Context(), params)
 	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
 	stored, err := acme.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams(params))

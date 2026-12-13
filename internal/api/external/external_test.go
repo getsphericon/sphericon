@@ -118,6 +118,7 @@ func TestExternalEventsCreate(t *testing.T) {
 	ctx := t.Context()
 
 	occurred := eventsNow.Add(-time.Hour) // inside the live window
+	// test writes: recording the Events is the operation under test: what is persisted is asserted
 	err := testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
 			{
@@ -166,6 +167,7 @@ func TestExternalEventsScopes(t *testing.T) {
 
 	// events:read cannot write.
 	ro := env.ExternalScoped(t, apitokens.ScopeEventsRead)
+	// test writes: recording the Events is the operation under test: what is persisted is asserted
 	err := testhelper.RecordEvents(ctx, ro, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "s", Action: "a"}},
 	})
@@ -219,6 +221,7 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	assert.Contains(t, acmeActions, "page_view", "the workspace's own actions are returned")
 
 	// Writes land in workspace 1, not the token-agnostic global pool.
+	// test writes: recording the Events is the operation under test: what is persisted is asserted
 	err = testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "user:fred@example.com", Action: "ws1_write"}},
 	})

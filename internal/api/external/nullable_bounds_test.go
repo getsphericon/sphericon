@@ -57,8 +57,10 @@ func TestExternalClientEventIDIsBoundedInLength(t *testing.T) {
 	}
 
 	for name, id := range map[string]string{"empty": "", "too long": strings.Repeat("e", 256)} {
+		// test writes: recording the Event is the operation under test: its client event id bound is asserted
 		err := testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{event(id)}})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
+	// test writes: recording the Event is the operation under test: its client event id bound is asserted
 	require.NoError(t, testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{event(strings.Repeat("e", 255))}}), "at the limit")
 }

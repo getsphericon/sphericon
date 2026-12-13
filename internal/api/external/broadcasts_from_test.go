@@ -23,6 +23,7 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
 
 	create := func(from string) error {
+		// test writes: the create over /api is the operation under test: the sender fields are refused or kept
 		_, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 			Name:      "from check",
 			Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(from))}),
@@ -34,9 +35,11 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	testhelper.ExternalRefusal(t, create("news@"+fixtures.SendingDomainUnverifiedDomain), http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, create("news@"+fixtures.SendingDomainGlobexDomain), http.StatusBadRequest)
 
+	// test writes: the update over /api is the operation under test: the sender fields are refused or kept
 	_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)})}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftID)))))), ID: entityIDString(fixtures.BroadcastDraftID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
+	// test writes: the update over /api is the operation under test: the sender fields are refused or kept
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("New subject")})}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(entityIDString(fixtures.BroadcastDraftFromLostDomainID)))))), ID: entityIDString(fixtures.BroadcastDraftFromLostDomainID)})
 	require.NoError(t, err)
 }

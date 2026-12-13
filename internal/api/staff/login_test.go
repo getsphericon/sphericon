@@ -68,6 +68,7 @@ func (h *harness) secondStep(t *testing.T, challenge, code string) (*staffapi.St
 // session cookie.
 func (h *harness) session(t *testing.T, email, password, secret string) *http.Cookie {
 	t.Helper()
+	// test writes: the two-step login is the operation under test of the staff tests that take the session cookie it sets
 	return h.env.StaffSession(t, email, password, secret, h.clock.Now)
 }
 

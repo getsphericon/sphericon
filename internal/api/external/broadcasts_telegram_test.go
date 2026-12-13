@@ -25,6 +25,7 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	bot := env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 
+	// test writes: the create over /api is the operation under test: the Telegram Broadcast answers as asserted
 	made, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 		Name:          "News",
 		Content:       testhelper.ExternalTelegramContent("Hello <b>{{ first_name }}</b>"),
@@ -32,6 +33,7 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
+	// test writes: the update over /api is the operation under test: the Telegram Broadcast answers as asserted
 	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
 		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), ID: made.Response.ID})
 	require.NoError(t, err)
@@ -77,6 +79,7 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForAnOverLongText(t *testing.
 			Name: "News", Content: testhelper.ExternalTelegramContent(text), IntegrationId: externalapi.NewOptNilEntityId(entityIDString(integrationID)),
 			SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 		}
+		// test writes: the create over /api is the operation under test: the Telegram Broadcast answers as asserted
 		b, err := testhelper.CreateTelegramBroadcast(ctx, c, in)
 		require.NoError(t, err)
 		return b.Response.ID

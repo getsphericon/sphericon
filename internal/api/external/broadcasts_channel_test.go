@@ -21,6 +21,7 @@ func TestExternalBroadcastIsCreatedOnTheChannelOfItsEndpoint(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, authorScopes...)
 
+	// test writes: the create over /api is the operation under test: the channel rules of the created Broadcast
 	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Launch",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
@@ -40,6 +41,7 @@ func TestExternalBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
+	// test writes: the create over /api is the operation under test: the channel rules of the created Broadcast
 	_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
 		Name:          "Through SMS",
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(fixtures.IntegrationAcmeSmsID)),

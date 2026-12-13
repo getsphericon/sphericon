@@ -75,6 +75,7 @@ func TestExportErasuresNeverCarryTheAddressOrThePhone(t *testing.T) {
 func TestExportErasuresAnnouncesAnErasureByAddressAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	// test writes: the erasure by address alone is the operation whose announcement the test asserts
 	err := olga.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID),
 		Email:       " " + fixtures.OutboundMessageStrangerDestination + " ",
@@ -164,6 +165,7 @@ func TestExportErasuresNamesTheNamespaceOfAnErasedVisitor(t *testing.T) {
 	scoped := env.DB.Scoped(fixtures.AcmeID)
 	rudder := int64(fixtures.EventSourceAcmeRudderStackID)
 	const anonymousID = "rudder-anonymous-id"
+	// test writes: the Event source Visitor the erasure is asserted to name the namespace of
 	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
 		EventSourceID: rudder, VisitorID: anonymousID, Action: "Platform Viewed"}))
 

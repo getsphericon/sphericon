@@ -74,10 +74,12 @@ func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := workspaceOf(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: changing the opt-in settings through /site is what the /api read is compared before and after
 	_, err := owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
 		FromEmail: "hello@mail.acme.com",
 	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
+	// test writes: changing the opt-in settings through /site is what the /api read is compared before and after
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{
 		Enabled: true,
 	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

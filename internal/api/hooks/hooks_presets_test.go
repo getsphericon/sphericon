@@ -387,6 +387,7 @@ func TestMailgunDelayAndDropAreEventsAndStampNothing(t *testing.T) {
 
 func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
+	// test writes: the test send produces the mail whose metadata the Postmark hook is asserted to recognize
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnPostmarkID)})

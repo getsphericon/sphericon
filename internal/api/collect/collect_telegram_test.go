@@ -47,6 +47,7 @@ func TestAVisitorStartLinkBindsTheChatToTheVisitorAndAClaimedIdentifyLeavesItThe
 
 	link := startLink(t, env, "dev-tg")
 	env.StartTelegram(t, bot, 1, 6001, link.URL)
+	// test writes: the claimed Identify is the step under test: the chat stays the Visitor's after it
 	env.IdentifyVisitor(t, "dev-tg", "tracker.person@example.com")
 
 	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")
@@ -66,6 +67,7 @@ func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 
+	// test writes: the claimed Identify is the step under test: the chat stays the Visitor's after it
 	env.IdentifyVisitor(t, "dev-after", "after.person@example.com")
 	env.StartTelegram(t, bot, 2, 6002, startLink(t, env, "dev-after").URL)
 
@@ -98,6 +100,7 @@ func TestAMessageFromAVisitorsChatIsNobodysEvenAfterAClaimedIdentify(t *testing.
 	env.StartTelegram(t, bot, 3, 6003, startLink(t, env, "dev-received").URL)
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(4, 6003, "before"))
+	// test writes: the claimed Identify is the step under test: the chat stays the Visitor's after it
 	env.IdentifyVisitor(t, "dev-received", "received.person@example.com")
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(5, 6003, "after"))
 
@@ -111,9 +114,11 @@ func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	env.StartTelegram(t, bot, 8, 6005, startLink(t, env, "dev-same").URL)
+	// test writes: the claimed Identify creates the Visitor's Contact, which the chat is then bound to
 	env.IdentifyVisitor(t, "dev-same", "same.person@example.com")
 	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email("same.person@example.com")).OnlyX(t.Context())
 
+	// test writes: the Contact link starting the chat again is the operation under test
 	env.BindTelegram(t, bot, contact.ID, 6005, 9)
 
 	unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)

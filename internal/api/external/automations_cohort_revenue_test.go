@@ -21,11 +21,14 @@ func TestTheAutomationReportsPeriodsCarryTheirSendCohortsRevenuePerRecipient(t *
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	env.LacunaTwilio(t)
+	// test writes: the shop's cart event is the first step of the revenue scenario, which the report is checked after
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	// test writes: the shop's cart event is the first step of the revenue scenario, which the report is checked after
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
 	clock.Advance(8 * 24 * time.Hour)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	clock.Advance(time.Minute)
+	// test writes: the shop's Order is the step that earns the revenue the report is checked for
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))

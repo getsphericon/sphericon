@@ -209,6 +209,7 @@ func TestExportEventsDeliversAStitchedAnonymousEventAgain(t *testing.T) {
 	before := readExportEvents(t, c, "", 0)
 	require.Nil(t, before.row(fixtures.EventErasableAnonymousID)["contactId"])
 
+	// test writes: the Identify stitches the anonymous Event, which the stream is asserted to deliver again
 	_, err := env.CollectWithKey(t, fixtures.InitechCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "vis-erasable-laptop",
 		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
@@ -310,7 +311,7 @@ func TestEveryExportStreamOfADeletedWorkspaceDoesNotAuthenticate(t *testing.T) {
 			ctx := t.Context()
 			c := exportClient(t, env, fixtures.FadingID)
 			readExportStream(t, c, stream, "", 0)
-			env.DeleteFading(t) // the live-to-deleted transition is what the test checks
+			env.DeleteFading(t) // test writes: the live-to-deleted transition is what the test checks
 
 			body, _, err := stream.call(ctx, c, exportParams{})
 
@@ -327,10 +328,13 @@ func TestExportEventsNamesTheNamespaceOfTheVisitor(t *testing.T) {
 	ctx := t.Context()
 	scoped := env.DB.Scoped(fixtures.StarkID)
 	const sameID = "same-anonymous-id"
+	// test writes: the tracker Visitor of the same text as an Event source Visitor is what the export is asserted to name the namespace of
 	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, scoped,
 		[]visitors.CollectEventInput{{VisitorID: sameID, Action: "Tracker Viewed"}}))
+	// test writes: the Events whose visitor id the export is asserted to show with its namespace
 	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
 		EventSourceID: fixtures.EventSourceStarkRudderStackID, VisitorID: sameID, Action: "Platform Viewed"}))
+	// test writes: the Events whose visitor id the export is asserted to show with its namespace
 	require.NoError(t, testhelper.Module[*eventrecording.Module](env).Record(ctx, scoped, []eventrecording.Input{{SubjectID: "s-1", Action: "Contact Viewed"}}))
 
 	page := readExportEvents(t, exportClient(t, env, fixtures.StarkID), "", 0)

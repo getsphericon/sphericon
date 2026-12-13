@@ -1,6 +1,6 @@
 # Workspace acme (id 1). A few bound visitors (known device -> contact) plus
 # anonymous ones (contact_id null) matching the anonymous page_view events.
-- id: 100
+- id: 100 # fixture: VisitorLiam
   visitor_id: vis-liam-laptop
   contact_id: 100
   workspace_id: 1

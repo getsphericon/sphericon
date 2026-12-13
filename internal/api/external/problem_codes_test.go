@@ -23,6 +23,7 @@ func TestExternalRefusedInputIs400WithPointersAndCodes(t *testing.T) {
 		body["content"].(map[string]any)["subjct"] = "Hello"
 	}))
 
+	// test writes: the create over /api is the operation under test: the problem code of the refusal
 	_, err := testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Typo",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),

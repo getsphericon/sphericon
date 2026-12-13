@@ -25,6 +25,7 @@ func TestExternalRefusesContentThatCannotRender(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "render body")
 
+	// test writes: the create over /api is the operation under test: the refusal of the Broadcast content
 	_, err = testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Broken",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("{% if %}"))}),

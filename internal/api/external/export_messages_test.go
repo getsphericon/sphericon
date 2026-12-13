@@ -218,6 +218,7 @@ func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) 
 	require.Nil(t, before.row(fixtures.OutboundMessageGlobexUsageID)["trackingWithdrawnAt"])
 
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	// test writes: withdrawing tracking by the default is the operation whose redelivery the test asserts
 	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})

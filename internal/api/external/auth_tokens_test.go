@@ -40,7 +40,7 @@ func TestExternalTokensOfADeletedWorkspaceAreRefused(t *testing.T) {
 	_, err := doomed.AuthMeGet(ctx)
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 
-	env.RestoreDoomed(t) // the restore is what lifts the refusal, and that is what the test checks
+	env.RestoreDoomed(t) // test writes: the restore is what lifts the refusal, and that is what the test checks
 	_, err = doomed.AuthMeGet(ctx)
 	require.NoError(t, err, "restored, the token works again")
 }

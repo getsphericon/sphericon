@@ -25,6 +25,7 @@ import (
 func readerOrders(t *testing.T, env *testhelper.TestEnv, orderID string) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsWrite))
+	// test writes: the reader's Order recorded through /api is a step of the withdrawal scenario
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId: "reader",
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactGlobexReaderEmail),
@@ -120,6 +121,7 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	require.EqualValues(t, 1, before.Results.Current.Entered, "the open enrolled the Contact")
 
 	acme := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsWrite))
+	// test writes: the refusal recorded through /api is the operation whose effect on the report the test asserts
 	_, err := acme.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: "alice.automation@example.com",
 		State: externalapi.EngagementTrackingStateDenied,

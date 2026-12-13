@@ -75,10 +75,11 @@ func TestTLSAskRefusesTheHostsOfADeletedWorkspace(t *testing.T) {
 	live := ask(t, env.Internal, host)
 	require.Equal(t, http.StatusOK, live)
 
-	env.DeleteFading(t) // the live-to-deleted transition is what the test checks
+	env.DeleteFading(t) // test writes: the live-to-deleted transition is what the test checks
 	deleted := ask(t, env.Internal, host)
 	assert.Equal(t, http.StatusNotFound, deleted)
 
+	// test writes: the restore is what brings the hosts back, which the test checks
 	env.RestoreFading(t)
 	restored := ask(t, env.Internal, host)
 	assert.Equal(t, http.StatusOK, restored)
