@@ -53,6 +53,7 @@ func lacunaTelegramStats(t *testing.T, env *testhelper.TestEnv, id int64) siteap
 func lacunaOrder(t *testing.T, env *testhelper.TestEnv, phone, orderID string) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeEventsWrite))
+	// test writes: the order Event recorded through the API is the step the scenario walks through: the test asserts the credit and its withdrawal
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId: "shopper-" + orderID,
 		Phone:     externalapi.NewOptNilString(phone),
@@ -87,6 +88,7 @@ func refuseInLacuna(t *testing.T, env *testhelper.TestEnv, channel externalapi.E
 func TestARefusalDeletesTheClicksAndCreditOfTheNumbersEarlierSMS(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
@@ -124,8 +126,10 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 	body := testhelper.SiteContactEdit(ctx, t, lena, fixtures.LacunaID, fixtures.ContactLacunaBenID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Phone = benPhone
 	})
+	// test writes: changing the Contact's number is the operation under test: the test asserts what the refusal then reaches by the number
 	_, err := lena.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactLacunaBenID)})
 	require.NoError(t, err)
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	bens, benButtons := shortPaths(t, env, benChat)
@@ -159,6 +163,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 func TestARefusalOfEitherChatReachesATelegramMessageToTwo(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	tias, tiaButtons := shortPaths(t, env, tiaOtherChat)
@@ -184,6 +189,7 @@ func TestARefusalOfEitherChatReachesATelegramMessageToTwo(t *testing.T) {
 func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
@@ -197,6 +203,7 @@ func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T)
 
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
+	// test writes: the Erasure of the Contact is the operation under test: the test asserts what it removes and what stays
 	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactLacunaBeaID)}))
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 

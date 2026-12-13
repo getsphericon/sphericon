@@ -34,6 +34,7 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 			on := func(action string, sendLocked bool) {
 				t.Helper()
 				ev := automations.Event{Action: action, OccurredAt: time.Now(), SendLocked: sendLocked}
+				// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 				require.NoError(t, steps.OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: ev}))
 			}
 

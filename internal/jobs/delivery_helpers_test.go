@@ -23,6 +23,7 @@ func planAudience(ctx context.Context, env *testhelper.TestEnv, mod *outboundmes
 	if err != nil {
 		return nil, err
 	}
+	// test writes: planning the Broadcast's recipients is the operation under test: the test asserts the recipients it freezes
 	return deliveryOf(env, mod).Plan(ctx, env.DB.Scoped(b.WorkspaceID), broadcastID)
 }
 
@@ -35,5 +36,6 @@ func deliverRecipient(ctx context.Context, env *testhelper.TestEnv, mod *outboun
 	if err != nil {
 		return err
 	}
+	// test writes: the delivery of one recipient is the operation under test: the helper's callers assert what it sends and records
 	return deliveryOf(env, mod).SendRecipient(ctx, env.DB.Scoped(rec.WorkspaceID), recipientID)
 }

@@ -464,6 +464,7 @@ func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
 	boundBob(t, env)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlTgBobID, apitokens.ScopeContactsWrite))
 
+	// test writes: creating the suppression through the API is the operation under test: the test asserts what the send then refuses
 	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelTelegram),
 		Destination: strconv.Itoa(optOutUser),
@@ -483,6 +484,7 @@ func TestAManualTelegramSuppressionStopsEverySendToTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
 
+	// test writes: creating the suppression through the API is the operation under test: the test asserts what the send then refuses
 	createdAnswer, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
 		Channel:     externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram),
 		Destination: strconv.Itoa(optOutUser),
@@ -500,6 +502,7 @@ func TestAManualTelegramDestinationThatIsNoUserIdIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
 
+	// test writes: creating the suppression through the API is the operation under test: the test asserts what the send then refuses
 	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
 		Channel:     externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram),
 		Destination: "@alice",
@@ -521,6 +524,7 @@ func stopFrom(t *testing.T, env *testhelper.TestEnv, broadcastID, automationID i
 		msg.AutomationID = &automationID
 	}
 	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the Telegram stop is the operation under test: the test asserts the opt-out it records
 		return testhelper.Module[*channelstop.Module](env).StopTelegram(t.Context(), ts, channelstop.TelegramStop{
 			Destination: strconv.Itoa(optOutUser), Via: events.UnsubscribedByButton,
 			OutboundMessageID: msg.ID, ContactID: lo.FromPtr(msg.ContactID), BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),
@@ -577,6 +581,7 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), clock.Now)
 	scope := env.DB.Scoped(fixtures.JlTgBobID)
+	// test writes: the link click that records the opt-out is the operation under test: the test asserts the refusal that follows
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
 	firstOptOut := env.Unscoped.Unsubscribe.Query().Where(
 		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.Itoa(optOutUser)),
@@ -587,6 +592,7 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 	require.False(t, stoppedAfterStart)
 	clock.Advance(2 * time.Second)
 
+	// test writes: the link click that records the opt-out is the operation under test: the test asserts the refusal that follows
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
 
 	stopped := optedOut(t, env, optOutUser)
@@ -621,6 +627,7 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), time.Now)
 
+	// test writes: the link click that records the opt-out is the operation under test: the test asserts the refusal that follows
 	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), link))
 
 	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)

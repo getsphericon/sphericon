@@ -67,6 +67,7 @@ func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 func stepOnce(t *testing.T, env *testhelper.TestEnv, mod *automations.StepExecution, runID int64) error {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	return mod.Step(t.Context(), env.DB.Scoped(run.WorkspaceID), runID, env.CurrentStepID(t, runID))
 }
 
@@ -118,6 +119,7 @@ func triggerOf(t *testing.T, env *testhelper.TestEnv, automationID int64) string
 func enrollVia(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
 	t.Helper()
 	trigger := triggerOf(t, env, automationID)
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	return enrollmentOf(t, env, automationID, contactID)
 }
@@ -172,6 +174,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 
 	// Enroll-once: a second matching event creates no new run.
 	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: alice.ID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, alice.ID)
 	assert.Equal(t, []int64{runID}, runIDs)
@@ -233,6 +236,7 @@ func TestAutomationInactiveDoesNotEnroll(t *testing.T) {
 	ctx := t.Context()
 
 	trigger := triggerOf(t, env, fixtures.AutomationWinBackID)
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationWinBackID, fixtures.ContactAliceID)
 	assert.Empty(t, runIDs, "the win-back automation is a draft")
@@ -375,10 +379,12 @@ func TestAStepJobExecutedTwiceMovesTheEnrollmentOnce(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	waitID := env.StepIDAt(t, runID, 0)
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
 	afterFirst := queuedSteps(t, env)
 	runAfterFirst := env.Unscoped.AutomationRun.GetX(ctx, runID)
 
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
 
 	afterSecond := queuedSteps(t, env)
@@ -401,7 +407,9 @@ func TestATagStepJobExecutedTwiceMovesOnce(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	tagID := env.StepIDAt(t, runID, 0)
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, mod.Step(ctx, acme, runID, tagID))
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, mod.Step(ctx, acme, runID, tagID))
 
 	tagJob := stepJob(t, env, runID, 0)
@@ -425,6 +433,7 @@ func TestAStepOfAnEnrollmentErasedWithItsContactEndsQuietly(t *testing.T) {
 	eraseContact(t, env, fixtures.ContactLiamID)
 	fs := &fakeSender{}
 
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, stepperOf(env, resolvingTo(fs)).Step(ctx, env.DB.Scoped(fixtures.AcmeID), runID, stepID))
 
 	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(runID)).ExistX(ctx), "the Enrollment went with its Contact")
@@ -489,6 +498,7 @@ func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *test
 	// The Contact unsubscribes while the step is already running: the provider lookup
 	// is inside the step, after the run was read.
 	resolver := &SendersMock{EmailSenderFunc: func(ctx context.Context, sc *ent.Scoped, _ *ent.Integration) (messaging.EmailSender, error) {
+		// test writes: exiting the Enrollment is the operation under test: the test asserts what the exit changes and what a later step then does
 		_, err := env.ExitEnrollment(ctx, sc, run.AutomationID, run.ContactID)
 		require.NoError(t, err)
 		return &fakeSender{}, nil
@@ -576,6 +586,7 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 		automationstep.New(automationstep.Email{Subject: "New steps", Doc: paragraphDoc("new")}),
 	))})
 	require.NoError(t, err)
+	// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
 	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))
 	require.NoError(t, err)
 
@@ -614,6 +625,7 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 		email,
 	}}})
 	require.NoError(t, err)
+	// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
 	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))
 	require.NoError(t, err)
 
@@ -658,9 +670,11 @@ func TestAGoalEventEndsTheEnrollmentBeforeItsNextStep(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	failed := time.Now().Add(-2 * time.Minute)
 	paid := failed.Add(time.Minute)
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}}))
 	enrolled := enrollmentOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactAliceID)
 
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: paid}}))
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
@@ -681,7 +695,9 @@ func TestAGoalEventHandledBeforeTheTriggerEndsTheEnrollmentWhenItIsMade(t *testi
 	contactID := int64(fixtures.ContactPaidBeforeEnrolledID)
 	failed := time.Now().Add(-4 * 24 * time.Hour) // the fixture's payment_succeeded is 3 days ago
 
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: failed.Add(24 * time.Hour)}}))
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}}))
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))

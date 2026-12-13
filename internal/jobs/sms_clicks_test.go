@@ -84,6 +84,7 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsLinksID)
 
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 
 	require.NoError(t, sendErr)
@@ -147,6 +148,7 @@ func TestAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing.T) {
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsUntrackedID)
 
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 
 	require.NoError(t, sendErr)
@@ -168,8 +170,10 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	b := env.Unscoped.Broadcast.GetX(ctx, id)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 
+	// test writes: the test send of the SMS Broadcast is the operation under test: the test asserts what each send records and charges
 	err := mod.SendSMSBroadcastTest(ctx, s, b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
 	require.NoError(t, err)
+	// test writes: the test send of the SMS Broadcast is the operation under test: the test asserts what each send records and charges
 	err = mod.SendSMSBroadcastTest(ctx, s, b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
 	require.NoError(t, err)
 

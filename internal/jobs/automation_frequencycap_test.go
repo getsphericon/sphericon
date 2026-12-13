@@ -61,6 +61,7 @@ func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	id := testhelper.Key(ct.account.Integration.ID)
 	for range n {
 		ct.texted++
+		// test writes: the send is the operation under test: the test asserts the cap or the count it records
 		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), ct.env.DB.Scoped(fixtures.JcCapID), outboundmessages.Request{
 			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastJcCapNewsID}, Key: fmt.Sprintf("cap:broadcast:%d", ct.texted),
 			Destination: *c.Phone, Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,

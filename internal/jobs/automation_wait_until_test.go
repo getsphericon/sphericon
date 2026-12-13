@@ -35,6 +35,7 @@ func waitUntilEnv(t *testing.T, at time.Time) (*testhelper.TestEnv, *testhelper.
 // the entry into the Wait until uses it; the others start from AutomationRunJlWaitUntilLiam.
 func enrollInWaitUntil(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) int64 {
 	t.Helper()
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{
 		ContactID: contactID,
 		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJobsWaitUntilID), OccurredAt: clock.Now()},

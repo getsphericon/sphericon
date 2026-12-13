@@ -40,6 +40,7 @@ import (
 func confirmSMSIn(t *testing.T, env *testhelper.TestEnv, ws int64, number string) {
 	t.Helper()
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeContactsWrite))
+	// test writes: the Confirmation recorded through the API is the operation under test: the test asserts the Event and the Enrollment it triggers
 	_, err := client.ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: number,
 		Wording: "Yes, text me offers from Acme. Reply STOP to opt out.", Source: "checkout form", Brand: "Acme",
@@ -163,6 +164,7 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	require.Regexp(t, stopLink, sent[0].Body, "the text carries the unsubscribe link, appended to nothing")
 	token := stopLink.FindStringSubmatch(sent[0].Body)[1]
 
+	// test writes: the recipient's unsubscribe through the link is the operation under test: the test asserts the opt-out, the Event and the refusal that follow
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
 	require.NoError(t, err)

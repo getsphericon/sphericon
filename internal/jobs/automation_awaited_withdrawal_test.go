@@ -116,6 +116,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	assert.Equal(t, systemevent.EmailClicked, bobClick, "Bob's click is another Destination's")
 	assert.Equal(t, "order.created", aliceOrder, "an order is no open or click")
 
+	// test writes: the Destination's refusal of tracking is the operation under test: the test asserts which Enrollments and click paths it leaves alone.
 	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(ctx, s, trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.ContactJcTrackAliceEmail})
 	require.NoError(t, err)
 

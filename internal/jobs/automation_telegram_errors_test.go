@@ -197,6 +197,7 @@ func holdOf(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) h
 // does once the bot works again, and returns the answer.
 func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
+	// test writes: saving the Integration's credentials is the operation under test: the test asserts how the held items resolve once the bot or the key works
 	return env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
 			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(bot.Token),
@@ -207,6 +208,7 @@ func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.Tel
 // saveTelegramTokenExternal is saveTelegramToken through the External API.
 func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.IntegrationsGetOKHeaders, error) {
 	t.Helper()
+	// test writes: saving the Integration's credentials is the operation under test: the test asserts how the held items resolve once the bot or the key works
 	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JtTelegramID, apitokens.ScopeIntegrationsWrite)).IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
 			OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(externalapi.TelegramConfigInput{

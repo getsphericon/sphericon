@@ -24,9 +24,11 @@ func TestErasingAContactKeepsOnlyTheTimeOfTheStopsThatStand(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	address := fixtures.ContactAliceEmail
+	// test writes: the Confirmation is the step the scenario walks through: the test asserts what the Unsubscribe and the Erasure do to its stamp
 	require.NoError(t, testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, s, linktarget.Confirmation{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: address,
 	}, ""))
+	// test writes: the unsubscribe is the step the scenario walks through: the test asserts what the Erasure does to the consent stamp it leaves
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, address, sendingsource.Broadcasts())
 	require.NoError(t, err)
 

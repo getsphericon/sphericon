@@ -44,6 +44,7 @@ func byOrdinalOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID 
 func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID int64, at time.Time) {
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: at}}
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), in))
 }
 
@@ -127,11 +128,13 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 	}
 	publishIn(t.Context(), t, env, click(time.Now().Add(-3*time.Hour)))
 	env.PerformEnqueuedJobs(t)
+	// test writes: exiting the Enrollment is the operation under test: the test asserts what the exit changes and what a later step then does
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 
 	publishIn(t.Context(), t, env, click(time.Now()))
 	env.PerformEnqueuedJobs(t)
+	// test writes: exiting the Enrollment is the operation under test: the test asserts what the exit changes and what a later step then does
 	exitedAgain, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))

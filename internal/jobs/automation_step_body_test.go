@@ -33,9 +33,11 @@ func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T)
 		}))),
 	})
 	require.NoError(t, err)
+	// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
 	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
 	require.NoError(t, err)
 	in := automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "preheaded.signup", OccurredAt: time.Now()}}
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, s, in))
 
 	fs := &fakeSender{}

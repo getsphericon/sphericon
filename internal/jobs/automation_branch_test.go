@@ -30,6 +30,7 @@ func standingOn(t *testing.T, env *testhelper.TestEnv, automationID, contactID i
 // tagContact applies the Tag to the Contact of the Workspace.
 func tagContact(t *testing.T, env *testhelper.TestEnv, ws, contactID int64, name string) {
 	t.Helper()
+	// test writes: applying the Tag is the operation under test: the test asserts the Event it emits and what an Automation or Rule then does
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(t.Context(), env.DB.Scoped(ws), contactID, name)
 	require.NoError(t, err)
 }

@@ -40,6 +40,7 @@ func TestAnAutomationEmailIsTrackedUnderTheDefault(t *testing.T) {
 // unsubscribe footer and List-Unsubscribe (ADR 0120).
 func TestAnAutomationEmailToADestinationThatRefusedTrackingIsNotTracked(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the tracking refusal is the operation under test: the test asserts what it withdraws and what a later send does
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactLiamEmail, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})

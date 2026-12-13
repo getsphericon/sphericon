@@ -44,6 +44,7 @@ func raceThePick(t *testing.T, meanwhile func(ctx context.Context, mod *automati
 
 	handled, done := make(chan error, 1), make(chan struct{})
 	go func() {
+		// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 		handled <- steps.OnEvent(ctx, e.scoped, automations.OnEventInput{
 			ContactID: fixtures.ContactAliceID,
 			Event:     automations.Event{Action: "hold_demo", SourceID: "evt-hold-demo-race", OccurredAt: time.Now()},
@@ -85,6 +86,7 @@ func TestADeactivateBetweenPickingAndEnrollingEnrollsNobody(t *testing.T) {
 func TestAPublishThatMovesTheTriggerBetweenPickingAndEnrollingEnrollsNobody(t *testing.T) {
 	runs := raceThePick(t, func(ctx context.Context, mod *automations.Module, s *ent.Scoped) error {
 		_, updated := mod.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo_moved"}}})
+		// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
 		_, published := mod.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
 		return errors.Join(updated, published)
 	})
@@ -103,6 +105,7 @@ func TestAPublishThatFiltersTheTriggerBetweenPickingAndEnrollingEnrollsNobody(t 
 
 	runs := raceThePick(t, func(ctx context.Context, mod *automations.Module, s *ent.Scoped) error {
 		_, updated := mod.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo", Filter: filter}}})
+		// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
 		_, published := mod.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
 		return errors.Join(updated, published)
 	})

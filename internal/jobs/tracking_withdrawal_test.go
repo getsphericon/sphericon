@@ -33,8 +33,10 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 	env.LacunaTwilio(t)
 	env.LacunaTelegram(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, fayChat, externalapi.EngagementTrackingStateGranted)
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	smsErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, smsErr)
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	telegramErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, telegramErr)
 	telegramBefore := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
@@ -42,6 +44,7 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 	require.Greater(t, telegramBefore.SentCount, int32(1), "the chat that granted is not the only one")
 
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	// test writes: the tracking refusal is the operation under test: the test asserts what it withdraws and what a later send does
 	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
@@ -65,11 +68,13 @@ func sendToLacunasChatsThenStopTracking(t *testing.T, env *testhelper.TestEnv, g
 	for _, chat := range granted {
 		lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, chat, externalapi.EngagementTrackingStateGranted)
 	}
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	before := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	require.Zero(t, before.UntrackedCount, "every message went out tracked")
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	// test writes: the tracking refusal is the operation under test: the test asserts what it withdraws and what a later send does
 	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})

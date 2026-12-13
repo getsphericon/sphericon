@@ -81,6 +81,7 @@ func TestASplitPathKeptAcrossVersionsKeepsItsFigures(t *testing.T) {
 	root := automationstep.Root(split)
 	_, err := m.Update(ctx, acme, auto, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, auto)), Steps: &root})
 	require.NoError(t, err)
+	// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
 	_, err = m.Publish(ctx, acme, auto, testhelper.AutomationRevisionIn(ctx, t, acme, auto))
 	require.NoError(t, err)
 

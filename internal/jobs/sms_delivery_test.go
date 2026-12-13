@@ -48,6 +48,7 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
+	// test writes: the send of the Broadcast through the delivery job is the operation under test: the test asserts what it delivers and records
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 
@@ -85,6 +86,7 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
+	// test writes: the send of the Broadcast through the delivery job is the operation under test: the test asserts what it delivers and records
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 

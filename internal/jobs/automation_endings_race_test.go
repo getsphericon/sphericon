@@ -81,6 +81,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 
 	enrolled := make(chan error, 1)
 	go func() {
+		// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 		enrolled <- e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}})
 	}()
 	testhelper.Receive(t, hold.reached, "the held write is reached")
@@ -89,6 +90,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	})
 	ended, endDone := make(chan error, 1), make(chan struct{})
 	go func() {
+		// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 		ended <- e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: paid}})
 		close(endDone)
 	}()
@@ -109,6 +111,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	fs := &fakeSender{}
 	stepper := e.stepper(t, fs)
 	firstStep := e.env.StepIDAt(t, run.ID, 0)
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, stepper.Step(ctx, e.scoped, run.ID, firstStep))
 	after, err := e.env.Unscoped.AutomationRun.Get(ctx, run.ID)
 	require.NoError(t, err)

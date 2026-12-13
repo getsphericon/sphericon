@@ -108,8 +108,10 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	require.Empty(t, tick())
 	// test writes: enabling the relay, and the held Broadcast going out through it, is the transition under test: it resolves both items.
 	id := int64(fixtures.IntegrationJtAttnHeldRelayID)
+	// test writes: the update is the transition under test
 	_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, id)), Enabled: patch.Set(true)})
 	require.NoError(t, err)
+	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
 	err = env.SendBroadcastThrough(t, newMod(env, resolvingTo(&fakeSender{})), fixtures.BroadcastJtAttnHeldID)
 	require.NoError(t, err)
 	clock.Advance(time.Minute)

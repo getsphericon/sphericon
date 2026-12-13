@@ -38,6 +38,7 @@ func TestTheSweepDeletesAbandonedUploadsAndOldReports(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	ctx := t.Context()
 	imports := testhelper.Module[*contactimports.Module](env)
+	// test writes: uploading the file is the first step of the import the test walks through: the sweep it checks acts on the import this leaves
 	young, err := imports.Upload(ctx, env.DB.Scoped(fixtures.AcmeID), contactimports.UploadInput{File: strings.NewReader("email\na@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
 	exists := func(id int64) bool {
@@ -77,13 +78,16 @@ func runningImportOf(t *testing.T, env *testhelper.TestEnv, rows int) int64 {
 	for row := 1; row <= rows; row++ {
 		fmt.Fprintf(&file, "r%d@example.com\n", row)
 	}
+	// test writes: uploading the file is the first step of the import the test walks through: the sweep it checks acts on the import this leaves
 	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader(file.String()), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
+	// test writes: saving the mapping is a step of the import the test walks through before the run it checks
 	_, err = imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{
 		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})
 	require.NoError(t, err)
+	// test writes: running the import is the operation under test: the test asserts the rows and the state the run leaves
 	_, err = imports.Run(ctx, acme, uploaded.Import.ID, membership.RoleOwner)
 	require.NoError(t, err)
 	return uploaded.Import.ID
@@ -104,6 +108,7 @@ func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 	ctx := t.Context()
 	id := runningImportOf(t, env, 1500)
 	// A first try wrote a batch, then its process died and its job went with it.
+	// test writes: the import batch is the operation under test: the test asserts what the sweep does with an import whose first try wrote it
 	first := testhelper.Module[*contactimports.Module](env).Work(ctx, env.DB.Scoped(fixtures.AcmeID), contactimports.WorkInput{
 		ImportID: id, Attempt: jobrun.Attempt{Number: 1, Limit: contactimports.RunAttempts}, Until: env.FixturesNow().Add(-time.Hour),
 	})
@@ -126,6 +131,7 @@ func TestARunTheSweepResumedIsCancelled(t *testing.T) {
 	env.DeleteJobs(t, contactimports.RunArgs{})
 
 	sweepContactImports(t, env)
+	// test writes: cancelling the import is the operation under test: the test asserts that the sweep leaves a cancelled import alone
 	_, err := testhelper.Module[*contactimports.Module](env).Cancel(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})

@@ -56,6 +56,7 @@ func TestAnEnrollmentRecordsReachingItsGoalAndLeaving(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	on := func(contactID int64, action string) {
 		t.Helper()
+		// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: time.Now()}}))
 	}
 

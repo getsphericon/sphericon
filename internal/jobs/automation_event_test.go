@@ -26,6 +26,7 @@ func TestAnAutomationEmailRendersTheTriggeringEventsProperties(t *testing.T) {
 	env := testhelper.Setup(t)
 	ev := storedEventOf(t, env, fixtures.EventPaymentFailedID)
 
+	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactPaymentFailedID, Event: ev}))
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
@@ -41,6 +42,7 @@ func TestAnAutomationEmailRendersTheTriggeringEventsProperties(t *testing.T) {
 func TestAnAutomationEmailOfAnEnrollmentNoEventBeganRendersTheEventEmpty(t *testing.T) {
 	env := testhelper.Setup(t)
 	in := automations.EnrollOnRuleInput{AutomationID: fixtures.AutomationPaymentRecoveryID, ContactID: fixtures.ContactPaymentFailedID}
+	// test writes: enrolling the Contact on a Rule's firing is the operation under test: the test asserts the Enrollment it begins
 	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID), in)
 	require.NoError(t, err)
 	require.True(t, made.Enrolled)

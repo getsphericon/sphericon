@@ -162,6 +162,7 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 		runID := standingOn(t, env, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)
 
 		for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
+			// test writes: the send is the operation under test: the test asserts the cap or the count it records
 			res, err := mod.Send(ctx, env.DB.Scoped(fixtures.CappedID), outboundmessages.Request{
 				Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
 				Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},

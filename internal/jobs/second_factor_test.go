@@ -84,10 +84,12 @@ func TestSecondFactorReminderShowsTheDeadlineInTheUserTimeZone(t *testing.T) {
 
 func TestNoSecondFactorReminderForAUserWhoEnrolledOrWhoseGraceEnded(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the second-factor enrollment is the transition under test: the reminder stops for a User who enrolled
 	enrollment, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.UmbrellaMemberNinaID), users.IdentityProof{Password: fixtures.UmbrellaMemberNinaPassword})
 	require.NoError(t, err)
 	code, err := totp.GenerateCode(enrollment.Secret, time.Now())
 	require.NoError(t, err)
+	// test writes: the second-factor enrollment is the transition under test: the reminder stops for a User who enrolled
 	_, err = testhelper.Module[*secondfactors.Module](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.UmbrellaMemberNinaID), secondfactors.ConfirmInput{EnrollmentID: enrollment.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.UmbrellaMemberNinaPassword}})
 	require.NoError(t, err)
 

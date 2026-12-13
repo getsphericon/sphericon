@@ -37,6 +37,7 @@ func TestAFiringThatWaitedForAPublishFiresNothingOnTheSupersededVersion(t *testi
 
 	published := make(chan error, 1)
 	go func() {
+		// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
 		_, err := m.Publish(ctx, e.scoped, fixtures.RuleTagClickedID, revision)
 		published <- err
 	}()
@@ -47,6 +48,7 @@ func TestAFiringThatWaitedForAPublishFiresNothingOnTheSupersededVersion(t *testi
 	}
 	evaluated := make(chan evaluation, 1)
 	go func() {
+		// test writes: evaluating the Event against the Rules is the operation under test: the test asserts the firings it records
 		fired, err := m.Evaluate(ctx, e.scoped, rules.Event{ContactID: fixtures.ContactBobID, Action: "rule_click", SourceID: "evt-publish-race", RecordedAt: time.Now()})
 		evaluated <- evaluation{fired: fired, err: err}
 	}()

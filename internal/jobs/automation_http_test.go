@@ -428,6 +428,7 @@ func TestHTTPStepRunsOnAQueueOfItsOwn(t *testing.T) {
 func TestHTTPStepOnAnExitedRunCallsNothingAndQueuesNothing(t *testing.T) {
 	h := newHTTPStepHarness(t)
 	runID := int64(fixtures.AutomationRunQuahogHookID)
+	// test writes: exiting the Enrollment is the operation under test: the test asserts what the exit changes and what a later step then does
 	exited, err := h.ExitEnrollment(t.Context(), h.DB.Scoped(fixtures.QuahogID), fixtures.AutomationQuahogHookID, fixtures.ContactQuahogQuinnID)
 	require.NoError(t, err)
 	require.True(t, exited)
@@ -451,6 +452,7 @@ func TestAStepJobExecutedTwiceOnAnHTTPStepQueuesTheCallOnce(t *testing.T) {
 	h.reachHTTPStep(t, runID)
 
 	httpStep := h.StepIDAt(t, runID, 0)
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, h.stepper().Step(t.Context(), h.DB.Scoped(fixtures.QuahogID), runID, httpStep))
 
 	httpJob := stepJob(t, h.TestEnv, runID, 0)

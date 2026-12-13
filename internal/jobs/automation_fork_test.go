@@ -94,6 +94,7 @@ func TestABranchDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	// change under test: the redelivered job must keep the path taken.
 	tagContact(t, env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceID, "redelivered")
 
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.JcTrackID), alice, branch.ID))
 
 	after := placeOf(t, env, alice)
@@ -116,6 +117,7 @@ func TestASplitDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	rec := recordOf(t, env, alice, split.ID)
 	require.Equal(t, variant, tookPath(rec))
 
+	// test writes: the execution of the step is the operation under test: the test asserts what it does to the Enrollment, the Contact and the queue
 	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), alice, split.ID))
 
 	after := placeOf(t, env, alice)
