@@ -9957,6 +9957,14 @@ const (
 	JcImportBigName = "Jc import big"
 	// JcImportBigOwnerMembershipID is from fixtures/memberships.
 	JcImportBigOwnerMembershipID = 991001
+	// JcImportOwnerEmail is from fixtures/users.
+	JcImportOwnerEmail = "owner@jcimport.test"
+	// JcImportOwnerID is from fixtures/users.
+	JcImportOwnerID = 991010
+	// JcImportOwnerName is from fixtures/users.
+	JcImportOwnerName = "Jc import owner"
+	// JcImportOwnerPassword is from fixtures/users.
+	JcImportOwnerPassword = "password"
 	// JcImportTenCollectKey is from fixtures/workspaces.
 	JcImportTenCollectKey = "omck_test_jcimportten_collect_key"
 	// JcImportTenID is from fixtures/workspaces.
