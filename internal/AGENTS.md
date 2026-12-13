@@ -1,13 +1,13 @@
 # Go test harness
 
 `internal/testhelper.Setup(t)` is the standard fixture. Each test process gets a database of
-its own, cloned from a template with the migrated schema only (built once per change of the
-migrations); the committed YAML fixtures from `fixtures/` are loaded into it once per test
-process, so their relative dates count from now: from one instant per process, `env.FixturesNow()`,
-which dates the baseline `RealDB` clones too. A test that expects the calendar day a fixture row
-fell on (a report's day, a series point) computes it from `env.FixturesNow()`, or runs the report
-on that clock, never from `time.Now()`: a package that runs past midnight after the load would
-look a day off. Then each test runs inside
+its own, cloned from a template of the migrated schema with the committed YAML fixtures from
+`fixtures/` loaded, built once per test run: `mise run test` (the `test-db` tasks) marks the start
+of the run on the shared test database, and the fixtures' relative dates count from that instant,
+`env.FixturesNow()`, in every process of the run and in the baseline `RealDB` clones too. A test
+that expects the calendar day a fixture row fell on (a report's day, a series point) computes it
+from `env.FixturesNow()`, or runs the report on that clock, never from `time.Now()`: a run that
+passes midnight after the load would look a day off. Then each test runs inside
 a transaction that rolls back on cleanup (`dbcleaner`'s `Transaction` strategy, go-txdb underneath:
 full isolation, DB stays at fixture state). Tests drive the real server in-memory through **actors** (typed ogen clients, see
 below) — no sockets. See `internal/api/site/contacts_test.go`.
@@ -50,8 +50,8 @@ finishes without waiting for it (a write that must take no such lock). A claim o
 message is written in a transaction of the bus (under its Destination locks, ADR 0178): a test that
 hooks or intercepts it registers on `env.Bus` too (`Use`, `Intercept`), and a hook that writes
 writes through the mutation's own client (`m.Client()`), since the env's pool has one connection. Its database
-is a clone of a second database the process leases and loads with the fixtures dated from the same
-instant as `Setup`'s, so both see the same rows with the same relative dates; the clone is dropped when the
+is a clone of a second database the process leases from the same template as `Setup`'s, so both
+see the same rows with the same relative dates; the clone is dropped when the
 test ends, so no test cleans up by hand or resets state at its start. It costs the clone, ten times
 a rolled-back test. A test below the Instance takes a database alone: `testhelper.RealDB(t)` (a
 `*sql.DB`, for a raw pool, a migration, river's own middleware), `RealDBURL(t)` (a URL, e.g.
@@ -245,8 +245,8 @@ table's one file, written as comments so the file stays valid YAML for the forma
 `seq from to` includes both ends. The loop renders before the file is parsed, so it loads in the
 same `Load` as the other rows; loading a table a second time would wipe the first (the loader
 deletes every table of its files first), so volume never comes from a second loader. The generator
-reads a loop body once and refuses a `# fixture:` name inside one. Every row is one INSERT at the
-start of every test process, so keep the volume small and scale the code under test's thresholds
+reads a loop body once and refuses a `# fixture:` name inside one. Every row is one INSERT into the
+template of every test run, so keep the volume small and scale the code under test's thresholds
 down in the test (see `ee/domain/insights/abusedetector/detector_test.go`, whose scenarios are day offsets in `events.yml`).
 
 ### Credentials and anchor identities

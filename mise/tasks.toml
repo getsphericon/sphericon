@@ -172,6 +172,14 @@ description = "Drop the dev database"
 depends = ["db:up"]
 run = "go run ./tools/db drop"
 
+# Not `extends = "test-db"`: the template depends on this task. Its env is the template's.
+["db:test-run"]
+description = "Start a test run on the test database: the run's fixtures are dated from now and loaded once, into the template every test process clones (the test tasks depend on it)"
+hide = true
+depends = ["db:up"]
+env = { SPHERICON_ENV = "test", SPHERICON_DATABASE_URL = "{{env.SPHERICON_TEST_DATABASE_URL}}" }
+run = "go run ./tools/db mark-test-run"
+
 ["db:drop-test"]
 description = "Drop the test database"
 extends = "test-db"

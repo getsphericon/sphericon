@@ -1,18 +1,23 @@
 // Command db runs the development database tasks of internal/infra/devdb: it creates and drops this
-// checkout's database and writes the next goose migration from the ent schema.
+// checkout's database, starts a test run on the test database, and writes the next goose migration
+// from the ent schema.
 package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log"
 	"os"
+	"time"
 
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/devdb"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 // flagName is the name of the `generate` argument, declared and looked up by this constant so a
@@ -51,6 +56,13 @@ func newRoot() *cli.Command {
 				},
 			},
 			{
+				Name:  "mark-test-run",
+				Usage: "start a test run on this checkout's test database: its fixtures are dated from now",
+				Action: func(ctx context.Context, _ *cli.Command) error {
+					return onDatabase(ctx, markTestRun)
+				},
+			},
+			{
 				Name:      "generate",
 				Usage:     "write the next migration from the ent schema",
 				ArgsUsage: "<migration-name>",
@@ -76,4 +88,19 @@ func onDatabase(ctx context.Context, task func(ctx context.Context, dsn string) 
 	}
 	log.Print(done)
 	return nil
+}
+
+// markTestRun writes the start of a test run on the test database at dsn (fixtures.MarkRun): every
+// test process of the run dates the fixtures from it, so they are loaded once per run.
+func markTestRun(ctx context.Context, dsn string) (string, error) {
+	sqlDB, err := sql.Open("pgx", dsn)
+	if err != nil {
+		return "", err
+	}
+	defer cleanup.Close(sqlDB, "test database")
+	at, err := fixtures.MarkRun(ctx, sqlDB)
+	if err != nil {
+		return "", err
+	}
+	return "test run started at " + at.UTC().Format(time.RFC3339), nil
 }
