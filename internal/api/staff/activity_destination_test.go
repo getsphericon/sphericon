@@ -85,7 +85,7 @@ func TestStaffSelectChangesAndClearsActivityDestination(t *testing.T) {
 			h := mode.build(t)
 			reader := h.console(t)
 			c := activityDestinationStaff(t, h)
-			assertActivityDestinationCleared(t, c)
+			assertActivityDestination(t, c, fixtures.ActivityDestinationID)
 			options, err := c.StaffInstanceListActivityWorkspaces(t.Context(), staffapi.StaffInstanceListActivityWorkspacesParams{
 				Search: staffapi.NewOptString(fixtures.InitechName),
 			})
@@ -95,21 +95,23 @@ func TestStaffSelectChangesAndClearsActivityDestination(t *testing.T) {
 			requireProblem(t, setTelemetry(t, c, false), http.StatusForbidden)
 			requireProblem(t, testhelper.ErrOf(c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})), http.StatusForbidden)
 
+			// test writes: selecting, reselecting, changing and clearing the destination are what the test checks
 			testhelper.SetActivityDestination(t, c, fixtures.AcmeID)
 			assertActivityDestination(t, c, fixtures.AcmeID)
-			testhelper.SetActivityDestination(t, c, fixtures.AcmeID)
-			testhelper.SetActivityDestination(t, c, fixtures.InitechID)
+			testhelper.SetActivityDestination(t, c, fixtures.AcmeID)    // test writes: the same selection again adds no audit entry
+			testhelper.SetActivityDestination(t, c, fixtures.InitechID) // test writes: the change is what the test checks
 			assertActivityDestination(t, c, fixtures.InitechID)
-			clearActivityDestination(t, c)
+			clearActivityDestination(t, c) // test writes: the clearing is what the test checks
 			assertActivityDestinationCleared(t, c)
-			clearActivityDestination(t, c)
+			clearActivityDestination(t, c) // test writes: clearing again adds no audit entry
 
+			fixture := strconv.FormatInt(fixtures.ActivityDestinationID, 10)
 			acme := strconv.FormatInt(fixtures.AcmeID, 10)
 			initech := strconv.FormatInt(fixtures.InitechID, 10)
 			log := activityAudit(t, reader)
 			recorded := diffs(t, log)
 			assert.Equal(t, []string{
-				activityAuditAction + ` {"activity_workspace_id":{"to":` + acme + `}}`,
+				activityAuditAction + ` {"activity_workspace_id":{"from":` + fixture + `,"to":` + acme + `}}`,
 				activityAuditAction + ` {"activity_workspace_id":{"from":` + acme + `,"to":` + initech + `}}`,
 				activityAuditAction + ` {"activity_workspace_id":{"from":` + initech + `}}`,
 			}, recorded)
@@ -127,19 +129,19 @@ func TestActivityDestinationTOTPReconfirmationAppliesToTheCallingSession(t *test
 			h.clock.Set(h.clock.Now().Truncate(time.Second))
 			reader := h.console(t)
 			first := activityDestinationStaff(t, h)
-			testhelper.SetActivityDestination(t, first, fixtures.AcmeID)
 			before := activityAudit(t, reader)
 			h.clock.Advance(time.Minute)
 			second := activityDestinationStaff(t, h)
 			h.clock.Advance(4*time.Minute - time.Second)
-			testhelper.SetActivityDestination(t, first, fixtures.AcmeID)
+			// test writes: a selection the session makes inside its window is what the test checks
+			testhelper.SetActivityDestination(t, first, fixtures.ActivityDestinationID)
 			h.clock.Advance(time.Second)
-			assertActivityDestination(t, first, fixtures.AcmeID)
+			assertActivityDestination(t, first, fixtures.ActivityDestinationID)
 			input := &staffapi.StaffActivityDestinationInput{WorkspaceId: testhelper.EID[staffapi.EntityId](fixtures.InitechID)}
 			requireActivityReconfirmation(t, first.StaffInstanceSetActivityDestination(t.Context(), input))
 			h.clock.Advance(time.Minute)
 			requireActivityReconfirmation(t, second.StaffInstanceClearActivityDestination(t.Context()))
-			assertActivityDestination(t, reader, fixtures.AcmeID)
+			assertActivityDestination(t, reader, fixtures.ActivityDestinationID)
 			after := activityAudit(t, reader)
 			assert.Equal(t, before, after)
 
@@ -148,10 +150,10 @@ func TestActivityDestinationTOTPReconfirmationAppliesToTheCallingSession(t *test
 			})
 			require.NoError(t, err)
 			fresh := h.env.StaffWithToken(t, parseCookie(t, confirmed.SetCookie).Value)
-			testhelper.SetActivityDestination(t, fresh, fixtures.InitechID)
+			testhelper.SetActivityDestination(t, fresh, fixtures.InitechID) // test writes: the reconfirmed session's selection is what the test checks
 			requireActivityReconfirmation(t, second.StaffInstanceClearActivityDestination(t.Context()))
 			assertActivityDestination(t, reader, fixtures.InitechID)
-			clearActivityDestination(t, fresh)
+			clearActivityDestination(t, fresh) // test writes: the reconfirmed session's clearing is what the test checks
 			assertActivityDestinationCleared(t, reader)
 		})
 	}
@@ -162,7 +164,6 @@ func TestInstanceSettingsAndWorkspaceOversightDoNotGrantActivityDestinationAcces
 		t.Run(mode.name, func(t *testing.T) {
 			h := mode.build(t)
 			reader := h.console(t)
-			testhelper.SetActivityDestination(t, reader, fixtures.AcmeID)
 			before := activityAudit(t, reader)
 			actors := []struct {
 				name     string
@@ -183,7 +184,7 @@ func TestInstanceSettingsAndWorkspaceOversightDoNotGrantActivityDestinationAcces
 					requireActivityPermission(t, c.StaffInstanceClearActivityDestination(ctx))
 					requireActivityPermission(t, testhelper.ErrOf(c.StaffInstanceGetActivityDestination(ctx)))
 					requireActivityPermission(t, testhelper.ErrOf(c.StaffInstanceListActivityWorkspaces(ctx, staffapi.StaffInstanceListActivityWorkspacesParams{})))
-					assertActivityDestination(t, reader, fixtures.AcmeID)
+					assertActivityDestination(t, reader, fixtures.ActivityDestinationID)
 					after := activityAudit(t, reader)
 					assert.Equal(t, before, after)
 				})
@@ -203,7 +204,6 @@ func TestActivityDestinationTOTPExpiresWhileWaitingToSelectAWorkspace(t *testing
 	h.clock.Set(h.clock.Now().Truncate(time.Second))
 	reader := h.console(t)
 	c := activityDestinationStaff(t, h)
-	testhelper.SetActivityDestination(t, c, fixtures.AcmeID)
 	before := activityAudit(t, reader)
 	release := holdActivityWorkspace(t, h.env)
 	selectDestination := testhelper.Writer{Name: "select destination", Run: func() error {
@@ -215,7 +215,7 @@ func TestActivityDestinationTOTPExpiresWhileWaitingToSelectAWorkspace(t *testing
 		release()
 	}, selectDestination)
 	requireActivityReconfirmation(t, errs[selectDestination.Name])
-	assertActivityDestination(t, reader, fixtures.AcmeID)
+	assertActivityDestination(t, reader, fixtures.ActivityDestinationID)
 	after := activityAudit(t, reader)
 	assert.Equal(t, before, after)
 }
@@ -234,49 +234,40 @@ func TestActivityDestinationRequiresStaff(t *testing.T) {
 	testhelper.StaffRefusal(t, anonymous.StaffInstanceSetActivityDestination(t.Context(), req), http.StatusUnauthorized)
 	testhelper.StaffRefusal(t, anonymous.StaffInstanceClearActivityDestination(t.Context()), http.StatusUnauthorized)
 	testhelper.StaffRefusal(t, testhelper.ErrOf(anonymous.StaffInstanceGetActivityDestination(t.Context())), http.StatusUnauthorized)
-	assertActivityDestinationCleared(t, h.console(t))
+	assertActivityDestination(t, h.console(t), fixtures.ActivityDestinationID)
 }
 
 func TestSelectedActivityWorkspaceIsDeletedLikeAnyOtherAndStopsCollection(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	owner := h.env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	testhelper.SetActivityDestination(t, c, fixtures.InitechID)
+	owner := h.env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 
-	require.NoError(t, deleteActivityWorkspace(t.Context(), owner))
+	require.NoError(t, deleteWorkspaceOf(t.Context(), owner, fixtures.ActivityDestinationID, fixtures.ActivityDestinationName))
 
 	assertActivityDestinationCleared(t, c)
-	initech := strconv.FormatInt(fixtures.InitechID, 10)
+	selected := strconv.FormatInt(fixtures.ActivityDestinationID, 10)
 	log := activityAudit(t, c)
 	recorded := diffs(t, log)
-	assert.Equal(t, []string{
-		activityAuditAction + ` {"activity_workspace_id":{"to":` + initech + `}}`,
-		activityAuditAction + ` {"activity_workspace_id":{"from":` + initech + `}}`,
-	}, recorded)
+	assert.Equal(t, []string{activityAuditAction + ` {"activity_workspace_id":{"from":` + selected + `}}`}, recorded)
 	byInstance := lo.Filter(log, func(e staffapi.StaffInstanceAuditEntryResource, _ int) bool { return !e.Actor.IsSet() })
 	clearing := diffs(t, byInstance)
-	assert.Equal(t, []string{activityAuditAction + ` {"activity_workspace_id":{"from":` + initech + `}}`}, clearing,
-		"the Instance made the clearing, no Staff member did")
+	assert.Equal(t, recorded, clearing, "the Instance made the clearing, no Staff member did")
 
-	testhelper.SetActivityDestination(t, c, fixtures.AcmeID)
-	err := c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{WorkspaceId: testhelper.EID[staffapi.EntityId](fixtures.InitechID)})
+	err := c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{WorkspaceId: testhelper.EID[staffapi.EntityId](fixtures.ActivityDestinationID)})
 	testhelper.StaffRefusal(t, err, http.StatusNotFound)
-	assertActivityDestination(t, c, fixtures.AcmeID)
+	assertActivityDestinationCleared(t, c)
 }
 
 func TestDeletingAWorkspaceThatIsNotSelectedLeavesTheSelectionAndTheAuditLog(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 	owner := h.env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	testhelper.SetActivityDestination(t, c, fixtures.AcmeID)
 
 	require.NoError(t, deleteActivityWorkspace(t.Context(), owner))
 
-	assertActivityDestination(t, c, fixtures.AcmeID)
+	assertActivityDestination(t, c, fixtures.ActivityDestinationID)
 	log := activityAudit(t, c)
-	recorded := diffs(t, log)
-	acme := strconv.FormatInt(fixtures.AcmeID, 10)
-	assert.Equal(t, []string{activityAuditAction + ` {"activity_workspace_id":{"to":` + acme + `}}`}, recorded)
+	assert.Empty(t, log)
 }
 
 func TestSelectingActivityDestinationAndDeletingThatWorkspaceSerialize(t *testing.T) {
@@ -287,6 +278,7 @@ func TestSelectingActivityDestinationAndDeletingThatWorkspaceSerialize(t *testin
 	ctx := t.Context()
 	release := holdActivityWorkspace(t, env)
 	set := testhelper.Writer{Name: "select destination", Run: func() error {
+		// test writes: the selection racing the deletion is what the test checks
 		return c.StaffInstanceSetActivityDestination(ctx, &staffapi.StaffActivityDestinationInput{WorkspaceId: testhelper.EID[staffapi.EntityId](fixtures.InitechID)})
 	}}
 	del := testhelper.Writer{Name: "delete destination", Run: func() error {
@@ -325,8 +317,12 @@ func holdActivityWorkspace(t *testing.T, env *testhelper.TestEnv) func() {
 }
 
 func deleteActivityWorkspace(ctx context.Context, owner *siteapi.Client) error {
-	_, err := owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: fixtures.InitechName},
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	return deleteWorkspaceOf(ctx, owner, fixtures.InitechID, fixtures.InitechName)
+}
+
+func deleteWorkspaceOf(ctx context.Context, owner *siteapi.Client, id int64, name string) error {
+	_, err := owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: name},
+		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
 	return err
 }
 
@@ -354,7 +350,7 @@ func testBackgroundSendingDomainVerification(t *testing.T, build func(*testing.T
 	clock.Set(clock.Now().Truncate(time.Second))
 	env := h.env
 	c := activityDestinationStaff(t, h)
-	acme := env.SiteActor(t, fixtures.MemberMaryEmail)
+	destination := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	globex := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	source := env.SiteActor(t, fixtures.StaffActivityDestinationEmail)
 	const record = "sphericon._domainkey.mail.initech.test."
@@ -363,27 +359,20 @@ func testBackgroundSendingDomainVerification(t *testing.T, build func(*testing.T
 
 	runInitechVerification(t, env) // DKIM lost.
 	zone.PublishTXT(t, record, dom.DkimPublicKey)
-	runInitechVerification(t, env) // Verified while collection is off.
-	testhelper.SetActivityDestination(t, c, fixtures.AcmeID)
-	disabled := env.ActivityEvents(t, acme, fixtures.AcmeID, domainVerifiedAction)
-	assert.Empty(t, disabled)
-
-	zone.WithdrawTXT(record)
-	runInitechVerification(t, env)
-	zone.PublishTXT(t, record, dom.DkimPublicKey)
 	clock.Advance(time.Second)
 	firstAt := clock.Now()
 	runInitechVerification(t, env)
-	first := env.ActivityEvents(t, acme, fixtures.AcmeID, domainVerifiedAction)
+	first := env.ActivityEvents(t, destination, fixtures.ActivityDestinationID, domainVerifiedAction)
 	assertDomainActivity(t, first, firstAt)
-	_, err = source.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err = source.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
+	// test writes: the change of destination is what the test checks: an Event already recorded stays where it is
 	testhelper.SetActivityDestination(t, c, fixtures.GlobexID)
 	runInitechVerification(t, env) // Repeating a successful job does not create or retarget an Event.
 	afterRepeat := env.ActivityEvents(t, globex, fixtures.GlobexID, domainVerifiedAction)
 	assert.Empty(t, afterRepeat)
-	previous := env.ActivityEvents(t, acme, fixtures.AcmeID, domainVerifiedAction)
+	previous := env.ActivityEvents(t, destination, fixtures.ActivityDestinationID, domainVerifiedAction)
 	assert.Equal(t, first, previous)
 
 	zone.WithdrawTXT(record)
@@ -398,14 +387,14 @@ func testBackgroundSendingDomainVerification(t *testing.T, build func(*testing.T
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	assert.NotEqual(t, first[0].ID, second[0].ID)
 
-	clearActivityDestination(t, c)
+	clearActivityDestination(t, c) // test writes: the clearing is what the test checks: no Event is recorded after it
 	zone.WithdrawTXT(record)
 	runInitechVerification(t, env)
 	zone.PublishTXT(t, record, dom.DkimPublicKey)
 	runInitechVerification(t, env)
 	afterClear := env.ActivityEvents(t, globex, fixtures.GlobexID, domainVerifiedAction)
 	assert.Equal(t, second, afterClear)
-	previous = env.ActivityEvents(t, acme, fixtures.AcmeID, domainVerifiedAction)
+	previous = env.ActivityEvents(t, destination, fixtures.ActivityDestinationID, domainVerifiedAction)
 	assert.Equal(t, first, previous)
 }
 
@@ -459,7 +448,6 @@ func rollbackDomainVerificationHook(next ent.Mutator) ent.Mutator {
 func TestRolledBackSendingDomainVerificationDoesNotRecordActivity(t *testing.T) {
 	zone := dnstest.NewZone(t)
 	h := newHarness(t, testhelper.WithTXTLookup(zone.LookupTXT))
-	testhelper.SetActivityDestination(t, h.console(t), fixtures.AcmeID)
 	h.env.DB.Use(rollbackDomainVerificationHook)
 	acme := h.env.SiteActor(t, fixtures.OwnerJohnEmail)
 	dom, err := h.env.DB.Scoped(fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainUnverifiedID)
@@ -472,6 +460,6 @@ func TestRolledBackSendingDomainVerificationDoesNotRecordActivity(t *testing.T) 
 	stored, err := acme.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams(params))
 	require.NoError(t, err)
 	assert.False(t, stored.Verified)
-	storedEvents := h.env.ActivityEvents(t, acme, fixtures.AcmeID, domainVerifiedAction)
+	storedEvents := h.env.ActivityEvents(t, h.env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail), fixtures.ActivityDestinationID, domainVerifiedAction)
 	assert.Empty(t, storedEvents)
 }
