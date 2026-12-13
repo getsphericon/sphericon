@@ -79,15 +79,10 @@ func (b *Bus) within(ctx context.Context, fn func(tx *ent.Client, pub *txPublish
 	if err != nil {
 		return fmt.Errorf("begin tx: %w", err)
 	}
-	defer func() {
-		if p := recover(); p != nil {
-			_ = tx.Rollback()
-			panic(p)
-		}
-	}()
+	// Every way out but the commit rolls back, a panic included; after the commit it does nothing.
+	defer func() { _ = tx.Rollback() }()
 	appTx, ok := tx.Underlying().(*db.Tx)
 	if !ok {
-		_ = tx.Rollback()
 		return errors.New("events: the bus's client runs over another driver than the application's (db.Driver)")
 	}
 	txClient := tx.Client()
@@ -99,7 +94,6 @@ func (b *Bus) within(ctx context.Context, fn func(tx *ent.Client, pub *txPublish
 		err = pub.failed
 	}
 	if err != nil {
-		_ = tx.Rollback()
 		return err
 	}
 	if err := tx.Commit(); err != nil {
