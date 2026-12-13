@@ -117,7 +117,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	domain := id + "." + ownersDomain
 	w := &Workspace{
 		t: tb, env: e, api: api, collect: collect, site: newSite(tb, e.BaseURL, cookie.Value),
-		workspaceID: convert.ID[siteapi.EntityId](ws.ID), OwnerEmail: user.Email,
+		workspaceID: convert.ID[siteapi.EntityId](ws.ID), OwnerEmail: user.Email.String(),
 		Domain:    domain,
 		FromEmail: "news@" + domain,
 		FromName:  "E2E News",
