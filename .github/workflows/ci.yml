@@ -281,8 +281,29 @@ jobs:
             golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
             golangci-lint-${{ runner.os }}-
 
+      # DIAGNOSTIC: the package load golangci-lint does (go/packages: -e -json -compiled -test -export
+      # -deps -find=false -pgo=off, the build flags -tags e2e -buildvcs=false), under the Go trace.
+      - name: Diagnostic package load with the Go trace
+        run: |
+          mise exec -- go version
+          t0=$(date +%s)
+          mise exec -- go list -e -export -deps -test -compiled -find=false -pgo=off -tags e2e -buildvcs=false \
+            -json=ImportPath,Export,Error -debug-trace="$RUNNER_TEMP/trace.json" ./... > /dev/null
+          echo "DIAG go list load: $(( $(date +%s) - t0 ))s"
+          ls -la "$RUNNER_TEMP/trace.json"
+
       - name: Run golangci-lint
-        run: mise run check:be
+        run: |
+          t0=$(date +%s)
+          mise run check:be
+          echo "DIAG check:be total: $(( $(date +%s) - t0 ))s"
+
+      - name: Upload the trace
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-go-trace-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/trace.json
 
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save

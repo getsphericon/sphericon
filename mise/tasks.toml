@@ -923,7 +923,9 @@ depends = ["build:lint", "check:lint-pins"]
 usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
 run = '''
 eval "set -- $usage_packages"
-heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
+t0=$(date +%s)
+heavy -- .bin/custom-gcl run -v --allow-serial-runners --config mise/coreport.golangci.yml "$@"
+echo "DIAG coreport run: $(( $(date +%s) - t0 ))s"
 if [ "$*" != "./..." ]; then
   heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
   exit 0
@@ -933,8 +935,10 @@ fi
 # golangci-lint drops every finding in a generated file yet still runs each linter over it
 # (whitespace alone is quadratic in a file's comments): a cold run on four cores takes 3 minutes
 # instead of 11. They are still loaded, as the dependencies of the rest.
-heavy -- .bin/custom-gcl run --allow-serial-runners \
+t0=$(date +%s)
+heavy -- .bin/custom-gcl run -v --allow-serial-runners \
   $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
+echo "DIAG full run: $(( $(date +%s) - t0 ))s"
 (cd tools/analyzers && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./...)
 go mod tidy -diff
 (cd tools/analyzers && go mod tidy -diff)

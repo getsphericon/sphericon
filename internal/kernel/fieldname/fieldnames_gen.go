@@ -356,4 +356,5 @@ const (
 	WordingColumn                      = "wordingColumn"
 	WorkspaceID                        = "workspaceId"
 	XBootstrapToken                    = "X-Bootstrap-Token"
+	ZDiagTrace                         = "zDiagTrace"
 )
