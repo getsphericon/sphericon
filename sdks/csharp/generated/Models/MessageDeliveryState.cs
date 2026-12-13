@@ -3,29 +3,33 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Where a Contact is in an Automation</summary>
+    /// <summary>Where a Message is in its delivery. Open: a client accepts a value it does not know.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum EnrollmentStatus
+    public enum MessageDeliveryState
     {
-        [EnumMember(Value = "active")]
+        [EnumMember(Value = "pending")]
         #pragma warning disable CS1591
-        Active,
+        Pending,
         #pragma warning restore CS1591
-        [EnumMember(Value = "completed")]
+        [EnumMember(Value = "sent")]
         #pragma warning disable CS1591
-        Completed,
+        Sent,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "delivered")]
+        #pragma warning disable CS1591
+        Delivered,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "bounced")]
+        #pragma warning disable CS1591
+        Bounced,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "skipped")]
+        #pragma warning disable CS1591
+        Skipped,
         #pragma warning restore CS1591
         [EnumMember(Value = "failed")]
         #pragma warning disable CS1591
         Failed,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "exited")]
-        #pragma warning disable CS1591
-        Exited,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "goal_reached")]
-        #pragma warning disable CS1591
-        Goal_reached,
         #pragma warning restore CS1591
     }
 }

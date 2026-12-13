@@ -12,7 +12,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   workspace_id: 1
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
@@ -27,7 +27,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{daysAhead 3}}'
   workspace_id: 1
   segment_id: 60001
@@ -44,7 +44,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sending
+  send_state: sending
   sending_started_at: '{{daysAgo 1}}'
   workspace_id: 1
   segment_id: 60001
@@ -61,7 +61,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: failed
+  send_state: failed
   sending_started_at: '{{daysAgo 7}}'
   failed_at: '{{daysAgo 7}}'
   segment_id: 104
@@ -81,7 +81,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   segment_id: 103
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -98,7 +98,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   segment_id: 100
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -116,7 +116,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   segment_id: 7400
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -131,7 +131,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\"><a href=\"{{`{{ telegram_start_url }}`}}\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Join us on Telegram</a></p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"link","href":"{{ "{{ telegram_start_url }}" }}","content":[{"type":"text","text":"Join us on Telegram","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   segment_id: 7400
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -148,7 +148,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 1
@@ -166,7 +166,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 9}}'
   sent_at: '{{daysAgo 9}}'
   workspace_id: 1
@@ -184,7 +184,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 16}}'
   sent_at: '{{daysAgo 16}}'
   workspace_id: 1
@@ -202,7 +202,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 24}}'
   sent_at: '{{daysAgo 24}}'
   workspace_id: 1
@@ -220,7 +220,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 1
@@ -238,7 +238,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 70}}'
   sent_at: '{{daysAgo 70}}'
   workspace_id: 1
@@ -261,7 +261,7 @@
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"What is new","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Three new courses landed this month, with ","styles":{}},{"type":"text","text":"hands-on projects","styles":{"bold":true}},{"type":"text","text":" in each.","styles":{}}]},{"type":"button","props":{"text":"Browse courses","url":"https://codebasics.dev/courses","alignment":"center"}}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<div style=\"display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0;mso-hide:all\">Three new courses, hands-on projects inside ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌</div>\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">What is new</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Three new courses landed this month, with <strong>hands-on projects</strong> in each.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0 16px\"><tr><td align=\"center\"><table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td align=\"center\" bgcolor=\"#2563eb\" style=\"border-radius:4px;background-color:#2563eb;padding:12px 24px\"><a href=\"https://codebasics.dev/courses\" target=\"_blank\" style=\"display:inline-block;font-family:Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none\">Browse courses</a></td></tr></table></td></tr></table></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
-  status: draft
+  send_state: draft
   workspace_id: 1
   segment_id: 60001
   created_at: '{{daysAgo 4}}'
@@ -278,7 +278,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   archived_at: '{{daysAgo 5}}'
@@ -299,7 +299,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 60}}'
   sent_at: '{{daysAgo 60}}'
   integration_id: 6
@@ -321,7 +321,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{daysAhead 4}}'
   segment_id: 107
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"renewal-due","operator":"has"}]}'
@@ -341,7 +341,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{daysAhead 5}}'
   integration_id: 20
   workspace_id: 1
@@ -361,7 +361,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   workspace_id: 1
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
@@ -375,7 +375,7 @@
   channel: telegram
   text: 'The SQL course is live'
   buttons: '[]'
-  status: draft
+  send_state: draft
   workspace_id: 1
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
@@ -394,7 +394,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: cancelled
+  send_state: cancelled
   sending_started_at: '{{daysAgo 2}}'
   cancelled_at: '{{daysAgo 2}}'
   workspace_id: 1
@@ -411,7 +411,7 @@
   channel: sms
   text: 'Hello'
   integration_id: 8
-  status: draft
+  send_state: draft
   workspace_id: 1
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
@@ -422,7 +422,7 @@
   channel: sms
   text: '  '
   integration_id: 8
-  status: draft
+  send_state: draft
   workspace_id: 1
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
@@ -436,7 +436,7 @@
   channel: sms
   text: 'Spring sale'
   integration_id: 8
-  status: sent
+  send_state: sent
   sending_started_at: '2026-02-01 00:00:00'
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 1
@@ -457,7 +457,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">This week.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"This week.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{hoursAgo 30}}'
   sent_at: '{{hoursAgo 30}}'
   archived_at: '{{hoursAgo 1}}'
@@ -478,7 +478,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Globex.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Globex.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   workspace_id: 2
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
@@ -495,7 +495,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Globex news.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Globex news.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{hoursAgo 1}}'
   sent_at: '{{hoursAgo 1}}'
   archived_at: '{{hoursAgo 1}}'
@@ -517,7 +517,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">News.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 400}}'
   sent_at: '{{daysAgo 400}}'
   archived_at: '{{daysAgo 400}}'
@@ -535,7 +535,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">News.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 400}}'
   sent_at: '{{daysAgo 400}}'
   archived_at: '{{daysAgo 400}}'
@@ -557,7 +557,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">News.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{hoursAgo 3}}'
   sent_at: '{{hoursAgo 3}}'
   workspace_id: 4
@@ -577,7 +577,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hooli.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Hooli.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: draft
+  send_state: draft
   workspace_id: 5
   segment_id: 60005
   created_at: '2026-01-01 00:00:00'
@@ -594,7 +594,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">News.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '2026-01-02 00:00:00'
   sent_at: '2026-01-02 00:00:00'
   workspace_id: 3
@@ -616,7 +616,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Launch.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Launch.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sending
+  send_state: sending
   sending_started_at: '2026-01-03 00:00:00'
   workspace_id: 3
   segment_id: 60003
@@ -633,7 +633,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Reminder.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Reminder.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sending
+  send_state: sending
   sending_started_at: '2026-01-03 00:00:00'
   workspace_id: 3
   segment_id: 60003
@@ -652,7 +652,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">Welcome to Brightpath</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fresh lessons, new projects and one small nudge to keep going.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><ul style=\"margin:0 0 12px;padding-left:24px\"><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/signup\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Create your account</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/pricing\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Compare plans</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/?utm_content=git-in-a-day\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Start with Git in a day</a></li></ul></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Welcome to Brightpath","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Fresh lessons, new projects and one small nudge to keep going.","styles":{}}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/signup","content":[{"type":"text","text":"Create your account","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/pricing","content":[{"type":"text","text":"Compare plans","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/?utm_content=git-in-a-day","content":[{"type":"text","text":"Start with Git in a day","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'sent'
+  send_state: 'sent'
   sending_started_at: '{{hoursAgo 1876}}'
   sent_at: '{{hoursAgo 1872}}'
   workspace_id: 20
@@ -670,7 +670,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">5 study habits that stick</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fresh lessons, new projects and one small nudge to keep going.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><ul style=\"margin:0 0 12px;padding-left:24px\"><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/?utm_content=weekly-pick\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Pick a course for the week</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/pricing\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Go Pro</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/signup\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Finish signing up</a></li></ul></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"5 study habits that stick","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Fresh lessons, new projects and one small nudge to keep going.","styles":{}}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/?utm_content=weekly-pick","content":[{"type":"text","text":"Pick a course for the week","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/pricing","content":[{"type":"text","text":"Go Pro","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/signup","content":[{"type":"text","text":"Finish signing up","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'sent'
+  send_state: 'sent'
   sending_started_at: '{{hoursAgo 1252}}'
   sent_at: '{{hoursAgo 1248}}'
   workspace_id: 20
@@ -688,7 +688,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">New course: SQL for analysts</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fresh lessons, new projects and one small nudge to keep going.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><ul style=\"margin:0 0 12px;padding-left:24px\"><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/?utm_content=sql-for-analysts\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">See SQL for analysts</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/pricing\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Compare plans</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/cart\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Go to your cart</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></li></ul></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"New course: SQL for analysts","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Fresh lessons, new projects and one small nudge to keep going.","styles":{}}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/?utm_content=sql-for-analysts","content":[{"type":"text","text":"See SQL for analysts","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/pricing","content":[{"type":"text","text":"Compare plans","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/cart","content":[{"type":"text","text":"Go to your cart","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'sent'
+  send_state: 'sent'
   sending_started_at: '{{hoursAgo 796}}'
   sent_at: '{{hoursAgo 792}}'
   workspace_id: 20
@@ -706,7 +706,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">Autumn learning digest #12</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fresh lessons, new projects and one small nudge to keep going.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><ul style=\"margin:0 0 12px;padding-left:24px\"><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/?utm_content=design-systems-101\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">New: Design systems 101</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/pricing\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Compare plans</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/signup?utm_content=invite\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Invite a friend</a></li></ul></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Autumn learning digest #12","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Fresh lessons, new projects and one small nudge to keep going.","styles":{}}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/?utm_content=design-systems-101","content":[{"type":"text","text":"New: Design systems 101","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/pricing","content":[{"type":"text","text":"Compare plans","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/signup?utm_content=invite","content":[{"type":"text","text":"Invite a friend","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'sent'
+  send_state: 'sent'
   sending_started_at: '{{hoursAgo 460}}'
   sent_at: '{{hoursAgo 456}}'
   workspace_id: 20
@@ -724,7 +724,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">October progress report</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fresh lessons, new projects and one small nudge to keep going.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><ul style=\"margin:0 0 12px;padding-left:24px\"><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/cart\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Pick up where you left off</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/pricing\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Upgrade to Pro</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/?utm_content=python-for-everyone\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Try Python for everyone</a></li></ul></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"October progress report","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Fresh lessons, new projects and one small nudge to keep going.","styles":{}}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/cart","content":[{"type":"text","text":"Pick up where you left off","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/pricing","content":[{"type":"text","text":"Upgrade to Pro","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/?utm_content=python-for-everyone","content":[{"type":"text","text":"Try Python for everyone","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'sent'
+  send_state: 'sent'
   sending_started_at: '{{hoursAgo 220}}'
   sent_at: '{{hoursAgo 216}}'
   workspace_id: 20
@@ -742,7 +742,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">Intro to Data Science is live</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fresh lessons, new projects and one small nudge to keep going.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><ul style=\"margin:0 0 12px;padding-left:24px\"><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/?utm_content=intro-to-data-science\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Start Intro to Data Science</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/pricing?promo=DS20\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Get 20% off</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/cart\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Go to your cart</a></li><li style=\"margin:0 0 4px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></li></ul></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Intro to Data Science is live","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Fresh lessons, new projects and one small nudge to keep going.","styles":{}}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/?utm_content=intro-to-data-science","content":[{"type":"text","text":"Start Intro to Data Science","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/pricing?promo=DS20","content":[{"type":"text","text":"Get 20% off","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/cart","content":[{"type":"text","text":"Go to your cart","styles":{}}]}]},{"type":"bulletListItem","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'sent'
+  send_state: 'sent'
   sending_started_at: '{{hoursAgo 76}}'
   sent_at: '{{hoursAgo 72}}'
   workspace_id: 20
@@ -760,7 +760,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">Early access</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Annual plans, 30% off, a day before everyone else.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Early access","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Annual plans, 30% off, a day before everyone else.","styles":{}}]},{"type":"paragraph","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'scheduled'
+  send_state: 'scheduled'
   scheduled_at: '{{daysAhead 4}}'
   segment_id: 20004
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"newsletter","operator":"has"},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"neq","value":"team"}}]}'
@@ -778,7 +778,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#fff8f0\">\n<div style=\"display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0;mso-hide:all\">Trace a dip in revenue or design a checkout from a single set of parts. ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌</div>\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#fff8f0\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\"><span style=\"color:#d9730d\"><strong>BRIGHTPATH   /   FIELD NOTES     •     VOL. 01</strong></span></p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Georgia, serif;font-size:28px;line-height:1.3;font-weight:700\">Make something worth showing</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Two studio briefs from Brightpath Pro. Pick a question you want to answer or a piece of software you want to make easier to use.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 12px\"><tr><td align=\"center\" style=\"text-align:center\"><img src=\"https://brightpath.localhost/email/sql-fieldwork.jpg\" alt=\"Paper charts, a drafting triangle and a pencil on graph paper\" width=\"552\" style=\"display:block;width:100%;max-width:552px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none\"></td></tr></table></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><h2 style=\"margin:16px 0 8px;font-family:Georgia, serif;font-size:22px;line-height:1.3;font-weight:700\">01   /   Follow the data</h2></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\"><strong>Inside SQL for analysts. </strong>A shop has more orders this month, but less revenue. Join its orders and returns, then chart the week the numbers changed.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><blockquote style=\"margin:0 0 12px;padding:4px 0 4px 12px;border-left:3px solid #d1d5db\">What would you show a shop owner who only has a minute?</blockquote></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:12px 0\"><tr><td style=\"border-top:1px solid #e5e7eb;font-size:0;line-height:0\">&nbsp;</td></tr></table></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 12px\"><tr><td align=\"center\" style=\"text-align:center\"><img src=\"https://brightpath.localhost/email/design-fieldwork.jpg\" alt=\"A color swatch deck and a grid of geometric interface components\" width=\"552\" style=\"display:block;width:100%;max-width:552px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none\"></td></tr></table></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><h2 style=\"margin:16px 0 8px;font-family:Georgia, serif;font-size:22px;line-height:1.3;font-weight:700\">02   /   Build a visual language</h2></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\"><strong>Inside Design systems 101. </strong>Start with a crowded checkout screen. Give its buttons, labels and spacing a shared set of rules, then try them on a second screen.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><ul style=\"margin:0 0 12px;padding-left:24px\"><li style=\"margin:0 0 4px\">A palette with a clear role for each color</li><li style=\"margin:0 0 4px\">A button family that works from cart to confirmation</li></ul></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#27231f;font-size:16px;line-height:1.5\"><table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0 16px\"><tr><td align=\"center\"><table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td align=\"center\" bgcolor=\"#a83918\" style=\"border-radius:10px;background-color:#a83918;padding:12px 24px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"display:inline-block;font-family:Arial, Helvetica, sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none\">Explore the courses</a></td></tr></table></td></tr></table></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"BRIGHTPATH   /   FIELD NOTES     •     VOL. 01","styles":{"bold":true,"textColor":"orange"}}]},{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Make something worth showing","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Two studio briefs from Brightpath Pro. Pick a question you want to answer or a piece of software you want to make easier to use.","styles":{}}]},{"type":"image","props":{"url":"https://brightpath.localhost/email/sql-fieldwork.jpg","name":"Paper charts, a drafting triangle and a pencil on graph paper","showPreview":true,"previewWidth":552,"textAlignment":"center"}},{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"01   /   Follow the data","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Inside SQL for analysts. ","styles":{"bold":true}},{"type":"text","text":"A shop has more orders this month, but less revenue. Join its orders and returns, then chart the week the numbers changed.","styles":{}}]},{"type":"quote","content":[{"type":"text","text":"What would you show a shop owner who only has a minute?","styles":{}}]},{"type":"divider"},{"type":"image","props":{"url":"https://brightpath.localhost/email/design-fieldwork.jpg","name":"A color swatch deck and a grid of geometric interface components","showPreview":true,"previewWidth":552,"textAlignment":"center"}},{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"02   /   Build a visual language","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Inside Design systems 101. ","styles":{"bold":true}},{"type":"text","text":"Start with a crowded checkout screen. Give its buttons, labels and spacing a shared set of rules, then try them on a second screen.","styles":{}}]},{"type":"bulletListItem","content":[{"type":"text","text":"A palette with a clear role for each color","styles":{}}]},{"type":"bulletListItem","content":[{"type":"text","text":"A button family that works from cart to confirmation","styles":{}}]},{"type":"button","props":{"text":"Explore the courses","url":"https://brightpath.localhost/","alignment":"center"}}]'
   style: '{"backgroundColor":"#fff8f0","textColor":"#27231f","accentColor":"#a83918","buttonTextColor":"#ffffff","headingFont":"Georgia, serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":10}'
-  status: 'draft'
+  send_state: 'draft'
   segment_id: 20001
   workspace_id: 20
   created_at: '{{daysAgo 1}}'
@@ -796,7 +796,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Tracking sample.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Tracking sample.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 2}}'
   sent_at: '{{daysAgo 1}}'
   workspace_id: 1
@@ -817,7 +817,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Edges.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Edges.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '2026-03-08 04:59:00+00'
   sent_at: '2026-03-08 05:00:00+00'
   workspace_id: 61
@@ -837,7 +837,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><h1 style=\"margin:16px 0 8px;font-family:Arial, Helvetica, sans-serif;font-size:28px;line-height:1.3;font-weight:700\">Spring launch</h1></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Three new courses are live.</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\"><a href=\"https://brightpath.localhost/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">Browse courses</a></p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Spring launch","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Three new courses are live.","styles":{}}]},{"type":"paragraph","content":[{"type":"link","href":"https://brightpath.localhost/","content":[{"type":"text","text":"Browse courses","styles":{}}]}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: 'failed'
+  send_state: 'failed'
   sending_started_at: '{{hoursAgo 299}}'
   failed_at: '{{hoursAgo 299}}'
   integration_id: 20001
@@ -857,7 +857,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{hoursAhead 2}}'
   segment_id: 20010
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
@@ -872,7 +872,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{hoursAhead 3}}'
   segment_id: 20010
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
@@ -889,7 +889,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sending
+  send_state: sending
   sending_started_at: '{{daysAgo 1}}'
   hold_reason: workspace_suspended
   segment_id: 20010
@@ -910,7 +910,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Meridian news.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Meridian news.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{daysAhead 3}}'
   workspace_id: 83
   segment_id: 60083
@@ -925,7 +925,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Meridian news.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Meridian news.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sending
+  send_state: sending
   sending_started_at: '{{daysAgo 2}}'
   hold_reason: workspace_suspended
   workspace_id: 83
@@ -941,7 +941,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Meridian news.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Meridian news.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{daysAhead 3}}'
   integration_id: 7408
   workspace_id: 83
@@ -958,7 +958,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Meridian news.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Meridian news.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   from_email: hello@news.meridian.test
   scheduled_at: '{{daysAhead 3}}'
   integration_id: 7401
@@ -976,7 +976,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Meridian news.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Meridian news.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: failed
+  send_state: failed
   sending_started_at: '{{daysAgo 1}}'
   from_email: hello@mail.meridian.test
   failed_at: '{{daysAgo 1}}'
@@ -996,7 +996,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Meridian news.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Meridian news.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{daysAhead 3}}'
   integration_id: 7401
   workspace_id: 83
@@ -1011,7 +1011,7 @@
   channel: telegram
   text: 'Meridian news'
   buttons: '[]'
-  status: scheduled
+  send_state: scheduled
   scheduled_at: '{{daysAhead 3}}'
   workspace_id: 83
   segment_id: 60083
@@ -1031,7 +1031,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 6}}'
   sent_at: '{{daysAgo 6}}'
   workspace_id: 75
@@ -1049,7 +1049,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 76
@@ -1067,7 +1067,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 6}}'
   sent_at: '{{daysAgo 6}}'
   workspace_id: 77
@@ -1085,7 +1085,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 5}}'
   sent_at: '{{daysAgo 5}}'
   workspace_id: 78
@@ -1102,7 +1102,7 @@
   channel: sms
   text: 'Hello'
   integration_id: 7740
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1114,7 +1114,7 @@
   text: '{{`Hi {{ first_name }} & co, <sale> today`}}'
   segment_id: 7740
   integration_id: 7740
-  status: draft
+  send_state: draft
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
@@ -1125,7 +1125,7 @@
   text: '{{`Sale: https://shop.test/offer?a=1&b=2 or your cart https://shop.test/cart. Stop: {{ unsubscribe_url }}`}}'
   segment_id: 7740
   integration_id: 7740
-  status: draft
+  send_state: draft
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
@@ -1137,7 +1137,7 @@
   link_tracking: false
   segment_id: 7740
   integration_id: 7740
-  status: draft
+  send_state: draft
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
@@ -1147,7 +1147,7 @@
   channel: sms
   text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
   integration_id: 7740
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1158,7 +1158,7 @@
   channel: sms
   text: '{{`Hi {{ first_name }}, stop: {{ unsubscribe_url }}`}}'
   integration_id: 7740
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1170,7 +1170,7 @@
   text: 'Hello'
   buttons: '[]'
   integration_id: 7741
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1183,7 +1183,7 @@
   buttons: '[]'
   segment_id: 7741
   integration_id: 7741
-  status: draft
+  send_state: draft
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
@@ -1196,7 +1196,7 @@
   buttons: '[{"label":"Open","url":"https://example.com/a"}]'
   unsubscribe_button: Stop news
   integration_id: 7741
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1209,7 +1209,7 @@
   buttons: '[]'
   link_preview: false
   integration_id: 7741
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1223,7 +1223,7 @@
   image_url: 'https://cdn.example.com/a.png'
   buttons: '[]'
   integration_id: 7741
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1236,7 +1236,7 @@
   buttons: '[]'
   unsubscribe_button: Stop
   integration_id: 7741
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1248,7 +1248,7 @@
   text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
   buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
   integration_id: 7741
-  status: draft
+  send_state: draft
   workspace_id: 96
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
@@ -1264,7 +1264,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">News.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
@@ -1281,7 +1281,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Promo.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Promo.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
@@ -1298,7 +1298,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Last month.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Last month.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 30}}'
   sent_at: '{{daysAgo 30}}'
   archived_at: '{{daysAgo 2}}'
@@ -1324,7 +1324,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 1}}'
   sent_at: '{{daysAgo 1}}'
   workspace_id: 61
@@ -1341,7 +1341,7 @@
   text: 'Your SQL workshop starts in an hour. Bring one question about joins. Reply STOP to opt out.'
   integration_id: 22001
   segment_id: 22001
-  status: sent
+  send_state: sent
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
   sending_started_at: '{{hoursAgo 48}}'
   sent_at: '{{hoursAgo 48}}'
@@ -1357,7 +1357,7 @@
   unsubscribe_button: Stop study club updates
   integration_id: 22002
   segment_id: 22002
-  status: sent
+  send_state: sent
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}'
   sending_started_at: '{{hoursAgo 24}}'
   sent_at: '{{hoursAgo 24}}'
@@ -1371,7 +1371,7 @@
   text: '{{`Hi {{ first_name }}, registration for the next Python lab is open: https://brightpath.localhost/signup. Reply STOP to opt out.`}}'
   integration_id: 22001
   segment_id: 22001
-  status: draft
+  send_state: draft
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 6}}'
@@ -1384,7 +1384,7 @@
   unsubscribe_button: Stop study club updates
   integration_id: 22002
   segment_id: 22002
-  status: draft
+  send_state: draft
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 6}}'
@@ -1399,7 +1399,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 1555
@@ -1418,7 +1418,7 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">The spring webinar replay is ready in your course library.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"The spring webinar replay is ready in your course library.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  status: sent
+  send_state: sent
   sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   archived_at: '{{daysAgo 14}}'
@@ -1435,7 +1435,7 @@
   text: 'The spring workshop starts tomorrow at noon. Reply STOP to opt out.'
   integration_id: 22001
   segment_id: 22001
-  status: draft
+  send_state: draft
   archived_at: '{{daysAgo 4}}'
   workspace_id: 20
   created_at: '{{daysAgo 7}}'
@@ -1449,7 +1449,7 @@
   unsubscribe_button: Stop study club updates
   integration_id: 22002
   segment_id: 22002
-  status: draft
+  send_state: draft
   archived_at: '{{daysAgo 4}}'
   workspace_id: 20
   created_at: '{{daysAgo 7}}'

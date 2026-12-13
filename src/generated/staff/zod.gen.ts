@@ -366,7 +366,7 @@ export const zStaffInvitationDelivery = z.enum(['copy', 'email']);
 /**
  * Delivery state for the current invitation link.
  */
-export const zStaffInvitationDeliveryStatus = z.enum([
+export const zStaffInvitationDeliveryState = z.enum([
   'copy',
   'queued',
   'sent',
@@ -571,7 +571,7 @@ export const zStaffInvitationResource = z.object({
   email: zEmailAddress,
   permissions: z.array(zStaffPermission),
   expiresAt: zTimestamp,
-  deliveryStatus: zStaffInvitationDeliveryStatus
+  deliveryState: zStaffInvitationDeliveryState
 });
 
 export const zStaffInvitationIssued = z.object({

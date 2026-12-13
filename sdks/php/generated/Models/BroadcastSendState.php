@@ -4,7 +4,7 @@ namespace Sphericon\Generated\Models;
 
 use Microsoft\Kiota\Abstractions\Enum;
 
-class BroadcastStatus extends Enum {
+class BroadcastSendState extends Enum {
     public const DRAFT = "draft";
     public const SCHEDULED = "scheduled";
     public const SENDING = "sending";

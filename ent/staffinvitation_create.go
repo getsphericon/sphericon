@@ -83,16 +83,16 @@ func (_c *StaffInvitationCreate) SetNillableActivationURLEncrypted(v *string) *S
 	return _c
 }
 
-// SetDeliveryStatus sets the "delivery_status" field.
-func (_c *StaffInvitationCreate) SetDeliveryStatus(v staffinvitation.DeliveryStatus) *StaffInvitationCreate {
-	_c.mutation.SetDeliveryStatus(v)
+// SetDeliveryState sets the "delivery_state" field.
+func (_c *StaffInvitationCreate) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationCreate {
+	_c.mutation.SetDeliveryState(v)
 	return _c
 }
 
-// SetNillableDeliveryStatus sets the "delivery_status" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableDeliveryStatus(v *staffinvitation.DeliveryStatus) *StaffInvitationCreate {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (_c *StaffInvitationCreate) SetNillableDeliveryState(v *staffinvitation.DeliveryState) *StaffInvitationCreate {
 	if v != nil {
-		_c.SetDeliveryStatus(*v)
+		_c.SetDeliveryState(*v)
 	}
 	return _c
 }
@@ -208,9 +208,9 @@ func (_c *StaffInvitationCreate) defaults() {
 		v := staffinvitation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.DeliveryStatus(); !ok {
-		v := staffinvitation.DefaultDeliveryStatus
-		_c.mutation.SetDeliveryStatus(v)
+	if _, ok := _c.mutation.DeliveryState(); !ok {
+		v := staffinvitation.DefaultDeliveryState
+		_c.mutation.SetDeliveryState(v)
 	}
 }
 
@@ -241,12 +241,12 @@ func (_c *StaffInvitationCreate) check() error {
 			return &ValidationError{Name: "token_hash", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.token_hash": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.DeliveryStatus(); !ok {
-		return &ValidationError{Name: "delivery_status", err: errors.New(`ent: missing required field "StaffInvitation.delivery_status"`)}
+	if _, ok := _c.mutation.DeliveryState(); !ok {
+		return &ValidationError{Name: "delivery_state", err: errors.New(`ent: missing required field "StaffInvitation.delivery_state"`)}
 	}
-	if v, ok := _c.mutation.DeliveryStatus(); ok {
-		if err := staffinvitation.DeliveryStatusValidator(v); err != nil {
-			return &ValidationError{Name: "delivery_status", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.delivery_status": %w`, err)}
+	if v, ok := _c.mutation.DeliveryState(); ok {
+		if err := staffinvitation.DeliveryStateValidator(v); err != nil {
+			return &ValidationError{Name: "delivery_state", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.delivery_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.ExpiresAt(); !ok {
@@ -309,9 +309,9 @@ func (_c *StaffInvitationCreate) createSpec() (*StaffInvitation, *sqlgraph.Creat
 		_spec.SetField(staffinvitation.FieldActivationURLEncrypted, field.TypeString, value)
 		_node.ActivationURLEncrypted = value
 	}
-	if value, ok := _c.mutation.DeliveryStatus(); ok {
-		_spec.SetField(staffinvitation.FieldDeliveryStatus, field.TypeEnum, value)
-		_node.DeliveryStatus = value
+	if value, ok := _c.mutation.DeliveryState(); ok {
+		_spec.SetField(staffinvitation.FieldDeliveryState, field.TypeEnum, value)
+		_node.DeliveryState = value
 	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(staffinvitation.FieldExpiresAt, field.TypeTime, value)
@@ -439,15 +439,15 @@ func (u *StaffInvitationUpsert) ClearActivationURLEncrypted() *StaffInvitationUp
 	return u
 }
 
-// SetDeliveryStatus sets the "delivery_status" field.
-func (u *StaffInvitationUpsert) SetDeliveryStatus(v staffinvitation.DeliveryStatus) *StaffInvitationUpsert {
-	u.Set(staffinvitation.FieldDeliveryStatus, v)
+// SetDeliveryState sets the "delivery_state" field.
+func (u *StaffInvitationUpsert) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationUpsert {
+	u.Set(staffinvitation.FieldDeliveryState, v)
 	return u
 }
 
-// UpdateDeliveryStatus sets the "delivery_status" field to the value that was provided on create.
-func (u *StaffInvitationUpsert) UpdateDeliveryStatus() *StaffInvitationUpsert {
-	u.SetExcluded(staffinvitation.FieldDeliveryStatus)
+// UpdateDeliveryState sets the "delivery_state" field to the value that was provided on create.
+func (u *StaffInvitationUpsert) UpdateDeliveryState() *StaffInvitationUpsert {
+	u.SetExcluded(staffinvitation.FieldDeliveryState)
 	return u
 }
 
@@ -652,17 +652,17 @@ func (u *StaffInvitationUpsertOne) ClearActivationURLEncrypted() *StaffInvitatio
 	})
 }
 
-// SetDeliveryStatus sets the "delivery_status" field.
-func (u *StaffInvitationUpsertOne) SetDeliveryStatus(v staffinvitation.DeliveryStatus) *StaffInvitationUpsertOne {
+// SetDeliveryState sets the "delivery_state" field.
+func (u *StaffInvitationUpsertOne) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationUpsertOne {
 	return u.Update(func(s *StaffInvitationUpsert) {
-		s.SetDeliveryStatus(v)
+		s.SetDeliveryState(v)
 	})
 }
 
-// UpdateDeliveryStatus sets the "delivery_status" field to the value that was provided on create.
-func (u *StaffInvitationUpsertOne) UpdateDeliveryStatus() *StaffInvitationUpsertOne {
+// UpdateDeliveryState sets the "delivery_state" field to the value that was provided on create.
+func (u *StaffInvitationUpsertOne) UpdateDeliveryState() *StaffInvitationUpsertOne {
 	return u.Update(func(s *StaffInvitationUpsert) {
-		s.UpdateDeliveryStatus()
+		s.UpdateDeliveryState()
 	})
 }
 
@@ -1047,17 +1047,17 @@ func (u *StaffInvitationUpsertBulk) ClearActivationURLEncrypted() *StaffInvitati
 	})
 }
 
-// SetDeliveryStatus sets the "delivery_status" field.
-func (u *StaffInvitationUpsertBulk) SetDeliveryStatus(v staffinvitation.DeliveryStatus) *StaffInvitationUpsertBulk {
+// SetDeliveryState sets the "delivery_state" field.
+func (u *StaffInvitationUpsertBulk) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationUpsertBulk {
 	return u.Update(func(s *StaffInvitationUpsert) {
-		s.SetDeliveryStatus(v)
+		s.SetDeliveryState(v)
 	})
 }
 
-// UpdateDeliveryStatus sets the "delivery_status" field to the value that was provided on create.
-func (u *StaffInvitationUpsertBulk) UpdateDeliveryStatus() *StaffInvitationUpsertBulk {
+// UpdateDeliveryState sets the "delivery_state" field to the value that was provided on create.
+func (u *StaffInvitationUpsertBulk) UpdateDeliveryState() *StaffInvitationUpsertBulk {
 	return u.Update(func(s *StaffInvitationUpsert) {
-		s.UpdateDeliveryStatus()
+		s.UpdateDeliveryState()
 	})
 }
 

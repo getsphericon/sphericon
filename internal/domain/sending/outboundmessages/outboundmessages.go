@@ -537,7 +537,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if err != nil {
 		return Result{}, err
 	}
-	if existing != nil && existing.Status != outboundmessage.StatusPending {
+	if existing != nil && existing.DeliveryState != outboundmessage.DeliveryStatePending {
 		return replayResult(existing), nil
 	}
 
@@ -959,7 +959,7 @@ func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
 func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
 	return move(ctx, s, msg, []predicate.OutboundMessage{
 		outboundmessage.ClaimedAtLT(m.now().Add(-m.lease)),
-	}, outboundmessage.StatusFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
+	}, outboundmessage.DeliveryStateFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
 }
 
 // SourceStop says when a message's source stopped taking new messages (a cancelled Broadcast, ADR
@@ -997,7 +997,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 			SetKind(ref.Kind()).
 			SetIdempotencyKey(key).
 			SetSendingSource(ref.mode().Source().Kind()).
-			SetStatus(outboundmessage.StatusFailed).
+			SetDeliveryState(outboundmessage.DeliveryStateFailed).
 			SetFailure(cause.Error())
 		ref.stamp(create)
 		recipientWaited(rec).stamp(create)
@@ -1009,7 +1009,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 			return Result{}, err
 		}
 		if holder == nil {
-			withdrawn, err := withdrawIfStopped(ctx, s, f.Stopped, id, outboundmessage.StatusEQ(outboundmessage.StatusFailed))
+			withdrawn, err := withdrawIfStopped(ctx, s, f.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed))
 			if err != nil || withdrawn {
 				return lo.FromPtr(withdrawnResult(withdrawn)), err
 			}
@@ -1018,7 +1018,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		// Lost the insert race to an attempt's claim: judge that row like any other.
 		msg = holder
 	}
-	if msg.Status != outboundmessage.StatusPending {
+	if msg.DeliveryState != outboundmessage.DeliveryStatePending {
 		return replayResult(msg), nil
 	}
 	if m.leaseLive(msg) {
@@ -1091,10 +1091,10 @@ func (m *Module) through(ctx context.Context, s *ent.Scoped, route Route, conten
 
 func replayResult(msg *ent.OutboundMessage) Result {
 	r := Result{MessageID: msg.ID, Replayed: true}
-	switch msg.Status {
-	case outboundmessage.StatusSent:
+	switch msg.DeliveryState {
+	case outboundmessage.DeliveryStateSent:
 		r.Outcome = Sent
-	case outboundmessage.StatusSkipped:
+	case outboundmessage.DeliveryStateSkipped:
 		r.Outcome, r.SkippedReason = Skipped, lo.FromPtr(msg.SkippedReason)
 	default:
 		r.Outcome, r.Failure = Failed, lo.FromPtr(msg.Failure)
@@ -1244,7 +1244,7 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		// A lost fence: our claim was taken over while the provider call ran (we outlived
 		// the lease). The taker owns the record; rolling back keeps it, and its
 		// sent Event, the only ones.
-		if err := moveOrStale(ctx, ts, msg, outboundmessage.StatusSent, func(upd *ent.OutboundMessageScopedUpdate) {
+		if err := moveOrStale(ctx, ts, msg, outboundmessage.DeliveryStateSent, func(upd *ent.OutboundMessageScopedUpdate) {
 			upd.SetSentAt(now)
 			// A Channel of Bindings had no Destination at the claim: it is the first that accepted.
 			if dest != "" {
@@ -1285,10 +1285,10 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 }
 
 // TransactionalListFilter narrows the Transactional list: to the recipients that contain Search,
-// ignoring case, and to some statuses (every one when empty).
+// ignoring case, and to some delivery states (every one when empty).
 type TransactionalListFilter struct {
-	Search   string
-	Statuses []outboundmessage.Status
+	Search         string
+	DeliveryStates []outboundmessage.DeliveryState
 }
 
 // ListTransactional returns one page of the Workspace's Transactional Outbound messages,
@@ -1298,8 +1298,8 @@ func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p paginat
 	if filter.Search != "" {
 		q.Where(outboundmessage.DestinationContainsFold(filter.Search))
 	}
-	if len(filter.Statuses) > 0 {
-		q.Where(outboundmessage.StatusIn(filter.Statuses...))
+	if len(filter.DeliveryStates) > 0 {
+		q.Where(outboundmessage.DeliveryStateIn(filter.DeliveryStates...))
 	}
 	return pagination.List(ctx, p, q.Order(ent.Desc(outboundmessage.FieldID)))
 }

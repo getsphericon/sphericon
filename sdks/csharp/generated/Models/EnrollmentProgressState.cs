@@ -3,33 +3,29 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Broadcast lifecycle status</summary>
+    /// <summary>Where a Contact is in an Automation</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum BroadcastStatus
+    public enum EnrollmentProgressState
     {
-        [EnumMember(Value = "draft")]
+        [EnumMember(Value = "active")]
         #pragma warning disable CS1591
-        Draft,
+        Active,
         #pragma warning restore CS1591
-        [EnumMember(Value = "scheduled")]
+        [EnumMember(Value = "completed")]
         #pragma warning disable CS1591
-        Scheduled,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sending")]
-        #pragma warning disable CS1591
-        Sending,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sent")]
-        #pragma warning disable CS1591
-        Sent,
+        Completed,
         #pragma warning restore CS1591
         [EnumMember(Value = "failed")]
         #pragma warning disable CS1591
         Failed,
         #pragma warning restore CS1591
-        [EnumMember(Value = "cancelled")]
+        [EnumMember(Value = "exited")]
         #pragma warning disable CS1591
-        Cancelled,
+        Exited,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "goal_reached")]
+        #pragma warning disable CS1591
+        Goal_reached,
         #pragma warning restore CS1591
     }
 }

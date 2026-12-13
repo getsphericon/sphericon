@@ -1,6 +1,6 @@
 from enum import Enum
 
-class EnrollmentStatus(str, Enum):
+class EnrollmentProgressState(str, Enum):
     Active = "active",
     Completed = "completed",
     Failed = "failed",

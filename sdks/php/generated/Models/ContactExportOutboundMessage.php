@@ -192,6 +192,18 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     }
 
     /**
+     * Gets the deliveryState property value. Where the message is in its delivery
+     * @return string|null
+    */
+    public function getDeliveryState(): ?string {
+        $val = $this->getBackingStore()->get('deliveryState');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'deliveryState'");
+    }
+
+    /**
      * Gets the destination property value. Address the message was sent to
      * @return string|null
     */
@@ -245,6 +257,7 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
             'complainedAt' => fn(ParseNode $n) => $o->setComplainedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'deliveredAt' => fn(ParseNode $n) => $o->setDeliveredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'deliveryState' => fn(ParseNode $n) => $o->setDeliveryState($n->getStringValue()),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
             'destinations' => fn(ParseNode $n) => $o->setDestinations($n->getObjectValue([ContactExportOutboundMessage_destinations::class, 'createFromDiscriminatorValue'])),
             'failure' => fn(ParseNode $n) => $o->setFailure($n->getObjectValue([ContactExportOutboundMessage_failure::class, 'createFromDiscriminatorValue'])),
@@ -256,7 +269,6 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
             'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([SendingSource::class, 'createFromDiscriminatorValue'])),
             'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'skippedReason' => fn(ParseNode $n) => $o->setSkippedReason($n->getEnumValue(SkippedReason::class)),
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getStringValue()),
             'templateId' => fn(ParseNode $n) => $o->setTemplateId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'tracked' => fn(ParseNode $n) => $o->setTracked($n->getBooleanValue()),
             'trackingDecidedAt' => fn(ParseNode $n) => $o->setTrackingDecidedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
@@ -363,18 +375,6 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     }
 
     /**
-     * Gets the status property value. Delivery status
-     * @return string|null
-    */
-    public function getStatus(): ?string {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
-    }
-
-    /**
      * Gets the templateId property value. Template the message was rendered from
      * @return EntityId|null
     */
@@ -462,6 +462,7 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
         $writer->writeObjectValue('complainedAt', $this->getComplainedAt());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('deliveredAt', $this->getDeliveredAt());
+        $writer->writeStringValue('deliveryState', $this->getDeliveryState());
         $writer->writeStringValue('destination', $this->getDestination());
         $writer->writeObjectValue('destinations', $this->getDestinations());
         $writer->writeObjectValue('failure', $this->getFailure());
@@ -473,7 +474,6 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
         $writer->writeObjectValue('sendingSource', $this->getSendingSource());
         $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeEnumValue('skippedReason', $this->getSkippedReason());
-        $writer->writeStringValue('status', $this->getStatus());
         $writer->writeObjectValue('templateId', $this->getTemplateId());
         $writer->writeBooleanValue('tracked', $this->getTracked());
         $writer->writeObjectValue('trackingDecidedAt', $this->getTrackingDecidedAt());
@@ -588,6 +588,14 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     }
 
     /**
+     * Sets the deliveryState property value. Where the message is in its delivery
+     * @param string|null $value Value to set for the deliveryState property.
+    */
+    public function setDeliveryState(?string $value): void {
+        $this->getBackingStore()->set('deliveryState', $value);
+    }
+
+    /**
      * Sets the destination property value. Address the message was sent to
      * @param string|null $value Value to set for the destination property.
     */
@@ -673,14 +681,6 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     */
     public function setSkippedReason(?SkippedReason $value): void {
         $this->getBackingStore()->set('skippedReason', $value);
-    }
-
-    /**
-     * Sets the status property value. Delivery status
-     * @param string|null $value Value to set for the status property.
-    */
-    public function setStatus(?string $value): void {
-        $this->getBackingStore()->set('status', $value);
     }
 
     /**

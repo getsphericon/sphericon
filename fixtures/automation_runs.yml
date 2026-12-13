@@ -9,7 +9,7 @@
     contact_id: 100,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 2}}',
     updated_at: '{{daysAgo 1}}',
   }
@@ -20,7 +20,7 @@
     contact_id: 101,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 4}}',
     updated_at: '{{daysAgo 2}}',
   }
@@ -31,7 +31,7 @@
     contact_id: 102,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 6}}',
     updated_at: '{{daysAgo 4}}',
   }
@@ -42,7 +42,7 @@
     contact_id: 103,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 9}}',
     updated_at: '{{daysAgo 7}}',
   }
@@ -53,7 +53,7 @@
     contact_id: 105,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 15}}',
     updated_at: '{{daysAgo 13}}',
   }
@@ -64,7 +64,7 @@
     contact_id: 104,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: '3ed5d656-fbc5-5616-909d-81ccb4b7e673',
     resume_at: '{{daysAhead 1}}',
     created_at: '{{daysAgo 1}}',
@@ -77,7 +77,7 @@
     contact_id: 106,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: '3ed5d656-fbc5-5616-909d-81ccb4b7e673',
     resume_at: '{{daysAhead 2}}',
     created_at: '{{daysAgo 2}}',
@@ -90,7 +90,7 @@
     contact_id: 108,
     ordinal: 1,
     workspace_id: 1,
-    status: exited,
+    progress_state: exited,
     current_step_id: '3ed5d656-fbc5-5616-909d-81ccb4b7e673',
     created_at: '{{daysAgo 12}}',
     updated_at: '{{daysAgo 11}}',
@@ -102,7 +102,7 @@
     contact_id: 109,
     ordinal: 1,
     workspace_id: 1,
-    status: failed,
+    progress_state: failed,
     current_step_id: '9c2251c9-031a-5e1e-b3a5-d4d37085ffe8',
     created_at: '{{daysAgo 20}}',
     updated_at: '{{daysAgo 20}}',
@@ -115,7 +115,7 @@
     contact_id: 110,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 16}}',
     updated_at: '{{daysAgo 16}}',
   }
@@ -126,7 +126,7 @@
     contact_id: 111,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 14}}',
     updated_at: '{{daysAgo 14}}',
   }
@@ -137,7 +137,7 @@
     contact_id: 112,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 10}}',
     updated_at: '{{daysAgo 10}}',
   }
@@ -148,7 +148,7 @@
     contact_id: 115,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 7}}',
     updated_at: '{{daysAgo 7}}',
   }
@@ -159,7 +159,7 @@
     contact_id: 113,
     ordinal: 1,
     workspace_id: 1,
-    status: exited,
+    progress_state: exited,
     current_step_id: 'a3674b70-bdee-5ddb-a9d5-589de0a512a6',
     created_at: '{{daysAgo 5}}',
     updated_at: '{{daysAgo 5}}',
@@ -171,7 +171,7 @@
     contact_id: 114,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: 'a3674b70-bdee-5ddb-a9d5-589de0a512a6',
     created_at: '{{daysAgo 1}}',
     updated_at: '{{hoursAgo 3}}',
@@ -185,7 +185,7 @@
     contact_id: 128,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 30}}',
     updated_at: '{{daysAgo 30}}',
   }
@@ -196,7 +196,7 @@
     contact_id: 129,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: '66d828ed-0d8d-53fa-beb4-cc4fc8872d20',
     resume_at: '{{daysAhead 1}}',
     created_at: '{{daysAgo 20}}',
@@ -209,7 +209,7 @@
     contact_id: 130,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 3}}',
     updated_at: '{{daysAgo 3}}',
   }
@@ -222,7 +222,7 @@
     contact_id: 1,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: 'aac3cecf-b9d7-57c6-ab50-1e4b1c35e1d3',
     created_at: '{{daysAgo 1}}',
     updated_at: '{{daysAgo 1}}',
@@ -237,7 +237,7 @@
     contact_id: 107,
     ordinal: 1,
     workspace_id: 1,
-    status: failed,
+    progress_state: failed,
     current_step_id: '01900000-0000-0000-0000-000000000001',
     failure_kind: http_status,
     failure_status: 503,
@@ -254,7 +254,7 @@
     contact_id: 900,
     ordinal: 1,
     workspace_id: 2,
-    status: completed,
+    progress_state: completed,
     created_at: '2026-01-01 00:00:00',
     updated_at: '2026-01-01 00:00:00',
   }
@@ -268,7 +268,7 @@
     contact_id: 300,
     ordinal: 1,
     workspace_id: 3,
-    status: active,
+    progress_state: active,
     event_action: invoice_overdue,
     event_properties: '{"amount":"€120","invoice":"INV-7"}',
     current_step_id: '42ba7642-d13f-55bb-8dfe-56d6b7ca7bdf',
@@ -286,7 +286,7 @@
     contact_id: 300,
     ordinal: 1,
     workspace_id: 3,
-    status: failed,
+    progress_state: failed,
     current_step_id: '01900000-0000-0000-0000-000000000002',
     failure_kind: http_status,
     failure_status: 500,
@@ -301,7 +301,7 @@
     contact_id: 301,
     ordinal: 1,
     workspace_id: 3,
-    status: failed,
+    progress_state: failed,
     current_step_id: '01900000-0000-0000-0000-000000000002',
     failure_kind: http_status,
     failure_status: 500,
@@ -318,7 +318,7 @@
     contact_id: 300,
     ordinal: 1,
     workspace_id: 3,
-    status: completed,
+    progress_state: completed,
     created_at: '2026-01-02 00:00:00',
     updated_at: '2026-01-02 00:00:00',
   }
@@ -331,7 +331,7 @@
     contact_id: 5560,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3',
     created_at: '{{daysAgo 3}}',
     updated_at: '{{daysAgo 3}}',
@@ -343,7 +343,7 @@
     contact_id: 3,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3',
     created_at: '{{daysAgo 3}}',
     updated_at: '{{daysAgo 3}}',
@@ -355,7 +355,7 @@
     contact_id: 1,
     ordinal: 1,
     workspace_id: 1,
-    status: exited,
+    progress_state: exited,
     current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3',
     created_at: '{{daysAgo 3}}',
     updated_at: '{{daysAgo 3}}',
@@ -367,7 +367,7 @@
     contact_id: 2,
     ordinal: 1,
     workspace_id: 1,
-    status: exited,
+    progress_state: exited,
     current_step_id: 'aee222c5-d115-5800-8a8a-ae8ebc943ece',
     created_at: '{{daysAgo 3}}',
     updated_at: '{{daysAgo 3}}',
@@ -379,7 +379,7 @@
     contact_id: 3,
     ordinal: 1,
     workspace_id: 1,
-    status: exited,
+    progress_state: exited,
     began_at: '{{daysAgo 3}}',
     ended_at: '{{daysAgo 3}}',
     current_step_id: '330f5a00-93de-55b6-96cd-30a1b1a7ac59',
@@ -393,7 +393,7 @@
     contact_id: 3,
     ordinal: 1,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     created_at: '{{daysAgo 3}}',
     updated_at: '{{daysAgo 3}}',
   }
@@ -404,7 +404,7 @@
     contact_id: 100,
     ordinal: 1,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: 'f43c7b0b-6f3c-585f-8912-3374cd1c2282',
     created_at: '{{daysAgo 3}}',
     updated_at: '{{daysAgo 3}}',
@@ -419,7 +419,7 @@
   contact_id: 20034
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 48}}'
   ended_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 48}}'
@@ -430,7 +430,7 @@
   contact_id: 20037
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 120}}'
   ended_at: '{{hoursAgo 96}}'
   created_at: '{{hoursAgo 120}}'
@@ -441,7 +441,7 @@
   contact_id: 20040
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: '74b58ea5-0f08-5810-9098-afd475faa894'
   began_at: '{{hoursAgo 192}}'
   created_at: '{{hoursAgo 192}}'
@@ -452,7 +452,7 @@
   contact_id: 20043
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 264}}'
   ended_at: '{{hoursAgo 240}}'
   created_at: '{{hoursAgo 264}}'
@@ -463,7 +463,7 @@
   contact_id: 20001
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 408}}'
   ended_at: '{{hoursAgo 384}}'
   created_at: '{{hoursAgo 408}}'
@@ -474,7 +474,7 @@
   contact_id: 20004
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 480}}'
   ended_at: '{{hoursAgo 456}}'
   created_at: '{{hoursAgo 480}}'
@@ -485,7 +485,7 @@
   contact_id: 20007
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: '74b58ea5-0f08-5810-9098-afd475faa894'
   began_at: '{{hoursAgo 552}}'
   created_at: '{{hoursAgo 552}}'
@@ -496,7 +496,7 @@
   contact_id: 20010
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 624}}'
   ended_at: '{{hoursAgo 600}}'
   created_at: '{{hoursAgo 624}}'
@@ -507,7 +507,7 @@
   contact_id: 20013
   ordinal: 1
   workspace_id: 20
-  status: 'exited'
+  progress_state: 'exited'
   current_step_id: '74b58ea5-0f08-5810-9098-afd475faa894'
   began_at: '{{hoursAgo 696}}'
   ended_at: '{{hoursAgo 672}}'
@@ -519,7 +519,7 @@
   contact_id: 20016
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 768}}'
   ended_at: '{{hoursAgo 744}}'
   created_at: '{{hoursAgo 768}}'
@@ -530,7 +530,7 @@
   contact_id: 20019
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 840}}'
   ended_at: '{{hoursAgo 816}}'
   created_at: '{{hoursAgo 840}}'
@@ -541,7 +541,7 @@
   contact_id: 20035
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 48}}'
   ended_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 48}}'
@@ -552,7 +552,7 @@
   contact_id: 20038
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 120}}'
   ended_at: '{{hoursAgo 96}}'
   created_at: '{{hoursAgo 120}}'
@@ -563,7 +563,7 @@
   contact_id: 20041
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: '85ab67b3-1ce5-523d-93f1-ea12391be7c6'
   began_at: '{{hoursAgo 192}}'
   created_at: '{{hoursAgo 192}}'
@@ -574,7 +574,7 @@
   contact_id: 20044
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 264}}'
   ended_at: '{{hoursAgo 240}}'
   created_at: '{{hoursAgo 264}}'
@@ -585,7 +585,7 @@
   contact_id: 20002
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 408}}'
   ended_at: '{{hoursAgo 384}}'
   created_at: '{{hoursAgo 408}}'
@@ -596,7 +596,7 @@
   contact_id: 20005
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 480}}'
   ended_at: '{{hoursAgo 456}}'
   created_at: '{{hoursAgo 480}}'
@@ -607,7 +607,7 @@
   contact_id: 20008
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: '85ab67b3-1ce5-523d-93f1-ea12391be7c6'
   began_at: '{{hoursAgo 552}}'
   created_at: '{{hoursAgo 552}}'
@@ -618,7 +618,7 @@
   contact_id: 20011
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 624}}'
   ended_at: '{{hoursAgo 600}}'
   created_at: '{{hoursAgo 624}}'
@@ -629,7 +629,7 @@
   contact_id: 20014
   ordinal: 1
   workspace_id: 20
-  status: 'exited'
+  progress_state: 'exited'
   current_step_id: '85ab67b3-1ce5-523d-93f1-ea12391be7c6'
   began_at: '{{hoursAgo 696}}'
   ended_at: '{{hoursAgo 672}}'
@@ -641,7 +641,7 @@
   contact_id: 20017
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 768}}'
   ended_at: '{{hoursAgo 744}}'
   created_at: '{{hoursAgo 768}}'
@@ -652,7 +652,7 @@
   contact_id: 20020
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 840}}'
   ended_at: '{{hoursAgo 816}}'
   created_at: '{{hoursAgo 840}}'
@@ -663,7 +663,7 @@
   contact_id: 20036
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 48}}'
   ended_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 48}}'
@@ -674,7 +674,7 @@
   contact_id: 20039
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 120}}'
   ended_at: '{{hoursAgo 96}}'
   created_at: '{{hoursAgo 120}}'
@@ -685,7 +685,7 @@
   contact_id: 20042
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: 'd432314c-8004-596f-9e50-35eed60ff25d'
   began_at: '{{hoursAgo 192}}'
   created_at: '{{hoursAgo 192}}'
@@ -696,7 +696,7 @@
   contact_id: 20003
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 408}}'
   ended_at: '{{hoursAgo 384}}'
   created_at: '{{hoursAgo 408}}'
@@ -707,7 +707,7 @@
   contact_id: 20006
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 480}}'
   ended_at: '{{hoursAgo 456}}'
   created_at: '{{hoursAgo 480}}'
@@ -718,7 +718,7 @@
   contact_id: 20009
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: 'd432314c-8004-596f-9e50-35eed60ff25d'
   began_at: '{{hoursAgo 552}}'
   created_at: '{{hoursAgo 552}}'
@@ -729,7 +729,7 @@
   contact_id: 20012
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 624}}'
   ended_at: '{{hoursAgo 600}}'
   created_at: '{{hoursAgo 624}}'
@@ -740,7 +740,7 @@
   contact_id: 20015
   ordinal: 1
   workspace_id: 20
-  status: 'exited'
+  progress_state: 'exited'
   current_step_id: 'd432314c-8004-596f-9e50-35eed60ff25d'
   began_at: '{{hoursAgo 696}}'
   ended_at: '{{hoursAgo 672}}'
@@ -752,7 +752,7 @@
   contact_id: 20018
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 768}}'
   ended_at: '{{hoursAgo 744}}'
   created_at: '{{hoursAgo 768}}'
@@ -763,7 +763,7 @@
   contact_id: 20021
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 840}}'
   ended_at: '{{hoursAgo 816}}'
   created_at: '{{hoursAgo 840}}'
@@ -774,7 +774,7 @@
   contact_id: 20037
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 48}}'
   ended_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 48}}'
@@ -785,7 +785,7 @@
   contact_id: 20040
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 120}}'
   ended_at: '{{hoursAgo 96}}'
   created_at: '{{hoursAgo 120}}'
@@ -796,7 +796,7 @@
   contact_id: 20043
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: 'bacbe2f4-6580-5acc-94e4-513f26530515'
   began_at: '{{hoursAgo 192}}'
   created_at: '{{hoursAgo 192}}'
@@ -807,7 +807,7 @@
   contact_id: 20001
   ordinal: 1
   workspace_id: 20
-  status: 'exited'
+  progress_state: 'exited'
   current_step_id: 'bacbe2f4-6580-5acc-94e4-513f26530515'
   began_at: '{{hoursAgo 336}}'
   ended_at: '{{hoursAgo 312}}'
@@ -819,7 +819,7 @@
   contact_id: 20004
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 408}}'
   ended_at: '{{hoursAgo 384}}'
   created_at: '{{hoursAgo 408}}'
@@ -830,7 +830,7 @@
   contact_id: 20007
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 480}}'
   ended_at: '{{hoursAgo 456}}'
   created_at: '{{hoursAgo 480}}'
@@ -841,7 +841,7 @@
   contact_id: 20010
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: 'bacbe2f4-6580-5acc-94e4-513f26530515'
   began_at: '{{hoursAgo 552}}'
   created_at: '{{hoursAgo 552}}'
@@ -852,7 +852,7 @@
   contact_id: 20013
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 624}}'
   ended_at: '{{hoursAgo 600}}'
   created_at: '{{hoursAgo 624}}'
@@ -863,7 +863,7 @@
   contact_id: 20016
   ordinal: 1
   workspace_id: 20
-  status: 'exited'
+  progress_state: 'exited'
   current_step_id: 'bacbe2f4-6580-5acc-94e4-513f26530515'
   began_at: '{{hoursAgo 696}}'
   ended_at: '{{hoursAgo 672}}'
@@ -875,7 +875,7 @@
   contact_id: 20019
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 768}}'
   ended_at: '{{hoursAgo 744}}'
   created_at: '{{hoursAgo 768}}'
@@ -886,7 +886,7 @@
   contact_id: 20022
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 840}}'
   ended_at: '{{hoursAgo 816}}'
   created_at: '{{hoursAgo 840}}'
@@ -897,7 +897,7 @@
   contact_id: 20038
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 48}}'
   ended_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 48}}'
@@ -908,7 +908,7 @@
   contact_id: 20041
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 120}}'
   ended_at: '{{hoursAgo 96}}'
   created_at: '{{hoursAgo 120}}'
@@ -919,7 +919,7 @@
   contact_id: 20044
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: 'b633df4a-9d71-5747-8e6d-ac7e659056e0'
   began_at: '{{hoursAgo 192}}'
   created_at: '{{hoursAgo 192}}'
@@ -930,7 +930,7 @@
   contact_id: 20002
   ordinal: 1
   workspace_id: 20
-  status: 'exited'
+  progress_state: 'exited'
   began_at: '{{hoursAgo 336}}'
   ended_at: '{{hoursAgo 312}}'
   created_at: '{{hoursAgo 336}}'
@@ -941,7 +941,7 @@
   contact_id: 20005
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 408}}'
   ended_at: '{{hoursAgo 384}}'
   created_at: '{{hoursAgo 408}}'
@@ -952,7 +952,7 @@
   contact_id: 20008
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 480}}'
   ended_at: '{{hoursAgo 456}}'
   created_at: '{{hoursAgo 480}}'
@@ -963,7 +963,7 @@
   contact_id: 20011
   ordinal: 1
   workspace_id: 20
-  status: 'active'
+  progress_state: 'active'
   current_step_id: 'b633df4a-9d71-5747-8e6d-ac7e659056e0'
   began_at: '{{hoursAgo 552}}'
   created_at: '{{hoursAgo 552}}'
@@ -974,7 +974,7 @@
   contact_id: 20014
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 624}}'
   ended_at: '{{hoursAgo 600}}'
   created_at: '{{hoursAgo 624}}'
@@ -985,7 +985,7 @@
   contact_id: 20017
   ordinal: 1
   workspace_id: 20
-  status: 'exited'
+  progress_state: 'exited'
   began_at: '{{hoursAgo 696}}'
   ended_at: '{{hoursAgo 672}}'
   created_at: '{{hoursAgo 696}}'
@@ -996,7 +996,7 @@
   contact_id: 20020
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 768}}'
   ended_at: '{{hoursAgo 744}}'
   created_at: '{{hoursAgo 768}}'
@@ -1007,7 +1007,7 @@
   contact_id: 20023
   ordinal: 1
   workspace_id: 20
-  status: 'completed'
+  progress_state: 'completed'
   began_at: '{{hoursAgo 840}}'
   ended_at: '{{hoursAgo 816}}'
   created_at: '{{hoursAgo 840}}'
@@ -1019,7 +1019,7 @@
   version_id: 20003
   contact_id: 20004
   ordinal: 1
-  status: 'failed'
+  progress_state: 'failed'
   failure_kind: 'http_status'
   failure_status: 502
   failure_excerpt: 'HTTP 502 Bad Gateway from https://crm.brightpath.example/hooks/contacts'
@@ -1033,7 +1033,7 @@
   version_id: 20003
   contact_id: 20005
   ordinal: 1
-  status: 'failed'
+  progress_state: 'failed'
   failure_kind: 'timeout'
   failure_excerpt: 'The request to https://crm.brightpath.example/hooks/contacts timed out after 10s'
   workspace_id: 20
@@ -1046,7 +1046,7 @@
   version_id: 20003
   contact_id: 20007
   ordinal: 1
-  status: 'failed'
+  progress_state: 'failed'
   failure_kind: 'network'
   failure_excerpt: 'dial tcp: lookup crm.brightpath.example: no such host'
   workspace_id: 20
@@ -1065,7 +1065,7 @@
   contact_id: 20049
   ordinal: 1
   workspace_id: 61
-  status: completed
+  progress_state: completed
   began_at: '2026-03-11 04:00:00+00'
   ended_at: '2026-03-12 04:00:00+00'
   created_at: '2026-03-11 04:00:00+00'
@@ -1077,7 +1077,7 @@
   contact_id: 20050
   ordinal: 1
   workspace_id: 61
-  status: goal_reached
+  progress_state: goal_reached
   current_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   began_at: '2026-03-12 12:00:00+00'
   ended_at: '2026-03-12 18:00:00+00'
@@ -1090,7 +1090,7 @@
   contact_id: 20051
   ordinal: 1
   workspace_id: 61
-  status: exited
+  progress_state: exited
   current_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   began_at: '2026-03-13 12:00:00+00'
   ended_at: '2026-03-14 12:00:00+00'
@@ -1103,7 +1103,7 @@
   contact_id: 20052
   ordinal: 1
   workspace_id: 61
-  status: active
+  progress_state: active
   current_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   began_at: '2026-03-14 12:00:00+00'
   created_at: '2026-03-14 12:00:00+00'
@@ -1115,7 +1115,7 @@
   contact_id: 20053
   ordinal: 1
   workspace_id: 61
-  status: failed
+  progress_state: failed
   current_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   began_at: '2026-03-09 12:00:00+00'
   ended_at: '2026-03-11 04:30:00+00'
@@ -1128,7 +1128,7 @@
   contact_id: 20054
   ordinal: 1
   workspace_id: 61
-  status: completed
+  progress_state: completed
   began_at: '2026-03-10 04:00:00+00'
   ended_at: '2026-03-11 03:59:00+00'
   created_at: '2026-03-10 04:00:00+00'
@@ -1140,7 +1140,7 @@
   contact_id: 20055
   ordinal: 1
   workspace_id: 61
-  status: exited
+  progress_state: exited
   current_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   began_at: '2026-03-08 04:59:00+00'
   ended_at: '2026-03-08 05:00:00+00'
@@ -1153,7 +1153,7 @@
   contact_id: 20056
   ordinal: 1
   workspace_id: 61
-  status: goal_reached
+  progress_state: goal_reached
   current_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   began_at: '2026-03-03 12:00:00+00'
   ended_at: '2026-03-04 12:00:00+00'
@@ -1166,7 +1166,7 @@
   contact_id: 20100
   ordinal: 1
   workspace_id: 61
-  status: completed
+  progress_state: completed
   began_at: '2026-02-20 12:00:00+00'
   ended_at: '2026-03-02 12:00:00+00'
   created_at: '2026-02-20 12:00:00+00'
@@ -1179,7 +1179,7 @@
   contact_id: 1
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '01900000-0000-0000-0000-000000000001'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1192,7 +1192,7 @@
   contact_id: 1
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '01900000-0000-0000-0000-000000000001'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1206,7 +1206,7 @@
   contact_id: 107
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'a5a7184a-a358-5884-bba4-52f54f15fcd6'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1220,7 +1220,7 @@
   contact_id: 100
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1231,7 +1231,7 @@
   contact_id: 1
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'aee222c5-d115-5800-8a8a-ae8ebc943ece'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1247,7 +1247,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '25c87cec-7274-585a-ace4-2a10156a61d5'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1258,7 +1258,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '8a0ed285-75ee-57a6-9cda-d61c2c6f232e'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1269,7 +1269,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '922bf13e-144b-5d30-bcbc-98018b69aa82'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1280,7 +1280,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'f0a055ad-859d-545e-82fe-20ae592d73dd'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1291,7 +1291,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'bee260ed-7708-59e2-821e-bf792e779767'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1302,7 +1302,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'f5c9e355-3ab8-50ec-bb37-6c1b61b7d0fb'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1313,7 +1313,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'bcfc96ba-42f0-5fa7-80a9-f96bb830fe0b'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1324,7 +1324,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'd58129f9-5595-5ed4-80d0-f3d27e768373'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1335,7 +1335,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'c8e7867c-7e77-5e7e-9db2-f20c5abeca39'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1346,7 +1346,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'a6d773ba-f9b5-56f9-898c-121d8888acd8'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1357,7 +1357,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '98de79e5-acef-5933-9389-cb1a8657495a'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1368,7 +1368,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'c8fc3bb4-c049-5b2f-882e-a269977ee912'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1379,7 +1379,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'd027263d-51b0-5606-afd6-2ca6507468d2'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1390,7 +1390,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'cffcda44-0da1-5922-ac3a-4369b5e525c8'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1401,7 +1401,7 @@
   contact_id: 100
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '84650ea0-aec0-53dc-942a-eddf07902340'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1412,7 +1412,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '26022d63-133d-56dd-bff4-e2e6770499d0'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1423,7 +1423,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '9c0ed87f-4a58-5815-8a3f-080b7b27792b'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1434,7 +1434,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'fb198dcc-e05d-5605-9234-ca6d8c5bb554'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1445,7 +1445,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'f396644b-153c-5b3e-af33-ae7a0dcec62d'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1456,7 +1456,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '7a3f1b17-c5a1-5188-823f-530e47479389'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1467,7 +1467,7 @@
   contact_id: 810
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '7a3f1b17-c5a1-5188-823f-530e47479389'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1478,7 +1478,7 @@
   contact_id: 7505
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '7a3f1b17-c5a1-5188-823f-530e47479389'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1489,7 +1489,7 @@
   contact_id: 2
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '6760b6b3-f12e-5e06-9ea9-c72ba0e0708f'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1500,7 +1500,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'd7656dd2-b7d5-5f2d-9cf0-c7e46eed7845'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1511,7 +1511,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: 'bb0a20b9-5ad9-51c8-b149-01d656dadba2'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1522,7 +1522,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '6c90e8d6-e31e-50e2-b2da-404fce424d8e'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1533,7 +1533,7 @@
   contact_id: 7504
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '6bff6db5-e42d-5908-91ef-9d6bf6c77029'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1547,7 +1547,7 @@
     contact_id: 7400,
     ordinal: 1,
     workspace_id: 83,
-    status: active,
+    progress_state: active,
     current_step_id: '869ddbf7-26ec-5702-964e-22500550002a',
     began_at: '{{daysAgo 1}}',
     created_at: '{{daysAgo 1}}',
@@ -1561,7 +1561,7 @@
     contact_id: 7401,
     ordinal: 1,
     workspace_id: 83,
-    status: failed,
+    progress_state: failed,
     current_step_id: 'b0c990c1-9321-59ea-a0c0-8bd43a1dc468',
     began_at: '{{daysAgo 9}}',
     ended_at: '{{hoursAgo 1}}',
@@ -1575,7 +1575,7 @@
     contact_id: 7402,
     ordinal: 1,
     workspace_id: 83,
-    status: failed,
+    progress_state: failed,
     current_step_id: 'b0c990c1-9321-59ea-a0c0-8bd43a1dc468',
     began_at: '{{daysAgo 9}}',
     ended_at: '{{hoursAgo 2}}',
@@ -1589,7 +1589,7 @@
     contact_id: 7403,
     ordinal: 1,
     workspace_id: 83,
-    status: failed,
+    progress_state: failed,
     current_step_id: 'b0c990c1-9321-59ea-a0c0-8bd43a1dc468',
     began_at: '{{daysAgo 9}}',
     ended_at: '{{daysAgo 8}}',
@@ -1603,7 +1603,7 @@
     contact_id: 7401,
     ordinal: 1,
     workspace_id: 83,
-    status: failed,
+    progress_state: failed,
     current_step_id: 'a03540d1-893c-56cf-a1b3-1aca3b32baff',
     began_at: '{{daysAgo 9}}',
     ended_at: '{{hoursAgo 1}}',
@@ -1619,7 +1619,7 @@
   contact_id: 1
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1630,7 +1630,7 @@
   contact_id: 5560
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1641,7 +1641,7 @@
   contact_id: 109
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1652,7 +1652,7 @@
   contact_id: 121
   ordinal: 1
   workspace_id: 1
-  status: active
+  progress_state: active
   current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1666,7 +1666,7 @@
   contact_id: 7650
   ordinal: 1
   workspace_id: 92
-  status: active
+  progress_state: active
   current_step_id: '01900000-0000-0000-0000-000000000001'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1677,7 +1677,7 @@
   contact_id: 7650
   ordinal: 1
   workspace_id: 92
-  status: active
+  progress_state: active
   current_step_id: '01900000-0000-0000-0000-000000000001'
   event_action: http_demo
   event_properties: '{"amount":"€49","plan":"<b>Pro</b> \"annual\""}'
@@ -1690,7 +1690,7 @@
   contact_id: 7650
   ordinal: 1
   workspace_id: 92
-  status: active
+  progress_state: active
   current_step_id: '01900000-0000-0000-0000-000000000001'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1701,7 +1701,7 @@
   contact_id: 7650
   ordinal: 1
   workspace_id: 92
-  status: active
+  progress_state: active
   current_step_id: '01900000-0000-0000-0000-000000000001'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1712,7 +1712,7 @@
   contact_id: 7650
   ordinal: 1
   workspace_id: 92
-  status: active
+  progress_state: active
   current_step_id: '01900000-0000-0000-0000-000000000001'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -1726,7 +1726,7 @@
   contact_id: 9900
   ordinal: 1
   workspace_id: 99
-  status: active
+  progress_state: active
   current_step_id: 'f33e81f9-3cb6-4901-adaa-330def6e8b41'
   resume_at: '{{daysAhead 6}}'
   began_at: '{{daysAgo 1}}'
@@ -1740,7 +1740,7 @@
     contact_id: 1,
     ordinal: 1,
     workspace_id: 1,
-    status: exited,
+    progress_state: exited,
     current_step_id: '6f4b2f8e-6c1e-5a43-9d1c-15540a000002',
     began_at: '{{daysAgo 10}}',
     ended_at: '{{daysAgo 9}}',
@@ -1754,7 +1754,7 @@
     contact_id: 1,
     ordinal: 2,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     current_step_id: '6f4b2f8e-6c1e-5a43-9d1c-15540a000002',
     began_at: '{{daysAgo 4}}',
     ended_at: '{{daysAgo 3}}',
@@ -1770,7 +1770,7 @@
     ordinal: 1,
     key_value: A,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: '6f4b2f8e-6c1e-5a43-9d1c-15550a000002',
     resume_at: '{{daysAhead 28}}',
     began_at: '{{daysAgo 2}}',
@@ -1785,7 +1785,7 @@
     ordinal: 2,
     key_value: B,
     workspace_id: 1,
-    status: active,
+    progress_state: active,
     current_step_id: '6f4b2f8e-6c1e-5a43-9d1c-15550a000002',
     resume_at: '{{daysAhead 29}}',
     began_at: '{{daysAgo 1}}',
@@ -1802,7 +1802,7 @@
     ordinal: 1,
     occurrence: 2026,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     began_at: '{{daysAgo 2}}',
     ended_at: '{{daysAgo 2}}',
     created_at: '{{daysAgo 2}}',
@@ -1818,7 +1818,7 @@
     ordinal: 1,
     occurrence: 0,
     workspace_id: 1,
-    status: completed,
+    progress_state: completed,
     began_at: '{{daysAgo 2}}',
     ended_at: '{{daysAgo 2}}',
     created_at: '{{daysAgo 2}}',

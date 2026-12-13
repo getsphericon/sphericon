@@ -29,15 +29,15 @@ func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
 	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
-		AutomationId: entityIDString(fixtures.AutomationNotifySlackID),
-		Status:       externalapi.NewOptEnrollmentStatus(externalapi.EnrollmentStatusFailed),
+		AutomationId:  entityIDString(fixtures.AutomationNotifySlackID),
+		ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateFailed),
 	})
 	require.NoError(t, err)
 	failed, found := lo.Find(listed.Items, func(e externalapi.EnrollmentResource) bool {
 		return e.ID == entityIDString(fixtures.AutomationRunHTTPFailedID)
 	})
 	require.True(t, found, "the failed Enrollment is listed")
-	assert.Equal(t, externalapi.EnrollmentStatusFailed, failed.Status)
+	assert.Equal(t, externalapi.EnrollmentProgressStateFailed, failed.ProgressState)
 	f, ok := failed.Failure.Get()
 	require.True(t, ok)
 	assert.Equal(t, externalapi.EnrollmentFailureKindHTTPStatus, f.Kind)
@@ -58,14 +58,14 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
 	completed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
-		AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID),
-		Status:       externalapi.NewOptEnrollmentStatus(externalapi.EnrollmentStatusCompleted),
+		AutomationId:  entityIDString(fixtures.AutomationWelcomeSeriesID),
+		ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateCompleted),
 	})
 	require.NoError(t, err)
 	items := completed.Items
 	require.NotEmpty(t, items)
 	for _, e := range items {
-		assert.Equal(t, externalapi.EnrollmentStatusCompleted, e.Status)
+		assert.Equal(t, externalapi.EnrollmentProgressStateCompleted, e.ProgressState)
 		assert.Equal(t, entityIDString(fixtures.AutomationWelcomeSeriesID), e.AutomationId)
 	}
 
@@ -172,7 +172,7 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	env.RunQueuedSteps(t, step)
 	moved, err := c.EnrollmentsGet(ctx, params)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.EnrollmentStatusCompleted, moved.Status)
+	assert.Equal(t, externalapi.EnrollmentProgressStateCompleted, moved.ProgressState)
 	assert.False(t, moved.DeferredSince.Set)
 	assert.False(t, moved.DeferralCause.Set)
 	assert.False(t, moved.ResumeAt.Set)

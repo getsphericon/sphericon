@@ -88,7 +88,7 @@ func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMap
 	eventually(w.t, func() (bool, error) {
 		imp, err := w.site.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: w.workspaceID, ImportId: uploaded.ID})
 		done = imp
-		return err == nil && imp.State == siteapi.ContactImportStateDone, err
+		return err == nil && imp.ProgressState == siteapi.ContactImportProgressStateDone, err
 	}, "the import of %s never ended done", w)
 	return done
 }

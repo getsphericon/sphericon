@@ -118,7 +118,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 // Cancel goes on, so a recipient that has one is not stopped here. It reads b as loaded: a Cancel
 // that lands after it is caught at the claim (Request.Stopped).
 func cancelledBefore(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
-	if b.Status != broadcast.StatusCancelled {
+	if b.SendState != broadcast.SendStateCancelled {
 		return false, nil
 	}
 	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), unclaimed()).Exist(ctx)
@@ -133,11 +133,11 @@ func cancelledBefore(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *
 // so a write that raced Cancel loses.
 func cancelledAt(id int64) outboundmessages.SourceStop {
 	return func(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
-		b, err := s.Broadcast().Query().Where(broadcast.ID(id)).Select(broadcast.FieldStatus, broadcast.FieldCancelledAt).Only(ctx)
+		b, err := s.Broadcast().Query().Where(broadcast.ID(id)).Select(broadcast.FieldSendState, broadcast.FieldCancelledAt).Only(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("read broadcast %d: %w", id, err)
 		}
-		if b.Status != broadcast.StatusCancelled {
+		if b.SendState != broadcast.SendStateCancelled {
 			return nil, nil
 		}
 		return b.CancelledAt, nil
@@ -147,7 +147,7 @@ func cancelledAt(id int64) outboundmessages.SourceStop {
 // stillSending reports whether Broadcast id still sends: the question the plan asks once its rows
 // are written, so a plan that Cancel overtook schedules nothing.
 func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
-	return s.Broadcast().Query().Where(broadcast.ID(id), broadcast.StatusEQ(broadcast.StatusSending)).Exist(ctx)
+	return s.Broadcast().Query().Where(broadcast.ID(id), broadcast.SendStateEQ(broadcast.SendStateSending)).Exist(ctx)
 }
 
 // fail ends a recipient's send as Failed with cause: Outbound send records the one message (a
@@ -261,7 +261,7 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 // of the hold reason.
 func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdreason.Reason) error {
 	_, err := s.Broadcast().Update().
-		Where(broadcast.ID(broadcastID), broadcast.StatusNEQ(broadcast.StatusCancelled)).
+		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(broadcast.SendStateCancelled)).
 		SetHoldReason(reason).
 		Save(ctx)
 	return err

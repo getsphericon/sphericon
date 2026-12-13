@@ -615,10 +615,10 @@ func (m *Module) SendSMSTest(ctx context.Context, s *ent.Scoped, id int64, to ou
 type ListFilter struct {
 	Archived bool
 	// Search keeps the Broadcasts whose name contains it, ignoring case.
-	Search   string
-	Statuses []broadcast.Status
-	Channels []channels.Channel
-	Order    Order
+	Search     string
+	SendStates []broadcast.SendState
+	Channels   []channels.Channel
+	Order      Order
 }
 
 // List returns one page of the Workspace's Broadcasts that f lets through, in its order.
@@ -642,8 +642,8 @@ func listQuery(s *ent.Scoped, f ListFilter) *ent.BroadcastQuery {
 	if f.Search != "" {
 		q = q.Where(broadcast.NameContainsFold(f.Search))
 	}
-	if len(f.Statuses) > 0 {
-		q = q.Where(broadcast.StatusIn(f.Statuses...))
+	if len(f.SendStates) > 0 {
+		q = q.Where(broadcast.SendStateIn(f.SendStates...))
 	}
 	if len(f.Channels) > 0 {
 		q = q.Where(broadcast.ChannelIn(f.Channels...))
@@ -770,7 +770,7 @@ func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in Set
 
 // archivable is the statuses a Broadcast is archived in: a draft and a finished one. A scheduled
 // or sending Broadcast is work in flight, Live use of itself (ADR 0099).
-var archivable = []broadcast.Status{broadcast.StatusDraft, broadcast.StatusSent, broadcast.StatusFailed, broadcast.StatusCancelled}
+var archivable = []broadcast.SendState{broadcast.SendStateDraft, broadcast.SendStateSent, broadcast.SendStateFailed, broadcast.SendStateCancelled}
 
 // Archive puts a draft, sent, failed or cancelled Broadcast aside (ADR 0100) and returns it: it leaves the
 // lists for the archived view, its Recipients, report, tracking and figures stay, and it is
@@ -781,7 +781,7 @@ var archivable = []broadcast.Status{broadcast.StatusDraft, broadcast.StatusSent,
 func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
 	var archived *ent.Broadcast
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
-		err := wl.Broadcast().Archive(ctx, id, m.out.Now(), broadcast.StatusIn(archivable...))
+		err := wl.Broadcast().Archive(ctx, id, m.out.Now(), broadcast.SendStateIn(archivable...))
 		if err != nil && !ent.IsNotFound(err) {
 			return err
 		}
@@ -790,7 +790,7 @@ func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Bro
 			return err
 		}
 		archived = got
-		if !lo.Contains(archivable, archived.Status) {
+		if !lo.Contains(archivable, archived.SendState) {
 			return ErrNotArchivable
 		}
 		return nil
@@ -818,7 +818,7 @@ type Report struct {
 	Figures
 	Earned
 
-	Status     broadcast.Status
+	SendState  broadcast.SendState
 	HoldReason *holdreason.Reason
 	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
 	// domain (ADR 0185); nil off email (mailboxProviders).
@@ -848,7 +848,7 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 		return Report{}, err
 	}
 	return Report{
-		MachineOpens: machine, Status: b.Status, HoldReason: b.HoldReason, Figures: figures[id].Figures(), Earned: earned,
+		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: figures[id].Figures(), Earned: earned,
 		MailboxProviders: providers,
 	}, nil
 }
@@ -859,7 +859,7 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 // revision: reading it again changes nothing), or a draft someone wrote since (ErrRevisionChanged).
 // A nil revision names none (ADR 0205).
 func editOfDraft(s *ent.Scoped, id int64, revision *int64) *ent.BroadcastScopedUpdateOne {
-	return s.Broadcast().EditAt(id, revision).Where(broadcast.StatusEQ(broadcast.StatusDraft), broadcast.ArchivedAtIsNil()).
+	return s.Broadcast().EditAt(id, revision).Where(broadcast.SendStateEQ(broadcast.SendStateDraft), broadcast.ArchivedAtIsNil()).
 		Refusing(ErrNotFound, ErrRevisionChanged, refuseArchived, refuseNotDraft)
 }
 
@@ -874,7 +874,7 @@ func (m *Module) editDraft(ctx context.Context, s *ent.Scoped, id int64, u *ent.
 
 // refuseNotDraft is ErrNotDraft for a Broadcast past draft: only a draft is edited.
 func refuseNotDraft(b *ent.Broadcast) error {
-	if b.Status != broadcast.StatusDraft {
+	if b.SendState != broadcast.SendStateDraft {
 		return ErrNotDraft
 	}
 	return nil

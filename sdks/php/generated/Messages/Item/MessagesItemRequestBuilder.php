@@ -31,7 +31,7 @@ class MessagesItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Read one Message with its current status. A Message of another Workspace answers 404.
+     * Read one Message with its current delivery state. A Message of another Workspace answers 404.
      * @param MessagesItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<MessageResource|null>
      * @throws Exception
@@ -45,7 +45,7 @@ class MessagesItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Read one Message with its current status. A Message of another Workspace answers 404.
+     * Read one Message with its current delivery state. A Message of another Workspace answers 404.
      * @param MessagesItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

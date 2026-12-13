@@ -56,7 +56,7 @@ func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 	imp, err := newFieldImport(t, env, membership.RoleMember)
 
 	require.ErrorIs(t, err, memberships.Refusal(memberships.PermCustomFieldsManage))
-	assert.Equal(t, contactimport.StateUploaded, imp.State)
+	assert.Equal(t, contactimport.ProgressStateUploaded, imp.ProgressState)
 }
 
 // The run asks custom_fields:manage again, of the Member who runs it: one without it is refused,
@@ -78,8 +78,8 @@ func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testin
 
 	require.ErrorIs(t, refused, memberships.Refusal(memberships.PermCustomFieldsManage))
 	assert.Empty(t, afterRefusal)
-	assert.Equal(t, contactimport.StateReady, ready.Import.State)
-	assert.Equal(t, contactimport.StateRunning, ran.Import.State)
+	assert.Equal(t, contactimport.ProgressStateReady, ready.Import.ProgressState)
+	assert.Equal(t, contactimport.ProgressStateRunning, ran.Import.ProgressState)
 	created := visitsFields(t, env)
 	createdTypes := lo.Map(created, func(f *ent.CustomField, _ int) customfield.Type { return f.Type })
 	assert.Equal(t, []customfield.Type{customfield.TypeNumber}, createdTypes, "the field is created when the import runs")
@@ -105,7 +105,7 @@ func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *tes
 
 	require.ErrorIs(t, refused, contacts.ErrCustomFieldKeyTaken)
 	assert.Equal(t, customfield.TypeString, field.Type)
-	assert.Equal(t, contactimport.StateReady, ready.Import.State)
+	assert.Equal(t, contactimport.ProgressStateReady, ready.Import.ProgressState)
 }
 
 // The proposal for an export asks no more than its Member's Role holds: without

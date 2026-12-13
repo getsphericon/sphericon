@@ -14,14 +14,14 @@ model SetTrackingDomainInput {
 /** What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
  * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
  * the links already sent and the snippet already installed on it, until its CNAME leaves the edge */
-enum TrackingDomainRole {
+enum TrackingDomainRotationState {
   current,
   replacement,
   retired,
 }
 
-/** State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers */
-enum TrackingState {
+/** Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers */
+enum TrackingDomainServingState {
   pending,
   dns_verified,
   serving,
@@ -47,8 +47,8 @@ model CnameRecord {
 const ExampleTrackingDomain: TrackingDomainResource = #{
   id: "5301",
   host: "t.example.com",
-  role: TrackingDomainRole.current,
-  state: TrackingState.serving,
+  rotationState: TrackingDomainRotationState.current,
+  servingState: TrackingDomainServingState.serving,
   record: #{
     type: "CNAME",
     host: "t.example.com",
@@ -61,7 +61,7 @@ const ExampleTrackingDomain: TrackingDomainResource = #{
   },
   servedAt: "2026-03-02T12:00:00Z",
   lastCheckedAt: "2026-03-14T09:30:00Z",
-  stateChangedAt: "2026-03-02T12:00:00Z",
+  servingStateChangedAt: "2026-03-02T12:00:00Z",
   createdAt: "2026-03-01T10:00:00Z",
   updatedAt: "2026-03-14T09:30:00Z",
 };
@@ -76,10 +76,10 @@ model TrackingDomainResource {
   host: string;
 
   /** What the host does for the Workspace */
-  role: TrackingDomainRole;
+  rotationState: TrackingDomainRotationState;
 
-  /** Where the host's verification stands */
-  state: TrackingState;
+  /** Where the host is on its way to serving */
+  servingState: TrackingDomainServingState;
 
   /** Why the host is not advancing; absent when nothing holds it back */
   reason?: TrackingReason;
@@ -97,8 +97,8 @@ model TrackingDomainResource {
   /** When the host was most recently checked (null = never) */
   lastCheckedAt: Timestamp | null;
 
-  /** When the state most recently changed (null = never) */
-  stateChangedAt: Timestamp | null;
+  /** When the serving state most recently changed (null = never) */
+  servingStateChangedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

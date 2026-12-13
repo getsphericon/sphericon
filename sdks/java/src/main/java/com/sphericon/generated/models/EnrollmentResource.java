@@ -144,8 +144,8 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("keyValue", (n) -> { this.setKeyValue(n.getStringValue()); });
         deserializerMap.put("occurrence", (n) -> { this.setOccurrence(n.getObjectValue(EnrollmentOccurrence::createFromDiscriminatorValue)); });
         deserializerMap.put("ordinal", (n) -> { this.setOrdinal(n.getIntegerValue()); });
+        deserializerMap.put("progressState", (n) -> { this.setProgressState(n.getEnumValue(EnrollmentProgressState::forValue)); });
         deserializerMap.put("resumeAt", (n) -> { this.setResumeAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(EnrollmentStatus::forValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -190,20 +190,20 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("ordinal");
     }
     /**
+     * Gets the progressState property value. Where the Enrollment is
+     * @return a {@link EnrollmentProgressState}
+     */
+    @jakarta.annotation.Nullable
+    public EnrollmentProgressState getProgressState() {
+        return this.backingStore.get("progressState");
+    }
+    /**
      * Gets the resumeAt property value. When the wait the Enrollment stands on is due: a wait Step&apos;s, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
      * @return a {@link OffsetDateTime}
      */
     @jakarta.annotation.Nullable
     public OffsetDateTime getResumeAt() {
         return this.backingStore.get("resumeAt");
-    }
-    /**
-     * Gets the status property value. Where the Enrollment is
-     * @return a {@link EnrollmentStatus}
-     */
-    @jakarta.annotation.Nullable
-    public EnrollmentStatus getStatus() {
-        return this.backingStore.get("status");
     }
     /**
      * Gets the updatedAt property value. Last update timestamp
@@ -232,8 +232,8 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeStringValue("keyValue", this.getKeyValue());
         writer.writeObjectValue("occurrence", this.getOccurrence());
         writer.writeIntegerValue("ordinal", this.getOrdinal());
+        writer.writeEnumValue("progressState", this.getProgressState());
         writer.writeOffsetDateTimeValue("resumeAt", this.getResumeAt());
-        writer.writeEnumValue("status", this.getStatus());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -344,18 +344,18 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("ordinal", value);
     }
     /**
+     * Sets the progressState property value. Where the Enrollment is
+     * @param value Value to set for the progressState property.
+     */
+    public void setProgressState(@jakarta.annotation.Nullable final EnrollmentProgressState value) {
+        this.backingStore.set("progressState", value);
+    }
+    /**
      * Sets the resumeAt property value. When the wait the Enrollment stands on is due: a wait Step&apos;s, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
      * @param value Value to set for the resumeAt property.
      */
     public void setResumeAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("resumeAt", value);
-    }
-    /**
-     * Sets the status property value. Where the Enrollment is
-     * @param value Value to set for the status property.
-     */
-    public void setStatus(@jakarta.annotation.Nullable final EnrollmentStatus value) {
-        this.backingStore.set("status", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp

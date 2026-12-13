@@ -83,16 +83,16 @@ func (_u *StaffInvitationUpdate) ClearActivationURLEncrypted() *StaffInvitationU
 	return _u
 }
 
-// SetDeliveryStatus sets the "delivery_status" field.
-func (_u *StaffInvitationUpdate) SetDeliveryStatus(v staffinvitation.DeliveryStatus) *StaffInvitationUpdate {
-	_u.mutation.SetDeliveryStatus(v)
+// SetDeliveryState sets the "delivery_state" field.
+func (_u *StaffInvitationUpdate) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationUpdate {
+	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
-// SetNillableDeliveryStatus sets the "delivery_status" field if the given value is not nil.
-func (_u *StaffInvitationUpdate) SetNillableDeliveryStatus(v *staffinvitation.DeliveryStatus) *StaffInvitationUpdate {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (_u *StaffInvitationUpdate) SetNillableDeliveryState(v *staffinvitation.DeliveryState) *StaffInvitationUpdate {
 	if v != nil {
-		_u.SetDeliveryStatus(*v)
+		_u.SetDeliveryState(*v)
 	}
 	return _u
 }
@@ -239,9 +239,9 @@ func (_u *StaffInvitationUpdate) check() error {
 			return &ValidationError{Name: "token_hash", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.token_hash": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.DeliveryStatus(); ok {
-		if err := staffinvitation.DeliveryStatusValidator(v); err != nil {
-			return &ValidationError{Name: "delivery_status", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.delivery_status": %w`, err)}
+	if v, ok := _u.mutation.DeliveryState(); ok {
+		if err := staffinvitation.DeliveryStateValidator(v); err != nil {
+			return &ValidationError{Name: "delivery_state", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.delivery_state": %w`, err)}
 		}
 	}
 	return nil
@@ -285,8 +285,8 @@ func (_u *StaffInvitationUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.ActivationURLEncryptedCleared() {
 		_spec.ClearField(staffinvitation.FieldActivationURLEncrypted, field.TypeString)
 	}
-	if value, ok := _u.mutation.DeliveryStatus(); ok {
-		_spec.SetField(staffinvitation.FieldDeliveryStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.DeliveryState(); ok {
+		_spec.SetField(staffinvitation.FieldDeliveryState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(staffinvitation.FieldExpiresAt, field.TypeTime, value)
@@ -389,16 +389,16 @@ func (_u *StaffInvitationUpdateOne) ClearActivationURLEncrypted() *StaffInvitati
 	return _u
 }
 
-// SetDeliveryStatus sets the "delivery_status" field.
-func (_u *StaffInvitationUpdateOne) SetDeliveryStatus(v staffinvitation.DeliveryStatus) *StaffInvitationUpdateOne {
-	_u.mutation.SetDeliveryStatus(v)
+// SetDeliveryState sets the "delivery_state" field.
+func (_u *StaffInvitationUpdateOne) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationUpdateOne {
+	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
-// SetNillableDeliveryStatus sets the "delivery_status" field if the given value is not nil.
-func (_u *StaffInvitationUpdateOne) SetNillableDeliveryStatus(v *staffinvitation.DeliveryStatus) *StaffInvitationUpdateOne {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (_u *StaffInvitationUpdateOne) SetNillableDeliveryState(v *staffinvitation.DeliveryState) *StaffInvitationUpdateOne {
 	if v != nil {
-		_u.SetDeliveryStatus(*v)
+		_u.SetDeliveryState(*v)
 	}
 	return _u
 }
@@ -558,9 +558,9 @@ func (_u *StaffInvitationUpdateOne) check() error {
 			return &ValidationError{Name: "token_hash", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.token_hash": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.DeliveryStatus(); ok {
-		if err := staffinvitation.DeliveryStatusValidator(v); err != nil {
-			return &ValidationError{Name: "delivery_status", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.delivery_status": %w`, err)}
+	if v, ok := _u.mutation.DeliveryState(); ok {
+		if err := staffinvitation.DeliveryStateValidator(v); err != nil {
+			return &ValidationError{Name: "delivery_state", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.delivery_state": %w`, err)}
 		}
 	}
 	return nil
@@ -621,8 +621,8 @@ func (_u *StaffInvitationUpdateOne) sqlSave(ctx context.Context) (_node *StaffIn
 	if _u.mutation.ActivationURLEncryptedCleared() {
 		_spec.ClearField(staffinvitation.FieldActivationURLEncrypted, field.TypeString)
 	}
-	if value, ok := _u.mutation.DeliveryStatus(); ok {
-		_spec.SetField(staffinvitation.FieldDeliveryStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.DeliveryState(); ok {
+		_spec.SetField(staffinvitation.FieldDeliveryState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(staffinvitation.FieldExpiresAt, field.TypeTime, value)

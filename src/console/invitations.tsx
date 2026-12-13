@@ -22,7 +22,7 @@ import {
   staffInvitationsListOptions,
   staffInvitationsReissueMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { StaffInvitationDeliveryStatus, StaffPermission } from '../generated/staff/types.gen.ts'
+import { StaffInvitationDeliveryState, StaffPermission } from '../generated/staff/types.gen.ts'
 import type {
   StaffInvitationInput,
   StaffInvitationIssued,
@@ -104,9 +104,9 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
     ...listOptions,
     refetchInterval: ({ state }) =>
       state.data?.items.some(
-        ({ deliveryStatus, expiresAt }) =>
-          (deliveryStatus === StaffInvitationDeliveryStatus.QUEUED ||
-            deliveryStatus === StaffInvitationDeliveryStatus.FAILED) &&
+        ({ deliveryState, expiresAt }) =>
+          (deliveryState === StaffInvitationDeliveryState.QUEUED ||
+            deliveryState === StaffInvitationDeliveryState.FAILED) &&
           Date.parse(expiresAt) > Date.now(),
       )
         ? 5000
@@ -122,7 +122,7 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
       details: [t(($) => $.console.invitations.delivery.failedDescription)],
     },
   } satisfies Record<
-    StaffInvitationDeliveryStatus,
+    StaffInvitationDeliveryState,
     {
       label: string
       color: string
@@ -187,7 +187,7 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
             id: 'delivery',
             header: t(($) => $.console.invitations.delivery.title),
             cell: ({ row: { original: invitation } }) => {
-              const { label: statusLabel, ...badge } = deliveryLabels[invitation.deliveryStatus]
+              const { label: statusLabel, ...badge } = deliveryLabels[invitation.deliveryState]
               return <DetailsBadge {...badge}>{statusLabel}</DetailsBadge>
             },
           },

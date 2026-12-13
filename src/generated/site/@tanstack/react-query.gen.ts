@@ -2900,7 +2900,7 @@ export const siteBroadcastsSendMutation = (options?: Partial<Options<SiteBroadca
 export const siteBroadcastsUnarchiveMutationKey = (options?: Partial<Options<SiteBroadcastsUnarchiveData>>) => createMutationKey('siteBroadcastsUnarchive', options, ['Site Broadcasts']);
 
 /**
- * Bring an archived broadcast back to the list, in the status it had
+ * Bring an archived broadcast back to the list, in the send state it had
  */
 export const siteBroadcastsUnarchiveMutation = (options?: Partial<Options<SiteBroadcastsUnarchiveData>>): UseMutationOptions<SiteBroadcastsUnarchiveResponse, SiteBroadcastsUnarchiveError, Options<SiteBroadcastsUnarchiveData>> => {
   const mutationOptions: UseMutationOptions<SiteBroadcastsUnarchiveResponse, SiteBroadcastsUnarchiveError, Options<SiteBroadcastsUnarchiveData>> = {
@@ -3160,7 +3160,7 @@ export const siteContactImportsUploadMutation = (options?: Partial<Options<SiteC
 export const siteContactImportsGetQueryKey = (options: Options<SiteContactImportsGetData>) => createQueryKey('siteContactImportsGet', options, false, ['Site Contact Imports']);
 
 /**
- * Read an import: its state, its mapping and how far its run is
+ * Read an import: its progress state, its mapping and how far its run is
  */
 export const siteContactImportsGetOptions = (options: Options<SiteContactImportsGetData>) => queryOptions<SiteContactImportsGetResponse, SiteContactImportsGetError, SiteContactImportsGetResponse, ReturnType<typeof siteContactImportsGetQueryKey>>({
   queryFn: async ({ queryKey, signal }) => {
@@ -6057,7 +6057,7 @@ export const siteTrackingDomainsSetMutation = (options?: Partial<Options<SiteTra
 export const siteTrackingDomainsRemoveMutationKey = (options?: Partial<Options<SiteTrackingDomainsRemoveData>>) => createMutationKey('siteTrackingDomainsRemove', options, ['Site Tracking Domains']);
 
 /**
- * Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.
+ * Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.
  */
 export const siteTrackingDomainsRemoveMutation = (options?: Partial<Options<SiteTrackingDomainsRemoveData>>): UseMutationOptions<SiteTrackingDomainsRemoveResponse, SiteTrackingDomainsRemoveError, Options<SiteTrackingDomainsRemoveData>> => {
   const mutationOptions: UseMutationOptions<SiteTrackingDomainsRemoveResponse, SiteTrackingDomainsRemoveError, Options<SiteTrackingDomainsRemoveData>> = {

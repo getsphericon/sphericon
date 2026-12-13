@@ -224,6 +224,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("revenuePerRecipient", value); }
         }
 #endif
+        /// <summary>Where the broadcast is in its sending</summary>
+        public global::Sphericon.Generated.Models.BroadcastSendState? SendState
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastSendState?>("sendState"); }
+            set { BackingStore?.Set("sendState", value); }
+        }
         /// <summary>Messages handed to the provider</summary>
         public int? SentCount
         {
@@ -267,12 +273,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<int?>("skippedCount"); }
             set { BackingStore?.Set("skippedCount", value); }
-        }
-        /// <summary>Lifecycle status</summary>
-        public global::Sphericon.Generated.Models.BroadcastStatus? Status
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastStatus?>("status"); }
-            set { BackingStore?.Set("status", value); }
         }
         /// <summary>Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -361,11 +361,11 @@ namespace Sphericon.Generated.Models
                 { "recipientsTotal", n => { RecipientsTotal = n.GetIntValue(); } },
                 { "revenue", n => { Revenue = n.GetObjectValue<global::Sphericon.Generated.Models.MessageRevenue>(global::Sphericon.Generated.Models.MessageRevenue.CreateFromDiscriminatorValue); } },
                 { "revenuePerRecipient", n => { RevenuePerRecipient = n.GetObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>(global::Sphericon.Generated.Models.RevenuePerRecipient.CreateFromDiscriminatorValue); } },
+                { "sendState", n => { SendState = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>(); } },
                 { "sentCount", n => { SentCount = n.GetIntValue(); } },
                 { "singleZoneCount", n => { SingleZoneCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount.CreateFromDiscriminatorValue); } },
                 { "skippedByReason", n => { SkippedByReason = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>(global::Sphericon.Generated.Models.SkippedReasonCount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "skippedCount", n => { SkippedCount = n.GetIntValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>(); } },
                 { "undeliveredCount", n => { UndeliveredCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount.CreateFromDiscriminatorValue); } },
                 { "unsubscribedCount", n => { UnsubscribedCount = n.GetIntValue(); } },
                 { "untrackedCount", n => { UntrackedCount = n.GetIntValue(); } },
@@ -396,11 +396,11 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("recipientsTotal", RecipientsTotal);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageRevenue>("revenue", Revenue);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>("revenuePerRecipient", RevenuePerRecipient);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>("sendState", SendState);
             writer.WriteIntValue("sentCount", SentCount);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount>("singleZoneCount", SingleZoneCount);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>("skippedByReason", SkippedByReason);
             writer.WriteIntValue("skippedCount", SkippedCount);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>("status", Status);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount>("undeliveredCount", UndeliveredCount);
             writer.WriteIntValue("unsubscribedCount", UnsubscribedCount);
             writer.WriteIntValue("untrackedCount", UntrackedCount);

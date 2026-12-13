@@ -214,10 +214,10 @@ function AutomationReportContent() {
           ),
         },
         {
-          accessorKey: 'status',
+          accessorKey: 'progressState',
           header: t(($) => $.automations.statusLabel),
           cell: ({ row: { original: record } }) =>
-            t(($) => $.automations.enrollmentStatus[record.status]),
+            t(($) => $.automations.enrollmentStatus[record.progressState]),
         },
         {
           accessorKey: 'createdAt',

@@ -312,41 +312,41 @@ func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) 
 	}
 	return broadcastsLocalScheduleInput
 }
-func (c *InputsImpl) BroadcastStatus(source site.BroadcastStatus) broadcast.Status {
-	var broadcastStatus broadcast.Status
+func (c *InputsImpl) BroadcastStatus(source site.BroadcastSendState) broadcast.SendState {
+	var broadcastSendState broadcast.SendState
 	switch source {
-	case site.BroadcastStatusCancelled:
-		broadcastStatus = broadcast.StatusCancelled
-	case site.BroadcastStatusDraft:
-		broadcastStatus = broadcast.StatusDraft
-	case site.BroadcastStatusFailed:
-		broadcastStatus = broadcast.StatusFailed
-	case site.BroadcastStatusScheduled:
-		broadcastStatus = broadcast.StatusScheduled
-	case site.BroadcastStatusSending:
-		broadcastStatus = broadcast.StatusSending
-	case site.BroadcastStatusSent:
-		broadcastStatus = broadcast.StatusSent
+	case site.BroadcastSendStateCancelled:
+		broadcastSendState = broadcast.SendStateCancelled
+	case site.BroadcastSendStateDraft:
+		broadcastSendState = broadcast.SendStateDraft
+	case site.BroadcastSendStateFailed:
+		broadcastSendState = broadcast.SendStateFailed
+	case site.BroadcastSendStateScheduled:
+		broadcastSendState = broadcast.SendStateScheduled
+	case site.BroadcastSendStateSending:
+		broadcastSendState = broadcast.SendStateSending
+	case site.BroadcastSendStateSent:
+		broadcastSendState = broadcast.SendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return broadcastStatus
+	return broadcastSendState
 }
-func (c *InputsImpl) BroadcastStatuses(source []site.BroadcastStatus) []broadcast.Status {
-	var broadcastStatusList []broadcast.Status
+func (c *InputsImpl) BroadcastStatuses(source []site.BroadcastSendState) []broadcast.SendState {
+	var broadcastSendStateList []broadcast.SendState
 	if source != nil {
-		broadcastStatusList = make([]broadcast.Status, len(source))
+		broadcastSendStateList = make([]broadcast.SendState, len(source))
 		for i := 0; i < len(source); i++ {
-			broadcastStatusList[i] = c.BroadcastStatus(source[i])
+			broadcastSendStateList[i] = c.BroadcastStatus(source[i])
 		}
 	}
-	return broadcastStatusList
+	return broadcastSendStateList
 }
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
 	broadcastsListFilter.Search = stringIn(source.Search)
-	broadcastsListFilter.Statuses = c.BroadcastStatuses(source.Status)
+	broadcastsListFilter.SendStates = c.BroadcastStatuses(source.SendState)
 	if source.Channel != nil {
 		broadcastsListFilter.Channels = make([]channels.Channel, len(source.Channel))
 		for i := 0; i < len(source.Channel); i++ {
@@ -859,7 +859,7 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
 	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsEnrollmentsFilter.Status = enrollmentStatusIn(source.Status)
+	automationsEnrollmentsFilter.ProgressState = enrollmentStatusIn(source.ProgressState)
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
@@ -1872,29 +1872,29 @@ func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.In
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter
 	outboundmessagesTransactionalListFilter.Search = stringIn(source.Search)
-	if source.Status != nil {
-		outboundmessagesTransactionalListFilter.Statuses = make([]outboundmessage.Status, len(source.Status))
-		for i := 0; i < len(source.Status); i++ {
-			outboundmessagesTransactionalListFilter.Statuses[i] = c.TransactionalStatus(source.Status[i])
+	if source.DeliveryState != nil {
+		outboundmessagesTransactionalListFilter.DeliveryStates = make([]outboundmessage.DeliveryState, len(source.DeliveryState))
+		for i := 0; i < len(source.DeliveryState); i++ {
+			outboundmessagesTransactionalListFilter.DeliveryStates[i] = c.TransactionalStatus(source.DeliveryState[i])
 		}
 	}
 	return outboundmessagesTransactionalListFilter
 }
-func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailStatus) outboundmessage.Status {
-	var outboundmessageStatus outboundmessage.Status
+func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliveryState) outboundmessage.DeliveryState {
+	var outboundmessageDeliveryState outboundmessage.DeliveryState
 	switch source {
-	case site.SiteTransactionalEmailStatusFailed:
-		outboundmessageStatus = outboundmessage.StatusFailed
-	case site.SiteTransactionalEmailStatusPending:
-		outboundmessageStatus = outboundmessage.StatusPending
-	case site.SiteTransactionalEmailStatusSent:
-		outboundmessageStatus = outboundmessage.StatusSent
-	case site.SiteTransactionalEmailStatusSuppressed:
-		outboundmessageStatus = outboundmessage.StatusSkipped
+	case site.SiteTransactionalEmailDeliveryStateFailed:
+		outboundmessageDeliveryState = outboundmessage.DeliveryStateFailed
+	case site.SiteTransactionalEmailDeliveryStatePending:
+		outboundmessageDeliveryState = outboundmessage.DeliveryStatePending
+	case site.SiteTransactionalEmailDeliveryStateSent:
+		outboundmessageDeliveryState = outboundmessage.DeliveryStateSent
+	case site.SiteTransactionalEmailDeliveryStateSuppressed:
+		outboundmessageDeliveryState = outboundmessage.DeliveryStateSkipped
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return outboundmessageStatus
+	return outboundmessageDeliveryState
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput

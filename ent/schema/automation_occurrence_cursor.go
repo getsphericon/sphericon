@@ -36,11 +36,11 @@ func (AutomationOccurrenceCursor) Fields() []ent.Field {
 		// The start of the active span of the live version (decision 1 of #1613): the later of the
 		// Automation's activation and the Publish of its live version, on the Instance clock. No
 		// occurrence before it enrolls anyone or is missed.
-		field.Time("span_start").
+		field.Time("span_started_at").
 			Annotations(Machine()),
 		// The watermark: the moment, on the Instance clock, up to which the occurrences are decided.
-		// It starts at span_start and moves to each tick's now.
-		field.Time("decided_through").
+		// It starts at span_started_at and moves to each tick's now.
+		field.Time("decided_through_at").
 			Annotations(Machine()),
 		// The Workspace time zone the last tick read the occurrences in; nil before the first tick
 		// and for a Workspace whose zone is unset (UTC). A tick that finds another zone rescans the

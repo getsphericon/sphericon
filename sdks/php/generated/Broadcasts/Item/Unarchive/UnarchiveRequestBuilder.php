@@ -31,7 +31,7 @@ class UnarchiveRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Bring an archived broadcast back to the list, in the status it had
+     * Bring an archived broadcast back to the list, in the send state it had
      * @param UnarchiveRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<BroadcastSummary|null>
      * @throws Exception
@@ -45,7 +45,7 @@ class UnarchiveRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Bring an archived broadcast back to the list, in the status it had
+     * Bring an archived broadcast back to the list, in the send state it had
      * @param UnarchiveRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

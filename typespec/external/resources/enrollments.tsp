@@ -20,8 +20,8 @@ namespace Enrollments {
 
     ...CursorQuery,
 
-    /** Only Enrollments in this status */
-    @query status?: EnrollmentStatus,
+    /** Only Enrollments in this progress state */
+    @query progressState?: EnrollmentProgressState,
   ): RateLimited<EnrollmentList> | ApiProblem;
 
   /** Get one Enrollment of an Automation. Needs the enrollments:read scope. */
@@ -65,7 +65,7 @@ const enrollmentExample: EnrollmentResource = #{
   id: "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
   automationId: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
   contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
-  status: EnrollmentStatus.active,
+  progressState: EnrollmentProgressState.active,
   ordinal: 1,
   awaited: #[],
   http: #[],

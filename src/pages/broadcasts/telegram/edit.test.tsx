@@ -253,7 +253,7 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsSchedule(
-      recording(schedules, broadcastSummary({ channel: 'telegram', status: 'scheduled' })),
+      recording(schedules, broadcastSummary({ channel: 'telegram', sendState: 'scheduled' })),
     ),
   )
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)

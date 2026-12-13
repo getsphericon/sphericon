@@ -97,7 +97,7 @@ async function renderMapping(
           ? { 'columns[1].dateFormat': ['Choose the date format.'] }
           : refuse(body)
       return errors === undefined
-        ? HttpResponse.json({ ...UPLOADED, state: 'ready', mapping: body })
+        ? HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: body })
         : problem(400, { title: 'Unprocessable', errors })
     }),
     handleSiteContactImportsPreview({ body: PREVIEW }),

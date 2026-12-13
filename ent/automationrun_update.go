@@ -53,16 +53,16 @@ func (_u *AutomationRunUpdate) SetNillableContactID(v *int64) *AutomationRunUpda
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *AutomationRunUpdate) SetStatus(v automationrun.Status) *AutomationRunUpdate {
-	_u.mutation.SetStatus(v)
+// SetProgressState sets the "progress_state" field.
+func (_u *AutomationRunUpdate) SetProgressState(v automationrun.ProgressState) *AutomationRunUpdate {
+	_u.mutation.SetProgressState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableStatus(v *automationrun.Status) *AutomationRunUpdate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunUpdate {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetProgressState(*v)
 	}
 	return _u
 }
@@ -324,9 +324,9 @@ func (_u *AutomationRunUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AutomationRunUpdate) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := automationrun.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.status": %w`, err)}
+	if v, ok := _u.mutation.ProgressState(); ok {
+		if err := automationrun.ProgressStateValidator(v); err != nil {
+			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.progress_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.DeferralCause(); ok {
@@ -375,8 +375,8 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(automationrun.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.ProgressState(); ok {
+		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
 	}
 	if _u.mutation.EventActionCleared() {
 		_spec.ClearField(automationrun.FieldEventAction, field.TypeString)
@@ -560,16 +560,16 @@ func (_u *AutomationRunUpdateOne) SetNillableContactID(v *int64) *AutomationRunU
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *AutomationRunUpdateOne) SetStatus(v automationrun.Status) *AutomationRunUpdateOne {
-	_u.mutation.SetStatus(v)
+// SetProgressState sets the "progress_state" field.
+func (_u *AutomationRunUpdateOne) SetProgressState(v automationrun.ProgressState) *AutomationRunUpdateOne {
+	_u.mutation.SetProgressState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableStatus(v *automationrun.Status) *AutomationRunUpdateOne {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunUpdateOne {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetProgressState(*v)
 	}
 	return _u
 }
@@ -844,9 +844,9 @@ func (_u *AutomationRunUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AutomationRunUpdateOne) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := automationrun.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.status": %w`, err)}
+	if v, ok := _u.mutation.ProgressState(); ok {
+		if err := automationrun.ProgressStateValidator(v); err != nil {
+			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.progress_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.DeferralCause(); ok {
@@ -912,8 +912,8 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(automationrun.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.ProgressState(); ok {
+		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
 	}
 	if _u.mutation.EventActionCleared() {
 		_spec.ClearField(automationrun.FieldEventAction, field.TypeString)

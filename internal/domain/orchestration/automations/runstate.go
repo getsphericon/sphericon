@@ -59,20 +59,20 @@ func failureOfDelivery(sendErr error) failure {
 // machine is the Enrollment's table over its stored status. A move out of `active` ends it at
 // endedAt; extra adds fields to the write.
 func machine(s *ent.Scoped, runID int64, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) *stateless.StateMachine {
-	m := lifecycle.New(lifecycle.Storage[automationrun.Status]{
-		Read: func(ctx context.Context) (automationrun.Status, error) {
+	m := lifecycle.New(lifecycle.Storage[automationrun.ProgressState]{
+		Read: func(ctx context.Context) (automationrun.ProgressState, error) {
 			run, err := s.AutomationRun().Get(ctx, runID)
 			if err != nil {
 				return "", err
 			}
-			return run.Status, nil
+			return run.ProgressState, nil
 		},
-		Write: func(ctx context.Context, from, to automationrun.Status) (bool, error) {
+		Write: func(ctx context.Context, from, to automationrun.ProgressState) (bool, error) {
 			// Every state but `active` is final, so this write is the Enrollment's one move out of
 			// it, and the moment it ended is stamped with it.
 			u := s.AutomationRun().Update().
-				Where(automationrun.ID(runID), automationrun.StatusEQ(from)).
-				SetStatus(to).
+				Where(automationrun.ID(runID), automationrun.ProgressStateEQ(from)).
+				SetProgressState(to).
 				SetEndedAt(endedAt).
 				ClearResumeAt().
 				ClearDeferredSince().
@@ -90,11 +90,11 @@ func machine(s *ent.Scoped, runID int64, endedAt time.Time, extra func(*ent.Auto
 // permitted configures m with the Enrollment's table: `active` moves to each end, and every other
 // state is final.
 func permitted(m *stateless.StateMachine) *stateless.StateMachine {
-	m.Configure(automationrun.StatusActive).
-		Permit(triggerComplete, automationrun.StatusCompleted).
-		Permit(triggerFail, automationrun.StatusFailed).
-		Permit(triggerExit, automationrun.StatusExited).
-		Permit(triggerReachGoal, automationrun.StatusGoalReached)
+	m.Configure(automationrun.ProgressStateActive).
+		Permit(triggerComplete, automationrun.ProgressStateCompleted).
+		Permit(triggerFail, automationrun.ProgressStateFailed).
+		Permit(triggerExit, automationrun.ProgressStateExited).
+		Permit(triggerReachGoal, automationrun.ProgressStateGoalReached)
 	return m
 }
 
@@ -184,8 +184,8 @@ func enrollmentChange(s *ent.Scoped, action string, run *ent.AutomationRun) *eve
 // move: a step that finds it exited, completed or failed stops quietly. The table reads the loaded
 // row, not the database again: a move that races this check loses its compare-and-swap anyway.
 func isActive(ctx context.Context, run *ent.AutomationRun) (bool, error) {
-	loaded := func(context.Context) (automationrun.Status, error) { return run.Status, nil }
-	return permitted(lifecycle.New(lifecycle.Storage[automationrun.Status]{Read: loaded})).CanFireCtx(ctx, triggerExit)
+	loaded := func(context.Context) (automationrun.ProgressState, error) { return run.ProgressState, nil }
+	return permitted(lifecycle.New(lifecycle.Storage[automationrun.ProgressState]{Read: loaded})).CanFireCtx(ctx, triggerExit)
 }
 
 // stale reports that err means the Enrollment is no longer there to move: another writer
@@ -202,7 +202,7 @@ func stale(err error) bool {
 // longer on from.
 func advanceRun(ctx context.Context, s *ent.Scoped, runID int64, from, to automationstep.ID, resumeAt *time.Time) error {
 	u := s.AutomationRun().Update().
-		Where(automationrun.ID(runID), automationrun.StatusEQ(automationrun.StatusActive), automationrun.CurrentStepID(from)).
+		Where(automationrun.ID(runID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive), automationrun.CurrentStepID(from)).
 		SetCurrentStepID(to).
 		ClearDeferredSince().
 		ClearDeferralCause()
@@ -234,7 +234,7 @@ type deferral struct {
 // Step clears it (advanceRun, machine).
 func deferRun(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID, d deferral) error {
 	n, err := s.AutomationRun().Update().
-		Where(automationrun.ID(runID), automationrun.StatusEQ(automationrun.StatusActive), automationrun.CurrentStepID(step)).
+		Where(automationrun.ID(runID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive), automationrun.CurrentStepID(step)).
 		SetDeferredSince(d.since).
 		SetDeferralCause(d.cause).
 		SetResumeAt(d.until).

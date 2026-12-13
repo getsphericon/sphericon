@@ -152,6 +152,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("segmentId", value); }
         }
 #endif
+        /// <summary>Where the broadcast is in its sending. Broadcasts created here are always drafts.</summary>
+        public global::Sphericon.Generated.Models.BroadcastSendState? SendState
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastSendState?>("sendState"); }
+            set { BackingStore?.Set("sendState", value); }
+        }
         /// <summary>When the broadcast finished sending</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -168,12 +174,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("sentAt", value); }
         }
 #endif
-        /// <summary>Lifecycle status. Broadcasts created here are always drafts.</summary>
-        public global::Sphericon.Generated.Models.BroadcastStatus? Status
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastStatus?>("status"); }
-            set { BackingStore?.Set("status", value); }
-        }
         /// <summary>Last update timestamp</summary>
         public DateTimeOffset? UpdatedAt
         {
@@ -216,8 +216,8 @@ namespace Sphericon.Generated.Models
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "scheduledAt", n => { ScheduledAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "segmentId", n => { SegmentId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
+                { "sendState", n => { SendState = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>(); } },
                 { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
-                { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -238,8 +238,8 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("scheduledAt", ScheduledAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("segmentId", SegmentId);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>("sendState", SendState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastStatus>("status", Status);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

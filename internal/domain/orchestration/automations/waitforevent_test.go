@@ -355,10 +355,10 @@ func TestArrivalAndTheTimeoutMoveTheEnrollmentOnce(t *testing.T) {
 func TestAnEventMatchingAFilteredGoalAndTheWaitReachesTheGoal(t *testing.T) {
 	for name, c := range map[string]struct {
 		status string
-		ends   automationrun.Status
+		ends   automationrun.ProgressState
 	}{
-		"paid":    {"paid", automationrun.StatusGoalReached},
-		"pending": {"pending", automationrun.StatusActive},
+		"paid":    {"paid", automationrun.ProgressStateGoalReached},
+		"pending": {"pending", automationrun.ProgressStateActive},
 	} {
 		t.Run(name, func(t *testing.T) {
 			goal := &eventmatcher.Matcher{Action: "order.created", Filter: propertyEq(t, "status", "paid")}
@@ -454,7 +454,7 @@ func TestAContactEnrolledAgainWaitsOnTheNewEnrollmentOnly(t *testing.T) {
 			firstNow := w.outcome(t, first)
 			assert.Equal(t, "arrived", firstNow, "the first Enrollment's wait is as it was")
 			firstStatus := statusOf(t, w.env, first)
-			assert.Equal(t, automationrun.StatusExited, firstStatus)
+			assert.Equal(t, automationrun.ProgressStateExited, firstStatus)
 		})
 	}
 }

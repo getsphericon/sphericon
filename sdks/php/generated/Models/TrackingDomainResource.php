@@ -85,10 +85,10 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
             'ownershipRecord' => fn(ParseNode $n) => $o->setOwnershipRecord($n->getObjectValue([DnsRecord::class, 'createFromDiscriminatorValue'])),
             'reason' => fn(ParseNode $n) => $o->setReason($n->getEnumValue(TrackingReason::class)),
             'record' => fn(ParseNode $n) => $o->setRecord($n->getObjectValue([CnameRecord::class, 'createFromDiscriminatorValue'])),
-            'role' => fn(ParseNode $n) => $o->setRole($n->getEnumValue(TrackingDomainRole::class)),
+            'rotationState' => fn(ParseNode $n) => $o->setRotationState($n->getEnumValue(TrackingDomainRotationState::class)),
             'servedAt' => fn(ParseNode $n) => $o->setServedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
-            'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(TrackingState::class)),
-            'stateChangedAt' => fn(ParseNode $n) => $o->setStateChangedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'servingState' => fn(ParseNode $n) => $o->setServingState($n->getEnumValue(TrackingDomainServingState::class)),
+            'servingStateChangedAt' => fn(ParseNode $n) => $o->setServingStateChangedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
@@ -166,15 +166,15 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the role property value. What the host does for the Workspace
-     * @return TrackingDomainRole|null
+     * Gets the rotationState property value. What the host does for the Workspace
+     * @return TrackingDomainRotationState|null
     */
-    public function getRole(): ?TrackingDomainRole {
-        $val = $this->getBackingStore()->get('role');
-        if (is_null($val) || $val instanceof TrackingDomainRole) {
+    public function getRotationState(): ?TrackingDomainRotationState {
+        $val = $this->getBackingStore()->get('rotationState');
+        if (is_null($val) || $val instanceof TrackingDomainRotationState) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'role'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'rotationState'");
     }
 
     /**
@@ -190,27 +190,27 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the state property value. Where the host's verification stands
-     * @return TrackingState|null
+     * Gets the servingState property value. Where the host is on its way to serving
+     * @return TrackingDomainServingState|null
     */
-    public function getState(): ?TrackingState {
-        $val = $this->getBackingStore()->get('state');
-        if (is_null($val) || $val instanceof TrackingState) {
+    public function getServingState(): ?TrackingDomainServingState {
+        $val = $this->getBackingStore()->get('servingState');
+        if (is_null($val) || $val instanceof TrackingDomainServingState) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'state'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'servingState'");
     }
 
     /**
-     * Gets the stateChangedAt property value. When the state most recently changed (null = never)
+     * Gets the servingStateChangedAt property value. When the serving state most recently changed (null = never)
      * @return Timestamp|null
     */
-    public function getStateChangedAt(): ?Timestamp {
-        $val = $this->getBackingStore()->get('stateChangedAt');
+    public function getServingStateChangedAt(): ?Timestamp {
+        $val = $this->getBackingStore()->get('servingStateChangedAt');
         if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'stateChangedAt'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'servingStateChangedAt'");
     }
 
     /**
@@ -237,10 +237,10 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
         $writer->writeObjectValue('ownershipRecord', $this->getOwnershipRecord());
         $writer->writeEnumValue('reason', $this->getReason());
         $writer->writeObjectValue('record', $this->getRecord());
-        $writer->writeEnumValue('role', $this->getRole());
+        $writer->writeEnumValue('rotationState', $this->getRotationState());
         $writer->writeObjectValue('servedAt', $this->getServedAt());
-        $writer->writeEnumValue('state', $this->getState());
-        $writer->writeObjectValue('stateChangedAt', $this->getStateChangedAt());
+        $writer->writeEnumValue('servingState', $this->getServingState());
+        $writer->writeObjectValue('servingStateChangedAt', $this->getServingStateChangedAt());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -318,11 +318,11 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the role property value. What the host does for the Workspace
-     * @param TrackingDomainRole|null $value Value to set for the role property.
+     * Sets the rotationState property value. What the host does for the Workspace
+     * @param TrackingDomainRotationState|null $value Value to set for the rotationState property.
     */
-    public function setRole(?TrackingDomainRole $value): void {
-        $this->getBackingStore()->set('role', $value);
+    public function setRotationState(?TrackingDomainRotationState $value): void {
+        $this->getBackingStore()->set('rotationState', $value);
     }
 
     /**
@@ -334,19 +334,19 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the state property value. Where the host's verification stands
-     * @param TrackingState|null $value Value to set for the state property.
+     * Sets the servingState property value. Where the host is on its way to serving
+     * @param TrackingDomainServingState|null $value Value to set for the servingState property.
     */
-    public function setState(?TrackingState $value): void {
-        $this->getBackingStore()->set('state', $value);
+    public function setServingState(?TrackingDomainServingState $value): void {
+        $this->getBackingStore()->set('servingState', $value);
     }
 
     /**
-     * Sets the stateChangedAt property value. When the state most recently changed (null = never)
-     * @param Timestamp|null $value Value to set for the stateChangedAt property.
+     * Sets the servingStateChangedAt property value. When the serving state most recently changed (null = never)
+     * @param Timestamp|null $value Value to set for the servingStateChangedAt property.
     */
-    public function setStateChangedAt(?Timestamp $value): void {
-        $this->getBackingStore()->set('stateChangedAt', $value);
+    public function setServingStateChangedAt(?Timestamp $value): void {
+        $this->getBackingStore()->set('servingStateChangedAt', $value);
     }
 
     /**

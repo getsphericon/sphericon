@@ -3,7 +3,7 @@
 - id: 1 # fixture: ContactImportAcmeDone
   membership_id: 1
   member_name: John
-  state: done
+  progress_state: done
   delimiter: comma
   header: '["email","first_name"]'
   size: 64
@@ -22,7 +22,7 @@
 - id: 2 # fixture: ContactImportGlobexUploaded
   membership_id: 2
   member_name: Jane
-  state: uploaded
+  progress_state: uploaded
   delimiter: semicolon
   header: '["email"]'
   size: 32

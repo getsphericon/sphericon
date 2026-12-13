@@ -50,10 +50,10 @@ func collected(contactID int64, action string, at time.Time, properties map[stri
 }
 
 // onlyRunOf is the status of the Contact's one Enrollment in the Automation.
-func onlyRunOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) automationrun.Status {
+func onlyRunOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) automationrun.ProgressState {
 	t.Helper()
 	run := onlyRun(t, env, automationID, contactID)
-	return run.Status
+	return run.ProgressState
 }
 
 // handLast hands the last stored Event of the action to the Automations again, as a redelivered
@@ -87,9 +87,9 @@ func TestATagGoalOnTheTriggersActionReachesTheGoalOnItsTagOnly(t *testing.T) {
 	handStored(t, env, c.ID, systemevent.ContactTagged, tagged(c.ID, "qualified"))
 	afterQualified := onlyRunOf(t, env, id, c.ID)
 
-	assert.Equal(t, automationrun.StatusActive, afterTheTrigger)
-	assert.Equal(t, automationrun.StatusActive, afterAnotherTag)
-	assert.Equal(t, automationrun.StatusGoalReached, afterQualified)
+	assert.Equal(t, automationrun.ProgressStateActive, afterTheTrigger)
+	assert.Equal(t, automationrun.ProgressStateActive, afterAnotherTag)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, afterQualified)
 }
 
 // A goal on the Trigger's own matcher means "did it again": the Event that began the Enrollment
@@ -108,9 +108,9 @@ func TestTheTriggeringEventNeverEndsItsEnrollment(t *testing.T) {
 	handStored(t, env, c.ID, "order.completed", collected(c.ID, "order.completed", time.Now(), nil))
 	again := onlyRunOf(t, env, id, c.ID)
 
-	assert.Equal(t, automationrun.StatusActive, asMade)
-	assert.Equal(t, automationrun.StatusActive, handledAgain)
-	assert.Equal(t, automationrun.StatusGoalReached, again)
+	assert.Equal(t, automationrun.ProgressStateActive, asMade)
+	assert.Equal(t, automationrun.ProgressStateActive, handledAgain)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, again)
 }
 
 // closing is an Automation on order.placed whose exits are order.closed where status is cancelled
@@ -132,12 +132,12 @@ func TestAnExitAndTheGoalOnOneActionEndByTheirFilters(t *testing.T) {
 	cases := []struct {
 		name       string
 		properties map[string]any
-		want       automationrun.Status
+		want       automationrun.ProgressState
 	}{
-		{"cancelled exits", map[string]any{"status": "cancelled"}, automationrun.StatusExited},
-		{"paid reaches the goal", map[string]any{"status": "paid"}, automationrun.StatusGoalReached},
-		{"pending ends nothing", map[string]any{"status": "pending"}, automationrun.StatusActive},
-		{"paid by phone matches both and reaches the goal", map[string]any{"status": "paid", "channel": "phone"}, automationrun.StatusGoalReached},
+		{"cancelled exits", map[string]any{"status": "cancelled"}, automationrun.ProgressStateExited},
+		{"paid reaches the goal", map[string]any{"status": "paid"}, automationrun.ProgressStateGoalReached},
+		{"pending ends nothing", map[string]any{"status": "pending"}, automationrun.ProgressStateActive},
+		{"paid by phone matches both and reaches the goal", map[string]any{"status": "paid", "channel": "phone"}, automationrun.ProgressStateGoalReached},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -160,12 +160,12 @@ func TestAnEnrollmentIsMadeEndedByTheFirstMatchingEventSinceItsTrigger(t *testin
 	cases := []struct {
 		name  string
 		since []map[string]any // the order.closed Events recorded since the trigger, in order
-		want  automationrun.Status
+		want  automationrun.ProgressState
 	}{
-		{"none matches", []map[string]any{{"status": "pending"}}, automationrun.StatusActive},
-		{"a pending order, then a paid one", []map[string]any{{"status": "pending"}, {"status": "paid"}}, automationrun.StatusGoalReached},
-		{"a cancelled order, then a paid one", []map[string]any{{"status": "cancelled"}, {"status": "paid"}}, automationrun.StatusExited},
-		{"one matching both", []map[string]any{{"status": "paid", "channel": "phone"}}, automationrun.StatusGoalReached},
+		{"none matches", []map[string]any{{"status": "pending"}}, automationrun.ProgressStateActive},
+		{"a pending order, then a paid one", []map[string]any{{"status": "pending"}, {"status": "paid"}}, automationrun.ProgressStateGoalReached},
+		{"a cancelled order, then a paid one", []map[string]any{{"status": "cancelled"}, {"status": "paid"}}, automationrun.ProgressStateExited},
+		{"one matching both", []map[string]any{{"status": "paid", "channel": "phone"}}, automationrun.ProgressStateGoalReached},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -236,7 +236,7 @@ func TestTheEventARuleFiredOnNeverEndsTheEnrollmentItMade(t *testing.T) {
 	handStored(t, env, c.ID, "order.completed", collected(c.ID, "order.completed", time.Now(), nil))
 	again := onlyRunOf(t, env, id, c.ID)
 
-	assert.Equal(t, automationrun.StatusActive, asMade)
-	assert.Equal(t, automationrun.StatusActive, handledAgain)
-	assert.Equal(t, automationrun.StatusGoalReached, again)
+	assert.Equal(t, automationrun.ProgressStateActive, asMade)
+	assert.Equal(t, automationrun.ProgressStateActive, handledAgain)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, again)
 }

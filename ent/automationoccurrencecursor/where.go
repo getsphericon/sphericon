@@ -75,14 +75,14 @@ func AutomationID(v int64) predicate.AutomationOccurrenceCursor {
 	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldAutomationID, v))
 }
 
-// SpanStart applies equality check predicate on the "span_start" field. It's identical to SpanStartEQ.
-func SpanStart(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSpanStart, v))
+// SpanStartedAt applies equality check predicate on the "span_started_at" field. It's identical to SpanStartedAtEQ.
+func SpanStartedAt(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSpanStartedAt, v))
 }
 
-// DecidedThrough applies equality check predicate on the "decided_through" field. It's identical to DecidedThroughEQ.
-func DecidedThrough(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldDecidedThrough, v))
+// DecidedThroughAt applies equality check predicate on the "decided_through_at" field. It's identical to DecidedThroughAtEQ.
+func DecidedThroughAt(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldDecidedThroughAt, v))
 }
 
 // WorkspaceZone applies equality check predicate on the "workspace_zone" field. It's identical to WorkspaceZoneEQ.
@@ -215,84 +215,84 @@ func AutomationIDNotIn(vs ...int64) predicate.AutomationOccurrenceCursor {
 	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldAutomationID, vs...))
 }
 
-// SpanStartEQ applies the EQ predicate on the "span_start" field.
-func SpanStartEQ(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSpanStart, v))
+// SpanStartedAtEQ applies the EQ predicate on the "span_started_at" field.
+func SpanStartedAtEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSpanStartedAt, v))
 }
 
-// SpanStartNEQ applies the NEQ predicate on the "span_start" field.
-func SpanStartNEQ(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldNEQ(FieldSpanStart, v))
+// SpanStartedAtNEQ applies the NEQ predicate on the "span_started_at" field.
+func SpanStartedAtNEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNEQ(FieldSpanStartedAt, v))
 }
 
-// SpanStartIn applies the In predicate on the "span_start" field.
-func SpanStartIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldIn(FieldSpanStart, vs...))
+// SpanStartedAtIn applies the In predicate on the "span_started_at" field.
+func SpanStartedAtIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldIn(FieldSpanStartedAt, vs...))
 }
 
-// SpanStartNotIn applies the NotIn predicate on the "span_start" field.
-func SpanStartNotIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldSpanStart, vs...))
+// SpanStartedAtNotIn applies the NotIn predicate on the "span_started_at" field.
+func SpanStartedAtNotIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldSpanStartedAt, vs...))
 }
 
-// SpanStartGT applies the GT predicate on the "span_start" field.
-func SpanStartGT(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldGT(FieldSpanStart, v))
+// SpanStartedAtGT applies the GT predicate on the "span_started_at" field.
+func SpanStartedAtGT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGT(FieldSpanStartedAt, v))
 }
 
-// SpanStartGTE applies the GTE predicate on the "span_start" field.
-func SpanStartGTE(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldGTE(FieldSpanStart, v))
+// SpanStartedAtGTE applies the GTE predicate on the "span_started_at" field.
+func SpanStartedAtGTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGTE(FieldSpanStartedAt, v))
 }
 
-// SpanStartLT applies the LT predicate on the "span_start" field.
-func SpanStartLT(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldLT(FieldSpanStart, v))
+// SpanStartedAtLT applies the LT predicate on the "span_started_at" field.
+func SpanStartedAtLT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLT(FieldSpanStartedAt, v))
 }
 
-// SpanStartLTE applies the LTE predicate on the "span_start" field.
-func SpanStartLTE(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldLTE(FieldSpanStart, v))
+// SpanStartedAtLTE applies the LTE predicate on the "span_started_at" field.
+func SpanStartedAtLTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLTE(FieldSpanStartedAt, v))
 }
 
-// DecidedThroughEQ applies the EQ predicate on the "decided_through" field.
-func DecidedThroughEQ(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldDecidedThrough, v))
+// DecidedThroughAtEQ applies the EQ predicate on the "decided_through_at" field.
+func DecidedThroughAtEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldDecidedThroughAt, v))
 }
 
-// DecidedThroughNEQ applies the NEQ predicate on the "decided_through" field.
-func DecidedThroughNEQ(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldNEQ(FieldDecidedThrough, v))
+// DecidedThroughAtNEQ applies the NEQ predicate on the "decided_through_at" field.
+func DecidedThroughAtNEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNEQ(FieldDecidedThroughAt, v))
 }
 
-// DecidedThroughIn applies the In predicate on the "decided_through" field.
-func DecidedThroughIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldIn(FieldDecidedThrough, vs...))
+// DecidedThroughAtIn applies the In predicate on the "decided_through_at" field.
+func DecidedThroughAtIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldIn(FieldDecidedThroughAt, vs...))
 }
 
-// DecidedThroughNotIn applies the NotIn predicate on the "decided_through" field.
-func DecidedThroughNotIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldDecidedThrough, vs...))
+// DecidedThroughAtNotIn applies the NotIn predicate on the "decided_through_at" field.
+func DecidedThroughAtNotIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldDecidedThroughAt, vs...))
 }
 
-// DecidedThroughGT applies the GT predicate on the "decided_through" field.
-func DecidedThroughGT(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldGT(FieldDecidedThrough, v))
+// DecidedThroughAtGT applies the GT predicate on the "decided_through_at" field.
+func DecidedThroughAtGT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGT(FieldDecidedThroughAt, v))
 }
 
-// DecidedThroughGTE applies the GTE predicate on the "decided_through" field.
-func DecidedThroughGTE(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldGTE(FieldDecidedThrough, v))
+// DecidedThroughAtGTE applies the GTE predicate on the "decided_through_at" field.
+func DecidedThroughAtGTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGTE(FieldDecidedThroughAt, v))
 }
 
-// DecidedThroughLT applies the LT predicate on the "decided_through" field.
-func DecidedThroughLT(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldLT(FieldDecidedThrough, v))
+// DecidedThroughAtLT applies the LT predicate on the "decided_through_at" field.
+func DecidedThroughAtLT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLT(FieldDecidedThroughAt, v))
 }
 
-// DecidedThroughLTE applies the LTE predicate on the "decided_through" field.
-func DecidedThroughLTE(v time.Time) predicate.AutomationOccurrenceCursor {
-	return predicate.AutomationOccurrenceCursor(sql.FieldLTE(FieldDecidedThrough, v))
+// DecidedThroughAtLTE applies the LTE predicate on the "decided_through_at" field.
+func DecidedThroughAtLTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLTE(FieldDecidedThroughAt, v))
 }
 
 // WorkspaceZoneEQ applies the EQ predicate on the "workspace_zone" field.

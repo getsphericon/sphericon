@@ -110,8 +110,8 @@ func TestScopedConditionalBulkUpdate(t *testing.T) {
 	t.Run("a claim wins once", func(t *testing.T) {
 		claim := func() int {
 			n, err := acmeScope.Broadcast().Update().
-				Where(broadcast.ID(fixtures.BroadcastScheduledID), broadcast.StatusEQ(broadcast.StatusScheduled)).
-				SetStatus(broadcast.StatusSending).
+				Where(broadcast.ID(fixtures.BroadcastScheduledID), broadcast.SendStateEQ(broadcast.SendStateScheduled)).
+				SetSendState(broadcast.SendStateSending).
 				SetSendingStartedAt(time.Now()).
 				Save(ctx)
 			require.NoError(t, err)
@@ -124,18 +124,18 @@ func TestScopedConditionalBulkUpdate(t *testing.T) {
 	t.Run("a foreign row is never claimed", func(t *testing.T) {
 		n, err := acmeScope.Broadcast().Update().
 			Where(broadcast.ID(fixtures.BroadcastGlobexID)).
-			SetStatus(broadcast.StatusSending).
+			SetSendState(broadcast.SendStateSending).
 			Save(ctx)
 		require.NoError(t, err)
 		assert.Zero(t, n)
 		got, err := env.Unscoped.Broadcast.Get(ctx, fixtures.BroadcastGlobexID)
 		require.NoError(t, err)
-		assert.NotEqual(t, broadcast.StatusSending, got.Status)
+		assert.NotEqual(t, broadcast.SendStateSending, got.SendState)
 	})
 
 	t.Run("update-by-id carries an extra fence", func(t *testing.T) {
 		err := acmeScope.Broadcast().UpdateOneID(fixtures.BroadcastDraftID).
-			Where(broadcast.StatusEQ(broadcast.StatusSent)).
+			Where(broadcast.SendStateEQ(broadcast.SendStateSent)).
 			SetName("fenced").
 			Exec(ctx)
 		assert.True(t, ent.IsNotFound(err))

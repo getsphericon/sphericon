@@ -78,7 +78,7 @@ export const automationsListQuery = (
 export const broadcastsListQuery = (
   workspaceId: string,
   search: Archivable &
-    Filters<Pick<Query<SiteBroadcastsListData>, 'search' | 'channel' | 'status'>>,
+    Filters<Pick<Query<SiteBroadcastsListData>, 'search' | 'channel' | 'sendState'>>,
 ) =>
   siteBroadcastsListOptions({
     path: { workspaceId },
@@ -87,7 +87,7 @@ export const broadcastsListQuery = (
       ...(search.archived && { archived: true }),
       ...searched(search),
       ...(search.channel && { channel: search.channel }),
-      ...(search.status && { status: search.status }),
+      ...(search.sendState && { sendState: search.sendState }),
     },
   })
 
@@ -144,7 +144,7 @@ export const failedEnrollmentsListQuery = (
     path: { workspaceId, automationId },
     query: {
       ...paging(search),
-      status: 'failed',
+      progressState: 'failed',
       withFailure: true,
       ...searched(search),
     },
@@ -234,14 +234,14 @@ export const templatesListQuery = (workspaceId: string, search: TextSearch) =>
 
 export const transactionalEmailsListQuery = (
   workspaceId: string,
-  search: Paged & Filters<Pick<Query<SiteTransactionalEmailsListData>, 'search' | 'status'>>,
+  search: Paged & Filters<Pick<Query<SiteTransactionalEmailsListData>, 'search' | 'deliveryState'>>,
 ) =>
   siteTransactionalEmailsListOptions({
     path: { workspaceId },
     query: {
       ...paging(search, 20),
       ...searched(search),
-      ...(search.status && { status: search.status }),
+      ...(search.deliveryState && { deliveryState: search.deliveryState }),
     },
   })
 

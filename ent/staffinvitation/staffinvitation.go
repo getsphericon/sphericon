@@ -26,8 +26,8 @@ const (
 	FieldTokenHash = "token_hash"
 	// FieldActivationURLEncrypted holds the string denoting the activation_url_encrypted field in the database.
 	FieldActivationURLEncrypted = "activation_url_encrypted"
-	// FieldDeliveryStatus holds the string denoting the delivery_status field in the database.
-	FieldDeliveryStatus = "delivery_status"
+	// FieldDeliveryState holds the string denoting the delivery_state field in the database.
+	FieldDeliveryState = "delivery_state"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
 	// FieldChallengeHash holds the string denoting the challenge_hash field in the database.
@@ -51,7 +51,7 @@ var Columns = []string{
 	FieldPermissions,
 	FieldTokenHash,
 	FieldActivationURLEncrypted,
-	FieldDeliveryStatus,
+	FieldDeliveryState,
 	FieldExpiresAt,
 	FieldChallengeHash,
 	FieldPasswordHash,
@@ -82,31 +82,31 @@ var (
 	TokenHashValidator func(string) error
 )
 
-// DeliveryStatus defines the type for the "delivery_status" enum field.
-type DeliveryStatus string
+// DeliveryState defines the type for the "delivery_state" enum field.
+type DeliveryState string
 
-// DeliveryStatusCopy is the default value of the DeliveryStatus enum.
-const DefaultDeliveryStatus = DeliveryStatusCopy
+// DeliveryStateCopy is the default value of the DeliveryState enum.
+const DefaultDeliveryState = DeliveryStateCopy
 
-// DeliveryStatus values.
+// DeliveryState values.
 const (
-	DeliveryStatusCopy   DeliveryStatus = "copy"
-	DeliveryStatusQueued DeliveryStatus = "queued"
-	DeliveryStatusSent   DeliveryStatus = "sent"
-	DeliveryStatusFailed DeliveryStatus = "failed"
+	DeliveryStateCopy   DeliveryState = "copy"
+	DeliveryStateQueued DeliveryState = "queued"
+	DeliveryStateSent   DeliveryState = "sent"
+	DeliveryStateFailed DeliveryState = "failed"
 )
 
-func (ds DeliveryStatus) String() string {
+func (ds DeliveryState) String() string {
 	return string(ds)
 }
 
-// DeliveryStatusValidator is a validator for the "delivery_status" field enum values. It is called by the builders before save.
-func DeliveryStatusValidator(ds DeliveryStatus) error {
+// DeliveryStateValidator is a validator for the "delivery_state" field enum values. It is called by the builders before save.
+func DeliveryStateValidator(ds DeliveryState) error {
 	switch ds {
-	case DeliveryStatusCopy, DeliveryStatusQueued, DeliveryStatusSent, DeliveryStatusFailed:
+	case DeliveryStateCopy, DeliveryStateQueued, DeliveryStateSent, DeliveryStateFailed:
 		return nil
 	default:
-		return fmt.Errorf("staffinvitation: invalid enum value for delivery_status field: %q", ds)
+		return fmt.Errorf("staffinvitation: invalid enum value for delivery_state field: %q", ds)
 	}
 }
 
@@ -143,9 +143,9 @@ func ByActivationURLEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivationURLEncrypted, opts...).ToFunc()
 }
 
-// ByDeliveryStatus orders the results by the delivery_status field.
-func ByDeliveryStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDeliveryStatus, opts...).ToFunc()
+// ByDeliveryState orders the results by the delivery_state field.
+func ByDeliveryState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeliveryState, opts...).ToFunc()
 }
 
 // ByExpiresAt orders the results by the expires_at field.
@@ -173,7 +173,7 @@ func ByChallengeExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChallengeExpiresAt, opts...).ToFunc()
 }
 
-// Values is every value of the DeliveryStatus enum, in the schema's order.
-func (DeliveryStatus) Values() []string {
+// Values is every value of the DeliveryState enum, in the schema's order.
+func (DeliveryState) Values() []string {
 	return []string{"copy", "queued", "sent", "failed"}
 }

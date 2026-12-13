@@ -114,7 +114,7 @@ func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 	done := importOf(t, env, id)
 
-	assert.Equal(t, contactimport.StateDone, done.Import.State)
+	assert.Equal(t, contactimport.ProgressStateDone, done.Import.ProgressState)
 	assert.Equal(t, 1500, done.Import.Processed)
 	assert.Equal(t, 1500, done.Import.Created)
 }
@@ -131,7 +131,7 @@ func TestARunTheSweepResumedIsCancelled(t *testing.T) {
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 
 	cancelled := importOf(t, env, id)
-	assert.Equal(t, contactimport.StateCancelled, cancelled.Import.State)
+	assert.Equal(t, contactimport.ProgressStateCancelled, cancelled.Import.ProgressState)
 }
 
 // A run whose job is still waiting or working is left to it: the sweep queues no second one.
@@ -160,6 +160,6 @@ func TestARunWhoseJobKeepsVanishingEndsFailed(t *testing.T) {
 	}
 
 	failed := importOf(t, env, id)
-	assert.Equal(t, contactimport.StateFailed, failed.Import.State)
+	assert.Equal(t, contactimport.ProgressStateFailed, failed.Import.ProgressState)
 	assert.Equal(t, contactimports.RunRecoveries, failed.Import.Recoveries)
 }

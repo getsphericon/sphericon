@@ -49,8 +49,8 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
   return {
     id: testId(1),
     host,
-    role: 'current',
-    state: 'pending',
+    rotationState: 'current',
+    servingState: 'pending',
     record: { type: 'CNAME', host, target: 'edge.sphericon.test' },
     ownershipRecord: {
       type: 'TXT',
@@ -59,7 +59,7 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
     },
     servedAt: null,
     lastCheckedAt: null,
-    stateChangedAt: null,
+    servingStateChangedAt: null,
     ...TIMESTAMPS,
     ...over,
   }
@@ -68,7 +68,7 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
 // Domains holds the DNS records of one sitting at the registrar (ADR 0220): the Sending domains and
 // the Tracking domain, each a section of its own.
 test('shows the Sending domains and the Tracking domain', async () => {
-  serveTrackingDomains([trackingDomain({ state: 'dns_verified' })])
+  serveTrackingDomains([trackingDomain({ servingState: 'dns_verified' })])
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
@@ -183,14 +183,19 @@ test('a member without tracking_domains:manage reads that no host is set', async
 
 test('shows the CNAME, a pending replacement and the retired hosts', async () => {
   serveTrackingDomains([
-    trackingDomain({ state: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
+    trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
     trackingDomain({
       id: testId(2),
       host: 'links.acme.test',
-      role: 'replacement',
+      rotationState: 'replacement',
       reason: 'host_taken',
     }),
-    trackingDomain({ id: testId(3), host: 'old.acme.test', role: 'retired', state: 'serving' }),
+    trackingDomain({
+      id: testId(3),
+      host: 'old.acme.test',
+      rotationState: 'retired',
+      servingState: 'serving',
+    }),
   ])
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
@@ -228,7 +233,9 @@ test('shows the CNAME, a pending replacement and the retired hosts', async () =>
 
 test('removing a host that served retires it after saying sent links keep working', async () => {
   const removed: string[] = []
-  serveTrackingDomains([trackingDomain({ state: 'serving', servedAt: '2026-01-02T00:00:00Z' })])
+  serveTrackingDomains([
+    trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
+  ])
   worker.use(
     handleSiteTrackingDomainsRemove(({ params }) => {
       removed.push(params.id)
@@ -252,7 +259,12 @@ test('removing a host that served retires it after saying sent links keep workin
 test('forgetting a retired host warns that its links stop working', async () => {
   const removed: string[] = []
   serveTrackingDomains([
-    trackingDomain({ id: testId(3), host: 'old.acme.test', role: 'retired', state: 'serving' }),
+    trackingDomain({
+      id: testId(3),
+      host: 'old.acme.test',
+      rotationState: 'retired',
+      servingState: 'serving',
+    }),
   ])
   worker.use(
     handleSiteTrackingDomainsRemove(({ params }) => {
@@ -274,7 +286,7 @@ test('forgetting a retired host warns that its links stop working', async () => 
 })
 
 test('a member without tracking_domains:manage sees the hosts but cannot change them', async () => {
-  serveTrackingDomains([trackingDomain({ state: 'pending' })], [])
+  serveTrackingDomains([trackingDomain({ servingState: 'pending' })], [])
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 

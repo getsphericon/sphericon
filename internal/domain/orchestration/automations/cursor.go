@@ -30,7 +30,7 @@ func cursorPosition(start, through time.Time) cursorAt {
 
 // positionOf is where the cursor stands.
 func positionOf(c *ent.AutomationOccurrenceCursor) cursorAt {
-	return cursorPosition(c.SpanStart, c.DecidedThrough)
+	return cursorPosition(c.SpanStartedAt, c.DecidedThroughAt)
 }
 
 // The moves of a cursor.
@@ -60,11 +60,11 @@ func moveCursor(ctx context.Context, s *ent.Scoped, id int64, move string, from,
 			upd := s.AutomationOccurrenceCursor().Update().
 				Where(
 					automationoccurrencecursor.ID(id),
-					automationoccurrencecursor.SpanStart(time.UnixMicro(from.spanStart)),
-					automationoccurrencecursor.DecidedThrough(time.UnixMicro(from.decidedThrough)),
+					automationoccurrencecursor.SpanStartedAt(time.UnixMicro(from.spanStart)),
+					automationoccurrencecursor.DecidedThroughAt(time.UnixMicro(from.decidedThrough)),
 				).
-				SetSpanStart(time.UnixMicro(to.spanStart)).
-				SetDecidedThrough(time.UnixMicro(to.decidedThrough))
+				SetSpanStartedAt(time.UnixMicro(to.spanStart)).
+				SetDecidedThroughAt(time.UnixMicro(to.decidedThrough))
 			if seen.workspaceZone == nil {
 				upd.ClearWorkspaceZone()
 			} else {
@@ -100,8 +100,8 @@ func resetCursor(ctx context.Context, s *ent.Scoped, automationID int64, now tim
 	start := time.UnixMicro(to.spanStart)
 	_, err := s.AutomationOccurrenceCursor().Create().
 		SetAutomationID(automationID).
-		SetSpanStart(start).
-		SetDecidedThrough(start).
+		SetSpanStartedAt(start).
+		SetDecidedThroughAt(start).
 		OnConflictColumns(automationoccurrencecursor.FieldWorkspaceID, automationoccurrencecursor.FieldAutomationID).
 		DoNothing().
 		ID(ctx)

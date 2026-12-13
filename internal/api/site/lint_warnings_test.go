@@ -156,7 +156,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }
 
 func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {

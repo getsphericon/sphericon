@@ -387,16 +387,16 @@ func (_u *BroadcastUpdate) ClearIntegrationID() *BroadcastUpdate {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *BroadcastUpdate) SetStatus(v broadcast.Status) *BroadcastUpdate {
-	_u.mutation.SetStatus(v)
+// SetSendState sets the "send_state" field.
+func (_u *BroadcastUpdate) SetSendState(v broadcast.SendState) *BroadcastUpdate {
+	_u.mutation.SetSendState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableStatus(v *broadcast.Status) *BroadcastUpdate {
+// SetNillableSendState sets the "send_state" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableSendState(v *broadcast.SendState) *BroadcastUpdate {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetSendState(*v)
 	}
 	return _u
 }
@@ -652,9 +652,9 @@ func (_u *BroadcastUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Broadcast.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Status(); ok {
-		if err := broadcast.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Broadcast.status": %w`, err)}
+	if v, ok := _u.mutation.SendState(); ok {
+		if err := broadcast.SendStateValidator(v); err != nil {
+			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.HoldReason(); ok {
@@ -792,8 +792,8 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ConditionCleared() {
 		_spec.ClearField(broadcast.FieldCondition, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(broadcast.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.SendState(); ok {
+		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldScheduledAt, field.TypeTime, value)
@@ -1311,16 +1311,16 @@ func (_u *BroadcastUpdateOne) ClearIntegrationID() *BroadcastUpdateOne {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *BroadcastUpdateOne) SetStatus(v broadcast.Status) *BroadcastUpdateOne {
-	_u.mutation.SetStatus(v)
+// SetSendState sets the "send_state" field.
+func (_u *BroadcastUpdateOne) SetSendState(v broadcast.SendState) *BroadcastUpdateOne {
+	_u.mutation.SetSendState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableStatus(v *broadcast.Status) *BroadcastUpdateOne {
+// SetNillableSendState sets the "send_state" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableSendState(v *broadcast.SendState) *BroadcastUpdateOne {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetSendState(*v)
 	}
 	return _u
 }
@@ -1589,9 +1589,9 @@ func (_u *BroadcastUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Broadcast.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Status(); ok {
-		if err := broadcast.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Broadcast.status": %w`, err)}
+	if v, ok := _u.mutation.SendState(); ok {
+		if err := broadcast.SendStateValidator(v); err != nil {
+			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.HoldReason(); ok {
@@ -1746,8 +1746,8 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	if _u.mutation.ConditionCleared() {
 		_spec.ClearField(broadcast.FieldCondition, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(broadcast.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.SendState(); ok {
+		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldScheduledAt, field.TypeTime, value)

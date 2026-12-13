@@ -123,6 +123,15 @@ module Sphericon
           @backing_store.set("deliveredAt", value)
         end
 
+        # Where the message is in its delivery
+        def delivery_state
+          @backing_store.get("deliveryState")
+        end
+
+        def delivery_state=(value)
+          @backing_store.set("deliveryState", value)
+        end
+
         # Address the message was sent to
         def destination
           @backing_store.get("destination")
@@ -222,15 +231,6 @@ module Sphericon
           @backing_store.set("skippedReason", value)
         end
 
-        # Delivery status
-        def status
-          @backing_store.get("status")
-        end
-
-        def status=(value)
-          @backing_store.set("status", value)
-        end
-
         # Template the message was rendered from
         def template_id
           @backing_store.get("templateId")
@@ -316,6 +316,7 @@ module Sphericon
             "complainedAt" => ->(n) { @backing_store.set("complainedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "deliveredAt" => ->(n) { @backing_store.set("deliveredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "deliveryState" => ->(n) { @backing_store.set("deliveryState", n.get_string_value) },
             "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
             "destinations" => ->(n) { @backing_store.set("destinations", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportOutboundMessageDestinations.create_from_discriminator_value(pn) })) },
             "failure" => ->(n) { @backing_store.set("failure", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportOutboundMessageFailure.create_from_discriminator_value(pn) })) },
@@ -327,7 +328,6 @@ module Sphericon
             "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingSource.create_from_discriminator_value(pn) })) },
             "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "skippedReason" => ->(n) { @backing_store.set("skippedReason", n.get_enum_value(Sphericon::Generated::Models::SkippedReason)) },
-            "status" => ->(n) { @backing_store.set("status", n.get_string_value) },
             "templateId" => ->(n) { @backing_store.set("templateId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "tracked" => ->(n) { @backing_store.set("tracked", n.get_boolean_value) },
             "trackingDecidedAt" => ->(n) { @backing_store.set("trackingDecidedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
@@ -354,6 +354,7 @@ module Sphericon
           writer.write_object_value("complainedAt", @backing_store.get("complainedAt"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_object_value("deliveredAt", @backing_store.get("deliveredAt"))
+          writer.write_string_value("deliveryState", @backing_store.get("deliveryState"))
           writer.write_string_value("destination", @backing_store.get("destination"))
           writer.write_object_value("destinations", @backing_store.get("destinations"))
           writer.write_object_value("failure", @backing_store.get("failure"))
@@ -365,7 +366,6 @@ module Sphericon
           writer.write_object_value("sendingSource", @backing_store.get("sendingSource"))
           writer.write_object_value("sentAt", @backing_store.get("sentAt"))
           writer.write_enum_value("skippedReason", @backing_store.get("skippedReason"))
-          writer.write_string_value("status", @backing_store.get("status"))
           writer.write_object_value("templateId", @backing_store.get("templateId"))
           writer.write_boolean_value("tracked", @backing_store.get("tracked"))
           writer.write_object_value("trackingDecidedAt", @backing_store.get("trackingDecidedAt"))

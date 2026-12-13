@@ -6612,7 +6612,7 @@ func (s *Server) handleBroadcastsTestSendRequest(args [1]string, argsEscaped boo
 
 // handleBroadcastsUnarchiveRequest handles Broadcasts_unarchive operation.
 //
-// Bring an archived broadcast back to the list, in the status it had.
+// Bring an archived broadcast back to the list, in the send state it had.
 //
 // POST /broadcasts/{id}/unarchive
 func (s *Server) handleBroadcastsUnarchiveRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -13374,9 +13374,9 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 					In:   "query",
 				}: params.Limit,
 				{
-					Name: "status",
+					Name: "progressState",
 					In:   "query",
-				}: params.Status,
+				}: params.ProgressState,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -16195,7 +16195,7 @@ func (s *Server) handleIntegrationsUpdateRequest(args [1]string, argsEscaped boo
 
 // handleMessagesGetRequest handles Messages_get operation.
 //
-// Read one Message with its current status. A Message of another Workspace answers 404.
+// Read one Message with its current delivery state. A Message of another Workspace answers 404.
 //
 // GET /messages/{id}
 func (s *Server) handleMessagesGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

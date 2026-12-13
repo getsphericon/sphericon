@@ -100,7 +100,7 @@ func TestTheProviderLimitRunsOnTheInjectedClock(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, msg.SentAt)
 	assert.WithinDuration(t, c.Now(), *msg.SentAt, time.Microsecond, "recorded sent at the module's clock")
-	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 }
 
 // The Instance's Outbound send reads the Instance clock (app.Clock), not the wall: the test above

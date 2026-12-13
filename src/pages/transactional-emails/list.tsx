@@ -5,25 +5,31 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import type { SiteTransactionalEmailStatus } from '../../generated/site/types.gen.ts'
-import { zSiteTransactionalEmailStatus } from '../../generated/site/zod.gen.ts'
+import type { SiteTransactionalEmailDeliveryState } from '../../generated/site/types.gen.ts'
+import { zSiteTransactionalEmailDeliveryState } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
 
-const STATUS_COLORS: Record<SiteTransactionalEmailStatus, string> = {
+const STATUS_COLORS: Record<SiteTransactionalEmailDeliveryState, string> = {
   pending: 'yellow',
   sent: 'teal',
   suppressed: 'gray',
   failed: 'red',
 }
 
-function StatusBadge({ t, status }: { t: TFunction; status: SiteTransactionalEmailStatus }) {
+function DeliveryStateBadge({
+  t,
+  deliveryState,
+}: {
+  t: TFunction
+  deliveryState: SiteTransactionalEmailDeliveryState
+}) {
   return (
-    <Badge color={STATUS_COLORS[status]} variant="light">
-      {t(($) => $.transactionalEmails.status[status])}
+    <Badge color={STATUS_COLORS[deliveryState]} variant="light">
+      {t(($) => $.transactionalEmails.status[deliveryState])}
     </Badge>
   )
 }
@@ -48,8 +54,8 @@ export function TransactionalEmailsListPage() {
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchPlaceholder)} />,
           toolbar: (
             <DataGrid.SelectFilter
-              column="status"
-              data={zSiteTransactionalEmailStatus.options.map((value) => ({
+              column="deliveryState"
+              data={zSiteTransactionalEmailDeliveryState.options.map((value) => ({
                 value,
                 label: t(($) => $.transactionalEmails.status[value]),
               }))}
@@ -68,12 +74,12 @@ export function TransactionalEmailsListPage() {
             ),
           },
           {
-            accessorKey: 'status',
+            accessorKey: 'deliveryState',
             header: t(($) => $.transactionalEmails.statusLabel),
             filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
               <Group gap="xs">
-                <StatusBadge t={t} status={record.status} />
+                <DeliveryStateBadge t={t} deliveryState={record.deliveryState} />
                 {record.captured ? (
                   <Badge color="gray" variant="outline">
                     {t(($) => $.transactionalEmails.captured)}

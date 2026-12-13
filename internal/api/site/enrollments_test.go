@@ -19,10 +19,10 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	ctx := t.Context()
 
 	listed, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID),
-		Status:       siteapi.NewOptEnrollmentStatus(siteapi.EnrollmentStatusFailed),
-		WithFailure:  siteapi.NewOptBool(true),
+		WorkspaceId:   testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		AutomationId:  testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID),
+		ProgressState: siteapi.NewOptEnrollmentProgressState(siteapi.EnrollmentProgressStateFailed),
+		WithFailure:   siteapi.NewOptBool(true),
 	})
 	require.NoError(t, err)
 	failedRun, found := lo.Find(listed.Items, func(e siteapi.EnrollmentResource) bool {

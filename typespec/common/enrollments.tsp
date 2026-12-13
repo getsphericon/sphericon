@@ -3,7 +3,7 @@
 namespace Sphericon;
 
 /** Where a Contact is in an Automation */
-enum EnrollmentStatus {
+enum EnrollmentProgressState {
   active,
   completed,
   failed,
@@ -104,7 +104,7 @@ model KeptResponse {
   id: "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
   automationId: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
   contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
-  status: EnrollmentStatus.active,
+  progressState: EnrollmentProgressState.active,
   ordinal: 1,
   awaited: #[],
   http: #[],
@@ -122,7 +122,7 @@ model EnrollmentResource {
   contactId: EntityId;
 
   /** Where the Enrollment is */
-  status: EnrollmentStatus;
+  progressState: EnrollmentProgressState;
 
   /** Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each
    * after it, an enrollment that ended as it was made included */

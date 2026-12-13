@@ -2288,9 +2288,9 @@ export type BroadcastFigures = {
  */
 export type BroadcastLifecycle = {
   /**
-   * Lifecycle status. Broadcasts created here are always drafts.
+   * Where the broadcast is in its sending. Broadcasts created here are always drafts.
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * When the broadcast is scheduled to send
    */
@@ -2340,9 +2340,9 @@ export type BroadcastList = {
  */
 export type BroadcastReport = {
   /**
-   * Lifecycle status
+   * Where the broadcast is in its sending
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * Why sending is currently held, when it is
    */
@@ -2479,9 +2479,9 @@ export type BroadcastReview = {
 };
 
 /**
- * Broadcast lifecycle status
+ * Where a Broadcast is in its sending
  */
-export const BroadcastStatus = {
+export const BroadcastSendState = {
   DRAFT: 'draft',
   SCHEDULED: 'scheduled',
   SENDING: 'sending',
@@ -2491,9 +2491,9 @@ export const BroadcastStatus = {
 } as const;
 
 /**
- * Broadcast lifecycle status
+ * Where a Broadcast is in its sending
  */
-export type BroadcastStatus = typeof BroadcastStatus[keyof typeof BroadcastStatus];
+export type BroadcastSendState = typeof BroadcastSendState[keyof typeof BroadcastSendState];
 
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
@@ -2518,9 +2518,9 @@ export type BroadcastSummary = {
    */
   segmentId: EntityId | null;
   /**
-   * Lifecycle status. Broadcasts created here are always drafts.
+   * Where the broadcast is in its sending. Broadcasts created here are always drafts.
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * When the broadcast is scheduled to send
    */
@@ -3766,9 +3766,9 @@ export type ContactExportOutboundMessage = {
    */
   providerMessageId: string | null;
   /**
-   * Delivery status
+   * Where the message is in its delivery
    */
-  status: string;
+  deliveryState: string;
   /**
    * Why a skipped message was skipped
    */
@@ -5552,9 +5552,9 @@ export type EmailBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
-   * Lifecycle status. Broadcasts created here are always drafts.
+   * Where the broadcast is in its sending. Broadcasts created here are always drafts.
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * When the broadcast is scheduled to send
    */
@@ -6555,6 +6555,22 @@ export type EnrollmentOccurrence = ({
 } & OnceEnrollmentOccurrence);
 
 /**
+ * Where a Contact is in an Automation
+ */
+export const EnrollmentProgressState = {
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+  FAILED: 'failed',
+  EXITED: 'exited',
+  GOAL_REACHED: 'goal_reached'
+} as const;
+
+/**
+ * Where a Contact is in an Automation
+ */
+export type EnrollmentProgressState = typeof EnrollmentProgressState[keyof typeof EnrollmentProgressState];
+
+/**
  * One Contact's progress through an Automation. Erased with the Contact.
  */
 export type EnrollmentResource = {
@@ -6573,7 +6589,7 @@ export type EnrollmentResource = {
   /**
    * Where the Enrollment is
    */
-  status: EnrollmentStatus;
+  progressState: EnrollmentProgressState;
   /**
    * Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each
    * after it, an enrollment that ended as it was made included
@@ -6627,22 +6643,6 @@ export type EnrollmentResource = {
    */
   updatedAt: Timestamp;
 };
-
-/**
- * Where a Contact is in an Automation
- */
-export const EnrollmentStatus = {
-  ACTIVE: 'active',
-  COMPLETED: 'completed',
-  FAILED: 'failed',
-  EXITED: 'exited',
-  GOAL_REACHED: 'goal_reached'
-} as const;
-
-/**
- * Where a Contact is in an Automation
- */
-export type EnrollmentStatus = typeof EnrollmentStatus[keyof typeof EnrollmentStatus];
 
 /**
  * The data of `automation.enrolled`, `automation.completed`, `automation.goal_reached` and `automation.exited`
@@ -7314,7 +7314,7 @@ export type ExportEventRow = {
 /**
  * One row of the Outbound messages stream: the delivery record of one send, whichever
  * surface asked for it. It carries provenance and outcome only, never a subject or a body.
- * A row is delivered again whenever it changes (a status change, an Erasure clearing the
+ * A row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the
  * destination and the Contact, a withdrawal of its tracking).
  */
 export type ExportMessageRow = {
@@ -7337,13 +7337,13 @@ export type ExportMessageRow = {
   /**
    * `pending` (claimed, provider not yet answered), `sent`, `skipped` or `failed`
    */
-  status: string;
+  deliveryState: string;
   /**
-   * Why a `skipped` message was skipped; absent on every other status
+   * Why a `skipped` message was skipped; absent on every other delivery state
    */
   skippedReason: SkippedReason | null;
   /**
-   * What a `failed` message failed with, in the provider's or the renderer's words; absent on every other status
+   * What a `failed` message failed with, in the provider's or the renderer's words; absent on every other delivery state
    */
   failure: string | null;
   /**
@@ -8504,6 +8504,23 @@ export type MaxPerDay = number;
 export type MaxPerSecond = number;
 
 /**
+ * Where a Message is in its delivery. Open: a client accepts a value it does not know.
+ */
+export const MessageDeliveryState = {
+  PENDING: 'pending',
+  SENT: 'sent',
+  DELIVERED: 'delivered',
+  BOUNCED: 'bounced',
+  SKIPPED: 'skipped',
+  FAILED: 'failed'
+} as const;
+
+/**
+ * Where a Message is in its delivery. Open: a client accepts a value it does not know.
+ */
+export type MessageDeliveryState = typeof MessageDeliveryState[keyof typeof MessageDeliveryState];
+
+/**
  * What a test of an Enrollment's own message asks of it: that it was opened (an email Step's
  * message only) or clicked
  */
@@ -8517,7 +8534,7 @@ export type MessageEngagement = typeof MessageEngagement[keyof typeof MessageEng
 
 /**
  * One email the Workspace sent or tried to send: the record of a transactional send, which
- * `POST /emails` answers and `GET /messages/{id}` reads again. Its `status` moves as the delivery
+ * `POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the delivery
  * does: `pending`, then `sent`, then `delivered` or `bounced`.
  */
 export type MessageResource = {
@@ -8532,7 +8549,7 @@ export type MessageResource = {
   /**
    * Where the message is in its delivery
    */
-  status: MessageStatus;
+  deliveryState: MessageDeliveryState;
   /**
    * The normalized destination address; null once an Erasure anonymized the message
    */
@@ -8542,11 +8559,11 @@ export type MessageResource = {
    */
   templateId: EntityId | null;
   /**
-   * Why a `skipped` message was skipped; null on every other status
+   * Why a `skipped` message was skipped; null on every other delivery state
    */
   skippedReason: SkippedReason | null;
   /**
-   * What a `failed` message failed with, in the provider's or the renderer's words; null on every other status
+   * What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state
    */
   failure: string | null;
   /**
@@ -8620,23 +8637,6 @@ export type MessageSentWebhookData = {
   surface: string | null;
   sendingSource: SendingSourceKind | null;
 };
-
-/**
- * Where a Message is in its delivery. Open: a client accepts a value it does not know.
- */
-export const MessageStatus = {
-  PENDING: 'pending',
-  SENT: 'sent',
-  DELIVERED: 'delivered',
-  BOUNCED: 'bounced',
-  SKIPPED: 'skipped',
-  FAILED: 'failed'
-} as const;
-
-/**
- * Where a Message is in its delivery. Open: a client accepts a value it does not know.
- */
-export type MessageStatus = typeof MessageStatus[keyof typeof MessageStatus];
 
 /**
  * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
@@ -11187,9 +11187,9 @@ export type SmsBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
-   * Lifecycle status. Broadcasts created here are always drafts.
+   * Where the broadcast is in its sending. Broadcasts created here are always drafts.
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * When the broadcast is scheduled to send
    */
@@ -12249,9 +12249,9 @@ export type TelegramBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
-   * Lifecycle status. Broadcasts created here are always drafts.
+   * Where the broadcast is in its sending. Broadcasts created here are always drafts.
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * When the broadcast is scheduled to send
    */
@@ -12947,11 +12947,11 @@ export type TrackingDomainResource = {
   /**
    * What the host does for the Workspace
    */
-  role: TrackingDomainRole;
+  rotationState: TrackingDomainRotationState;
   /**
-   * Where the host's verification stands
+   * Where the host is on its way to serving
    */
-  state: TrackingState;
+  servingState: TrackingDomainServingState;
   /**
    * Why the host is not advancing; absent when nothing holds it back
    */
@@ -12974,9 +12974,9 @@ export type TrackingDomainResource = {
    */
   lastCheckedAt: Timestamp | null;
   /**
-   * When the state most recently changed (null = never)
+   * When the serving state most recently changed (null = never)
    */
-  stateChangedAt: Timestamp | null;
+  servingStateChangedAt: Timestamp | null;
   /**
    * Creation timestamp
    */
@@ -12992,7 +12992,7 @@ export type TrackingDomainResource = {
  * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
  * the links already sent and the snippet already installed on it, until its CNAME leaves the edge
  */
-export const TrackingDomainRole = {
+export const TrackingDomainRotationState = {
   CURRENT: 'current',
   REPLACEMENT: 'replacement',
   RETIRED: 'retired'
@@ -13003,7 +13003,21 @@ export const TrackingDomainRole = {
  * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
  * the links already sent and the snippet already installed on it, until its CNAME leaves the edge
  */
-export type TrackingDomainRole = typeof TrackingDomainRole[keyof typeof TrackingDomainRole];
+export type TrackingDomainRotationState = typeof TrackingDomainRotationState[keyof typeof TrackingDomainRotationState];
+
+/**
+ * Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
+ */
+export const TrackingDomainServingState = {
+  PENDING: 'pending',
+  DNS_VERIFIED: 'dns_verified',
+  SERVING: 'serving'
+} as const;
+
+/**
+ * Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
+ */
+export type TrackingDomainServingState = typeof TrackingDomainServingState[keyof typeof TrackingDomainServingState];
 
 /**
  * Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)
@@ -13014,20 +13028,6 @@ export const TrackingReason = { HOST_TAKEN: 'host_taken' } as const;
  * Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)
  */
 export type TrackingReason = typeof TrackingReason[keyof typeof TrackingReason];
-
-/**
- * State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
- */
-export const TrackingState = {
-  PENDING: 'pending',
-  DNS_VERIFIED: 'dns_verified',
-  SERVING: 'serving'
-} as const;
-
-/**
- * State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
- */
-export type TrackingState = typeof TrackingState[keyof typeof TrackingState];
 
 /**
  * The Event that fired a Rule, whose properties a property test reads
@@ -14999,9 +14999,9 @@ export type EnrollmentsListData = {
      */
     limit?: number;
     /**
-     * Only Enrollments in this status
+     * Only Enrollments in this progress state
      */
-    status?: EnrollmentStatus;
+    progressState?: EnrollmentProgressState;
   };
   url: '/automations/{automationId}/enrollments';
 };

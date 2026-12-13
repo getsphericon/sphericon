@@ -14,22 +14,22 @@ import (
 
 // Mutation represents an operation that mutates the TrackingDomain nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	host             *string
-	ownership_token  *string
-	role             *Role
-	state            *State
-	served_at        *time.Time
-	checked_at       *time.Time
-	reason           *Reason
-	state_changed_at *time.Time
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	predicates       []predicate.TrackingDomain
+	op                       ent.Op
+	typ                      string
+	created_at               *time.Time
+	updated_at               *time.Time
+	host                     *string
+	ownership_token          *string
+	rotation_state           *RotationState
+	serving_state            *ServingState
+	served_at                *time.Time
+	checked_at               *time.Time
+	reason                   *Reason
+	serving_state_changed_at *time.Time
+	clearedFields            map[string]struct{}
+	workspace                *int64
+	clearedworkspace         bool
+	predicates               []predicate.TrackingDomain
 }
 
 // NewMutation creates a new Mutation for the TrackingDomain entity.
@@ -141,42 +141,42 @@ func (m *Mutation) ResetOwnershipToken() {
 	m.ownership_token = nil
 }
 
-// SetRole sets the "role" field.
-func (m *Mutation) SetRole(t Role) {
-	m.role = &t
+// SetRotationState sets the "rotation_state" field.
+func (m *Mutation) SetRotationState(ts RotationState) {
+	m.rotation_state = &ts
 }
 
-// Role returns the value of the "role" field in the mutation.
-func (m *Mutation) Role() (r Role, exists bool) {
-	v := m.role
+// RotationState returns the value of the "rotation_state" field in the mutation.
+func (m *Mutation) RotationState() (r RotationState, exists bool) {
+	v := m.rotation_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetRole resets all changes to the "role" field.
-func (m *Mutation) ResetRole() {
-	m.role = nil
+// ResetRotationState resets all changes to the "rotation_state" field.
+func (m *Mutation) ResetRotationState() {
+	m.rotation_state = nil
 }
 
-// SetState sets the "state" field.
-func (m *Mutation) SetState(t State) {
-	m.state = &t
+// SetServingState sets the "serving_state" field.
+func (m *Mutation) SetServingState(ts ServingState) {
+	m.serving_state = &ts
 }
 
-// State returns the value of the "state" field in the mutation.
-func (m *Mutation) State() (r State, exists bool) {
-	v := m.state
+// ServingState returns the value of the "serving_state" field in the mutation.
+func (m *Mutation) ServingState() (r ServingState, exists bool) {
+	v := m.serving_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetState resets all changes to the "state" field.
-func (m *Mutation) ResetState() {
-	m.state = nil
+// ResetServingState resets all changes to the "serving_state" field.
+func (m *Mutation) ResetServingState() {
+	m.serving_state = nil
 }
 
 // SetServedAt sets the "served_at" field.
@@ -275,36 +275,36 @@ func (m *Mutation) ResetReason() {
 	delete(m.clearedFields, FieldReason)
 }
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (m *Mutation) SetStateChangedAt(t time.Time) {
-	m.state_changed_at = &t
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (m *Mutation) SetServingStateChangedAt(t time.Time) {
+	m.serving_state_changed_at = &t
 }
 
-// StateChangedAt returns the value of the "state_changed_at" field in the mutation.
-func (m *Mutation) StateChangedAt() (r time.Time, exists bool) {
-	v := m.state_changed_at
+// ServingStateChangedAt returns the value of the "serving_state_changed_at" field in the mutation.
+func (m *Mutation) ServingStateChangedAt() (r time.Time, exists bool) {
+	v := m.serving_state_changed_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (m *Mutation) ClearStateChangedAt() {
-	m.state_changed_at = nil
-	m.clearedFields[FieldStateChangedAt] = struct{}{}
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (m *Mutation) ClearServingStateChangedAt() {
+	m.serving_state_changed_at = nil
+	m.clearedFields[FieldServingStateChangedAt] = struct{}{}
 }
 
-// StateChangedAtCleared returns if the "state_changed_at" field was cleared in this mutation.
-func (m *Mutation) StateChangedAtCleared() bool {
-	_, ok := m.clearedFields[FieldStateChangedAt]
+// ServingStateChangedAtCleared returns if the "serving_state_changed_at" field was cleared in this mutation.
+func (m *Mutation) ServingStateChangedAtCleared() bool {
+	_, ok := m.clearedFields[FieldServingStateChangedAt]
 	return ok
 }
 
-// ResetStateChangedAt resets all changes to the "state_changed_at" field.
-func (m *Mutation) ResetStateChangedAt() {
-	m.state_changed_at = nil
-	delete(m.clearedFields, FieldStateChangedAt)
+// ResetServingStateChangedAt resets all changes to the "serving_state_changed_at" field.
+func (m *Mutation) ResetServingStateChangedAt() {
+	m.serving_state_changed_at = nil
+	delete(m.clearedFields, FieldServingStateChangedAt)
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -384,11 +384,11 @@ func (m *Mutation) Fields() []string {
 	if m.ownership_token != nil {
 		fields = append(fields, FieldOwnershipToken)
 	}
-	if m.role != nil {
-		fields = append(fields, FieldRole)
+	if m.rotation_state != nil {
+		fields = append(fields, FieldRotationState)
 	}
-	if m.state != nil {
-		fields = append(fields, FieldState)
+	if m.serving_state != nil {
+		fields = append(fields, FieldServingState)
 	}
 	if m.served_at != nil {
 		fields = append(fields, FieldServedAt)
@@ -399,8 +399,8 @@ func (m *Mutation) Fields() []string {
 	if m.reason != nil {
 		fields = append(fields, FieldReason)
 	}
-	if m.state_changed_at != nil {
-		fields = append(fields, FieldStateChangedAt)
+	if m.serving_state_changed_at != nil {
+		fields = append(fields, FieldServingStateChangedAt)
 	}
 	return fields
 }
@@ -420,18 +420,18 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Host()
 	case FieldOwnershipToken:
 		return m.OwnershipToken()
-	case FieldRole:
-		return m.Role()
-	case FieldState:
-		return m.State()
+	case FieldRotationState:
+		return m.RotationState()
+	case FieldServingState:
+		return m.ServingState()
 	case FieldServedAt:
 		return m.ServedAt()
 	case FieldCheckedAt:
 		return m.CheckedAt()
 	case FieldReason:
 		return m.Reason()
-	case FieldStateChangedAt:
-		return m.StateChangedAt()
+	case FieldServingStateChangedAt:
+		return m.ServingStateChangedAt()
 	}
 	return nil, false
 }
@@ -483,19 +483,19 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOwnershipToken(v)
 		return nil
-	case FieldRole:
-		v, ok := value.(Role)
+	case FieldRotationState:
+		v, ok := value.(RotationState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetRole(v)
+		m.SetRotationState(v)
 		return nil
-	case FieldState:
-		v, ok := value.(State)
+	case FieldServingState:
+		v, ok := value.(ServingState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetState(v)
+		m.SetServingState(v)
 		return nil
 	case FieldServedAt:
 		v, ok := value.(time.Time)
@@ -518,12 +518,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetReason(v)
 		return nil
-	case FieldStateChangedAt:
+	case FieldServingStateChangedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStateChangedAt(v)
+		m.SetServingStateChangedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown TrackingDomain field %s", name)
@@ -567,8 +567,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldReason) {
 		fields = append(fields, FieldReason)
 	}
-	if m.FieldCleared(FieldStateChangedAt) {
-		fields = append(fields, FieldStateChangedAt)
+	if m.FieldCleared(FieldServingStateChangedAt) {
+		fields = append(fields, FieldServingStateChangedAt)
 	}
 	return fields
 }
@@ -593,8 +593,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldReason:
 		m.ClearReason()
 		return nil
-	case FieldStateChangedAt:
-		m.ClearStateChangedAt()
+	case FieldServingStateChangedAt:
+		m.ClearServingStateChangedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown TrackingDomain nullable field %s", name)
@@ -619,11 +619,11 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldOwnershipToken:
 		m.ResetOwnershipToken()
 		return nil
-	case FieldRole:
-		m.ResetRole()
+	case FieldRotationState:
+		m.ResetRotationState()
 		return nil
-	case FieldState:
-		m.ResetState()
+	case FieldServingState:
+		m.ResetServingState()
 		return nil
 	case FieldServedAt:
 		m.ResetServedAt()
@@ -634,8 +634,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldReason:
 		m.ResetReason()
 		return nil
-	case FieldStateChangedAt:
-		m.ResetStateChangedAt()
+	case FieldServingStateChangedAt:
+		m.ResetServingStateChangedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown TrackingDomain field %s", name)

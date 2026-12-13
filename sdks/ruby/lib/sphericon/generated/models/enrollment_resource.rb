@@ -141,6 +141,15 @@ module Sphericon
           @backing_store.set("ordinal", value)
         end
 
+        # Where the Enrollment is
+        def progress_state
+          @backing_store.get("progressState")
+        end
+
+        def progress_state=(value)
+          @backing_store.set("progressState", value)
+        end
+
         # When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
         def resume_at
           @backing_store.get("resumeAt")
@@ -148,15 +157,6 @@ module Sphericon
 
         def resume_at=(value)
           @backing_store.set("resumeAt", value)
-        end
-
-        # Where the Enrollment is
-        def status
-          @backing_store.get("status")
-        end
-
-        def status=(value)
-          @backing_store.set("status", value)
         end
 
         # Last update timestamp
@@ -201,8 +201,8 @@ module Sphericon
             "keyValue" => ->(n) { @backing_store.set("keyValue", n.get_string_value) },
             "occurrence" => ->(n) { @backing_store.set("occurrence", n.get_object_value(->(pn) { Sphericon::Generated::Models::EnrollmentOccurrence.create_from_discriminator_value(pn) })) },
             "ordinal" => ->(n) { @backing_store.set("ordinal", n.get_number_value) },
+            "progressState" => ->(n) { @backing_store.set("progressState", n.get_enum_value(Sphericon::Generated::Models::EnrollmentProgressState)) },
             "resumeAt" => ->(n) { @backing_store.set("resumeAt", n.get_date_time_value) },
-            "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::EnrollmentStatus)) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -226,8 +226,8 @@ module Sphericon
           writer.write_string_value("keyValue", @backing_store.get("keyValue"))
           writer.write_object_value("occurrence", @backing_store.get("occurrence"))
           writer.write_number_value("ordinal", @backing_store.get("ordinal"))
+          writer.write_enum_value("progressState", @backing_store.get("progressState"))
           writer.write_date_time_value("resumeAt", @backing_store.get("resumeAt"))
-          writer.write_enum_value("status", @backing_store.get("status"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

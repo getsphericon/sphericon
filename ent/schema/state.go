@@ -8,7 +8,8 @@ type Form string
 const (
 	// FormMachine is a state that moves back and forth: the ADR 0046 lifecycle table with its
 	// compare-and-swap write, in the module that owns the entity. Its column is written only by the
-	// Write of a `lifecycle.Storage`.
+	// Write of a `lifecycle.Storage`, and named after the state it tracks (ADR 0243): an enum
+	// <x>_state, a moment <x>_at, never a bool.
 	FormMachine Form = "machine"
 	// FormLatch is a fact recorded once and never cleared. Its column is written only inside
 	// `lifecycle.Latch`, conditioned on the moment still being null.
@@ -17,9 +18,9 @@ const (
 	FormAttribute Form = "attribute"
 )
 
-// State declares the form of a state field (ADR 0109). Every field that ends in `_at`, every
-// `status` or `state` enum and every bool carries one (internal/entgen fails the generation
-// otherwise), and so may any other field that is a state (a Tracking domain's `role`). The
+// State declares the form of a state field (ADR 0109). Every field that ends in `_at`, every enum
+// named `status`, `state`, `<x>_status` or `<x>_state` and every bool carries one (internal/entgen
+// fails the generation otherwise). The
 // generation writes the machine and latch fields into package ent as StateForm<Entity><Field>
 // constants, and the `statemoment` analyzer refuses an update of one outside the lifecycle
 // primitives.

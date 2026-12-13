@@ -14,7 +14,7 @@ import { worker } from '../../test/worker.ts'
 import { ContactImportPage } from './importPage.tsx'
 
 const RUNNING = contactImport({
-  state: 'running',
+  progressState: 'running',
   rows: 2500,
   counts: { processed: 1000, created: 999, refused: 1 },
   reportRows: 1,
@@ -56,7 +56,7 @@ test('cancels a running import after a confirmation', async () => {
 test('shows a failed import with its report', async () => {
   worker.use(
     handleSiteContactImportsGet(() =>
-      HttpResponse.json({ ...RUNNING, state: 'failed', endedAt: TIMESTAMPS.updatedAt }),
+      HttpResponse.json({ ...RUNNING, progressState: 'failed', endedAt: TIMESTAMPS.updatedAt }),
     ),
   )
   const { screen } = await renderImport()

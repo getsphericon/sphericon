@@ -17,7 +17,7 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/messages/{id}")
           end
 
-          # Read one Message with its current status. A Message of another Workspace answers 404.
+          # Read one Message with its current delivery state. A Message of another Workspace answers 404.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of message_resource
           def get(request_configuration = nil)
@@ -27,7 +27,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::MessageResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Read one Message with its current status. A Message of another Workspace answers 404.
+          # Read one Message with its current delivery state. A Message of another Workspace answers 404.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)

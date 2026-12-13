@@ -184,7 +184,7 @@ func (m *Module) Usage(ctx context.Context, s *ent.Scoped) (map[int64]int, error
 	}
 	err := s.OutboundMessage().Query().
 		Where(
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
+			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 			outboundmessage.SentAtGT(now.Add(-window)),
 			outboundmessage.IntegrationIDNotNil(),
 		).

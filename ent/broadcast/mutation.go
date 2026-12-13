@@ -45,7 +45,7 @@ type Mutation struct {
 	doc                *json.RawMessage
 	appenddoc          json.RawMessage
 	condition          **conditiontree.Segment
-	status             *Status
+	send_state         *SendState
 	scheduled_at       *time.Time
 	sending_started_at *time.Time
 	sent_at            *time.Time
@@ -764,23 +764,23 @@ func (m *Mutation) ResetIntegrationID() {
 	delete(m.clearedFields, FieldIntegrationID)
 }
 
-// SetStatus sets the "status" field.
-func (m *Mutation) SetStatus(b Status) {
-	m.status = &b
+// SetSendState sets the "send_state" field.
+func (m *Mutation) SetSendState(bs SendState) {
+	m.send_state = &bs
 }
 
-// Status returns the value of the "status" field in the mutation.
-func (m *Mutation) Status() (r Status, exists bool) {
-	v := m.status
+// SendState returns the value of the "send_state" field in the mutation.
+func (m *Mutation) SendState() (r SendState, exists bool) {
+	v := m.send_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetStatus resets all changes to the "status" field.
-func (m *Mutation) ResetStatus() {
-	m.status = nil
+// ResetSendState resets all changes to the "send_state" field.
+func (m *Mutation) ResetSendState() {
+	m.send_state = nil
 }
 
 // SetScheduledAt sets the "scheduled_at" field.
@@ -1246,8 +1246,8 @@ func (m *Mutation) Fields() []string {
 	if m.integration != nil {
 		fields = append(fields, FieldIntegrationID)
 	}
-	if m.status != nil {
-		fields = append(fields, FieldStatus)
+	if m.send_state != nil {
+		fields = append(fields, FieldSendState)
 	}
 	if m.scheduled_at != nil {
 		fields = append(fields, FieldScheduledAt)
@@ -1324,8 +1324,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Condition()
 	case FieldIntegrationID:
 		return m.IntegrationID()
-	case FieldStatus:
-		return m.Status()
+	case FieldSendState:
+		return m.SendState()
 	case FieldScheduledAt:
 		return m.ScheduledAt()
 	case FieldSendingStartedAt:
@@ -1517,12 +1517,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIntegrationID(v)
 		return nil
-	case FieldStatus:
-		v, ok := value.(Status)
+	case FieldSendState:
+		v, ok := value.(SendState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStatus(v)
+		m.SetSendState(v)
 		return nil
 	case FieldScheduledAt:
 		v, ok := value.(time.Time)
@@ -1841,8 +1841,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldIntegrationID:
 		m.ResetIntegrationID()
 		return nil
-	case FieldStatus:
-		m.ResetStatus()
+	case FieldSendState:
+		m.ResetSendState()
 		return nil
 	case FieldScheduledAt:
 		m.ResetScheduledAt()

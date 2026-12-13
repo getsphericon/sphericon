@@ -11579,9 +11579,9 @@ func (s *Server) handleSiteBroadcastsListRequest(args [1]string, argsEscaped boo
 					In:   "query",
 				}: params.Search,
 				{
-					Name: "status",
+					Name: "sendState",
 					In:   "query",
-				}: params.Status,
+				}: params.SendState,
 				{
 					Name: "channel",
 					In:   "query",
@@ -12548,7 +12548,7 @@ func (s *Server) handleSiteBroadcastsSendRequest(args [2]string, argsEscaped boo
 
 // handleSiteBroadcastsUnarchiveRequest handles SiteBroadcasts_unarchive operation.
 //
-// Bring an archived broadcast back to the list, in the status it had.
+// Bring an archived broadcast back to the list, in the send state it had.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
 func (s *Server) handleSiteBroadcastsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -14692,7 +14692,7 @@ func (s *Server) handleSiteContactImportsCancelRequest(args [2]string, argsEscap
 
 // handleSiteContactImportsGetRequest handles SiteContactImports_get operation.
 //
-// Read an import: its state, its mapping and how far its run is.
+// Read an import: its progress state, its mapping and how far its run is.
 //
 // GET /workspaces/{workspaceId}/contact-imports/{importId}
 func (s *Server) handleSiteContactImportsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -20958,9 +20958,9 @@ func (s *Server) handleSiteEnrollmentsListRequest(args [2]string, argsEscaped bo
 					In:   "query",
 				}: params.PageSize,
 				{
-					Name: "status",
+					Name: "progressState",
 					In:   "query",
-				}: params.Status,
+				}: params.ProgressState,
 				{
 					Name: "search",
 					In:   "query",
@@ -47373,10 +47373,10 @@ func (s *Server) handleSiteTrackingDomainsListRequest(args [1]string, argsEscape
 
 // handleSiteTrackingDomainsRemoveRequest handles SiteTrackingDomains_remove operation.
 //
-// Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is
-// retired when it served (links already sent on it keep working while its CNAME points at the edge),
-// deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is
-// forgotten: links sent on it stop working.
+// Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being
+// used: it is retired when it served (links already sent on it keep working while its CNAME points at
+// the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
+// retired one is forgotten: links sent on it stop working.
 //
 // DELETE /workspaces/{workspaceId}/tracking-domains/{id}
 func (s *Server) handleSiteTrackingDomainsRemoveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -48184,9 +48184,9 @@ func (s *Server) handleSiteTransactionalEmailsListRequest(args [1]string, argsEs
 					In:   "query",
 				}: params.Search,
 				{
-					Name: "status",
+					Name: "deliveryState",
 					In:   "query",
-				}: params.Status,
+				}: params.DeliveryState,
 			},
 			ParamsStruct: params,
 			Raw:          r,

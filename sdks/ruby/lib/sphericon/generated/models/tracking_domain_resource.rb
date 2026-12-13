@@ -88,12 +88,12 @@ module Sphericon
         end
 
         # What the host does for the Workspace
-        def role
-          @backing_store.get("role")
+        def rotation_state
+          @backing_store.get("rotationState")
         end
 
-        def role=(value)
-          @backing_store.set("role", value)
+        def rotation_state=(value)
+          @backing_store.set("rotationState", value)
         end
 
         # When the host first served (null = never): only a host that served is retired rather than deleted
@@ -105,22 +105,22 @@ module Sphericon
           @backing_store.set("servedAt", value)
         end
 
-        # Where the host's verification stands
-        def state
-          @backing_store.get("state")
+        # Where the host is on its way to serving
+        def serving_state
+          @backing_store.get("servingState")
         end
 
-        def state=(value)
-          @backing_store.set("state", value)
+        def serving_state=(value)
+          @backing_store.set("servingState", value)
         end
 
-        # When the state most recently changed (null = never)
-        def state_changed_at
-          @backing_store.get("stateChangedAt")
+        # When the serving state most recently changed (null = never)
+        def serving_state_changed_at
+          @backing_store.get("servingStateChangedAt")
         end
 
-        def state_changed_at=(value)
-          @backing_store.set("stateChangedAt", value)
+        def serving_state_changed_at=(value)
+          @backing_store.set("servingStateChangedAt", value)
         end
 
         # Last update timestamp
@@ -159,10 +159,10 @@ module Sphericon
             "ownershipRecord" => ->(n) { @backing_store.set("ownershipRecord", n.get_object_value(->(pn) { Sphericon::Generated::Models::DnsRecord.create_from_discriminator_value(pn) })) },
             "reason" => ->(n) { @backing_store.set("reason", n.get_enum_value(Sphericon::Generated::Models::TrackingReason)) },
             "record" => ->(n) { @backing_store.set("record", n.get_object_value(->(pn) { Sphericon::Generated::Models::CnameRecord.create_from_discriminator_value(pn) })) },
-            "role" => ->(n) { @backing_store.set("role", n.get_enum_value(Sphericon::Generated::Models::TrackingDomainRole)) },
+            "rotationState" => ->(n) { @backing_store.set("rotationState", n.get_enum_value(Sphericon::Generated::Models::TrackingDomainRotationState)) },
             "servedAt" => ->(n) { @backing_store.set("servedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
-            "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::TrackingState)) },
-            "stateChangedAt" => ->(n) { @backing_store.set("stateChangedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "servingState" => ->(n) { @backing_store.set("servingState", n.get_enum_value(Sphericon::Generated::Models::TrackingDomainServingState)) },
+            "servingStateChangedAt" => ->(n) { @backing_store.set("servingStateChangedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -180,10 +180,10 @@ module Sphericon
           writer.write_object_value("ownershipRecord", @backing_store.get("ownershipRecord"))
           writer.write_enum_value("reason", @backing_store.get("reason"))
           writer.write_object_value("record", @backing_store.get("record"))
-          writer.write_enum_value("role", @backing_store.get("role"))
+          writer.write_enum_value("rotationState", @backing_store.get("rotationState"))
           writer.write_object_value("servedAt", @backing_store.get("servedAt"))
-          writer.write_enum_value("state", @backing_store.get("state"))
-          writer.write_object_value("stateChangedAt", @backing_store.get("stateChangedAt"))
+          writer.write_enum_value("servingState", @backing_store.get("servingState"))
+          writer.write_object_value("servingStateChangedAt", @backing_store.get("servingStateChangedAt"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

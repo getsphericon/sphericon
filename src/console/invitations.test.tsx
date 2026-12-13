@@ -32,7 +32,7 @@ const invitation = {
   email: invitee.email,
   permissions: [],
   expiresAt: TIMESTAMPS.createdAt,
-  deliveryStatus: 'copy',
+  deliveryState: 'copy',
 }
 const token = 'staff-invitation-token'
 const password = 'a password set by the new Staff member'

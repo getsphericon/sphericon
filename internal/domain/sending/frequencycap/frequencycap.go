@@ -200,7 +200,7 @@ func holdingPlaces(ch channels.Channel, since time.Time) []predicate.FrequencyCo
 	return []predicate.FrequencyCount{
 		frequencycount.ChannelEQ(ch),
 		frequencycount.CountedAtGT(since),
-		frequencycount.HasOutboundMessageWith(outboundmessage.StatusIn(outboundmessage.StatusPending, outboundmessage.StatusSent)),
+		frequencycount.HasOutboundMessageWith(outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStatePending, outboundmessage.DeliveryStateSent)),
 	}
 }
 

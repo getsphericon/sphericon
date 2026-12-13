@@ -11,7 +11,7 @@ import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientF
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
 import type {
   BroadcastChannel,
-  BroadcastStatus,
+  BroadcastSendState,
   EntityId,
   OpenCount,
   OpenRate,
@@ -75,7 +75,11 @@ function UnsubscribedCount({ send, count }: { send: Send; count: number }) {
 // The rows every Channel has, by stage, in the same place on every report.
 function sharedRows(
   t: TFunction,
-  { status, stats, send }: { status: BroadcastStatus; stats: SiteBroadcastFigures; send: Send },
+  {
+    sendState,
+    stats,
+    send,
+  }: { sendState: BroadcastSendState; stats: SiteBroadcastFigures; send: Send },
 ) {
   const recipients = stats.recipientsTotal
   const sending: Row[] = [
@@ -109,7 +113,7 @@ function sharedRows(
     },
   ]
   // The cancelled figure is a cancelled Broadcast's own: on any other it is zero, and has no row.
-  if (status === 'cancelled') {
+  if (sendState === 'cancelled') {
     sending.push({
       label: t(($) => $.broadcasts.stats.cancelled),
       count: stats.cancelledCount,
@@ -149,19 +153,19 @@ function sharedRows(
 function rowGroups(
   t: TFunction,
   {
-    status,
+    sendState,
     stats,
     channel,
     send,
   }: {
-    status: BroadcastStatus
+    sendState: BroadcastSendState
     stats: SiteBroadcastFigures
     channel: ChannelFigures
     send: Send
   },
   locale: string,
 ): { title: string; rows: Row[] }[] {
-  const shared = sharedRows(t, { status, stats, send })
+  const shared = sharedRows(t, { sendState, stats, send })
   const stage = (key: Stage) => [...shared[key], ...channel.rows[key]]
   const groups: { title: string; rows: Row[] }[] = [
     { title: t(($) => $.broadcastReport.groups.sending), rows: stage('sending') },
@@ -193,12 +197,12 @@ function rowGroups(
 // with no row has no group (Telegram has no delivery figure). The unsubscribe count links to the
 // Broadcast's unsubscribe Events of its Channel (`send`).
 export function BroadcastFigureTable({
-  status,
+  sendState,
   stats,
   channel,
   send,
 }: {
-  status: BroadcastStatus
+  sendState: BroadcastSendState
   stats: SiteBroadcastFigures
   channel: ChannelFigures
   send: Send
@@ -212,7 +216,7 @@ export function BroadcastFigureTable({
     tracked: t(($) => $.broadcastReport.base.tracked),
     opened: t(($) => $.broadcastReport.base.opened),
   }
-  const groups: FigureGroup[] = rowGroups(t, { status, stats, channel, send }, locale).map(
+  const groups: FigureGroup[] = rowGroups(t, { sendState, stats, channel, send }, locale).map(
     (group) => ({
       ...group,
       rows: group.rows.map(({ base, ...row }) =>

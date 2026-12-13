@@ -63,9 +63,9 @@ func (m *Module) readFigures(ctx context.Context, since time.Time) (figures, err
 	f.Contacts = q.count(client.Contact.Query().
 		Where(contact.EmailNotNil(), contact.EmailNEQ(""), contact.HasWorkspaceWith(workspaces.Live())).Count(ctx))
 	f.EmailsSent = q.count(client.OutboundMessage.Query().
-		Where(outboundmessage.StatusEQ(outboundmessage.StatusSent), outboundmessage.SentAtGTE(since)).Count(ctx))
+		Where(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent), outboundmessage.SentAtGTE(since)).Count(ctx))
 	f.UsedBroadcasts = q.exists(client.Broadcast.Query().
-		Where(broadcast.StatusEQ(broadcast.StatusSent), broadcast.SentAtGTE(since)).Exist(ctx))
+		Where(broadcast.SendStateEQ(broadcast.SendStateSent), broadcast.SentAtGTE(since)).Exist(ctx))
 	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(automation.ActivityStateActive)).Exist(ctx))
 	f.UsedTracker = q.exists(client.Visitor.Query().Where(visitor.LastSeenAtGTE(since)).Exist(ctx))
 	f.UsedExternalAPI = q.exists(client.ApiToken.Query().Where(apitoken.LastUsedAtGTE(since)).Exist(ctx))

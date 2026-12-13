@@ -236,7 +236,7 @@ func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 			"fromName": a.w.FromName, "fromEmail": a.w.FromEmail,
 		},
 	}})
-	require.Equal(a.w.t, "draft", out["status"])
+	require.Equal(a.w.t, "draft", out["sendState"])
 	id, err := strconv.ParseInt(jsonID(out["id"]), 10, 64)
 	require.NoError(a.w.t, err)
 	return convert.ID[externalapi.EntityId](id)

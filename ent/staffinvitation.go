@@ -31,8 +31,8 @@ type StaffInvitation struct {
 	TokenHash string `json:"-"`
 	// ActivationURLEncrypted holds the value of the "activation_url_encrypted" field.
 	ActivationURLEncrypted string `json:"-"`
-	// DeliveryStatus holds the value of the "delivery_status" field.
-	DeliveryStatus staffinvitation.DeliveryStatus `json:"delivery_status,omitempty"`
+	// DeliveryState holds the value of the "delivery_state" field.
+	DeliveryState staffinvitation.DeliveryState `json:"delivery_state,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// ChallengeHash holds the value of the "challenge_hash" field.
@@ -55,7 +55,7 @@ func (*StaffInvitation) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case staffinvitation.FieldID:
 			values[i] = new(sql.NullInt64)
-		case staffinvitation.FieldEmail, staffinvitation.FieldTokenHash, staffinvitation.FieldActivationURLEncrypted, staffinvitation.FieldDeliveryStatus, staffinvitation.FieldChallengeHash, staffinvitation.FieldPasswordHash, staffinvitation.FieldTotpSecretEncrypted:
+		case staffinvitation.FieldEmail, staffinvitation.FieldTokenHash, staffinvitation.FieldActivationURLEncrypted, staffinvitation.FieldDeliveryState, staffinvitation.FieldChallengeHash, staffinvitation.FieldPasswordHash, staffinvitation.FieldTotpSecretEncrypted:
 			values[i] = new(sql.NullString)
 		case staffinvitation.FieldCreatedAt, staffinvitation.FieldUpdatedAt, staffinvitation.FieldExpiresAt, staffinvitation.FieldChallengeExpiresAt:
 			values[i] = new(sql.NullTime)
@@ -118,11 +118,11 @@ func (_m *StaffInvitation) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ActivationURLEncrypted = value.String
 			}
-		case staffinvitation.FieldDeliveryStatus:
+		case staffinvitation.FieldDeliveryState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field delivery_status", values[i])
+				return fmt.Errorf("unexpected type %T for field delivery_state", values[i])
 			} else if value.Valid {
-				_m.DeliveryStatus = staffinvitation.DeliveryStatus(value.String)
+				_m.DeliveryState = staffinvitation.DeliveryState(value.String)
 			}
 		case staffinvitation.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -206,8 +206,8 @@ func (_m *StaffInvitation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("activation_url_encrypted=<sensitive>")
 	builder.WriteString(", ")
-	builder.WriteString("delivery_status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.DeliveryStatus))
+	builder.WriteString("delivery_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.DeliveryState))
 	builder.WriteString(", ")
 	builder.WriteString("expires_at=")
 	builder.WriteString(_m.ExpiresAt.Format(time.ANSIC))

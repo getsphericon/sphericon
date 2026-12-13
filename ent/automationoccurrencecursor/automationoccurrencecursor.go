@@ -22,10 +22,10 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldAutomationID holds the string denoting the automation_id field in the database.
 	FieldAutomationID = "automation_id"
-	// FieldSpanStart holds the string denoting the span_start field in the database.
-	FieldSpanStart = "span_start"
-	// FieldDecidedThrough holds the string denoting the decided_through field in the database.
-	FieldDecidedThrough = "decided_through"
+	// FieldSpanStartedAt holds the string denoting the span_started_at field in the database.
+	FieldSpanStartedAt = "span_started_at"
+	// FieldDecidedThroughAt holds the string denoting the decided_through_at field in the database.
+	FieldDecidedThroughAt = "decided_through_at"
 	// FieldWorkspaceZone holds the string denoting the workspace_zone field in the database.
 	FieldWorkspaceZone = "workspace_zone"
 	// FieldContactsSeenThrough holds the string denoting the contacts_seen_through field in the database.
@@ -59,8 +59,8 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldAutomationID,
-	FieldSpanStart,
-	FieldDecidedThrough,
+	FieldSpanStartedAt,
+	FieldDecidedThroughAt,
 	FieldWorkspaceZone,
 	FieldContactsSeenThrough,
 }
@@ -112,14 +112,14 @@ func ByAutomationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAutomationID, opts...).ToFunc()
 }
 
-// BySpanStart orders the results by the span_start field.
-func BySpanStart(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSpanStart, opts...).ToFunc()
+// BySpanStartedAt orders the results by the span_started_at field.
+func BySpanStartedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSpanStartedAt, opts...).ToFunc()
 }
 
-// ByDecidedThrough orders the results by the decided_through field.
-func ByDecidedThrough(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDecidedThrough, opts...).ToFunc()
+// ByDecidedThroughAt orders the results by the decided_through_at field.
+func ByDecidedThroughAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDecidedThroughAt, opts...).ToFunc()
 }
 
 // ByWorkspaceZone orders the results by the workspace_zone field.

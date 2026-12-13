@@ -180,17 +180,17 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("ordinal"); }
             set { BackingStore?.Set("ordinal", value); }
         }
+        /// <summary>Where the Enrollment is</summary>
+        public global::Sphericon.Generated.Models.EnrollmentProgressState? ProgressState
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollmentProgressState?>("progressState"); }
+            set { BackingStore?.Set("progressState", value); }
+        }
         /// <summary>When the wait the Enrollment stands on is due: a wait Step&apos;s, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)</summary>
         public DateTimeOffset? ResumeAt
         {
             get { return BackingStore?.Get<DateTimeOffset?>("resumeAt"); }
             set { BackingStore?.Set("resumeAt", value); }
-        }
-        /// <summary>Where the Enrollment is</summary>
-        public global::Sphericon.Generated.Models.EnrollmentStatus? Status
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollmentStatus?>("status"); }
-            set { BackingStore?.Set("status", value); }
         }
         /// <summary>Last update timestamp</summary>
         public DateTimeOffset? UpdatedAt
@@ -237,8 +237,8 @@ namespace Sphericon.Generated.Models
                 { "keyValue", n => { KeyValue = n.GetStringValue(); } },
                 { "occurrence", n => { Occurrence = n.GetObjectValue<global::Sphericon.Generated.Models.EnrollmentOccurrence>(global::Sphericon.Generated.Models.EnrollmentOccurrence.CreateFromDiscriminatorValue); } },
                 { "ordinal", n => { Ordinal = n.GetIntValue(); } },
+                { "progressState", n => { ProgressState = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>(); } },
                 { "resumeAt", n => { ResumeAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentStatus>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -262,8 +262,8 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("keyValue", KeyValue);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EnrollmentOccurrence>("occurrence", Occurrence);
             writer.WriteIntValue("ordinal", Ordinal);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>("progressState", ProgressState);
             writer.WriteDateTimeOffsetValue("resumeAt", ResumeAt);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentStatus>("status", Status);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

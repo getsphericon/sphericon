@@ -94,7 +94,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 
 	ended := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "at the due moment the next Step sends")
-	assert.Equal(t, automationrun.StatusCompleted, ended.Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, ended.ProgressState)
 }
 
 // A Contact with no time zone waits for 9:00 in the Workspace time zone.
@@ -153,7 +153,7 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
 	waitStep := env.StepIDAt(t, runID, 0)
-	assert.Equal(t, automationrun.StatusExited, run.Status)
+	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
 	assert.Equal(t, waitStep, lo.FromPtr(run.CurrentStepID), "it ended on the Wait until")
 	require.Equal(t, []automationstep.ID{waitStep}, recordStepIDs(records))
 	assert.NotNil(t, records[0].LeftAt, "the Wait until was left as the Enrollment ended")

@@ -32,7 +32,7 @@ class UnarchiveRequestBuilder(BaseRequestBuilder):
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastSummary]:
         """
-        Bring an archived broadcast back to the list, in the status it had
+        Bring an archived broadcast back to the list, in the send state it had
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[BroadcastSummary]
         """
@@ -52,7 +52,7 @@ class UnarchiveRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Bring an archived broadcast back to the list, in the status it had
+        Bring an archived broadcast back to the list, in the send state it had
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

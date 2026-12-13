@@ -96,7 +96,7 @@ func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (report
 // so every message counts, not one per person.
 func sentIn(since, until time.Time) predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.StatusEQ(outboundmessage.StatusSent),
+		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
 	)
 }
@@ -142,12 +142,12 @@ func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
 		return Automations{}, err
 	}
 	var runsByStatus []struct {
-		Status automationrun.Status `json:"status"`
-		Count  int                  `json:"count"`
+		ProgressState automationrun.ProgressState `json:"progress_state"`
+		Count         int                         `json:"count"`
 	}
 	err = s.AutomationRun().Query().
-		Where(automationrun.StatusIn(automationrun.StatusActive, automationrun.StatusCompleted)).
-		GroupBy(automationrun.FieldStatus).Aggregate(ent.Count()).Scan(ctx, &runsByStatus)
+		Where(automationrun.ProgressStateIn(automationrun.ProgressStateActive, automationrun.ProgressStateCompleted)).
+		GroupBy(automationrun.FieldProgressState).Aggregate(ent.Count()).Scan(ctx, &runsByStatus)
 	if err != nil {
 		return Automations{}, err
 	}
@@ -159,10 +159,10 @@ func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
 		}
 	}
 	for _, r := range runsByStatus {
-		switch r.Status {
-		case automationrun.StatusActive:
+		switch r.ProgressState {
+		case automationrun.ProgressStateActive:
 			out.RunsActive = r.Count
-		case automationrun.StatusCompleted:
+		case automationrun.ProgressStateCompleted:
 			out.RunsCompleted = r.Count
 		default:
 			// The query reads only active and completed runs.

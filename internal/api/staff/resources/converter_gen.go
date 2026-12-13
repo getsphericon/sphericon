@@ -238,22 +238,22 @@ func (c *ConverterImpl) SignupItemsToResources(source []signupitems.Item) []staf
 	}
 	return staffapiStaffSignupItemResourceList
 }
-func (c *ConverterImpl) StaffInvitationDeliveryStatusToResource(source staffinvitation.DeliveryStatus) staff.StaffInvitationDeliveryStatus {
-	var staffapiStaffInvitationDeliveryStatus staff.StaffInvitationDeliveryStatus
+func (c *ConverterImpl) StaffInvitationDeliveryStatusToResource(source staffinvitation.DeliveryState) staff.StaffInvitationDeliveryState {
+	var staffapiStaffInvitationDeliveryState staff.StaffInvitationDeliveryState
 	switch source {
-	case staffinvitation.DefaultDeliveryStatus:
-		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusCopy
-	// Skipped DeliveryStatusCopy(copy) -> StaffInvitationDeliveryStatusCopy(copy) because it duplicates DefaultDeliveryStatus(copy) -> StaffInvitationDeliveryStatusCopy(copy)
-	case staffinvitation.DeliveryStatusFailed:
-		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusFailed
-	case staffinvitation.DeliveryStatusQueued:
-		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusQueued
-	case staffinvitation.DeliveryStatusSent:
-		staffapiStaffInvitationDeliveryStatus = staff.StaffInvitationDeliveryStatusSent
+	case staffinvitation.DefaultDeliveryState:
+		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateCopy
+	// Skipped DeliveryStateCopy(copy) -> StaffInvitationDeliveryStateCopy(copy) because it duplicates DefaultDeliveryState(copy) -> StaffInvitationDeliveryStateCopy(copy)
+	case staffinvitation.DeliveryStateFailed:
+		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateFailed
+	case staffinvitation.DeliveryStateQueued:
+		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateQueued
+	case staffinvitation.DeliveryStateSent:
+		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return staffapiStaffInvitationDeliveryStatus
+	return staffapiStaffInvitationDeliveryState
 }
 func (c *ConverterImpl) StaffInvitationToResource(source *ent.StaffInvitation) staff.StaffInvitationResource {
 	var staffapiStaffInvitationResource staff.StaffInvitationResource
@@ -265,7 +265,7 @@ func (c *ConverterImpl) StaffInvitationToResource(source *ent.StaffInvitation) s
 			staffapiStaffInvitationResource.Permissions[i] = c.StaffPermissionToResource((*source).Permissions[i])
 		}
 		staffapiStaffInvitationResource.ExpiresAt = timestamp((*source).ExpiresAt)
-		staffapiStaffInvitationResource.DeliveryStatus = c.StaffInvitationDeliveryStatusToResource((*source).DeliveryStatus)
+		staffapiStaffInvitationResource.DeliveryState = c.StaffInvitationDeliveryStatusToResource((*source).DeliveryState)
 	}
 	return staffapiStaffInvitationResource
 }

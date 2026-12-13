@@ -33,7 +33,7 @@ test('an SMS broadcast shows its delivered and undelivered figures and its deliv
   serve(
     smsBroadcast({
       ...NO_AUDIENCE,
-      status: 'sent',
+      sendState: 'sent',
       stats: {
         ...SMS_BROADCAST_FIGURES,
         recipientsTotal: 200,
@@ -72,7 +72,7 @@ test('links its unsubscribe count to its SMS unsubscribes on the Activity page',
     smsBroadcast({
       ...NO_AUDIENCE,
       id: testId(7),
-      status: 'sent',
+      sendState: 'sent',
       stats: { ...SMS_BROADCAST_FIGURES, sentCount: 190, unsubscribedCount: 4 },
     }),
   )

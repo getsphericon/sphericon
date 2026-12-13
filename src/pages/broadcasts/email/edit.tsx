@@ -46,7 +46,7 @@ function EmailBroadcastEdit() {
   const { data } = useSuspenseQuery(
     siteEmailBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
   )
-  if (data.status !== 'draft' || data.archivedAt) {
+  if (data.sendState !== 'draft' || data.archivedAt) {
     return (
       <Navigate to={broadcastRoutes.email.report} params={{ workspaceId, broadcastId }} replace />
     )

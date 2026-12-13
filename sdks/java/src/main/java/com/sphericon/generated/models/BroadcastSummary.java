@@ -109,9 +109,9 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("stats", (n) -> { this.setStats(n.getObjectValue(BroadcastFigures::createFromDiscriminatorValue)); });
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(BroadcastStatus::forValue)); });
         deserializerMap.put("unsent", (n) -> { this.setUnsent(n.getIntegerValue()); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
@@ -173,6 +173,14 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("segmentId");
     }
     /**
+     * Gets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
+     * @return a {@link BroadcastSendState}
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastSendState getSendState() {
+        return this.backingStore.get("sendState");
+    }
+    /**
      * Gets the sentAt property value. When the broadcast finished sending
      * @return a {@link Timestamp}
      */
@@ -187,14 +195,6 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
     @jakarta.annotation.Nullable
     public BroadcastFigures getStats() {
         return this.backingStore.get("stats");
-    }
-    /**
-     * Gets the status property value. Lifecycle status. Broadcasts created here are always drafts.
-     * @return a {@link BroadcastStatus}
-     */
-    @jakarta.annotation.Nullable
-    public BroadcastStatus getStatus() {
-        return this.backingStore.get("status");
     }
     /**
      * Gets the unsent property value. The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
@@ -229,9 +229,9 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("scheduledAt", this.getScheduledAt());
         writer.writeObjectValue("segmentId", this.getSegmentId());
+        writer.writeEnumValue("sendState", this.getSendState());
         writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeObjectValue("stats", this.getStats());
-        writer.writeEnumValue("status", this.getStatus());
         writer.writeIntegerValue("unsent", this.getUnsent());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -329,6 +329,13 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("segmentId", value);
     }
     /**
+     * Sets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
+     * @param value Value to set for the sendState property.
+     */
+    public void setSendState(@jakarta.annotation.Nullable final BroadcastSendState value) {
+        this.backingStore.set("sendState", value);
+    }
+    /**
      * Sets the sentAt property value. When the broadcast finished sending
      * @param value Value to set for the sentAt property.
      */
@@ -341,13 +348,6 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setStats(@jakarta.annotation.Nullable final BroadcastFigures value) {
         this.backingStore.set("stats", value);
-    }
-    /**
-     * Sets the status property value. Lifecycle status. Broadcasts created here are always drafts.
-     * @param value Value to set for the status property.
-     */
-    public void setStatus(@jakarta.annotation.Nullable final BroadcastStatus value) {
-        this.backingStore.set("status", value);
     }
     /**
      * Sets the unsent property value. The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.

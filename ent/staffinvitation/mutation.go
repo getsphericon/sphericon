@@ -24,7 +24,7 @@ type Mutation struct {
 	appendpermissions        []staffpermission.Permission
 	token_hash               *string
 	activation_url_encrypted *string
-	delivery_status          *DeliveryStatus
+	delivery_state           *DeliveryState
 	expires_at               *time.Time
 	challenge_hash           *string
 	password_hash            *string
@@ -190,23 +190,23 @@ func (m *Mutation) ResetActivationURLEncrypted() {
 	delete(m.clearedFields, FieldActivationURLEncrypted)
 }
 
-// SetDeliveryStatus sets the "delivery_status" field.
-func (m *Mutation) SetDeliveryStatus(ss DeliveryStatus) {
-	m.delivery_status = &ss
+// SetDeliveryState sets the "delivery_state" field.
+func (m *Mutation) SetDeliveryState(ss DeliveryState) {
+	m.delivery_state = &ss
 }
 
-// DeliveryStatus returns the value of the "delivery_status" field in the mutation.
-func (m *Mutation) DeliveryStatus() (r DeliveryStatus, exists bool) {
-	v := m.delivery_status
+// DeliveryState returns the value of the "delivery_state" field in the mutation.
+func (m *Mutation) DeliveryState() (r DeliveryState, exists bool) {
+	v := m.delivery_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetDeliveryStatus resets all changes to the "delivery_status" field.
-func (m *Mutation) ResetDeliveryStatus() {
-	m.delivery_status = nil
+// ResetDeliveryState resets all changes to the "delivery_state" field.
+func (m *Mutation) ResetDeliveryState() {
+	m.delivery_state = nil
 }
 
 // SetExpiresAt sets the "expires_at" field.
@@ -409,8 +409,8 @@ func (m *Mutation) Fields() []string {
 	if m.activation_url_encrypted != nil {
 		fields = append(fields, FieldActivationURLEncrypted)
 	}
-	if m.delivery_status != nil {
-		fields = append(fields, FieldDeliveryStatus)
+	if m.delivery_state != nil {
+		fields = append(fields, FieldDeliveryState)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, FieldExpiresAt)
@@ -447,8 +447,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.TokenHash()
 	case FieldActivationURLEncrypted:
 		return m.ActivationURLEncrypted()
-	case FieldDeliveryStatus:
-		return m.DeliveryStatus()
+	case FieldDeliveryState:
+		return m.DeliveryState()
 	case FieldExpiresAt:
 		return m.ExpiresAt()
 	case FieldChallengeHash:
@@ -517,12 +517,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetActivationURLEncrypted(v)
 		return nil
-	case FieldDeliveryStatus:
-		v, ok := value.(DeliveryStatus)
+	case FieldDeliveryState:
+		v, ok := value.(DeliveryState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDeliveryStatus(v)
+		m.SetDeliveryState(v)
 		return nil
 	case FieldExpiresAt:
 		v, ok := value.(time.Time)
@@ -659,8 +659,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldActivationURLEncrypted:
 		m.ResetActivationURLEncrypted()
 		return nil
-	case FieldDeliveryStatus:
-		m.ResetDeliveryStatus()
+	case FieldDeliveryState:
+		m.ResetDeliveryState()
 		return nil
 	case FieldExpiresAt:
 		m.ResetExpiresAt()

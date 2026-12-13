@@ -169,8 +169,9 @@ function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
     ...siteTrackingDomainsListOptions({ path: { workspaceId: workspace.id } }),
     enabled: Boolean(workspace.trackingTarget),
   })
-  const current = domainsQuery.data?.find((domain) => domain.role === 'current')
-  const trackerUrl = current?.state === 'serving' ? `https://${current.host}` : workspace.trackerUrl
+  const current = domainsQuery.data?.find((domain) => domain.rotationState === 'current')
+  const trackerUrl =
+    current?.servingState === 'serving' ? `https://${current.host}` : workspace.trackerUrl
 
   return (
     <Stack gap="xl">

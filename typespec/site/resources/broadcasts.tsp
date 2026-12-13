@@ -187,8 +187,8 @@ model SiteBroadcastRevenue {
 
 /** Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210) */
 model SiteBroadcastLifecycle {
-  /** Lifecycle status */
-  status: BroadcastStatus;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
 
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
@@ -349,8 +349,8 @@ model SiteBroadcastsListFilter {
   /** Keeps the broadcasts whose name contains this text, ignoring case */
   @query search?: string;
 
-  /** Only the broadcasts in one of these statuses; every status when absent */
-  @query(#{ explode: true }) status?: BroadcastStatus[];
+  /** Only the broadcasts in one of these send states; every send state when absent */
+  @query(#{ explode: true }) sendState?: BroadcastSendState[];
 
   /** Only the broadcasts on one of these Channels; every Channel when absent */
   @query(#{ explode: true }) channel?: BroadcastChannel[];
@@ -398,7 +398,7 @@ interface SiteBroadcasts {
     | SiteBroadcastSummary
     | Problem;
 
-  /** Bring an archived broadcast back to the list, in the status it had */
+  /** Bring an archived broadcast back to the list, in the send state it had */
   @action("unarchive")
   @autoRoute
   @requiresPermissions(#[])

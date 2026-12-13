@@ -381,7 +381,7 @@ export const broadcastsTestSend = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Bring an archived broadcast back to the list, in the status it had
+ * Bring an archived broadcast back to the list, in the send state it had
  */
 export const broadcastsUnarchive = <ThrowOnError extends boolean = false>(options: Options<BroadcastsUnarchiveData, ThrowOnError>): RequestResult<BroadcastsUnarchiveResponses, BroadcastsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<BroadcastsUnarchiveResponses, BroadcastsUnarchiveErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -935,7 +935,7 @@ export const integrationsRegenerateKey = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * Read one Message with its current status. A Message of another Workspace answers 404.
+ * Read one Message with its current delivery state. A Message of another Workspace answers 404.
  */
 export const messagesGet = <ThrowOnError extends boolean = false>(options: Options<MessagesGetData, ThrowOnError>): RequestResult<MessagesGetResponses, MessagesGetErrors, ThrowOnError> => (options.client ?? client).get<MessagesGetResponses, MessagesGetErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

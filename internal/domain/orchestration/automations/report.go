@@ -345,19 +345,19 @@ func countsOf(sent map[automationstep.VersionStep]*sentSkipped, k automationstep
 // Step id that sent them, on every Channel, the skipped ones by their Skipped reason too.
 func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationstep.VersionStep]*sentSkipped, error) {
 	var rows []struct {
-		VersionID int64                  `json:"automation_version_id"`
-		StepID    automationstep.ID      `json:"automation_step_id"`
-		Status    outboundmessage.Status `json:"status"`
-		Reason    *skipreason.Reason     `json:"skipped_reason"`
-		Count     int                    `json:"count"`
-		Single    int                    `json:"single_zone"`
+		VersionID     int64                         `json:"automation_version_id"`
+		StepID        automationstep.ID             `json:"automation_step_id"`
+		DeliveryState outboundmessage.DeliveryState `json:"delivery_state"`
+		Reason        *skipreason.Reason            `json:"skipped_reason"`
+		Count         int                           `json:"count"`
+		Single        int                           `json:"single_zone"`
 	}
 	err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.AutomationID(id),
-			outboundmessage.StatusIn(outboundmessage.StatusSent, outboundmessage.StatusSkipped),
+			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateSkipped),
 		).
-		GroupBy(outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID, outboundmessage.FieldStatus, outboundmessage.FieldSkippedReason).
+		GroupBy(outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
 		Aggregate(ent.Count(), aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone")).
 		Scan(ctx, &rows)
 	if err != nil {
@@ -366,7 +366,7 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 	sent := map[automationstep.VersionStep]*sentSkipped{}
 	for _, r := range rows {
 		c := countsOf(sent, automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID})
-		if r.Status == outboundmessage.StatusSent {
+		if r.DeliveryState == outboundmessage.DeliveryStateSent {
 			c.sent += r.Count
 			c.singleZone += r.Single
 			continue
@@ -391,7 +391,7 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 	err := s.AutomationRun().Query().
 		Where(
 			automationrun.AutomationID(id),
-			automationrun.StatusEQ(automationrun.StatusActive),
+			automationrun.ProgressStateEQ(automationrun.ProgressStateActive),
 			automationrun.DeferralCauseNotNil(),
 			automationrun.CurrentStepIDNotNil(),
 		).
@@ -493,11 +493,11 @@ type tookAndGoal struct{ took, goal int }
 // goal.
 func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]*tookAndGoal, error) {
 	var rows []struct {
-		VersionID int64                `sql:"version_id"`
-		StepID    automationstep.ID    `sql:"step_id"`
-		PathID    automationstep.ID    `sql:"path_id"`
-		Status    automationrun.Status `sql:"status"`
-		N         int                  `sql:"n"`
+		VersionID     int64                       `sql:"version_id"`
+		StepID        automationstep.ID           `sql:"step_id"`
+		PathID        automationstep.ID           `sql:"path_id"`
+		ProgressState automationrun.ProgressState `sql:"progress_state"`
+		N             int                         `sql:"n"`
 	}
 	err := s.AutomationStepRecord().Query().
 		Where(automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath)).
@@ -507,11 +507,11 @@ func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]*
 				sql.As(run.C(automationrun.FieldVersionID), "version_id"),
 				sql.As(sel.C(automationsteprecord.FieldStepID), "step_id"),
 				sql.As(sel.C(automationsteprecord.FieldPathID), "path_id"),
-				sql.As(run.C(automationrun.FieldStatus), "status"),
+				sql.As(run.C(automationrun.FieldProgressState), "progress_state"),
 				sql.As(sql.Count("*"), "n"),
 			).GroupBy(
 				run.C(automationrun.FieldVersionID), sel.C(automationsteprecord.FieldStepID),
-				sel.C(automationsteprecord.FieldPathID), run.C(automationrun.FieldStatus),
+				sel.C(automationsteprecord.FieldPathID), run.C(automationrun.FieldProgressState),
 			)
 		}).Scan(ctx, &rows)
 	if err != nil {
@@ -526,7 +526,7 @@ func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]*
 			taken[k] = c
 		}
 		c.took += r.N
-		if r.Status == automationrun.StatusGoalReached {
+		if r.ProgressState == automationrun.ProgressStateGoalReached {
 			c.goal += r.N
 		}
 	}

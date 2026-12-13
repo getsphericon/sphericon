@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from .broadcast_report_delivered_count import BroadcastReport_deliveredCount
     from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
     from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
-    from .broadcast_status import BroadcastStatus
+    from .broadcast_send_state import BroadcastSendState
     from .deferral_cause_count import DeferralCauseCount
     from .hold_reason import HoldReason
     from .mailbox_provider_figures import MailboxProviderFigures
@@ -66,6 +66,8 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
     revenue: Optional[MessageRevenue] = None
     # The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
     revenue_per_recipient: Optional[RevenuePerRecipient] = None
+    # Where the broadcast is in its sending
+    send_state: Optional[BroadcastSendState] = None
     # Messages handed to the provider
     sent_count: Optional[int] = None
     # Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
@@ -74,8 +76,6 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
     skipped_by_reason: Optional[list[SkippedReasonCount]] = None
     # Recipients skipped at send time (no destination any more, unsubscribed or suppressed after planning)
     skipped_count: Optional[int] = None
-    # Lifecycle status
-    status: Optional[BroadcastStatus] = None
     # Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
     undelivered_count: Optional[BroadcastReport_undeliveredCount] = None
     # Recipients that unsubscribed via this broadcast
@@ -107,7 +107,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_report_delivered_count import BroadcastReport_deliveredCount
         from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
         from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
-        from .broadcast_status import BroadcastStatus
+        from .broadcast_send_state import BroadcastSendState
         from .deferral_cause_count import DeferralCauseCount
         from .hold_reason import HoldReason
         from .mailbox_provider_figures import MailboxProviderFigures
@@ -123,7 +123,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_report_delivered_count import BroadcastReport_deliveredCount
         from .broadcast_report_single_zone_count import BroadcastReport_singleZoneCount
         from .broadcast_report_undelivered_count import BroadcastReport_undeliveredCount
-        from .broadcast_status import BroadcastStatus
+        from .broadcast_send_state import BroadcastSendState
         from .deferral_cause_count import DeferralCauseCount
         from .hold_reason import HoldReason
         from .mailbox_provider_figures import MailboxProviderFigures
@@ -151,11 +151,11 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
             "recipientsTotal": lambda n : setattr(self, 'recipients_total', n.get_int_value()),
             "revenue": lambda n : setattr(self, 'revenue', n.get_object_value(MessageRevenue)),
             "revenuePerRecipient": lambda n : setattr(self, 'revenue_per_recipient', n.get_object_value(RevenuePerRecipient)),
+            "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentCount": lambda n : setattr(self, 'sent_count', n.get_int_value()),
             "singleZoneCount": lambda n : setattr(self, 'single_zone_count', n.get_object_value(BroadcastReport_singleZoneCount)),
             "skippedByReason": lambda n : setattr(self, 'skipped_by_reason', n.get_collection_of_object_values(SkippedReasonCount)),
             "skippedCount": lambda n : setattr(self, 'skipped_count', n.get_int_value()),
-            "status": lambda n : setattr(self, 'status', n.get_enum_value(BroadcastStatus)),
             "undeliveredCount": lambda n : setattr(self, 'undelivered_count', n.get_object_value(BroadcastReport_undeliveredCount)),
             "unsubscribedCount": lambda n : setattr(self, 'unsubscribed_count', n.get_int_value()),
             "untrackedCount": lambda n : setattr(self, 'untracked_count', n.get_int_value()),
@@ -188,11 +188,11 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("recipientsTotal", self.recipients_total)
         writer.write_object_value("revenue", self.revenue)
         writer.write_object_value("revenuePerRecipient", self.revenue_per_recipient)
+        writer.write_enum_value("sendState", self.send_state)
         writer.write_int_value("sentCount", self.sent_count)
         writer.write_object_value("singleZoneCount", self.single_zone_count)
         writer.write_collection_of_object_values("skippedByReason", self.skipped_by_reason)
         writer.write_int_value("skippedCount", self.skipped_count)
-        writer.write_enum_value("status", self.status)
         writer.write_object_value("undeliveredCount", self.undelivered_count)
         writer.write_int_value("unsubscribedCount", self.unsubscribed_count)
         writer.write_int_value("untrackedCount", self.untracked_count)

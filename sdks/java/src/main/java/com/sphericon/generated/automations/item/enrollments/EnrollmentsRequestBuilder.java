@@ -11,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.automations.item.enrollments.item.WithEnrollmentItemRequestBuilder;
 import com.sphericon.generated.models.EnrollmentList;
-import com.sphericon.generated.models.EnrollmentStatus;
+import com.sphericon.generated.models.EnrollmentProgressState;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
 import java.util.HashMap;
@@ -40,7 +40,7 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", pathParameters);
     }
     /**
      * Instantiates a new {@link EnrollmentsRequestBuilder} and sets the default values.
@@ -48,7 +48,7 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public EnrollmentsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", rawUrl);
     }
     /**
      * List an Automation&apos;s Enrollments, newest first. Needs the enrollments:read scope.
@@ -118,10 +118,10 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public Integer limit;
         /**
-         * Only Enrollments in this status
+         * Only Enrollments in this progress state
          */
         @jakarta.annotation.Nullable
-        public EnrollmentStatus status;
+        public EnrollmentProgressState progressState;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -129,7 +129,7 @@ public class EnrollmentsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("status", status);
+            allQueryParams.put("progressState", progressState);
             allQueryParams.put("cursor", cursor);
             allQueryParams.put("limit", limit);
             return allQueryParams;

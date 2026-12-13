@@ -31,8 +31,8 @@ type ContactImport struct {
 	MembershipID *int64 `json:"membership_id,omitempty"`
 	// MemberName holds the value of the "member_name" field.
 	MemberName string `json:"member_name,omitempty"`
-	// State holds the value of the "state" field.
-	State contactimport.State `json:"state,omitempty"`
+	// ProgressState holds the value of the "progress_state" field.
+	ProgressState contactimport.ProgressState `json:"progress_state,omitempty"`
 	// Delimiter holds the value of the "delimiter" field.
 	Delimiter contactimport.Delimiter `json:"delimiter,omitempty"`
 	// Header holds the value of the "header" field.
@@ -153,7 +153,7 @@ func (*ContactImport) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case contactimport.FieldID, contactimport.FieldWorkspaceID, contactimport.FieldMembershipID, contactimport.FieldSize, contactimport.FieldRowCount, contactimport.FieldMalformedRows, contactimport.FieldCheckpointRow, contactimport.FieldCheckpointChunk, contactimport.FieldCheckpointOffset, contactimport.FieldCheckpointContactFloor, contactimport.FieldRecoveries, contactimport.FieldProcessed, contactimport.FieldCreated, contactimport.FieldUpdated, contactimport.FieldRefused, contactimport.FieldDropped, contactimport.FieldOptedOut, contactimport.FieldSuppressed:
 			values[i] = new(sql.NullInt64)
-		case contactimport.FieldMemberName, contactimport.FieldState, contactimport.FieldDelimiter:
+		case contactimport.FieldMemberName, contactimport.FieldProgressState, contactimport.FieldDelimiter:
 			values[i] = new(sql.NullString)
 		case contactimport.FieldCreatedAt, contactimport.FieldUpdatedAt, contactimport.FieldStartedAt, contactimport.FieldEndedAt, contactimport.FieldCancelRequestedAt, contactimport.FieldReportExpiresAt:
 			values[i] = new(sql.NullTime)
@@ -209,11 +209,11 @@ func (_m *ContactImport) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.MemberName = value.String
 			}
-		case contactimport.FieldState:
+		case contactimport.FieldProgressState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field state", values[i])
+				return fmt.Errorf("unexpected type %T for field progress_state", values[i])
 			} else if value.Valid {
-				_m.State = contactimport.State(value.String)
+				_m.ProgressState = contactimport.ProgressState(value.String)
 			}
 		case contactimport.FieldDelimiter:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -440,8 +440,8 @@ func (_m *ContactImport) String() string {
 	builder.WriteString("member_name=")
 	builder.WriteString(_m.MemberName)
 	builder.WriteString(", ")
-	builder.WriteString("state=")
-	builder.WriteString(fmt.Sprintf("%v", _m.State))
+	builder.WriteString("progress_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ProgressState))
 	builder.WriteString(", ")
 	builder.WriteString("delimiter=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Delimiter))

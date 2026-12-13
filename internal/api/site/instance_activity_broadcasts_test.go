@@ -38,7 +38,7 @@ func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	require.Equal(t, siteapi.BroadcastStatusDraft, b.Status)
+	require.Equal(t, siteapi.BroadcastSendStateDraft, b.SendState)
 
 	created := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastCreatedAction)
 	assertBroadcastActivity(t, created, testhelper.Key(b.ID), time.Time(b.CreatedAt))
@@ -69,7 +69,7 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 
 	sent, err := sender.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: revision}, params)
 	require.NoError(t, err)
-	require.Equal(t, siteapi.BroadcastStatusSending, sent.Status)
+	require.Equal(t, siteapi.BroadcastSendStateSending, sent.SendState)
 
 	started := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastStartedAction)
 	assertBroadcastActivity(t, started, testhelper.Key(id), clock.Now())

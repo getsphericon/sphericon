@@ -23,7 +23,7 @@ import { HostUse } from '../../../generated/site/types.gen.ts'
 import type {
   Author,
   BroadcastReview,
-  BroadcastStatus,
+  BroadcastSendState,
   SegmentCondition,
   SiteSegmentResource,
 } from '../../../generated/site/types.gen.ts'
@@ -72,7 +72,7 @@ const REPORT = routeMount(emailReportRoute, {
 
 // An email Broadcast as email's endpoint reads it (ADR 0210); content overrides fields of its email
 // content.
-function broadcast(status: string, content: Record<string, unknown> = {}) {
+function broadcast(sendState: string, content: Record<string, unknown> = {}) {
   return {
     id: testId(7),
     name: 'Launch',
@@ -87,7 +87,7 @@ function broadcast(status: string, content: Record<string, unknown> = {}) {
       doc: null,
       ...content,
     },
-    status,
+    sendState,
     revision: 1,
     segmentId: EVERYONE.id,
     integrationId: null,
@@ -129,14 +129,14 @@ function domainsPage(items: ReturnType<typeof sendingDomain>[]) {
 
 // Serves the broadcasts API and records the write bodies. The Workspace has one
 // verified Sending domain unless `domains` says otherwise.
-function serve(status: BroadcastStatus, domains = [sendingDomain('example.com', true)]) {
+function serve(sendState: BroadcastSendState, domains = [sendingDomain('example.com', true)]) {
   const bodies: unknown[] = []
   worker.use(
     workspaces,
-    handleSiteEmailBroadcastsUpdate(recording(bodies, broadcast(status))),
-    handleSiteBroadcastsSend(() => HttpResponse.json(broadcastSummary({ status }))),
+    handleSiteEmailBroadcastsUpdate(recording(bodies, broadcast(sendState))),
+    handleSiteBroadcastsSend(() => HttpResponse.json(broadcastSummary({ sendState }))),
     handleSiteBroadcastsList(empty),
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast(status))),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast(sendState))),
     handleSiteTemplatesList(empty),
     handleSiteSendingDomainsList(() => domainsPage(domains)),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
@@ -465,7 +465,7 @@ test('Send now waits for a pending Save, then delivers what it saved', async () 
     }),
     handleSiteBroadcastsSend(({ params }) => {
       sent.push(params.id)
-      return HttpResponse.json(broadcastSummary({ status: 'sending' }))
+      return HttpResponse.json(broadcastSummary({ sendState: 'sending' }))
     }),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -489,7 +489,7 @@ test("scheduling a draft posts the chosen time as the Workspace's clock reads it
   serveDraft()
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ status: 'scheduled' }))),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -510,7 +510,7 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
   serveDraft()
   worker.use(
     handleSiteSegmentsPreview(recording(previews, { count: 1500, recipients: 1234 })),
-    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ status: 'scheduled' }))),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -765,7 +765,7 @@ test('scheduling shows the warnings of the saved message and still schedules', a
       HttpResponse.json({ ...broadcast('draft'), warnings: [missingAlt] }),
     ),
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ status: 'scheduled' }))),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -834,7 +834,7 @@ test('scheduling shows the review beside the count, a new host marked, and still
     handleSiteSegmentsGet({ body: VIP_SEGMENT }),
     handleSiteSegmentsPreview({ body: { count: 40, recipients: 37, unknownEngagement: 0 } }),
     handleSiteBroadcastsReview({ body: REVIEW }),
-    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ status: 'scheduled' }))),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -902,7 +902,7 @@ test('Send now asks for confirmation with the review and sends only once confirm
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsReview({ body: REVIEW }),
-    handleSiteBroadcastsSend(recording(sent, broadcastSummary({ status: 'sending' }))),
+    handleSiteBroadcastsSend(recording(sent, broadcastSummary({ sendState: 'sending' }))),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 

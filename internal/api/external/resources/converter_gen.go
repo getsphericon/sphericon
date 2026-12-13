@@ -762,7 +762,7 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 }
 func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) external.BroadcastReport {
 	var externalapiBroadcastReport external.BroadcastReport
-	externalapiBroadcastReport.Status = c.BroadcastStatusToResource(source.Status)
+	externalapiBroadcastReport.SendState = c.BroadcastStatusToResource(source.SendState)
 	externalapiBroadcastReport.HoldReason = nilHoldReason(c, source.HoldReason)
 	externalapiBroadcastReport.RecipientsTotal = count(source.Figures.Recipients)
 	externalapiBroadcastReport.SentCount = count(source.Figures.Sent)
@@ -816,26 +816,26 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	}
 	return externalapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) external.BroadcastStatus {
-	var externalapiBroadcastStatus external.BroadcastStatus
+func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.SendState) external.BroadcastSendState {
+	var externalapiBroadcastSendState external.BroadcastSendState
 	switch source {
-	case broadcast.DefaultStatus:
-		externalapiBroadcastStatus = external.BroadcastStatusDraft
-	case broadcast.StatusCancelled:
-		externalapiBroadcastStatus = external.BroadcastStatusCancelled
-	// Skipped StatusDraft(draft) -> BroadcastStatusDraft(draft) because it duplicates DefaultStatus(draft) -> BroadcastStatusDraft(draft)
-	case broadcast.StatusFailed:
-		externalapiBroadcastStatus = external.BroadcastStatusFailed
-	case broadcast.StatusScheduled:
-		externalapiBroadcastStatus = external.BroadcastStatusScheduled
-	case broadcast.StatusSending:
-		externalapiBroadcastStatus = external.BroadcastStatusSending
-	case broadcast.StatusSent:
-		externalapiBroadcastStatus = external.BroadcastStatusSent
+	case broadcast.DefaultSendState:
+		externalapiBroadcastSendState = external.BroadcastSendStateDraft
+	case broadcast.SendStateCancelled:
+		externalapiBroadcastSendState = external.BroadcastSendStateCancelled
+	// Skipped SendStateDraft(draft) -> BroadcastSendStateDraft(draft) because it duplicates DefaultSendState(draft) -> BroadcastSendStateDraft(draft)
+	case broadcast.SendStateFailed:
+		externalapiBroadcastSendState = external.BroadcastSendStateFailed
+	case broadcast.SendStateScheduled:
+		externalapiBroadcastSendState = external.BroadcastSendStateScheduled
+	case broadcast.SendStateSending:
+		externalapiBroadcastSendState = external.BroadcastSendStateSending
+	case broadcast.SendStateSent:
+		externalapiBroadcastSendState = external.BroadcastSendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiBroadcastStatus
+	return externalapiBroadcastSendState
 }
 func (c *ConverterImpl) BroadcastSummarized(source external.BroadcastSummary) external.BroadcastSummaryHeaders {
 	var externalapiBroadcastSummaryHeaders external.BroadcastSummaryHeaders
@@ -871,12 +871,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 		pInt642 = source.Broadcast.SegmentID
 	}
 	externalapiBroadcastSummary.SegmentId = nilEntityID(pInt642)
-	var pBroadcastStatus *broadcast.Status
+	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
-		pBroadcastStatus = &source.Broadcast.Status
+		pBroadcastSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastStatus != nil {
-		externalapiBroadcastSummary.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	if pBroadcastSendState != nil {
+		externalapiBroadcastSummary.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
 	}
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
@@ -1467,25 +1467,25 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) exte
 	}
 	return externalapiDeferralCause
 }
-func (c *ConverterImpl) DeliveryStatusToResource(source outboundmessages.DeliveryStatus) external.MessageStatus {
-	var externalapiMessageStatus external.MessageStatus
+func (c *ConverterImpl) DeliveryStatusToResource(source outboundmessages.DeliveryStatus) external.MessageDeliveryState {
+	var externalapiMessageDeliveryState external.MessageDeliveryState
 	switch source {
 	case outboundmessages.DeliveryBounced:
-		externalapiMessageStatus = external.MessageStatusBounced
+		externalapiMessageDeliveryState = external.MessageDeliveryStateBounced
 	case outboundmessages.DeliveryDelivered:
-		externalapiMessageStatus = external.MessageStatusDelivered
+		externalapiMessageDeliveryState = external.MessageDeliveryStateDelivered
 	case outboundmessages.DeliveryFailed:
-		externalapiMessageStatus = external.MessageStatusFailed
+		externalapiMessageDeliveryState = external.MessageDeliveryStateFailed
 	case outboundmessages.DeliveryPending:
-		externalapiMessageStatus = external.MessageStatusPending
+		externalapiMessageDeliveryState = external.MessageDeliveryStatePending
 	case outboundmessages.DeliverySent:
-		externalapiMessageStatus = external.MessageStatusSent
+		externalapiMessageDeliveryState = external.MessageDeliveryStateSent
 	case outboundmessages.DeliverySkipped:
-		externalapiMessageStatus = external.MessageStatusSkipped
+		externalapiMessageDeliveryState = external.MessageDeliveryStateSkipped
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiMessageStatus
+	return externalapiMessageDeliveryState
 }
 func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.ConfirmationFact) external.DestinationConfirmation {
 	var externalapiDestinationConfirmation external.DestinationConfirmation
@@ -1567,7 +1567,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 		externalapiEmailBroadcastResource.Name = (*source).Name
 		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
 		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiEmailBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiEmailBroadcastResource.SendState = c.BroadcastStatusToResource((*source).SendState)
 		externalapiEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
 		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
@@ -1788,24 +1788,24 @@ func (c *ConverterImpl) EnrollmentList(source pagination.NewestPage[*ent.Automat
 	externalapiEnrollmentList.NextCursor = omitEmpty(source.Next)
 	return &externalapiEnrollmentList
 }
-func (c *ConverterImpl) EnrollmentStatusToResource(source automationrun.Status) external.EnrollmentStatus {
-	var externalapiEnrollmentStatus external.EnrollmentStatus
+func (c *ConverterImpl) EnrollmentStatusToResource(source automationrun.ProgressState) external.EnrollmentProgressState {
+	var externalapiEnrollmentProgressState external.EnrollmentProgressState
 	switch source {
-	case automationrun.DefaultStatus:
-		externalapiEnrollmentStatus = external.EnrollmentStatusActive
-	// Skipped StatusActive(active) -> EnrollmentStatusActive(active) because it duplicates DefaultStatus(active) -> EnrollmentStatusActive(active)
-	case automationrun.StatusCompleted:
-		externalapiEnrollmentStatus = external.EnrollmentStatusCompleted
-	case automationrun.StatusExited:
-		externalapiEnrollmentStatus = external.EnrollmentStatusExited
-	case automationrun.StatusFailed:
-		externalapiEnrollmentStatus = external.EnrollmentStatusFailed
-	case automationrun.StatusGoalReached:
-		externalapiEnrollmentStatus = external.EnrollmentStatusGoalReached
+	case automationrun.DefaultProgressState:
+		externalapiEnrollmentProgressState = external.EnrollmentProgressStateActive
+	// Skipped ProgressStateActive(active) -> EnrollmentProgressStateActive(active) because it duplicates DefaultProgressState(active) -> EnrollmentProgressStateActive(active)
+	case automationrun.ProgressStateCompleted:
+		externalapiEnrollmentProgressState = external.EnrollmentProgressStateCompleted
+	case automationrun.ProgressStateExited:
+		externalapiEnrollmentProgressState = external.EnrollmentProgressStateExited
+	case automationrun.ProgressStateFailed:
+		externalapiEnrollmentProgressState = external.EnrollmentProgressStateFailed
+	case automationrun.ProgressStateGoalReached:
+		externalapiEnrollmentProgressState = external.EnrollmentProgressStateGoalReached
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiEnrollmentStatus
+	return externalapiEnrollmentProgressState
 }
 func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external.EnrollmentResource {
 	var externalapiEnrollmentResource external.EnrollmentResource
@@ -1813,7 +1813,7 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external
 		externalapiEnrollmentResource.ID = EntityID((*source).ID)
 		externalapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
 		externalapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
-		externalapiEnrollmentResource.Status = c.EnrollmentStatusToResource((*source).Status)
+		externalapiEnrollmentResource.ProgressState = c.EnrollmentStatusToResource((*source).ProgressState)
 		externalapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		externalapiEnrollmentResource.KeyValue = external.NewOptStringFromPtr((*source).KeyValue)
 		externalapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
@@ -2297,7 +2297,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 	if source != nil {
 		externalapiMessageResource.ID = EntityID((*source).ID)
 		externalapiMessageResource.Channel = string((*source).Channel)
-		externalapiMessageResource.Status = messageStatus(c, source)
+		externalapiMessageResource.DeliveryState = messageStatus(c, source)
 		externalapiMessageResource.Destination = omitEmpty((*source).Destination)
 		externalapiMessageResource.TemplateId = nilEntityID((*source).TemplateID)
 		externalapiMessageResource.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
@@ -2401,7 +2401,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		externalapiContactExportOutboundMessage.SendingDomain = external.NewNilStringFromPtr((*source).SendingDomain)
 		externalapiContactExportOutboundMessage.ProviderMessageId = external.NewNilStringFromPtr((*source).ProviderMessageID)
-		externalapiContactExportOutboundMessage.Status = string((*source).Status)
+		externalapiContactExportOutboundMessage.DeliveryState = string((*source).DeliveryState)
 		externalapiContactExportOutboundMessage.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
 		externalapiContactExportOutboundMessage.Failure = external.NewNilStringFromPtr((*source).Failure)
 		externalapiContactExportOutboundMessage.ClaimedAt = timestamp((*source).ClaimedAt)
@@ -3210,7 +3210,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 		externalapiSmsBroadcastResource.Name = (*source).Name
 		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
 		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiSmsBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiSmsBroadcastResource.SendState = c.BroadcastStatusToResource((*source).SendState)
 		externalapiSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
 		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
@@ -3470,7 +3470,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 		externalapiTelegramBroadcastResource.Name = (*source).Name
 		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
 		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiTelegramBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiTelegramBroadcastResource.SendState = c.BroadcastStatusToResource((*source).SendState)
 		externalapiTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
 		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
@@ -3566,19 +3566,19 @@ func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainReso
 	externalapiTrackingDomainResourceHeaders.Response = source
 	return externalapiTrackingDomainResourceHeaders
 }
-func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role) external.TrackingDomainRole {
-	var externalapiTrackingDomainRole external.TrackingDomainRole
+func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.RotationState) external.TrackingDomainRotationState {
+	var externalapiTrackingDomainRotationState external.TrackingDomainRotationState
 	switch source {
-	case trackingdomain.RoleCurrent:
-		externalapiTrackingDomainRole = external.TrackingDomainRoleCurrent
-	case trackingdomain.RoleReplacement:
-		externalapiTrackingDomainRole = external.TrackingDomainRoleReplacement
-	case trackingdomain.RoleRetired:
-		externalapiTrackingDomainRole = external.TrackingDomainRoleRetired
+	case trackingdomain.RotationStateCurrent:
+		externalapiTrackingDomainRotationState = external.TrackingDomainRotationStateCurrent
+	case trackingdomain.RotationStateReplacement:
+		externalapiTrackingDomainRotationState = external.TrackingDomainRotationStateReplacement
+	case trackingdomain.RotationStateRetired:
+		externalapiTrackingDomainRotationState = external.TrackingDomainRotationStateRetired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiTrackingDomainRole
+	return externalapiTrackingDomainRotationState
 }
 func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) external.TrackingDomainResource {
 	var externalapiTrackingDomainResource external.TrackingDomainResource
@@ -3596,19 +3596,19 @@ func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) ex
 	if pString != nil {
 		externalapiTrackingDomainResource.Host = *pString
 	}
-	var pTrackingdomainRole *trackingdomain.Role
+	var pTrackingdomainRotationState *trackingdomain.RotationState
 	if source.Domain != nil {
-		pTrackingdomainRole = &source.Domain.Role
+		pTrackingdomainRotationState = &source.Domain.RotationState
 	}
-	if pTrackingdomainRole != nil {
-		externalapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource(*pTrackingdomainRole)
+	if pTrackingdomainRotationState != nil {
+		externalapiTrackingDomainResource.RotationState = c.TrackingDomainRoleToResource(*pTrackingdomainRotationState)
 	}
-	var pTrackingdomainState *trackingdomain.State
+	var pTrackingdomainServingState *trackingdomain.ServingState
 	if source.Domain != nil {
-		pTrackingdomainState = &source.Domain.State
+		pTrackingdomainServingState = &source.Domain.ServingState
 	}
-	if pTrackingdomainState != nil {
-		externalapiTrackingDomainResource.State = c.TrackingStateToResource(*pTrackingdomainState)
+	if pTrackingdomainServingState != nil {
+		externalapiTrackingDomainResource.ServingState = c.TrackingStateToResource(*pTrackingdomainServingState)
 	}
 	var pTrackingdomainReason *trackingdomain.Reason
 	if source.Domain != nil {
@@ -3629,9 +3629,9 @@ func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) ex
 	externalapiTrackingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Domain != nil {
-		pTimeTime3 = source.Domain.StateChangedAt
+		pTimeTime3 = source.Domain.ServingStateChangedAt
 	}
-	externalapiTrackingDomainResource.StateChangedAt = nilTimestamp(pTimeTime3)
+	externalapiTrackingDomainResource.ServingStateChangedAt = nilTimestamp(pTimeTime3)
 	var pTimeTime4 *time.Time
 	if source.Domain != nil {
 		pTimeTime4 = &source.Domain.CreatedAt
@@ -3662,20 +3662,20 @@ func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) e
 	}
 	return externalapiTrackingReason
 }
-func (c *ConverterImpl) TrackingStateToResource(source trackingdomain.State) external.TrackingState {
-	var externalapiTrackingState external.TrackingState
+func (c *ConverterImpl) TrackingStateToResource(source trackingdomain.ServingState) external.TrackingDomainServingState {
+	var externalapiTrackingDomainServingState external.TrackingDomainServingState
 	switch source {
-	case trackingdomain.DefaultState:
-		externalapiTrackingState = external.TrackingStatePending
-	case trackingdomain.StateDNSVerified:
-		externalapiTrackingState = external.TrackingStateDNSVerified
-	// Skipped StatePending(pending) -> TrackingStatePending(pending) because it duplicates DefaultState(pending) -> TrackingStatePending(pending)
-	case trackingdomain.StateServing:
-		externalapiTrackingState = external.TrackingStateServing
+	case trackingdomain.DefaultServingState:
+		externalapiTrackingDomainServingState = external.TrackingDomainServingStatePending
+	case trackingdomain.ServingStateDNSVerified:
+		externalapiTrackingDomainServingState = external.TrackingDomainServingStateDNSVerified
+	// Skipped ServingStatePending(pending) -> TrackingDomainServingStatePending(pending) because it duplicates DefaultServingState(pending) -> TrackingDomainServingStatePending(pending)
+	case trackingdomain.ServingStateServing:
+		externalapiTrackingDomainServingState = external.TrackingDomainServingStateServing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiTrackingState
+	return externalapiTrackingDomainServingState
 }
 func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) external.TwilioApiKeyConfig {
 	var externalapiTwilioApiKeyConfig external.TwilioApiKeyConfig

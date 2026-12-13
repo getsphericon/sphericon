@@ -97,7 +97,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		// pending: claimed, provider not yet answered (or a crashed attempt).
 		// sent: accepted by the provider. skipped: final for this destination
 		// (see skipped_reason). failed: permanent failure of this one message (see failure).
-		field.Enum("status").
+		field.Enum("delivery_state").
 			Annotations(Machine()).
 			Values("pending", "sent", "skipped", "failed").
 			Default("pending"),
@@ -277,8 +277,8 @@ func (OutboundMessage) Indexes() []ent.Index {
 		// index (whole: a key's index cannot be partial).
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("outbound_messages_workspace_id_contact_id"),
-		// A Broadcast's delivery figures: its messages grouped by status (ADR 0015).
-		index.Fields("workspace_id", "broadcast_id", "status"),
+		// A Broadcast's delivery figures: its messages grouped by delivery state (ADR 0015).
+		index.Fields("workspace_id", "broadcast_id", "delivery_state"),
 		// A Broadcast recipient's message: one per recipient, so "is this recipient still
 		// pending" is an indexed lookup. Only Broadcast sends carry the column.
 		index.Fields("workspace_id", "broadcast_recipient_id").

@@ -39,7 +39,7 @@ import type {
   ContactImportIssue,
   ContactImportKey,
   ContactImportMappingInput,
-  ContactImportState,
+  ContactImportProgressState,
   CustomFieldType,
   SiteContactImport,
   SiteContactImportPreview,
@@ -103,13 +103,13 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   // A running import is read again every two seconds, to show its progress.
   const { data: imp } = useSuspenseQuery({
     ...siteContactImportsGetOptions({ path: { workspaceId, importId } }),
-    refetchInterval: (query) => (query.state.data?.state === 'running' ? 2000 : false),
+    refetchInterval: (query) => (query.state.data?.progressState === 'running' ? 2000 : false),
   })
-  const editable = imp.state === 'uploaded' || imp.state === 'ready'
+  const editable = imp.progressState === 'uploaded' || imp.progressState === 'ready'
   return (
     <Stack flex={1}>
       <Group>
-        <StateBadge state={imp.state} />
+        <ProgressStateBadge progressState={imp.progressState} />
       </Group>
       <Text c="dimmed">
         {t(($) => $.contactImports.fileFacts, { rows: imp.rows, columns: imp.header.length })}
@@ -128,9 +128,9 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   )
 }
 
-function StateBadge({ state }: { state: ContactImportState }) {
+function ProgressStateBadge({ progressState }: { progressState: ContactImportProgressState }) {
   const { t } = useTranslation()
-  const labels: Record<ContactImportState, string> = {
+  const labels: Record<ContactImportProgressState, string> = {
     uploaded: t(($) => $.contactImports.states.uploaded),
     ready: t(($) => $.contactImports.states.ready),
     running: t(($) => $.contactImports.states.running),
@@ -138,7 +138,7 @@ function StateBadge({ state }: { state: ContactImportState }) {
     failed: t(($) => $.contactImports.states.failed),
     done: t(($) => $.contactImports.states.done),
   }
-  return <Badge variant="light">{labels[state]}</Badge>
+  return <Badge variant="light">{labels[progressState]}</Badge>
 }
 
 // The labels of what a column writes: the alias keys and core attributes by name.
@@ -599,11 +599,11 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
   const counts = imp.counts
   return (
     <Stack>
-      {imp.state === 'running' ? <RunProgress workspaceId={workspaceId} imp={imp} /> : null}
-      {imp.state === 'cancelled' ? (
+      {imp.progressState === 'running' ? <RunProgress workspaceId={workspaceId} imp={imp} /> : null}
+      {imp.progressState === 'cancelled' ? (
         <Alert color="yellow">{t(($) => $.contactImports.cancelled)}</Alert>
       ) : null}
-      {imp.state === 'failed' ? (
+      {imp.progressState === 'failed' ? (
         <Alert color="red">{t(($) => $.contactImports.failed)}</Alert>
       ) : null}
       <Text>
@@ -622,7 +622,7 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
           })}
         </Text>
       ) : null}
-      {imp.reportRows > 0 && imp.state !== 'running' ? (
+      {imp.reportRows > 0 && imp.progressState !== 'running' ? (
         <Group>
           <Button
             variant="default"

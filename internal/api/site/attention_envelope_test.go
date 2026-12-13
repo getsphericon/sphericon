@@ -50,6 +50,6 @@ func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	env.DeliverQueuedBroadcasts(t)
 	sent, err := john.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastStatusSent, sent.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
 	assert.Positive(t, sent.Stats.SentCount)
 }

@@ -81,7 +81,7 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAndScheduledAtOneAdd
 				map[string]string{"Content-Type": jsonType, "If-Match": patched.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, scheduled.Code, scheduled.Body.String())
 			scheduledBody := bodyOf(t, scheduled)
-			assert.Equal(t, "scheduled", scheduledBody["status"])
+			assert.Equal(t, "scheduled", scheduledBody["sendState"])
 		})
 	}
 }

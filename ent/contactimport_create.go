@@ -81,16 +81,16 @@ func (_c *ContactImportCreate) SetMemberName(v string) *ContactImportCreate {
 	return _c
 }
 
-// SetState sets the "state" field.
-func (_c *ContactImportCreate) SetState(v contactimport.State) *ContactImportCreate {
-	_c.mutation.SetState(v)
+// SetProgressState sets the "progress_state" field.
+func (_c *ContactImportCreate) SetProgressState(v contactimport.ProgressState) *ContactImportCreate {
+	_c.mutation.SetProgressState(v)
 	return _c
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableState(v *contactimport.State) *ContactImportCreate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (_c *ContactImportCreate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportCreate {
 	if v != nil {
-		_c.SetState(*v)
+		_c.SetProgressState(*v)
 	}
 	return _c
 }
@@ -480,9 +480,9 @@ func (_c *ContactImportCreate) defaults() {
 		v := contactimport.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.State(); !ok {
-		v := contactimport.DefaultState
-		_c.mutation.SetState(v)
+	if _, ok := _c.mutation.ProgressState(); !ok {
+		v := contactimport.DefaultProgressState
+		_c.mutation.SetProgressState(v)
 	}
 	if _, ok := _c.mutation.OnlyAddNew(); !ok {
 		v := contactimport.DefaultOnlyAddNew
@@ -556,12 +556,12 @@ func (_c *ContactImportCreate) check() error {
 	if _, ok := _c.mutation.MemberName(); !ok {
 		return &ValidationError{Name: "member_name", err: errors.New(`ent: missing required field "ContactImport.member_name"`)}
 	}
-	if _, ok := _c.mutation.State(); !ok {
-		return &ValidationError{Name: "state", err: errors.New(`ent: missing required field "ContactImport.state"`)}
+	if _, ok := _c.mutation.ProgressState(); !ok {
+		return &ValidationError{Name: "progress_state", err: errors.New(`ent: missing required field "ContactImport.progress_state"`)}
 	}
-	if v, ok := _c.mutation.State(); ok {
-		if err := contactimport.StateValidator(v); err != nil {
-			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "ContactImport.state": %w`, err)}
+	if v, ok := _c.mutation.ProgressState(); ok {
+		if err := contactimport.ProgressStateValidator(v); err != nil {
+			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "ContactImport.progress_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Delimiter(); !ok {
@@ -674,9 +674,9 @@ func (_c *ContactImportCreate) createSpec() (*ContactImport, *sqlgraph.CreateSpe
 		_spec.SetField(contactimport.FieldMemberName, field.TypeString, value)
 		_node.MemberName = value
 	}
-	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(contactimport.FieldState, field.TypeEnum, value)
-		_node.State = value
+	if value, ok := _c.mutation.ProgressState(); ok {
+		_spec.SetField(contactimport.FieldProgressState, field.TypeEnum, value)
+		_node.ProgressState = value
 	}
 	if value, ok := _c.mutation.Delimiter(); ok {
 		_spec.SetField(contactimport.FieldDelimiter, field.TypeEnum, value)
@@ -922,15 +922,15 @@ func (u *ContactImportUpsert) ClearMembershipID() *ContactImportUpsert {
 	return u
 }
 
-// SetState sets the "state" field.
-func (u *ContactImportUpsert) SetState(v contactimport.State) *ContactImportUpsert {
-	u.Set(contactimport.FieldState, v)
+// SetProgressState sets the "progress_state" field.
+func (u *ContactImportUpsert) SetProgressState(v contactimport.ProgressState) *ContactImportUpsert {
+	u.Set(contactimport.FieldProgressState, v)
 	return u
 }
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *ContactImportUpsert) UpdateState() *ContactImportUpsert {
-	u.SetExcluded(contactimport.FieldState)
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *ContactImportUpsert) UpdateProgressState() *ContactImportUpsert {
+	u.SetExcluded(contactimport.FieldProgressState)
 	return u
 }
 
@@ -1371,17 +1371,17 @@ func (u *ContactImportUpsertOne) ClearMembershipID() *ContactImportUpsertOne {
 	})
 }
 
-// SetState sets the "state" field.
-func (u *ContactImportUpsertOne) SetState(v contactimport.State) *ContactImportUpsertOne {
+// SetProgressState sets the "progress_state" field.
+func (u *ContactImportUpsertOne) SetProgressState(v contactimport.ProgressState) *ContactImportUpsertOne {
 	return u.Update(func(s *ContactImportUpsert) {
-		s.SetState(v)
+		s.SetProgressState(v)
 	})
 }
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *ContactImportUpsertOne) UpdateState() *ContactImportUpsertOne {
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *ContactImportUpsertOne) UpdateProgressState() *ContactImportUpsertOne {
 	return u.Update(func(s *ContactImportUpsert) {
-		s.UpdateState()
+		s.UpdateProgressState()
 	})
 }
 
@@ -2043,17 +2043,17 @@ func (u *ContactImportUpsertBulk) ClearMembershipID() *ContactImportUpsertBulk {
 	})
 }
 
-// SetState sets the "state" field.
-func (u *ContactImportUpsertBulk) SetState(v contactimport.State) *ContactImportUpsertBulk {
+// SetProgressState sets the "progress_state" field.
+func (u *ContactImportUpsertBulk) SetProgressState(v contactimport.ProgressState) *ContactImportUpsertBulk {
 	return u.Update(func(s *ContactImportUpsert) {
-		s.SetState(v)
+		s.SetProgressState(v)
 	})
 }
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *ContactImportUpsertBulk) UpdateState() *ContactImportUpsertBulk {
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *ContactImportUpsertBulk) UpdateProgressState() *ContactImportUpsertBulk {
 	return u.Update(func(s *ContactImportUpsert) {
-		s.UpdateState()
+		s.UpdateProgressState()
 	})
 }
 

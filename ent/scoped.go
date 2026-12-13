@@ -7620,21 +7620,21 @@ func (x *AutomationOccurrenceCursorScopedCreate) SetAutomationID(v int64) *Autom
 
 const RoleOf_AutomationOccurrenceCursorScopedCreate_SetAutomationID = RoleStep
 
-// SetSpanStart sets the "span_start" field.
-func (x *AutomationOccurrenceCursorScopedCreate) SetSpanStart(v time.Time) *AutomationOccurrenceCursorScopedCreate {
-	x.set = append(x.set, func(b *AutomationOccurrenceCursorCreate) { b.SetSpanStart(v) })
+// SetSpanStartedAt sets the "span_started_at" field.
+func (x *AutomationOccurrenceCursorScopedCreate) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorScopedCreate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorCreate) { b.SetSpanStartedAt(v) })
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedCreate_SetSpanStart = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedCreate_SetSpanStartedAt = RoleStep
 
-// SetDecidedThrough sets the "decided_through" field.
-func (x *AutomationOccurrenceCursorScopedCreate) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorScopedCreate {
-	x.set = append(x.set, func(b *AutomationOccurrenceCursorCreate) { b.SetDecidedThrough(v) })
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (x *AutomationOccurrenceCursorScopedCreate) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorScopedCreate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorCreate) { b.SetDecidedThroughAt(v) })
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedCreate_SetDecidedThrough = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedCreate_SetDecidedThroughAt = RoleStep
 
 // SetWorkspaceZone sets the "workspace_zone" field.
 func (x *AutomationOccurrenceCursorScopedCreate) SetWorkspaceZone(v string) *AutomationOccurrenceCursorScopedCreate {
@@ -7801,45 +7801,45 @@ func (u *AutomationOccurrenceCursorScopedUpsert) UpdateUpdatedAt() *AutomationOc
 
 const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// SetSpanStart sets the "span_start" field.
-func (u *AutomationOccurrenceCursorScopedUpsert) SetSpanStart(v time.Time) *AutomationOccurrenceCursorScopedUpsert {
-	u.u.Set(automationoccurrencecursor.FieldSpanStart, v)
+// SetSpanStartedAt sets the "span_started_at" field.
+func (u *AutomationOccurrenceCursorScopedUpsert) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorScopedUpsert {
+	u.u.Set(automationoccurrencecursor.FieldSpanStartedAt, v)
 	return u
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpsert_SetSpanStart = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_SetSpanStartedAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpsert_SetSpanStart = "SpanStart"
+const SetsState_AutomationOccurrenceCursorScopedUpsert_SetSpanStartedAt = "SpanStartedAt"
 
-// UpdateSpanStart sets the "span_start" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorScopedUpsert) UpdateSpanStart() *AutomationOccurrenceCursorScopedUpsert {
-	u.u.SetExcluded(automationoccurrencecursor.FieldSpanStart)
+// UpdateSpanStartedAt sets the "span_started_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorScopedUpsert) UpdateSpanStartedAt() *AutomationOccurrenceCursorScopedUpsert {
+	u.u.SetExcluded(automationoccurrencecursor.FieldSpanStartedAt)
 	return u
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateSpanStart = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateSpanStartedAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpsert_UpdateSpanStart = "SpanStart"
+const SetsState_AutomationOccurrenceCursorScopedUpsert_UpdateSpanStartedAt = "SpanStartedAt"
 
-// SetDecidedThrough sets the "decided_through" field.
-func (u *AutomationOccurrenceCursorScopedUpsert) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorScopedUpsert {
-	u.u.Set(automationoccurrencecursor.FieldDecidedThrough, v)
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (u *AutomationOccurrenceCursorScopedUpsert) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorScopedUpsert {
+	u.u.Set(automationoccurrencecursor.FieldDecidedThroughAt, v)
 	return u
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpsert_SetDecidedThrough = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_SetDecidedThroughAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpsert_SetDecidedThrough = "DecidedThrough"
+const SetsState_AutomationOccurrenceCursorScopedUpsert_SetDecidedThroughAt = "DecidedThroughAt"
 
-// UpdateDecidedThrough sets the "decided_through" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorScopedUpsert) UpdateDecidedThrough() *AutomationOccurrenceCursorScopedUpsert {
-	u.u.SetExcluded(automationoccurrencecursor.FieldDecidedThrough)
+// UpdateDecidedThroughAt sets the "decided_through_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorScopedUpsert) UpdateDecidedThroughAt() *AutomationOccurrenceCursorScopedUpsert {
+	u.u.SetExcluded(automationoccurrencecursor.FieldDecidedThroughAt)
 	return u
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateDecidedThrough = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateDecidedThroughAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpsert_UpdateDecidedThrough = "DecidedThrough"
+const SetsState_AutomationOccurrenceCursorScopedUpsert_UpdateDecidedThroughAt = "DecidedThroughAt"
 
 // SetWorkspaceZone sets the "workspace_zone" field.
 func (u *AutomationOccurrenceCursorScopedUpsert) SetWorkspaceZone(v string) *AutomationOccurrenceCursorScopedUpsert {
@@ -8076,49 +8076,49 @@ func (x *AutomationOccurrenceCursorScopedUpdateOne) SetUpdatedAt(v time.Time) *A
 
 const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetUpdatedAt = RoleStep
 
-// SetSpanStart sets the "span_start" field.
-func (x *AutomationOccurrenceCursorScopedUpdateOne) SetSpanStart(v time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.SetSpanStart(v) })
+// SetSpanStartedAt sets the "span_started_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.SetSpanStartedAt(v) })
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetSpanStart = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetSpanStartedAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetSpanStart = "SpanStart"
+const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetSpanStartedAt = "SpanStartedAt"
 
-// SetNillableSpanStart sets the "span_start" field if the given value is not nil.
-func (x *AutomationOccurrenceCursorScopedUpdateOne) SetNillableSpanStart(v *time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+// SetNillableSpanStartedAt sets the "span_started_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetNillableSpanStartedAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
 	if v != nil {
-		x.SetSpanStart(*v)
+		x.SetSpanStartedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetNillableSpanStart = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetNillableSpanStartedAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetNillableSpanStart = "SpanStart"
+const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetNillableSpanStartedAt = "SpanStartedAt"
 
-// SetDecidedThrough sets the "decided_through" field.
-func (x *AutomationOccurrenceCursorScopedUpdateOne) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.SetDecidedThrough(v) })
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.SetDecidedThroughAt(v) })
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetDecidedThrough = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetDecidedThroughAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetDecidedThrough = "DecidedThrough"
+const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetDecidedThroughAt = "DecidedThroughAt"
 
-// SetNillableDecidedThrough sets the "decided_through" field if the given value is not nil.
-func (x *AutomationOccurrenceCursorScopedUpdateOne) SetNillableDecidedThrough(v *time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+// SetNillableDecidedThroughAt sets the "decided_through_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetNillableDecidedThroughAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
 	if v != nil {
-		x.SetDecidedThrough(*v)
+		x.SetDecidedThroughAt(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetNillableDecidedThrough = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetNillableDecidedThroughAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetNillableDecidedThrough = "DecidedThrough"
+const SetsState_AutomationOccurrenceCursorScopedUpdateOne_SetNillableDecidedThroughAt = "DecidedThroughAt"
 
 // SetWorkspaceZone sets the "workspace_zone" field.
 func (x *AutomationOccurrenceCursorScopedUpdateOne) SetWorkspaceZone(v string) *AutomationOccurrenceCursorScopedUpdateOne {
@@ -8262,49 +8262,49 @@ func (x *AutomationOccurrenceCursorScopedUpdate) SetUpdatedAt(v time.Time) *Auto
 
 const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetUpdatedAt = RoleStep
 
-// SetSpanStart sets the "span_start" field.
-func (x *AutomationOccurrenceCursorScopedUpdate) SetSpanStart(v time.Time) *AutomationOccurrenceCursorScopedUpdate {
-	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.SetSpanStart(v) })
+// SetSpanStartedAt sets the "span_started_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.SetSpanStartedAt(v) })
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetSpanStart = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetSpanStartedAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdate_SetSpanStart = "SpanStart"
+const SetsState_AutomationOccurrenceCursorScopedUpdate_SetSpanStartedAt = "SpanStartedAt"
 
-// SetNillableSpanStart sets the "span_start" field if the given value is not nil.
-func (x *AutomationOccurrenceCursorScopedUpdate) SetNillableSpanStart(v *time.Time) *AutomationOccurrenceCursorScopedUpdate {
+// SetNillableSpanStartedAt sets the "span_started_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetNillableSpanStartedAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdate {
 	if v != nil {
-		x.SetSpanStart(*v)
+		x.SetSpanStartedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetNillableSpanStart = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetNillableSpanStartedAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdate_SetNillableSpanStart = "SpanStart"
+const SetsState_AutomationOccurrenceCursorScopedUpdate_SetNillableSpanStartedAt = "SpanStartedAt"
 
-// SetDecidedThrough sets the "decided_through" field.
-func (x *AutomationOccurrenceCursorScopedUpdate) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorScopedUpdate {
-	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.SetDecidedThrough(v) })
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.SetDecidedThroughAt(v) })
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetDecidedThrough = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetDecidedThroughAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdate_SetDecidedThrough = "DecidedThrough"
+const SetsState_AutomationOccurrenceCursorScopedUpdate_SetDecidedThroughAt = "DecidedThroughAt"
 
-// SetNillableDecidedThrough sets the "decided_through" field if the given value is not nil.
-func (x *AutomationOccurrenceCursorScopedUpdate) SetNillableDecidedThrough(v *time.Time) *AutomationOccurrenceCursorScopedUpdate {
+// SetNillableDecidedThroughAt sets the "decided_through_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetNillableDecidedThroughAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdate {
 	if v != nil {
-		x.SetDecidedThrough(*v)
+		x.SetDecidedThroughAt(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetNillableDecidedThrough = RoleStep
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetNillableDecidedThroughAt = RoleStep
 
-const SetsState_AutomationOccurrenceCursorScopedUpdate_SetNillableDecidedThrough = "DecidedThrough"
+const SetsState_AutomationOccurrenceCursorScopedUpdate_SetNillableDecidedThroughAt = "DecidedThroughAt"
 
 // SetWorkspaceZone sets the "workspace_zone" field.
 func (x *AutomationOccurrenceCursorScopedUpdate) SetWorkspaceZone(v string) *AutomationOccurrenceCursorScopedUpdate {
@@ -8635,23 +8635,23 @@ func (x *AutomationRunScopedCreate) SetVersionID(v int64) *AutomationRunScopedCr
 
 const RoleOf_AutomationRunScopedCreate_SetVersionID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *AutomationRunScopedCreate) SetStatus(v automationrun.Status) *AutomationRunScopedCreate {
-	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetStatus(v) })
+// SetProgressState sets the "progress_state" field.
+func (x *AutomationRunScopedCreate) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetProgressState(v) })
 	return x
 }
 
-const RoleOf_AutomationRunScopedCreate_SetStatus = RoleStep
+const RoleOf_AutomationRunScopedCreate_SetProgressState = RoleStep
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *AutomationRunScopedCreate) SetNillableStatus(v *automationrun.Status) *AutomationRunScopedCreate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunScopedCreate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetProgressState(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationRunScopedCreate_SetNillableStatus = RoleStep
+const RoleOf_AutomationRunScopedCreate_SetNillableProgressState = RoleStep
 
 // SetBeganAt sets the "began_at" field.
 func (x *AutomationRunScopedCreate) SetBeganAt(v time.Time) *AutomationRunScopedCreate {
@@ -9106,25 +9106,25 @@ func (u *AutomationRunScopedUpsert) UpdateContactID() *AutomationRunScopedUpsert
 
 const RoleOf_AutomationRunScopedUpsert_UpdateContactID = RoleStep
 
-// SetStatus sets the "status" field.
-func (u *AutomationRunScopedUpsert) SetStatus(v automationrun.Status) *AutomationRunScopedUpsert {
-	u.u.Set(automationrun.FieldStatus, v)
+// SetProgressState sets the "progress_state" field.
+func (u *AutomationRunScopedUpsert) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldProgressState, v)
 	return u
 }
 
-const RoleOf_AutomationRunScopedUpsert_SetStatus = RoleStep
+const RoleOf_AutomationRunScopedUpsert_SetProgressState = RoleStep
 
-const SetsState_AutomationRunScopedUpsert_SetStatus = "Status"
+const SetsState_AutomationRunScopedUpsert_SetProgressState = "ProgressState"
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationRunScopedUpsert) UpdateStatus() *AutomationRunScopedUpsert {
-	u.u.SetExcluded(automationrun.FieldStatus)
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateProgressState() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldProgressState)
 	return u
 }
 
-const RoleOf_AutomationRunScopedUpsert_UpdateStatus = RoleStep
+const RoleOf_AutomationRunScopedUpsert_UpdateProgressState = RoleStep
 
-const SetsState_AutomationRunScopedUpsert_UpdateStatus = "Status"
+const SetsState_AutomationRunScopedUpsert_UpdateProgressState = "ProgressState"
 
 // SetEndedAt sets the "ended_at" field.
 func (u *AutomationRunScopedUpsert) SetEndedAt(v time.Time) *AutomationRunScopedUpsert {
@@ -9527,27 +9527,27 @@ func (x *AutomationRunScopedUpdateOne) SetNillableContactID(v *int64) *Automatio
 
 const RoleOf_AutomationRunScopedUpdateOne_SetNillableContactID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *AutomationRunScopedUpdateOne) SetStatus(v automationrun.Status) *AutomationRunScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetStatus(v) })
+// SetProgressState sets the "progress_state" field.
+func (x *AutomationRunScopedUpdateOne) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetProgressState(v) })
 	return x
 }
 
-const RoleOf_AutomationRunScopedUpdateOne_SetStatus = RoleStep
+const RoleOf_AutomationRunScopedUpdateOne_SetProgressState = RoleStep
 
-const SetsState_AutomationRunScopedUpdateOne_SetStatus = "Status"
+const SetsState_AutomationRunScopedUpdateOne_SetProgressState = "ProgressState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *AutomationRunScopedUpdateOne) SetNillableStatus(v *automationrun.Status) *AutomationRunScopedUpdateOne {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunScopedUpdateOne {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetProgressState(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationRunScopedUpdateOne_SetNillableStatus = RoleStep
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableProgressState = RoleStep
 
-const SetsState_AutomationRunScopedUpdateOne_SetNillableStatus = "Status"
+const SetsState_AutomationRunScopedUpdateOne_SetNillableProgressState = "ProgressState"
 
 // SetEndedAt sets the "ended_at" field.
 func (x *AutomationRunScopedUpdateOne) SetEndedAt(v time.Time) *AutomationRunScopedUpdateOne {
@@ -9929,27 +9929,27 @@ func (x *AutomationRunScopedUpdate) SetNillableContactID(v *int64) *AutomationRu
 
 const RoleOf_AutomationRunScopedUpdate_SetNillableContactID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *AutomationRunScopedUpdate) SetStatus(v automationrun.Status) *AutomationRunScopedUpdate {
-	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetStatus(v) })
+// SetProgressState sets the "progress_state" field.
+func (x *AutomationRunScopedUpdate) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetProgressState(v) })
 	return x
 }
 
-const RoleOf_AutomationRunScopedUpdate_SetStatus = RoleStep
+const RoleOf_AutomationRunScopedUpdate_SetProgressState = RoleStep
 
-const SetsState_AutomationRunScopedUpdate_SetStatus = "Status"
+const SetsState_AutomationRunScopedUpdate_SetProgressState = "ProgressState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *AutomationRunScopedUpdate) SetNillableStatus(v *automationrun.Status) *AutomationRunScopedUpdate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunScopedUpdate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetProgressState(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationRunScopedUpdate_SetNillableStatus = RoleStep
+const RoleOf_AutomationRunScopedUpdate_SetNillableProgressState = RoleStep
 
-const SetsState_AutomationRunScopedUpdate_SetNillableStatus = "Status"
+const SetsState_AutomationRunScopedUpdate_SetNillableProgressState = "ProgressState"
 
 // SetEndedAt sets the "ended_at" field.
 func (x *AutomationRunScopedUpdate) SetEndedAt(v time.Time) *AutomationRunScopedUpdate {
@@ -17675,23 +17675,23 @@ func (x *BroadcastScopedCreate) SetNillableIntegrationID(v *int64) *BroadcastSco
 
 const RoleOf_BroadcastScopedCreate_SetNillableIntegrationID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *BroadcastScopedCreate) SetStatus(v broadcast.Status) *BroadcastScopedCreate {
-	x.set = append(x.set, func(b *BroadcastCreate) { b.SetStatus(v) })
+// SetSendState sets the "send_state" field.
+func (x *BroadcastScopedCreate) SetSendState(v broadcast.SendState) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSendState(v) })
 	return x
 }
 
-const RoleOf_BroadcastScopedCreate_SetStatus = RoleStep
+const RoleOf_BroadcastScopedCreate_SetSendState = RoleStep
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *BroadcastScopedCreate) SetNillableStatus(v *broadcast.Status) *BroadcastScopedCreate {
+// SetNillableSendState sets the "send_state" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableSendState(v *broadcast.SendState) *BroadcastScopedCreate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetSendState(*v)
 	}
 	return x
 }
 
-const RoleOf_BroadcastScopedCreate_SetNillableStatus = RoleStep
+const RoleOf_BroadcastScopedCreate_SetNillableSendState = RoleStep
 
 // SetScheduledAt sets the "scheduled_at" field.
 func (x *BroadcastScopedCreate) SetScheduledAt(v time.Time) *BroadcastScopedCreate {
@@ -18398,25 +18398,25 @@ func (u *BroadcastScopedUpsert) ClearIntegrationID() *BroadcastScopedUpsert {
 
 const RoleOf_BroadcastScopedUpsert_ClearIntegrationID = RoleStep
 
-// SetStatus sets the "status" field.
-func (u *BroadcastScopedUpsert) SetStatus(v broadcast.Status) *BroadcastScopedUpsert {
-	u.u.Set(broadcast.FieldStatus, v)
+// SetSendState sets the "send_state" field.
+func (u *BroadcastScopedUpsert) SetSendState(v broadcast.SendState) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldSendState, v)
 	return u
 }
 
-const RoleOf_BroadcastScopedUpsert_SetStatus = RoleStep
+const RoleOf_BroadcastScopedUpsert_SetSendState = RoleStep
 
-const SetsState_BroadcastScopedUpsert_SetStatus = "Status"
+const SetsState_BroadcastScopedUpsert_SetSendState = "SendState"
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *BroadcastScopedUpsert) UpdateStatus() *BroadcastScopedUpsert {
-	u.u.SetExcluded(broadcast.FieldStatus)
+// UpdateSendState sets the "send_state" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateSendState() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldSendState)
 	return u
 }
 
-const RoleOf_BroadcastScopedUpsert_UpdateStatus = RoleStep
+const RoleOf_BroadcastScopedUpsert_UpdateSendState = RoleStep
 
-const SetsState_BroadcastScopedUpsert_UpdateStatus = "Status"
+const SetsState_BroadcastScopedUpsert_UpdateSendState = "SendState"
 
 // SetScheduledAt sets the "scheduled_at" field.
 func (u *BroadcastScopedUpsert) SetScheduledAt(v time.Time) *BroadcastScopedUpsert {
@@ -19309,27 +19309,27 @@ func (x *BroadcastScopedUpdateOne) ClearIntegrationID() *BroadcastScopedUpdateOn
 
 const RoleOf_BroadcastScopedUpdateOne_ClearIntegrationID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *BroadcastScopedUpdateOne) SetStatus(v broadcast.Status) *BroadcastScopedUpdateOne {
-	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetStatus(v) })
+// SetSendState sets the "send_state" field.
+func (x *BroadcastScopedUpdateOne) SetSendState(v broadcast.SendState) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSendState(v) })
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdateOne_SetStatus = RoleStep
+const RoleOf_BroadcastScopedUpdateOne_SetSendState = RoleStep
 
-const SetsState_BroadcastScopedUpdateOne_SetStatus = "Status"
+const SetsState_BroadcastScopedUpdateOne_SetSendState = "SendState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *BroadcastScopedUpdateOne) SetNillableStatus(v *broadcast.Status) *BroadcastScopedUpdateOne {
+// SetNillableSendState sets the "send_state" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableSendState(v *broadcast.SendState) *BroadcastScopedUpdateOne {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetSendState(*v)
 	}
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdateOne_SetNillableStatus = RoleStep
+const RoleOf_BroadcastScopedUpdateOne_SetNillableSendState = RoleStep
 
-const SetsState_BroadcastScopedUpdateOne_SetNillableStatus = "Status"
+const SetsState_BroadcastScopedUpdateOne_SetNillableSendState = "SendState"
 
 // SetScheduledAt sets the "scheduled_at" field.
 func (x *BroadcastScopedUpdateOne) SetScheduledAt(v time.Time) *BroadcastScopedUpdateOne {
@@ -20110,27 +20110,27 @@ func (x *BroadcastScopedUpdate) ClearIntegrationID() *BroadcastScopedUpdate {
 
 const RoleOf_BroadcastScopedUpdate_ClearIntegrationID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *BroadcastScopedUpdate) SetStatus(v broadcast.Status) *BroadcastScopedUpdate {
-	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetStatus(v) })
+// SetSendState sets the "send_state" field.
+func (x *BroadcastScopedUpdate) SetSendState(v broadcast.SendState) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetSendState(v) })
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdate_SetStatus = RoleStep
+const RoleOf_BroadcastScopedUpdate_SetSendState = RoleStep
 
-const SetsState_BroadcastScopedUpdate_SetStatus = "Status"
+const SetsState_BroadcastScopedUpdate_SetSendState = "SendState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *BroadcastScopedUpdate) SetNillableStatus(v *broadcast.Status) *BroadcastScopedUpdate {
+// SetNillableSendState sets the "send_state" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableSendState(v *broadcast.SendState) *BroadcastScopedUpdate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetSendState(*v)
 	}
 	return x
 }
 
-const RoleOf_BroadcastScopedUpdate_SetNillableStatus = RoleStep
+const RoleOf_BroadcastScopedUpdate_SetNillableSendState = RoleStep
 
-const SetsState_BroadcastScopedUpdate_SetNillableStatus = "Status"
+const SetsState_BroadcastScopedUpdate_SetNillableSendState = "SendState"
 
 // SetScheduledAt sets the "scheduled_at" field.
 func (x *BroadcastScopedUpdate) SetScheduledAt(v time.Time) *BroadcastScopedUpdate {
@@ -30064,23 +30064,23 @@ func (x *ContactImportScopedCreate) SetMemberName(v string) *ContactImportScoped
 
 const RoleOf_ContactImportScopedCreate_SetMemberName = RoleStep
 
-// SetState sets the "state" field.
-func (x *ContactImportScopedCreate) SetState(v contactimport.State) *ContactImportScopedCreate {
-	x.set = append(x.set, func(b *ContactImportCreate) { b.SetState(v) })
+// SetProgressState sets the "progress_state" field.
+func (x *ContactImportScopedCreate) SetProgressState(v contactimport.ProgressState) *ContactImportScopedCreate {
+	x.set = append(x.set, func(b *ContactImportCreate) { b.SetProgressState(v) })
 	return x
 }
 
-const RoleOf_ContactImportScopedCreate_SetState = RoleStep
+const RoleOf_ContactImportScopedCreate_SetProgressState = RoleStep
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (x *ContactImportScopedCreate) SetNillableState(v *contactimport.State) *ContactImportScopedCreate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *ContactImportScopedCreate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportScopedCreate {
 	if v != nil {
-		x.SetState(*v)
+		x.SetProgressState(*v)
 	}
 	return x
 }
 
-const RoleOf_ContactImportScopedCreate_SetNillableState = RoleStep
+const RoleOf_ContactImportScopedCreate_SetNillableProgressState = RoleStep
 
 // SetDelimiter sets the "delimiter" field.
 func (x *ContactImportScopedCreate) SetDelimiter(v contactimport.Delimiter) *ContactImportScopedCreate {
@@ -30641,25 +30641,25 @@ func (u *ContactImportScopedUpsert) ClearMembershipID() *ContactImportScopedUpse
 
 const RoleOf_ContactImportScopedUpsert_ClearMembershipID = RoleStep
 
-// SetState sets the "state" field.
-func (u *ContactImportScopedUpsert) SetState(v contactimport.State) *ContactImportScopedUpsert {
-	u.u.Set(contactimport.FieldState, v)
+// SetProgressState sets the "progress_state" field.
+func (u *ContactImportScopedUpsert) SetProgressState(v contactimport.ProgressState) *ContactImportScopedUpsert {
+	u.u.Set(contactimport.FieldProgressState, v)
 	return u
 }
 
-const RoleOf_ContactImportScopedUpsert_SetState = RoleStep
+const RoleOf_ContactImportScopedUpsert_SetProgressState = RoleStep
 
-const SetsState_ContactImportScopedUpsert_SetState = "State"
+const SetsState_ContactImportScopedUpsert_SetProgressState = "ProgressState"
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *ContactImportScopedUpsert) UpdateState() *ContactImportScopedUpsert {
-	u.u.SetExcluded(contactimport.FieldState)
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *ContactImportScopedUpsert) UpdateProgressState() *ContactImportScopedUpsert {
+	u.u.SetExcluded(contactimport.FieldProgressState)
 	return u
 }
 
-const RoleOf_ContactImportScopedUpsert_UpdateState = RoleStep
+const RoleOf_ContactImportScopedUpsert_UpdateProgressState = RoleStep
 
-const SetsState_ContactImportScopedUpsert_UpdateState = "State"
+const SetsState_ContactImportScopedUpsert_UpdateProgressState = "ProgressState"
 
 // SetMapping sets the "mapping" field.
 func (u *ContactImportScopedUpsert) SetMapping(v csvimport.Mapping) *ContactImportScopedUpsert {
@@ -31316,27 +31316,27 @@ func (x *ContactImportScopedUpdateOne) ClearMembershipID() *ContactImportScopedU
 
 const RoleOf_ContactImportScopedUpdateOne_ClearMembershipID = RoleStep
 
-// SetState sets the "state" field.
-func (x *ContactImportScopedUpdateOne) SetState(v contactimport.State) *ContactImportScopedUpdateOne {
-	x.set = append(x.set, func(b *ContactImportUpdateOne) { b.SetState(v) })
+// SetProgressState sets the "progress_state" field.
+func (x *ContactImportScopedUpdateOne) SetProgressState(v contactimport.ProgressState) *ContactImportScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactImportUpdateOne) { b.SetProgressState(v) })
 	return x
 }
 
-const RoleOf_ContactImportScopedUpdateOne_SetState = RoleStep
+const RoleOf_ContactImportScopedUpdateOne_SetProgressState = RoleStep
 
-const SetsState_ContactImportScopedUpdateOne_SetState = "State"
+const SetsState_ContactImportScopedUpdateOne_SetProgressState = "ProgressState"
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (x *ContactImportScopedUpdateOne) SetNillableState(v *contactimport.State) *ContactImportScopedUpdateOne {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *ContactImportScopedUpdateOne) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportScopedUpdateOne {
 	if v != nil {
-		x.SetState(*v)
+		x.SetProgressState(*v)
 	}
 	return x
 }
 
-const RoleOf_ContactImportScopedUpdateOne_SetNillableState = RoleStep
+const RoleOf_ContactImportScopedUpdateOne_SetNillableProgressState = RoleStep
 
-const SetsState_ContactImportScopedUpdateOne_SetNillableState = "State"
+const SetsState_ContactImportScopedUpdateOne_SetNillableProgressState = "ProgressState"
 
 // SetMapping sets the "mapping" field.
 func (x *ContactImportScopedUpdateOne) SetMapping(v csvimport.Mapping) *ContactImportScopedUpdateOne {
@@ -32034,27 +32034,27 @@ func (x *ContactImportScopedUpdate) ClearMembershipID() *ContactImportScopedUpda
 
 const RoleOf_ContactImportScopedUpdate_ClearMembershipID = RoleStep
 
-// SetState sets the "state" field.
-func (x *ContactImportScopedUpdate) SetState(v contactimport.State) *ContactImportScopedUpdate {
-	x.set = append(x.set, func(b *ContactImportUpdate) { b.SetState(v) })
+// SetProgressState sets the "progress_state" field.
+func (x *ContactImportScopedUpdate) SetProgressState(v contactimport.ProgressState) *ContactImportScopedUpdate {
+	x.set = append(x.set, func(b *ContactImportUpdate) { b.SetProgressState(v) })
 	return x
 }
 
-const RoleOf_ContactImportScopedUpdate_SetState = RoleStep
+const RoleOf_ContactImportScopedUpdate_SetProgressState = RoleStep
 
-const SetsState_ContactImportScopedUpdate_SetState = "State"
+const SetsState_ContactImportScopedUpdate_SetProgressState = "ProgressState"
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (x *ContactImportScopedUpdate) SetNillableState(v *contactimport.State) *ContactImportScopedUpdate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *ContactImportScopedUpdate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportScopedUpdate {
 	if v != nil {
-		x.SetState(*v)
+		x.SetProgressState(*v)
 	}
 	return x
 }
 
-const RoleOf_ContactImportScopedUpdate_SetNillableState = RoleStep
+const RoleOf_ContactImportScopedUpdate_SetNillableProgressState = RoleStep
 
-const SetsState_ContactImportScopedUpdate_SetNillableState = "State"
+const SetsState_ContactImportScopedUpdate_SetNillableProgressState = "ProgressState"
 
 // SetMapping sets the "mapping" field.
 func (x *ContactImportScopedUpdate) SetMapping(v csvimport.Mapping) *ContactImportScopedUpdate {
@@ -65256,23 +65256,23 @@ func (x *OutboundMessageScopedCreate) SetNillableProviderMessageID(v *string) *O
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableProviderMessageID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *OutboundMessageScopedCreate) SetStatus(v outboundmessage.Status) *OutboundMessageScopedCreate {
-	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetStatus(v) })
+// SetDeliveryState sets the "delivery_state" field.
+func (x *OutboundMessageScopedCreate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetDeliveryState(v) })
 	return x
 }
 
-const RoleOf_OutboundMessageScopedCreate_SetStatus = RoleStep
+const RoleOf_OutboundMessageScopedCreate_SetDeliveryState = RoleStep
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *OutboundMessageScopedCreate) SetNillableStatus(v *outboundmessage.Status) *OutboundMessageScopedCreate {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageScopedCreate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetDeliveryState(*v)
 	}
 	return x
 }
 
-const RoleOf_OutboundMessageScopedCreate_SetNillableStatus = RoleStep
+const RoleOf_OutboundMessageScopedCreate_SetNillableDeliveryState = RoleStep
 
 // SetSkippedReason sets the "skipped_reason" field.
 func (x *OutboundMessageScopedCreate) SetSkippedReason(v skipreason.Reason) *OutboundMessageScopedCreate {
@@ -66165,25 +66165,25 @@ func (u *OutboundMessageScopedUpsert) ClearProviderMessageID() *OutboundMessageS
 
 const RoleOf_OutboundMessageScopedUpsert_ClearProviderMessageID = RoleStep
 
-// SetStatus sets the "status" field.
-func (u *OutboundMessageScopedUpsert) SetStatus(v outboundmessage.Status) *OutboundMessageScopedUpsert {
-	u.u.Set(outboundmessage.FieldStatus, v)
+// SetDeliveryState sets the "delivery_state" field.
+func (u *OutboundMessageScopedUpsert) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldDeliveryState, v)
 	return u
 }
 
-const RoleOf_OutboundMessageScopedUpsert_SetStatus = RoleStep
+const RoleOf_OutboundMessageScopedUpsert_SetDeliveryState = RoleStep
 
-const SetsState_OutboundMessageScopedUpsert_SetStatus = "Status"
+const SetsState_OutboundMessageScopedUpsert_SetDeliveryState = "DeliveryState"
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *OutboundMessageScopedUpsert) UpdateStatus() *OutboundMessageScopedUpsert {
-	u.u.SetExcluded(outboundmessage.FieldStatus)
+// UpdateDeliveryState sets the "delivery_state" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateDeliveryState() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldDeliveryState)
 	return u
 }
 
-const RoleOf_OutboundMessageScopedUpsert_UpdateStatus = RoleStep
+const RoleOf_OutboundMessageScopedUpsert_UpdateDeliveryState = RoleStep
 
-const SetsState_OutboundMessageScopedUpsert_UpdateStatus = "Status"
+const SetsState_OutboundMessageScopedUpsert_UpdateDeliveryState = "DeliveryState"
 
 // SetSkippedReason sets the "skipped_reason" field.
 func (u *OutboundMessageScopedUpsert) SetSkippedReason(v skipreason.Reason) *OutboundMessageScopedUpsert {
@@ -67070,27 +67070,27 @@ func (x *OutboundMessageScopedUpdateOne) ClearProviderMessageID() *OutboundMessa
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearProviderMessageID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *OutboundMessageScopedUpdateOne) SetStatus(v outboundmessage.Status) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetStatus(v) })
+// SetDeliveryState sets the "delivery_state" field.
+func (x *OutboundMessageScopedUpdateOne) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetDeliveryState(v) })
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdateOne_SetStatus = RoleStep
+const RoleOf_OutboundMessageScopedUpdateOne_SetDeliveryState = RoleStep
 
-const SetsState_OutboundMessageScopedUpdateOne_SetStatus = "Status"
+const SetsState_OutboundMessageScopedUpdateOne_SetDeliveryState = "DeliveryState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableStatus(v *outboundmessage.Status) *OutboundMessageScopedUpdateOne {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageScopedUpdateOne {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetDeliveryState(*v)
 	}
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdateOne_SetNillableStatus = RoleStep
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableDeliveryState = RoleStep
 
-const SetsState_OutboundMessageScopedUpdateOne_SetNillableStatus = "Status"
+const SetsState_OutboundMessageScopedUpdateOne_SetNillableDeliveryState = "DeliveryState"
 
 // SetSkippedReason sets the "skipped_reason" field.
 func (x *OutboundMessageScopedUpdateOne) SetSkippedReason(v skipreason.Reason) *OutboundMessageScopedUpdateOne {
@@ -68124,27 +68124,27 @@ func (x *OutboundMessageScopedUpdate) ClearProviderMessageID() *OutboundMessageS
 
 const RoleOf_OutboundMessageScopedUpdate_ClearProviderMessageID = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *OutboundMessageScopedUpdate) SetStatus(v outboundmessage.Status) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetStatus(v) })
+// SetDeliveryState sets the "delivery_state" field.
+func (x *OutboundMessageScopedUpdate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetDeliveryState(v) })
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdate_SetStatus = RoleStep
+const RoleOf_OutboundMessageScopedUpdate_SetDeliveryState = RoleStep
 
-const SetsState_OutboundMessageScopedUpdate_SetStatus = "Status"
+const SetsState_OutboundMessageScopedUpdate_SetDeliveryState = "DeliveryState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableStatus(v *outboundmessage.Status) *OutboundMessageScopedUpdate {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageScopedUpdate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetDeliveryState(*v)
 	}
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdate_SetNillableStatus = RoleStep
+const RoleOf_OutboundMessageScopedUpdate_SetNillableDeliveryState = RoleStep
 
-const SetsState_OutboundMessageScopedUpdate_SetNillableStatus = "Status"
+const SetsState_OutboundMessageScopedUpdate_SetNillableDeliveryState = "DeliveryState"
 
 // SetSkippedReason sets the "skipped_reason" field.
 func (x *OutboundMessageScopedUpdate) SetSkippedReason(v skipreason.Reason) *OutboundMessageScopedUpdate {
@@ -90942,31 +90942,31 @@ func (x *TrackingDomainScopedCreate) SetOwnershipToken(v string) *TrackingDomain
 
 const RoleOf_TrackingDomainScopedCreate_SetOwnershipToken = RoleStep
 
-// SetRole sets the "role" field.
-func (x *TrackingDomainScopedCreate) SetRole(v trackingdomain.Role) *TrackingDomainScopedCreate {
-	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetRole(v) })
+// SetRotationState sets the "rotation_state" field.
+func (x *TrackingDomainScopedCreate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainScopedCreate {
+	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetRotationState(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedCreate_SetRole = RoleStep
+const RoleOf_TrackingDomainScopedCreate_SetRotationState = RoleStep
 
-// SetState sets the "state" field.
-func (x *TrackingDomainScopedCreate) SetState(v trackingdomain.State) *TrackingDomainScopedCreate {
-	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetState(v) })
+// SetServingState sets the "serving_state" field.
+func (x *TrackingDomainScopedCreate) SetServingState(v trackingdomain.ServingState) *TrackingDomainScopedCreate {
+	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetServingState(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedCreate_SetState = RoleStep
+const RoleOf_TrackingDomainScopedCreate_SetServingState = RoleStep
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (x *TrackingDomainScopedCreate) SetNillableState(v *trackingdomain.State) *TrackingDomainScopedCreate {
+// SetNillableServingState sets the "serving_state" field if the given value is not nil.
+func (x *TrackingDomainScopedCreate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainScopedCreate {
 	if v != nil {
-		x.SetState(*v)
+		x.SetServingState(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedCreate_SetNillableState = RoleStep
+const RoleOf_TrackingDomainScopedCreate_SetNillableServingState = RoleStep
 
 // SetServedAt sets the "served_at" field.
 func (x *TrackingDomainScopedCreate) SetServedAt(v time.Time) *TrackingDomainScopedCreate {
@@ -91022,23 +91022,23 @@ func (x *TrackingDomainScopedCreate) SetNillableReason(v *trackingdomain.Reason)
 
 const RoleOf_TrackingDomainScopedCreate_SetNillableReason = RoleStep
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (x *TrackingDomainScopedCreate) SetStateChangedAt(v time.Time) *TrackingDomainScopedCreate {
-	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetStateChangedAt(v) })
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (x *TrackingDomainScopedCreate) SetServingStateChangedAt(v time.Time) *TrackingDomainScopedCreate {
+	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetServingStateChangedAt(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedCreate_SetStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedCreate_SetServingStateChangedAt = RoleStep
 
-// SetNillableStateChangedAt sets the "state_changed_at" field if the given value is not nil.
-func (x *TrackingDomainScopedCreate) SetNillableStateChangedAt(v *time.Time) *TrackingDomainScopedCreate {
+// SetNillableServingStateChangedAt sets the "serving_state_changed_at" field if the given value is not nil.
+func (x *TrackingDomainScopedCreate) SetNillableServingStateChangedAt(v *time.Time) *TrackingDomainScopedCreate {
 	if v != nil {
-		x.SetStateChangedAt(*v)
+		x.SetServingStateChangedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedCreate_SetNillableStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedCreate_SetNillableServingStateChangedAt = RoleStep
 
 const (
 	TypeOf_TrackingDomainScopedCreate                        = TypeScopedCreate
@@ -91165,45 +91165,45 @@ func (u *TrackingDomainScopedUpsert) UpdateUpdatedAt() *TrackingDomainScopedUpse
 
 const RoleOf_TrackingDomainScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// SetRole sets the "role" field.
-func (u *TrackingDomainScopedUpsert) SetRole(v trackingdomain.Role) *TrackingDomainScopedUpsert {
-	u.u.Set(trackingdomain.FieldRole, v)
+// SetRotationState sets the "rotation_state" field.
+func (u *TrackingDomainScopedUpsert) SetRotationState(v trackingdomain.RotationState) *TrackingDomainScopedUpsert {
+	u.u.Set(trackingdomain.FieldRotationState, v)
 	return u
 }
 
-const RoleOf_TrackingDomainScopedUpsert_SetRole = RoleStep
+const RoleOf_TrackingDomainScopedUpsert_SetRotationState = RoleStep
 
-const SetsState_TrackingDomainScopedUpsert_SetRole = "Role"
+const SetsState_TrackingDomainScopedUpsert_SetRotationState = "RotationState"
 
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *TrackingDomainScopedUpsert) UpdateRole() *TrackingDomainScopedUpsert {
-	u.u.SetExcluded(trackingdomain.FieldRole)
+// UpdateRotationState sets the "rotation_state" field to the value that was provided on create.
+func (u *TrackingDomainScopedUpsert) UpdateRotationState() *TrackingDomainScopedUpsert {
+	u.u.SetExcluded(trackingdomain.FieldRotationState)
 	return u
 }
 
-const RoleOf_TrackingDomainScopedUpsert_UpdateRole = RoleStep
+const RoleOf_TrackingDomainScopedUpsert_UpdateRotationState = RoleStep
 
-const SetsState_TrackingDomainScopedUpsert_UpdateRole = "Role"
+const SetsState_TrackingDomainScopedUpsert_UpdateRotationState = "RotationState"
 
-// SetState sets the "state" field.
-func (u *TrackingDomainScopedUpsert) SetState(v trackingdomain.State) *TrackingDomainScopedUpsert {
-	u.u.Set(trackingdomain.FieldState, v)
+// SetServingState sets the "serving_state" field.
+func (u *TrackingDomainScopedUpsert) SetServingState(v trackingdomain.ServingState) *TrackingDomainScopedUpsert {
+	u.u.Set(trackingdomain.FieldServingState, v)
 	return u
 }
 
-const RoleOf_TrackingDomainScopedUpsert_SetState = RoleStep
+const RoleOf_TrackingDomainScopedUpsert_SetServingState = RoleStep
 
-const SetsState_TrackingDomainScopedUpsert_SetState = "State"
+const SetsState_TrackingDomainScopedUpsert_SetServingState = "ServingState"
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *TrackingDomainScopedUpsert) UpdateState() *TrackingDomainScopedUpsert {
-	u.u.SetExcluded(trackingdomain.FieldState)
+// UpdateServingState sets the "serving_state" field to the value that was provided on create.
+func (u *TrackingDomainScopedUpsert) UpdateServingState() *TrackingDomainScopedUpsert {
+	u.u.SetExcluded(trackingdomain.FieldServingState)
 	return u
 }
 
-const RoleOf_TrackingDomainScopedUpsert_UpdateState = RoleStep
+const RoleOf_TrackingDomainScopedUpsert_UpdateServingState = RoleStep
 
-const SetsState_TrackingDomainScopedUpsert_UpdateState = "State"
+const SetsState_TrackingDomainScopedUpsert_UpdateServingState = "ServingState"
 
 // SetServedAt sets the "served_at" field.
 func (u *TrackingDomainScopedUpsert) SetServedAt(v time.Time) *TrackingDomainScopedUpsert {
@@ -91277,29 +91277,29 @@ func (u *TrackingDomainScopedUpsert) ClearReason() *TrackingDomainScopedUpsert {
 
 const RoleOf_TrackingDomainScopedUpsert_ClearReason = RoleStep
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (u *TrackingDomainScopedUpsert) SetStateChangedAt(v time.Time) *TrackingDomainScopedUpsert {
-	u.u.Set(trackingdomain.FieldStateChangedAt, v)
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (u *TrackingDomainScopedUpsert) SetServingStateChangedAt(v time.Time) *TrackingDomainScopedUpsert {
+	u.u.Set(trackingdomain.FieldServingStateChangedAt, v)
 	return u
 }
 
-const RoleOf_TrackingDomainScopedUpsert_SetStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpsert_SetServingStateChangedAt = RoleStep
 
-// UpdateStateChangedAt sets the "state_changed_at" field to the value that was provided on create.
-func (u *TrackingDomainScopedUpsert) UpdateStateChangedAt() *TrackingDomainScopedUpsert {
-	u.u.SetExcluded(trackingdomain.FieldStateChangedAt)
+// UpdateServingStateChangedAt sets the "serving_state_changed_at" field to the value that was provided on create.
+func (u *TrackingDomainScopedUpsert) UpdateServingStateChangedAt() *TrackingDomainScopedUpsert {
+	u.u.SetExcluded(trackingdomain.FieldServingStateChangedAt)
 	return u
 }
 
-const RoleOf_TrackingDomainScopedUpsert_UpdateStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpsert_UpdateServingStateChangedAt = RoleStep
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (u *TrackingDomainScopedUpsert) ClearStateChangedAt() *TrackingDomainScopedUpsert {
-	u.u.SetNull(trackingdomain.FieldStateChangedAt)
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (u *TrackingDomainScopedUpsert) ClearServingStateChangedAt() *TrackingDomainScopedUpsert {
+	u.u.SetNull(trackingdomain.FieldServingStateChangedAt)
 	return u
 }
 
-const RoleOf_TrackingDomainScopedUpsert_ClearStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpsert_ClearServingStateChangedAt = RoleStep
 
 // TrackingDomainScopedUpsertOne is the "upsert" of one TrackingDomain: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -91495,49 +91495,49 @@ func (x *TrackingDomainScopedUpdateOne) SetUpdatedAt(v time.Time) *TrackingDomai
 
 const RoleOf_TrackingDomainScopedUpdateOne_SetUpdatedAt = RoleStep
 
-// SetRole sets the "role" field.
-func (x *TrackingDomainScopedUpdateOne) SetRole(v trackingdomain.Role) *TrackingDomainScopedUpdateOne {
-	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetRole(v) })
+// SetRotationState sets the "rotation_state" field.
+func (x *TrackingDomainScopedUpdateOne) SetRotationState(v trackingdomain.RotationState) *TrackingDomainScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetRotationState(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdateOne_SetRole = RoleStep
+const RoleOf_TrackingDomainScopedUpdateOne_SetRotationState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdateOne_SetRole = "Role"
+const SetsState_TrackingDomainScopedUpdateOne_SetRotationState = "RotationState"
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdateOne) SetNillableRole(v *trackingdomain.Role) *TrackingDomainScopedUpdateOne {
+// SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
+func (x *TrackingDomainScopedUpdateOne) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainScopedUpdateOne {
 	if v != nil {
-		x.SetRole(*v)
+		x.SetRotationState(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdateOne_SetNillableRole = RoleStep
+const RoleOf_TrackingDomainScopedUpdateOne_SetNillableRotationState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdateOne_SetNillableRole = "Role"
+const SetsState_TrackingDomainScopedUpdateOne_SetNillableRotationState = "RotationState"
 
-// SetState sets the "state" field.
-func (x *TrackingDomainScopedUpdateOne) SetState(v trackingdomain.State) *TrackingDomainScopedUpdateOne {
-	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetState(v) })
+// SetServingState sets the "serving_state" field.
+func (x *TrackingDomainScopedUpdateOne) SetServingState(v trackingdomain.ServingState) *TrackingDomainScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetServingState(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdateOne_SetState = RoleStep
+const RoleOf_TrackingDomainScopedUpdateOne_SetServingState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdateOne_SetState = "State"
+const SetsState_TrackingDomainScopedUpdateOne_SetServingState = "ServingState"
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdateOne) SetNillableState(v *trackingdomain.State) *TrackingDomainScopedUpdateOne {
+// SetNillableServingState sets the "serving_state" field if the given value is not nil.
+func (x *TrackingDomainScopedUpdateOne) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainScopedUpdateOne {
 	if v != nil {
-		x.SetState(*v)
+		x.SetServingState(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdateOne_SetNillableState = RoleStep
+const RoleOf_TrackingDomainScopedUpdateOne_SetNillableServingState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdateOne_SetNillableState = "State"
+const SetsState_TrackingDomainScopedUpdateOne_SetNillableServingState = "ServingState"
 
 // SetServedAt sets the "served_at" field.
 func (x *TrackingDomainScopedUpdateOne) SetServedAt(v time.Time) *TrackingDomainScopedUpdateOne {
@@ -91617,31 +91617,31 @@ func (x *TrackingDomainScopedUpdateOne) ClearReason() *TrackingDomainScopedUpdat
 
 const RoleOf_TrackingDomainScopedUpdateOne_ClearReason = RoleStep
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (x *TrackingDomainScopedUpdateOne) SetStateChangedAt(v time.Time) *TrackingDomainScopedUpdateOne {
-	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetStateChangedAt(v) })
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (x *TrackingDomainScopedUpdateOne) SetServingStateChangedAt(v time.Time) *TrackingDomainScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetServingStateChangedAt(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdateOne_SetStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpdateOne_SetServingStateChangedAt = RoleStep
 
-// SetNillableStateChangedAt sets the "state_changed_at" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdateOne) SetNillableStateChangedAt(v *time.Time) *TrackingDomainScopedUpdateOne {
+// SetNillableServingStateChangedAt sets the "serving_state_changed_at" field if the given value is not nil.
+func (x *TrackingDomainScopedUpdateOne) SetNillableServingStateChangedAt(v *time.Time) *TrackingDomainScopedUpdateOne {
 	if v != nil {
-		x.SetStateChangedAt(*v)
+		x.SetServingStateChangedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdateOne_SetNillableStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpdateOne_SetNillableServingStateChangedAt = RoleStep
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (x *TrackingDomainScopedUpdateOne) ClearStateChangedAt() *TrackingDomainScopedUpdateOne {
-	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.ClearStateChangedAt() })
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (x *TrackingDomainScopedUpdateOne) ClearServingStateChangedAt() *TrackingDomainScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.ClearServingStateChangedAt() })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdateOne_ClearStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpdateOne_ClearServingStateChangedAt = RoleStep
 
 // Save updates the TrackingDomain.
 func (x *TrackingDomainScopedUpdateOne) Save(ctx context.Context) (*TrackingDomain, error) {
@@ -91733,49 +91733,49 @@ func (x *TrackingDomainScopedUpdate) SetUpdatedAt(v time.Time) *TrackingDomainSc
 
 const RoleOf_TrackingDomainScopedUpdate_SetUpdatedAt = RoleStep
 
-// SetRole sets the "role" field.
-func (x *TrackingDomainScopedUpdate) SetRole(v trackingdomain.Role) *TrackingDomainScopedUpdate {
-	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetRole(v) })
+// SetRotationState sets the "rotation_state" field.
+func (x *TrackingDomainScopedUpdate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainScopedUpdate {
+	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetRotationState(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdate_SetRole = RoleStep
+const RoleOf_TrackingDomainScopedUpdate_SetRotationState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdate_SetRole = "Role"
+const SetsState_TrackingDomainScopedUpdate_SetRotationState = "RotationState"
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdate) SetNillableRole(v *trackingdomain.Role) *TrackingDomainScopedUpdate {
+// SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
+func (x *TrackingDomainScopedUpdate) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainScopedUpdate {
 	if v != nil {
-		x.SetRole(*v)
+		x.SetRotationState(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdate_SetNillableRole = RoleStep
+const RoleOf_TrackingDomainScopedUpdate_SetNillableRotationState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdate_SetNillableRole = "Role"
+const SetsState_TrackingDomainScopedUpdate_SetNillableRotationState = "RotationState"
 
-// SetState sets the "state" field.
-func (x *TrackingDomainScopedUpdate) SetState(v trackingdomain.State) *TrackingDomainScopedUpdate {
-	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetState(v) })
+// SetServingState sets the "serving_state" field.
+func (x *TrackingDomainScopedUpdate) SetServingState(v trackingdomain.ServingState) *TrackingDomainScopedUpdate {
+	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetServingState(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdate_SetState = RoleStep
+const RoleOf_TrackingDomainScopedUpdate_SetServingState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdate_SetState = "State"
+const SetsState_TrackingDomainScopedUpdate_SetServingState = "ServingState"
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdate) SetNillableState(v *trackingdomain.State) *TrackingDomainScopedUpdate {
+// SetNillableServingState sets the "serving_state" field if the given value is not nil.
+func (x *TrackingDomainScopedUpdate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainScopedUpdate {
 	if v != nil {
-		x.SetState(*v)
+		x.SetServingState(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdate_SetNillableState = RoleStep
+const RoleOf_TrackingDomainScopedUpdate_SetNillableServingState = RoleStep
 
-const SetsState_TrackingDomainScopedUpdate_SetNillableState = "State"
+const SetsState_TrackingDomainScopedUpdate_SetNillableServingState = "ServingState"
 
 // SetServedAt sets the "served_at" field.
 func (x *TrackingDomainScopedUpdate) SetServedAt(v time.Time) *TrackingDomainScopedUpdate {
@@ -91855,31 +91855,31 @@ func (x *TrackingDomainScopedUpdate) ClearReason() *TrackingDomainScopedUpdate {
 
 const RoleOf_TrackingDomainScopedUpdate_ClearReason = RoleStep
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (x *TrackingDomainScopedUpdate) SetStateChangedAt(v time.Time) *TrackingDomainScopedUpdate {
-	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetStateChangedAt(v) })
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (x *TrackingDomainScopedUpdate) SetServingStateChangedAt(v time.Time) *TrackingDomainScopedUpdate {
+	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetServingStateChangedAt(v) })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdate_SetStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpdate_SetServingStateChangedAt = RoleStep
 
-// SetNillableStateChangedAt sets the "state_changed_at" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdate) SetNillableStateChangedAt(v *time.Time) *TrackingDomainScopedUpdate {
+// SetNillableServingStateChangedAt sets the "serving_state_changed_at" field if the given value is not nil.
+func (x *TrackingDomainScopedUpdate) SetNillableServingStateChangedAt(v *time.Time) *TrackingDomainScopedUpdate {
 	if v != nil {
-		x.SetStateChangedAt(*v)
+		x.SetServingStateChangedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdate_SetNillableStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpdate_SetNillableServingStateChangedAt = RoleStep
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (x *TrackingDomainScopedUpdate) ClearStateChangedAt() *TrackingDomainScopedUpdate {
-	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.ClearStateChangedAt() })
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (x *TrackingDomainScopedUpdate) ClearServingStateChangedAt() *TrackingDomainScopedUpdate {
+	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.ClearServingStateChangedAt() })
 	return x
 }
 
-const RoleOf_TrackingDomainScopedUpdate_ClearStateChangedAt = RoleStep
+const RoleOf_TrackingDomainScopedUpdate_ClearServingStateChangedAt = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *TrackingDomainScopedUpdate) build(s *Scoped) *TrackingDomainUpdate {

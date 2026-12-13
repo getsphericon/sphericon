@@ -10,7 +10,7 @@ import (
 
 // TrackingDomain is a host of the Workspace's own (ADR 0071): a CNAME to the Instance's edge
 // host on which the links of the Workspace's mail and the first-party tracker are served, tied to
-// no Sending domain. The role says what the host does: the current one is used for new mail and
+// no Sending domain. The rotation state says what the host does: the current one is used for new mail and
 // the snippet while it serves, a replacement takes over once it serves, and a retired one, which
 // served before it was replaced or removed, keeps serving what was already sent and installed on
 // it until its CNAME leaves the edge. It is configuration without a history trail (ADR 0049): a
@@ -44,16 +44,16 @@ func (TrackingDomain) Fields() []ent.Field {
 		field.String("ownership_token").
 			NotEmpty().
 			Immutable(),
-		// What the host does for the Workspace: current (new mail and the snippet use it while
+		// What the host does for the Workspace, its rotation state: current (new mail and the snippet use it while
 		// it serves), replacement (becomes current once it serves) or retired (serves what was
 		// sent and installed on it, nothing new). At most one current and one replacement.
-		field.Enum("role").
+		field.Enum("rotation_state").
 			Annotations(Machine()).
 			Values("current", "replacement", "retired"),
-		// pending until a live DNS check finds the CNAME at the Instance's edge host
+		// Its serving state: pending until a live DNS check finds the CNAME at the Instance's edge host
 		// (dns_verified, the edge may now provision), serving once an HTTPS probe of the host
-		// succeeds (ADR 0038). A retired host keeps the state it had: only DNS ends it.
-		field.Enum("state").
+		// succeeds (ADR 0038). A retired host keeps the serving state it had: only DNS ends it.
+		field.Enum("serving_state").
 			Annotations(Machine()).
 			Values("pending", "dns_verified", "serving").
 			Default("pending"),
@@ -75,8 +75,8 @@ func (TrackingDomain) Fields() []ent.Field {
 			Values("host_taken").
 			Optional().
 			Nillable(),
-		// When state most recently changed (nil = never changed).
-		field.Time("state_changed_at").
+		// When the serving state most recently changed (nil = never changed).
+		field.Time("serving_state_changed_at").
 			Annotations(Attribute(reasonWithStatus)).
 			Optional().
 			Nillable(),
@@ -85,19 +85,19 @@ func (TrackingDomain) Fields() []ent.Field {
 
 func (TrackingDomain) Indexes() []ent.Index {
 	return []ent.Index{
-		// A Workspace has a host once, whatever its role.
+		// A Workspace has a host once, whatever its rotation state.
 		index.Fields("workspace_id", "host").
 			Unique(),
 		// At most one current and one replacement per Workspace. A migration that adds it builds
 		// it CONCURRENTLY (ADR 0033).
-		index.Fields("workspace_id", "role").
+		index.Fields("workspace_id", "rotation_state").
 			Unique().
-			Annotations(entsql.IndexWhere("role IN ('current', 'replacement')")),
+			Annotations(entsql.IndexWhere("rotation_state IN ('current', 'replacement')")),
 		// A host belongs to one Workspace across the Instance among verified rows, retired ones
 		// included; pending claims never block anyone. A migration that adds it builds it
 		// CONCURRENTLY.
 		index.Fields("host").
 			Unique().
-			Annotations(entsql.IndexWhere("state IN ('dns_verified', 'serving')")),
+			Annotations(entsql.IndexWhere("serving_state IN ('dns_verified', 'serving')")),
 	}
 }

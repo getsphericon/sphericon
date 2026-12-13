@@ -1,6 +1,6 @@
 from enum import Enum
 
-class MessageStatus(str, Enum):
+class MessageDeliveryState(str, Enum):
     Pending = "pending",
     Sent = "sent",
     Delivered = "delivered",

@@ -20,7 +20,7 @@ type Mutation struct {
 	created_at                  *time.Time
 	updated_at                  *time.Time
 	member_name                 *string
-	state                       *State
+	progress_state              *ProgressState
 	delimiter                   *Delimiter
 	header                      *[]string
 	appendheader                []string
@@ -197,23 +197,23 @@ func (m *Mutation) ResetMemberName() {
 	m.member_name = nil
 }
 
-// SetState sets the "state" field.
-func (m *Mutation) SetState(c State) {
-	m.state = &c
+// SetProgressState sets the "progress_state" field.
+func (m *Mutation) SetProgressState(cs ProgressState) {
+	m.progress_state = &cs
 }
 
-// State returns the value of the "state" field in the mutation.
-func (m *Mutation) State() (r State, exists bool) {
-	v := m.state
+// ProgressState returns the value of the "progress_state" field in the mutation.
+func (m *Mutation) ProgressState() (r ProgressState, exists bool) {
+	v := m.progress_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetState resets all changes to the "state" field.
-func (m *Mutation) ResetState() {
-	m.state = nil
+// ResetProgressState resets all changes to the "progress_state" field.
+func (m *Mutation) ResetProgressState() {
+	m.progress_state = nil
 }
 
 // SetDelimiter sets the "delimiter" field.
@@ -1264,8 +1264,8 @@ func (m *Mutation) Fields() []string {
 	if m.member_name != nil {
 		fields = append(fields, FieldMemberName)
 	}
-	if m.state != nil {
-		fields = append(fields, FieldState)
+	if m.progress_state != nil {
+		fields = append(fields, FieldProgressState)
 	}
 	if m.delimiter != nil {
 		fields = append(fields, FieldDelimiter)
@@ -1357,8 +1357,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.MembershipID()
 	case FieldMemberName:
 		return m.MemberName()
-	case FieldState:
-		return m.State()
+	case FieldProgressState:
+		return m.ProgressState()
 	case FieldDelimiter:
 		return m.Delimiter()
 	case FieldHeader:
@@ -1458,12 +1458,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMemberName(v)
 		return nil
-	case FieldState:
-		v, ok := value.(State)
+	case FieldProgressState:
+		v, ok := value.(ProgressState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetState(v)
+		m.SetProgressState(v)
 		return nil
 	case FieldDelimiter:
 		v, ok := value.(Delimiter)
@@ -1919,8 +1919,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldMemberName:
 		m.ResetMemberName()
 		return nil
-	case FieldState:
-		m.ResetState()
+	case FieldProgressState:
+		m.ResetProgressState()
 		return nil
 	case FieldDelimiter:
 		m.ResetDelimiter()

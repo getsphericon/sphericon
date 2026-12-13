@@ -3,7 +3,7 @@ using TypeSpec.Http;
 namespace Sphericon;
 
 /** Delivery state for the current invitation link. */
-enum StaffInvitationDeliveryStatus {
+enum StaffInvitationDeliveryState {
   copy,
   queued,
   sent,
@@ -16,7 +16,7 @@ model StaffInvitationResource {
   email: EmailAddress;
   permissions: StaffPermission[];
   expiresAt: Timestamp;
-  deliveryStatus: StaffInvitationDeliveryStatus;
+  deliveryState: StaffInvitationDeliveryState;
 }
 
 model StaffInvitationList {

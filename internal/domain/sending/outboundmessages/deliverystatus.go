@@ -28,14 +28,14 @@ const (
 // DeliveryStatusOf is where m is in its delivery. A bounce is final, so it wins over a delivery
 // report that came first.
 func DeliveryStatusOf(m *ent.OutboundMessage) DeliveryStatus {
-	switch m.Status {
-	case outboundmessage.StatusPending:
+	switch m.DeliveryState {
+	case outboundmessage.DeliveryStatePending:
 		return DeliveryPending
-	case outboundmessage.StatusSkipped:
+	case outboundmessage.DeliveryStateSkipped:
 		return DeliverySkipped
-	case outboundmessage.StatusFailed:
+	case outboundmessage.DeliveryStateFailed:
 		return DeliveryFailed
-	case outboundmessage.StatusSent:
+	case outboundmessage.DeliveryStateSent:
 		// What the provider reported since the send.
 		switch {
 		case m.BouncedAt != nil:

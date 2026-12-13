@@ -221,7 +221,7 @@ func (c *InputsImpl) BroadcastsListFilter(source external.BroadcastsListParams) 
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
 	// broadcastsListFilter.Search: ignore
-	// broadcastsListFilter.Statuses: ignore
+	// broadcastsListFilter.SendStates: ignore
 	broadcastsListFilter.Channels = broadcastChannelsIn(c, source.Channel)
 	// broadcastsListFilter.Order: ignore
 	return broadcastsListFilter
@@ -559,7 +559,7 @@ func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) au
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	// automationsEnrollmentsFilter.WithFailure: ignore
 	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsEnrollmentsFilter.Status = enrollmentStatusIn(source.Status)
+	automationsEnrollmentsFilter.ProgressState = enrollmentStatusIn(source.ProgressState)
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
 }

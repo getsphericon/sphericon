@@ -395,9 +395,9 @@ export const zBroadcastChannel = z.enum([
 ]);
 
 /**
- * Broadcast lifecycle status
+ * Where a Broadcast is in its sending
  */
-export const zBroadcastStatus = z.enum([
+export const zBroadcastSendState = z.enum([
   'draft',
   'scheduled',
   'sending',
@@ -848,6 +848,19 @@ export const zContactImportKeyColumnInput = z.strictObject({
 });
 
 /**
+ * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
+ * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
+ */
+export const zContactImportProgressState = z.enum([
+  'uploaded',
+  'ready',
+  'running',
+  'cancelled',
+  'failed',
+  'done'
+]);
+
+/**
  * What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts`
  * (not on SMS, where a person stops everything), recorded as imported, which only the person can lift; or a Suppression of the
  * `manual` reason, which needs `suppressions:manage`
@@ -902,19 +915,6 @@ export const zContactImportRefusalColumnInput = z.strictObject({
   channel: zContactImportRefusalChannel,
   values: z.array(zContactImportRefusalValueInput).min(1).max(50)
 });
-
-/**
- * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
- * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
- */
-export const zContactImportState = z.enum([
-  'uploaded',
-  'ready',
-  'running',
-  'cancelled',
-  'failed',
-  'done'
-]);
 
 /**
  * A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted
@@ -1188,7 +1188,7 @@ export const zEnrollmentFailure = z.object({
 /**
  * Where a Contact is in an Automation
  */
-export const zEnrollmentStatus = z.enum([
+export const zEnrollmentProgressState = z.enum([
   'active',
   'completed',
   'failed',
@@ -4851,7 +4851,7 @@ export const zSiteTransactionalEmailChannel = z.enum(['email']);
 /**
  * Outcome of a transactional send
  */
-export const zSiteTransactionalEmailStatus = z.enum([
+export const zSiteTransactionalEmailDeliveryState = z.enum([
   'pending',
   'sent',
   'suppressed',
@@ -4976,7 +4976,7 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   integrationId: zEntityId.nullable(),
   content: zSiteEmailBroadcastContentInput,
   id: z.unknown().exactOptional(),
-  status: z.unknown().exactOptional(),
+  sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
   scheduledAt: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
@@ -5054,7 +5054,7 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
   integrationId: zEntityId.nullable(),
   content: zSiteSmsBroadcastContentInput,
   id: z.unknown().exactOptional(),
-  status: z.unknown().exactOptional(),
+  sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
   scheduledAt: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
@@ -5894,7 +5894,7 @@ export const zSiteUpdateTelegramBroadcastInput = z.strictObject({
   integrationId: zEntityId.nullable(),
   content: zSiteTelegramBroadcastContentInput,
   id: z.unknown().exactOptional(),
-  status: z.unknown().exactOptional(),
+  sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
   scheduledAt: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
@@ -6426,7 +6426,7 @@ export const zContactExportOutboundMessage = z.object({
   sendingSource: zSendingSource.nullable(),
   sendingDomain: z.string().nullable(),
   providerMessageId: z.string().nullable(),
-  status: z.string(),
+  deliveryState: z.string(),
   skippedReason: zSkippedReason.nullable(),
   failure: z.string().nullable(),
   claimedAt: zTimestamp,
@@ -6896,7 +6896,7 @@ export const zSiteBroadcastFigures = z.object({
  * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
  */
 export const zSiteBroadcastLifecycle = z.object({
-  status: zBroadcastStatus,
+  sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
   sentAt: zTimestamp.nullable(),
@@ -6941,7 +6941,7 @@ export const zSiteBroadcastRevenue = z.object({
  */
 export const zSiteBroadcastState = z.object({
   id: zEntityId,
-  status: zBroadcastStatus,
+  sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
   sentAt: zTimestamp.nullable(),
@@ -6963,7 +6963,7 @@ export const zSiteBroadcastSummary = z.object({
   name: zName,
   channel: zBroadcastChannel,
   segmentId: zEntityId.nullable(),
-  status: zBroadcastStatus,
+  sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
   sentAt: zTimestamp.nullable(),
@@ -7044,7 +7044,7 @@ export const zSiteContactCsvExportLink = z.object({
  */
 export const zSiteContactImport = z.object({
   id: zEntityId,
-  state: zContactImportState,
+  progressState: zContactImportProgressState,
   delimiter: zContactImportDelimiter,
   header: z.array(z.string()),
   rows: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -7202,7 +7202,7 @@ export const zSiteEmailBroadcastFigures = z.object({
  */
 export const zSiteEmailBroadcastResource = z.object({
   id: zEntityId,
-  status: zBroadcastStatus,
+  sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
   sentAt: zTimestamp.nullable(),
@@ -7566,7 +7566,7 @@ export const zSiteSmsBroadcastFigures = z.object({
  */
 export const zSiteSmsBroadcastResource = z.object({
   id: zEntityId,
-  status: zBroadcastStatus,
+  sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
   sentAt: zTimestamp.nullable(),
@@ -7634,7 +7634,7 @@ export const zSiteTelegramBroadcastFigures = z.object({
  */
 export const zSiteTelegramBroadcastResource = z.object({
   id: zEntityId,
-  status: zBroadcastStatus,
+  sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
   sentAt: zTimestamp.nullable(),
@@ -7676,7 +7676,7 @@ export const zSiteTransactionalEmailResource = z.object({
   destination: z.string(),
   templateId: zEntityId.nullable(),
   contactId: zEntityId.nullable(),
-  status: zSiteTransactionalEmailStatus,
+  deliveryState: zSiteTransactionalEmailDeliveryState,
   error: z.string().nullable(),
   captured: z.boolean(),
   createdAt: zTimestamp
@@ -7863,10 +7863,19 @@ export const zTokenOnlyScope = z.enum([
  * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
  * the links already sent and the snippet already installed on it, until its CNAME leaves the edge
  */
-export const zTrackingDomainRole = z.enum([
+export const zTrackingDomainRotationState = z.enum([
   'current',
   'replacement',
   'retired'
+]);
+
+/**
+ * Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
+ */
+export const zTrackingDomainServingState = z.enum([
+  'pending',
+  'dns_verified',
+  'serving'
 ]);
 
 /**
@@ -7875,28 +7884,19 @@ export const zTrackingDomainRole = z.enum([
 export const zTrackingReason = z.enum(['host_taken']);
 
 /**
- * State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
- */
-export const zTrackingState = z.enum([
-  'pending',
-  'dns_verified',
-  'serving'
-]);
-
-/**
  * A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and the first-party tracker are served
  */
 export const zTrackingDomainResource = z.object({
   id: zEntityId,
   host: z.string(),
-  role: zTrackingDomainRole,
-  state: zTrackingState,
+  rotationState: zTrackingDomainRotationState,
+  servingState: zTrackingDomainServingState,
   reason: zTrackingReason.exactOptional(),
   record: zCnameRecord,
   ownershipRecord: zDnsRecord,
   servedAt: zTimestamp.nullable(),
   lastCheckedAt: zTimestamp.nullable(),
-  stateChangedAt: zTimestamp.nullable(),
+  servingStateChangedAt: zTimestamp.nullable(),
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });
@@ -8665,7 +8665,7 @@ export const zEnrollmentResource = z.object({
   id: zEntityId,
   automationId: zEntityId,
   contactId: zEntityId,
-  status: zEnrollmentStatus,
+  progressState: zEnrollmentProgressState,
   ordinal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   keyValue: z.string().exactOptional(),
   occurrence: zEnrollmentOccurrence.exactOptional(),
@@ -10125,9 +10125,9 @@ export const zSiteBroadcastsListFilterOrder = zSiteBroadcastsOrder.default('newe
 export const zSiteBroadcastsListFilterSearch = z.string();
 
 /**
- * Only the broadcasts in one of these statuses; every status when absent
+ * Only the broadcasts in one of these send states; every send state when absent
  */
-export const zSiteBroadcastsListFilterStatus = z.array(zBroadcastStatus);
+export const zSiteBroadcastsListFilterSendState = z.array(zBroadcastSendState);
 
 /**
  * Unique identifier
@@ -11113,7 +11113,7 @@ export const zSiteEnrollmentsListPath = z.object({
 export const zSiteEnrollmentsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  status: zEnrollmentStatus.exactOptional(),
+  progressState: zEnrollmentProgressState.exactOptional(),
   search: z.string().exactOptional(),
   withFailure: z.boolean().exactOptional()
 });
@@ -11224,7 +11224,7 @@ export const zSiteBroadcastsListQuery = z.object({
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   archived: z.boolean().exactOptional(),
   search: z.string().exactOptional(),
-  status: z.array(zBroadcastStatus).exactOptional(),
+  sendState: z.array(zBroadcastSendState).exactOptional(),
   channel: z.array(zBroadcastChannel).exactOptional(),
   order: zSiteBroadcastsOrder.optional().default('newest')
 });
@@ -12875,7 +12875,7 @@ export const zSiteTransactionalEmailsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   search: z.string().exactOptional(),
-  status: z.array(zSiteTransactionalEmailStatus).exactOptional()
+  deliveryState: z.array(zSiteTransactionalEmailDeliveryState).exactOptional()
 });
 
 /**

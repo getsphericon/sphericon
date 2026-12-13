@@ -1098,26 +1098,26 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	}
 	return siteapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) site.BroadcastStatus {
-	var siteapiBroadcastStatus site.BroadcastStatus
+func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.SendState) site.BroadcastSendState {
+	var siteapiBroadcastSendState site.BroadcastSendState
 	switch source {
-	case broadcast.DefaultStatus:
-		siteapiBroadcastStatus = site.BroadcastStatusDraft
-	case broadcast.StatusCancelled:
-		siteapiBroadcastStatus = site.BroadcastStatusCancelled
-	// Skipped StatusDraft(draft) -> BroadcastStatusDraft(draft) because it duplicates DefaultStatus(draft) -> BroadcastStatusDraft(draft)
-	case broadcast.StatusFailed:
-		siteapiBroadcastStatus = site.BroadcastStatusFailed
-	case broadcast.StatusScheduled:
-		siteapiBroadcastStatus = site.BroadcastStatusScheduled
-	case broadcast.StatusSending:
-		siteapiBroadcastStatus = site.BroadcastStatusSending
-	case broadcast.StatusSent:
-		siteapiBroadcastStatus = site.BroadcastStatusSent
+	case broadcast.DefaultSendState:
+		siteapiBroadcastSendState = site.BroadcastSendStateDraft
+	case broadcast.SendStateCancelled:
+		siteapiBroadcastSendState = site.BroadcastSendStateCancelled
+	// Skipped SendStateDraft(draft) -> BroadcastSendStateDraft(draft) because it duplicates DefaultSendState(draft) -> BroadcastSendStateDraft(draft)
+	case broadcast.SendStateFailed:
+		siteapiBroadcastSendState = site.BroadcastSendStateFailed
+	case broadcast.SendStateScheduled:
+		siteapiBroadcastSendState = site.BroadcastSendStateScheduled
+	case broadcast.SendStateSending:
+		siteapiBroadcastSendState = site.BroadcastSendStateSending
+	case broadcast.SendStateSent:
+		siteapiBroadcastSendState = site.BroadcastSendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiBroadcastStatus
+	return siteapiBroadcastSendState
 }
 func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroadcastSummary {
 	var siteapiSiteBroadcastSummary site.SiteBroadcastSummary
@@ -1147,12 +1147,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pInt642 = source.Broadcast.SegmentID
 	}
 	siteapiSiteBroadcastSummary.SegmentId = nilEntityID(pInt642)
-	var pBroadcastStatus *broadcast.Status
+	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
-		pBroadcastStatus = &source.Broadcast.Status
+		pBroadcastSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastStatus != nil {
-		siteapiSiteBroadcastSummary.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	if pBroadcastSendState != nil {
+		siteapiSiteBroadcastSummary.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -1718,26 +1718,26 @@ func (c *ConverterImpl) ContactImportReportLink(source contactimports.ReportLink
 	siteapiDownloadLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return siteapiDownloadLink
 }
-func (c *ConverterImpl) ContactImportState(source contactimport.State) site.ContactImportState {
-	var siteapiContactImportState site.ContactImportState
+func (c *ConverterImpl) ContactImportState(source contactimport.ProgressState) site.ContactImportProgressState {
+	var siteapiContactImportProgressState site.ContactImportProgressState
 	switch source {
-	case contactimport.DefaultState:
-		siteapiContactImportState = site.ContactImportStateUploaded
-	case contactimport.StateCancelled:
-		siteapiContactImportState = site.ContactImportStateCancelled
-	case contactimport.StateDone:
-		siteapiContactImportState = site.ContactImportStateDone
-	case contactimport.StateFailed:
-		siteapiContactImportState = site.ContactImportStateFailed
-	case contactimport.StateReady:
-		siteapiContactImportState = site.ContactImportStateReady
-	case contactimport.StateRunning:
-		siteapiContactImportState = site.ContactImportStateRunning
-	// Skipped StateUploaded(uploaded) -> ContactImportStateUploaded(uploaded) because it duplicates DefaultState(uploaded) -> ContactImportStateUploaded(uploaded)
+	case contactimport.DefaultProgressState:
+		siteapiContactImportProgressState = site.ContactImportProgressStateUploaded
+	case contactimport.ProgressStateCancelled:
+		siteapiContactImportProgressState = site.ContactImportProgressStateCancelled
+	case contactimport.ProgressStateDone:
+		siteapiContactImportProgressState = site.ContactImportProgressStateDone
+	case contactimport.ProgressStateFailed:
+		siteapiContactImportProgressState = site.ContactImportProgressStateFailed
+	case contactimport.ProgressStateReady:
+		siteapiContactImportProgressState = site.ContactImportProgressStateReady
+	case contactimport.ProgressStateRunning:
+		siteapiContactImportProgressState = site.ContactImportProgressStateRunning
+	// Skipped ProgressStateUploaded(uploaded) -> ContactImportProgressStateUploaded(uploaded) because it duplicates DefaultProgressState(uploaded) -> ContactImportProgressStateUploaded(uploaded)
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiContactImportState
+	return siteapiContactImportProgressState
 }
 func (c *ConverterImpl) ContactImportToResource(source contactimports.View) site.SiteContactImport {
 	var siteapiSiteContactImport site.SiteContactImport
@@ -1748,12 +1748,12 @@ func (c *ConverterImpl) ContactImportToResource(source contactimports.View) site
 	if pInt64 != nil {
 		siteapiSiteContactImport.ID = EntityID(*pInt64)
 	}
-	var pContactimportState *contactimport.State
+	var pContactimportProgressState *contactimport.ProgressState
 	if source.Import != nil {
-		pContactimportState = &source.Import.State
+		pContactimportProgressState = &source.Import.ProgressState
 	}
-	if pContactimportState != nil {
-		siteapiSiteContactImport.State = c.ContactImportState(*pContactimportState)
+	if pContactimportProgressState != nil {
+		siteapiSiteContactImport.ProgressState = c.ContactImportState(*pContactimportProgressState)
 	}
 	var pContactimportDelimiter *contactimport.Delimiter
 	if source.Import != nil {
@@ -2407,12 +2407,12 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	if pInt64 != nil {
 		siteapiSiteEmailBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pBroadcastStatus *broadcast.Status
+	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
-		pBroadcastStatus = &source.Broadcast.Status
+		pBroadcastSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastStatus != nil {
-		siteapiSiteEmailBroadcastResource.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	if pBroadcastSendState != nil {
+		siteapiSiteEmailBroadcastResource.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -2637,24 +2637,24 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.Fai
 	}
 	return siteapiEnrollmentFailureKind
 }
-func (c *ConverterImpl) EnrollmentStatusToResource(source automationrun.Status) site.EnrollmentStatus {
-	var siteapiEnrollmentStatus site.EnrollmentStatus
+func (c *ConverterImpl) EnrollmentStatusToResource(source automationrun.ProgressState) site.EnrollmentProgressState {
+	var siteapiEnrollmentProgressState site.EnrollmentProgressState
 	switch source {
-	case automationrun.DefaultStatus:
-		siteapiEnrollmentStatus = site.EnrollmentStatusActive
-	// Skipped StatusActive(active) -> EnrollmentStatusActive(active) because it duplicates DefaultStatus(active) -> EnrollmentStatusActive(active)
-	case automationrun.StatusCompleted:
-		siteapiEnrollmentStatus = site.EnrollmentStatusCompleted
-	case automationrun.StatusExited:
-		siteapiEnrollmentStatus = site.EnrollmentStatusExited
-	case automationrun.StatusFailed:
-		siteapiEnrollmentStatus = site.EnrollmentStatusFailed
-	case automationrun.StatusGoalReached:
-		siteapiEnrollmentStatus = site.EnrollmentStatusGoalReached
+	case automationrun.DefaultProgressState:
+		siteapiEnrollmentProgressState = site.EnrollmentProgressStateActive
+	// Skipped ProgressStateActive(active) -> EnrollmentProgressStateActive(active) because it duplicates DefaultProgressState(active) -> EnrollmentProgressStateActive(active)
+	case automationrun.ProgressStateCompleted:
+		siteapiEnrollmentProgressState = site.EnrollmentProgressStateCompleted
+	case automationrun.ProgressStateExited:
+		siteapiEnrollmentProgressState = site.EnrollmentProgressStateExited
+	case automationrun.ProgressStateFailed:
+		siteapiEnrollmentProgressState = site.EnrollmentProgressStateFailed
+	case automationrun.ProgressStateGoalReached:
+		siteapiEnrollmentProgressState = site.EnrollmentProgressStateGoalReached
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiEnrollmentStatus
+	return siteapiEnrollmentProgressState
 }
 func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.EnrollmentResource {
 	var siteapiEnrollmentResource site.EnrollmentResource
@@ -2662,7 +2662,7 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.Enr
 		siteapiEnrollmentResource.ID = EntityID((*source).ID)
 		siteapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
 		siteapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
-		siteapiEnrollmentResource.Status = c.EnrollmentStatusToResource((*source).Status)
+		siteapiEnrollmentResource.ProgressState = c.EnrollmentStatusToResource((*source).ProgressState)
 		siteapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		siteapiEnrollmentResource.KeyValue = site.NewOptStringFromPtr((*source).KeyValue)
 		siteapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
@@ -3737,7 +3737,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 		siteapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		siteapiContactExportOutboundMessage.SendingDomain = site.NewNilStringFromPtr((*source).SendingDomain)
 		siteapiContactExportOutboundMessage.ProviderMessageId = site.NewNilStringFromPtr((*source).ProviderMessageID)
-		siteapiContactExportOutboundMessage.Status = string((*source).Status)
+		siteapiContactExportOutboundMessage.DeliveryState = string((*source).DeliveryState)
 		siteapiContactExportOutboundMessage.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
 		siteapiContactExportOutboundMessage.Failure = site.NewNilStringFromPtr((*source).Failure)
 		siteapiContactExportOutboundMessage.ClaimedAt = timestamp((*source).ClaimedAt)
@@ -5027,12 +5027,12 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	if pInt64 != nil {
 		siteapiSiteSmsBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pBroadcastStatus *broadcast.Status
+	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
-		pBroadcastStatus = &source.Broadcast.Status
+		pBroadcastSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastStatus != nil {
-		siteapiSiteSmsBroadcastResource.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	if pBroadcastSendState != nil {
+		siteapiSiteSmsBroadcastResource.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -5440,12 +5440,12 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	if pInt64 != nil {
 		siteapiSiteTelegramBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pBroadcastStatus *broadcast.Status
+	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
-		pBroadcastStatus = &source.Broadcast.Status
+		pBroadcastSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastStatus != nil {
-		siteapiSiteTelegramBroadcastResource.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	if pBroadcastSendState != nil {
+		siteapiSiteTelegramBroadcastResource.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -5625,19 +5625,19 @@ func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTr
 	}
 	return siteapiSiteTrackingAttempt
 }
-func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role) site.TrackingDomainRole {
-	var siteapiTrackingDomainRole site.TrackingDomainRole
+func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.RotationState) site.TrackingDomainRotationState {
+	var siteapiTrackingDomainRotationState site.TrackingDomainRotationState
 	switch source {
-	case trackingdomain.RoleCurrent:
-		siteapiTrackingDomainRole = site.TrackingDomainRoleCurrent
-	case trackingdomain.RoleReplacement:
-		siteapiTrackingDomainRole = site.TrackingDomainRoleReplacement
-	case trackingdomain.RoleRetired:
-		siteapiTrackingDomainRole = site.TrackingDomainRoleRetired
+	case trackingdomain.RotationStateCurrent:
+		siteapiTrackingDomainRotationState = site.TrackingDomainRotationStateCurrent
+	case trackingdomain.RotationStateReplacement:
+		siteapiTrackingDomainRotationState = site.TrackingDomainRotationStateReplacement
+	case trackingdomain.RotationStateRetired:
+		siteapiTrackingDomainRotationState = site.TrackingDomainRotationStateRetired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiTrackingDomainRole
+	return siteapiTrackingDomainRotationState
 }
 func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) site.TrackingDomainResource {
 	var siteapiTrackingDomainResource site.TrackingDomainResource
@@ -5655,19 +5655,19 @@ func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) si
 	if pString != nil {
 		siteapiTrackingDomainResource.Host = *pString
 	}
-	var pTrackingdomainRole *trackingdomain.Role
+	var pTrackingdomainRotationState *trackingdomain.RotationState
 	if source.Domain != nil {
-		pTrackingdomainRole = &source.Domain.Role
+		pTrackingdomainRotationState = &source.Domain.RotationState
 	}
-	if pTrackingdomainRole != nil {
-		siteapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource(*pTrackingdomainRole)
+	if pTrackingdomainRotationState != nil {
+		siteapiTrackingDomainResource.RotationState = c.TrackingDomainRoleToResource(*pTrackingdomainRotationState)
 	}
-	var pTrackingdomainState *trackingdomain.State
+	var pTrackingdomainServingState *trackingdomain.ServingState
 	if source.Domain != nil {
-		pTrackingdomainState = &source.Domain.State
+		pTrackingdomainServingState = &source.Domain.ServingState
 	}
-	if pTrackingdomainState != nil {
-		siteapiTrackingDomainResource.State = c.TrackingStateToResource(*pTrackingdomainState)
+	if pTrackingdomainServingState != nil {
+		siteapiTrackingDomainResource.ServingState = c.TrackingStateToResource(*pTrackingdomainServingState)
 	}
 	var pTrackingdomainReason *trackingdomain.Reason
 	if source.Domain != nil {
@@ -5688,9 +5688,9 @@ func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) si
 	siteapiTrackingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Domain != nil {
-		pTimeTime3 = source.Domain.StateChangedAt
+		pTimeTime3 = source.Domain.ServingStateChangedAt
 	}
-	siteapiTrackingDomainResource.StateChangedAt = nilTimestamp(pTimeTime3)
+	siteapiTrackingDomainResource.ServingStateChangedAt = nilTimestamp(pTimeTime3)
 	var pTimeTime4 *time.Time
 	if source.Domain != nil {
 		pTimeTime4 = &source.Domain.CreatedAt
@@ -5721,20 +5721,20 @@ func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) s
 	}
 	return siteapiTrackingReason
 }
-func (c *ConverterImpl) TrackingStateToResource(source trackingdomain.State) site.TrackingState {
-	var siteapiTrackingState site.TrackingState
+func (c *ConverterImpl) TrackingStateToResource(source trackingdomain.ServingState) site.TrackingDomainServingState {
+	var siteapiTrackingDomainServingState site.TrackingDomainServingState
 	switch source {
-	case trackingdomain.DefaultState:
-		siteapiTrackingState = site.TrackingStatePending
-	case trackingdomain.StateDNSVerified:
-		siteapiTrackingState = site.TrackingStateDNSVerified
-	// Skipped StatePending(pending) -> TrackingStatePending(pending) because it duplicates DefaultState(pending) -> TrackingStatePending(pending)
-	case trackingdomain.StateServing:
-		siteapiTrackingState = site.TrackingStateServing
+	case trackingdomain.DefaultServingState:
+		siteapiTrackingDomainServingState = site.TrackingDomainServingStatePending
+	case trackingdomain.ServingStateDNSVerified:
+		siteapiTrackingDomainServingState = site.TrackingDomainServingStateDNSVerified
+	// Skipped ServingStatePending(pending) -> TrackingDomainServingStatePending(pending) because it duplicates DefaultServingState(pending) -> TrackingDomainServingStatePending(pending)
+	case trackingdomain.ServingStateServing:
+		siteapiTrackingDomainServingState = site.TrackingDomainServingStateServing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiTrackingState
+	return siteapiTrackingDomainServingState
 }
 func (c *ConverterImpl) TransactionalEmailsListPage(source pagination.Page[*ent.OutboundMessage]) *site.SiteTransactionalEmailsListOK {
 	var siteapiSiteTransactionalEmailsListOK site.SiteTransactionalEmailsListOK
@@ -5753,7 +5753,7 @@ func (c *ConverterImpl) TransactionalMessageToResource(source *ent.OutboundMessa
 		siteapiSiteTransactionalEmailResource.Destination = (*source).Destination
 		siteapiSiteTransactionalEmailResource.TemplateId = nilEntityID((*source).TemplateID)
 		siteapiSiteTransactionalEmailResource.ContactId = nilEntityID((*source).ContactID)
-		siteapiSiteTransactionalEmailResource.Status = transactionalStatus(source)
+		siteapiSiteTransactionalEmailResource.DeliveryState = transactionalStatus(source)
 		siteapiSiteTransactionalEmailResource.Error = transactionalError(source)
 		siteapiSiteTransactionalEmailResource.Captured = (*source).Captured
 		siteapiSiteTransactionalEmailResource.CreatedAt = timestamp((*source).CreatedAt)

@@ -40,7 +40,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	env.PlaceRecipient(ctx, id, fixtures.ContactAliceID)
 	env.PlaceRecipient(ctx, id, fixtures.ContactCarolID)
 	require.NoError(t, s.OutboundMessage().Update().
-		Where(outboundmessage.BroadcastRecipientID(decided)).SetStatus(outboundmessage.StatusSent).Exec(ctx))
+		Where(outboundmessage.BroadcastRecipientID(decided)).SetDeliveryState(outboundmessage.DeliveryStateSent).Exec(ctx))
 
 	progress, ok := get().Progress.Get()
 	require.True(t, ok)

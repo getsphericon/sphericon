@@ -2555,7 +2555,7 @@ export const siteBroadcastsSend = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Bring an archived broadcast back to the list, in the status it had
+ * Bring an archived broadcast back to the list, in the send state it had
  */
 export const siteBroadcastsUnarchive = <ThrowOnError extends boolean = false>(options: Options<SiteBroadcastsUnarchiveData, ThrowOnError>): RequestResult<SiteBroadcastsUnarchiveResponses, SiteBroadcastsUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<SiteBroadcastsUnarchiveResponses, SiteBroadcastsUnarchiveErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -2788,7 +2788,7 @@ export const siteContactImportsUpload = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Read an import: its state, its mapping and how far its run is
+ * Read an import: its progress state, its mapping and how far its run is
  */
 export const siteContactImportsGet = <ThrowOnError extends boolean = false>(options: Options<SiteContactImportsGetData, ThrowOnError>): RequestResult<SiteContactImportsGetResponses, SiteContactImportsGetErrors, ThrowOnError> => (options.client ?? client).get<SiteContactImportsGetResponses, SiteContactImportsGetErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -5298,7 +5298,7 @@ export const siteTrackingDomainsSet = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.
+ * Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.
  */
 export const siteTrackingDomainsRemove = <ThrowOnError extends boolean = false>(options: Options<SiteTrackingDomainsRemoveData, ThrowOnError>): RequestResult<SiteTrackingDomainsRemoveResponses, SiteTrackingDomainsRemoveErrors, ThrowOnError> => (options.client ?? client).delete<SiteTrackingDomainsRemoveResponses, SiteTrackingDomainsRemoveErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

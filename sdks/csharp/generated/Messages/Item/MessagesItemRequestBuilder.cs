@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Messages.Item
         {
         }
         /// <summary>
-        /// Read one Message with its current status. A Message of another Workspace answers 404.
+        /// Read one Message with its current delivery state. A Message of another Workspace answers 404.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.MessageResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Messages.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.MessageResource>(requestInfo, global::Sphericon.Generated.Models.MessageResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Read one Message with its current status. A Message of another Workspace answers 404.
+        /// Read one Message with its current delivery state. A Message of another Workspace answers 404.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

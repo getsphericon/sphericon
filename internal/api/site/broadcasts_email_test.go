@@ -46,7 +46,7 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 	assert.Equal(t, "Hello", created.Content.Subject)
 	assert.Equal(t, "Hello again", saved.Content.Subject)
 	assert.Equal(t, "Hello again", read.Content.Subject)
-	assert.Equal(t, siteapi.BroadcastStatusDraft, read.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, read.SendState)
 	assert.Contains(t, read.Content.Body, hiddenText)
 	hidden := findings(read.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)

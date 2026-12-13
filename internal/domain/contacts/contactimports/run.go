@@ -123,7 +123,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role membersh
 // longer running is left as it is.
 func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
 	imp, err := load(ctx, s, id)
-	if err != nil || imp.State != contactimport.StateRunning {
+	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
 		return err
 	}
 	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
@@ -135,7 +135,7 @@ func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
 			return errRecoveriesSpent
 		}
 		n, err := ts.ContactImport().Update().
-			Where(contactimport.ID(id), contactimport.StateEQ(contactimport.StateRunning), contactimport.Recoveries(imp.Recoveries)).
+			Where(contactimport.ID(id), contactimport.ProgressStateEQ(contactimport.ProgressStateRunning), contactimport.Recoveries(imp.Recoveries)).
 			AddRecoveries(1).
 			Save(ctx)
 		if err == nil && n == 0 {
@@ -169,7 +169,7 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, err
 	}
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.ContactImport().Update().
-			Where(contactimport.ID(imp.ID), contactimport.StateEQ(contactimport.StateRunning), contactimport.CancelRequestedAtIsNil()).
+			Where(contactimport.ID(imp.ID), contactimport.ProgressStateEQ(contactimport.ProgressStateRunning), contactimport.CancelRequestedAtIsNil()).
 			SetCancelRequestedAt(m.now()).
 			Save(ctx)
 		return n == 1, err
@@ -238,7 +238,7 @@ func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.O
 // work is Work's try, without the failure of the last.
 func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd, error) {
 	imp, err := load(ctx, s, in.ImportID)
-	if err != nil || imp.State != contactimport.StateRunning {
+	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
 		return tryEnded, err
 	}
 	rd, err := readingOf(ctx, s, imp.Header, imp.Mapping)
@@ -294,7 +294,7 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd,
 // is true.
 func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, bool, error) {
 	imp, err := load(ctx, s, id)
-	if err != nil || imp.State != contactimport.StateRunning {
+	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
 		return batchRun{}, true, err
 	}
 	ms, member, err := m.membership(ctx, s, imp)
@@ -311,7 +311,7 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, b
 // the Workspace; an import no longer running is left as it is.
 func (m *Module) fail(ctx context.Context, s *ent.Scoped, id int64) error {
 	imp, err := load(ctx, s, id)
-	if err != nil || imp.State != contactimport.StateRunning {
+	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
 		return err
 	}
 	_, member, err := m.membership(ctx, s, imp)
@@ -368,17 +368,17 @@ func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport,
 			Action:      events.ActionContactImport,
 			TargetType:  contact.Label,
 			Diff: map[string]any{
-				auditMember:                     done.MemberName,
-				contactimport.FieldState:        done.State,
-				contactimport.FieldCreated:      done.Created,
-				contactimport.FieldUpdated:      done.Updated,
-				contactimport.FieldRefused:      done.Refused,
-				contactimport.FieldDropped:      done.Dropped,
-				contactimport.FieldOptedOut:     done.OptedOut,
-				contactimport.FieldSuppressed:   done.Suppressed,
-				contactimport.FieldMapping:      mappingSummary(done.Header, done.Mapping),
-				contactimport.FieldOnlyAddNew:   done.OnlyAddNew,
-				contactimport.FieldAsNewSignUps: done.AsNewSignUps,
+				auditMember:                      done.MemberName,
+				contactimport.FieldProgressState: done.ProgressState,
+				contactimport.FieldCreated:       done.Created,
+				contactimport.FieldUpdated:       done.Updated,
+				contactimport.FieldRefused:       done.Refused,
+				contactimport.FieldDropped:       done.Dropped,
+				contactimport.FieldOptedOut:      done.OptedOut,
+				contactimport.FieldSuppressed:    done.Suppressed,
+				contactimport.FieldMapping:       mappingSummary(done.Header, done.Mapping),
+				contactimport.FieldOnlyAddNew:    done.OnlyAddNew,
+				contactimport.FieldAsNewSignUps:  done.AsNewSignUps,
 			},
 		})
 	})
@@ -487,7 +487,7 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 			}
 		}
 		return ts.ContactImport().Update().
-			Where(contactimport.ID(b.imp.ID), contactimport.StateEQ(contactimport.StateRunning)).
+			Where(contactimport.ID(b.imp.ID), contactimport.ProgressStateEQ(contactimport.ProgressStateRunning)).
 			SetCheckpointRow(last.row).
 			SetCheckpointChunk(int(last.next / ChunkSize)).
 			SetCheckpointOffset(last.next).

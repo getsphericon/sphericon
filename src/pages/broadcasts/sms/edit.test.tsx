@@ -122,7 +122,7 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   worker.use(
     handleSiteSmsBroadcastsTestSend(recording(tests)),
     handleSiteBroadcastsSchedule(
-      recording(schedules, broadcastSummary({ channel: 'sms', status: 'scheduled' })),
+      recording(schedules, broadcastSummary({ channel: 'sms', sendState: 'scheduled' })),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)

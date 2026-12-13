@@ -109,7 +109,7 @@ func TestARuleEnrollmentBeginsWhenTheEventTheRuleFiredOnOccurred(t *testing.T) {
 	results := f.Results
 	steps := env.JobsOf(t, jobkind.RunStep.Kind)
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Succeeded}}, results)
-	assert.Equal(t, automationrun.StatusGoalReached, run.Status)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, run.ProgressState)
 	assert.WithinDuration(t, fired.OccurredAt, run.BeganAt, time.Microsecond)
 	assert.Empty(t, steps, "no step runs after the goal")
 	assert.Equal(t, new(fixtures.EventRecoveryRuleTriggerAction), run.EventAction)

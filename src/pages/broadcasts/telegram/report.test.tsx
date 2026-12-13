@@ -33,7 +33,7 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
   serve(
     telegramBroadcast({
       ...NO_AUDIENCE,
-      status: 'sent',
+      sendState: 'sent',
       stats: {
         ...TELEGRAM_BROADCAST_FIGURES,
         recipientsTotal: 200,
@@ -83,7 +83,7 @@ test('links its unsubscribe count to its Telegram unsubscribes on the Activity p
     telegramBroadcast({
       ...NO_AUDIENCE,
       id: testId(7),
-      status: 'sent',
+      sendState: 'sent',
       stats: { ...TELEGRAM_BROADCAST_FIGURES, sentCount: 190, unsubscribedCount: 3 },
     }),
   )
@@ -100,7 +100,7 @@ test('links its unsubscribe count to its Telegram unsubscribes on the Activity p
 
 // A bot whose token Telegram refused holds a Telegram broadcast; the report says how to lift it.
 test('shows the provider_refused hold of a Telegram broadcast', async () => {
-  serve(telegramBroadcast({ ...NO_AUDIENCE, status: 'sending', holdReason: 'provider_refused' }))
+  serve(telegramBroadcast({ ...NO_AUDIENCE, sendState: 'sending', holdReason: 'provider_refused' }))
 
   const { screen } = await renderWithRouter(<TelegramBroadcastReportPage />, REPORT_ROUTE)
 
@@ -116,7 +116,7 @@ test('a sent Telegram broadcast previews its message and buttons', async () => {
   serve(
     telegramBroadcast({
       ...NO_AUDIENCE,
-      status: 'sent',
+      sendState: 'sent',
       content: {
         channel: 'telegram',
         text: 'Hello <b>there</b>',

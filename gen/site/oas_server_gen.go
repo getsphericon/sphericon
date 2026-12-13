@@ -511,7 +511,7 @@ type Handler interface {
 	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsUnarchive implements SiteBroadcasts_unarchive operation.
 	//
-	// Bring an archived broadcast back to the list, in the status it had.
+	// Bring an archived broadcast back to the list, in the send state it had.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
 	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error)
@@ -585,7 +585,7 @@ type Handler interface {
 	SiteContactImportsCancel(ctx context.Context, params SiteContactImportsCancelParams) (*SiteContactImport, error)
 	// SiteContactImportsGet implements SiteContactImports_get operation.
 	//
-	// Read an import: its state, its mapping and how far its run is.
+	// Read an import: its progress state, its mapping and how far its run is.
 	//
 	// GET /workspaces/{workspaceId}/contact-imports/{importId}
 	SiteContactImportsGet(ctx context.Context, params SiteContactImportsGetParams) (*SiteContactImport, error)
@@ -1696,10 +1696,10 @@ type Handler interface {
 	SiteTrackingDomainsList(ctx context.Context, params SiteTrackingDomainsListParams) ([]TrackingDomainResource, error)
 	// SiteTrackingDomainsRemove implements SiteTrackingDomains_remove operation.
 	//
-	// Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is
-	// retired when it served (links already sent on it keep working while its CNAME points at the edge),
-	// deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is
-	// forgotten: links sent on it stop working.
+	// Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being
+	// used: it is retired when it served (links already sent on it keep working while its CNAME points at
+	// the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
+	// retired one is forgotten: links sent on it stop working.
 	//
 	// DELETE /workspaces/{workspaceId}/tracking-domains/{id}
 	SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error

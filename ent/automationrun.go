@@ -38,8 +38,8 @@ type AutomationRun struct {
 	ContactID int64 `json:"contact_id,omitempty"`
 	// VersionID holds the value of the "version_id" field.
 	VersionID int64 `json:"version_id,omitempty"`
-	// Status holds the value of the "status" field.
-	Status automationrun.Status `json:"status,omitempty"`
+	// ProgressState holds the value of the "progress_state" field.
+	ProgressState automationrun.ProgressState `json:"progress_state,omitempty"`
 	// BeganAt holds the value of the "began_at" field.
 	BeganAt time.Time `json:"began_at,omitempty"`
 	// EventAction holds the value of the "event_action" field.
@@ -174,7 +174,7 @@ func (*AutomationRun) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case automationrun.FieldID, automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldVersionID, automationrun.FieldFiringID, automationrun.FieldOccurrence, automationrun.FieldOrdinal, automationrun.FieldFailureStatus:
 			values[i] = new(sql.NullInt64)
-		case automationrun.FieldStatus, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
+		case automationrun.FieldProgressState, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
 			values[i] = new(sql.NullString)
 		case automationrun.FieldCreatedAt, automationrun.FieldUpdatedAt, automationrun.FieldBeganAt, automationrun.FieldEndedAt, automationrun.FieldResumeAt, automationrun.FieldDeferredSince:
 			values[i] = new(sql.NullTime)
@@ -235,11 +235,11 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.VersionID = value.Int64
 			}
-		case automationrun.FieldStatus:
+		case automationrun.FieldProgressState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
+				return fmt.Errorf("unexpected type %T for field progress_state", values[i])
 			} else if value.Valid {
-				_m.Status = automationrun.Status(value.String)
+				_m.ProgressState = automationrun.ProgressState(value.String)
 			}
 		case automationrun.FieldBeganAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -444,8 +444,8 @@ func (_m *AutomationRun) String() string {
 	builder.WriteString("version_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.VersionID))
 	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString("progress_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ProgressState))
 	builder.WriteString(", ")
 	builder.WriteString("began_at=")
 	builder.WriteString(_m.BeganAt.Format(time.ANSIC))

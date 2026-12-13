@@ -3878,7 +3878,7 @@
         "enum": ["copy", "email"],
         "description": "How the invitation link reaches its intended recipient."
       },
-      "StaffInvitationDeliveryStatus": {
+      "StaffInvitationDeliveryState": {
         "type": "string",
         "enum": ["copy", "queued", "sent", "failed"],
         "description": "Delivery state for the current invitation link."
@@ -3949,7 +3949,7 @@
       },
       "StaffInvitationResource": {
         "type": "object",
-        "required": ["id", "email", "permissions", "expiresAt", "deliveryStatus"],
+        "required": ["id", "email", "permissions", "expiresAt", "deliveryState"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -3966,8 +3966,8 @@
           "expiresAt": {
             "$ref": "#/components/schemas/Timestamp"
           },
-          "deliveryStatus": {
-            "$ref": "#/components/schemas/StaffInvitationDeliveryStatus"
+          "deliveryState": {
+            "$ref": "#/components/schemas/StaffInvitationDeliveryState"
           }
         },
         "description": "A pending Staff invitation, including invitations that expired before activation."

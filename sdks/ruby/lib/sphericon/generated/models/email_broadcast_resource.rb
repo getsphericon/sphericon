@@ -114,6 +114,15 @@ module Sphericon
           @backing_store.set("segmentId", value)
         end
 
+        # Where the broadcast is in its sending. Broadcasts created here are always drafts.
+        def send_state
+          @backing_store.get("sendState")
+        end
+
+        def send_state=(value)
+          @backing_store.set("sendState", value)
+        end
+
         # When the broadcast finished sending
         def sent_at
           @backing_store.get("sentAt")
@@ -121,15 +130,6 @@ module Sphericon
 
         def sent_at=(value)
           @backing_store.set("sentAt", value)
-        end
-
-        # Lifecycle status. Broadcasts created here are always drafts.
-        def status
-          @backing_store.get("status")
-        end
-
-        def status=(value)
-          @backing_store.set("status", value)
         end
 
         # Last update timestamp
@@ -171,8 +171,8 @@ module Sphericon
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
+            "sendState" => ->(n) { @backing_store.set("sendState", n.get_enum_value(Sphericon::Generated::Models::BroadcastSendState)) },
             "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
-            "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::BroadcastStatus)) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -193,8 +193,8 @@ module Sphericon
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("scheduledAt", @backing_store.get("scheduledAt"))
           writer.write_object_value("segmentId", @backing_store.get("segmentId"))
+          writer.write_enum_value("sendState", @backing_store.get("sendState"))
           writer.write_object_value("sentAt", @backing_store.get("sentAt"))
-          writer.write_enum_value("status", @backing_store.get("status"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

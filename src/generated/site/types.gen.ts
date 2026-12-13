@@ -1825,9 +1825,9 @@ export type BroadcastReview = {
 };
 
 /**
- * Broadcast lifecycle status
+ * Where a Broadcast is in its sending
  */
-export const BroadcastStatus = {
+export const BroadcastSendState = {
   DRAFT: 'draft',
   SCHEDULED: 'scheduled',
   SENDING: 'sending',
@@ -1837,9 +1837,9 @@ export const BroadcastStatus = {
 } as const;
 
 /**
- * Broadcast lifecycle status
+ * Where a Broadcast is in its sending
  */
-export type BroadcastStatus = typeof BroadcastStatus[keyof typeof BroadcastStatus];
+export type BroadcastSendState = typeof BroadcastSendState[keyof typeof BroadcastSendState];
 
 /**
  * The surface that asked for the send a Captured message belongs to
@@ -2533,9 +2533,9 @@ export type ContactExportOutboundMessage = {
    */
   providerMessageId: string | null;
   /**
-   * Delivery status
+   * Where the message is in its delivery
    */
-  status: string;
+  deliveryState: string;
   /**
    * Why a skipped message was skipped
    */
@@ -3327,6 +3327,25 @@ export type ContactImportPreviewRow = {
 };
 
 /**
+ * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
+ * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
+ */
+export const ContactImportProgressState = {
+  UPLOADED: 'uploaded',
+  READY: 'ready',
+  RUNNING: 'running',
+  CANCELLED: 'cancelled',
+  FAILED: 'failed',
+  DONE: 'done'
+} as const;
+
+/**
+ * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
+ * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
+ */
+export type ContactImportProgressState = typeof ContactImportProgressState[keyof typeof ContactImportProgressState];
+
+/**
  * What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts`
  * (not on SMS, where a person stops everything), recorded as imported, which only the person can lift; or a Suppression of the
  * `manual` reason, which needs `suppressions:manage`
@@ -3405,25 +3424,6 @@ export type ContactImportRefusalValueInput = {
   value: string;
   refusal: ContactImportRefusal;
 };
-
-/**
- * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
- * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
- */
-export const ContactImportState = {
-  UPLOADED: 'uploaded',
-  READY: 'ready',
-  RUNNING: 'running',
-  CANCELLED: 'cancelled',
-  FAILED: 'failed',
-  DONE: 'done'
-} as const;
-
-/**
- * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
- * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
- */
-export type ContactImportState = typeof ContactImportState[keyof typeof ContactImportState];
 
 /**
  * A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted
@@ -4820,6 +4820,22 @@ export type EnrollmentOccurrence = ({
 } & OnceEnrollmentOccurrence);
 
 /**
+ * Where a Contact is in an Automation
+ */
+export const EnrollmentProgressState = {
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+  FAILED: 'failed',
+  EXITED: 'exited',
+  GOAL_REACHED: 'goal_reached'
+} as const;
+
+/**
+ * Where a Contact is in an Automation
+ */
+export type EnrollmentProgressState = typeof EnrollmentProgressState[keyof typeof EnrollmentProgressState];
+
+/**
  * One Contact's progress through an Automation. Erased with the Contact.
  */
 export type EnrollmentResource = {
@@ -4838,7 +4854,7 @@ export type EnrollmentResource = {
   /**
    * Where the Enrollment is
    */
-  status: EnrollmentStatus;
+  progressState: EnrollmentProgressState;
   /**
    * Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each
    * after it, an enrollment that ended as it was made included
@@ -4892,22 +4908,6 @@ export type EnrollmentResource = {
    */
   updatedAt: Timestamp;
 };
-
-/**
- * Where a Contact is in an Automation
- */
-export const EnrollmentStatus = {
-  ACTIVE: 'active',
-  COMPLETED: 'completed',
-  FAILED: 'failed',
-  EXITED: 'exited',
-  GOAL_REACHED: 'goal_reached'
-} as const;
-
-/**
- * Where a Contact is in an Automation
- */
-export type EnrollmentStatus = typeof EnrollmentStatus[keyof typeof EnrollmentStatus];
 
 /**
  * A primary key, written as a decimal string so JavaScript never rounds it. The pattern
@@ -9844,9 +9844,9 @@ export type SiteBroadcastFigures = {
  */
 export type SiteBroadcastLifecycle = {
   /**
-   * Lifecycle status
+   * Where the broadcast is in its sending
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * Why sending is currently held, when it is
    */
@@ -9988,9 +9988,9 @@ export type SiteBroadcastState = {
    */
   id: EntityId;
   /**
-   * Lifecycle status
+   * Where the broadcast is in its sending
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * Why sending is currently held, when it is
    */
@@ -10052,9 +10052,9 @@ export type SiteBroadcastSummary = {
    */
   segmentId: EntityId | null;
   /**
-   * Lifecycle status
+   * Where the broadcast is in its sending
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * Why sending is currently held, when it is
    */
@@ -10554,7 +10554,7 @@ export type SiteContactImport = {
    * Unique identifier
    */
   id: EntityId;
-  state: ContactImportState;
+  progressState: ContactImportProgressState;
   /**
    * The character the file's cells are separated by
    */
@@ -11618,9 +11618,9 @@ export type SiteEmailBroadcastResource = {
    */
   id: EntityId;
   /**
-   * Lifecycle status
+   * Where the broadcast is in its sending
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * Why sending is currently held, when it is
    */
@@ -15053,9 +15053,9 @@ export type SiteSmsBroadcastResource = {
    */
   id: EntityId;
   /**
-   * Lifecycle status
+   * Where the broadcast is in its sending
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * Why sending is currently held, when it is
    */
@@ -15390,9 +15390,9 @@ export type SiteTelegramBroadcastResource = {
    */
   id: EntityId;
   /**
-   * Lifecycle status
+   * Where the broadcast is in its sending
    */
-  status: BroadcastStatus;
+  sendState: BroadcastSendState;
   /**
    * Why sending is currently held, when it is
    */
@@ -15554,6 +15554,21 @@ export const SiteTransactionalEmailChannel = { EMAIL: 'email' } as const;
 export type SiteTransactionalEmailChannel = typeof SiteTransactionalEmailChannel[keyof typeof SiteTransactionalEmailChannel];
 
 /**
+ * Outcome of a transactional send
+ */
+export const SiteTransactionalEmailDeliveryState = {
+  PENDING: 'pending',
+  SENT: 'sent',
+  SUPPRESSED: 'suppressed',
+  FAILED: 'failed'
+} as const;
+
+/**
+ * Outcome of a transactional send
+ */
+export type SiteTransactionalEmailDeliveryState = typeof SiteTransactionalEmailDeliveryState[keyof typeof SiteTransactionalEmailDeliveryState];
+
+/**
  * One transactional send: the durable, read-only trace of an `/api/emails` call
  */
 export type SiteTransactionalEmailResource = {
@@ -15580,9 +15595,9 @@ export type SiteTransactionalEmailResource = {
   /**
    * Outcome of the send
    */
-  status: SiteTransactionalEmailStatus;
+  deliveryState: SiteTransactionalEmailDeliveryState;
   /**
-   * Provider error message, present when status is `failed`
+   * Provider error message, present when the delivery state is `failed`
    */
   error: string | null;
   /**
@@ -15594,21 +15609,6 @@ export type SiteTransactionalEmailResource = {
    */
   createdAt: Timestamp;
 };
-
-/**
- * Outcome of a transactional send
- */
-export const SiteTransactionalEmailStatus = {
-  PENDING: 'pending',
-  SENT: 'sent',
-  SUPPRESSED: 'suppressed',
-  FAILED: 'failed'
-} as const;
-
-/**
- * Outcome of a transactional send
- */
-export type SiteTransactionalEmailStatus = typeof SiteTransactionalEmailStatus[keyof typeof SiteTransactionalEmailStatus];
 
 /**
  * A Workspace's own Twilio account on the `sms` channel, sending with an API key
@@ -15986,9 +15986,9 @@ export type SiteUpdateEmailBroadcastInput = {
    */
   id?: unknown;
   /**
-   * The resource's `status` as read: taken and ignored
+   * The resource's `sendState` as read: taken and ignored
    */
-  status?: unknown;
+  sendState?: unknown;
   /**
    * The resource's `holdReason` as read: taken and ignored
    */
@@ -16346,9 +16346,9 @@ export type SiteUpdateSmsBroadcastInput = {
    */
   id?: unknown;
   /**
-   * The resource's `status` as read: taken and ignored
+   * The resource's `sendState` as read: taken and ignored
    */
-  status?: unknown;
+  sendState?: unknown;
   /**
    * The resource's `holdReason` as read: taken and ignored
    */
@@ -16420,9 +16420,9 @@ export type SiteUpdateTelegramBroadcastInput = {
    */
   id?: unknown;
   /**
-   * The resource's `status` as read: taken and ignored
+   * The resource's `sendState` as read: taken and ignored
    */
-  status?: unknown;
+  sendState?: unknown;
   /**
    * The resource's `holdReason` as read: taken and ignored
    */
@@ -18192,11 +18192,11 @@ export type TrackingDomainResource = {
   /**
    * What the host does for the Workspace
    */
-  role: TrackingDomainRole;
+  rotationState: TrackingDomainRotationState;
   /**
-   * Where the host's verification stands
+   * Where the host is on its way to serving
    */
-  state: TrackingState;
+  servingState: TrackingDomainServingState;
   /**
    * Why the host is not advancing; absent when nothing holds it back
    */
@@ -18219,9 +18219,9 @@ export type TrackingDomainResource = {
    */
   lastCheckedAt: Timestamp | null;
   /**
-   * When the state most recently changed (null = never)
+   * When the serving state most recently changed (null = never)
    */
-  stateChangedAt: Timestamp | null;
+  servingStateChangedAt: Timestamp | null;
   /**
    * Creation timestamp
    */
@@ -18237,7 +18237,7 @@ export type TrackingDomainResource = {
  * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
  * the links already sent and the snippet already installed on it, until its CNAME leaves the edge
  */
-export const TrackingDomainRole = {
+export const TrackingDomainRotationState = {
   CURRENT: 'current',
   REPLACEMENT: 'replacement',
   RETIRED: 'retired'
@@ -18248,7 +18248,21 @@ export const TrackingDomainRole = {
  * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
  * the links already sent and the snippet already installed on it, until its CNAME leaves the edge
  */
-export type TrackingDomainRole = typeof TrackingDomainRole[keyof typeof TrackingDomainRole];
+export type TrackingDomainRotationState = typeof TrackingDomainRotationState[keyof typeof TrackingDomainRotationState];
+
+/**
+ * Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
+ */
+export const TrackingDomainServingState = {
+  PENDING: 'pending',
+  DNS_VERIFIED: 'dns_verified',
+  SERVING: 'serving'
+} as const;
+
+/**
+ * Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
+ */
+export type TrackingDomainServingState = typeof TrackingDomainServingState[keyof typeof TrackingDomainServingState];
 
 /**
  * Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)
@@ -18259,20 +18273,6 @@ export const TrackingReason = { HOST_TAKEN: 'host_taken' } as const;
  * Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)
  */
 export type TrackingReason = typeof TrackingReason[keyof typeof TrackingReason];
-
-/**
- * State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
- */
-export const TrackingState = {
-  PENDING: 'pending',
-  DNS_VERIFIED: 'dns_verified',
-  SERVING: 'serving'
-} as const;
-
-/**
- * State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
- */
-export type TrackingState = typeof TrackingState[keyof typeof TrackingState];
 
 /**
  * The Event that fired a Rule, whose properties a property test reads
@@ -19406,9 +19406,9 @@ export type SiteBroadcastsListFilterOrder = SiteBroadcastsOrder;
 export type SiteBroadcastsListFilterSearch = string;
 
 /**
- * Only the broadcasts in one of these statuses; every status when absent
+ * Only the broadcasts in one of these send states; every send state when absent
  */
-export type SiteBroadcastsListFilterStatus = Array<BroadcastStatus>;
+export type SiteBroadcastsListFilterSendState = Array<BroadcastSendState>;
 
 /**
  * Unique identifier
@@ -22681,9 +22681,9 @@ export type SiteEnrollmentsListData = {
      */
     pageSize?: number;
     /**
-     * Only Enrollments in this status
+     * Only Enrollments in this progress state
      */
-    status?: EnrollmentStatus;
+    progressState?: EnrollmentProgressState;
     /**
      * Only enrollments for this contact ID.
      */
@@ -23322,9 +23322,9 @@ export type SiteBroadcastsListData = {
      */
     search?: string;
     /**
-     * Only the broadcasts in one of these statuses; every status when absent
+     * Only the broadcasts in one of these send states; every send state when absent
      */
-    status?: Array<BroadcastStatus>;
+    sendState?: Array<BroadcastSendState>;
     /**
      * Only the broadcasts on one of these Channels; every Channel when absent
      */
@@ -29481,7 +29481,7 @@ export type SiteTransactionalEmailsListData = {
     /**
      * Only sends with one of these outcomes; every outcome when absent
      */
-    status?: Array<SiteTransactionalEmailStatus>;
+    deliveryState?: Array<SiteTransactionalEmailDeliveryState>;
   };
   url: '/workspaces/{workspaceId}/transactional-emails';
 };

@@ -30,7 +30,7 @@ func (StaffInvitation) Fields() []ent.Field {
 		field.JSON("permissions", []staffpermission.Permission{}),
 		field.String("token_hash").NotEmpty().Sensitive().Unique(),
 		field.String("activation_url_encrypted").Sensitive().Optional(),
-		field.Enum("delivery_status").Values("copy", "queued", "sent", "failed").Default("copy").
+		field.Enum("delivery_state").Values("copy", "queued", "sent", "failed").Default("copy").
 			Annotations(Machine()),
 		field.Time("expires_at").Annotations(Attribute(reasonExpiry)),
 		field.String("challenge_hash").Sensitive().Optional().Unique(),

@@ -750,24 +750,24 @@ func ProviderMessageIDContainsFold(v string) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldContainsFold(FieldProviderMessageID, v))
 }
 
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldStatus, v))
+// DeliveryStateEQ applies the EQ predicate on the "delivery_state" field.
+func DeliveryStateEQ(v DeliveryState) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldDeliveryState, v))
 }
 
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNEQ(FieldStatus, v))
+// DeliveryStateNEQ applies the NEQ predicate on the "delivery_state" field.
+func DeliveryStateNEQ(v DeliveryState) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldDeliveryState, v))
 }
 
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldIn(FieldStatus, vs...))
+// DeliveryStateIn applies the In predicate on the "delivery_state" field.
+func DeliveryStateIn(vs ...DeliveryState) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldDeliveryState, vs...))
 }
 
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNotIn(FieldStatus, vs...))
+// DeliveryStateNotIn applies the NotIn predicate on the "delivery_state" field.
+func DeliveryStateNotIn(vs ...DeliveryState) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldDeliveryState, vs...))
 }
 
 // SkippedReasonEQ applies the EQ predicate on the "skipped_reason" field.

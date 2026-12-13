@@ -73,19 +73,19 @@ func domainsReader(t *testing.T, h *harness) *serviceapi.Client {
 
 // setTracking moves a fixture Tracking domain to state through ent, the way the recheck job does.
 // The fixture rows themselves are loaded without the log's hook.
-func setTracking(t *testing.T, h *harness, ws, id int64, state trackingdomain.State) {
+func setTracking(t *testing.T, h *harness, ws, id int64, state trackingdomain.ServingState) {
 	t.Helper()
 	// test writes: the hook fires on this write
 	h.env.Feed(t, func(tx *ent.Client) error {
 		return tx.Scoped(ws).TrackingDomain().UpdateOneID(id).
-			SetState(state).Exec(t.Context())
+			SetServingState(state).Exec(t.Context())
 	})
 }
 
 func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 	h := newHarness(t)
 
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.StateDNSVerified)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateDNSVerified)
 
 	entries, _ := hostChangesFrom(t, domainsReader(t, h), "")
 	require.Equal(t, []hostChange{
@@ -97,9 +97,9 @@ func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 func TestReplayingAHostFeedCursorReturnsTheSameEntries(t *testing.T) {
 	h := newHarness(t)
 	c := domainsReader(t, h)
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.StateDNSVerified)
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.StateServing)
-	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.StatePending)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateDNSVerified)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateServing)
+	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStatePending)
 
 	first := hostChanges(t, c, "", 1)
 	require.Equal(t, []hostChange{
@@ -124,12 +124,12 @@ func TestAHostThatLeavesTheVerifiedStatesIsReportedRemoved(t *testing.T) {
 	c := domainsReader(t, h)
 	_, saved := hostChangesFrom(t, c, "")
 
-	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.StatePending)
+	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStatePending)
 	h.env.Feed(t, func(tx *ent.Client) error {
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	})
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.StateServing)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateServing)
 
 	got, saved := hostChangesFrom(t, c, saved)
 	assert.Equal(t, map[string]serviceapi.ServiceTrackingHostState{
@@ -147,7 +147,7 @@ func TestAHostMovingFromDNSVerifiedToServingIsOneEntry(t *testing.T) {
 	c := domainsReader(t, h)
 	_, saved := hostChangesFrom(t, c, "")
 
-	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.StateServing)
+	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStateServing)
 
 	got, _ := hostChangesFrom(t, c, saved)
 	assert.Equal(t, []hostChange{
@@ -164,7 +164,7 @@ func TestRetiringAHostIsNotReported(t *testing.T) {
 	// test writes: the hook fires on this write
 	h.env.Feed(t, func(tx *ent.Client) error {
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
-			UpdateOneID(fixtures.TrackingDomainServingID).SetRole(trackingdomain.RoleRetired).Exec(t.Context())
+			UpdateOneID(fixtures.TrackingDomainServingID).SetRotationState(trackingdomain.RotationStateRetired).Exec(t.Context())
 	})
 
 	got, _ := hostChangesFrom(t, c, saved)

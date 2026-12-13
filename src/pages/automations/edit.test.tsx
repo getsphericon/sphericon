@@ -423,7 +423,7 @@ test('lists the enrollments an HTTP step failed, with the reason and the respons
           id: testId(9),
           automationId: testId(5),
           contactId: testId(107),
-          status: 'failed',
+          progressState: 'failed',
           ordinal: 1,
           awaited: [],
           http: [],
@@ -447,7 +447,7 @@ function failed(n: number) {
     id: testId(n),
     automationId: testId(5),
     contactId: testId(100 + n),
-    status: 'failed' as const,
+    progressState: 'failed' as const,
     ordinal: 1,
     awaited: [],
     http: [],
@@ -787,7 +787,12 @@ test('Publish shows the warnings of the email steps beside the review, and still
     handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada')] } }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json({ ...WARNED, status: 'active', live: WARNED.draft, draft: null })
+      return HttpResponse.json({
+        ...WARNED,
+        activityState: 'active',
+        live: WARNED.draft,
+        draft: null,
+      })
     }),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()

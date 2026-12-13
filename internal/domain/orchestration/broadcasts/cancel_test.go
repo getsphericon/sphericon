@@ -53,7 +53,7 @@ func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
 	cancelled, err := d.cancel(fixtures.BroadcastSendingID)
 	require.NoError(t, err)
 
-	assert.Equal(t, broadcast.StatusCancelled, cancelled.Broadcast.Status)
+	assert.Equal(t, broadcast.SendStateCancelled, cancelled.Broadcast.SendState)
 	assert.Equal(t, 1, cancelled.Unsent)
 	first := d.deliver(carol, firstAttempt)
 	last := d.deliver(carol, lastAttempt)
@@ -63,7 +63,7 @@ func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo, "only the message sent before Cancel went out")
 	sent := d.messages(carol)
 	assert.Empty(t, sent)
-	assert.Equal(t, broadcast.StatusCancelled, d.status(fixtures.BroadcastSendingID))
+	assert.Equal(t, broadcast.SendStateCancelled, d.status(fixtures.BroadcastSendingID))
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Sent: 1, Cancelled: 1}, d.stats())
 }
 
@@ -79,7 +79,7 @@ func TestAPlanOfACancelledBroadcastIsDone(t *testing.T) {
 	assert.Empty(t, sched.sends)
 	planned := d.recipientIDs(fixtures.BroadcastSendingID)
 	assert.Empty(t, planned)
-	assert.Equal(t, broadcast.StatusCancelled, d.status(fixtures.BroadcastSendingID))
+	assert.Equal(t, broadcast.SendStateCancelled, d.status(fixtures.BroadcastSendingID))
 }
 
 // A claim racing the move loses: Cancel lands after the send job read the Broadcast as sending and
@@ -93,7 +93,7 @@ func TestAClaimRacingCancelLoses(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
 
 	answer := testhelper.Receive(t, cancelled, "Cancel landed after the claim")
-	assert.Equal(t, broadcast.StatusCancelled, answer.Broadcast.Status)
+	assert.Equal(t, broadcast.SendStateCancelled, answer.Broadcast.SendState)
 	assert.Empty(t, d.box.sent, "the claim lost: the Recipient was left unsent")
 	sent := d.messages(alice)
 	assert.Empty(t, sent)
@@ -113,7 +113,7 @@ func TestASkippedRacingCancelLoses(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
 
 	answer := testhelper.Receive(t, cancelled, "Cancel landed after the Skipped row")
-	assert.Equal(t, broadcast.StatusCancelled, answer.Broadcast.Status)
+	assert.Equal(t, broadcast.SendStateCancelled, answer.Broadcast.SendState)
 	sent := d.messages(alice)
 	assert.Empty(t, sent)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
@@ -219,7 +219,7 @@ func TestAMessageClaimedBeforeCancelGoesOn(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, bob))
 
 	assert.Zero(t, cancelled.Unsent)
-	assert.Equal(t, outboundmessage.StatusSkipped, d.messageOf(bob).Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(bob).DeliveryState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.UnsubscribedSource: 1}}, d.stats())
 }
 
@@ -255,7 +255,7 @@ func TestAHeldBroadcastIsCancelled(t *testing.T) {
 	require.NoError(t, err)
 	after := d.deliver(alice, firstAttempt)
 
-	assert.Equal(t, broadcast.StatusCancelled, cancelled.Broadcast.Status)
+	assert.Equal(t, broadcast.SendStateCancelled, cancelled.Broadcast.SendState)
 	assert.Equal(t, 1, cancelled.Unsent)
 	assert.Equal(t, jobrun.Outcome{}, after, "the job of a cancelled Broadcast is done, held or not")
 	assert.Nil(t, d.broadcastRow().HoldReason)
@@ -267,12 +267,12 @@ func TestCancelIsRefusedOutsideSending(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	_, err := d.cancel(fixtures.BroadcastSendingID)
 	require.NoError(t, err)
-	refused := map[int64]broadcast.Status{
-		fixtures.BroadcastDraftID:     broadcast.StatusDraft,
-		fixtures.BroadcastScheduledID: broadcast.StatusScheduled,
-		fixtures.BroadcastSentID:      broadcast.StatusSent,
-		fixtures.BroadcastFailedID:    broadcast.StatusFailed,
-		fixtures.BroadcastSendingID:   broadcast.StatusCancelled,
+	refused := map[int64]broadcast.SendState{
+		fixtures.BroadcastDraftID:     broadcast.SendStateDraft,
+		fixtures.BroadcastScheduledID: broadcast.SendStateScheduled,
+		fixtures.BroadcastSentID:      broadcast.SendStateSent,
+		fixtures.BroadcastFailedID:    broadcast.SendStateFailed,
+		fixtures.BroadcastSendingID:   broadcast.SendStateCancelled,
 	}
 
 	for id, status := range refused {

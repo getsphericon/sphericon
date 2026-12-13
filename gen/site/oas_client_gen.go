@@ -532,7 +532,7 @@ type Invoker interface {
 	SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsUnarchive invokes SiteBroadcasts_unarchive operation.
 	//
-	// Bring an archived broadcast back to the list, in the status it had.
+	// Bring an archived broadcast back to the list, in the send state it had.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
 	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error)
@@ -606,7 +606,7 @@ type Invoker interface {
 	SiteContactImportsCancel(ctx context.Context, params SiteContactImportsCancelParams) (*SiteContactImport, error)
 	// SiteContactImportsGet invokes SiteContactImports_get operation.
 	//
-	// Read an import: its state, its mapping and how far its run is.
+	// Read an import: its progress state, its mapping and how far its run is.
 	//
 	// GET /workspaces/{workspaceId}/contact-imports/{importId}
 	SiteContactImportsGet(ctx context.Context, params SiteContactImportsGetParams) (*SiteContactImport, error)
@@ -1717,10 +1717,10 @@ type Invoker interface {
 	SiteTrackingDomainsList(ctx context.Context, params SiteTrackingDomainsListParams) ([]TrackingDomainResource, error)
 	// SiteTrackingDomainsRemove invokes SiteTrackingDomains_remove operation.
 	//
-	// Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is
-	// retired when it served (links already sent on it keep working while its CNAME points at the edge),
-	// deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is
-	// forgotten: links sent on it stop working.
+	// Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being
+	// used: it is retired when it served (links already sent on it keep working while its CNAME points at
+	// the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
+	// retired one is forgotten: links sent on it stop working.
 	//
 	// DELETE /workspaces/{workspaceId}/tracking-domains/{id}
 	SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error
@@ -10473,17 +10473,17 @@ func (c *Client) sendSiteBroadcastsList(ctx context.Context, params SiteBroadcas
 		}
 	}
 	{
-		// Encode "status" parameter.
+		// Encode "sendState" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "status",
+			Name:    "sendState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.Status != nil {
+			if params.SendState != nil {
 				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.Status {
+					for i, item := range params.SendState {
 						if err := func() error {
 							return e.EncodeValue(conv.StringToString(string(item)))
 						}(); err != nil {
@@ -11246,7 +11246,7 @@ func (c *Client) sendSiteBroadcastsSend(ctx context.Context, request *RevisionIn
 
 // SiteBroadcastsUnarchive invokes SiteBroadcasts_unarchive operation.
 //
-// Bring an archived broadcast back to the list, in the status it had.
+// Bring an archived broadcast back to the list, in the send state it had.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
 func (c *Client) SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error) {
@@ -12970,7 +12970,7 @@ func (c *Client) sendSiteContactImportsCancel(ctx context.Context, params SiteCo
 
 // SiteContactImportsGet invokes SiteContactImports_get operation.
 //
-// Read an import: its state, its mapping and how far its run is.
+// Read an import: its progress state, its mapping and how far its run is.
 //
 // GET /workspaces/{workspaceId}/contact-imports/{importId}
 func (c *Client) SiteContactImportsGet(ctx context.Context, params SiteContactImportsGetParams) (*SiteContactImport, error) {
@@ -17645,15 +17645,15 @@ func (c *Client) sendSiteEnrollmentsList(ctx context.Context, params SiteEnrollm
 		}
 	}
 	{
-		// Encode "status" parameter.
+		// Encode "progressState" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "status",
+			Name:    "progressState",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Status.Get(); ok {
+			if val, ok := params.ProgressState.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
 			}
 			return nil
@@ -36331,10 +36331,10 @@ func (c *Client) sendSiteTrackingDomainsList(ctx context.Context, params SiteTra
 
 // SiteTrackingDomainsRemove invokes SiteTrackingDomains_remove operation.
 //
-// Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is
-// retired when it served (links already sent on it keep working while its CNAME points at the edge),
-// deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is
-// forgotten: links sent on it stop working.
+// Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being
+// used: it is retired when it served (links already sent on it keep working while its CNAME points at
+// the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A
+// retired one is forgotten: links sent on it stop working.
 //
 // DELETE /workspaces/{workspaceId}/tracking-domains/{id}
 func (c *Client) SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error {
@@ -36915,17 +36915,17 @@ func (c *Client) sendSiteTransactionalEmailsList(ctx context.Context, params Sit
 		}
 	}
 	{
-		// Encode "status" parameter.
+		// Encode "deliveryState" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "status",
+			Name:    "deliveryState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if params.Status != nil {
+			if params.DeliveryState != nil {
 				return e.EncodeArray(func(e uri.Encoder) error {
-					for i, item := range params.Status {
+					for i, item := range params.DeliveryState {
 						if err := func() error {
 							return e.EncodeValue(conv.StringToString(string(item)))
 						}(); err != nil {

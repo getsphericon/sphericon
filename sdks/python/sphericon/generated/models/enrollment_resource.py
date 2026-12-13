@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from .deferral_cause import DeferralCause
     from .enrollment_failure import EnrollmentFailure
     from .enrollment_occurrence import EnrollmentOccurrence
-    from .enrollment_status import EnrollmentStatus
+    from .enrollment_progress_state import EnrollmentProgressState
     from .kept_event import KeptEvent
     from .kept_response import KeptResponse
 
@@ -51,10 +51,10 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
     occurrence: Optional[EnrollmentOccurrence] = None
     # Which of the contact's enrollments in the automation it is: 1 for the first, plus one for eachafter it, an enrollment that ended as it was made included
     ordinal: Optional[int] = None
+    # Where the Enrollment is
+    progress_state: Optional[EnrollmentProgressState] = None
     # When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
     resume_at: Optional[datetime.datetime] = None
-    # Where the Enrollment is
-    status: Optional[EnrollmentStatus] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     
@@ -77,14 +77,14 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         from .deferral_cause import DeferralCause
         from .enrollment_failure import EnrollmentFailure
         from .enrollment_occurrence import EnrollmentOccurrence
-        from .enrollment_status import EnrollmentStatus
+        from .enrollment_progress_state import EnrollmentProgressState
         from .kept_event import KeptEvent
         from .kept_response import KeptResponse
 
         from .deferral_cause import DeferralCause
         from .enrollment_failure import EnrollmentFailure
         from .enrollment_occurrence import EnrollmentOccurrence
-        from .enrollment_status import EnrollmentStatus
+        from .enrollment_progress_state import EnrollmentProgressState
         from .kept_event import KeptEvent
         from .kept_response import KeptResponse
 
@@ -102,8 +102,8 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
             "keyValue": lambda n : setattr(self, 'key_value', n.get_str_value()),
             "occurrence": lambda n : setattr(self, 'occurrence', n.get_object_value(EnrollmentOccurrence)),
             "ordinal": lambda n : setattr(self, 'ordinal', n.get_int_value()),
+            "progressState": lambda n : setattr(self, 'progress_state', n.get_enum_value(EnrollmentProgressState)),
             "resumeAt": lambda n : setattr(self, 'resume_at', n.get_datetime_value()),
-            "status": lambda n : setattr(self, 'status', n.get_enum_value(EnrollmentStatus)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
         return fields
@@ -129,8 +129,8 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("keyValue", self.key_value)
         writer.write_object_value("occurrence", self.occurrence)
         writer.write_int_value("ordinal", self.ordinal)
+        writer.write_enum_value("progressState", self.progress_state)
         writer.write_datetime_value("resumeAt", self.resume_at)
-        writer.write_enum_value("status", self.status)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)
     

@@ -25,7 +25,7 @@ type MessageRow struct {
 	Kind              string              `json:"kind"`
 	Channel           string              `json:"channel"`
 	Destination       *string             `json:"destination"`
-	Status            string              `json:"status"`
+	DeliveryState     string              `json:"deliveryState"`
 	SkippedReason     *skipreason.Reason  `json:"skippedReason"`
 	Failure           *string             `json:"failure"`
 	ContactID         *int64              `json:"contactId,string"`
@@ -69,7 +69,7 @@ func messageRow(m *ent.OutboundMessage) MessageRow {
 		Kind:                m.Kind.String(),
 		Channel:             string(m.Channel),
 		Destination:         lo.EmptyableToPtr(m.Destination),
-		Status:              m.Status.String(),
+		DeliveryState:       m.DeliveryState.String(),
 		SkippedReason:       m.SkippedReason,
 		Failure:             m.Failure,
 		ContactID:           m.ContactID,

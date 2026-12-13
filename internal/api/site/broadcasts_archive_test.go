@@ -115,7 +115,7 @@ func TestSiteADraftBroadcastIsArchivedAndUnarchived(t *testing.T) {
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
-	assert.Equal(t, siteapi.BroadcastStatusDraft, restored.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, restored.SendState)
 	relisted := broadcastIDs(listBroadcasts(t, c, false))
 	assert.Contains(t, relisted, id)
 }
@@ -146,7 +146,7 @@ func TestSiteAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	require.NoError(t, err)
 	kept := got
 	assert.EqualValues(t, fixtures.BroadcastDraftName, kept.Name)
-	assert.Equal(t, siteapi.BroadcastStatusDraft, kept.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, kept.SendState)
 }
 
 // The dashboard counts an archived broadcast: archiving moves no figure.

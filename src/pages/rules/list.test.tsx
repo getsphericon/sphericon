@@ -92,7 +92,7 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       listed = [{ ...WELCOME, activityState: 'active' }]
-      return HttpResponse.json({ ...WELCOME, status: 'active' })
+      return HttpResponse.json({ ...WELCOME, activityState: 'active' })
     }),
   )
 
@@ -147,7 +147,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
     }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json({ ...WELCOME, status: 'active' })
+      return HttpResponse.json({ ...WELCOME, activityState: 'active' })
     }),
   )
 

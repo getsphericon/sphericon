@@ -102,17 +102,17 @@ type ResultsPoint struct {
 	Date string
 }
 
-func (c *ResultCounts) add(status automationrun.Status, n int) {
+func (c *ResultCounts) add(status automationrun.ProgressState, n int) {
 	switch status {
-	case automationrun.StatusCompleted:
+	case automationrun.ProgressStateCompleted:
 		c.Completed += n
-	case automationrun.StatusGoalReached:
+	case automationrun.ProgressStateGoalReached:
 		c.GoalReached += n
-	case automationrun.StatusExited:
+	case automationrun.ProgressStateExited:
 		c.Exited += n
-	case automationrun.StatusFailed:
+	case automationrun.ProgressStateFailed:
 		c.Failed += n
-	case automationrun.StatusActive:
+	case automationrun.ProgressStateActive:
 		// An active Enrollment has not ended, so it has no ended_at to be counted by.
 	}
 }
@@ -185,23 +185,23 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 		byDay[r.Day] = c
 	}
 	var ended []struct {
-		Day    string `sql:"day"`
-		Status string `sql:"status"`
-		N      int    `sql:"n"`
+		Day           string `sql:"day"`
+		ProgressState string `sql:"progress_state"`
+		N             int    `sql:"n"`
 	}
 	err = s.AutomationRun().Query().
 		Where(automationrun.AutomationID(id), automationrun.EndedAtGTE(w.Since), automationrun.EndedAtLT(w.Until)).
 		Modify(func(sel *sql.Selector) {
-			sel.Select(sel.C(automationrun.FieldStatus), sql.As(sql.Count("*"), "n")).
+			sel.Select(sel.C(automationrun.FieldProgressState), sql.As(sql.Count("*"), "n")).
 				AppendSelectExprAs(reportday.Label(sel.C(automationrun.FieldEndedAt), w.Loc), "day").
-				GroupBy(sel.C(automationrun.FieldStatus), "day")
+				GroupBy(sel.C(automationrun.FieldProgressState), "day")
 		}).Scan(ctx, &ended)
 	if err != nil {
 		return nil, err
 	}
 	for _, r := range ended {
 		c := byDay[r.Day]
-		c.add(automationrun.Status(r.Status), r.N)
+		c.add(automationrun.ProgressState(r.ProgressState), r.N)
 		byDay[r.Day] = c
 	}
 	return byDay, nil

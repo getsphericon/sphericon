@@ -34,5 +34,5 @@ func TestAGoalEventConsumedBeforeTheTriggerEndsTheEnrollmentWhenItIsMade(t *test
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactAliceID)).
 		Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.StatusGoalReached, run.Status)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, run.ProgressState)
 }

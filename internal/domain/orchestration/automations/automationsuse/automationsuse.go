@@ -203,7 +203,7 @@ func sendingVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Automa
 	versions, err := l.AutomationVersion().Query().
 		Where(automationversion.Or(
 			automationversion.IDIn(live...),
-			automationversion.HasRunsWith(automationrun.StatusEQ(automationrun.StatusActive)),
+			automationversion.HasRunsWith(automationrun.ProgressStateEQ(automationrun.ProgressStateActive)),
 		)).
 		Order(ent.Asc(automationversion.FieldID)).
 		All(ctx)

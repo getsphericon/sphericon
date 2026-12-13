@@ -122,7 +122,7 @@ func TestAContactImportUploadsAFileWithABOMAndSemicolons(t *testing.T) {
 
 	imp := uploaded(t, owner, "\xEF\xBB\xBFEmail;First name;birthday;Notes;email\nann@example.com;Ann;1990-02-03;;dup@example.com\nbob@example.com;Bob\n")
 
-	assert.Equal(t, siteapi.ContactImportStateUploaded, imp.State)
+	assert.Equal(t, siteapi.ContactImportProgressStateUploaded, imp.ProgressState)
 	assert.Equal(t, siteapi.ContactImportDelimiterSemicolon, imp.Delimiter)
 	assert.Equal(t, []string{"Email", "First name", "birthday", "Notes", "email"}, imp.Header)
 	assert.Equal(t, int32(2), imp.Rows)
@@ -220,7 +220,7 @@ func TestAnAmbiguousDateColumnBlocksTheRunUntilAFormatIsChosen(t *testing.T) {
 	assert.True(t, imp.Mapping.Columns[1].OneOf.ContactImportAttributeColumn.DateFormat.Null, "no format is proposed")
 	testhelper.SiteRefusal(t, unsaved, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, notReady, http.StatusConflict)
-	assert.Equal(t, siteapi.ContactImportStateDone, done.State)
+	assert.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	require.NotNil(t, ann)
 	assert.Equal(t, time.Date(1990, 3, 4, 0, 0, 0, 0, time.UTC), lo.FromPtr(ann.Birthday))
 }
@@ -242,7 +242,7 @@ func TestAContactImportWritesItsRows(t *testing.T) {
 		return e.Action == events.ActionContactImport
 	})
 
-	assert.Equal(t, siteapi.ContactImportStateDone, done.State)
+	assert.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 2, Created: 1, Updated: 1}, done.Counts)
 	require.NotNil(t, fresh)
 	assert.Equal(t, contact.SourceImport, fresh.Source)
@@ -401,10 +401,10 @@ func TestAContactImportRunsAloneAndIsCancelledOnce(t *testing.T) {
 
 	testhelper.SiteRefusal(t, alongside, http.StatusConflict)
 	assert.False(t, asked.CancelRequestedAt.Null, "the stop is asked")
-	assert.Equal(t, siteapi.ContactImportStateRunning, asked.State)
+	assert.Equal(t, siteapi.ContactImportProgressStateRunning, asked.ProgressState)
 	testhelper.SiteRefusal(t, twice, http.StatusConflict)
 	testhelper.SiteRefusal(t, notRunning, http.StatusConflict)
-	assert.Equal(t, siteapi.ContactImportStateCancelled, ended.State)
+	assert.Equal(t, siteapi.ContactImportProgressStateCancelled, ended.ProgressState)
 	stopped := contactByEmail(t, env, "first@example.com")
 	assert.Nil(t, stopped, "it stopped before its batch")
 	require.NoError(t, run(second), "the next import runs once the first ended")

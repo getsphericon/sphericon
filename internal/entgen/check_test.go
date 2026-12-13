@@ -57,8 +57,13 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		}},
 		{"statewithoutform", []string{
 			"Thing.enabled state-without-form", "Thing.seen_at state-without-form", "Thing.status state-without-form",
+			"Thing.send_state state-without-form", "Thing.delivery_status state-without-form",
 		}},
 		{"stateunknownform", []string{"Thing.enabled state-unknown-form"}},
+		{"machinename", []string{
+			"Thing.enabled machine-name", "Thing.status machine-name", "Thing.role machine-name",
+			"Thing.span_start machine-name", "Thing.position machine-name",
+		}},
 		{"attributereason", []string{"Thing.seen_at attribute-reason"}},
 		{"uniquenotpartial", []string{
 			"Thing.code unique-not-partial", "Thing.token unique-not-partial", "Thing index things_name unique-not-partial",

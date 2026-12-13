@@ -41,7 +41,7 @@ func FenceOn(client *ent.Unscoped) Fencer {
 		defer func() { _ = tx.Rollback() }()
 
 		locked, err := s.InTx(tx.Client(), nil).AutomationRun().Query().
-			Where(automationrun.ID(runID), automationrun.StatusEQ(automationrun.StatusActive)).
+			Where(automationrun.ID(runID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
 			ForShare().
 			IDs(ctx)
 		if err != nil {

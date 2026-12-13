@@ -24,11 +24,11 @@ func TestSiteBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	require.NoError(t, err)
 	listed, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		Status:      []siteapi.BroadcastStatus{siteapi.BroadcastStatusCancelled},
+		SendState:   []siteapi.BroadcastSendState{siteapi.BroadcastSendStateCancelled},
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, siteapi.BroadcastStatusCancelled, b.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateCancelled, b.SendState)
 	assert.Equal(t, siteapi.NewOptInt32(1), b.Unsent)
 	assert.EqualValues(t, 1, b.Stats.CancelledCount)
 	assert.Zero(t, b.Stats.PendingCount)

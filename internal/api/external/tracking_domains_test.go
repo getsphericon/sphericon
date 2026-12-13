@@ -23,8 +23,8 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 	created, err := c.TrackingDomainsCreate(ctx, &externalapi.SetTrackingDomainInput{Host: "links.acme.com"}, externalapi.TrackingDomainsCreateParams{})
 	require.NoError(t, err)
 	set := created.Response
-	assert.Equal(t, externalapi.TrackingDomainRoleCurrent, set.Role)
-	assert.Equal(t, externalapi.TrackingStatePending, set.State)
+	assert.Equal(t, externalapi.TrackingDomainRotationStateCurrent, set.RotationState)
+	assert.Equal(t, externalapi.TrackingDomainServingStatePending, set.ServingState)
 	assert.Equal(t, externalapi.CnameRecordTypeCNAME, set.Record.Type)
 	assert.Equal(t, testhelper.TrackingCNAMETarget, set.Record.Target)
 	assert.Equal(t, externalapi.DnsRecordTypeTXT, set.OwnershipRecord.Type)

@@ -7,20 +7,20 @@ import java.util.Objects;
  * Where a Contact is in an Automation
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public enum EnrollmentStatus implements ValuedEnum {
+public enum EnrollmentProgressState implements ValuedEnum {
     Active("active"),
     Completed("completed"),
     Failed("failed"),
     Exited("exited"),
     Goal_reached("goal_reached");
     public final String value;
-    EnrollmentStatus(final String value) {
+    EnrollmentProgressState(final String value) {
         this.value = value;
     }
     @jakarta.annotation.Nonnull
     public String getValue() { return this.value; }
     @jakarta.annotation.Nullable
-    public static EnrollmentStatus forValue(@jakarta.annotation.Nonnull final String searchValue) {
+    public static EnrollmentProgressState forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
             case "active": return Active;

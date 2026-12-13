@@ -4,7 +4,7 @@ module Sphericon
   module Generated
     module Models
       # Where a Contact is in an Automation
-      EnrollmentStatus = {
+      EnrollmentProgressState = {
         Active: "active",
         Completed: "completed",
         Failed: "failed",

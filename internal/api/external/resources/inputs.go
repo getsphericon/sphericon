@@ -191,9 +191,9 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
-	// The list's filter: the API lists every status and name, the newest first (the zero Order).
+	// The list's filter: the API lists every send state and name, the newest first (the zero Order).
 	// goverter:map Channel Channels | broadcastChannelsIn
-	// goverter:ignore Search Statuses Order
+	// goverter:ignore Search SendStates Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
 	// The lists of Automations and Segments: the kept ones, or the archived ones.
 	// goverter:ignore Search States SendsEmail Sort Direction
@@ -535,7 +535,7 @@ func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64 {
 }
 
 // enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.
-func enrollmentStatusIn(o externalapi.OptEnrollmentStatus) string { return string(o.Or("")) }
+func enrollmentStatusIn(o externalapi.OptEnrollmentProgressState) string { return string(o.Or("")) }
 
 func boolIn(o externalapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o externalapi.OptBool) *bool                   { return o.Ptr() }

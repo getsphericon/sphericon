@@ -150,6 +150,14 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         return this.backingStore.get("deliveredAt");
     }
     /**
+     * Gets the deliveryState property value. Where the message is in its delivery
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getDeliveryState() {
+        return this.backingStore.get("deliveryState");
+    }
+    /**
      * Gets the destination property value. Address the message was sent to
      * @return a {@link String}
      */
@@ -191,6 +199,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         deserializerMap.put("complainedAt", (n) -> { this.setComplainedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("deliveredAt", (n) -> { this.setDeliveredAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("deliveryState", (n) -> { this.setDeliveryState(n.getStringValue()); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
         deserializerMap.put("destinations", (n) -> { this.setDestinations(n.getObjectValue(ContactExportOutboundMessageDestinations::createFromDiscriminatorValue)); });
         deserializerMap.put("failure", (n) -> { this.setFailure(n.getObjectValue(ContactExportOutboundMessageFailure::createFromDiscriminatorValue)); });
@@ -202,7 +211,6 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         deserializerMap.put("sendingSource", (n) -> { this.setSendingSource(n.getObjectValue(SendingSource::createFromDiscriminatorValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedReason", (n) -> { this.setSkippedReason(n.getEnumValue(SkippedReason::forValue)); });
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getStringValue()); });
         deserializerMap.put("templateId", (n) -> { this.setTemplateId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("tracked", (n) -> { this.setTracked(n.getBooleanValue()); });
         deserializerMap.put("trackingDecidedAt", (n) -> { this.setTrackingDecidedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
@@ -276,14 +284,6 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         return this.backingStore.get("skippedReason");
     }
     /**
-     * Gets the status property value. Delivery status
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getStatus() {
-        return this.backingStore.get("status");
-    }
-    /**
      * Gets the templateId property value. Template the message was rendered from
      * @return a {@link EntityId}
      */
@@ -348,6 +348,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         writer.writeObjectValue("complainedAt", this.getComplainedAt());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeObjectValue("deliveredAt", this.getDeliveredAt());
+        writer.writeStringValue("deliveryState", this.getDeliveryState());
         writer.writeStringValue("destination", this.getDestination());
         writer.writeObjectValue("destinations", this.getDestinations());
         writer.writeObjectValue("failure", this.getFailure());
@@ -359,7 +360,6 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         writer.writeObjectValue("sendingSource", this.getSendingSource());
         writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeEnumValue("skippedReason", this.getSkippedReason());
-        writer.writeStringValue("status", this.getStatus());
         writer.writeObjectValue("templateId", this.getTemplateId());
         writer.writeBooleanValue("tracked", this.getTracked());
         writer.writeObjectValue("trackingDecidedAt", this.getTrackingDecidedAt());
@@ -461,6 +461,13 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         this.backingStore.set("deliveredAt", value);
     }
     /**
+     * Sets the deliveryState property value. Where the message is in its delivery
+     * @param value Value to set for the deliveryState property.
+     */
+    public void setDeliveryState(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("deliveryState", value);
+    }
+    /**
      * Sets the destination property value. Address the message was sent to
      * @param value Value to set for the destination property.
      */
@@ -536,13 +543,6 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
      */
     public void setSkippedReason(@jakarta.annotation.Nullable final SkippedReason value) {
         this.backingStore.set("skippedReason", value);
-    }
-    /**
-     * Sets the status property value. Delivery status
-     * @param value Value to set for the status property.
-     */
-    public void setStatus(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("status", value);
     }
     /**
      * Sets the templateId property value. Template the message was rendered from

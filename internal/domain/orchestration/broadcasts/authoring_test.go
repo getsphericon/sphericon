@@ -72,7 +72,7 @@ func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	b, err := testhelper.Module[*broadcasts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.StatusDraft, b.Status)
+	assert.Equal(t, broadcast.SendStateDraft, b.SendState)
 	assert.Equal(t, "N", b.Name)
 	assert.Equal(t, channels.Email, b.Channel)
 	assert.Equal(t, "S", *b.Subject)
@@ -171,7 +171,7 @@ func TestReport(t *testing.T) {
 	env.Unscoped.BroadcastRecipient.UpdateOneID(fixtures.BroadcastRecipientSentID).SetUnsubscribedAt(time.Now()).ExecX(ctx)
 	r, err := m.Report(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentID)
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.StatusSent, r.Status)
+	assert.Equal(t, broadcast.SendStateSent, r.SendState)
 	assert.Equal(t, 11, r.Recipients)
 	assert.Equal(t, 11, r.Sent)
 	assert.Equal(t, 5, *r.Opened)

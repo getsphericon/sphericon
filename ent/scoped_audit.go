@@ -360,7 +360,7 @@ func (e *Broadcast) auditFields() map[string]any {
 		"segment_id":         derefAudit(e.SegmentID),
 		"condition":          e.Condition,
 		"integration_id":     derefAudit(e.IntegrationID),
-		"status":             e.Status,
+		"send_state":         e.SendState,
 		"scheduled_at":       derefAudit(e.ScheduledAt),
 		"sending_started_at": derefAudit(e.SendingStartedAt),
 		"sent_at":            derefAudit(e.SentAt),
@@ -895,14 +895,14 @@ var auditSensitiveTrackingDomain = map[string]bool{}
 // auditFields maps every audited field of the TrackingDomain to its value.
 func (e *TrackingDomain) auditFields() map[string]any {
 	return map[string]any{
-		"host":             e.Host,
-		"ownership_token":  e.OwnershipToken,
-		"role":             e.Role,
-		"state":            e.State,
-		"served_at":        derefAudit(e.ServedAt),
-		"checked_at":       derefAudit(e.CheckedAt),
-		"reason":           derefAudit(e.Reason),
-		"state_changed_at": derefAudit(e.StateChangedAt),
+		"host":                     e.Host,
+		"ownership_token":          e.OwnershipToken,
+		"rotation_state":           e.RotationState,
+		"serving_state":            e.ServingState,
+		"served_at":                derefAudit(e.ServedAt),
+		"checked_at":               derefAudit(e.CheckedAt),
+		"reason":                   derefAudit(e.Reason),
+		"serving_state_changed_at": derefAudit(e.ServingStateChangedAt),
 	}
 }
 

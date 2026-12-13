@@ -64,6 +64,9 @@ const (
 	RuleStateUnknownForm Rule = "state-unknown-form"
 	// RuleAttributeReason: an attribute says why no move depends on it.
 	RuleAttributeReason Rule = "attribute-reason"
+	// RuleMachineName: a machine is held in an enum named <x>_state or in a moment named <x>_at, never
+	// in a bool (ADR 0243).
+	RuleMachineName Rule = "machine-name"
 	// RuleUniqueNotPartial: a unique index or field of an archivable or discardable entity is
 	// partial, or says with schema.UniqueOverAll why it holds over the rows put aside too.
 	RuleUniqueNotPartial Rule = "unique-not-partial"
@@ -210,7 +213,11 @@ func (c *checker) checkForm(f *gen.Field, a *fieldAnnotations, problem func(Rule
 		return
 	}
 	switch a.state.Form {
-	case schema.FormMachine, schema.FormLatch:
+	case schema.FormMachine:
+		if msg := machineNameProblem(f); msg != "" {
+			problem(RuleMachineName, msg)
+		}
+	case schema.FormLatch:
 	case schema.FormAttribute:
 		if strings.TrimSpace(a.state.Reason) == "" {
 			problem(RuleAttributeReason, "an attribute says why no move depends on it: schema.Attribute(reason)")
@@ -220,17 +227,43 @@ func (c *checker) checkForm(f *gen.Field, a *fieldAnnotations, problem func(Rule
 	}
 }
 
-// stateShaped reports whether a field must declare its form (ADR 0109): a moment, a status or state
-// enum, or a bool.
+// machineNameProblem says what is wrong with the name or the type of a machine field (ADR 0243), or
+// nothing: an enum is named <x>_state, a moment <x>_at, and a bool or any other type holds none.
+func machineNameProblem(f *gen.Field) string {
+	switch f.Type.Type {
+	case field.TypeEnum:
+		if !strings.HasSuffix(f.Name, "_state") {
+			return "a machine held in an enum is named <x>_state, <x> naming what changes (publication_state, delivery_state)"
+		}
+	case field.TypeTime:
+		if !strings.HasSuffix(f.Name, "_at") {
+			return "a machine held in a moment is named <x>_at (verified_at, suspended_at)"
+		}
+	case field.TypeBool:
+		return "a bool is never a machine: two states with moves between them are an enum <x>_state, a one-way move a moment <x>_at"
+	default:
+		return fmt.Sprintf("a machine is held in an enum <x>_state or a moment <x>_at, not in a %s", f.Type)
+	}
+	return ""
+}
+
+// stateShaped reports whether a field must declare its form (ADR 0109): a moment, an enum named
+// status or state or ending in one of them, or a bool.
 func stateShaped(f *gen.Field) bool {
 	switch {
 	case f.Type.Type == field.TypeTime && strings.HasSuffix(f.Name, "_at"):
 		return true
-	case f.Type.Type == field.TypeEnum && (f.Name == "status" || f.Name == "state"):
+	case f.Type.Type == field.TypeEnum && stateNamed(f.Name):
 		return true
 	default:
 		return f.Type.Type == field.TypeBool
 	}
+}
+
+// stateNamed reports whether an enum's name says it is a state: status, state, <x>_status or
+// <x>_state.
+func stateNamed(name string) bool {
+	return name == "status" || name == "state" || strings.HasSuffix(name, "_status") || strings.HasSuffix(name, "_state")
 }
 
 // checkRef checks that a reference column has a foreign key or a written reason (rule 8, ADR 0033):

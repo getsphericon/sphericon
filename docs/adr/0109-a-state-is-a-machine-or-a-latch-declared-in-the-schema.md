@@ -8,6 +8,10 @@ status: accepted
 > machine a `stateless` table with a compare-and-swap write and left one-way latches to "their own
 > guarded writes"; this gives a latch one form too, and has the schema say which form a field takes.
 
+> **Refined by [[0243-a-machine-is-named-after-the-state-it-tracks]]:** a machine held in an enum is
+> named `<x>_state`, one held in a moment `<x>_at`, and a bool is never one; the generation refuses
+> a machine named otherwise.
+
 ## Context
 
 ADR 0046 and review rule 7 decide per field whether a state is a machine, a latch or a plain

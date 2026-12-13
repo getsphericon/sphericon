@@ -185,7 +185,7 @@ func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
 	oldest, err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.IntegrationIDEQ(fixtures.IntegrationAcmeDefaultID),
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
+			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 			outboundmessage.SentAtNotNil(),
 		).
 		Order(ent.Asc(outboundmessage.FieldSentAt)).

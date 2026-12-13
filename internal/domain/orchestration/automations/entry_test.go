@@ -74,7 +74,7 @@ func TestASecondTriggerAfterTheEnrollmentEndedRecordsOnce(t *testing.T) {
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	sources := runSources(runs)
 	require.Equal(t, []string{"evt-first"}, sources)
-	assert.Equal(t, automationrun.StatusExited, runs[0].Status)
+	assert.Equal(t, automationrun.ProgressStateExited, runs[0].ProgressState)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	skippedFrom := skippedSources(skipped)
 	require.Equal(t, []string{"evt-second"}, skippedFrom)

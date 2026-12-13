@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `status` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
+    /// One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class MessageResource : IAdditionalDataHolder, IBackedModel, IParsable
@@ -76,6 +76,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("deliveredAt", value); }
         }
 #endif
+        /// <summary>Where the message is in its delivery</summary>
+        public global::Sphericon.Generated.Models.MessageDeliveryState? DeliveryState
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MessageDeliveryState?>("deliveryState"); }
+            set { BackingStore?.Set("deliveryState", value); }
+        }
         /// <summary>The normalized destination address; null once an Erasure anonymized the message</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -92,7 +98,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("destination", value); }
         }
 #endif
-        /// <summary>What a `failed` message failed with, in the provider&apos;s or the renderer&apos;s words; null on every other status</summary>
+        /// <summary>What a `failed` message failed with, in the provider&apos;s or the renderer&apos;s words; null on every other delivery state</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.MessageResource.MessageResource_failure? Failure
@@ -140,17 +146,11 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("sentAt", value); }
         }
 #endif
-        /// <summary>Why a `skipped` message was skipped; null on every other status</summary>
+        /// <summary>Why a `skipped` message was skipped; null on every other delivery state</summary>
         public global::Sphericon.Generated.Models.SkippedReason? SkippedReason
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SkippedReason?>("skippedReason"); }
             set { BackingStore?.Set("skippedReason", value); }
-        }
-        /// <summary>Where the message is in its delivery</summary>
-        public global::Sphericon.Generated.Models.MessageStatus? Status
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MessageStatus?>("status"); }
-            set { BackingStore?.Set("status", value); }
         }
         /// <summary>The Template the send referenced</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -198,12 +198,12 @@ namespace Sphericon.Generated.Models
                 { "channel", n => { Channel = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "deliveredAt", n => { DeliveredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "deliveryState", n => { DeliveryState = n.GetEnumValue<global::Sphericon.Generated.Models.MessageDeliveryState>(); } },
                 { "destination", n => { Destination = n.GetObjectValue<global::Sphericon.Generated.Models.MessageResource.MessageResource_destination>(global::Sphericon.Generated.Models.MessageResource.MessageResource_destination.CreateFromDiscriminatorValue); } },
                 { "failure", n => { Failure = n.GetObjectValue<global::Sphericon.Generated.Models.MessageResource.MessageResource_failure>(global::Sphericon.Generated.Models.MessageResource.MessageResource_failure.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "skippedReason", n => { SkippedReason = n.GetEnumValue<global::Sphericon.Generated.Models.SkippedReason>(); } },
-                { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.MessageStatus>(); } },
                 { "templateId", n => { TemplateId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
             };
         }
@@ -218,12 +218,12 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("channel", Channel);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("deliveredAt", DeliveredAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.MessageDeliveryState>("deliveryState", DeliveryState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageResource.MessageResource_destination>("destination", Destination);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageResource.MessageResource_failure>("failure", Failure);
             writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SkippedReason>("skippedReason", SkippedReason);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.MessageStatus>("status", Status);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("templateId", TemplateId);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -93,7 +93,7 @@ func (m *Module) FailedRunsSince(ctx context.Context, s *ent.Scoped, since time.
 	var groups []failedGroup
 	err := s.AutomationRun().Query().
 		Where(
-			automationrun.StatusEQ(automationrun.StatusFailed),
+			automationrun.ProgressStateEQ(automationrun.ProgressStateFailed),
 			automationrun.EndedAtGTE(since),
 			automationrun.HasAutomationWith(automation.ArchivedAtIsNil()),
 		).

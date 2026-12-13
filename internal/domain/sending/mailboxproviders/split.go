@@ -127,7 +127,7 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 func sentEmail() predicate.OutboundMessage {
 	return outboundmessage.And(
 		outboundmessage.ChannelEQ(channels.Email),
-		outboundmessage.StatusEQ(outboundmessage.StatusSent))
+		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent))
 }
 
 // counted is one row's counts as the two grouped reads give them.

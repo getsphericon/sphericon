@@ -27,14 +27,14 @@ const DRAFT = {
   id: testId(1),
   name: 'Spring launch',
   channel: 'email',
-  status: 'draft',
+  sendState: 'draft',
   stats: STATS,
 }
 const HELD = {
   id: testId(2),
   name: 'Autumn digest',
   channel: 'email',
-  status: 'sending',
+  sendState: 'sending',
   holdReason: 'unverified_domain',
   stats: STATS,
 }
@@ -221,7 +221,7 @@ const SENT = {
   id: testId(3),
   name: 'Winter recap',
   channel: 'email',
-  status: 'sent',
+  sendState: 'sent',
   stats: STATS,
 }
 
@@ -338,14 +338,14 @@ test('the list filters by status through the URL', async () => {
   const statuses: string[][] = []
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
-      statuses.push(new URL(request.url).searchParams.getAll('status'))
+      statuses.push(new URL(request.url).searchParams.getAll('sendState'))
       return HttpResponse.json(page([DRAFT]))
     }),
   )
 
   const { screen, router } = await renderWithRouter(
     <BroadcastsListPage />,
-    withSearch(LIST_ROUTE, { status: JSON.stringify(['sending']) }),
+    withSearch(LIST_ROUTE, { sendState: JSON.stringify(['sending']) }),
   )
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   await screen.getByRole('button', { name: /^Status/ }).click()
@@ -354,7 +354,7 @@ test('the list filters by status through the URL', async () => {
   // The status joins the ones picked, replacing the entry, and the list is asked for them anew.
   await expect
     .poll(() => router.state.location.search)
-    .toEqual({ status: ['sending', 'cancelled'] })
+    .toEqual({ sendState: ['sending', 'cancelled'] })
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => statuses).toEqual([['sending'], ['sending', 'cancelled']])
@@ -368,7 +368,7 @@ test('a cancelled broadcast shows how many it left unsent', async () => {
         page([
           {
             ...HELD,
-            status: 'cancelled',
+            sendState: 'cancelled',
             holdReason: null,
             stats: { ...STATS, cancelledCount: 12 },
           },
@@ -390,7 +390,7 @@ test('one chip clears its column and Clear filters clears every chip, Archived t
     <BroadcastsListPage />,
     withSearch(LIST_ROUTE, {
       channel: JSON.stringify(['email']),
-      status: JSON.stringify(['draft']),
+      sendState: JSON.stringify(['draft']),
       archived: 'true',
       page: '2',
       extra: 'retained',

@@ -389,24 +389,24 @@ func ActivationURLEncryptedContainsFold(v string) predicate.StaffInvitation {
 	return predicate.StaffInvitation(sql.FieldContainsFold(FieldActivationURLEncrypted, v))
 }
 
-// DeliveryStatusEQ applies the EQ predicate on the "delivery_status" field.
-func DeliveryStatusEQ(v DeliveryStatus) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldEQ(FieldDeliveryStatus, v))
+// DeliveryStateEQ applies the EQ predicate on the "delivery_state" field.
+func DeliveryStateEQ(v DeliveryState) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldEQ(FieldDeliveryState, v))
 }
 
-// DeliveryStatusNEQ applies the NEQ predicate on the "delivery_status" field.
-func DeliveryStatusNEQ(v DeliveryStatus) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldNEQ(FieldDeliveryStatus, v))
+// DeliveryStateNEQ applies the NEQ predicate on the "delivery_state" field.
+func DeliveryStateNEQ(v DeliveryState) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldNEQ(FieldDeliveryState, v))
 }
 
-// DeliveryStatusIn applies the In predicate on the "delivery_status" field.
-func DeliveryStatusIn(vs ...DeliveryStatus) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldIn(FieldDeliveryStatus, vs...))
+// DeliveryStateIn applies the In predicate on the "delivery_state" field.
+func DeliveryStateIn(vs ...DeliveryState) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldIn(FieldDeliveryState, vs...))
 }
 
-// DeliveryStatusNotIn applies the NotIn predicate on the "delivery_status" field.
-func DeliveryStatusNotIn(vs ...DeliveryStatus) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldNotIn(FieldDeliveryStatus, vs...))
+// DeliveryStateNotIn applies the NotIn predicate on the "delivery_state" field.
+func DeliveryStateNotIn(vs ...DeliveryState) predicate.StaffInvitation {
+	return predicate.StaffInvitation(sql.FieldNotIn(FieldDeliveryState, vs...))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.

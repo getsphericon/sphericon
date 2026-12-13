@@ -124,13 +124,13 @@ func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.Entity
 
 // EnrollmentsByKey is the status of each Enrollment of the Automation, by its key value, read
 // through the public API.
-func (w *Workspace) EnrollmentsByKey(automationID externalapi.EntityId) map[string]externalapi.EnrollmentStatus {
+func (w *Workspace) EnrollmentsByKey(automationID externalapi.EntityId) map[string]externalapi.EnrollmentProgressState {
 	w.t.Helper()
 	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{AutomationId: automationID})
 	require.NoError(w.t, err, "list enrollments")
-	byKey := map[string]externalapi.EnrollmentStatus{}
+	byKey := map[string]externalapi.EnrollmentProgressState{}
 	for i := range listed.Items {
-		byKey[listed.Items[i].KeyValue.Or("")] = listed.Items[i].Status
+		byKey[listed.Items[i].KeyValue.Or("")] = listed.Items[i].ProgressState
 	}
 	return byKey
 }
@@ -306,7 +306,7 @@ func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) exte
 func (w *Workspace) WaitingContacts(automationID externalapi.EntityId) []externalapi.EntityId {
 	w.t.Helper()
 	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{
-		AutomationId: automationID, Status: externalapi.NewOptEnrollmentStatus(externalapi.EnrollmentStatusActive),
+		AutomationId: automationID, ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateActive),
 	})
 	require.NoError(w.t, err, "list enrollments")
 	var waiting []externalapi.EntityId
