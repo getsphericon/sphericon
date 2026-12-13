@@ -1,6 +1,7 @@
 import {
   Checkbox,
   ColorInput,
+  FileInput,
   Input,
   MultiSelect,
   NativeSelect,
@@ -17,6 +18,7 @@ import {
 import type {
   CheckboxProps,
   ColorInputProps,
+  FileInputProps,
   InputWrapperProps,
   MultiSelectProps,
   NativeSelectProps,
@@ -173,6 +175,22 @@ export function ColorField(props: Bound<ColorInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// One file, or null while none is picked: a write that sends a file whole as its body (a CSV
+// import's upload).
+export function FileField(props: Bound<FileInputProps>) {
+  const { field, error } = useBoundField<File | null>()
+  return (
+    <FileInput
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(file) => field.handleChange(file)}
       onBlur={field.handleBlur}
       error={error}
     />

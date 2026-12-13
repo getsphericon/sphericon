@@ -231,6 +231,25 @@ test('sends a test event and shows what the receiver answered', async () => {
   await expectAccessible()
 })
 
+// The test event is a small form of its own: a refusal of the event type shows under it.
+test('shows a refusal of the test event type under it', async () => {
+  worker.use(
+    list([endpoint()]),
+    handleSiteWebhooksTest(() =>
+      problem(400, { errors: { eventType: ['no sample exists for this event'] } }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Send test event' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
+
+  await expect
+    .element(screen.getByRole('dialog').getByRole('combobox', { name: 'Event type' }))
+    .toHaveAccessibleDescription('no sample exists for this event')
+})
+
 test('says a delivered test event was delivered, with what the receiver answered', async () => {
   worker.use(
     list([endpoint()]),

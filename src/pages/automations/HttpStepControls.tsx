@@ -1,67 +1,90 @@
-import { Alert, Button, Group, Select, Stack, Text } from '@mantine/core'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
-import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
+import { chosen } from '../../forms/chosen.ts'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
+import { submitForm } from '../../forms/submitForm.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAutomationsDryRunHttpStepMutation,
   siteContactsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteContactsListQuery } from '../../generated/site/zod.gen.ts'
+import {
+  zSiteAutomationsDryRunHttpStepBody,
+  zSiteContactsListQuery,
+} from '../../generated/site/zod.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 
+// The dry run's own small form (ADR 0203): the Contact, none chosen until the person picks one.
+// The body is the step's, which its own form edits.
+const dryRunSchema = zSiteAutomationsDryRunHttpStepBody.pick({ contactId: true }).extend({
+  contactId: chosen(zSiteAutomationsDryRunHttpStepBody.shape.contactId),
+})
+type DryRunValues = z.input<typeof dryRunSchema>
+
 // The dry run of an HTTP step's body: the server renders the body being edited for a chosen
 // Contact and checks it is valid JSON, calling nothing, so the body is checked before it is saved.
+// None chosen is the form's error, a refusal of the Contact shows under it, and one that names no
+// field is the toast. It sits in the step's form, and a form cannot nest, so its button submits it
+// by hand.
 export function HttpDryRun({ body }: { body: string }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
-  const [contactId, setContactId] = useState<string | null>(null)
+  const start: DryRunValues = { contactId: null }
+  const form = useAppForm({
+    defaultValues: start,
+    validators: {
+      onDynamic: dryRunSchema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, render(value.contactId)),
+    },
+  })
   const contacts = useQuery(
     siteContactsListOptions({
       path: { workspaceId },
       query: { page: 1, pageSize: maxPageSize(zSiteContactsListQuery) },
     }),
   )
-  const dryRun = useMutation({
-    ...siteAutomationsDryRunHttpStepMutation(),
-    meta: { invalidates: false },
+  const dryRun = useResourceMutation({
+    mutation: siteAutomationsDryRunHttpStepMutation(),
+    invalidate: false,
+    errorTitle: t(($) => $.automations.httpDryRunError),
+    form,
   })
+  async function render(contactId: DryRunValues['contactId']) {
+    if (contactId !== null) {
+      await dryRun.mutateAsync({ path: { workspaceId }, body: { body, contactId } })
+    }
+  }
   const result = dryRun.data
 
   return (
     <Stack gap="xs">
       <Group align="flex-end" wrap="nowrap">
-        <Select
-          label={t(($) => $.automations.httpDryRunContactLabel)}
-          placeholder={t(($) => $.automations.httpDryRunContactPlaceholder)}
-          searchable
-          data={(contacts.data?.items ?? []).map((contact) => ({
-            value: contact.id,
-            label: contactIdentifier(contact) ?? contact.id,
-          }))}
-          value={contactId}
-          onChange={setContactId}
-        />
-        <Button
-          variant="default"
-          disabled={contactId === null}
-          loading={dryRun.isPending}
-          onClick={() => {
-            if (contactId !== null) {
-              dryRun.mutate({ path: { workspaceId }, body: { body, contactId } })
-            }
-          }}
-        >
+        <form.AppField name="contactId">
+          {(f) => (
+            <f.SelectField
+              label={t(($) => $.automations.httpDryRunContactLabel)}
+              placeholder={t(($) => $.automations.httpDryRunContactPlaceholder)}
+              searchable
+              data={(contacts.data?.items ?? []).map((contact) => ({
+                value: contact.id,
+                label: contactIdentifier(contact) ?? contact.id,
+              }))}
+            />
+          )}
+        </form.AppField>
+        <Button variant="default" loading={dryRun.isPending} onClick={() => void submitForm(form)}>
           {t(($) => $.automations.httpDryRun)}
         </Button>
       </Group>
-      {dryRun.isError ? (
-        <ApiErrorAlert error={dryRun.error} title={t(($) => $.automations.httpDryRunError)} />
-      ) : null}
       {result?.errorKind ? (
         <Alert color="red" title={t(($) => $.automations.httpDryRunInvalid)}>
           {result.detail}

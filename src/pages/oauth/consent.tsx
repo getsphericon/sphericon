@@ -1,24 +1,19 @@
-import {
-  Alert,
-  Badge,
-  Button,
-  Checkbox,
-  Group,
-  Loader,
-  Paper,
-  Select,
-  Stack,
-  Text,
-  ThemeIcon,
-} from '@mantine/core'
+import { Alert, Badge, Button, Group, Loader, Paper, Stack, Text, ThemeIcon } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
-import { useMutation, useSuspenseQueries } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useSelector } from '@tanstack/react-form'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { chosen } from '../../forms/chosen.ts'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
+import { useSubmitActions } from '../../forms/useSubmitActions.ts'
 import {
   siteOAuthDecideMutation,
   siteOAuthDescribeOptions,
@@ -26,9 +21,10 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { GrantableScope } from '../../generated/site/types.gen.ts'
 import type { SiteOAuthDecisionInput } from '../../generated/site/types.gen.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
+import { zSiteOAuthDecideBody } from '../../generated/site/zod.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
-import { getApiErrorMessage, isForbiddenError } from '../../utils/apiErrors.ts'
+import { isForbiddenError } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
 
 // The authorization request exactly as the OAuth client sent it (the backend's
@@ -82,12 +78,21 @@ export function OAuthConsent({ request }: { request: ConsentRequest }) {
   )
 }
 
+// What the person decides (ADR 0203): the workspace, none while they have none, and the two
+// opt-ins. The rest of the decision is the request as the client sent it, the scopes the chosen
+// workspace lets them grant, and the action, Allow or Deny.
+const decisionSchema = zSiteOAuthDecideBody
+  .pick({ workspaceId: true, allowSend: true, allowSetup: true })
+  .extend({ workspaceId: chosen(zSiteOAuthDecideBody.shape.workspaceId) })
+type DecisionValues = z.input<typeof decisionSchema>
+
+// The second write of the form: Deny. Allow is its plain submit.
+interface DecisionAction {
+  action: 'deny'
+}
+
 function ConsentForm({ request }: { request: ConsentRequest }) {
   const { t } = useTranslation()
-  const notify = useNotify()
-  const [workspaceId, setWorkspaceId] = useState<string | null>(null)
-  const [allowSend, setAllowSend] = useState(false)
-  const [allowSetup, setAllowSetup] = useState(false)
 
   const [{ data: info }, { data: workspaces }] = useSuspenseQueries({
     queries: [
@@ -105,28 +110,37 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
     ],
   })
 
-  const decide = useMutation({
-    ...siteOAuthDecideMutation(),
-    // Hand the browser back to the client (an external URL the server built).
-    onSuccess: (data) => window.location.assign(data.redirectUrl),
-    onError: (error) => {
-      // A 403 is explained inline (below) so it stays visible; other failures toast.
-      if (isForbiddenError(error)) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.oauthConsent.errorTitle),
-        message: getApiErrorMessage(
-          error,
-          t(($) => $.oauthConsent.errorMessage),
+  const start: DecisionValues = {
+    workspaceId: workspaces[0]?.id ?? null,
+    allowSend: false,
+    allowSetup: false,
+  }
+  const submits = useSubmitActions<DecisionAction>()
+  const form = useAppForm({
+    defaultValues: start,
+    validators: {
+      onDynamic: decisionSchema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(
+          formApi,
+          submits.run(async () => decideWith(value, true)),
         ),
-      })
     },
+  })
+  submits.handle(async () => decideWith(form.state.values, false))
+
+  const decide = useResourceMutation({
+    mutation: siteOAuthDecideMutation(),
+    errorTitle: t(($) => $.oauthConsent.errorTitle),
+    // A 403 is explained inline (below) so it stays visible.
+    handleError: (error) => isForbiddenError(error),
+    form,
+    // Hand the browser back to the client (an external URL the server built).
+    onDone: (data) => window.location.assign(data.redirectUrl),
   })
 
   const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
-  const selected = workspaceId ?? options[0]?.value ?? null
+  const selected = useSelector(form.store, (state) => state.values.workspaceId)
   const workspace = workspaces.find((w) => w.id === selected)
   // A scope whose Permission the User's Role lacks in the chosen workspace is not offered.
   const grantable = <S extends string>(scopes: S[]) =>
@@ -139,121 +153,130 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const setupScopes = grantable(info.setupScopes)
   const offered = [...scopes, ...sendScopes, ...setupScopes]
 
-  const submit = (approve: boolean) => {
-    if (!selected) {
+  async function decideWith(value: DecisionValues, approve: boolean) {
+    if (value.workspaceId === null) {
       return
     }
-    decide.mutate({
+    await decide.mutateAsync({
       body: {
         clientId: request.clientId,
         redirectUri: request.redirectUri,
         codeChallenge: request.codeChallenge,
         state: request.state,
         scope: offered.join(' '),
-        workspaceId: selected,
+        workspaceId: value.workspaceId,
         approve,
-        allowSend: approve && allowSend,
-        allowSetup: approve && allowSetup,
+        allowSend: approve && value.allowSend === true,
+        allowSetup: approve && value.allowSetup === true,
       },
     })
   }
 
   return (
     <CenteredLayout maw={480}>
-      <PageHeader title={t(($) => $.oauthConsent.title, { client: info.clientName })} />
-      <Text>{t(($) => $.oauthConsent.intro, { client: info.clientName })}</Text>
-      {info.clientHost ? (
-        <Text size="sm" c="dimmed">
-          {t(($) => $.oauthConsent.clientHost, { host: info.clientHost })}
-        </Text>
-      ) : null}
-
-      {info.localRedirect ? (
-        <Alert color="yellow" title={t(($) => $.oauthConsent.localhostTitle)}>
-          {t(($) => $.oauthConsent.localhostDescription)}
-        </Alert>
-      ) : null}
-
-      <Select
-        label={t(($) => $.oauthConsent.workspaceLabel)}
-        data={options}
-        value={selected}
-        onChange={setWorkspaceId}
-        allowDeselect={false}
-      />
-
-      <Paper withBorder p="md">
-        <Stack gap="xs">
-          <Text fw={500}>{t(($) => $.oauthConsent.scopesTitle)}</Text>
-          <Group gap="xs">
-            {scopes.map((scope) => (
-              <Badge key={scope} variant="light">
-                {scope}
-              </Badge>
-            ))}
-          </Group>
-          {/* Reading Contacts hands their personal data to the agent and its provider (ADR 0132). */}
-          {scopes.includes(GrantableScope.CONTACTS_READ) ? (
-            <Group gap="xs" wrap="nowrap" align="flex-start">
-              <ThemeIcon variant="light" color="yellow" size="sm">
-                <IconAlertTriangle size={14} />
-              </ThemeIcon>
-              <Text size="sm">{t(($) => $.oauthConsent.contactsReadWarning)}</Text>
-            </Group>
+      <SaveForm form={form} pending={decide.isPending}>
+        <Stack>
+          <PageHeader title={t(($) => $.oauthConsent.title, { client: info.clientName })} />
+          <Text>{t(($) => $.oauthConsent.intro, { client: info.clientName })}</Text>
+          {info.clientHost ? (
+            <Text size="sm" c="dimmed">
+              {t(($) => $.oauthConsent.clientHost, { host: info.clientHost })}
+            </Text>
           ) : null}
+
+          {info.localRedirect ? (
+            <Alert color="yellow" title={t(($) => $.oauthConsent.localhostTitle)}>
+              {t(($) => $.oauthConsent.localhostDescription)}
+            </Alert>
+          ) : null}
+
+          <form.AppField name="workspaceId">
+            {(f) => (
+              <f.SelectField
+                label={t(($) => $.oauthConsent.workspaceLabel)}
+                data={options}
+                allowDeselect={false}
+              />
+            )}
+          </form.AppField>
+
+          <Paper withBorder p="md">
+            <Stack gap="xs">
+              <Text fw={500}>{t(($) => $.oauthConsent.scopesTitle)}</Text>
+              <Group gap="xs">
+                {scopes.map((scope) => (
+                  <Badge key={scope} variant="light">
+                    {scope}
+                  </Badge>
+                ))}
+              </Group>
+              {/* Reading Contacts hands their personal data to the agent and its provider (ADR 0132). */}
+              {scopes.includes(GrantableScope.CONTACTS_READ) ? (
+                <Group gap="xs" wrap="nowrap" align="flex-start">
+                  <ThemeIcon variant="light" color="yellow" size="sm">
+                    <IconAlertTriangle size={14} />
+                  </ThemeIcon>
+                  <Text size="sm">{t(($) => $.oauthConsent.contactsReadWarning)}</Text>
+                </Group>
+              ) : null}
+            </Stack>
+          </Paper>
+
+          {sendScopes.length > 0 ? (
+            <Alert color="yellow" title={t(($) => $.oauthConsent.sendTitle)}>
+              <Stack gap="xs">
+                <Text size="sm">{t(($) => $.oauthConsent.sendDescription)}</Text>
+                <form.AppField name="allowSend">
+                  {(f) => (
+                    <f.CheckboxField
+                      label={t(($) => $.oauthConsent.sendCheckbox, {
+                        scopes: sendScopes.join(', '),
+                      })}
+                    />
+                  )}
+                </form.AppField>
+              </Stack>
+            </Alert>
+          ) : null}
+
+          {setupScopes.length > 0 ? (
+            <Alert color="yellow" title={t(($) => $.oauthConsent.setupTitle)}>
+              <Stack gap="xs">
+                <Text size="sm">{t(($) => $.oauthConsent.setupDescription)}</Text>
+                <form.AppField name="allowSetup">
+                  {(f) => (
+                    <f.CheckboxField
+                      label={t(($) => $.oauthConsent.setupCheckbox, {
+                        scopes: setupScopes.join(', '),
+                      })}
+                    />
+                  )}
+                </form.AppField>
+              </Stack>
+            </Alert>
+          ) : null}
+
+          {workspace && offered.length === 0 ? (
+            <Alert color="yellow">{t(($) => $.oauthConsent.nothingToGrant)}</Alert>
+          ) : null}
+
+          {decide.isError && isForbiddenError(decide.error) ? (
+            <Alert color="red" title={t(($) => $.oauthConsent.errorTitle)}>
+              {t(($) => $.oauthConsent.forbidden)}
+            </Alert>
+          ) : null}
+
+          {/* Allow waits for a scope the role may grant, which the alert above explains. */}
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => void submits.submit(form, { action: 'deny' })}>
+              {t(($) => $.oauthConsent.deny)}
+            </Button>
+            <Button type="submit" loading={decide.isPending} disabled={offered.length === 0}>
+              {t(($) => $.oauthConsent.allow)}
+            </Button>
+          </Group>
         </Stack>
-      </Paper>
-
-      {sendScopes.length > 0 ? (
-        <Alert color="yellow" title={t(($) => $.oauthConsent.sendTitle)}>
-          <Stack gap="xs">
-            <Text size="sm">{t(($) => $.oauthConsent.sendDescription)}</Text>
-            <Checkbox
-              checked={allowSend}
-              onChange={(event) => setAllowSend(event.currentTarget.checked)}
-              label={t(($) => $.oauthConsent.sendCheckbox, { scopes: sendScopes.join(', ') })}
-            />
-          </Stack>
-        </Alert>
-      ) : null}
-
-      {setupScopes.length > 0 ? (
-        <Alert color="yellow" title={t(($) => $.oauthConsent.setupTitle)}>
-          <Stack gap="xs">
-            <Text size="sm">{t(($) => $.oauthConsent.setupDescription)}</Text>
-            <Checkbox
-              checked={allowSetup}
-              onChange={(event) => setAllowSetup(event.currentTarget.checked)}
-              label={t(($) => $.oauthConsent.setupCheckbox, {
-                scopes: setupScopes.join(', '),
-              })}
-            />
-          </Stack>
-        </Alert>
-      ) : null}
-
-      {workspace && offered.length === 0 ? (
-        <Alert color="yellow">{t(($) => $.oauthConsent.nothingToGrant)}</Alert>
-      ) : null}
-
-      {decide.isError && isForbiddenError(decide.error) ? (
-        <Alert color="red" title={t(($) => $.oauthConsent.errorTitle)}>
-          {t(($) => $.oauthConsent.forbidden)}
-        </Alert>
-      ) : null}
-
-      <Group justify="flex-end">
-        <Button variant="default" onClick={() => submit(false)} disabled={decide.isPending}>
-          {t(($) => $.oauthConsent.deny)}
-        </Button>
-        <Button
-          onClick={() => submit(true)}
-          loading={decide.isPending}
-          disabled={!selected || offered.length === 0}
-        >
-          {t(($) => $.oauthConsent.allow)}
-        </Button>
-      </Group>
+      </SaveForm>
     </CenteredLayout>
   )
 }

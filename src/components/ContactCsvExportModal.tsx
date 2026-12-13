@@ -1,19 +1,28 @@
 import { Button, Checkbox, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { useAppForm } from '../forms/useAppForm.ts'
+import { useBoundField } from '../forms/useBoundField.ts'
 import { siteContactCsvExportsCreateMutation } from '../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ContactCsvColumn,
   SiteContactCsvExportsCreateData,
 } from '../generated/site/types.gen.ts'
+import { zSiteContactCsvExportInput } from '../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
+
+type ExportValues = z.input<typeof zSiteContactCsvExportInput>
 
 // ContactCsvExportModal asks for the CSV export of a Segment's Contacts, or of all of them narrowed
 // by the Contacts list's filter, with the columns the Member chooses (ADR 0138). The answer is a
 // one-time link the browser follows, so the file streams to disk as the server writes it, never
-// through the page.
+// through the page. The columns are a small form of their own (ADR 0203): its schema asks for one,
+// and a refusal of them shows under them.
 export function ContactCsvExportModal({
   workspaceId,
   segmentId,
@@ -38,75 +47,96 @@ export function ContactCsvExportModal({
   } else if (segmentId) {
     description = t(($) => $.contactCsvExport.segmentDescription)
   }
-  const [columns, setColumns] = useState<ContactCsvColumn[]>(everyCsvColumn)
-  const groupTitles = {
-    keys: t(($) => $.contactCsvExport.groups.keys),
-    attributes: t(($) => $.contactCsvExport.groups.attributes),
-    fields: t(($) => $.contactCsvExport.groups.fields),
-    channels: t(($) => $.contactCsvExport.groups.channels),
-  }
+  const start: ExportValues = { columns: everyCsvColumn }
+  const form = useAppForm({
+    defaultValues: start,
+    validators: {
+      onDynamic: zSiteContactCsvExportInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, exportFile(value)),
+    },
+  })
 
   const exportMutation = useResourceMutation({
     mutation: siteContactCsvExportsCreateMutation(),
     invalidate: false,
     errorTitle: t(($) => $.contactCsvExport.errorTitle),
+    form,
     onDone: (link) => {
       onClose()
       // The browser follows the link: the file downloads as it is written.
       window.location.assign(link.url)
     },
   })
+  async function exportFile(value: ExportValues) {
+    await exportMutation.mutateAsync({
+      path: { workspaceId },
+      ...(filtered && filter && { query: filter }),
+      // The Segment is the modal's, read as the file is asked for.
+      body: { ...value, ...(segmentId ? { segmentId } : {}) },
+    })
+  }
 
   return (
     <Modal opened={opened} onClose={onClose} title={t(($) => $.contactCsvExport.title)} size="lg">
-      <Stack>
-        <Text size="sm" c="dimmed">
-          {description}
-        </Text>
-        <Checkbox.Group
-          value={columns}
-          // The modal's order, whatever order the boxes were ticked in.
-          onChange={(next) => setColumns(everyCsvColumn.filter((column) => next.includes(column)))}
-          error={columns.length === 0 ? t(($) => $.contactCsvExport.noColumns) : undefined}
-        >
-          <Stack>
-            {csvExportGroups.map((group) => (
-              <Stack key={group.name} gap="xs">
-                <Text fw={500} size="sm">
-                  {groupTitles[group.name]}
-                </Text>
-                <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xs">
-                  {group.columns.map((column) => (
-                    <Checkbox
-                      key={column}
-                      value={column}
-                      label={t(($) => $.contactCsvExport.columns[column])}
-                    />
-                  ))}
-                </SimpleGrid>
-              </Stack>
-            ))}
-          </Stack>
-        </Checkbox.Group>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button
-            loading={exportMutation.isPending}
-            disabled={columns.length === 0}
-            onClick={() =>
-              exportMutation.mutate({
-                path: { workspaceId },
-                ...(filtered && filter && { query: filter }),
-                body: { columns, ...(segmentId ? { segmentId } : {}) },
-              })
-            }
-          >
-            {t(($) => $.contactCsvExport.submit)}
-          </Button>
-        </Group>
-      </Stack>
+      <SaveForm form={form} pending={exportMutation.isPending}>
+        <Stack>
+          <Text size="sm" c="dimmed">
+            {description}
+          </Text>
+          <form.AppField name="columns">{() => <ColumnsField />}</form.AppField>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose}>
+              {t(($) => $.actions.cancel)}
+            </Button>
+            <Button type="submit" loading={exportMutation.isPending}>
+              {t(($) => $.contactCsvExport.submit)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
     </Modal>
+  )
+}
+
+// The columns of the export, a box each by group, bound to the form's field: its error, a refusal
+// of the server among them, shows under the boxes.
+function ColumnsField() {
+  const { t } = useTranslation()
+  const { field, error } = useBoundField<ContactCsvColumn[]>()
+  const groupTitles = {
+    keys: t(($) => $.contactCsvExport.groups.keys),
+    attributes: t(($) => $.contactCsvExport.groups.attributes),
+    fields: t(($) => $.contactCsvExport.groups.fields),
+    channels: t(($) => $.contactCsvExport.groups.channels),
+  }
+  return (
+    <Checkbox.Group
+      value={field.state.value}
+      // The modal's order, whatever order the boxes were ticked in.
+      onChange={(next) =>
+        field.handleChange(everyCsvColumn.filter((column) => next.includes(column)))
+      }
+      error={error}
+    >
+      <Stack>
+        {csvExportGroups.map((group) => (
+          <Stack key={group.name} gap="xs">
+            <Text fw={500} size="sm">
+              {groupTitles[group.name]}
+            </Text>
+            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xs">
+              {group.columns.map((column) => (
+                <Checkbox
+                  key={column}
+                  value={column}
+                  label={t(($) => $.contactCsvExport.columns[column])}
+                />
+              ))}
+            </SimpleGrid>
+          </Stack>
+        ))}
+      </Stack>
+    </Checkbox.Group>
   )
 }

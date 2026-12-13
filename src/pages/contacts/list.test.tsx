@@ -57,7 +57,6 @@ test('uploads a CSV and shows its result in a dialog over the filtered list', as
   await screen.getByRole('menuitem', { name: 'Import CSV' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Import contacts' })
   const upload = dialog.getByRole('button', { name: 'Upload' })
-  await expect.element(upload).toBeDisabled()
   await expectAccessible()
   await userEvent.upload(
     screen.container.querySelector('input[type="file"]') ?? document.body,

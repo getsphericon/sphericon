@@ -435,6 +435,12 @@ const (
 	RuleTriggerEventsMinItems = 1
 )
 
+// ContactCsvExportColumns are the columns a CSV export of Contacts writes.
+// From site SiteContactCsvExportInput.columns.
+const (
+	ContactCsvExportColumnsMinItems = 1
+)
+
 // EntryCooldownHours is the least time in hours from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).
 // From site EntryCooldownHours.
 const (
@@ -721,6 +727,7 @@ var Owners = map[string][]string{
 	"IdentifyLocaleMaxLength":               {"internal/usecase/visitoridentification"},
 	"ConsentDestinationMaxLength":           {"Confirmation", "Suppression", "Unsubscribe", "EngagementTrackingConsent"},
 	"RuleTriggerEventsMinItems":             {"Rule"},
+	"ContactCsvExportColumnsMinItems":       {"internal/domain/contacts/contactsexport"},
 	"EntryCooldownHoursMin":                 {"AutomationVersion"},
 	"EntryCooldownHoursMax":                 {"AutomationVersion"},
 	"TriggerCooldownHoursDefault":           {"AutomationVersion"},

@@ -85,33 +85,55 @@ test('an address nothing holds says nothing is held', async () => {
   await expect.element(screen.getByText('Nothing is held for this address')).toBeInTheDocument()
 })
 
-test('a rejected address shows the problem instead of a result', async () => {
+test('a blank address is required, and nothing is looked up', async () => {
+  const asked: (string | null)[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => problem(400, { detail: 'not a valid email address' })),
+    handleSiteContactsLookup(({ request }) => {
+      asked.push(new URL(request.url).searchParams.get('address'))
+      return Response.json(held)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await screen.getByRole('button', { name: 'Look up' }).click()
+
+  await expect
+    .element(screen.getByLabelText('Email address or phone number'))
+    .toHaveAccessibleDescription('This field is required')
+  expect(asked).toEqual([])
+})
+
+test('an address the server refuses shows its refusal under the field', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteContactsLookup(() =>
+      problem(400, { errors: { address: ['not a valid email address or phone number'] } }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'not an address')
 
   await expect
-    .element(
-      screen.getByText('This is not a valid email address or phone number with its country code'),
-    )
-    .toBeInTheDocument()
+    .element(screen.getByLabelText('Email address or phone number'))
+    .toHaveAccessibleDescription('not a valid email address or phone number')
   await expect.element(screen.getByText('Could not look up the address')).not.toBeInTheDocument()
 })
 
-test('a failed lookup other than a rejected address shows the generic error', async () => {
+test('a failed lookup that names no field says why in a toast', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => problem(500, { detail: 'boom' })),
+    handleSiteContactsLookup(() =>
+      problem(403, { code: 'permission_required', detail: 'your role may not look up contacts' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'alice@example.com')
 
   await expect.element(screen.getByText('Could not look up the address')).toBeInTheDocument()
+  await expect.element(screen.getByText('your role may not look up contacts')).toBeInTheDocument()
 })
 
 test('a found Contact can be exported by the looked-up address', async () => {

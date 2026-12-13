@@ -1,28 +1,26 @@
-import {
-  Alert,
-  Box,
-  Button,
-  DownloadTrigger,
-  Group,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { Box, Button, DownloadTrigger, Group, Stack, Text, Title } from '@mantine/core'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
+import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteContactsEraseMutation,
   siteContactsLookupOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactHoldings } from '../../generated/site/types.gen.ts'
+import { zSiteContactsLookupQuery } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { exportRefused, useContactExport } from '../../hooks/useContactExport.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { StandingRefusals } from './StandingRefusals.tsx'
 
@@ -200,13 +198,43 @@ function EmailHoldings({
   )
 }
 
+type LookupValues = z.input<typeof zSiteContactsLookupQuery>
+
 // PrivacyRequestsSection answers the first step of a Privacy request: type the address or the
 // phone number the person wrote from and see what the Workspace holds for it. The caller shows it
-// to owners and admins only.
+// to owners and admins only. The address is a small form of its own (ADR 0203): its schema asks
+// for one, and the server's refusal of it shows under it; a refusal that names no field is the
+// toast. The result is the lookup's query, which the QueryClient reads again after an Erase.
 export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const [draft, setDraft] = useState('')
+  const queryClient = useQueryClient()
   const [address, setAddress] = useState('')
+  const start: LookupValues = { address: '' }
+  const form = useAppForm({
+    defaultValues: start,
+    validators: {
+      onDynamic: zSiteContactsLookupQuery,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, lookUp(value)),
+    },
+  })
+  const lookupMutation = useResourceMutation({
+    // A read the person's submit makes: it fills the lookup's query, which shows the result.
+    mutation: {
+      mutationFn: async (query: LookupValues) =>
+        queryClient.query(siteContactsLookupOptions({ path: { workspaceId }, query })),
+    },
+    invalidate: false,
+    errorTitle: t(($) => $.settings.privacy.lookupError),
+    form,
+  })
+  async function lookUp(value: LookupValues) {
+    // The address the result is about, as Export and Erase find the person by it.
+    const looked = value.address.trim().toLowerCase()
+    setAddress('')
+    await lookupMutation.mutateAsync({ address: looked })
+    setAddress(looked)
+  }
   const lookup = useQuery({
     ...siteContactsLookupOptions({ path: { workspaceId }, query: { address } }),
     enabled: address !== '',
@@ -218,31 +246,20 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.privacy.description)}
       </Text>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          setAddress(draft.trim().toLowerCase())
-        }}
-      >
+      <SaveForm form={form} pending={lookupMutation.isPending}>
         <Group align="flex-end">
-          <TextInput
-            label={t(($) => $.settings.privacy.addressLabel)}
-            value={draft}
-            onChange={(event) => setDraft(event.currentTarget.value)}
-            miw={280}
-          />
-          <Button type="submit" loading={lookup.isFetching}>
+          <form.AppField name="address">
+            {(f) => <f.TextField label={t(($) => $.settings.privacy.addressLabel)} miw={280} />}
+          </form.AppField>
+          <Button type="submit" loading={lookupMutation.isPending}>
             {t(($) => $.settings.privacy.lookup)}
           </Button>
         </Group>
-      </form>
+      </SaveForm>
       <Stack mt="md">
+        {/* The lookup read again (after an Erase) and failed. */}
         {lookup.isError ? (
-          <Alert color="red">
-            {hasErrorStatus(lookup.error, [400])
-              ? t(($) => $.settings.privacy.invalidAddress)
-              : t(($) => $.settings.privacy.lookupError)}
-          </Alert>
+          <ApiErrorAlert error={lookup.error} title={t(($) => $.settings.privacy.lookupError)} />
         ) : null}
         {lookup.data ? (
           <LookupResult workspaceId={workspaceId} email={address} held={lookup.data} />

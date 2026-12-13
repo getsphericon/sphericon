@@ -1819,7 +1819,6 @@
       "fields": "Custom fields and tags",
       "keys": "Keys"
     },
-    "noColumns": "Choose at least one column",
     "segmentDescription": "The contacts this segment matches now, one row each, with the columns you choose. The link to the file works once, for a minute.",
     "submit": "Export",
     "title": "Export contacts as CSV"
@@ -2490,7 +2489,6 @@
     "clientHost": "Requested by the app at {{host}}",
     "contactsReadWarning": "contacts:read puts your Contacts' personal data into the agent's context and its AI provider's. Grant it only to an agent you trust with that data.",
     "deny": "Deny",
-    "errorMessage": "We couldn't complete the authorization. Please try again.",
     "errorTitle": "Authorization failed",
     "forbidden": "Your role in this workspace does not allow granting some of these permissions. Choose another workspace, or ask an owner or admin to connect the application.",
     "intro": "{{client}} is asking to act on a workspace of yours through the Sphericon API. It acts as you, limited to the permissions below and to what your role allows. You can revoke it at any time in the workspace's AI agents settings.",
@@ -3433,7 +3431,6 @@
       "erased": "Address erased",
       "events": "Events: {{n, number}}",
       "howColumn": "How",
-      "invalidAddress": "This is not a valid email address or phone number with its country code",
       "lookup": "Look up",
       "lookupError": "Could not look up the address",
       "membersOnly": "Only owners and admins can handle privacy requests",

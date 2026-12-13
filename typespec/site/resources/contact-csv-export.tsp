@@ -45,6 +45,7 @@ model SiteContactCsvExportInput {
   segmentId?: EntityId;
 
   /** The columns, in the order the file has them; a column named twice comes once. At least one. */
+  @minItems(1)
   columns: ContactCsvColumn[];
 }
 

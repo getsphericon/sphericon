@@ -296,3 +296,45 @@ test('shows no Contacts warning when the app does not ask for contacts:read', as
     .elements()
   expect(personalDataIntoTheAgentMessage).toEqual([])
 })
+
+// The decision is a small form: with no workspace to choose, Allow says one is needed and sends
+// nothing; a refusal of the workspace shows under it, and one that names no field is a toast.
+test('with no workspace Allow says one is needed and sends nothing', async () => {
+  const decisions: unknown[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [] }),
+    describeHandler([]),
+    handleSiteOAuthDecide(async ({ request: req }) => {
+      decisions.push(await req.json())
+      return HttpResponse.json({ redirectUrl: '#done' })
+    }),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Workspace' }))
+    .toHaveAccessibleDescription('This field is required')
+  expect(decisions).toEqual([])
+})
+
+test('a refusal of the workspace shows under it, and one with no field is a toast', async () => {
+  let answer = problem(400, { errors: { workspaceId: ['you are no longer a member of it'] } })
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    describeHandler([]),
+    handleSiteOAuthDecide(() => answer),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByRole('button', { name: 'Deny' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Workspace' }))
+    .toHaveAccessibleDescription('you are no longer a member of it')
+  answer = problem(409, { detail: 'the authorization request has expired' })
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  await expect.element(screen.getByText('the authorization request has expired')).toBeVisible()
+})

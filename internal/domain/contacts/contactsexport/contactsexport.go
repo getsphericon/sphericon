@@ -22,7 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -34,8 +36,8 @@ const pageSize = 500
 var (
 	// ErrSegmentNotFound means the export names a Segment the Workspace does not have.
 	ErrSegmentNotFound = validation.NotFound("contactsexport: segment not found", i18n.ErrorsSegmentNotFound)
-	// ErrNoColumns means the export names no column it knows.
-	ErrNoColumns = validation.Refuse("contactsexport: no column to export", i18n.ErrorsContactExportNoColumns)
+	// ErrNoColumns means the export names no column it knows: a refusal of its columns.
+	ErrNoColumns = validation.RefuseField(fieldname.Columns, "contactsexport: no column to export", i18n.ErrorsContactExportNoColumns)
 	// ErrInvalidCondition means the Segment's stored Condition no longer compiles.
 	ErrInvalidCondition = validation.Refuse("contactsexport: the segment's condition no longer fits the contact schema", i18n.ErrorsSegmentConditionInvalid)
 )
@@ -120,7 +122,7 @@ func normalise(cols []Column) ([]Column, error) {
 		seen[c] = true
 		out = append(out, c)
 	}
-	if len(out) == 0 {
+	if len(out) < bounds.ContactCsvExportColumnsMinItems {
 		return nil, ErrNoColumns
 	}
 	return out, nil

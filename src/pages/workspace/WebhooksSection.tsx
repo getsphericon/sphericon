@@ -1,10 +1,11 @@
-import { Alert, Badge, Button, Menu, Modal, Select, Stack, Text } from '@mantine/core'
+import { Alert, Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
@@ -34,7 +35,7 @@ import type {
   WebhookFailure,
   WebhookTestResult,
 } from '../../generated/site/types.gen.ts'
-import { zCreateWebhookInput } from '../../generated/site/zod.gen.ts'
+import { zCreateWebhookInput, zSiteWebhooksTestBody } from '../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -141,6 +142,8 @@ export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource 
 // A sample can be sent for any customer event; audit.entry is Enterprise and has no sample.
 const TEST_EVENT_OPTIONS = EVENT_OPTIONS.filter((name) => name !== AUDIT_ENTRY_EVENT)
 
+type TestEventValues = z.input<typeof zSiteWebhooksTestBody>
+
 function TestResultAlert({ result }: { result: WebhookTestResult }) {
   const { t } = useTranslation()
   const errorText = useDeliveryErrorText()
@@ -159,6 +162,9 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
   )
 }
 
+// The test event's own small form (ADR 0203): the event type a sample is sent for, the first one
+// to start with. A refusal of it shows under it, and one that names no field is the toast; what
+// the receiver answered is the result under the form. Send waits only for an endpoint to test.
 function TestEventModal({
   workspaceId,
   id,
@@ -170,14 +176,27 @@ function TestEventModal({
 }) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
-  const [eventType, setEventType] = useState<string | null>(TEST_EVENT_OPTIONS[0] ?? null)
   const [result, setResult] = useState<WebhookTestResult | null>(null)
-
+  const start: TestEventValues = { eventType: TEST_EVENT_OPTIONS[0] ?? '' }
+  const form = useAppForm({
+    defaultValues: start,
+    validators: {
+      onDynamic: zSiteWebhooksTestBody,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, send(value)),
+    },
+  })
   const testMutation = useResourceMutation({
     mutation: siteWebhooksTestMutation(),
     errorTitle: t(($) => $.settings.webhooks.testError),
+    form,
     onDone: (data) => setResult(data),
   })
+  async function send(value: TestEventValues) {
+    if (id !== null) {
+      await testMutation.mutateAsync({ path: { workspaceId, id }, body: value })
+    }
+  }
 
   return (
     <Modal
@@ -188,30 +207,26 @@ function TestEventModal({
       }}
       title={t(($) => $.settings.webhooks.sendTestTitle)}
     >
-      <Stack gap="sm">
-        <Text variant="description" size="sm" c="dimmed">
-          {t(($) => $.settings.webhooks.sendTestHint)}
-        </Text>
-        <Select
-          label={t(($) => $.settings.webhooks.testEventLabel)}
-          data={TEST_EVENT_OPTIONS.map((name) => ({ value: name, label: labelOf(name) }))}
-          renderOption={({ option }) => <EventActionOption action={option.value} />}
-          value={eventType}
-          onChange={setEventType}
-          allowDeselect={false}
-        />
-        <Button
-          loading={testMutation.isPending}
-          disabled={eventType === null || id === null}
-          onClick={() => {
-            if (eventType !== null && id !== null) {
-              testMutation.mutate({ path: { workspaceId, id }, body: { eventType } })
-            }
-          }}
-        >
-          {t(($) => $.settings.webhooks.sendTestSubmit)}
-        </Button>
-      </Stack>
+      <SaveForm form={form} pending={testMutation.isPending}>
+        <Stack gap="sm">
+          <Text variant="description" size="sm" c="dimmed">
+            {t(($) => $.settings.webhooks.sendTestHint)}
+          </Text>
+          <form.AppField name="eventType">
+            {(f) => (
+              <f.SelectField
+                label={t(($) => $.settings.webhooks.testEventLabel)}
+                data={TEST_EVENT_OPTIONS.map((name) => ({ value: name, label: labelOf(name) }))}
+                renderOption={({ option }) => <EventActionOption action={option.value} />}
+                allowDeselect={false}
+              />
+            )}
+          </form.AppField>
+          <Button type="submit" loading={testMutation.isPending} disabled={id === null}>
+            {t(($) => $.settings.webhooks.sendTestSubmit)}
+          </Button>
+        </Stack>
+      </SaveForm>
       {result ? <TestResultAlert result={result} /> : null}
     </Modal>
   )

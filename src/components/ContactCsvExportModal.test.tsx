@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { handleSiteContactCsvExportsCreate } from '../generated/site/msw.gen.ts'
 import type { SiteContactCsvExportInput } from '../generated/site/types.gen.ts'
@@ -59,4 +60,43 @@ test("exports a Segment's Contacts with the columns chosen, and says when it is 
   await expect
     .element(screen.getByText('your role in this workspace does not allow exporting contacts'))
     .toBeVisible()
+})
+
+// The columns are the form's: none chosen is the schema's error under them, and nothing is sent.
+test('says under the columns that one is needed when none is chosen, and sends nothing', async () => {
+  const sent: SiteContactCsvExportInput[] = []
+  worker.use(
+    handleSiteContactCsvExportsCreate(async ({ request }) => {
+      sent.push(await request.json())
+      return problem(403, { code: 'permission_required', detail: 'not allowed' })
+    }),
+  )
+  const screen = await renderWithProviders(
+    <ContactCsvExportModal workspaceId="101" opened onClose={vi.fn<() => void>()} />,
+  )
+
+  for (const box of screen.getByRole('checkbox', { checked: true }).elements()) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- each click reads the group as the one before left it
+    await userEvent.click(box)
+  }
+  await screen.getByRole('button', { name: 'Export', exact: true }).click()
+
+  await expect.element(screen.getByText('This field is required')).toBeVisible()
+  expect(sent).toEqual([])
+})
+
+// A refusal of the columns shows under them.
+test('shows a refusal of the columns under them', async () => {
+  worker.use(
+    handleSiteContactCsvExportsCreate(() =>
+      problem(400, { errors: { columns: ['choose at least one column to export'] } }),
+    ),
+  )
+  const screen = await renderWithProviders(
+    <ContactCsvExportModal workspaceId="101" opened onClose={vi.fn<() => void>()} />,
+  )
+
+  await screen.getByRole('button', { name: 'Export', exact: true }).click()
+
+  await expect.element(screen.getByText('choose at least one column to export')).toBeVisible()
 })
