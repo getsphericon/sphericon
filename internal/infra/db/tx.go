@@ -59,6 +59,7 @@ type PreCommit interface {
 type Tx struct {
 	// Tx is ent's transaction, whose ExecContext and QueryContext ent's Client reaches through it.
 	*entsql.Tx
+
 	// sql is the *sql.Tx under Tx.
 	sql *sql.Tx
 	// ctx is the context the transaction began with, which the work before the commit runs in:
@@ -156,7 +157,7 @@ func (t *Tx) Bound(key any) (_ any, ok bool) {
 // the transaction back and is returned, as database/sql leaves a transaction whose commit failed.
 func (t *Tx) Commit() error {
 	if err := t.runBeforeCommit(); err != nil {
-		return errors.Join(err, t.Tx.Rollback())
+		return errors.Join(err, t.Rollback())
 	}
 	return t.Tx.Commit()
 }
