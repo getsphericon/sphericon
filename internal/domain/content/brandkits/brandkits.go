@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -240,13 +240,13 @@ func kitOf(row *ent.BrandKit) Kit {
 // logo and website trimmed: the console sends them as typed (ADR 0206). The values go into style
 // attributes and attribute values of a document, so each is held to a tight charset rather than
 // escaped. The message fields are a message's style, held to the style's one schema
-// (emaildocument.CheckStyle) under their own names; the logo, the website and the footer are the
+// (emailblocksrender.CheckStyle) under their own names; the logo, the website and the footer are the
 // kit's alone.
 func validate(in Input) (Input, error) {
 	for _, text := range []*string{&in.HeadingFont, &in.BodyFont, &in.LogoURL, &in.WebsiteURL} {
 		*text = strings.TrimSpace(*text)
 	}
-	if err := emaildocument.CheckStyle(kitOfInput(in).Style()); err != nil {
+	if err := emailblocksrender.CheckStyle(kitOfInput(in).Style()); err != nil {
 		return in, err
 	}
 	for _, color := range []*string{&in.AccentColor, &in.TextColor, &in.BackgroundColor, &in.ButtonTextColor} {

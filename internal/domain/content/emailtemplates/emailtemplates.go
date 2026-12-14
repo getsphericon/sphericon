@@ -58,7 +58,7 @@ type LintInput struct {
 	// Style is the message's style; nil takes the Workspace's Brand kit's, as a save without one.
 	Style *emailblocks.Style
 	// Doc is the email's document, BlockNote's Block[], checked and rendered with the style and the
-	// preview text (emaildocument.Render).
+	// preview text (emailblocksrender.Render).
 	Doc json.RawMessage
 	// FromEmail is the address the message goes out with, checked as its sender; "" for none (a
 	// Template's). Text that is no address is refused on the field.

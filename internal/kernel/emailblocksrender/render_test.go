@@ -1,4 +1,4 @@
-package emaildocument_test
+package emailblocksrender_test
 
 import (
 	"flag"
@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
@@ -43,7 +43,7 @@ func acceptGolden(t *testing.T, path, body string) {
 func TestTheGoldenDocumentRendersToItsFixture(t *testing.T) {
 	doc := readGolden(t)
 
-	body, err := emaildocument.Render(doc, style, "Our spring sale starts today")
+	body, err := emailblocksrender.Render(doc, style, "Our spring sale starts today")
 	require.NoError(t, err)
 
 	golden := filepath.Join("testdata", "golden.html")
@@ -72,7 +72,7 @@ func TestAnImageKeepsItsWidthInTheEmailCappedAtTheRoom(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			body, err := emaildocument.Render([]byte("["+tc.block+"]"), style, "")
+			body, err := emailblocksrender.Render([]byte("["+tc.block+"]"), style, "")
 			require.NoError(t, err)
 
 			require.Contains(t, body, tc.want)

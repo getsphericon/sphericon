@@ -4,7 +4,7 @@
 // plain-text part is derived from the HTML by the caller, which knows which HTML it sends
 // (HTMLToText, FinalHTMLToText). Each step is a maintained library (osteele/liquid,
 // k3a/html2text, x/net/html): we don't hand-roll templating or HTML stripping. The body of a
-// document of Email blocks is written by emaildocument.Render, whose fixed markup is written with fmt
+// document of Email blocks is written by emailblocksrender.Render, whose fixed markup is written with fmt
 // rather than html/template for the reason it gives.
 //
 // Tracking (open pixel, click rewriting, unsubscribe footer) is deliberately NOT

@@ -65,7 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -759,7 +759,7 @@ type Converter interface {
 	// goverter:map Document Document | schemaObject
 	// goverter:map Style Style | schemaObject
 	// goverter:useEmptyOnNil:slice
-	EmailSchemaToResource(source emaildocument.AgentDescription) externalapi.EmailSchemaResult
+	EmailSchemaToResource(source emailblocksrender.AgentDescription) externalapi.EmailSchemaResult
 	// goverter:useEmptyOnNil:slice
 	ConditionTestsToResource(source condition.Tests) externalapi.CustomFieldConditionTests
 	// goverter:enum:transform value

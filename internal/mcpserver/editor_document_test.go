@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -67,7 +67,7 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 	assert.Equal(t, "https://json-schema.org/draft/2020-12/schema", document["$schema"])
 	assert.Equal(t, "object", style["type"])
 	assert.NotEmpty(t, schema["rules"])
-	require.NoError(t, emaildocument.Check(example, brandkits.Defaults().Style()), "the example passes the check")
+	require.NoError(t, emailblocksrender.Check(example, brandkits.Defaults().Style()), "the example passes the check")
 
 	linted := call(t, s, "email_lint", map[string]any{"subject": "Welcome", "doc": schema["example"]})
 	require.False(t, linted.IsError, linted.Text)

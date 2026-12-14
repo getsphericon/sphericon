@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -59,7 +59,7 @@ func (p ContentPatch) Over(stored Written) Written {
 
 // Build is the one save entry of a message's content on email, shared by every place that holds it:
 // it checks the document and the style and renders the body from them, the preview text as its
-// preheader (emaildocument.Render, in the request that saves), then refuses a subject or a body that
+// preheader (emailblocksrender.Render, in the request that saves), then refuses a subject or a body that
 // cannot render (Check). A message with no document has no body: "" with its style and subject
 // checked.
 //
@@ -77,12 +77,12 @@ func Build(w Written) (string, error) {
 	}
 	if len(w.Doc) == 0 {
 		// Nothing to render, but the style is stored all the same: it is held to its rules.
-		if err := emaildocument.Check(emptyDocument, w.Style); err != nil {
+		if err := emailblocksrender.Check(emptyDocument, w.Style); err != nil {
 			return "", refused(err)
 		}
 		return "", Check(subject, "")
 	}
-	body, err := emaildocument.Render(w.Doc, w.Style, w.PreviewText)
+	body, err := emailblocksrender.Render(w.Doc, w.Style, w.PreviewText)
 	if err != nil {
 		return "", refused(err)
 	}
