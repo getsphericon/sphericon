@@ -70,6 +70,7 @@ import (
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
@@ -2998,6 +2999,11 @@ func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) exte
 	if pString2 != nil {
 		externalapiSendingDomainResource.DkimSelector = *pString2
 	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Domain != nil {
+		pEmailaddressAddress = source.Domain.DefaultReplyTo
+	}
+	externalapiSendingDomainResource.DefaultReplyTo = nilAddress(pEmailaddressAddress)
 	externalapiSendingDomainResource.Verified = sendingDomainVerified(source.Domain)
 	var pTimeTime *time.Time
 	if source.Domain != nil {

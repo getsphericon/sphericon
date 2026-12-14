@@ -44,6 +44,14 @@ public class UpdateSendingDomainInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the defaultReplyTo property value. New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).
+     * @return a {@link EmailAddress}
+     */
+    @jakarta.annotation.Nullable
+    public EmailAddress getDefaultReplyTo() {
+        return this.backingStore.get("defaultReplyTo");
+    }
+    /**
      * Gets the dkimSelector property value. New DKIM selector
      * @return a {@link String}
      */
@@ -57,7 +65,8 @@ public class UpdateSendingDomainInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        deserializerMap.put("defaultReplyTo", (n) -> { this.setDefaultReplyTo(n.getObjectValue(EmailAddress::createFromDiscriminatorValue)); });
         deserializerMap.put("dkimSelector", (n) -> { this.setDkimSelector(n.getStringValue()); });
         return deserializerMap;
     }
@@ -67,6 +76,7 @@ public class UpdateSendingDomainInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeObjectValue("defaultReplyTo", this.getDefaultReplyTo());
         writer.writeStringValue("dkimSelector", this.getDkimSelector());
     }
     /**
@@ -76,6 +86,13 @@ public class UpdateSendingDomainInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the defaultReplyTo property value. New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).
+     * @param value Value to set for the defaultReplyTo property.
+     */
+    public void setDefaultReplyTo(@jakarta.annotation.Nullable final EmailAddress value) {
+        this.backingStore.set("defaultReplyTo", value);
     }
     /**
      * Sets the dkimSelector property value. New DKIM selector

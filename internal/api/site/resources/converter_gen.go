@@ -4702,6 +4702,11 @@ func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) site
 	if pString2 != nil {
 		siteapiSendingDomainResource.DkimSelector = *pString2
 	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Domain != nil {
+		pEmailaddressAddress = source.Domain.DefaultReplyTo
+	}
+	siteapiSendingDomainResource.DefaultReplyTo = nilAddress(pEmailaddressAddress)
 	siteapiSendingDomainResource.Verified = sendingDomainVerified(source.Domain)
 	var pTimeTime *time.Time
 	if source.Domain != nil {

@@ -28,6 +28,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("createdAt"); }
             set { BackingStore?.Set("createdAt", value); }
         }
+        /// <summary>The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EmailAddress? DefaultReplyTo
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress?>("defaultReplyTo"); }
+            set { BackingStore?.Set("defaultReplyTo", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EmailAddress DefaultReplyTo
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress>("defaultReplyTo"); }
+            set { BackingStore?.Set("defaultReplyTo", value); }
+        }
+#endif
         /// <summary>When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -259,6 +275,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
+                { "defaultReplyTo", n => { DefaultReplyTo = n.GetObjectValue<global::Sphericon.Generated.Models.EmailAddress>(global::Sphericon.Generated.Models.EmailAddress.CreateFromDiscriminatorValue); } },
                 { "discardedAt", n => { DiscardedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "dkimRecord", n => { DkimRecord = n.GetObjectValue<global::Sphericon.Generated.Models.DnsRecord>(global::Sphericon.Generated.Models.DnsRecord.CreateFromDiscriminatorValue); } },
                 { "dkimSelector", n => { DkimSelector = n.GetStringValue(); } },
@@ -283,6 +300,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailAddress>("defaultReplyTo", DefaultReplyTo);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("discardedAt", DiscardedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.DnsRecord>("dkimRecord", DkimRecord);
             writer.WriteStringValue("dkimSelector", DkimSelector);

@@ -14,6 +14,9 @@ namespace Sphericon;
 model UpdateSendingDomainInput {
   /** New DKIM selector */
   dkimSelector?: string;
+
+  /** New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257). */
+  defaultReplyTo?: EmailAddress | null;
 }
 
 /** A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */

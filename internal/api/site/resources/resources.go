@@ -1024,6 +1024,7 @@ type Converter interface {
 	// goverter:map Records.DKIM DkimRecord
 	// goverter:map Records.DMARC DmarcRecord
 	// goverter:map Domain Verified | sendingDomainVerified
+	// goverter:map Domain.DefaultReplyTo DefaultReplyTo | nilAddress
 	SendingDomainToResource(source sendingdomains.View) siteapi.SendingDomainResource
 	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []siteapi.SendingDomainEnvelope
@@ -2815,6 +2816,11 @@ type EventActions struct {
 
 // EventPropertyKeys are the property keys of an action's most recent Events.
 type EventPropertyKeys struct{ Keys []string }
+
+// nilAddress is a stored address that may be absent, null when it is.
+func nilAddress(v *emailaddress.Address) siteapi.NilEmailAddress {
+	return siteapi.NewNilEmailAddressFromPtr((*siteapi.EmailAddress)(v))
+}
 
 // nilAddressString is an address as a nullable string.
 func nilAddressString(v *emailaddress.Address) siteapi.NilString {

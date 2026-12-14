@@ -87,6 +87,7 @@ const (
 	Days                               = "days"
 	DecimalSeparator                   = "decimalSeparator"
 	DefaultCountry                     = "defaultCountry"
+	DefaultReplyTo                     = "defaultReplyTo"
 	Defaults                           = "defaults"
 	DeliveryState                      = "deliveryState"
 	Denied                             = "denied"

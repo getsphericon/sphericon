@@ -3789,6 +3789,10 @@ export type CreateSendingDomainInput = {
    * DKIM selector; defaults to "sphericon" when omitted
    */
   dkimSelector?: string;
+  /**
+   * The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
+   */
+  defaultReplyTo?: EmailAddress | null;
 };
 
 /**
@@ -7975,6 +7979,10 @@ export type SendingDomainResource = {
    * DKIM selector; the record host is "<selector>._domainkey.<domain>"
    */
   dkimSelector: string;
+  /**
+   * The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+   */
+  defaultReplyTo: EmailAddress | null;
   /**
    * Whether the domain is verified now: its DNS record was found
    */
@@ -18615,6 +18623,16 @@ export type UpdateSegmentInput = {
 };
 
 /**
+ * Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched.
+ */
+export type UpdateSiteSendingDomainInput = {
+  /**
+   * The default `Reply-To`: one bare address; `null` clears it
+   */
+  defaultReplyTo?: EmailAddress | null;
+};
+
+/**
  * Request body for updating a template
  */
 export type UpdateTemplateInput = {
@@ -28585,6 +28603,46 @@ export type SiteSendingDomainsGetResponses = {
 };
 
 export type SiteSendingDomainsGetResponse = SiteSendingDomainsGetResponses[keyof SiteSendingDomainsGetResponses];
+
+export type SiteSendingDomainsUpdateData = {
+  body: UpdateSiteSendingDomainInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sending-domains/{id}';
+};
+
+export type SiteSendingDomainsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingDomainsUpdateError = SiteSendingDomainsUpdateErrors[keyof SiteSendingDomainsUpdateErrors];
+
+export type SiteSendingDomainsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SendingDomainResource;
+};
+
+export type SiteSendingDomainsUpdateResponse = SiteSendingDomainsUpdateResponses[keyof SiteSendingDomainsUpdateResponses];
 
 export type SiteSendingDomainsVerifyData = {
   body?: never;

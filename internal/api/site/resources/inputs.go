@@ -409,7 +409,12 @@ type Inputs interface {
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector
+	// goverter:map DefaultReplyTo | nilEmailPtrIn
 	SendingDomainCreate(source *siteapi.CreateSendingDomainInput) sendingdomains.CreateInput
+	// The console edits the default Reply-To alone; the selector stays /api's.
+	// goverter:ignore Selector
+	// goverter:map DefaultReplyTo | nilEmailPatch
+	SendingDomainReplyToUpdate(source *siteapi.UpdateSiteSendingDomainInput) sendingdomains.UpdateInput
 
 	// goverter:map . Attributes
 	ContactCreate(source *siteapi.SiteCreateContactInput) contacts.CreateInput
@@ -654,6 +659,7 @@ func stringPtrIn(o siteapi.OptString) *string                         { return o
 func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
 func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return convert.KeyPtr[siteapi.EntityId](o) }
 func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
+func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string]  { return convert.StringPatch(o) }
 func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
 func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string             { return (*string)(o.Ptr()) }

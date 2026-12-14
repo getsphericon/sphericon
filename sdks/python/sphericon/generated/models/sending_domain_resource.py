@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .dns_record import DnsRecord
+    from .email_address import EmailAddress
     from .sending_domain_envelope import SendingDomainEnvelope
     from .timestamp import Timestamp
 
@@ -23,6 +24,8 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
+    # The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+    default_reply_to: Optional[EmailAddress] = None
     # When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
     discarded_at: Optional[Timestamp] = None
     # The required DKIM TXT record
@@ -69,15 +72,18 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .dns_record import DnsRecord
+        from .email_address import EmailAddress
         from .sending_domain_envelope import SendingDomainEnvelope
         from .timestamp import Timestamp
 
         from .dns_record import DnsRecord
+        from .email_address import EmailAddress
         from .sending_domain_envelope import SendingDomainEnvelope
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
+            "defaultReplyTo": lambda n : setattr(self, 'default_reply_to', n.get_object_value(EmailAddress)),
             "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_object_value(Timestamp)),
             "dkimRecord": lambda n : setattr(self, 'dkim_record', n.get_object_value(DnsRecord)),
             "dkimSelector": lambda n : setattr(self, 'dkim_selector', n.get_str_value()),
@@ -104,6 +110,7 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_datetime_value("createdAt", self.created_at)
+        writer.write_object_value("defaultReplyTo", self.default_reply_to)
         writer.write_object_value("discardedAt", self.discarded_at)
         writer.write_object_value("dkimRecord", self.dkim_record)
         writer.write_str_value("dkimSelector", self.dkim_selector)

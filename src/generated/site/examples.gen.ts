@@ -536,6 +536,7 @@ export function sendingDomainResourceExample() {
     id: '6001',
     domain: 'mail.example.com',
     dkimSelector: 'sphericon',
+    defaultReplyTo: 'help@example.com',
     verified: true,
     dkimRecord: {
       type: 'TXT',
@@ -669,6 +670,12 @@ export function updateRuleInputExample() {
 export function updateSegmentInputExample() {
   return {
     name: 'Loyal customers'
+  };
+}
+
+export function updateSiteSendingDomainInputExample() {
+  return {
+    defaultReplyTo: 'help@example.com'
   };
 }
 

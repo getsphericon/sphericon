@@ -73,6 +73,18 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
+     * Gets the defaultReplyTo property value. The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+     * @return EmailAddress|null
+    */
+    public function getDefaultReplyTo(): ?EmailAddress {
+        $val = $this->getBackingStore()->get('defaultReplyTo');
+        if (is_null($val) || $val instanceof EmailAddress) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'defaultReplyTo'");
+    }
+
+    /**
      * Gets the discardedAt property value. When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
      * @return Timestamp|null
     */
@@ -178,6 +190,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
         $o = $this;
         return  [
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
+            'defaultReplyTo' => fn(ParseNode $n) => $o->setDefaultReplyTo($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
             'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'dkimRecord' => fn(ParseNode $n) => $o->setDkimRecord($n->getObjectValue([DnsRecord::class, 'createFromDiscriminatorValue'])),
             'dkimSelector' => fn(ParseNode $n) => $o->setDkimSelector($n->getStringValue()),
@@ -273,6 +286,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
+        $writer->writeObjectValue('defaultReplyTo', $this->getDefaultReplyTo());
         $writer->writeObjectValue('discardedAt', $this->getDiscardedAt());
         $writer->writeObjectValue('dkimRecord', $this->getDkimRecord());
         $writer->writeStringValue('dkimSelector', $this->getDkimSelector());
@@ -312,6 +326,14 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function setCreatedAt(?DateTime $value): void {
         $this->getBackingStore()->set('createdAt', $value);
+    }
+
+    /**
+     * Sets the defaultReplyTo property value. The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+     * @param EmailAddress|null $value Value to set for the defaultReplyTo property.
+    */
+    public function setDefaultReplyTo(?EmailAddress $value): void {
+        $this->getBackingStore()->set('defaultReplyTo', $value);
     }
 
     /**

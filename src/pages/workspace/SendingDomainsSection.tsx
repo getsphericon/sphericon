@@ -1,6 +1,6 @@
 import { Button, Menu, Modal, Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
+import { IconListDetails, IconMailForward, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,12 +17,17 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSendingDomainsCreateMutation,
   siteSendingDomainsDeleteMutation,
+  siteSendingDomainsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   CreateSendingDomainInput,
   SendingDomainResource,
+  UpdateSiteSendingDomainInput,
 } from '../../generated/site/types.gen.ts'
-import { zCreateSendingDomainInput } from '../../generated/site/zod.gen.ts'
+import {
+  zCreateSendingDomainInput,
+  zUpdateSiteSendingDomainInput,
+} from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
@@ -43,6 +48,7 @@ function SendingDomainsTable({
   onVerified,
   verifying,
   onVerify,
+  onEditReplyTo,
   onDelete,
 }: {
   workspaceId: string
@@ -53,6 +59,7 @@ function SendingDomainsTable({
   onVerified: (domain: SendingDomainResource) => void
   verifying: boolean
   onVerify: (id: string) => void
+  onEditReplyTo: (record: SendingDomainResource) => void
   onDelete: (record: SendingDomainResource) => void
 }) {
   const { t } = useTranslation()
@@ -90,6 +97,12 @@ function SendingDomainsTable({
             cell: ({ row: { original: record } }) => <SendingDomainStatus record={record} />,
           },
           {
+            accessorKey: 'defaultReplyTo',
+            header: t(($) => $.settings.sendingDomains.replyToColumn),
+            cell: ({ row: { original: record } }) =>
+              record.defaultReplyTo ?? t(($) => $.settings.sendingDomains.replyToNone),
+          },
+          {
             id: 'actions',
             header: '',
             meta: { type: 'actions' },
@@ -111,6 +124,12 @@ function SendingDomainsTable({
                     onClick={() => onVerify(record.id)}
                   >
                     {t(($) => $.settings.sendingDomains.verify)}
+                  </Menu.Item>
+                  <Menu.Item
+                    leftSection={<IconMailForward size={16} />}
+                    onClick={() => onEditReplyTo(record)}
+                  >
+                    {t(($) => $.settings.sendingDomains.editReplyTo)}
                   </Menu.Item>
                   <Menu.Item leftSection={<IconTrash size={16} />} onClick={() => onDelete(record)}>
                     {t(($) => $.actions.delete)}
@@ -144,6 +163,7 @@ export function SendingDomainsSection({
 }) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<SendingDomainResource | null>(null)
+  const [replyToOf, setReplyToOf] = useState<SendingDomainResource | null>(null)
 
   const verifyMutation = useVerifySendingDomain()
 
@@ -173,9 +193,25 @@ export function SendingDomainsSection({
           }
           verifying={verifyMutation.isPending}
           onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+          onEditReplyTo={setReplyToOf}
           onDelete={(record) => deleteDomain(record.id, record.domain)}
         />
       </QueryBoundary>
+
+      <Modal
+        opened={replyToOf !== null}
+        onClose={() => setReplyToOf(null)}
+        title={t(($) => $.settings.sendingDomains.editReplyTo)}
+      >
+        {replyToOf ? (
+          <SendingDomainReplyToForm
+            key={replyToOf.id}
+            workspaceId={workspaceId}
+            record={replyToOf}
+            onDone={() => setReplyToOf(null)}
+          />
+        ) : null}
+      </Modal>
 
       <Modal
         opened={create.opened}
@@ -194,6 +230,14 @@ export function SendingDomainsSection({
   )
 }
 
+// What a new domain starts from: no default reply-to.
+const createDefaults: CreateSendingDomainInput = { domain: '', defaultReplyTo: null }
+
+// What the reply-to form starts from: the resource as /site reads it.
+function replyToDefaults(record: SendingDomainResource): UpdateSiteSendingDomainInput {
+  return { defaultReplyTo: record.defaultReplyTo }
+}
+
 // SendingDomainAdd adds a domain, sent as typed: the server trims and canonicalizes it (ADR 0206).
 // The records to publish open once it is added.
 function SendingDomainAdd({
@@ -205,7 +249,7 @@ function SendingDomainAdd({
 }) {
   const { t } = useTranslation()
   const form = useAppForm({
-    defaultValues: { domain: '' },
+    defaultValues: createDefaults,
     validators: {
       onDynamic: zCreateSendingDomainInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
@@ -237,8 +281,69 @@ function SendingDomainAdd({
             />
           )}
         </form.AppField>
+        <form.AppField name="defaultReplyTo">
+          {(field) => (
+            <field.NullableTextField
+              label={t(($) => $.settings.sendingDomains.replyToLabel)}
+              description={t(($) => $.settings.sendingDomains.replyToHint)}
+              placeholder="help@example.com"
+            />
+          )}
+        </form.AppField>
         <Button type="submit" loading={mutation.isPending}>
           {t(($) => $.settings.sendingDomains.create)}
+        </Button>
+      </Stack>
+    </SaveForm>
+  )
+}
+
+// SendingDomainReplyToForm edits the domain's default Reply-To; a blank clears it. It never touches
+// the domain's verification (ADR 0257).
+function SendingDomainReplyToForm({
+  workspaceId,
+  record,
+  onDone,
+}: {
+  workspaceId: string
+  record: SendingDomainResource
+  onDone: () => void
+}) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: replyToDefaults(record),
+    validators: {
+      onDynamic: zUpdateSiteSendingDomainInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
+  })
+  const mutation = useResourceMutation({
+    mutation: siteSendingDomainsUpdateMutation(),
+    successMessage: t(($) => $.settings.sendingDomains.replyToSaved),
+    errorTitle: t(($) => $.settings.sendingDomains.replyToError),
+    form,
+    onDone,
+  })
+  async function save(body: UpdateSiteSendingDomainInput) {
+    await mutation.mutateAsync({ path: { workspaceId, id: record.id }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="defaultReplyTo">
+          {(field) => (
+            <field.NullableTextField
+              label={t(($) => $.settings.sendingDomains.replyToLabel)}
+              description={t(($) => $.settings.sendingDomains.replyToHint)}
+              placeholder="help@example.com"
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.actions.save)}
         </Button>
       </Stack>
     </SaveForm>

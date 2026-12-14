@@ -109,6 +109,9 @@ type sendAs struct {
 	address       emailaddress.Address
 	name          string
 	sendingDomain string
+	// replyTo is the Reply-To the mail carries when the message names none: where the precedence
+	// of ADR 0257 is decided (emailAdapter.prepare).
+	replyTo emailaddress.Address
 }
 
 // sentFact is what a Channel's Events of a sent message say.

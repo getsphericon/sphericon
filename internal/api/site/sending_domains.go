@@ -40,6 +40,18 @@ func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.Sit
 	return new(mapper.SendingDomainToResource(d)), nil
 }
 
+// SiteSendingDomainsUpdate changes the default Reply-To of a sending domain; verification is untouched.
+func (h *Handlers) SiteSendingDomainsUpdate(ctx context.Context, req *siteapi.UpdateSiteSendingDomainInput, params siteapi.SiteSendingDomainsUpdateParams) (*siteapi.SendingDomainResource, error) {
+	s := workspaceScope(ctx)
+
+	id := resources.EntityKey(params.ID)
+	d, err := h.SendingDomains.Update(ctx, s, id, inputs.SendingDomainReplyToUpdate(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.SendingDomainToResource(d)), nil
+}
+
 // SiteSendingDomainsDelete deletes a sending domain for good (ADR 0049): it leaves the list. Live
 // sends from it refuse it with 409.
 func (h *Handlers) SiteSendingDomainsDelete(ctx context.Context, params siteapi.SiteSendingDomainsDeleteParams) error {

@@ -994,14 +994,6 @@ export const zControlGroupShare = z.int().gte(1).lte(20);
 export const zCountryCode = z.string().regex(/^[A-Z]{2}$/);
 
 /**
- * Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
- */
-export const zCreateSendingDomainInput = z.strictObject({
-  domain: z.string(),
-  dkimSelector: z.string().exactOptional()
-});
-
-/**
  * Request body for creating a webhook endpoint
  */
 export const zCreateWebhookInput = z.strictObject({
@@ -1118,6 +1110,15 @@ export const zDryRunHttpStepResult = z.object({
 });
 
 export const zEmailAddress = z.email().max(320);
+
+/**
+ * Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
+ */
+export const zCreateSendingDomainInput = z.strictObject({
+  domain: z.string(),
+  dkimSelector: z.string().exactOptional(),
+  defaultReplyTo: zEmailAddress.nullable().exactOptional()
+});
 
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
@@ -6773,6 +6774,7 @@ export const zSendingDomainResource = z.object({
   id: zEntityId,
   domain: z.string(),
   dkimSelector: z.string(),
+  defaultReplyTo: zEmailAddress.nullable(),
   verified: z.boolean(),
   lastCheckedAt: zTimestamp.nullable(),
   verifiedAt: zTimestamp.nullable(),
@@ -8129,6 +8131,13 @@ export const zUpdateIntegrationInput = z.object({
   preset: z.string().nullable().exactOptional(),
   params: zJsonObject.exactOptional(),
   retireSecrets: z.boolean().exactOptional()
+});
+
+/**
+ * Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched.
+ */
+export const zUpdateSiteSendingDomainInput = z.strictObject({
+  defaultReplyTo: zEmailAddress.nullable().exactOptional()
 });
 
 /**
@@ -12617,6 +12626,18 @@ export const zSiteSendingDomainsGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSendingDomainsGetResponse = zSendingDomainResource;
+
+export const zSiteSendingDomainsUpdateBody = zUpdateSiteSendingDomainInput;
+
+export const zSiteSendingDomainsUpdatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingDomainsUpdateResponse = zSendingDomainResource;
 
 export const zSiteSendingDomainsVerifyPath = z.object({
   workspaceId: zEntityId,

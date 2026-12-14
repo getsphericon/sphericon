@@ -74,3 +74,29 @@ func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, from emailaddress.A
 	}
 	return &messaging.DKIMKey{Domain: row.Domain, Selector: row.DkimSelector, Signer: key}, nil
 }
+
+// DefaultReplyTo is the default Reply-To of the Workspace's verified Sending domain matching the
+// From address exactly (ADR 0257), "" when the From has no verified domain or the domain sets none.
+// The send path reads it after the message is rendered, as the last source of its Reply-To.
+func (*Module) DefaultReplyTo(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (emailaddress.Address, error) {
+	domain := from.Domain()
+	if domain == "" {
+		return "", nil
+	}
+	row, err := s.SendingDomain().Query().
+		Where(
+			sendingdomain.Domain(domain),
+			Verified(),
+		).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("sendingdomains: read default reply-to of %s: %w", domain, err)
+	}
+	if row.DefaultReplyTo == nil {
+		return "", nil
+	}
+	return *row.DefaultReplyTo, nil
+}

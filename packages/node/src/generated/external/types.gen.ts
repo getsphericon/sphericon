@@ -4585,6 +4585,10 @@ export type CreateSendingDomainInput = {
    * DKIM selector; defaults to "sphericon" when omitted
    */
   dkimSelector?: string;
+  /**
+   * The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
+   */
+  defaultReplyTo?: EmailAddress | null;
 };
 
 /**
@@ -10720,6 +10724,10 @@ export type SendingDomainResource = {
    */
   dkimSelector: string;
   /**
+   * The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+   */
+  defaultReplyTo: EmailAddress | null;
+  /**
    * Whether the domain is verified now: its DNS record was found
    */
   verified: boolean;
@@ -13476,6 +13484,10 @@ export type UpdateSendingDomainInput = {
    * New DKIM selector
    */
   dkimSelector?: string;
+  /**
+   * New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).
+   */
+  defaultReplyTo?: EmailAddress | null;
 };
 
 /**

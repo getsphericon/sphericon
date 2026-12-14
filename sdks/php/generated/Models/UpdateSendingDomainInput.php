@@ -44,6 +44,18 @@ class UpdateSendingDomainInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the defaultReplyTo property value. New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).
+     * @return EmailAddress|null
+    */
+    public function getDefaultReplyTo(): ?EmailAddress {
+        $val = $this->getBackingStore()->get('defaultReplyTo');
+        if (is_null($val) || $val instanceof EmailAddress) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'defaultReplyTo'");
+    }
+
+    /**
      * Gets the dkimSelector property value. New DKIM selector
      * @return string|null
     */
@@ -62,6 +74,7 @@ class UpdateSendingDomainInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'defaultReplyTo' => fn(ParseNode $n) => $o->setDefaultReplyTo($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
             'dkimSelector' => fn(ParseNode $n) => $o->setDkimSelector($n->getStringValue()),
         ];
     }
@@ -71,6 +84,7 @@ class UpdateSendingDomainInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('defaultReplyTo', $this->getDefaultReplyTo());
         $writer->writeStringValue('dkimSelector', $this->getDkimSelector());
     }
 
@@ -80,6 +94,14 @@ class UpdateSendingDomainInput implements BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the defaultReplyTo property value. New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).
+     * @param EmailAddress|null $value Value to set for the defaultReplyTo property.
+    */
+    public function setDefaultReplyTo(?EmailAddress $value): void {
+        $this->getBackingStore()->set('defaultReplyTo', $value);
     }
 
     /**

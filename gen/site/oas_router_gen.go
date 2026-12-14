@@ -276,6 +276,9 @@ var (
 	rn244AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
+	rn246AllowedHeaders = map[string]string{
+		"PATCH": "Content-Type",
+	}
 	rn313AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
@@ -7079,12 +7082,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														args[0],
 														args[1],
 													}, elemIsEscaped, w, r)
+												case "PATCH":
+													s.handleSiteSendingDomainsUpdateRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
 												default:
 													s.notAllowed(w, r, notAllowedParams{
-														allowedMethods: "DELETE,GET",
-														allowedHeaders: nil,
+														allowedMethods: "DELETE,GET,PATCH",
+														allowedHeaders: rn246AllowedHeaders,
 														acceptPost:     "",
-														acceptPatch:    "",
+														acceptPatch:    "application/json",
 													})
 												}
 
@@ -14511,6 +14519,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													r.name = SiteSendingDomainsGetOperation
 													r.summary = ""
 													r.operationID = "SiteSendingDomains_get"
+													r.operationGroup = ""
+													r.pathPattern = "/workspaces/{workspaceId}/sending-domains/{id}"
+													r.args = args
+													r.count = 2
+													return r, true
+												case "PATCH":
+													r.name = SiteSendingDomainsUpdateOperation
+													r.summary = ""
+													r.operationID = "SiteSendingDomains_update"
 													r.operationGroup = ""
 													r.pathPattern = "/workspaces/{workspaceId}/sending-domains/{id}"
 													r.args = args

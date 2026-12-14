@@ -5,6 +5,7 @@ import {
   handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsDelete,
   handleSiteSendingDomainsList,
+  handleSiteSendingDomainsUpdate,
   handleSiteSendingDomainsVerify,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
@@ -35,6 +36,7 @@ function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResourc
     id: testId(1),
     domain: 'mail.acme.com',
     dkimSelector: 'om1',
+    defaultReplyTo: null,
     verified: false,
     dkimRecord: { type: 'TXT', host: 'om1._domainkey.mail.acme.com', value: 'v=DKIM1; p=KEY' },
     dmarcRecord: { type: 'TXT', host: '_dmarc.mail.acme.com', value: 'v=DMARC1; p=none' },
@@ -148,7 +150,7 @@ test('adds a domain', async () => {
   await dialog.getByRole('button', { name: 'Add sending domain' }).click()
 
   // The domain goes as typed: the server trims it.
-  await expect.poll(() => bodies).toEqual([{ domain: ' mail.acme.com ' }])
+  await expect.poll(() => bodies).toEqual([{ domain: ' mail.acme.com ', defaultReplyTo: null }])
 })
 
 test('waits for the check, then says the domain is verified', async () => {
@@ -414,4 +416,72 @@ test("says no email integration sends the domain's mail when there is none", asy
   await expect
     .element(screen.getByText("No email integration sends this domain's mail yet"))
     .toBeInTheDocument()
+})
+
+test('shows each domain’s default reply-to, or that it has none', async () => {
+  worker.use(
+    list([
+      domain({ defaultReplyTo: 'help@acme.com' }),
+      domain({ id: testId(2), domain: 'b.acme.com' }),
+    ]),
+  )
+  const { screen } = await renderDomains()
+
+  await expect.element(screen.getByText('help@acme.com', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('None', { exact: true })).toBeInTheDocument()
+})
+
+test('adds a domain with its default reply-to', async () => {
+  const bodies: unknown[] = []
+  worker.use(list([]), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
+  const { screen } = await renderDomains()
+
+  await screen.getByRole('button', { name: 'Add sending domain' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Domain/).fill('mail.acme.com')
+  await dialog.getByLabelText('Default reply-to').fill('help@acme.com')
+  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ domain: 'mail.acme.com', defaultReplyTo: 'help@acme.com' }])
+})
+
+test('a manager sets the default reply-to and clears it again', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    list([domain({ defaultReplyTo: 'old@acme.com' })]),
+    handleSiteSendingDomainsUpdate(recording(bodies, domain())),
+  )
+  const { screen } = await renderDomains()
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Edit reply-to' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText('Default reply-to').fill('new@acme.com')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toEqual([{ defaultReplyTo: 'new@acme.com' }])
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Edit reply-to' }).click()
+  await screen.getByRole('dialog').getByLabelText('Default reply-to').fill('')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ defaultReplyTo: 'new@acme.com' }, { defaultReplyTo: null }])
+})
+
+test('an address that is not valid shows the field’s error and sends nothing', async () => {
+  const bodies: unknown[] = []
+  worker.use(list([domain()]), handleSiteSendingDomainsUpdate(recording(bodies, domain())))
+  const { screen } = await renderDomains()
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Edit reply-to' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText('Default reply-to').fill('not an address')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(dialog.getByText(/email/i).first()).toBeInTheDocument()
+  expect(bodies).toEqual([])
 })

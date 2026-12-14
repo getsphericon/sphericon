@@ -44,6 +44,18 @@ class CreateSendingDomainInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the defaultReplyTo property value. The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
+     * @return EmailAddress|null
+    */
+    public function getDefaultReplyTo(): ?EmailAddress {
+        $val = $this->getBackingStore()->get('defaultReplyTo');
+        if (is_null($val) || $val instanceof EmailAddress) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'defaultReplyTo'");
+    }
+
+    /**
      * Gets the dkimSelector property value. DKIM selector; defaults to "sphericon" when omitted
      * @return string|null
     */
@@ -74,6 +86,7 @@ class CreateSendingDomainInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'defaultReplyTo' => fn(ParseNode $n) => $o->setDefaultReplyTo($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
             'dkimSelector' => fn(ParseNode $n) => $o->setDkimSelector($n->getStringValue()),
             'domain' => fn(ParseNode $n) => $o->setDomain($n->getStringValue()),
         ];
@@ -84,6 +97,7 @@ class CreateSendingDomainInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('defaultReplyTo', $this->getDefaultReplyTo());
         $writer->writeStringValue('dkimSelector', $this->getDkimSelector());
         $writer->writeStringValue('domain', $this->getDomain());
     }
@@ -94,6 +108,14 @@ class CreateSendingDomainInput implements BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the defaultReplyTo property value. The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
+     * @param EmailAddress|null $value Value to set for the defaultReplyTo property.
+    */
+    public function setDefaultReplyTo(?EmailAddress $value): void {
+        $this->getBackingStore()->set('defaultReplyTo', $value);
     }
 
     /**

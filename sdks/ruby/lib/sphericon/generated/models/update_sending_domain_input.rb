@@ -13,6 +13,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).
+        def default_reply_to
+          @backing_store.get("defaultReplyTo")
+        end
+
+        def default_reply_to=(value)
+          @backing_store.set("defaultReplyTo", value)
+        end
+
         # New DKIM selector
         def dkim_selector
           @backing_store.get("dkimSelector")
@@ -41,6 +50,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "defaultReplyTo" => ->(n) { @backing_store.set("defaultReplyTo", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailAddress.create_from_discriminator_value(pn) })) },
             "dkimSelector" => ->(n) { @backing_store.set("dkimSelector", n.get_string_value) }
           }
         end
@@ -51,6 +61,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_object_value("defaultReplyTo", @backing_store.get("defaultReplyTo"))
           writer.write_string_value("dkimSelector", @backing_store.get("dkimSelector"))
         end
       end

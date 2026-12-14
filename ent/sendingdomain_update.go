@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // SendingDomainUpdate is the builder for updating SendingDomain entities.
@@ -169,6 +170,26 @@ func (_u *SendingDomainUpdate) SetNillableVerificationLostAt(v *time.Time) *Send
 // ClearVerificationLostAt clears the value of the "verification_lost_at" field.
 func (_u *SendingDomainUpdate) ClearVerificationLostAt() *SendingDomainUpdate {
 	_u.mutation.ClearVerificationLostAt()
+	return _u
+}
+
+// SetDefaultReplyTo sets the "default_reply_to" field.
+func (_u *SendingDomainUpdate) SetDefaultReplyTo(v emailaddress.Address) *SendingDomainUpdate {
+	_u.mutation.SetDefaultReplyTo(v)
+	return _u
+}
+
+// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
+func (_u *SendingDomainUpdate) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainUpdate {
+	if v != nil {
+		_u.SetDefaultReplyTo(*v)
+	}
+	return _u
+}
+
+// ClearDefaultReplyTo clears the value of the "default_reply_to" field.
+func (_u *SendingDomainUpdate) ClearDefaultReplyTo() *SendingDomainUpdate {
+	_u.mutation.ClearDefaultReplyTo()
 	return _u
 }
 
@@ -368,6 +389,12 @@ func (_u *SendingDomainUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.VerificationLostAtCleared() {
 		_spec.ClearField(sendingdomain.FieldVerificationLostAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DefaultReplyTo(); ok {
+		_spec.SetField(sendingdomain.FieldDefaultReplyTo, field.TypeString, value)
+	}
+	if _u.mutation.DefaultReplyToCleared() {
+		_spec.ClearField(sendingdomain.FieldDefaultReplyTo, field.TypeString)
 	}
 	if value, ok := _u.mutation.DmarcCheckedAt(); ok {
 		_spec.SetField(sendingdomain.FieldDmarcCheckedAt, field.TypeTime, value)
@@ -587,6 +614,26 @@ func (_u *SendingDomainUpdateOne) SetNillableVerificationLostAt(v *time.Time) *S
 // ClearVerificationLostAt clears the value of the "verification_lost_at" field.
 func (_u *SendingDomainUpdateOne) ClearVerificationLostAt() *SendingDomainUpdateOne {
 	_u.mutation.ClearVerificationLostAt()
+	return _u
+}
+
+// SetDefaultReplyTo sets the "default_reply_to" field.
+func (_u *SendingDomainUpdateOne) SetDefaultReplyTo(v emailaddress.Address) *SendingDomainUpdateOne {
+	_u.mutation.SetDefaultReplyTo(v)
+	return _u
+}
+
+// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
+func (_u *SendingDomainUpdateOne) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainUpdateOne {
+	if v != nil {
+		_u.SetDefaultReplyTo(*v)
+	}
+	return _u
+}
+
+// ClearDefaultReplyTo clears the value of the "default_reply_to" field.
+func (_u *SendingDomainUpdateOne) ClearDefaultReplyTo() *SendingDomainUpdateOne {
+	_u.mutation.ClearDefaultReplyTo()
 	return _u
 }
 
@@ -816,6 +863,12 @@ func (_u *SendingDomainUpdateOne) sqlSave(ctx context.Context) (_node *SendingDo
 	}
 	if _u.mutation.VerificationLostAtCleared() {
 		_spec.ClearField(sendingdomain.FieldVerificationLostAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DefaultReplyTo(); ok {
+		_spec.SetField(sendingdomain.FieldDefaultReplyTo, field.TypeString, value)
+	}
+	if _u.mutation.DefaultReplyToCleared() {
+		_spec.ClearField(sendingdomain.FieldDefaultReplyTo, field.TypeString)
 	}
 	if value, ok := _u.mutation.DmarcCheckedAt(); ok {
 		_spec.SetField(sendingdomain.FieldDmarcCheckedAt, field.TypeTime, value)

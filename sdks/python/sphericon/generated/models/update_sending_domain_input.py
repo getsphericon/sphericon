@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import Parsable, ParseNode, SerializationW
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .email_address import EmailAddress
+
 @dataclass
 class UpdateSendingDomainInput(BackedModel, Parsable):
     """
@@ -13,6 +16,8 @@ class UpdateSendingDomainInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).
+    default_reply_to: Optional[EmailAddress] = None
     # New DKIM selector
     dkim_selector: Optional[str] = None
     
@@ -32,7 +37,12 @@ class UpdateSendingDomainInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .email_address import EmailAddress
+
+        from .email_address import EmailAddress
+
         fields: dict[str, Callable[[Any], None]] = {
+            "defaultReplyTo": lambda n : setattr(self, 'default_reply_to', n.get_object_value(EmailAddress)),
             "dkimSelector": lambda n : setattr(self, 'dkim_selector', n.get_str_value()),
         }
         return fields
@@ -45,6 +55,7 @@ class UpdateSendingDomainInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("defaultReplyTo", self.default_reply_to)
         writer.write_str_value("dkimSelector", self.dkim_selector)
     
 

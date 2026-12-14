@@ -14206,6 +14206,9 @@ type CreateSendingDomainInput struct {
 	Domain string `json:"domain"`
 	// DKIM selector; defaults to "sphericon" when omitted.
 	DkimSelector OptString `json:"dkimSelector"`
+	// The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted
+	// or null, the domain has none.
+	DefaultReplyTo OptNilEmailAddress `json:"defaultReplyTo"`
 }
 
 // GetDomain returns the value of Domain.
@@ -14218,6 +14221,11 @@ func (s *CreateSendingDomainInput) GetDkimSelector() OptString {
 	return s.DkimSelector
 }
 
+// GetDefaultReplyTo returns the value of DefaultReplyTo.
+func (s *CreateSendingDomainInput) GetDefaultReplyTo() OptNilEmailAddress {
+	return s.DefaultReplyTo
+}
+
 // SetDomain sets the value of Domain.
 func (s *CreateSendingDomainInput) SetDomain(val string) {
 	s.Domain = val
@@ -14226,6 +14234,11 @@ func (s *CreateSendingDomainInput) SetDomain(val string) {
 // SetDkimSelector sets the value of DkimSelector.
 func (s *CreateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
+}
+
+// SetDefaultReplyTo sets the value of DefaultReplyTo.
+func (s *CreateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
+	s.DefaultReplyTo = val
 }
 
 // Request body for creating a webhook endpoint.
@@ -22909,6 +22922,72 @@ func NewNilDestinationSuppressionFromPtr(v *DestinationSuppression) NilDestinati
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilDestinationSuppression) Ptr() *DestinationSuppression {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEmailAddress returns new NilEmailAddress with value set to v.
+func NewNilEmailAddress(v EmailAddress) NilEmailAddress {
+	return NilEmailAddress{
+		Value: v,
+	}
+}
+
+// NilEmailAddress is nullable EmailAddress.
+type NilEmailAddress struct {
+	Value EmailAddress
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailAddress) SetTo(v EmailAddress) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailAddress) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailAddress) SetToNull() {
+	o.Null = true
+	var v EmailAddress
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailAddress) Get() (v EmailAddress, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailAddress) Or(d EmailAddress) EmailAddress {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailAddressFromPtr returns new NilEmailAddress with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailAddressFromPtr(v *EmailAddress) NilEmailAddress {
+	if v == nil {
+		return NilEmailAddress{
+			Null: true,
+		}
+	}
+	return NewNilEmailAddress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailAddress) Ptr() *EmailAddress {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -38251,6 +38330,9 @@ type SendingDomainResource struct {
 	Domain string `json:"domain"`
 	// DKIM selector; the record host is "._domainkey.".
 	DkimSelector string `json:"dkimSelector"`
+	// The default `Reply-To` every email from the domain carries unless the message names its own; null =
+	// none (ADR 0257). Changing it does not touch verification.
+	DefaultReplyTo NilEmailAddress `json:"defaultReplyTo"`
 	// Whether the domain is verified now: its DNS record was found.
 	Verified bool `json:"verified"`
 	// When the DNS record was most recently checked (null = never).
@@ -38297,6 +38379,11 @@ func (s *SendingDomainResource) GetDomain() string {
 // GetDkimSelector returns the value of DkimSelector.
 func (s *SendingDomainResource) GetDkimSelector() string {
 	return s.DkimSelector
+}
+
+// GetDefaultReplyTo returns the value of DefaultReplyTo.
+func (s *SendingDomainResource) GetDefaultReplyTo() NilEmailAddress {
+	return s.DefaultReplyTo
 }
 
 // GetVerified returns the value of Verified.
@@ -38372,6 +38459,11 @@ func (s *SendingDomainResource) SetDomain(val string) {
 // SetDkimSelector sets the value of DkimSelector.
 func (s *SendingDomainResource) SetDkimSelector(val string) {
 	s.DkimSelector = val
+}
+
+// SetDefaultReplyTo sets the value of DefaultReplyTo.
+func (s *SendingDomainResource) SetDefaultReplyTo(val NilEmailAddress) {
+	s.DefaultReplyTo = val
 }
 
 // SetVerified sets the value of Verified.
@@ -69390,6 +69482,23 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched.
+// Ref: #/components/schemas/UpdateSiteSendingDomainInput
+type UpdateSiteSendingDomainInput struct {
+	// The default `Reply-To`: one bare address; `null` clears it.
+	DefaultReplyTo OptNilEmailAddress `json:"defaultReplyTo"`
+}
+
+// GetDefaultReplyTo returns the value of DefaultReplyTo.
+func (s *UpdateSiteSendingDomainInput) GetDefaultReplyTo() OptNilEmailAddress {
+	return s.DefaultReplyTo
+}
+
+// SetDefaultReplyTo sets the value of DefaultReplyTo.
+func (s *UpdateSiteSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
+	s.DefaultReplyTo = val
 }
 
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.
