@@ -81,8 +81,9 @@ _Avoid_: Language, lang
 A workspace-defined, typed, named attribute on the Contact, beyond the core fields
 (the alias keys, name, time zone, country, **Contact locale**, birthday, city, avatar). The one attribute concept — there is no separate,
 schemaless "trait". An unknown key arriving through the API or an import is
-_auto-created_ as a Custom field with an inferred type (declared-by-use); one from Identify through
-the public collect key is dropped, since that key defines none. It is a
+_auto-created_ as a Custom field with an inferred type (declared-by-use), and so is one from an
+Identify through an Event source declared to receive only server-side sources; one from any other
+Identify is dropped, since a browser's word defines none. It is a
 first-class, typed, renameable definition from the first sight, not an anonymous bag of
 keys — so the Segment builder always has a real, governed field list to offer. Its key never
 changes; a person may later change its name and its type (a **retype**), which reinterprets the stored
@@ -145,8 +146,9 @@ Events onto the Contact, so pre-identify behavior becomes visible to segmentatio
 Contact the Orders those Events recorded with no Contact, their revenue and credit unchanged. Through the
 public collect key it is a **claim**: it finds or creates the Contact, gives one that exists only
 what it lacks and no alias key, binds only a Visitor that is anonymous or already that Contact's,
-and hands over no Binding. It is **proven** when it carries an **Identity token**: then it fills
-alias keys, overwrites core attributes and moves the Visitor with its Bindings.
+and hands over no Binding. It is **proven** when its sender is: when it carries an **Identity
+token**, or arrives through an Event source declared to receive only server-side sources. A proven
+Identify fills alias keys, overwrites core attributes and moves the Visitor with its Bindings.
 _Avoid_: Alias, merge, reconcile
 
 **Identity token**:

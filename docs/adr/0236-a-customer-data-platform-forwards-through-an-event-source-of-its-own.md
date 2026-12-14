@@ -8,6 +8,10 @@ build: [2481, 2474, 2475, 2476, 2477, 2478, 2479, 2480]
 > Amends [[0044-history-arrives-as-a-backfill-and-a-live-event-never-claims-to-be-old]]: an Event an
 > Event source receives after the live window is recorded as a Backfill, not refused. Amends the
 > glossary's **Key**: a Key may travel in a header, and stays a Key.
+>
+> **Amended by [[0258-a-server-only-event-sources-identify-declares-custom-fields-by-use]]:** an
+> Identify through a server-only Event source declares the Custom fields it names, and an
+> Identify's traits are its `traits`, else its `context.traits`.
 
 A Workspace that already collects its Events in a customer data platform (Segment, RudderStack)
 could reach sphericon only through the platform's generic webhook and a transformation the customer
