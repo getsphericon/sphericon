@@ -35,8 +35,8 @@ func accept(t *testing.T, env *testhelper.TestEnv, action, orderID, dedupID stri
 	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, VisitorID: "lines-visitor", Action: action, Properties: props, DedupID: dedupID}
 	m := testhelper.Module[*orders.Module](env)
 	scoped := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: the intake accepts the repeat or refuses it
 	return env.Bus.WithinCollectionTx(t.Context(), scoped, func(ts *ent.Scoped) error {
+		// test writes: the intake is the operation under test: every caller asserts that it accepts the repeat or refuses it
 		return m.AcceptIn(t.Context(), ts, ev, func(context.Context) error { return nil })
 	})
 }
