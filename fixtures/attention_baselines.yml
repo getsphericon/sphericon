@@ -46,3 +46,8 @@
   workspace_id: 1050100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# JtAttnDomain observed its subscribed endpoint a day ago and stored no item.
+- id: 1080010
+  workspace_id: 1080010
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

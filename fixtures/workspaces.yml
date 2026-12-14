@@ -4072,3 +4072,31 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# JtAttnDomain: a Workspace with a postal address and a verified Sending domain, and an endpoint subscribed to Needs attention that observed
+# it a day ago, before any item (internal/jobs attention_test.go, TestAttentionReceiverSeesDomainLossAndRecovery).
+- id: 1080010 # fixture: JtAttnDomain
+  revision: 1
+  name: JtAttnDomain
+  collect_key: omck_test_jtattndomain_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# ErasedReturn: a Workspace whose two Contacts were erased, leaving an Erasure each, one the Suppression of its address and the other an
+# Unsubscribe of the Broadcasts alone, so a returning Visitor's Identify finds neither Contact (collect_identify_after_erasure_test.go).
+- id: 1080020 # fixture: ErasedReturn
+  revision: 1
+  name: Erased return
+  collect_key: omck_test_erasedreturn_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

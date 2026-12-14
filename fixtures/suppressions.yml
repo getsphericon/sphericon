@@ -473,3 +473,11 @@
   workspace_id: 904200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ErasedReturn: the Suppression of an erased Contact's address, which outlived its Erasure (no Contact holds it now).
+- id: 1080021 # fixture: SuppressionErasedReturn
+  channel: email
+  destination: erin@erasedreturn.test
+  reason: bounce
+  workspace_id: 1080020
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'

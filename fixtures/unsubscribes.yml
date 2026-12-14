@@ -695,3 +695,11 @@
   workspace_id: 1
   created_at: '{{daysAgo 14}}'
   updated_at: '{{daysAgo 14}}'
+# ErasedReturn: an erased Contact's opt-out of the Broadcasts, which outlived its Erasure with no Suppression beside it.
+- id: 1080022 # fixture: UnsubscribeErasedReturnOptedOut
+  channel: email
+  destination: opted-out-erin@erasedreturn.test
+  sending_source: broadcasts
+  workspace_id: 1080020
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'

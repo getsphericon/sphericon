@@ -937,6 +937,12 @@ const (
 	AutomationJeNewYorkWaitUntilDateName = "Je new york wait until a date"
 	// AutomationJeNewYorkWaitUntilDateVersionID is from fixtures/automation_versions.
 	AutomationJeNewYorkWaitUntilDateVersionID = 913030
+	// AutomationJeNewYorkWaitUntilReportID is from fixtures/automations.
+	AutomationJeNewYorkWaitUntilReportID = 1080001
+	// AutomationJeNewYorkWaitUntilReportName is from fixtures/automations.
+	AutomationJeNewYorkWaitUntilReportName = "Je new york wait until report"
+	// AutomationJeNewYorkWaitUntilReportVersionID is from fixtures/automation_versions.
+	AutomationJeNewYorkWaitUntilReportVersionID = 1080001
 	// AutomationJlAwaitClickID is from fixtures/automations.
 	AutomationJlAwaitClickID = 922010
 	// AutomationJlAwaitClickName is from fixtures/automations.
@@ -1957,6 +1963,14 @@ const (
 	AutomationRunJcSmsHiThenTagTessID = 928020
 	// AutomationRunJcWindowAutoHiThenTagTessID is from fixtures/automation_runs.
 	AutomationRunJcWindowAutoHiThenTagTessID = 928040
+	// AutomationRunJeNewYorkWaitUntilReportNoFieldID is from fixtures/automation_runs.
+	AutomationRunJeNewYorkWaitUntilReportNoFieldID = 1080003
+	// AutomationRunJeNewYorkWaitUntilReportTrialBeyondID is from fixtures/automation_runs.
+	AutomationRunJeNewYorkWaitUntilReportTrialBeyondID = 1080004
+	// AutomationRunJeNewYorkWaitUntilReportTrialPastAgainID is from fixtures/automation_runs.
+	AutomationRunJeNewYorkWaitUntilReportTrialPastAgainID = 1080002
+	// AutomationRunJeNewYorkWaitUntilReportTrialPastID is from fixtures/automation_runs.
+	AutomationRunJeNewYorkWaitUntilReportTrialPastID = 1080001
 	// AutomationRunJlTgBobHelloID is from fixtures/automation_runs.
 	AutomationRunJlTgBobHelloID = 922103
 	// AutomationRunJlTgBobThenEmailID is from fixtures/automation_runs.
@@ -2083,6 +2097,8 @@ const (
 	AutomationRunJtTelegramJobsWelcomeBackBobID = 919417
 	// AutomationRunJtTelegramOverLimitLongNameID is from fixtures/automation_runs.
 	AutomationRunJtTelegramOverLimitLongNameID = 911102
+	// AutomationRunLacunaSmsCartMovedID is from fixtures/automation_runs.
+	AutomationRunLacunaSmsCartMovedID = 1080000
 	// AutomationRunMeridianArchivedFailedID is from fixtures/automation_runs.
 	AutomationRunMeridianArchivedFailedID = 7404
 	// AutomationRunMeridianEnrolledID is from fixtures/automation_runs.
@@ -7245,6 +7261,16 @@ const (
 	ErasedID = 904200
 	// ErasedName is from fixtures/workspaces.
 	ErasedName = "Erased"
+	// ErasedReturnCollectKey is from fixtures/workspaces.
+	ErasedReturnCollectKey = "omck_test_erasedreturn_collect_key"
+	// ErasedReturnID is from fixtures/workspaces.
+	ErasedReturnID = 1080020
+	// ErasedReturnName is from fixtures/workspaces.
+	ErasedReturnName = "Erased return"
+	// ErasureErasedReturnOptedOutID is from fixtures/erasures.
+	ErasureErasedReturnOptedOutID = 1080022
+	// ErasureErasedReturnSuppressedID is from fixtures/erasures.
+	ErasureErasedReturnSuppressedID = 1080021
 	// EventAcmeReportViewNewestAction is from fixtures/events.
 	EventAcmeReportViewNewestAction = "report_view"
 	// EventAcmeReportViewNewestID is from fixtures/events.
@@ -11327,6 +11353,12 @@ const (
 	JournalOtherWorkspaceID = 81006
 	// JournalOtherWorkspaceName is from fixtures/event_journal_entries.
 	JournalOtherWorkspaceName = "inspection.example"
+	// JtAttnDomainCollectKey is from fixtures/workspaces.
+	JtAttnDomainCollectKey = "omck_test_jtattndomain_collect_key"
+	// JtAttnDomainID is from fixtures/workspaces.
+	JtAttnDomainID = 1080010
+	// JtAttnDomainName is from fixtures/workspaces.
+	JtAttnDomainName = "JtAttnDomain"
 	// JtAttnHeldCollectKey is from fixtures/workspaces.
 	JtAttnHeldCollectKey = "omck_test_jtattnheld_collect_key"
 	// JtAttnHeldID is from fixtures/workspaces.
@@ -12095,6 +12127,10 @@ const (
 	OutboundEmporiumWithdrawnBroadcastDestination = "withdrawn@emporiumwithdrawn.test"
 	// OutboundEmporiumWithdrawnBroadcastID is from fixtures/outbound_messages.
 	OutboundEmporiumWithdrawnBroadcastID = 1040000
+	// OutboundLacunaSmsCartMovedDestination is from fixtures/outbound_messages.
+	OutboundLacunaSmsCartMovedDestination = "+16175557743"
+	// OutboundLacunaSmsCartMovedID is from fixtures/outbound_messages.
+	OutboundLacunaSmsCartMovedID = 1080000
 	// OutboundLacunaSmsDeliveryAdaDestination is from fixtures/outbound_messages.
 	OutboundLacunaSmsDeliveryAdaDestination = "+16175557740"
 	// OutboundLacunaSmsDeliveryAdaID is from fixtures/outbound_messages.
@@ -14327,6 +14363,10 @@ const (
 	SendingDomainJlWaitUntilDomain = "codebasics.dev"
 	// SendingDomainJlWaitUntilID is from fixtures/sending_domains.
 	SendingDomainJlWaitUntilID = 922000
+	// SendingDomainJtAttnDomainDomain is from fixtures/sending_domains.
+	SendingDomainJtAttnDomainDomain = "jtattndomain.example.com"
+	// SendingDomainJtAttnDomainID is from fixtures/sending_domains.
+	SendingDomainJtAttnDomainID = 1080010
 	// SendingDomainJtAttnHeldDomain is from fixtures/sending_domains.
 	SendingDomainJtAttnHeldDomain = "codebasics.dev"
 	// SendingDomainJtAttnHeldID is from fixtures/sending_domains.
@@ -15143,6 +15183,10 @@ const (
 	SuppressionErasedExporterSmsDestination = "+14155559201"
 	// SuppressionErasedExporterSmsID is from fixtures/suppressions.
 	SuppressionErasedExporterSmsID = 913800
+	// SuppressionErasedReturnDestination is from fixtures/suppressions.
+	SuppressionErasedReturnDestination = "erin@erasedreturn.test"
+	// SuppressionErasedReturnID is from fixtures/suppressions.
+	SuppressionErasedReturnID = 1080021
 	// SuppressionErasedTexterSmsDestination is from fixtures/suppressions.
 	SuppressionErasedTexterSmsDestination = "+14155559200"
 	// SuppressionErasedTexterSmsID is from fixtures/suppressions.
@@ -16323,6 +16367,10 @@ const (
 	UnsubscribeErasedExporterSmsDestination = "+14155559201"
 	// UnsubscribeErasedExporterSmsID is from fixtures/unsubscribes.
 	UnsubscribeErasedExporterSmsID = 913800
+	// UnsubscribeErasedReturnOptedOutDestination is from fixtures/unsubscribes.
+	UnsubscribeErasedReturnOptedOutDestination = "opted-out-erin@erasedreturn.test"
+	// UnsubscribeErasedReturnOptedOutID is from fixtures/unsubscribes.
+	UnsubscribeErasedReturnOptedOutID = 1080022
 	// UnsubscribeErasedStampedBroadcastsDestination is from fixtures/unsubscribes.
 	UnsubscribeErasedStampedBroadcastsDestination = "erased.stamped@example.com"
 	// UnsubscribeErasedStampedBroadcastsID is from fixtures/unsubscribes.
@@ -16775,6 +16823,10 @@ const (
 	WebhookJcPostlessObservedID = 928000
 	// WebhookJcPostlessObservedURL is from fixtures/webhook_endpoints.
 	WebhookJcPostlessObservedURL = "https://postless-observed.test/webhooks/sphericon"
+	// WebhookJtAttnDomainID is from fixtures/webhook_endpoints.
+	WebhookJtAttnDomainID = 1080010
+	// WebhookJtAttnDomainURL is from fixtures/webhook_endpoints.
+	WebhookJtAttnDomainURL = "https://jtattndomain.test/webhooks/sphericon"
 	// WebhookJtAttnHeldID is from fixtures/webhook_endpoints.
 	WebhookJtAttnHeldID = 919100
 	// WebhookJtAttnHeldURL is from fixtures/webhook_endpoints.
