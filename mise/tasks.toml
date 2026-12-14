@@ -481,7 +481,7 @@ fi
 results=$(mktemp)
 trap 'rm -f "$results"' EXIT
 status=0
-gremlins unleash --diff origin/main --test-selection --threshold-efficacy 75 --threshold-mcover 75 \
+heavy -- gremlins unleash --diff origin/main --test-selection --threshold-efficacy 75 --threshold-mcover 75 \
   --fail-on=timed-out,errored --ci-output "$results" "$@" || status=$?
 if [ "$status" -eq 10 ] || [ "$status" -eq 11 ]; then
   reached=$(awk -F= '$1 ~ /^mutants-(killed|lived|not-covered)$/ { n += $2 } END { print n + 0 }' "$results")
