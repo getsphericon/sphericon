@@ -91,13 +91,16 @@ func runningImportMapped(t *testing.T, env *testhelper.TestEnv, file string, mem
 	imports := testhelper.Module[*contactimports.Module](env)
 	ms, err := env.Unscoped.Membership.Get(ctx, membershipID)
 	require.NoError(t, err)
+	// test writes: Upload makes the file whose run the callers assert: the rows are generated per test, a fixture cannot hold them
 	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader(file), MembershipID: membershipID})
 	require.NoError(t, err)
+	// test writes: SaveMapping stores the mapping whose run the callers assert: the columns are per test
 	_, err = imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Role: ms.Role, Mapping: csvimport.Mapping{
 		Columns:          columns,
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})
 	require.NoError(t, err)
+	// test writes: Run is the operation under test: the callers assert its job, its pause and resumption, and its refusals
 	_, err = imports.Run(ctx, acme, uploaded.Import.ID, ms.Role)
 	require.NoError(t, err)
 	return uploaded.Import.ID
@@ -237,6 +240,7 @@ func pausedAfterABatch(t *testing.T, env *testhelper.TestEnv, membershipID int64
 		return fmt.Sprintf("r%d@example.com", row)
 	})
 	id := runningImport(t, env, file, membershipID)
+	// test writes: Work is the operation under test: every caller asserts the pause after a batch, and the resumption, cancel or refusal that follows
 	out := testhelper.Module[*contactimports.Module](env).Work(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		contactimports.WorkInput{ImportID: id, Attempt: firstTry, Until: env.FixturesNow().Add(-time.Hour)})
 	require.NoError(t, out.Err)

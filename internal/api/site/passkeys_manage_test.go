@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"encoding/json"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -174,13 +173,12 @@ func TestAPasskeyRemovedByItsUserNoLongerSignsAnyoneIn(t *testing.T) {
 // A Passkey session meets the Two-factor requirement only while the User holds a Passkey:
 // removing the last one reissues the acting session as the password session it falls back to.
 func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *testing.T) {
-	c := testhelper.NewClock(time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC))
+	// Keys' requirement began 2026-06-01 12:00 and its owner holds one Passkey: eight days later its grace is over.
+	c := testhelper.NewClock(time.Date(2026, 6, 9, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 
-	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
-	c.Advance(8 * 24 * time.Hour)
-	tags := "/site/workspaces/" + testhelper.ID(fixtures.GlobexID) + "/tags"
-	session := env.SiteToken(t, fixtures.PasskeyPatEmail, func(claims *apiauth.SessionClaims) {
+	tags := "/site/workspaces/" + testhelper.ID(fixtures.KeysID) + "/tags"
+	session := env.SiteToken(t, fixtures.KeysOwnerEmail, func(claims *apiauth.SessionClaims) {
 		claims.Method = apiauth.MethodPasskey
 	})
 	status := func(session string) int {
@@ -191,7 +189,7 @@ func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *tes
 	}
 	require.Equal(t, http.StatusOK, status(session), "a Passkey session meets the requirement")
 
-	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), session, "", removeBody(fixtures.PasskeyPatPassword))
+	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyKeysOwnerKeyID), session, "", removeBody(fixtures.KeysOwnerPassword))
 	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 
 	token := reissued(t, rec)

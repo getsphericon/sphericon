@@ -42,6 +42,7 @@ func remindAt(t *testing.T, env *testhelper.TestEnv, at time.Time) error {
 	t.Helper()
 	keys := testhelper.Module[*passkeys.Module](env)
 	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, memberships.New(env.Unscoped, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return at }), func() time.Time { return at })
+	// test writes: RemindDeadlines is the operation under test: every caller asserts the reminders it queued
 	return factors.RemindDeadlines(t.Context(), env.Unscoped)
 }
 

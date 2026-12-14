@@ -35,6 +35,7 @@ func requirementEnv(t *testing.T, at time.Time) *testhelper.TestEnv {
 // requireSecondFactor switches the Workspace's Two-factor requirement on as c.
 func requireSecondFactor(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.SiteWorkspaceResource {
 	t.Helper()
+	// test writes: requiring the second factor is the operation under test of every caller: they assert its answer and its grace, the mail it sends to the Users without a Second factor, or the refusal of a withheld Owner
 	res, err := c.SiteWorkspacesRequireSecondFactor(t.Context(), &siteapi.SiteRequireSecondFactorInput{}, siteapi.SiteWorkspacesRequireSecondFactorParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	return res
@@ -52,6 +53,7 @@ func liftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.Entity
 // that expects the refusal.
 func tryLiftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
+	// test writes: lifting the requirement is the operation under test: every caller asserts its answer or its refusal
 	return c.SiteWorkspacesLiftSecondFactorRequirement(t.Context(), siteapi.SiteWorkspacesLiftSecondFactorRequirementParams{WorkspaceId: workspaceID})
 }
 
@@ -254,12 +256,12 @@ func TestAStrongSessionMeetsTheRequirementWithoutASecondFactor(t *testing.T) {
 // The grace end the Workspace list shows follows the withhold decision: a Passkey session
 // of a User with no Second factor meets the requirement, a password or provider one does not.
 func TestTheGraceEndFollowsTheStrengthOfTheSession(t *testing.T) {
-	c := testhelper.NewClock(time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC))
+	// Keys' requirement began 2026-06-01 12:00; its owner holds a Passkey and no Second factor.
+	c := testhelper.NewClock(time.Date(2026, 6, 2, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 	graceEnds := func(method apiauth.Method) any {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil)
-		token := env.SiteToken(t, fixtures.PasskeyPatEmail, func(c *apiauth.SessionClaims) {
+		token := env.SiteToken(t, fixtures.KeysOwnerEmail, func(c *apiauth.SessionClaims) {
 			c.Method = method
 		})
 		req.AddCookie(testhelper.RequestCookie("JWT", token))
@@ -268,7 +270,7 @@ func TestTheGraceEndFollowsTheStrengthOfTheSession(t *testing.T) {
 		var list []map[string]any
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &list))
 		ids := lo.Map(list, func(w map[string]any, _ int) any { return w["id"] })
-		require.Equal(t, []any{testhelper.ID(fixtures.GlobexID)}, ids)
+		require.Equal(t, []any{testhelper.ID(fixtures.KeysID)}, ids)
 		return list[0]["secondFactorGraceEndsAt"]
 	}
 

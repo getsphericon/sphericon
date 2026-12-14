@@ -50,6 +50,7 @@ func smtpInput(host string) externalapi.CreateIntegrationConfigInput {
 
 func createSMTP(t *testing.T, c *externalapi.Client, name string, isDefault bool) *externalapi.IntegrationResource {
 	t.Helper()
+	// test writes: the Integration creation through /api is the operation under test: every caller asserts what it returns, the default it replaces or its audit entry
 	created, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
 		Name: externalapi.Name(name), IsDefault: externalapi.NewOptBool(isDefault), Config: smtpInput("smtp.example.com"),
 	}, externalapi.IntegrationsCreateParams{})

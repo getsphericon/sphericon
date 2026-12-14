@@ -30,6 +30,7 @@ func globexTestSend(env *testhelper.TestEnv, via senders, to string) (outboundme
 		outboundmessages.Config{},
 		time.Now,
 	)
+	// test writes: SendTest is the operation under test: the caller asserts where the test send goes
 	return m.SendTest(context.Background(), asJane(env, fixtures.GlobexID), outboundmessages.TestRequest{
 		To:      to,
 		Content: outboundmessages.EmailContent{Subject: "[Test] Hi", Body: htmlBody},

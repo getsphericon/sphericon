@@ -105,6 +105,12 @@ const (
 	ArchivingOwnerName = "Archiving owner"
 	// ArchivingOwnerPassword is from fixtures/users.
 	ArchivingOwnerPassword = "password"
+	// AttentionLossCollectKey is from fixtures/workspaces.
+	AttentionLossCollectKey = "omck_test_attentionloss_collect_key"
+	// AttentionLossID is from fixtures/workspaces.
+	AttentionLossID = 1130002
+	// AttentionLossName is from fixtures/workspaces.
+	AttentionLossName = "Attention loss"
 	// AuditProbeCollectKey is from fixtures/workspaces.
 	AuditProbeCollectKey = "omck_test_auditprobe_collect_key"
 	// AuditProbeID is from fixtures/workspaces.
@@ -1837,6 +1843,14 @@ const (
 	AutomationRepeatsAgainName = "Repeat purchase again"
 	// AutomationRepeatsAgainVersionID is from fixtures/automation_versions.
 	AutomationRepeatsAgainVersionID = 930033
+	// AutomationResealDraftVersionID is from fixtures/automation_versions.
+	AutomationResealDraftVersionID = 1130001
+	// AutomationResealID is from fixtures/automations.
+	AutomationResealID = 1130000
+	// AutomationResealName is from fixtures/automations.
+	AutomationResealName = "Reseal two versions"
+	// AutomationResealVersionID is from fixtures/automation_versions.
+	AutomationResealVersionID = 1130000
 	// AutomationRespondedBareID is from fixtures/automations.
 	AutomationRespondedBareID = 930015
 	// AutomationRespondedBareName is from fixtures/automations.
@@ -2615,6 +2629,30 @@ const (
 	BerlinOwnerName = "Berlin owner"
 	// BerlinOwnerPassword is from fixtures/users.
 	BerlinOwnerPassword = "password"
+	// BindingAcmeChatLiamDeviceDestination is from fixtures/bindings.
+	BindingAcmeChatLiamDeviceDestination = "6101"
+	// BindingAcmeChatLiamDeviceID is from fixtures/bindings.
+	BindingAcmeChatLiamDeviceID = 1120000
+	// BindingAcmeChatLiamDeviceVisitorID is from fixtures/bindings.
+	BindingAcmeChatLiamDeviceVisitorID = "100"
+	// BindingAcmeChatLinkIdentityDestination is from fixtures/bindings.
+	BindingAcmeChatLinkIdentityDestination = "6201"
+	// BindingAcmeChatLinkIdentityID is from fixtures/bindings.
+	BindingAcmeChatLinkIdentityID = 1120003
+	// BindingAcmeChatLinkIdentityVisitorID is from fixtures/bindings.
+	BindingAcmeChatLinkIdentityVisitorID = "1120002"
+	// BindingAcmeChatReceivedDestination is from fixtures/bindings.
+	BindingAcmeChatReceivedDestination = "6003"
+	// BindingAcmeChatReceivedID is from fixtures/bindings.
+	BindingAcmeChatReceivedID = 1120001
+	// BindingAcmeChatReceivedVisitorID is from fixtures/bindings.
+	BindingAcmeChatReceivedVisitorID = "1120000"
+	// BindingAcmeChatSameDestination is from fixtures/bindings.
+	BindingAcmeChatSameDestination = "6005"
+	// BindingAcmeChatSameID is from fixtures/bindings.
+	BindingAcmeChatSameID = 1120002
+	// BindingAcmeChatSameVisitorID is from fixtures/bindings.
+	BindingAcmeChatSameVisitorID = "1120001"
 	// BindingEmmaPhoneDestination is from fixtures/bindings.
 	BindingEmmaPhoneDestination = "70002"
 	// BindingEmmaPhoneID is from fixtures/bindings.
@@ -4977,6 +5015,10 @@ const (
 	ContactBystanderEmail = "ben@initech.test"
 	// ContactBystanderID is from fixtures/contacts.
 	ContactBystanderID = 301
+	// ContactCapEmail1CappedEmail is from fixtures/contacts.
+	ContactCapEmail1CappedEmail = "capped@capemail1.test"
+	// ContactCapEmail1CappedID is from fixtures/contacts.
+	ContactCapEmail1CappedID = 1130010
 	// ContactCapEmail1OptedOutOfWelcomeEmail is from fixtures/contacts.
 	ContactCapEmail1OptedOutOfWelcomeEmail = "leo@capemail1.test"
 	// ContactCapEmail1OptedOutOfWelcomeID is from fixtures/contacts.
@@ -5379,6 +5421,10 @@ const (
 	ContactHostileQuotesID = 7411
 	// ContactImportAcmeDoneID is from fixtures/contact_imports.
 	ContactImportAcmeDoneID = 1
+	// ContactImportFieldsReadyID is from fixtures/contact_imports.
+	ContactImportFieldsReadyID = 1130001
+	// ContactImportFieldsUploadedID is from fixtures/contact_imports.
+	ContactImportFieldsUploadedID = 1130000
 	// ContactImportGlobexUploadedID is from fixtures/contact_imports.
 	ContactImportGlobexUploadedID = 2
 	// ContactImportJcImportBigRunningID is from fixtures/contact_imports.
@@ -8613,6 +8659,26 @@ const (
 	FrequencyCountBystanderDestination = "ben@initech.test"
 	// FrequencyCountBystanderID is from fixtures/frequency_counts.
 	FrequencyCountBystanderID = 301
+	// FrequencyCountCapEmail1CappedDestination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1CappedDestination = "capped@capemail1.test"
+	// FrequencyCountCapEmail1CappedID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1CappedID = 1130011
+	// FrequencyCountCapEmail1LeoDestination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1LeoDestination = "leo@capemail1.test"
+	// FrequencyCountCapEmail1LeoID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1LeoID = 1130010
+	// FrequencyCountCapEmail3Reader1Destination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader1Destination = "reader@capemail3.test"
+	// FrequencyCountCapEmail3Reader1ID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader1ID = 1130012
+	// FrequencyCountCapEmail3Reader2Destination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader2Destination = "reader@capemail3.test"
+	// FrequencyCountCapEmail3Reader2ID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader2ID = 1130013
+	// FrequencyCountCapEmail3Reader3Destination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader3Destination = "reader@capemail3.test"
+	// FrequencyCountCapEmail3Reader3ID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader3ID = 1130014
 	// FrequencyCountCapProbe1Destination is from fixtures/frequency_counts.
 	FrequencyCountCapProbe1Destination = "reader@capprobe.test"
 	// FrequencyCountCapProbe1ID is from fixtures/frequency_counts.
@@ -9135,6 +9201,12 @@ const (
 	ImageUmbrellaBannerKey = "3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png"
 	// ImageUmbrellaBannerURL is from fixtures/images.
 	ImageUmbrellaBannerURL = "http://localhost:3000/media/3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png"
+	// ImportFieldsCollectKey is from fixtures/workspaces.
+	ImportFieldsCollectKey = "omck_test_importfields_collect_key"
+	// ImportFieldsID is from fixtures/workspaces.
+	ImportFieldsID = 1130001
+	// ImportFieldsName is from fixtures/workspaces.
+	ImportFieldsName = "Import fields"
 	// ImportedConsentAnnEmail is from fixtures/contacts.
 	ImportedConsentAnnEmail = "ann@importedconsent.example"
 	// ImportedConsentAnnID is from fixtures/contacts.
@@ -11661,6 +11733,10 @@ const (
 	JoinDomainPendingDomain = "eu.acme.com"
 	// JoinDomainPendingID is from fixtures/join_domains.
 	JoinDomainPendingID = 2
+	// JoinDomainUmbrellaDomain is from fixtures/join_domains.
+	JoinDomainUmbrellaDomain = "join.umbrella-corp.test"
+	// JoinDomainUmbrellaID is from fixtures/join_domains.
+	JoinDomainUmbrellaID = 1120000
 	// JoinDomainVerifiedDomain is from fixtures/join_domains.
 	JoinDomainVerifiedDomain = "acme.com"
 	// JoinDomainVerifiedID is from fixtures/join_domains.
@@ -12599,6 +12675,26 @@ const (
 	OutboundMessageBystanderDestination = "ben@initech.test"
 	// OutboundMessageBystanderID is from fixtures/outbound_messages.
 	OutboundMessageBystanderID = 302
+	// OutboundMessageCapEmail1CappedDestination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1CappedDestination = "capped@capemail1.test"
+	// OutboundMessageCapEmail1CappedID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1CappedID = 1130011
+	// OutboundMessageCapEmail1LeoDestination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1LeoDestination = "leo@capemail1.test"
+	// OutboundMessageCapEmail1LeoID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1LeoID = 1130010
+	// OutboundMessageCapEmail3Reader1Destination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader1Destination = "reader@capemail3.test"
+	// OutboundMessageCapEmail3Reader1ID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader1ID = 1130012
+	// OutboundMessageCapEmail3Reader2Destination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader2Destination = "reader@capemail3.test"
+	// OutboundMessageCapEmail3Reader2ID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader2ID = 1130013
+	// OutboundMessageCapEmail3Reader3Destination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader3Destination = "reader@capemail3.test"
+	// OutboundMessageCapEmail3Reader3ID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader3ID = 1130014
 	// OutboundMessageCapProbe1Destination is from fixtures/outbound_messages.
 	OutboundMessageCapProbe1Destination = "reader@capprobe.test"
 	// OutboundMessageCapProbe1ID is from fixtures/outbound_messages.
@@ -13497,6 +13593,12 @@ const (
 	RenewalID = 1050100
 	// RenewalName is from fixtures/workspaces.
 	RenewalName = "Renewal"
+	// ResealCollectKey is from fixtures/workspaces.
+	ResealCollectKey = "omck_test_reseal_collect_key"
+	// ResealID is from fixtures/workspaces.
+	ResealID = 1130000
+	// ResealName is from fixtures/workspaces.
+	ResealName = "Reseal"
 	// ResetAdminAbeEmail is from fixtures/users.
 	ResetAdminAbeEmail = "abe@ollivanders.test"
 	// ResetAdminAbeID is from fixtures/users.
@@ -13777,6 +13879,16 @@ const (
 	RuleQuahogHookNumberVersionID = 7652
 	// RuleQuahogHookVersionID is from fixtures/rule_versions.
 	RuleQuahogHookVersionID = 7650
+	// RuleResealDeletedDraftVersionID is from fixtures/rule_versions.
+	RuleResealDeletedDraftVersionID = 1130002
+	// RuleResealDeletedFirstVersionID is from fixtures/rule_versions.
+	RuleResealDeletedFirstVersionID = 1130000
+	// RuleResealDeletedID is from fixtures/rules.
+	RuleResealDeletedID = 1130000
+	// RuleResealDeletedLiveVersionID is from fixtures/rule_versions.
+	RuleResealDeletedLiveVersionID = 1130001
+	// RuleResealDeletedName is from fixtures/rules.
+	RuleResealDeletedName = "Resealed Rule"
 	// RuleSealedDraftID is from fixtures/rules.
 	RuleSealedDraftID = 7310
 	// RuleSealedDraftName is from fixtures/rules.
@@ -15493,6 +15605,14 @@ const (
 	StaffInstanceSettingsPassword = "password"
 	// StaffInstanceSettingsTotpSecret is from fixtures/staff_members.
 	StaffInstanceSettingsTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffInvitationManagerEmail is from fixtures/staff_members.
+	StaffInvitationManagerEmail = "invitation-manager@sphericon.test"
+	// StaffInvitationManagerID is from fixtures/staff_members.
+	StaffInvitationManagerID = 1120000
+	// StaffInvitationManagerPassword is from fixtures/staff_members.
+	StaffInvitationManagerPassword = "password"
+	// StaffInvitationManagerTotpSecret is from fixtures/staff_members.
+	StaffInvitationManagerTotpSecret = "GEZDGNBVGY3TQOJU"
 	// StaffInvitationRotationActivationEmail is from fixtures/staff_invitations.
 	StaffInvitationRotationActivationEmail = "rotation-invite@example.com"
 	// StaffInvitationRotationActivationID is from fixtures/staff_invitations.
@@ -16847,6 +16967,10 @@ const (
 	UnroutedOwnerName = "Unrouted owner"
 	// UnroutedOwnerPassword is from fixtures/users.
 	UnroutedOwnerPassword = "password"
+	// UnsubscribeAcmeLeftEntirelyDestination is from fixtures/unsubscribes.
+	UnsubscribeAcmeLeftEntirelyDestination = "left.entirely@example.com"
+	// UnsubscribeAcmeLeftEntirelyID is from fixtures/unsubscribes.
+	UnsubscribeAcmeLeftEntirelyID = 1120000
 	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.
@@ -17181,6 +17305,18 @@ const (
 	VirtuconVeraMembershipID = 7103
 	// VirtuconVicMembershipID is from fixtures/memberships.
 	VirtuconVicMembershipID = 7104
+	// VisitorAcmeChatLinkIdentityID is from fixtures/visitors.
+	VisitorAcmeChatLinkIdentityID = 1120002
+	// VisitorAcmeChatLinkIdentityVisitorID is from fixtures/visitors.
+	VisitorAcmeChatLinkIdentityVisitorID = "dev-chat"
+	// VisitorAcmeChatReceivedID is from fixtures/visitors.
+	VisitorAcmeChatReceivedID = 1120000
+	// VisitorAcmeChatReceivedVisitorID is from fixtures/visitors.
+	VisitorAcmeChatReceivedVisitorID = "dev-received"
+	// VisitorAcmeChatSameID is from fixtures/visitors.
+	VisitorAcmeChatSameID = 1120001
+	// VisitorAcmeChatSameVisitorID is from fixtures/visitors.
+	VisitorAcmeChatSameVisitorID = "dev-same"
 	// VisitorAnonymousID is from fixtures/visitors.
 	VisitorAnonymousID = 301
 	// VisitorAnonymousVisitorID is from fixtures/visitors.
@@ -17267,6 +17403,14 @@ const (
 	WebhookAcmeSmsStopsID = 910002
 	// WebhookAcmeSmsStopsURL is from fixtures/webhook_endpoints.
 	WebhookAcmeSmsStopsURL = "https://stops.codebasics.dev/hook"
+	// WebhookAttentionLossSecondID is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSecondID = 1130001
+	// WebhookAttentionLossSecondURL is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSecondURL = "https://attentionloss.example.test/second"
+	// WebhookAttentionLossSubscribedID is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSubscribedID = 1130000
+	// WebhookAttentionLossSubscribedURL is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSubscribedURL = "https://attentionloss.example.test/hook"
 	// WebhookCappedAttentionHealthID is from fixtures/webhook_endpoint_health.
 	WebhookCappedAttentionHealthID = 910004
 	// WebhookCappedAttentionID is from fixtures/webhook_endpoints.

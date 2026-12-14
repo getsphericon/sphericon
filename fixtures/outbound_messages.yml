@@ -9331,3 +9331,70 @@
   workspace_id: 928200
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 2}}'
+# Frequency cap deferral tests (frequencycap_deferral_test.go): the places already counted before the send under test. CapEmail1's Leo and
+# Capped reader hold one each, an hour old; CapEmail3's reader three, counted 3, 2 and 1 hours ago.
+- id: 1130010 # fixture: OutboundMessageCapEmail1Leo
+  kind: broadcast
+  idempotency_key: 'broadcast:outboundmessagecapemail1leo'
+  broadcast_id: 998000
+  channel: email
+  destination: leo@capemail1.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 998000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1130011 # fixture: OutboundMessageCapEmail1Capped
+  kind: broadcast
+  idempotency_key: 'broadcast:outboundmessagecapemail1capped'
+  broadcast_id: 998000
+  channel: email
+  destination: capped@capemail1.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 998000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1130012 # fixture: OutboundMessageCapEmail3Reader1
+  kind: broadcast
+  idempotency_key: 'broadcast:outboundmessagecapemail3reader1'
+  broadcast_id: 998010
+  channel: email
+  destination: reader@capemail3.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 3}}'
+  claimed_at: '{{hoursAgo 3}}'
+  workspace_id: 998010
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 1130013 # fixture: OutboundMessageCapEmail3Reader2
+  kind: broadcast
+  idempotency_key: 'broadcast:outboundmessagecapemail3reader2'
+  broadcast_id: 998010
+  channel: email
+  destination: reader@capemail3.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  workspace_id: 998010
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 1130014 # fixture: OutboundMessageCapEmail3Reader3
+  kind: broadcast
+  idempotency_key: 'broadcast:outboundmessagecapemail3reader3'
+  broadcast_id: 998010
+  channel: email
+  destination: reader@capemail3.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 998010
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

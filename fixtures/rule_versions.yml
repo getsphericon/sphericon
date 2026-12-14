@@ -399,3 +399,28 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Reseal: the three versions of RuleResealDeleted.
+- id: 1130000 # fixture: RuleResealDeletedFirstVersion
+  rule_id: 1130000
+  version: 1
+  publication_state: superseded
+  actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"},{"type":"http","id":"01J00000000000000000000002","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"}]'
+  workspace_id: 1130000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 1130001 # fixture: RuleResealDeletedLiveVersion
+  rule_id: 1130000
+  version: 2
+  publication_state: live
+  actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"}]'
+  workspace_id: 1130000
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 1130002 # fixture: RuleResealDeletedDraftVersion
+  rule_id: 1130000
+  version: 3
+  publication_state: draft
+  actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.test/rule" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer rule-draft" }}"}],"body":"{}","secret":"{{ encrypt "whsec_c3BoZXJpY29uLXRlc3QtcnVsZS1kcmFmdA==" }}"}]'
+  workspace_id: 1130000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

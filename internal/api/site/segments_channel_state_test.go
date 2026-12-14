@@ -16,6 +16,7 @@ import (
 // refusal.
 func tryPreviewIn(t *testing.T, c *siteapi.Client, workspace int64, leaf string) (*siteapi.SitePreviewSegmentResult, error) {
 	t.Helper()
+	// test writes: the Segment preview is the operation under test: every caller asserts the count it reads or its refusal
 	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, leaf)),
 	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace)})

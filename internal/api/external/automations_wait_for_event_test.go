@@ -52,6 +52,7 @@ func saveWaitForEvent(t *testing.T, c *externalapi.Client, exits []externalapi.E
 		steps = append(steps, testhelper.ExternalWaitForEvent(t, doc))
 	}
 	steps = append(steps, externalapi.WaitStepInput{Seconds: 60})
+	// test writes: saving the wait-for-event step through /api is the operation under test: every caller asserts what the save keeps or the refusal it answers
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for a purchase", Trigger: testhelper.ExternalTrigger("signup"), ExitEvents: exits,
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
@@ -65,6 +66,7 @@ func editSteps(t *testing.T, c *externalapi.Client, a *externalapi.AutomationRes
 	for i, doc := range docs {
 		steps[i] = testhelper.ExternalWaitForEvent(t, doc)
 	}
+	// test writes: editing the saved Automation through /api is the operation under test: every caller asserts the name the edit keeps or the refusal of a name that is not its own
 	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
 	}, externalapi.AutomationsUpdateParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
@@ -222,6 +224,7 @@ func openWait(unknown string) string {
 func saveOpenWait(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(welcomeID)), Subject: "Welcome", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))}
+	// test writes: saving the wait on an open through /api is the operation under test: both callers assert the unknown path the save keeps or the refusal at publish
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(welcome, testhelper.ExternalWaitForEvent(t, doc))),

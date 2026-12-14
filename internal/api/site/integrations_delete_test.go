@@ -35,6 +35,7 @@ func deleteIntegration(t *testing.T, c *siteapi.Client, id int64) error {
 // deleteIntegrationOf deletes the Integration id of the Workspace as c: nil, or the refusal.
 func deleteIntegrationOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) error {
 	t.Helper()
+	// test writes: the Integration delete is the operation under test: every caller asserts its refusal while live work uses it or the archive when only history does
 	return c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: ws, ID: idStr(id)})
 }
 

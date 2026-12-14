@@ -37,6 +37,7 @@ func listAutomations(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 }
 
 func archiveAutomation(c *siteapi.Client, id int64) (*siteapi.SiteAutomationResource, error) {
+	// test writes: archiving through the site API is the operation under test: every caller asserts its result, its refusal, its audit entry or the state it leaves
 	return c.SiteAutomationsArchive(context.Background(), siteapi.SiteAutomationsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 }
 

@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,8 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // ruleDraftSecret is the signing secret of the http Action of a Rule draft.
@@ -61,17 +58,11 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 
-	// An Enrollment stands on the first version of the Slack Automation (fixture), so editing its
-	// steps leaves that version as it was and adds a second: both hold sealed secrets.
-	slack := testhelper.LatestSteps(ctx, t, env.Unscoped, fixtures.AutomationNotifySlackID)
-	_, err = testhelper.Module[*automations.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: new(env.AutomationRevision(ctx, t, fixtures.AutomationNotifySlackID)), Steps: new(automationstep.Root(
-		automationstep.Step{ID: slack.Steps[0].ID, Payload: automationstep.HTTP{Name: "notify", URL: "https://hooks.example.test/v2", Body: `{"v":2}`, Secret: testhelper.SigningSecret("second-version")}},
-	))})
-	require.NoError(t, err)
-	slackVersions, err := env.Unscoped.AutomationVersion.Query().Where(automationversion.AutomationID(fixtures.AutomationNotifySlackID)).
+	// Reseal's Automation holds a live version and a draft, both with sealed secrets (fixture).
+	resealVersions, err := env.Unscoped.AutomationVersion.Query().Where(automationversion.AutomationID(fixtures.AutomationResealID)).
 		Order(automationversion.ByVersion()).Select(automationversion.FieldVersion).Ints(ctx)
 	require.NoError(t, err)
-	require.Equal(t, []int{1, 2}, slackVersions)
+	require.Equal(t, []int{1, 2}, resealVersions)
 
 	rotatedKeyset, err := secrets.Rotate(cfg.EncryptionKey)
 	require.NoError(t, err)
@@ -173,10 +164,10 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 		}
 	}
 	assert.Positive(t, sealedFields, "the fixtures hold HTTP steps")
-	readSlackVersions := lo.FilterMap(rows, func(row *ent.AutomationVersion, _ int) (int, bool) {
-		return row.Version, row.AutomationID == fixtures.AutomationNotifySlackID
+	readResealVersions := lo.FilterMap(rows, func(row *ent.AutomationVersion, _ int) (int, bool) {
+		return row.Version, row.AutomationID == fixtures.AutomationResealID
 	})
-	assert.ElementsMatch(t, []int{1, 2}, readSlackVersions, "an older version is read along with the latest")
+	assert.ElementsMatch(t, []int{1, 2}, readResealVersions, "an older version is read along with the latest")
 
 	// The old keyset alone no longer reads the rewritten rows: the rotation took effect.
 	_, err = keysetCipher(t, cfg.EncryptionKey).Decrypt(integrationRows[0].ConfigEncrypted)
@@ -212,19 +203,8 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 
-	// The HTTP Rule (fixture) has a live version with one http Action and an older one with two;
-	// a draft with a header and a signing secret makes a third version. The Rule has Firings, so
-	// deleting it discards it and keeps every version for them.
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	module := testhelper.Module[*rules.Module](env)
-	_, err = module.Update(ctx, acme, fixtures.RuleHTTPExecutionID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleHTTPExecutionID)), Actions: &[]ruleaction.Action{{
-		Type: ruleaction.HTTP,
-		URL:  "https://hooks.example.test/rule", Body: "{}", Secret: ruleDraftSecret,
-		Headers: []httpspec.Header{{Name: "Authorization", Value: "Bearer rule-draft"}},
-	}}})
-	require.NoError(t, err)
-	require.NoError(t, module.Delete(ctx, acme, fixtures.RuleHTTPExecutionID))
-
+	// Reseal's deleted Rule (fixture) fired, so deleting it discarded it and kept every version: an
+	// older one with two http Actions, the live one, and a draft with a header and a signing secret.
 	rotatedKeyset, err := secrets.Rotate(cfg.EncryptionKey)
 	require.NoError(t, err)
 	_, err = reencrypt(ctx, env, keysetCipher(t, rotatedKeyset), &bytes.Buffer{})
@@ -233,7 +213,7 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	require.NoError(t, err)
 	opener := rules.New(keysetCipher(t, retiredKeyset), env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 
-	versions, err := env.Unscoped.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleHTTPExecutionID)).Order(ruleversion.ByVersion()).All(ctx)
+	versions, err := env.Unscoped.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleResealDeletedID)).Order(ruleversion.ByVersion()).All(ctx)
 	require.NoError(t, err)
 	versionNumbers := lo.Map(versions, func(v *ent.RuleVersion, _ int) int { return v.Version })
 	require.Equal(t, []int{1, 2, 3}, versionNumbers)

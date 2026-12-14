@@ -27,6 +27,7 @@ func revenueSettings(t *testing.T, c *siteapi.Client) *siteapi.SiteRevenueSettin
 
 func updateRevenueSettings(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateRevenueSettingsInput) (*siteapi.SiteRevenueSettingsResource, error) {
 	t.Helper()
+	// test writes: the revenue settings update is the operation under test: every caller asserts what it sets, keeps, refuses or audits
 	return c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &in,
 		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }

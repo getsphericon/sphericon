@@ -51,3 +51,8 @@
   workspace_id: 1080010
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# AttentionLoss observed its subscribed endpoint a day ago (webhookendpoints attention_test.go).
+- id: 1130000
+  workspace_id: 1130002
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

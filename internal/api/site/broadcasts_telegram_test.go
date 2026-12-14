@@ -33,6 +33,7 @@ func createTelegramBroadcast(t *testing.T, c *siteapi.Client, content siteapi.Te
 	if integration != nil {
 		in.IntegrationId = siteapi.NewOptNilEntityId(*integration)
 	}
+	// test writes: the Telegram Broadcast creation is the operation under test: every caller asserts what it stores, reads back or refuses
 	return c.SiteTelegramBroadcastsCreate(t.Context(), in, siteapi.SiteTelegramBroadcastsCreateParams{WorkspaceId: acme()})
 }
 
@@ -46,6 +47,7 @@ func telegramRead(t *testing.T, c *siteapi.Client, id siteapi.EntityId) (*siteap
 // writes it, changed by edit.
 func telegramSave(t *testing.T, c *siteapi.Client, id siteapi.EntityId, edit func(*siteapi.SiteUpdateTelegramBroadcastInput)) error {
 	t.Helper()
+	// test writes: the Telegram Broadcast save is the operation under test: both callers assert what the save keeps or refuses
 	_, err := c.SiteTelegramBroadcastsUpdate(t.Context(), testhelper.SiteTelegramEdit(t.Context(), t, c, fixtures.AcmeID, testhelper.Key(id), edit),
 		siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: acme(), ID: id})
 	return err

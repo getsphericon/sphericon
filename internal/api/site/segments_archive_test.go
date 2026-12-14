@@ -28,10 +28,12 @@ func listSegments(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 }
 
 func archiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
+	// test writes: archiving the Segment is the operation under test: every caller asserts its result, its audit entry or its effect on the Broadcasts that name it
 	return c.SiteSegmentsArchive(context.Background(), siteapi.SiteSegmentsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
 }
 
 func unarchiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
+	// test writes: restoring the Segment is the operation under test: every caller asserts its result, its audit entry or its refusal
 	return c.SiteSegmentsUnarchive(context.Background(), siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
 }
 

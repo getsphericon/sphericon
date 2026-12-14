@@ -31,6 +31,7 @@ func deleteSendingDomain(t *testing.T, c *siteapi.Client, id int64) error {
 // deleteSendingDomainOf deletes the Sending domain id of the Workspace as c.
 func deleteSendingDomainOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) error {
 	t.Helper()
+	// test writes: the Sending domain delete is the operation under test: every caller asserts its refusal while a From address uses it or the delete when only history does
 	return c.SiteSendingDomainsDelete(t.Context(), siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: ws, ID: idStr(id)})
 }
 

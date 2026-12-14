@@ -35,6 +35,7 @@ func inboxInput() siteapi.SiteCreateIntegrationConfigInput {
 
 func createInbox(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
+	// test writes: creating the Test inbox is the operation under test: every caller asserts what it creates or the refusal naming the rule
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("Test inbox"), Config: inboxInput(),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})

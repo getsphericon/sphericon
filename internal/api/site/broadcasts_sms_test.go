@@ -42,6 +42,7 @@ func createSMSBroadcastIn(t *testing.T, c *siteapi.Client, workspace siteapi.Ent
 		IntegrationId: siteapi.NewOptNilEntityId(idStr(testhelper.Key(account.Integration.ID))),
 		SegmentId:     siteapi.NewOptEntityId(segment),
 	}
+	// test writes: the SMS Broadcast creation is the operation under test: both callers assert its figures and what it sends
 	res, err := c.SiteSmsBroadcastsCreate(t.Context(), in, siteapi.SiteSmsBroadcastsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	return res

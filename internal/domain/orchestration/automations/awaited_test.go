@@ -240,6 +240,7 @@ func (f awaitedFlow) arrivedPath(t *testing.T) automationstep.ID {
 func (f awaitedFlow) callHook(t *testing.T, runID int64, status int) {
 	t.Helper()
 	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status}, f.clock.Now)
+	// test writes: ExecuteHTTP is the operation under test: every caller asserts the awaited answer the step keeps or retries on
 	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})

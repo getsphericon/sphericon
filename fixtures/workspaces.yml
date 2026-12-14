@@ -19,9 +19,11 @@
 # scoped-client isolation test covers each) that cross-tenant isolation tests assert are never visible
 # to, or mutable by, workspace 1. It has its own owner (OwnerJane, see memberships.yml), and the
 # scoped API tokens tests of another tenant use (api_tokens.yml).
+# Globex has domain join on: handed-over.test, which it holds verified, admits its sign-ups (site domain_join_test.go).
 - id: 2 # fixture: Globex
   revision: 1
   name: Globex
+  domain_join_enabled: true
   collect_key: omck_test_globex_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -47,9 +49,11 @@
 # Fourth tenant (Umbrella) - requires a Second factor of every member since 2026-03-01
 # (ADR 0020). Rita (owner, Membership before the requirement), Nina (member, joined
 # after it) and Sam (admin, with a Second factor) cover the grace cases.
+# Umbrella has domain join on, with join.umbrella-corp.test verified: a joiner meets its Two-factor requirement (site domain_join_test.go).
 - id: 4 # fixture: Umbrella
   revision: 1
   name: Umbrella
+  domain_join_enabled: true
   collect_key: omck_test_umbrella_collect_key
   postal_country: US
   postal_line1: 1 Umbrella Plaza
@@ -4195,5 +4199,45 @@
   postal_region: IL
   postal_postal_code: '62701'
   reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# Reseal: a Workspace whose Automation holds a live version and a draft that both seal HTTP secrets, and whose deleted
+# Rule keeps three versions that do, for the secrets re-encryption (internal/commandline reencryption_test.go).
+- id: 1130000 # fixture: Reseal
+  revision: 1
+  name: Reseal
+  collect_key: omck_test_reseal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ImportFields: a Workspace with two imports of the file `email,visits`, one uploaded and one mapped (the second
+# column to a new number field `visits`) and ready to run; it holds no Custom field (internal/domain/contacts/contactimports newfields_test.go).
+- id: 1130001 # fixture: ImportFields
+  revision: 1
+  name: Import fields
+  collect_key: omck_test_importfields_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AttentionLoss: a Workspace whose endpoint is subscribed to needs_attention.resolved and has already observed one blocked item (a lost
+# Sending domain), beside a second endpoint that is not subscribed (internal/domain/orchestration/webhookendpoints attention_test.go).
+- id: 1130002 # fixture: AttentionLoss
+  revision: 1
+  name: Attention loss
+  collect_key: omck_test_attentionloss_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

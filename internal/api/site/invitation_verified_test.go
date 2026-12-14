@@ -17,6 +17,7 @@ import (
 
 func acceptInvitation(t *testing.T, c *siteapi.Client, token string, in *siteapi.SiteAcceptInvitationInput) error {
 	t.Helper()
+	// test writes: accepting the invitation is the operation under test: every caller asserts the membership, the account setup or the refusal it answers
 	return c.SitePublicInvitationsAccept(t.Context(), in, siteapi.SitePublicInvitationsAcceptParams{Token: token})
 }
 

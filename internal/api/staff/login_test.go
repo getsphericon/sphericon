@@ -48,6 +48,7 @@ func (h *harness) code(t *testing.T, secret string) string {
 // passwordStep runs the first login step and returns its answer.
 func (h *harness) passwordStep(t *testing.T, email, password string) (*staffapi.StaffLoginResult, error) {
 	t.Helper()
+	// test writes: the password step is the operation under test: every caller asserts the challenge it grants or its refusal
 	return h.env.StaffAnonymous(t).StaffAuthLogin(t.Context(), &staffapi.StaffLoginInput{Email: email, Password: password})
 }
 
@@ -61,6 +62,7 @@ func (h *harness) challenge(t *testing.T, email, password string) *staffapi.Staf
 
 func (h *harness) secondStep(t *testing.T, challenge, code string) (*staffapi.StaffResourceHeaders, error) {
 	t.Helper()
+	// test writes: the second step is the operation under test: every caller asserts the session it starts or its refusal
 	return h.env.StaffAnonymous(t).StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{Challenge: challenge, Code: code})
 }
 

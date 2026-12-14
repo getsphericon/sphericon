@@ -42,10 +42,12 @@ func newRetypeRace(t *testing.T) *retypeRace {
 	retyping := testhelper.Module[*customfieldretyping.UseCase](env)
 	r := &retypeRace{env: env, scope: s, savedID: new(int64)}
 	r.rename = testhelper.Writer{Name: "rename", Run: func() error {
+		// test writes: the rename is a writer that races the retype for the Workspace's lock: the callers assert the order they commit in
 		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Name: patch.Set("Has it since")})
 		return err
 	}}
 	r.retype = testhelper.Writer{Name: "retype", Run: func() error {
+		// test writes: the retype is the write under test: the callers assert it waits for the Workspace's lock
 		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Type: patch.Set(string(customfield.TypeString))})
 		return err
 	}}

@@ -31,6 +31,7 @@ func signed(t *testing.T, secret string, claims jwt.MapClaims) string {
 
 func identifyProven(t *testing.T, env *testhelper.TestEnv, in collectapi.CollectIdentifyInput) error {
 	t.Helper()
+	// test writes: the Identify with an Identity token is the operation under test of every caller: they assert the Contact keys and Visitor move it makes, or its refusal of a token that does not verify
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &in)
 	return err
 }
@@ -40,9 +41,7 @@ func identifyProven(t *testing.T, env *testhelper.TestEnv, in collectapi.Collect
 // the Contact the chats the Visitor started, recording telegram.bound for each.
 func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
 	secret := fixtures.IdentitySecretAcmeSecret
-	env.StartTelegram(t, bot, 1, 6101, startLink(t, env, fixtures.VisitorLiamVisitorID).URL)
 
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId:     fixtures.VisitorLiamVisitorID,
@@ -57,7 +56,7 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	assert.Equal(t, "Robert", lo.FromPtr(bob.FirstName))
 	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(fixtures.VisitorLiamVisitorID)).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(vis.ContactID), "the Visitor moves from Liam to Bob")
-	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6101")).OnlyX(t.Context())
+	chat := env.Unscoped.Binding.Query().Where(binding.Destination(fixtures.BindingAcmeChatLiamDeviceDestination)).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(chat.ContactID), "the Visitor's chat is Bob's")
 	assert.Nil(t, chat.VisitorID)
 	bound := env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID})

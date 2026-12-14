@@ -90,6 +90,7 @@ func noPrep(*testing.T, *rig) {}
 func newRig(t *testing.T, version string, edit func(*config.Config), observe ...func(*http.Request)) *rig {
 	t.Helper()
 	r := newUnacknowledgedRig(t, version, edit, observe...)
+	// test writes: the Instance state is one row, which the fixtures hold with the notice unacknowledged (newUnacknowledgedRig's tests); every caller of newRig needs it acknowledged to send, so this is the move into that state, kept
 	require.NoError(t, r.mod.AcknowledgeNotice(t.Context()))
 	return r
 }
@@ -116,16 +117,14 @@ func newUnacknowledgedRig(t *testing.T, version string, edit func(*config.Config
 
 func (r *rig) lastSent(t *testing.T) *time.Time {
 	t.Helper()
-	row, err := r.mod.Ensure(t.Context())
-	require.NoError(t, err)
+	row := r.db.InstanceState.Query().OnlyX(t.Context())
 	return row.LastReportSentAt
 }
 
 // offset is the Instance's fixed time of day for its report.
 func (r *rig) offset(t *testing.T) time.Duration {
 	t.Helper()
-	row, err := r.mod.Ensure(t.Context())
-	require.NoError(t, err)
+	row := r.db.InstanceState.Query().OnlyX(t.Context())
 	return instancestates.ReportOffset(row.InstanceID)
 }
 

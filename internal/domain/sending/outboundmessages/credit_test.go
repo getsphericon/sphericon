@@ -4,12 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,8 +31,13 @@ var emporiumSale = orders.BroadcastSource{BroadcastID: fixtures.BroadcastEmporiu
 // lastClick is the credit of the Contact's clicks over the five days up to the fixtures' load.
 func lastClick(t *testing.T, env *testhelper.TestEnv, contactID int64) *orders.Credit {
 	t.Helper()
+	return lastClickIn(t, env, fixtures.EmporiumID, contactID)
+}
+
+func lastClickIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) *orders.Credit {
+	t.Helper()
 	until := env.FixturesNow()
-	credit, err := testhelper.Module[*outboundmessages.Module](env).LastClick(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
+	credit, err := testhelper.Module[*outboundmessages.Module](env).LastClick(t.Context(), env.DB.Scoped(workspaceID),
 		outboundmessages.LastClickInput{ContactID: contactID, Since: until.Add(-5 * 24 * time.Hour), Until: until})
 	require.NoError(t, err)
 	return credit
@@ -149,23 +151,18 @@ func TestTheLastClickIsTheLastWhateverTheChannel(t *testing.T) {
 }
 
 // The later Broadcast click's message has its tracking withdrawn (ADR 0120): its click stays in the
-// Event log, and the earlier click of the still-tracked Automation message wins.
+// Event log, and the earlier click of the still-tracked Automation message wins. EmporiumWithdrawn
+// holds the Contact in that state.
 func TestAClickOfAMessageWhoseTrackingWasWithdrawnIsPassedOver(t *testing.T) {
 	env := testhelper.Setup(t)
-	withdrawTracking(t, env, fixtures.OutboundEmporiumLaterWinsID)
 
-	credit := lastClick(t, env, fixtures.ContactClickerLaterWinsID)
+	credit := lastClickIn(t, env, fixtures.EmporiumWithdrawnID, fixtures.ContactClickerWithdrawnID)
 
 	require.NotNil(t, credit)
-	assert.Equal(t, clicksStep, credit.Source)
-	assert.EqualValues(t, fixtures.OutboundEmporiumLaterWinsAutomationID, credit.MessageID)
-}
-
-// withdrawTracking withdraws the tracking of the Emporium message (ADR 0120).
-func withdrawTracking(t *testing.T, env *testhelper.TestEnv, messageID int64) {
-	t.Helper()
-	taken, err := testhelper.Module[*outboundmessages.Module](env).WithdrawTracking(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
-		outboundmessages.WithdrawalBatch{Messages: outboundmessage.ID(messageID), Limit: 1})
-	require.NoError(t, err)
-	require.Equal(t, []int64{messageID}, lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID }))
+	assert.Equal(t, orders.AutomationSource{
+		AutomationID: fixtures.AutomationEmporiumWithdrawnID,
+		VersionID:    fixtures.AutomationEmporiumWithdrawnVersionID,
+		StepID:       automationstep.MustParseID("7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21"),
+	}, credit.Source)
+	assert.EqualValues(t, fixtures.OutboundEmporiumWithdrawnAutomationID, credit.MessageID)
 }

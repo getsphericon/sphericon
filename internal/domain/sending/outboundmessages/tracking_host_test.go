@@ -28,6 +28,7 @@ const linkHTML = `<p><a href="https://example.com/offer">Offer</a></p>`
 // returns it as built.
 func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, ws int64, key, domain string) messaging.EmailMessage {
 	t.Helper()
+	// test writes: Send is the operation under test: every caller asserts the tracking host of the message it sends
 	res, err := m.Send(t.Context(), env.DB.Scoped(ws), outboundmessages.Request{
 		Ref:         broadcastIn(t, ws),
 		Key:         key,

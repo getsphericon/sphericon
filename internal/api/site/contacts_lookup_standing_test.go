@@ -21,6 +21,7 @@ func day(d int) siteapi.Timestamp {
 // it keeps: its opt-outs, its active Suppressions and its tracking refusals (ADR 0021).
 func eraseRefuser(t *testing.T, c *siteapi.Client) {
 	t.Helper()
+	// test writes: the erasure of the Contact that refused is the operation under test: both callers assert the refusals the lookup still lists after it
 	err := c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID), Email: fixtures.ContactRefuserEmail})
 	require.NoError(t, err)
 }

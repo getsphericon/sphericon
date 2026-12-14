@@ -79,6 +79,7 @@ func TestTheSendingAndTrackingDomainsAreNeverNew(t *testing.T) {
 // scheduleIn schedules the Acme Broadcast id in the app, as the User with email.
 func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	t.Helper()
+	// test writes: scheduling in the app is the operation under test: both callers assert that the schedule makes the hosts of the review known
 	_, err := env.SiteActor(t, email).SiteBroadcastsSchedule(t.Context(),
 		&siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})

@@ -225,9 +225,11 @@ func takenOver(t *testing.T, clock *testhelper.Clock, keys *idempotencykeys.Modu
 	t.Helper()
 	started, let := make(chan struct{}), make(chan struct{})
 	done := make(chan idempotencykeys.Outcome, 1)
+	// test writes: Run is the operation under test: every caller asserts the answer and the stored key after a takeover of its lease
 	_, err := keys.Run(t.Context(), s, req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
 		clock.Advance(idempotencykeys.Lease + time.Second)
 		go func() {
+			// test writes: Run of the newer attempt is the operation under test: every caller asserts the outcome of the takeover
 			out, err := keys.Run(ctx, s, req, func(context.Context) (idempotencykeys.Answer, bool) {
 				close(started)
 				<-let

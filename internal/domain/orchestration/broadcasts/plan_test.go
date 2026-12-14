@@ -86,6 +86,7 @@ func (r *recordingScheduler) times() []time.Time {
 // run plans, paces and schedules the draft Broadcast and returns what the scheduler saw of this run.
 func (d *delivery) run(id int64) (*recordingScheduler, error) {
 	*d.sched = recordingScheduler{}
+	// test writes: Run is the operation under test: every caller asserts what it plans and schedules
 	err := d.del.Run(d.t.Context(), d.s, id)
 	return d.sched, err
 }
@@ -531,6 +532,7 @@ type pacedDraft struct {
 func checkPacing(rt *rapid.T, d *delivery, draft pacedDraft, n int, start time.Time) {
 	step := time.Second / time.Duration(draft.perSecond)
 
+	// test writes: Pace is the operation under test: the property asserts the times it assigns and the last scheduled time it stores
 	times, err := d.del.Pace(d.t.Context(), d.s, draft.id, make([]int64, n))
 
 	require.NoError(rt, err)

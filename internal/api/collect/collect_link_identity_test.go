@@ -39,6 +39,7 @@ func linkToken(t *testing.T, env *testhelper.TestEnv, contactID int64) string {
 
 func presentToken(t *testing.T, c *collectapi.Client, visitorID, token string) {
 	t.Helper()
+	// test writes: presenting a Link identity token to the collect call is the operation under test of every caller: they assert the Visitor it binds or the nothing it binds
 	require.NoError(t, c.CollectLinkIdentitiesCreate(t.Context(), &collectapi.CollectLinkIdentityInput{VisitorId: visitorID, Token: token}))
 }
 
@@ -83,13 +84,11 @@ func TestALinkIdentityTokenLeavesAVisitorOfAnotherContact(t *testing.T) {
 // Bindings: no telegram.bound is recorded and the Contact's card lists no chat.
 func TestALinkIdentityTokenHandsTheContactNoneOfTheVisitorsChats(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	env.StartTelegram(t, bot, 1, 6201, startLink(t, env, "dev-chat").URL)
 
 	presentToken(t, env.CollectAcme(t), "dev-chat", linkToken(t, env, fixtures.ContactBobID))
 
 	bound := visitorContact(t, env, "dev-chat")
-	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6201")).OnlyX(t.Context())
+	chat := env.Unscoped.Binding.Query().Where(binding.Destination(fixtures.BindingAcmeChatLinkIdentityDestination)).OnlyX(t.Context())
 	bobsChats := contactChats(t, env, fixtures.ContactBobEmail)
 	boundEvents := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	assert.EqualValues(t, fixtures.ContactBobID, bound)

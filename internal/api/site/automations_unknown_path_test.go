@@ -22,6 +22,7 @@ func unknownPathOf(t *testing.T, conditions ...string) bool {
 	for i, doc := range conditions {
 		require.NoError(t, json.Unmarshal([]byte(doc), &in.Conditions[i]))
 	}
+	// test writes: the branch Automation save is the operation under test: every caller asserts whether it asks for an unknown path
 	res, err := c.SiteAutomationsUnknownPath(t.Context(), &in,
 		siteapi.SiteAutomationsUnknownPathParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)

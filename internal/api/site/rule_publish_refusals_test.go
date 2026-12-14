@@ -26,6 +26,7 @@ func ruleReviewAndPublishRefusals(t *testing.T, env *testhelper.TestEnv, id int6
 	ruleID := testhelper.EID[siteapi.EntityId](id)
 
 	_, reviewed := c.SiteRulesReview(ctx, siteapi.SiteRulesReviewParams{WorkspaceId: workspaceID, ID: ruleID})
+	// test writes: the Rule publish is the operation under test: both callers assert its refusal and the review's
 	_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
 		siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: ruleID})
 

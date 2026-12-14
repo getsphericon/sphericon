@@ -31,12 +31,14 @@ func changeLoginEmail(t *testing.T, env *testhelper.TestEnv, old, password, next
 func confirmLoginEmail(t *testing.T, env *testhelper.TestEnv, old, password, next string) {
 	t.Helper()
 	previous := noticeHeaders(env.SystemMail.Messages())
+	// test writes: the confirmation of the new login email is the operation under test: both callers assert the recovery notice and its lifetime
 	err := env.SiteActor(t, old).SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(next), CurrentPassword: password})
 	require.NoError(t, err)
 	msgs := env.SystemMail.Messages()
 	headers := noticeHeaders(msgs)
 	expected := slices.Concat(previous, []noticeHeader{{next, "Confirm your new Sphericon email"}})
 	require.Equal(t, expected, headers)
+	// test writes: the confirmation of the new login email is the operation under test: both callers assert the recovery notice and its lifetime
 	_, err = env.SiteAnonymous(t).SiteAuthConfirmEmailChange(t.Context(), &siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, msgs[len(expected)-1].Text)}, siteapi.SiteAuthConfirmEmailChangeParams{})
 	require.NoError(t, err)
 }

@@ -28,6 +28,7 @@ func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupReso
 // updateControlGroup changes Acme's Control group.
 func updateControlGroup(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateControlGroupInput) (*siteapi.SiteControlGroupResource, error) {
 	t.Helper()
+	// test writes: the Control group update is the operation under test: every caller asserts the periods it opens, its refusal or that it changes nothing
 	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 

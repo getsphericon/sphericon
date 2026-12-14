@@ -36,6 +36,7 @@ func staffInvitationToken(t *testing.T, issued *staffapi.StaffInvitationIssued) 
 // invite issues an invitation of email with permissions through c.
 func invite(t *testing.T, c *staffapi.Client, email string, permissions ...staffapi.StaffPermission) *staffapi.StaffInvitationIssued {
 	t.Helper()
+	// test writes: issuing the Staff invitation is the operation under test: every caller asserts the link, its delivery, its lapse or its cancellation
 	issued, err := c.StaffInvitationsCreate(t.Context(), &staffapi.StaffInvitationInput{
 		Email: staffapi.EmailAddress(email), Permissions: append([]staffapi.StaffPermission{}, permissions...),
 	})
@@ -48,8 +49,10 @@ func invite(t *testing.T, c *staffapi.Client, email string, permissions ...staff
 func (h *harness) activate(t *testing.T, token, password string) *http.Cookie {
 	t.Helper()
 	anonymous := h.env.StaffAnonymous(t)
+	// test writes: the activation of the invitation is the operation under test of its caller: it asserts that the session it opens holds only the grants the invitation carried
 	attempt, err := anonymous.StaffActivationStart(t.Context(), &staffapi.StaffActivationStartInput{Token: token, Password: password})
 	require.NoError(t, err)
+	// test writes: the activation of the invitation is the operation under test of its caller: it asserts that the session it opens holds only the grants the invitation carried
 	active, err := anonymous.StaffActivationConfirm(t.Context(), &staffapi.StaffActivationConfirmInput{
 		Challenge: attempt.Challenge, Code: h.code(t, attempt.Enrolment.Secret),
 	})
@@ -332,10 +335,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	h := newHarness(t)
 	// Give the inviter no access to the Job queue. The original Staff member retries jobs.
 	operator := h.console(t)
-	const delegated = "invitation-manager@example.com"
-	invite(t, operator, delegated, staffapi.StaffPermissionStaffInvitationsRead, staffapi.StaffPermissionStaffInvitationsCreate)
-	token := staffInvitationMailToken(t, h, delegated)
-	delegatedSession := h.activate(t, token, "a password for the delegated invitation manager")
+	delegatedSession := h.signedIn(t, fixtures.StaffInvitationManagerEmail)
 	inviter := h.env.StaffWithToken(t, delegatedSession.Value)
 	denied := jobsUI(t, h.env.Server, delegatedSession, http.MethodGet, "/staff/jobs/api/jobs")
 	assert.Equal(t, http.StatusForbidden, denied.Code)
@@ -365,7 +365,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 
 	h.env.SystemMail.SetErr(nil)
 	require.NoError(t, operator.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{ID: id}))
-	token = staffInvitationMailToken(t, h, email)
+	token := staffInvitationMailToken(t, h, email)
 	assert.NotContains(t, string(diagnostic), token)
 	recipient, err := h.env.StaffAnonymous(t).StaffActivationInspect(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})
 	require.NoError(t, err)

@@ -140,6 +140,7 @@ func TestTheSameEventHandledTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *t
 // enrollOnFiring runs a Rule Firing's Enroll Action for the Contact in the Automation.
 func enrollOnFiring(t *testing.T, env *testhelper.TestEnv, automationID, contactID, firingID int64) bool {
 	t.Helper()
+	// test writes: EnrollOnRule is the operation under test: every caller asserts whether it enrolled
 	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID, FiringID: firingID, SourceID: "evt-not-stored"})
 	require.NoError(t, err)

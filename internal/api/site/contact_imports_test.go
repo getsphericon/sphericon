@@ -33,6 +33,7 @@ import (
 // uploadCSV uploads file as an import of Acme.
 func uploadCSV(t *testing.T, client *siteapi.Client, file string) (*siteapi.SiteContactImport, error) {
 	t.Helper()
+	// test writes: the CSV upload is the operation under test: every caller asserts what the upload reads or the refusal of its file
 	return client.SiteContactImportsUpload(t.Context(),
 		siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
 		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -56,6 +57,7 @@ func mappingInput(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.Contact
 // saveMapping saves in on the import.
 func saveMapping(t *testing.T, client *siteapi.Client, imp *siteapi.SiteContactImport, in *siteapi.ContactImportMappingInput) (*siteapi.SiteContactImport, error) {
 	t.Helper()
+	// test writes: saving the mapping is the operation under test: every caller asserts what it saves, previews or the refusal naming the field
 	return client.SiteContactImportsSaveMapping(t.Context(), in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
 }
 
@@ -64,6 +66,7 @@ func runImport(t *testing.T, env *testhelper.TestEnv, client *siteapi.Client, im
 	t.Helper()
 	_, err := saveMapping(t, client, imp, in)
 	require.NoError(t, err)
+	// test writes: running the import is the operation under test: every caller asserts the Contacts it writes, the refusals it records or its report
 	_, err = client.SiteContactImportsRun(t.Context(), siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t)

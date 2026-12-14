@@ -85,7 +85,9 @@ func (s *soukShop) recordWith(ctx context.Context, in events.OrderEvent, credit 
 	s.t.Helper()
 	m := testhelper.Module[*orders.Module](s.env)
 	scoped := s.env.DB.Scoped(s.ws)
+	// test writes: Prepare is the operation under test: every caller asserts the movements the order Events make
 	require.NoError(s.t, m.Prepare(ctx, scoped, in))
+	// test writes: Record is the operation under test: every caller asserts the movements the order Events make
 	require.NoError(s.t, m.Record(ctx, scoped, in, credit))
 }
 

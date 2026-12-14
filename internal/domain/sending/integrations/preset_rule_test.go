@@ -29,6 +29,7 @@ func refusal(t *testing.T, err error) (field, text string) {
 func edit(t *testing.T, env *testhelper.TestEnv, id int64, in integrations.UpdateInput) (integrations.View, error) {
 	t.Helper()
 	in.Revision = new(env.Unscoped.Integration.GetX(t.Context(), id).Revision)
+	// test writes: Update is the operation under test: every caller asserts the preset and params it stores or refuses
 	return testhelper.Module[*integrations.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), id, in)
 }
 

@@ -27,6 +27,7 @@ import (
 // Globex has no verified Sending domain and Jane owns it: the Test send falls back to the
 // System sender (ADR 0041).
 func testSendAsJane(_ *testhelper.TestEnv, c *siteapi.Client, to string) (*siteapi.TestSendEmailBroadcastResult, error) {
+	// test writes: the test send is the operation under test: every caller asserts its result, its refusal, its cap or the message it sends
 	return c.SiteEmailBroadcastsTestSend(context.Background(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(to)},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID)})
 }

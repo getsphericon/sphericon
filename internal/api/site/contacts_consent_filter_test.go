@@ -127,6 +127,7 @@ func TestTheContactsListConsentFiltersCombine(t *testing.T) {
 // follows the link.
 func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.SiteContactsListParams, in siteapi.SiteContactCsvExportInput) [][]string {
 	t.Helper()
+	// test writes: the filtered CSV export is the operation under test: the callers assert that the export holds the Contacts the list shows
 	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, exportFilter(ws, filter))
 	require.NoError(t, err)
 	res, err := c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws), Token: path.Base(link.URL)})

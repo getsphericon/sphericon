@@ -26,6 +26,7 @@ import (
 // workspaceID, and returns the answer.
 func mintPersonal(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId, name string, scopes ...siteapi.PersonalScope) (*siteapi.SiteCreatePersonalTokenResponse, error) {
 	t.Helper()
+	// test writes: minting the personal token is the operation under test: both callers assert the scopes it carries and the role it is limited to
 	return env.SiteActor(t, email).SitePersonalTokensCreate(t.Context(),
 		&siteapi.SiteCreatePersonalTokenInput{Name: siteapi.Name(name), Scopes: scopes},
 		siteapi.SitePersonalTokensCreateParams{WorkspaceId: workspaceID})

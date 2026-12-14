@@ -49,6 +49,7 @@ func assertActivityDestinationCleared(t *testing.T, c *staffapi.Client) {
 
 func clearActivityDestination(t *testing.T, c *staffapi.Client) {
 	t.Helper()
+	// test writes: clearing the activity destination is the operation under test: every caller asserts what it clears, its audit entry or its reconfirmation
 	err := c.StaffInstanceClearActivityDestination(t.Context())
 	require.NoError(t, err)
 }

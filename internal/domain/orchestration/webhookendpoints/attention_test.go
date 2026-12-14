@@ -43,28 +43,18 @@ func TestAttentionRequiresAnEnabledExplicitSubscription(t *testing.T) {
 	}
 }
 
-// startAttention records the fixture's lost Sending domain as the silent first observation.
-func (r *recording) startAttention() {
-	r.t.Helper()
-	e := r.endpoint()
-	_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
-		Revision: new(e.Revision), EventTypes: patch.Set([]string{}),
-	})
-	require.NoError(r.t, err)
-	e = r.endpoint()
-	_, err = r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
-		Revision: new(e.Revision), EventTypes: patch.Set([]string{"needs_attention.resolved"}),
-	})
-	require.NoError(r.t, err)
-	r.observeAttention(webhookendpoints.BlockedItem{
-		Kind: events.AttentionSendingDomainVerificationLost, ObjectType: events.AttentionObjectSendingDomain, ObjectID: strconv.FormatInt(fixtures.SendingDomainLostID, 10),
-	})
+// newAttentionRecording records on AttentionLoss: its endpoint is subscribed to the resolved event
+// and it has observed the fixture's lost Sending domain (fixtures/attention_items.yml).
+func newAttentionRecording(t *testing.T) *recording {
+	t.Helper()
+	return newRecordingOf(t, fixtures.AttentionLossID, fixtures.WebhookAttentionLossSubscribedID)
 }
 
 func (r *recording) subscribeToAttention() {
 	r.t.Helper()
 	ctx := r.t.Context()
-	id := int64(fixtures.WebhookCodebasicsFailingID)
+	id := int64(fixtures.WebhookAttentionLossSecondID)
+	// test writes: restoring the subscription is the operation under test: the callers assert no resolution is reported after the loss
 	_, err := r.mod.Update(ctx, r.scope(), id, webhookendpoints.UpdateInput{
 		Revision: new(testhelper.WebhookRevisionIn(ctx, r.t, r.scope(), id)), EventTypes: patch.Set([]string{events.NameAttentionResolved}),
 	})
@@ -75,6 +65,7 @@ func (r *recording) observeAttention(blocked ...webhookendpoints.BlockedItem) {
 	r.t.Helper()
 	ctx := r.t.Context()
 	require.NoError(r.t, r.env.Bus.WithinWorkspaceLockTx(ctx, r.scope(), func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		// test writes: RecordAttention is the operation under test: every caller asserts the items it observes and resolves
 		return r.mod.RecordAttention(ctx, l, blocked)
 	}))
 }
@@ -108,8 +99,7 @@ func TestAttentionObservationAfterLosingAnEndpoint(t *testing.T) {
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r := newRecording(t)
-			r.startAttention()
+			r := newAttentionRecording(t)
 			require.NoError(t, tc.lose(r))
 			r.subscribeToAttention()
 			r.observeAttention()
@@ -120,8 +110,7 @@ func TestAttentionObservationAfterLosingAnEndpoint(t *testing.T) {
 }
 
 func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
-	r := newRecording(t)
-	r.startAttention()
+	r := newAttentionRecording(t)
 	r.subscribeToAttention()
 	require.NoError(t, r.mod.Delete(t.Context(), r.scope(), r.endpoint().ID))
 	r.observeAttention()

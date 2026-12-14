@@ -28,6 +28,7 @@ func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *
 	if integrationID != nil {
 		in.IntegrationId = externalapi.NewOptNilEntityId(entityIDString(*integrationID))
 	}
+	// test writes: issuing the Telegram start link through /api is the operation under test: every caller asserts the link, its use, its lapse or the chat it binds
 	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 	require.NoError(t, err)
 	u, err := url.Parse(link.URL)

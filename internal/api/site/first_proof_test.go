@@ -53,10 +53,12 @@ func enrollFactor(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	password := siteapi.NewOptString(fixtures.OwnerJohnPassword)
+	// test writes: enrolling a TOTP second factor through the API is the state both first-proof callers start from, and the callers assert that the first proof of the address drops it; a fixture factor on John would add a second login step to every other test that signs John in
 	started, err := john.SiteSecondFactorStartEnrollment(t.Context(), &siteapi.SiteSecondFactorStartInput{CurrentPassword: password})
 	require.NoError(t, err)
 	code, err := totp.GenerateCode(started.Secret, time.Now())
 	require.NoError(t, err)
+	// test writes: enrolling a TOTP second factor through the API is the state both first-proof callers start from, and the callers assert that the first proof of the address drops it; a fixture factor on John would add a second login step to every other test that signs John in
 	_, err = john.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{
 		EnrollmentId: started.EnrollmentId, CurrentPassword: password, Code: code,
 	})

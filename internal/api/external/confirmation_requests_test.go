@@ -42,6 +42,7 @@ func requesterOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *exte
 
 func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (externalapi.ConfirmationRequestsCreateRes, error) {
 	t.Helper()
+	// test writes: the confirmation request through /api is the operation under test: every caller asserts its answer, its refusal or the mail it sends
 	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: entityIDString(contactID)})
 }
 

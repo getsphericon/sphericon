@@ -47,6 +47,7 @@ func previewOne(t *testing.T, c *siteapi.Client, leaf string) *siteapi.SitePrevi
 func tryPreviewOne(t *testing.T, c *siteapi.Client, leaf string) (*siteapi.SitePreviewSegmentResult, error) {
 	t.Helper()
 	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
+	// test writes: the Segment preview is the operation under test: every caller asserts the count it reads or the refusal of a test that does not fit
 	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
 	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})

@@ -37,6 +37,7 @@ func oneLeaf(t *testing.T, leaf string) siteapi.SegmentConditionInput {
 // createDunderSegment saves, in Dunder, a Segment of one leaf.
 func createDunderSegment(t *testing.T, c *siteapi.Client, name, leaf string) (*siteapi.SiteSegmentResource, error) {
 	t.Helper()
+	// test writes: the Segment creation is the operation under test: every caller asserts the Contacts it counts or the refusal of its event filter
 	return c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      siteapi.Name(name),
 		Condition: oneLeaf(t, leaf),

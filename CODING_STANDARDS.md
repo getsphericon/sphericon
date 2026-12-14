@@ -239,10 +239,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
   server outside this repository, `Outside` there, is no API of ours), and a
   helper of the harness that writes rows. Whether a function writes is a fact the analyzer derives: its body
-  starts an ent write or builds a request other than a GET, or calls, statically, a function that writes; a
-  call through an interface or a function value is not followed, and is setup all the same (rule 10). A
-  write through the test's own package or its own API is not read, since a test exercises its own package:
-  it too stays only when it is the operation under test, which the reviewer checks.
+  starts an ent write, carries one on through an interface of ent (a method of `ent.VersionedStore` the
+  manifest gives the role Step, such as `CompareAndSwap`), builds a request other than a GET, or calls,
+  statically, a function that writes; any other call through an interface or a function value is not
+  followed, and is setup all the same (rule 10). A write through the test's own package or its own API
+  made in a test function (`TestXxx`, `BenchmarkXxx`, `FuzzXxx`, `ExampleXxx`, its closures included) is
+  not read, since a test exercises its own package: it too stays only when it is the operation under
+  test, which the reviewer checks. The same write in a helper of the test file needs the reason, which
+  says why every caller checks it.
   What counts as the operation under test is rule 10; any other test takes its rows, in the state it needs,
   from `fixtures/` (add a row, `internal/AGENTS.md`). The test harness (`internal/testhelper`) is read like a
   test: a helper writes a row only when that write is what its caller checks, and names that reason, and

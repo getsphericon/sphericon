@@ -18,6 +18,7 @@ func setDefault(t *testing.T, client *ent.Client, d *suspension.DefaultSendCap, 
 	t.Helper()
 	tx, err := client.Tx(t.Context())
 	require.NoError(t, err)
+	// test writes: SetIn is the operation under test: every caller asserts the change and diff it reports
 	change, err := d.SetIn(t.Context(), tx.Client(), perDay)
 	require.NoError(t, err)
 	require.NoError(t, tx.Commit())
@@ -58,16 +59,21 @@ func TestANewWorkspaceStartsWithTheDefaultSendCapAsItStands(t *testing.T) {
 	assert.Nil(t, cleared)
 }
 
-// Setting the default it already has, or clearing none, changes nothing.
-func TestSettingTheSameDefaultSendCapChangesNothing(t *testing.T) {
+// Clearing a default that was never set changes nothing.
+func TestClearingNoDefaultSendCapChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	d := suspension.NewDefaultSendCap(env.DB, true)
 
 	_, changed := setDefault(t, env.DB, d, nil)
 	assert.False(t, changed, "clearing none")
+}
 
-	setDefault(t, env.DB, d, new(500))
-	_, changed = setDefault(t, env.DB, d, new(500))
+// Setting the default it already has changes nothing.
+func TestSettingTheSameDefaultSendCapChangesNothing(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithDefaultSendCap(500))
+	d := suspension.NewDefaultSendCap(env.DB, true)
+
+	_, changed := setDefault(t, env.DB, d, new(500))
 	kept := startingCap(t, env.DB, d)
 	assert.False(t, changed, "the same value")
 	assert.Equal(t, new(500), kept)
@@ -75,9 +81,8 @@ func TestSettingTheSameDefaultSendCapChangesNothing(t *testing.T) {
 
 // A default outside the contract's bounds is refused and leaves the stored one.
 func TestADefaultSendCapOutsideItsBoundsIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.WithDefaultSendCap(500))
 	d := suspension.NewDefaultSendCap(env.DB, true)
-	setDefault(t, env.DB, d, new(500))
 
 	_, err := d.SetIn(t.Context(), env.DB, new(0))
 	kept := startingCap(t, env.DB, d)
@@ -89,8 +94,7 @@ func TestADefaultSendCapOutsideItsBoundsIsRefused(t *testing.T) {
 // On an Instance without Send caps there is no default: a new Workspace starts with none, whatever
 // default is stored (say, from a restored dump), none is shown, and a change is refused.
 func TestAnInstanceWithoutSendCapsHasNoDefaultSendCap(t *testing.T) {
-	env := testhelper.Setup(t)
-	setDefault(t, env.DB, suspension.NewDefaultSendCap(env.DB, true), new(500))
+	env := testhelper.Setup(t, testhelper.WithDefaultSendCap(500))
 	d := suspension.NewDefaultSendCap(env.DB, false)
 
 	sendCap := startingCap(t, env.DB, d)

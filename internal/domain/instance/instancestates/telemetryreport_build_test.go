@@ -30,6 +30,7 @@ var testHost = instancestates.TelemetryHost{
 func buildReport(t *testing.T, env *testhelper.TestEnv, now time.Time) telemetryapi.TelemetryReport {
 	t.Helper()
 	mod := instancestates.New(env.Unscoped, instancestates.Environment{}, func() time.Time { return now }, nil, nil, nil, nil, testHost, nil, slog.Default())
+	// test writes: TelemetryReport is the operation under test: every caller asserts the report it builds
 	report, err := mod.TelemetryReport(t.Context())
 	require.NoError(t, err)
 	return report

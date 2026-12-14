@@ -19,6 +19,7 @@ import (
 
 func setSignUp(t *testing.T, c *staffapi.Client, open bool) (*staffapi.StaffInstanceSignUp, error) {
 	t.Helper()
+	// test writes: the sign-up switch is the operation under test: every caller asserts what it sets, its audit entry or its refusal
 	return c.StaffInstanceSetSignUp(t.Context(), &staffapi.StaffInstanceSignUpInput{Open: open})
 }
 

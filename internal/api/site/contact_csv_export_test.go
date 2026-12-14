@@ -30,6 +30,7 @@ import (
 // carry different ones.
 func csvExportLink(t *testing.T, c *siteapi.Client, in siteapi.SiteContactCsvExportInput) string {
 	t.Helper()
+	// test writes: starting the CSV export is the operation under test: every caller asserts the link, its use, its lapse, its audit entry or the file it serves
 	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, "/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-exports", path.Dir(link.URL), "the link is a path of /site")

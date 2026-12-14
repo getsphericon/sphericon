@@ -61,6 +61,7 @@ func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string
 		time.Now,
 	)
 	b := &ent.Broadcast{WorkspaceID: workspaceID, Channel: channels.Email, Subject: new("Launch"), Body: new(htmlBody), FromEmail: &address, IntegrationID: integrationID}
+	// test writes: SendEmailBroadcastTest is the operation under test: every caller asserts which Integration sends the test and its result
 	return m.SendEmailBroadcastTest(context.Background(), asJane(env, workspaceID), b, outboundmessages.EmailTestAddress{Email: to})
 }
 

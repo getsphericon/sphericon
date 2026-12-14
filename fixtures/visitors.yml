@@ -227,3 +227,22 @@
   last_seen_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# AcmeChat*: anonymous Visitors whose Telegram chat on Acme's bot is theirs alone, no Contact's (collect tests of an Identify, a message and a Link identity token).
+- id: 1120000 # fixture: VisitorAcmeChatReceived
+  visitor_id: dev-received
+  workspace_id: 1
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1120001 # fixture: VisitorAcmeChatSame
+  visitor_id: dev-same
+  workspace_id: 1
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1120002 # fixture: VisitorAcmeChatLinkIdentity
+  visitor_id: dev-chat
+  workspace_id: 1
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

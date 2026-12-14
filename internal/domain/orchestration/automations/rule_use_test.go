@@ -31,6 +31,7 @@ func TestAnAutomationAnActiveRuleEnrollsInIsNotArchived(t *testing.T) {
 	require.NoError(t, err)
 	assert.Nil(t, kept.ArchivedAt)
 
+	// test writes: the deactivation is the operation under test: the test asserts the Automation the Rule enrolls in can be archived once the Rule is inactive
 	_, err = testhelper.Module[*rules.Module](env).Deactivate(ctx, s, fixtures.RuleEnrollWaitFirstID)
 	require.NoError(t, err)
 	archived, err := m.Archive(ctx, s, fixtures.AutomationJobsWaitFirstID)

@@ -42,6 +42,7 @@ func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int6
 func renameInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, name string) {
 	t.Helper()
 	c := env.SiteActor(t, email)
+	// test writes: the Broadcast edit in the app is the operation under test: every caller asserts the authors the review lists after it
 	_, err := c.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = siteapi.Name(name)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
@@ -188,6 +189,7 @@ func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name st
 // deleteSelf deletes the User with email and password, as themself.
 func deleteSelf(t *testing.T, env *testhelper.TestEnv, email, password string) {
 	t.Helper()
+	// test writes: the user deletion is the operation under test: the caller asserts the review still shows the author who is gone
 	_, err := env.SiteActor(t, email).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{Email: siteapi.EmailAddress(email), CurrentPassword: siteapi.NewOptString(password)})
 	require.NoError(t, err)
 }

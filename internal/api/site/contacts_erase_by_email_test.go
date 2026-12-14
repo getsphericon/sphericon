@@ -18,6 +18,7 @@ import (
 
 func eraseByEmail(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, email string) error {
 	t.Helper()
+	// test writes: the erasure by email is the operation under test: every caller asserts what it erases, its refusal or its audit entry
 	return c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: workspaceID, Email: email})
 }
 

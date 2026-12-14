@@ -28,6 +28,7 @@ func setPostalAddress(t *testing.T, c *siteapi.Client, workspaceID siteapi.Entit
 	} else {
 		input.SetTo(*address)
 	}
+	// test writes: the postal address update is the operation under test: every caller asserts what it stores, clears or refuses
 	return c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
 		Name: siteapi.Name(ws.Name), PostalAddress: input,
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: workspaceID})

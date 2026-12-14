@@ -25,6 +25,7 @@ const nextWorkdayAtNine = `{"id":"` + waitUntilID + `","type":"wait_until",` +
 // an email, through the client c.
 func saveWaitUntil(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
+	// test writes: saving the wait-until step through /api is the operation under test: every caller asserts the refusal of what the contract does not allow
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Mornings", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(

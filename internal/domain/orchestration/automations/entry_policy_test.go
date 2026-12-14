@@ -120,6 +120,7 @@ func TestAnEventOlderThanTheActiveEnrollmentRecordsActiveEnrollment(t *testing.T
 // Event no longer stored, so the Enrollment would begin now.
 func enrollOnFiringResult(t *testing.T, env *testhelper.TestEnv, automationID, contactID, firingID int64) automations.EnrollOnRuleResult {
 	t.Helper()
+	// test writes: EnrollOnRule is the operation under test: every caller asserts whether it enrolled
 	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.OrScenariosID),
 		automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID, FiringID: firingID, SourceID: "evt-not-stored"})
 	require.NoError(t, err)

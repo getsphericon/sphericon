@@ -22,6 +22,7 @@ import (
 
 func requestVerificationNotice(t *testing.T, browser *siteapi.Client, address string) {
 	t.Helper()
+	// test writes: the sign-up that queues the verification notice is the operation under test: every caller asserts the notice it queues or the alert
 	_, err := browser.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: siteapi.EmailAddress(address), Password: siteapi.NewOptString(formPassword),
 		SignupItems: testhelper.RequiredSignupAnswers(),
@@ -185,6 +186,7 @@ func TestVerificationNoticeRetriesTheOriginalLinkWithoutSpendingARequest(t *test
 
 func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteVerificationRequestAccepted, error) {
 	t.Helper()
+	// test writes: the resend of the verification mail is the operation under test: every caller asserts the budget and schedule of its answers
 	return browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
 		Email: siteapi.EmailAddress(address),
 	}, siteapi.SiteAuthResendVerificationParams{})

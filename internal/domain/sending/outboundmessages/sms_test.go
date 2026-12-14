@@ -72,6 +72,7 @@ func connectConfirmedTexter(t *testing.T, env *testhelper.TestEnv) testhelper.Tw
 // sendTextIn is sendText through the fixture Workspace ws.
 func sendTextIn(t *testing.T, env *testhelper.TestEnv, ws int64, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
+	// test writes: Send is the operation under test: every caller asserts the result of the text
 	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(ws), req)
 	require.NoError(t, err)
 	return res
@@ -79,6 +80,7 @@ func sendTextIn(t *testing.T, env *testhelper.TestEnv, ws int64, req outboundmes
 
 func sendText(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
+	// test writes: Send is the operation under test: every caller asserts the result of the text
 	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), dmTexter(env), req)
 	require.NoError(t, err)
 	return res

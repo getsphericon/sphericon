@@ -19,6 +19,7 @@ func releaseFound(t *testing.T, env *testhelper.TestEnv) *instancestates.Module 
 	t.Helper()
 	mod := instancestates.New(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: "0.1.0"}, time.Now,
 		nil, nil, nil, fixedSource{version: "0.2.0"}, instancestates.TelemetryHost{}, nil, slog.Default())
+	// test writes: CheckRelease is the operation under test: every caller asserts the release it found and what the module shows of it
 	require.NoError(t, mod.CheckRelease(t.Context()))
 	return mod
 }

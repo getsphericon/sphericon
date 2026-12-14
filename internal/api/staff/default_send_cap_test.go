@@ -21,11 +21,13 @@ import (
 
 func trySetDefaultSendCap(t *testing.T, c *staffapi.Client, perDay int32) (*staffapi.StaffDefaultSendCapChange, error) {
 	t.Helper()
+	// test writes: setting the default send cap is the operation under test: every caller asserts what it sets or its refusal
 	return c.StaffInstanceSetDefaultSendCap(t.Context(), &staffapi.StaffDefaultSendCapInput{PerDay: staffapi.MaxPerDay(perDay)})
 }
 
 func tryClearDefaultSendCap(t *testing.T, c *staffapi.Client) (*staffapi.StaffDefaultSendCapChange, error) {
 	t.Helper()
+	// test writes: clearing the default send cap is the operation under test: every caller asserts what it clears or its refusal
 	return c.StaffInstanceClearDefaultSendCap(t.Context())
 }
 

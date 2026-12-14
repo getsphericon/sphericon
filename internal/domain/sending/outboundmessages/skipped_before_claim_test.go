@@ -58,6 +58,7 @@ func sendAgainAround(env *testhelper.TestEnv, m *outboundmessages.Module, s *ent
 	done := false
 	sendAgain := func(ctx context.Context) {
 		done = true
+		// test writes: the second Send is the writer raced against the first: the callers assert the answers
 		res, err := m.Send(ctx, s, req)
 		second <- answer{res, err}
 	}

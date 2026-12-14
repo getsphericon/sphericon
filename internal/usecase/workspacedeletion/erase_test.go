@@ -44,6 +44,7 @@ func runErase(t *testing.T, env *testhelper.TestEnv, at time.Time) {
 	t.Helper()
 	clock := func() time.Time { return at }
 	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
+	// test writes: EraseDue is the operation under test: every caller asserts what it erases and keeps
 	_, err := m.EraseDue(t.Context())
 	require.NoError(t, err)
 }
@@ -342,6 +343,7 @@ func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module, at time.Time) error {
 	t.Helper()
 	clock := func() time.Time { return at }
+	// test writes: EraseDue is the operation under test: the caller asserts the refusal when storage is down
 	_, err := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), imgs, clock).EraseDue(t.Context())
 	return err
 }

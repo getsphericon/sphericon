@@ -290,3 +290,14 @@
   workspace_id: 1080010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# AttentionLoss.
+- id: 1130000
+  webhook_endpoint_id: 1130000
+  workspace_id: 1130002
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 1130001
+  webhook_endpoint_id: 1130001
+  workspace_id: 1130002
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

@@ -1068,3 +1068,44 @@
   workspace_id: 1050000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# AcmeChat*: chats on Acme's bot that a Visitor started (ADR 0171): Liam's device holds one, and each anonymous Visitor of visitors.yml one.
+- id: 1120000 # fixture: BindingAcmeChatLiamDevice
+  integration_id: 9
+  channel: telegram
+  destination: '6101'
+  chat_id: '6101'
+  visitor_id: 100
+  bound_at: '{{daysAgo 2}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1120001 # fixture: BindingAcmeChatReceived
+  integration_id: 9
+  channel: telegram
+  destination: '6003'
+  chat_id: '6003'
+  visitor_id: 1120000
+  bound_at: '{{daysAgo 2}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1120002 # fixture: BindingAcmeChatSame
+  integration_id: 9
+  channel: telegram
+  destination: '6005'
+  chat_id: '6005'
+  visitor_id: 1120001
+  bound_at: '{{daysAgo 2}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1120003 # fixture: BindingAcmeChatLinkIdentity
+  integration_id: 9
+  channel: telegram
+  destination: '6201'
+  chat_id: '6201'
+  visitor_id: 1120002
+  bound_at: '{{daysAgo 2}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

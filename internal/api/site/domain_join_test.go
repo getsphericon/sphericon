@@ -22,6 +22,7 @@ const joinerPassword = "joiner-password-1"
 
 // setDomainJoin switches Acme's domain join as c and returns the answer.
 func setDomainJoin(c *siteapi.Client, enabled bool) (*siteapi.SiteDomainJoinResource, error) {
+	// test writes: the domain join switch is the operation under test of the switch tests (its answer, its audit diff, that switching off removes nobody); enableAcmeJoin hands it to the sign-up tests because Acme holds the verified acme.com their fixtures and members are bound to, and a fixture switch on Acme would admit every @acme.com sign-up in the suite
 	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Enabled: enabled},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
@@ -43,6 +44,7 @@ type signedUp struct {
 // signUp takes a new person through Sign-up and the verify link.
 func signUp(t *testing.T, env *testhelper.TestEnv, email string) signedUp {
 	t.Helper()
+	// test writes: the sign-up and its verify link are the way a person joins the domain Workspace, the operation under test: every caller asserts where the person lands or which Workspaces they hold
 	ok, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
 		Token:    signUpLink(t, env, "New Colleague", email),
 		Password: siteapi.NewOptString(joinerPassword),
@@ -221,7 +223,6 @@ func TestARemovedJoinDomainAdmitsNobodyAndKeepsItsMembers(t *testing.T) {
 func TestADomainHandedOverJoinsItsNewHolderOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	enableAcmeJoin(t, env)
-	setGlobexJoin(t, env.SiteActor(t, fixtures.OwnerJaneEmail))
 	// handed-over.test moved to Globex: Acme keeps only a pending claim of it.
 	address := "newbie@" + fixtures.JoinDomainGlobexHandedOverDomain
 
@@ -230,14 +231,6 @@ func TestADomainHandedOverJoinsItsNewHolderOnly(t *testing.T) {
 	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), joiner.landing)
 	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.Empty(t, acmeMembersNamed(members, address))
-}
-
-func setGlobexJoin(t *testing.T, c *siteapi.Client) *siteapi.SiteDomainJoinResource {
-	t.Helper()
-	res, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{Enabled: true},
-		siteapi.SiteDomainJoinSetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
-	require.NoError(t, err)
-	return res
 }
 
 func TestASuspendedWorkspaceAdmitsNobodyEvenWithTheSwitchOnAndTheDomainVerified(t *testing.T) {
@@ -265,18 +258,15 @@ func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
 
 func TestTheWorkspacesTwoFactorRequirementAppliesToAJoinerWithTheUsualGrace(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	enableAcmeJoin(t, env)
-	requireSecondFactor(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
-	joiner := signUp(t, env, "newbie@acme.com")
+	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainUmbrellaDomain)
 
-	acme, found := lo.Find(joiner.workspaces(t), func(w siteapi.SiteWorkspaceResource) bool {
-		return w.ID == testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	umbrella, found := lo.Find(joiner.workspaces(t), func(w siteapi.SiteWorkspaceResource) bool {
+		return w.ID == testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID)
 	})
-	require.True(t, found, "the joiner is in Acme")
-	require.False(t, acme.SecondFactorGraceEndsAt.Null)
-	assert.WithinDuration(t, time.Now().Add(7*24*time.Hour), time.Time(acme.SecondFactorGraceEndsAt.Value), time.Minute)
+	require.True(t, found, "the joiner is in Umbrella")
+	require.False(t, umbrella.SecondFactorGraceEndsAt.Null)
+	assert.WithinDuration(t, time.Now().Add(7*24*time.Hour), time.Time(umbrella.SecondFactorGraceEndsAt.Value), time.Minute)
 }
 
 func TestAJoinSendsNoMailToTheJoinerOrTheOwnerBeyondTheSignUpAndWelcome(t *testing.T) {

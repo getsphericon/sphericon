@@ -66,6 +66,7 @@ func quoted(s string) string { return `"` + s + `"` }
 func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JsonObject {
 	t.Helper()
 	lena := env.SiteActor(t, owner)
+	// test writes: the Contact export is the operation under test: the caller asserts the version and step a text click names
 	res, err := lena.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)),
 	})

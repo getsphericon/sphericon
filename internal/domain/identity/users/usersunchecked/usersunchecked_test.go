@@ -26,6 +26,7 @@ func deleteProven(t *testing.T, env *testhelper.TestEnv, proven *ent.User) error
 		if err != nil {
 			return err
 		}
+		// test writes: ApplyDeletion is the operation under test: every caller asserts what the deletion removes or keeps
 		return removal.ApplyDeletion(ctx, tx, d)
 	})
 }

@@ -34,6 +34,7 @@ func sendUmbrella(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Re
 	req.Destination = "reader@example.com"
 	req.Content = outboundmessages.EmailContent{Subject: "News", Body: textPartBody, FromEmail: "news@" + fixtures.SendingDomainUmbrellaDomain}
 	req.Variables = map[string]any{"name": "Grace"}
+	// test writes: Send is the operation under test: every caller asserts the message it sends
 	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)

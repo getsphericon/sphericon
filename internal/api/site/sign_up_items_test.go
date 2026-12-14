@@ -34,6 +34,7 @@ var (
 
 func signUpAnswering(t *testing.T, env *testhelper.TestEnv, email string, answers ...siteapi.SiteSignupItemAnswer) error {
 	t.Helper()
+	// test writes: the sign-up with its item answers is the operation under test: every caller asserts the answers it records or the refusal naming the item
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword), SignupItems: answers,
 	})

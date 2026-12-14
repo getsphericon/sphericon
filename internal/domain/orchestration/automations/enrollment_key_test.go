@@ -284,6 +284,7 @@ func enrollOnStored(t *testing.T, env *testhelper.TestEnv, automationID, contact
 	t.Helper()
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
+	// test writes: EnrollOnRule is the operation under test: every caller asserts whether it enrolled
 	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.OrScenariosID),
 		automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID, FiringID: firingID, SourceID: *stored[len(stored)-1].SourceID})
 	require.NoError(t, err)

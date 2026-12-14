@@ -42,6 +42,7 @@ func saveTelegramInput(token string) siteapi.SiteIntegrationConfigInput {
 
 func createTelegram(t *testing.T, c *siteapi.Client, token string) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
+	// test writes: connecting a Telegram bot is the operation under test: every caller asserts the webhook it sets or the refusal it relays
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("Acme bot"), Config: telegramInput(token),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -50,12 +51,14 @@ func createTelegram(t *testing.T, c *siteapi.Client, token string) (*siteapi.Sit
 // saveCredentials saves an Integration of Acme with new credentials, as its credentials form does.
 func saveCredentials(t *testing.T, c *siteapi.Client, id siteapi.EntityId, cfg *siteapi.SiteIntegrationConfigInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
+	// test writes: saving the Integration credentials is the operation under test: every caller asserts what it keeps, refuses or rotates
 	return c.SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: *cfg},
 		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 }
 
 func updateTelegram(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *siteapi.SiteUpdateIntegrationInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
+	// test writes: the Telegram Integration update is the operation under test: every caller asserts the webhook it follows or the preset it fixes
 	return c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 }
 

@@ -27,6 +27,7 @@ import (
 func evaluate(t *testing.T, env *testhelper.TestEnv, contactID int64, action, sourceID string) []int64 {
 	t.Helper()
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	// test writes: Evaluate is the operation under test: every caller asserts which Rules fired
 	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
 		ContactID:  contactID,
 		Action:     action,
@@ -243,6 +244,7 @@ func evaluateQueued(t *testing.T, env *testhelper.TestEnv, m *rules.Module) {
 		require.NoError(t, err)
 		var args jobs.EvaluateRulesArgs
 		require.NoError(t, json.Unmarshal(encoded, &args))
+		// test writes: Evaluate is the operation under test: the caller asserts the Rules the queued Events fired
 		_, err = m.Evaluate(t.Context(), env.DB.Scoped(args.WorkspaceID), rules.Event{
 			ContactID: args.ContactID, Action: args.Action, SourceID: args.SourceID, RecordedAt: args.RecordedAt, Properties: args.Properties,
 		})

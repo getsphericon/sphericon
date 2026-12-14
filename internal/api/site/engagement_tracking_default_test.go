@@ -15,6 +15,7 @@ import (
 
 func setEngagementTrackingDefault(t *testing.T, c *siteapi.Client, d siteapi.EngagementTrackingDecision) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
+	// test writes: the Engagement tracking default switch is the operation under test: every caller asserts what it sets, its refusal or the Contacts the preview then leaves out
 	return c.SiteWorkspacesSetEngagementTrackingDefault(t.Context(),
 		&siteapi.SiteSetEngagementTrackingDefaultInput{EngagementTrackingDefault: d},
 		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

@@ -25,8 +25,10 @@ const session = "a session token"
 func export(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, segmentID *int64, cols ...contactsexport.Column) [][]string {
 	t.Helper()
 	m := testhelper.Module[*contactsexport.Module](env)
+	// test writes: Link is the operation under test: every caller asserts the file the link opens, its columns and its rows
 	link, err := m.Link(t.Context(), s, contactsexport.LinkInput{SegmentID: segmentID, Columns: cols, Session: session})
 	require.NoError(t, err)
+	// test writes: Open is the operation under test: every caller asserts the file it streams
 	d, err := m.Open(t.Context(), s, contactsexport.OpenInput{Token: link.Token, Session: session})
 	require.NoError(t, err)
 	var file bytes.Buffer

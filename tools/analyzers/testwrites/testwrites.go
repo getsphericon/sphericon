@@ -16,12 +16,19 @@
 //     module it does not test prepares state;
 //   - a call of a generated API client's operation that is not a GET (`gen/...`), made from a test of a
 //     package other than the handler that serves that API;
+//   - either of the two above made by a test of the package's own module or handler, when the call
+//     sits outside a test function (`TestXxx`, `BenchmarkXxx`, `FuzzXxx`, `ExampleXxx`): a helper of
+//     the test file that writes through the package under test prepares state for its callers
+//     unless the write is what they check, and names that reason once for all of them;
 //   - a call of a helper of the test harness that writes rows.
 //
 // Whether a function writes is a fact (Writes) the analyzer exports for the functions of the domain and
 // the use case tiers, the generated API clients and the test harness: a function writes when its body
-// starts an ent write, builds a request with a method other than GET (a client's operation), or calls,
-// statically, a function that writes. A call through an interface or a function value is not followed.
+// starts an ent write, carries one on through an interface of ent (a method of `ent.VersionedStore` the
+// manifest gives the role Step, such as CompareAndSwap), builds a request with a method other than GET
+// (a client's operation), or calls, statically, a function that writes. Any other call through an
+// interface or a function value is not followed: the analysis reads a package before the packages
+// that implement its interfaces or hand it its functions.
 //
 // Generated files (moq's mocks) are not checked. The test harness (internal/testhelper) is checked like
 // a test: a helper writes a row only when that write is what its caller checks, and names that reason.
@@ -37,6 +44,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/inspect"
+	"golang.org/x/tools/go/ast/inspector"
 
 	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 	"github.com/getsphericon/sphericon/tools/analyzers/entx"
@@ -98,8 +106,11 @@ func run(pass *analysis.Pass) (any, error) {
 			message := ""
 			if isWrite(pass, call) {
 				message = "a test writes a row inline and gives no reason that the write is the operation under test"
-			} else if path, ok := foreignWrite(pass, call, inTest); ok {
+			} else if path, own, ok := foreignWrite(pass, call, inTest, inTestFunc(cur)); ok {
 				message = "a test writes rows through " + describe(path) + " and gives no reason that the write is the operation under test"
+				if own {
+					message = "a helper of the test file writes rows through the " + map[Path]string{Module: "module", API: "API"}[path] + " under test and gives no reason that the write is what its callers check"
+				}
 			}
 			if message == "" || reason.Given(pass.Fset, cur, marker) {
 				continue
@@ -108,6 +119,21 @@ func run(pass *analysis.Pass) (any, error) {
 		}
 	}
 	return nil, nil
+}
+
+// inTestFunc reports whether the call sits in a test function (`TestXxx`, `BenchmarkXxx`, `FuzzXxx`,
+// `ExampleXxx`), a closure within one included, rather than in a helper of the test file.
+func inTestFunc(cur inspector.Cursor) bool {
+	fd, ok := analysisx.Enclosing[*ast.FuncDecl](cur)
+	if !ok || fd.Recv != nil {
+		return false
+	}
+	for _, prefix := range []string{"Test", "Benchmark", "Fuzz", "Example"} {
+		if strings.HasPrefix(fd.Name.Name, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func describe(path Path) string {
@@ -140,7 +166,7 @@ func isWrite(pass *analysis.Pass, call *ast.CallExpr) bool {
 	if !ok {
 		return false
 	}
-	return startsEntWrite(pass.TypesInfo, sel) || isModuleCreate(pass, sel)
+	return startsEntWrite(pass.TypesInfo, sel) || stepsEntWrite(pass.TypesInfo, sel) || isModuleCreate(pass, sel)
 }
 
 // startsEntWrite reports whether the selector names a method the manifest gives the role Start that
@@ -158,6 +184,19 @@ func startsEntWrite(info *types.Info, sel *ast.SelectorExpr) bool {
 	}
 }
 
+// stepsEntWrite reports whether the selector names a method of an interface of ent that the manifest
+// gives the role Step: an interface that carries on a write started where its value was bound, such
+// as `ent.VersionedStore`'s CompareAndSwap. Its implementations are ent's, which this analysis does not
+// read, so the manifest stands for them.
+func stepsEntWrite(info *types.Info, sel *ast.SelectorExpr) bool {
+	_, named, ok := entx.Method(info, sel)
+	if !ok {
+		return false
+	}
+	_, isInterface := named.Underlying().(*types.Interface)
+	return isInterface && entx.RoleOf(named, sel.Sel.Name) == entx.Step
+}
+
 // isModuleCreate reports whether the selector names an exported function or method whose name starts
 // with `Create`, declared in a package of the domain or the use case tier.
 func isModuleCreate(pass *analysis.Pass, sel *ast.SelectorExpr) bool {
@@ -170,24 +209,27 @@ func isModuleCreate(pass *analysis.Pass, sel *ast.SelectorExpr) bool {
 
 // foreignWrite reports whether the call reaches a function that writes rows by a path the test does
 // not exercise as its own: a module of another package, an API another handler serves, a helper of
-// the harness (from a test).
-func foreignWrite(pass *analysis.Pass, call *ast.CallExpr, inTest bool) (Path, bool) {
+// the harness (from a test). The package's own module or handler is exercised only by a test
+// function (inTestFunc); a helper of the test file that writes through it prepares state.
+// own reports that the call writes through the package's own module or handler.
+func foreignWrite(pass *analysis.Pass, call *ast.CallExpr, inTest, inTestFunc bool) (path Path, own, ok bool) {
 	callee := calleeOf(pass.TypesInfo, call)
-	if callee == nil || callee.Pkg() == nil || callee.Pkg() == pass.Pkg {
-		return "", false
+	if callee == nil || callee.Pkg() == nil {
+		return "", false, false
 	}
 	var w Writes
 	if !pass.ImportObjectFact(callee, &w) {
-		return "", false
+		return "", false, false
 	}
 	switch w.Path {
 	case Module:
-		return Module, strings.TrimPrefix(callee.Pkg().Path(), tier.Module) != ownPath(pass)
+		own = strings.TrimPrefix(callee.Pkg().Path(), tier.Module) == ownPath(pass)
 	case API:
-		return API, Servers[strings.TrimPrefix(callee.Pkg().Path(), tier.Module)] != ownPath(pass)
+		own = Servers[strings.TrimPrefix(callee.Pkg().Path(), tier.Module)] == ownPath(pass)
 	default:
-		return Helper, inTest
+		return Helper, false, inTest
 	}
+	return w.Path, own, !own || !inTestFunc
 }
 
 // Servers names, for each generated API client, the handler that serves its API: a test of that
@@ -306,7 +348,7 @@ func writesDirectly(pass *analysis.Pass, path Path, call *ast.CallExpr) bool {
 		return mutatingRequest(pass.TypesInfo, call)
 	}
 	sel, ok := call.Fun.(*ast.SelectorExpr)
-	return ok && startsEntWrite(pass.TypesInfo, sel)
+	return ok && (startsEntWrite(pass.TypesInfo, sel) || stepsEntWrite(pass.TypesInfo, sel))
 }
 
 // mutatingRequest reports whether the call builds an ogen request (`ht.NewRequest(ctx, method, u)`)

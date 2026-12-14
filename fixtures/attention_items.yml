@@ -33,3 +33,12 @@
   started_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# AttentionLoss: the lost Sending domain it observed (object id 6 is Acme's SendingDomainLost, the id the test names).
+- id: 1130000
+  workspace_id: 1130002
+  kind: sendingDomainVerificationLost
+  object_type: sendingDomain
+  object_id: '6'
+  started_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

@@ -19,6 +19,7 @@ func createTwilio(t *testing.T, c *siteapi.Client, cfg *siteapi.SiteCreateIntegr
 	if authToken != "" {
 		in.Params = siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(authToken))
 	}
+	// test writes: connecting a Twilio account is the operation under test: every caller asserts the address to copy or the refusal it relays
 	return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
@@ -56,12 +57,14 @@ func connectTwilio(t *testing.T, env *testhelper.TestEnv) testhelper.TwilioAccou
 // saveSqTwilio is saveCredentials for SqTwilio, and updateSqTwilio is updateTelegram for it.
 func saveSqTwilio(t *testing.T, c *siteapi.Client, id siteapi.EntityId, cfg *siteapi.SiteIntegrationConfigInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
+	// test writes: saving the Twilio credentials is the operation under test: every caller asserts the credential it switches to or the refusal of a blank secret
 	return c.SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: *cfg},
 		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID), ID: id})
 }
 
 func updateSqTwilio(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *siteapi.SiteUpdateIntegrationInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
+	// test writes: the Twilio Integration update is the operation under test: the caller asserts that rotating the webhook secret leaves the send credential
 	return c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID), ID: id})
 }
 

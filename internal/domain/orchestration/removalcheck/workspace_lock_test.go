@@ -56,6 +56,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 		// test writes: the Rule create under test: it waits for the Workspace's lock
 		{"create a Rule", func() error { _, err := ruleset.Create(ctx, s, rules.CreateInput{Name: "New"}); return err }},
 		{"update a Rule", func() error {
+			// test writes: the Rule update is the write under test: it must wait for the Workspace lock
 			_, err := ruleset.Update(ctx, s, fixtures.RuleInactiveID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, s, fixtures.RuleInactiveID)), Name: renamed})
 			return err
 		}},
@@ -67,6 +68,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 		// test writes: the Automation create under test: it waits for the Workspace's lock
 		{"create an Automation", func() error { _, err := autos.Create(ctx, s, automations.CreateInput{Name: "New"}); return err }},
 		{"update an Automation", func() error {
+			// test writes: the Automation update is the write under test: it must wait for the Workspace lock
 			_, err := autos.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationWinBackID)), Name: renamed})
 			return err
 		}},
@@ -75,6 +77,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 			_, err := autos.Publish(ctx, s, fixtures.AutomationWinBackID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationWinBackID))
 			return err
 		}},
+		// test writes: the Automation archive is the write under test: it must wait for the Workspace lock
 		{"archive an Automation", func() error { _, err := autos.Archive(ctx, s, fixtures.AutomationJobsEditableID); return err }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
