@@ -31,17 +31,18 @@ func NewTimeOfDay(localTime string, weekdays []localcalendar.Weekday) (localcale
 }
 
 // Moment is localcalendar.Moment read from input: a value of another shape, or a date the calendar
-// does not have, is refused on field (ErrPatternMismatch).
+// does not have, is refused on field (ErrPatternMismatch), as is any other error.
 func Moment(field, value string, loc *time.Location) (time.Time, error) {
 	at, err := localcalendar.Moment(value, loc)
-	if errors.Is(err, localcalendar.ErrLocalDateTime) {
+	if err != nil {
 		return time.Time{}, patternRefusal(field)
 	}
-	return at, err
+	return at, nil
 }
 
 // refuseCalendar turns each refusal of the calendar a joined error holds into the refusal of its
-// field, in the order the calendar reported them; the other errors pass as they are.
+// field, in the order the calendar reported them; an error it does not map is refused as an invalid
+// value (ErrPatternMismatch) on the field it is about, or on none.
 func refuseCalendar(err error) error {
 	if joined, ok := err.(interface{ Unwrap() []error }); ok { //nolint:errorlint // only a join is split
 		parts := joined.Unwrap()
@@ -60,8 +61,12 @@ func refuseCalendar(err error) error {
 		})
 	case errors.Is(err, localcalendar.ErrLocalTime):
 		return patternRefusal(fieldname.LocalTime)
+	case errors.Is(err, localcalendar.ErrRecurrence):
+		return patternRefusal(fieldname.Recurrence)
+	case errors.Is(err, localcalendar.ErrWeekday), errors.Is(err, localcalendar.ErrRepeatedWeekday):
+		return patternRefusal(fieldname.Weekdays)
 	}
-	return err
+	return patternRefusal("")
 }
 
 func patternRefusal(field string) error {

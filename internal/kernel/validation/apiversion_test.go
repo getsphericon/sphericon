@@ -15,7 +15,8 @@ func TestUnknownAPIVersionGivesTheUnknownVersionItsRefusal(t *testing.T) {
 	err := validation.UnknownAPIVersion(fmt.Errorf("wrapped: %w", apiversion.ErrUnknown))
 	assert.ErrorIs(t, err, validation.ErrUnknownAPIVersion)
 
-	other := errors.New("other")
-	assert.Equal(t, other, validation.UnknownAPIVersion(other))
+	other := validation.UnknownAPIVersion(errors.New("other"))
+	assert.ErrorIs(t, other, validation.ErrPatternMismatch)
+	assert.NotErrorIs(t, other, validation.ErrUnknownAPIVersion)
 	assert.NoError(t, validation.UnknownAPIVersion(nil))
 }

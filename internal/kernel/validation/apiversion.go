@@ -13,10 +13,13 @@ var ErrUnknownAPIVersion = Refuse("api version: the version is not one the API s
 	i18n.ErrorsUnknownApiVersion).Coded(CodeUnknownApiVersion)
 
 // UnknownAPIVersion turns the error of apiversion.Begin or apiversion.Pin into the refusal the
-// request gets: apiversion.ErrUnknown becomes ErrUnknownAPIVersion, any other error stays as it is.
+// request gets: apiversion.ErrUnknown becomes ErrUnknownAPIVersion, any other error becomes an invalid value (ErrPatternMismatch).
 func UnknownAPIVersion(err error) error {
-	if errors.Is(err, apiversion.ErrUnknown) {
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, apiversion.ErrUnknown):
 		return ErrUnknownAPIVersion
 	}
-	return err
+	return patternRefusal("")
 }
