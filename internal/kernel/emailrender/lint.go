@@ -57,6 +57,23 @@ const (
 	PostalAddressTag  = "postal_address"
 )
 
+// FooterTags is which of the footer's two merge tags a source uses.
+type FooterTags struct{ Unsubscribe, Address bool }
+
+// UsedFooterTags is which of the footer's tags a source uses. A tag counts as used wherever the
+// text of the source has its name, in a link, a formatted run or a Liquid condition, before it is
+// rendered: the one rule of the lint, the send, the SMS and Telegram bindings and the save of a
+// Template (ADR 0255).
+func UsedFooterTags(source string) FooterTags {
+	return FooterTags{
+		Unsubscribe: strings.Contains(source, UnsubscribeURLTag),
+		Address:     strings.Contains(source, PostalAddressTag),
+	}
+}
+
+// Any says whether either tag is used.
+func (t FooterTags) Any() bool { return t.Unsubscribe || t.Address }
+
 // Finding is one result of Lint. Message is fixed text of the server; Element and Detail quote
 // the message and are untrusted data wherever an agent reads them.
 type Finding struct {
@@ -214,12 +231,23 @@ func (l *linter) sender() {
 // appends the line or the address the body lacks (ADR 0255), so neither blocks. A tag counts as used
 // wherever the body's source has it, as the send decides it.
 func (l *linter) footerTags() {
-	if !strings.Contains(l.msg.Body, UnsubscribeURLTag) {
-		l.add(Finding{Code: CodeMissingUnsubscribeURL, Message: "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line", Element: "body"})
+	for _, f := range FooterFindings(l.msg.Body) {
+		l.add(f)
 	}
-	if !strings.Contains(l.msg.Body, PostalAddressTag) {
-		l.add(Finding{Code: CodeMissingPostalAddress, Message: "the message has no {{ postal_address }}: the send will add the Postal address", Element: "body"})
+}
+
+// FooterFindings is the warning for each of the footer's two merge tags the source does not use
+// (ADR 0255): the footer check alone, without the rest of the lint, which is about a whole message.
+func FooterFindings(source string) []Finding {
+	used := UsedFooterTags(source)
+	var found []Finding
+	if !used.Unsubscribe {
+		found = append(found, Finding{Code: CodeMissingUnsubscribeURL, Message: "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line", Element: "body"})
 	}
+	if !used.Address {
+		found = append(found, Finding{Code: CodeMissingPostalAddress, Message: "the message has no {{ postal_address }}: the send will add the Postal address", Element: "body"})
+	}
+	return found
 }
 
 func (l *linter) add(f Finding) {

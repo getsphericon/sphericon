@@ -56,9 +56,38 @@ func TestFooterHTMLWritesTheCountrysOwnLayout(t *testing.T) {
 	}
 }
 
+var countryLine = regexp.MustCompile(`<span class="country"[^>]*>([^<]*)</span>`)
+
+// countryOf is the country line of the footer's markup, as a recipient reads it.
+func countryOf(t *testing.T, markup string) string {
+	t.Helper()
+	m := countryLine.FindStringSubmatch(markup)
+	require.NotNil(t, m, "no country line in %q", markup)
+	return strings.TrimSpace(html.UnescapeString(m[1]))
+}
+
+// The country is named in its own language wherever the language data has it.
+func TestFooterHTMLNamesTheCountryInItsOwnLanguage(t *testing.T) {
+	for code, want := range map[string]string{
+		"DE": "Deutschland",
+		"JP": "日本", //nolint:gosmopolitan // the test asserts the native-script name
+		"FR": "France",
+		"ES": "España",
+		"IT": "Italia",
+		"RU": "Россия",
+		"US": "United States",
+	} {
+		a := postaladdress.Address{Country: code, Line1: "x"}
+		got := countryOf(t, a.FooterHTML())
+		assert.Equal(t, want, got, code)
+	}
+}
+
 func TestFooterHTMLNamesEveryCountry(t *testing.T) {
 	for _, code := range address.GetCountryCodes() {
 		a := postaladdress.Address{Country: code, Line1: "x"}
+		country := countryOf(t, a.FooterHTML())
+		assert.NotEmpty(t, country, "the country line of %s", code)
 		lines := linesOf(t, a.FooterHTML())
 		require.NotEmpty(t, lines, code)
 		assert.NotEmpty(t, strings.TrimSpace(lines[0]+lines[len(lines)-1]), code)

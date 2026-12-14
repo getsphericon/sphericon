@@ -2,27 +2,43 @@ package outboundmessages_test
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // The author writes the footer with {{ unsubscribe_url }} and {{ postal_address }}; a marketing send
 // appends only what the body lacks, the unsubscribe line first (ADR 0255).
 
-const (
-	// footerAddress is Acme's address line as the footer writes it.
-	footerAddress = "100 Market Street"
-	// footerSentence is the fallback unsubscribe sentence in the Instance's language.
-	footerSentence = "If you no longer wish to receive these emails"
-)
+// footerAddress is Acme's address line as the footer writes it.
+const footerAddress = "100 Market Street"
+
+// footerSentence is the fallback unsubscribe sentence in the Instance's language, up to its link:
+// read from the catalog the send reads it from, not written out here.
+var footerSentence = func() string {
+	const link = "\x00"
+	sentence, _, _ := strings.Cut(i18n.T(i18n.EmailFooterUnsubscribe, map[string]any{"Link": link}), link)
+	return strings.TrimSpace(sentence)
+}()
+
+// footerLinkText is the text of the fallback's link in the same catalog.
+var footerLinkText = i18n.T(i18n.EmailFooterUnsubscribeLink, nil)
 
 // sendFooter sends body as a marketing email of the surface ("broadcast" or "automation") and returns
 // what reached the provider.
@@ -115,4 +131,88 @@ func TestTheFootersLinkIsNotClickWrapped(t *testing.T) {
 
 	assert.Equal(t, 1, strings.Count(msg.HTML, "/e/c/"), "only the offer is click-wrapped")
 	assert.Equal(t, 1, strings.Count(msg.HTML, `href="`+msg.ListUnsubscribeURL+`"`), "the footer link is the one List-Unsubscribe names")
+}
+
+// A tag inside a formatted run (bold, italic, underline) counts as used, so nothing is appended.
+func TestATagInsideAFormattedRunCountsAsUsed(t *testing.T) {
+	eachSend(t, `<p><strong><em><a href="{{ unsubscribe_url }}"><u>Leave</u></a></em></strong></p><p><em><strong>{{ postal_address }}</strong></em></p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
+		requireOnce(t, msg, "/e/u/", 1)
+		requireOnce(t, msg, footerAddress, 1)
+		assert.NotContains(t, msg.HTML, footerSentence)
+		assert.NotContains(t, msg.Text, footerSentence)
+	})
+}
+
+var unsubscribeLink = regexp.MustCompile(`href="([^"]*/e/u/([^"/]+))"`)
+
+// unsubscribeTarget is what the footer's unsubscribe link in msg opts out of, read from its token.
+func unsubscribeTarget(t *testing.T, msg messaging.EmailMessage) (link string, target linktarget.Unsubscribe) {
+	t.Helper()
+	found := unsubscribeLink.FindStringSubmatch(msg.HTML)
+	require.NotNil(t, found, "the footer's unsubscribe link in %q", msg.HTML)
+	target, err := messagetoken.New("test-secret", "http://local", time.Now).DecodeUnsub(found[2])
+	require.NoError(t, err)
+	return found[1], target
+}
+
+// The footer's link opts the Contact out of the message's own Sending source, whether the author
+// wrote the link or the send added it, and it is the link List-Unsubscribe names (ADR 0255, ADR 0012).
+func TestTheFooterLinkOptsOutOfTheMessagesSendingSource(t *testing.T) {
+	for name, body := range map[string]string{
+		"the author's link": `<p><a href="{{ unsubscribe_url }}">Leave</a></p>{{ postal_address }}`,
+		"the appended line": `<p>Hi</p>`,
+	} {
+		for _, tc := range []struct {
+			surface string
+			source  sendingsource.Source
+		}{
+			{"broadcast", sendingsource.Broadcasts()},
+			{"automation", sendingsource.Automation(fixtures.AutomationHoldDemoID)},
+		} {
+			t.Run(name+" of an "+tc.surface, func(t *testing.T) {
+				msg := sendFooter(t, tc.surface, false, body)
+
+				link, target := unsubscribeTarget(t, msg)
+
+				assert.Equal(t, tc.source, target.Source, "the link opts out of the message's own source")
+				assert.Equal(t, channels.Email, target.Channel)
+				assert.EqualValues(t, fixtures.AcmeID, target.WorkspaceID)
+				assert.Equal(t, fixtures.ContactAliceEmail, target.Destination)
+				assert.Equal(t, link, msg.ListUnsubscribeURL, "the List-Unsubscribe URL is the footer's link")
+			})
+		}
+	}
+}
+
+// The line the send adds is the catalog's sentence of the Instance's language around its link.
+func TestTheAppendedLineIsTheCatalogsSentenceWithItsLink(t *testing.T) {
+	eachSend(t, `<p>Hi</p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
+		require.NotEmpty(t, footerSentence, "the catalog has the sentence")
+		assert.Contains(t, msg.HTML, footerSentence+` <a href="`+msg.ListUnsubscribeURL+`">`+footerLinkText+`</a>.`)
+		assert.Contains(t, msg.Text, footerSentence)
+		assert.Contains(t, msg.Text, footerLinkText)
+	})
+}
+
+// What the send adds is written in the message's own style: its body font and text color, as an
+// ordinary paragraph of the renderer, not a style of its own.
+func TestTheAppendedFooterIsInTheMessagesStyle(t *testing.T) {
+	style := emailblocks.Style{
+		BackgroundColor: "#fefefe", TextColor: "#123456", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",
+		HeadingFont: "Georgia, serif", BodyFont: "Georgia, serif", ButtonRadius: 4,
+	}
+	body, err := emailblocksrender.Render([]byte(`[{"type":"paragraph","content":[{"type":"text","text":"Hi","styles":{}}]}]`), style, "")
+	require.NoError(t, err)
+
+	eachSend(t, body, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
+		cell := `<tr><td style="padding:0 24px;font-family:Georgia, serif;color:#123456;font-size:16px;line-height:1.5">`
+		assert.Equal(t, 3, strings.Count(msg.HTML, cell), "the message's row, then the line and the address in rows of the same style")
+		assert.Contains(t, msg.HTML, cell+`<p style="margin:0 0 12px">`+footerSentence)
+		assert.Contains(t, msg.HTML, cell+`<p style="margin:0 0 12px">`+`<span`, "the address is an ordinary paragraph too")
+		assert.NotContains(t, msg.HTML, "#888888")
+		assert.Less(t, strings.Index(msg.HTML, footerSentence), strings.Index(msg.HTML, "</body>"), "inside the message, not after it")
+	})
 }

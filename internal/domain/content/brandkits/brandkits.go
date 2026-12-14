@@ -3,7 +3,6 @@ package brandkits
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/url"
 	"slices"
 	"strings"
@@ -62,26 +61,20 @@ type Input struct {
 func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 	row, err := s.BrandKit().Query().Only(ctx)
 	if ent.IsNotFound(err) {
-		return withFooterWarnings(Defaults())
+		return withFooterWarnings(Defaults()), nil
 	}
 	if err != nil {
 		return Kit{}, err
 	}
-	return withFooterWarnings(kitOf(row))
+	return withFooterWarnings(kitOf(row)), nil
 }
 
 // withFooterWarnings is the kit with the footer's findings: what the lint says of the two tags of the
-// footer a message would start with, none of its other checks, which are about a whole message.
-func withFooterWarnings(k Kit) (Kit, error) {
-	body, err := emailrender.Build(emailrender.Written{Style: k.Style(), Doc: k.FooterOrDefault()})
-	if err != nil {
-		return Kit{}, err
-	}
-	report := emailrender.Lint(emailrender.Message{Subject: "-", Body: body})
-	k.FooterWarnings = slices.DeleteFunc(report.Warnings, func(f emailrender.Finding) bool {
-		return f.Code != emailrender.CodeMissingUnsubscribeURL && f.Code != emailrender.CodeMissingPostalAddress
-	})
-	return k, nil
+// footer a message would start with (emailrender.FooterFindings), none of its other checks, which are
+// about a whole message.
+func withFooterWarnings(k Kit) Kit {
+	k.FooterWarnings = emailrender.FooterFindings(string(k.FooterOrDefault()))
+	return k
 }
 
 // StyleOr is the style a message is written with (ADR 0218): style when the write gives one, else
@@ -192,8 +185,7 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 			if err != nil {
 				return SaveResult{}, err
 			}
-			kit, err := withFooterWarnings(kitOf(row))
-			return SaveResult{Kit: kit, First: true}, err
+			return SaveResult{Kit: withFooterWarnings(kitOf(row)), First: true}, nil
 		}
 	}
 	// The Brand kit is there, or the save names a revision of a saved one.
@@ -222,8 +214,7 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 	if err != nil {
 		return SaveResult{}, err
 	}
-	kit, err := withFooterWarnings(kitOf(row))
-	return SaveResult{Kit: kit}, err
+	return SaveResult{Kit: withFooterWarnings(kitOf(row))}, nil
 }
 
 func kitOfInput(in Input) Kit {
@@ -326,23 +317,9 @@ func attributeURL(raw string) (*url.URL, bool) {
 	return u, true
 }
 
-// checkFooter holds the footer to the check a message's body is (emailblocksrender.Check), under the
-// kit's own field: a refusal names footer[0].type, not the message's doc[0].type.
+// checkFooter holds the footer to the check a message's document is (emailblocksrender.CheckDocument),
+// under the kit's own field: a refusal names footer[0].type, not the message's doc[0].type. The style
+// was checked under its own names already.
 func checkFooter(in Input) error {
-	err := emailblocksrender.Check(in.Footer, kitOfInput(in).Style())
-	refused, ok := errors.AsType[*validation.FieldsError](err)
-	if !ok {
-		return err
-	}
-	// The style was checked under its own names already; only the document is the footer's.
-	footer := &validation.FieldsError{}
-	for _, f := range refused.Fields {
-		if f.Name == fieldname.Doc || strings.HasPrefix(f.Name, fieldname.Doc+"[") || strings.HasPrefix(f.Name, fieldname.Doc+".") {
-			footer.Add(fieldname.Footer+strings.TrimPrefix(f.Name, fieldname.Doc), f.Label, f.Messages...)
-		}
-	}
-	if len(footer.Fields) == 0 {
-		return nil
-	}
-	return footer
+	return emailblocksrender.CheckDocument(in.Footer, fieldname.Footer)
 }

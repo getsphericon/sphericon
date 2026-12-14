@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -169,32 +168,33 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 		return messaging.EmailMessage{}, err
 	}
 	maps.Copy(bindings, start)
-	used := footerTagsOf(content.Body)
+	used := emailrender.UsedFooterTags(content.Body)
 	address := workspaces.PostalAddress(ws)
 	// A message with no Sending source (a Transactional send) has no footer to bind: its tags
 	// render empty, and its Template refuses them.
 	marketing := !req.source().IsZero()
+	// One choice per message: every link and the List-Unsubscribe URL share one host.
 	var tr *messagetoken.Tracker
-	var unsubscribeURL string
-	if marketing {
-		// One choice per message: every link and the List-Unsubscribe URL share one host.
-		tr, err = m.trackerFor(ctx, s)
-		if err != nil {
+	if marketing || tracked {
+		if tr, err = m.trackerFor(ctx, s); err != nil {
 			return messaging.EmailMessage{}, err
 		}
+	}
+	var unsubscribeURL string
+	if marketing {
 		// The link names this message, so the unsubscribe Event is about it.
 		unsub := linktarget.UnsubscribeOf(channels.Email, req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID)
 		if unsubscribeURL, err = tr.UnsubscribeURL(unsub); err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("unsubscribe url: %w", err)}
 		}
 	}
-	if used.unsubscribe || strings.Contains(content.Subject, unsubscribeURLTag) {
-		bindings[unsubscribeURLTag] = unsubscribeURL
+	if used.Unsubscribe || emailrender.UsedFooterTags(content.Subject).Unsubscribe {
+		bindings[emailrender.UnsubscribeURLTag] = unsubscribeURL
 	}
-	if used.address {
-		bindings[postalAddressTag] = ""
+	if used.Address {
+		bindings[emailrender.PostalAddressTag] = ""
 		if marketing {
-			bindings[postalAddressTag] = addressBinding(address)
+			bindings[emailrender.PostalAddressTag] = addressBinding(address)
 		}
 	}
 	email, err := emailrender.RenderEmail(content.Subject, content.Body, bindings)
@@ -210,10 +210,6 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 			return out, nil
 		}
 		// A tracked Transactional send: pixel and rewritten links, no footer, no header (ADR 0053).
-		tr, err := m.trackerFor(ctx, s)
-		if err != nil {
-			return messaging.EmailMessage{}, err
-		}
 		html, err := tr.Instrument(out.HTML, messagetoken.Message{WorkspaceID: s.WorkspaceID(), ID: messageID})
 		if err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("tracking rewrite: %w", err)}
@@ -232,7 +228,7 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 		}
 		out.HTML = html
 	}
-	out.HTML += missingFooter(used, unsubscribeURL, address)
+	out.HTML = withMissingFooter(out.HTML, used, unsubscribeURL, address)
 	// RFC 8058 one-click header: the same source-scoped token the footer carries (ADR 0012); the
 	// provider adapter covers it with the DKIM signature.
 	out.ListUnsubscribeURL = unsubscribeURL

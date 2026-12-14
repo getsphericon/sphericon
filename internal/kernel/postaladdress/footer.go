@@ -13,8 +13,9 @@ import (
 // FooterHTML writes the address as its country writes it (ADR 0255): one line per line of the
 // country's own format, in its order, the fields as the person typed them (a region picked from
 // the list shows in the country's own script, no field is converted to another), and the country
-// named in its own language. It takes no locale of the Instance. A Workspace with no address
-// contributes no markup.
+// named in its own language: that name takes no locale of the Instance, and only the fallback for a
+// country the language data has no own name for uses the Instance's (ownCountryName). A Workspace
+// with no address contributes no markup.
 func (a *Address) FooterHTML() string {
 	if a == nil {
 		return ""
