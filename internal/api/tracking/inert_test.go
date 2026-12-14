@@ -1,11 +1,14 @@
 package tracking_test
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -37,8 +40,7 @@ func TestInertTokensRecordNothing(t *testing.T) {
 	serve := func(method, path string) *httptest.ResponseRecorder {
 		return env.Serve(httptest.NewRequestWithContext(ctx, method, path, nil))
 	}
-	unsubscribes := func() []int64 { return env.Unscoped.Unsubscribe.Query().IDsX(ctx) }
-	before := unsubscribes()
+	before := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
 
 	w := serve(http.MethodGet, pathOf(open, "/e/o/"))
 	assert.Equal(t, http.StatusOK, w.Code)
@@ -59,8 +61,9 @@ func TestInertTokensRecordNothing(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	recorded := env.QueuedMessages(t, systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailUnsubscribed)
+	after := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
 	assert.Empty(t, recorded)
-	assert.Equal(t, before, unsubscribes())
+	assert.Equal(t, before, after)
 
 	// Control: a live token of each kind records.
 	live := env.Tracked(t, fixtures.OutboundMessageTrackingSampleID)
@@ -70,10 +73,12 @@ func TestInertTokensRecordNothing(t *testing.T) {
 	liveClick, err := tr.ClickURL(live, "https://dest.test/x")
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusFound, serve(http.MethodGet, pathOf(liveClick, "/e/c/")).Code)
-	opened := env.QueuedMessages(t, systemevent.EmailOpened)
-	clicked := env.QueuedMessages(t, systemevent.EmailClicked)
-	assert.NotEmpty(t, opened)
-	assert.NotEmpty(t, clicked)
+	messageIDOf := func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["outboundMessageId"]) }
+	opened := lo.Map(env.QueuedMessages(t, systemevent.EmailOpened), messageIDOf)
+	clicked := lo.Map(env.QueuedMessages(t, systemevent.EmailClicked), messageIDOf)
+	sample := strconv.Itoa(fixtures.OutboundMessageTrackingSampleID)
+	assert.Equal(t, []string{sample}, opened)
+	assert.Equal(t, []string{sample}, clicked)
 }
 
 // An inert token of one kind is refused at an endpoint of another, and a tampered one is refused.

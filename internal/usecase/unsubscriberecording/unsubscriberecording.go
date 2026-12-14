@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -70,6 +71,23 @@ func (u *UseCase) RecordLink(ctx context.Context, s *ent.Scoped, target linktarg
 // another Channel, which no `List-Unsubscribe` header carries, records as its link does.
 func (u *UseCase) RecordOneClick(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) error {
 	return u.record(ctx, s, target, stop{via: events.UnsubscribedByOneClick, at: u.now()})
+}
+
+// RecordUnsubLink is RecordLink for the link a token names. An inert link, a Test send's or a
+// Preview's (ADR 0256), is no one's opt-out: nothing is recorded and the call succeeds.
+func (u *UseCase) RecordUnsubLink(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) error {
+	if link.Inert {
+		return nil
+	}
+	return u.RecordLink(ctx, s, link.Target)
+}
+
+// RecordUnsubOneClick is RecordUnsubLink for a mailbox provider's one-click request.
+func (u *UseCase) RecordUnsubOneClick(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) error {
+	if link.Inert {
+		return nil
+	}
+	return u.RecordOneClick(ctx, s, link.Target)
 }
 
 // stop is how and when an opt-out recorded through the link's effects was made: by the link, by a
