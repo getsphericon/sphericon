@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
@@ -236,14 +235,14 @@ func TestTheConstructorsRefuseWhatIsOutOfBounds(t *testing.T) {
 		localTime  string
 		want       error
 	}{
-		{"an offset beyond a year after", localcalendar.Yearly, 366, "10:00", validation.ErrOutOfRange},
-		{"an offset beyond a year before", localcalendar.Yearly, -366, "10:00", validation.ErrOutOfRange},
+		{"an offset beyond a year after", localcalendar.Yearly, 366, "10:00", localcalendar.ErrOffsetDays},
+		{"an offset beyond a year before", localcalendar.Yearly, -366, "10:00", localcalendar.ErrOffsetDays},
 		{"an unknown recurrence", "monthly", 0, "10:00", localcalendar.ErrRecurrence},
-		{"a one-digit hour", localcalendar.Yearly, 0, "9:00", validation.ErrPatternMismatch},
-		{"24:00", localcalendar.Yearly, 0, "24:00", validation.ErrPatternMismatch},
-		{"a minute past the hour's end", localcalendar.Yearly, 0, "10:60", validation.ErrPatternMismatch},
-		{"seconds", localcalendar.Yearly, 0, "10:00:00", validation.ErrPatternMismatch},
-		{"a sign", localcalendar.Yearly, 0, "+1:00", validation.ErrPatternMismatch},
+		{"a one-digit hour", localcalendar.Yearly, 0, "9:00", localcalendar.ErrLocalTime},
+		{"24:00", localcalendar.Yearly, 0, "24:00", localcalendar.ErrLocalTime},
+		{"a minute past the hour's end", localcalendar.Yearly, 0, "10:60", localcalendar.ErrLocalTime},
+		{"seconds", localcalendar.Yearly, 0, "10:00:00", localcalendar.ErrLocalTime},
+		{"a sign", localcalendar.Yearly, 0, "+1:00", localcalendar.ErrLocalTime},
 	}
 	for _, c := range schedules {
 		t.Run(c.name, func(t *testing.T) {
@@ -261,7 +260,7 @@ func TestTheConstructorsRefuseWhatIsOutOfBounds(t *testing.T) {
 		{"a repeated weekday", "09:00", []localcalendar.Weekday{localcalendar.Monday, localcalendar.Monday}, localcalendar.ErrRepeatedWeekday},
 		{"an unknown weekday", "09:00", []localcalendar.Weekday{"funday"}, localcalendar.ErrWeekday},
 		{"a weekday not in lower case", "09:00", []localcalendar.Weekday{"Monday"}, localcalendar.ErrWeekday},
-		{"a malformed local time", "9am", nil, validation.ErrPatternMismatch},
+		{"a malformed local time", "9am", nil, localcalendar.ErrLocalTime},
 	}
 	for _, c := range timesOfDay {
 		t.Run(c.name, func(t *testing.T) {
@@ -392,9 +391,9 @@ func TestTheConstructorsRefuseEveryPartOutOfBoundsAtOnce(t *testing.T) {
 	_, timeOfDayErr := localcalendar.NewTimeOfDay("7pm", []localcalendar.Weekday{localcalendar.Monday, localcalendar.Monday, "someday"})
 
 	require.ErrorIs(t, scheduleErr, localcalendar.ErrRecurrence)
-	require.ErrorIs(t, scheduleErr, validation.ErrOutOfRange)
-	require.ErrorIs(t, scheduleErr, validation.ErrPatternMismatch)
-	require.ErrorIs(t, timeOfDayErr, validation.ErrPatternMismatch)
+	require.ErrorIs(t, scheduleErr, localcalendar.ErrOffsetDays)
+	require.ErrorIs(t, scheduleErr, localcalendar.ErrLocalTime)
+	require.ErrorIs(t, timeOfDayErr, localcalendar.ErrLocalTime)
 	require.ErrorIs(t, timeOfDayErr, localcalendar.ErrRepeatedWeekday)
 	require.ErrorIs(t, timeOfDayErr, localcalendar.ErrWeekday)
 }
@@ -430,7 +429,7 @@ func TestALocalDateAndTimeIsItsWallClockMomentInTheZone(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, err := localcalendar.Moment("scheduledAt", c.value, ny)
+			got, err := localcalendar.Moment(c.value, ny)
 
 			require.NoError(t, err)
 			assert.WithinDuration(t, c.want, got, 0)
@@ -438,12 +437,12 @@ func TestALocalDateAndTimeIsItsWallClockMomentInTheZone(t *testing.T) {
 	}
 }
 
-func TestALocalDateAndTimeOfAnotherShapeIsRefusedOnItsField(t *testing.T) {
+func TestALocalDateAndTimeOfAnotherShapeIsRefused(t *testing.T) {
 	for _, value := range []string{"2027-01-15", "2027-01-15T09:30:00", "2027-01-15T24:00", "2027-01-15T09:30Z", "2027-02-30T09:30"} {
 		t.Run(value, func(t *testing.T) {
-			_, err := localcalendar.Moment("scheduledAt", value, time.UTC)
+			_, err := localcalendar.Moment(value, time.UTC)
 
-			require.ErrorIs(t, err, validation.ErrPatternMismatch)
+			require.ErrorIs(t, err, localcalendar.ErrLocalDateTime)
 		})
 	}
 }
