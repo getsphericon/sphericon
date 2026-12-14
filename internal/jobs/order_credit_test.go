@@ -5,10 +5,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -99,4 +101,25 @@ func TestAnOrderAfterAClickOnATelegramShortLinkNamesTheClickedMessage(t *testing
 	require.NotNil(t, o.CreditedMessageID)
 	assert.Equal(t, sent.ID, *o.CreditedMessageID)
 	assert.Equal(t, new(channels.Telegram), o.CreditedChannel)
+}
+
+// The orders job may work a guest's Order Completed after the Identify that stitched its Event,
+// which found no Order to attach: the Order is recorded for the Contact the Event now names.
+func TestAGuestOrderRecordedAfterTheIdentifyIsTheContacts(t *testing.T) {
+	env := testhelper.Setup(t)
+	// test writes: the guest's Order Completed is the Event whose recording after the Identify is asserted
+	publishEvent(t, env, &events.CollectedEvent{
+		WorkspaceID: fixtures.AcmeID, VisitorID: "guest-late", Action: orders.ActionCompleted,
+		Properties: map[string]any{"order_id": "LATE-1", "total": 20.0, "currency": "USD"},
+	})
+	// test writes: the Identify of the guest is the step after which the orders job is asserted to record the Order
+	env.IdentifyVisitor(t, "guest-late", "late@example.com")
+
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	buyer, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("late@example.com")).Only(t.Context())
+	require.NoError(t, err)
+	late, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("LATE-1")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, buyer.ID, lo.FromPtr(late.ContactID))
 }

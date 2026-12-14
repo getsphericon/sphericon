@@ -8537,3 +8537,20 @@
   workspace_id: 1090010
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+# GuestOrders: the Order Completed of each of its Orders: the guest's, anonymous, and Ava's.
+- id: 1120010 # fixture: EventGuestOrdersGuestCompleted
+  visitor_id: vis-guest-buyer
+  action: Order Completed
+  properties: '{"order_id":"guest-order-1","total":"25.00","currency":"USD"}'
+  workspace_id: 1120010
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 1120011 # fixture: EventGuestOrdersAvaCompleted
+  visitor_id: vis-ava-laptop
+  contact_id: 1120010
+  email: ava@guestorders.test
+  action: Order Completed
+  properties: '{"order_id":"ava-order-1","total":"25.00","currency":"USD"}'
+  workspace_id: 1120010
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'

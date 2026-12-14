@@ -1073,3 +1073,24 @@
   workspace_id: 1110021
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# GuestOrders: the completion of each of its Orders.
+- id: 1120010
+  order_key: 041539fd37fe25f7e7a7d39050f6774670571ea16f03a5c1094bdf974f90990c
+  kind: completed
+  amount: 2500
+  currency: USD
+  event_key: 041539fd37fe25f7e7a7d39050f6774670571ea16f03a5c1094bdf974f90990c
+  occurred_at: '2026-01-01 00:00:00'
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1120011
+  order_key: 63665fa79c810a9488c808d77d207a30d7b1d292e3ce7a42e795953454aa1800
+  kind: completed
+  amount: 2500
+  currency: USD
+  event_key: 63665fa79c810a9488c808d77d207a30d7b1d292e3ce7a42e795953454aa1800
+  occurred_at: '2026-01-01 00:00:00'
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

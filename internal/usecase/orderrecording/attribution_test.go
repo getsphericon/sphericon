@@ -285,3 +285,19 @@ func TestAnEarlyRefundMovesTheRevenueOfTheMessageTheOrderIsCreditedTo(t *testing
 	require.NoError(t, err)
 	assert.Equal(t, orders.Credited{Orders: 1, Amount: 1500}, got.ByID[fixtures.BroadcastEmporiumID])
 }
+
+// A completion sent with no Contact is recorded for the Contact an Identify stitched it onto, but
+// takes none of that Contact's clicks: only a purchase of a Contact known when they bought is
+// credited (orders.CanAttribute).
+func TestAGuestOrderStitchedOntoAContactWhoClickedIsUnattributed(t *testing.T) {
+	env := testhelper.Setup(t)
+	ev := completed("G-2", fixtures.ContactClickerBroadcastID, time.Now())
+	ev.Anonymous = true
+
+	guest := record(t, env, ev)
+
+	b, a := creditedTo(guest)
+	assert.Zero(t, b)
+	assert.Zero(t, a)
+	assert.EqualValues(t, fixtures.ContactClickerBroadcastID, lo.FromPtr(guest.ContactID))
+}

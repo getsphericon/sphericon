@@ -765,3 +765,17 @@
   workspace_id: 1110021
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# GuestOrders: the guest's Order, of no Contact, and Ava's.
+- id: 1120010 # fixture: OrderGuestOrdersGuest
+  order_id: guest-order-1
+  currency: USD
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1120011 # fixture: OrderGuestOrdersAva
+  order_id: ava-order-1
+  contact_id: 1120010
+  currency: USD
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
