@@ -2,10 +2,10 @@ package external
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 )
 
 // EmailsSend is the transactional send surface (ADR 0005). The whole operation is the Outbound send
@@ -13,7 +13,8 @@ import (
 // result as the HTTP contract; a request the module refuses is its error. The optional
 // Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
 func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResource, error) {
-	res, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), inputs.TransactionalRequest(req))
+	in := inputs.TransactionalRequest(req)
+	res, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}

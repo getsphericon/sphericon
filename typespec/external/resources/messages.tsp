@@ -24,6 +24,9 @@ enum MessageDeliveryState {
 
   /** Failed for good: `failure` says with what */
   failed,
+
+  /** The message was handed to the provider and the provider's answer never came (a timeout, a broken connection, a lost worker), so it may or may not have gone out. Final: the app never sends it again, and it counts against every send limit as a sent message does. A client may send it again with a new `Idempotency-Key`. */
+  unconfirmed,
 }
 
 /**

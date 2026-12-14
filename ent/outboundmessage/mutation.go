@@ -39,6 +39,10 @@ type Mutation struct {
 	deferral_cause               *deferralcause.Cause
 	window_zones                 *WindowZones
 	claimed_at                   *time.Time
+	attempt                      *int
+	addattempt                   *int
+	lease_ends_at                *time.Time
+	handed_over_at               *time.Time
 	sent_at                      *time.Time
 	delivered_at                 *time.Time
 	bounced_at                   *time.Time
@@ -603,6 +607,109 @@ func (m *Mutation) ClaimedAt() (r time.Time, exists bool) {
 // ResetClaimedAt resets all changes to the "claimed_at" field.
 func (m *Mutation) ResetClaimedAt() {
 	m.claimed_at = nil
+}
+
+// SetAttempt sets the "attempt" field.
+func (m *Mutation) SetAttempt(i int) {
+	m.attempt = &i
+	m.addattempt = nil
+}
+
+// Attempt returns the value of the "attempt" field in the mutation.
+func (m *Mutation) Attempt() (r int, exists bool) {
+	v := m.attempt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddAttempt adds i to the "attempt" field.
+func (m *Mutation) AddAttempt(i int) {
+	if m.addattempt != nil {
+		*m.addattempt += i
+	} else {
+		m.addattempt = &i
+	}
+}
+
+// AddedAttempt returns the value that was added to the "attempt" field in this mutation.
+func (m *Mutation) AddedAttempt() (r int, exists bool) {
+	v := m.addattempt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttempt resets all changes to the "attempt" field.
+func (m *Mutation) ResetAttempt() {
+	m.attempt = nil
+	m.addattempt = nil
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (m *Mutation) SetLeaseEndsAt(t time.Time) {
+	m.lease_ends_at = &t
+}
+
+// LeaseEndsAt returns the value of the "lease_ends_at" field in the mutation.
+func (m *Mutation) LeaseEndsAt() (r time.Time, exists bool) {
+	v := m.lease_ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (m *Mutation) ClearLeaseEndsAt() {
+	m.lease_ends_at = nil
+	m.clearedFields[FieldLeaseEndsAt] = struct{}{}
+}
+
+// LeaseEndsAtCleared returns if the "lease_ends_at" field was cleared in this mutation.
+func (m *Mutation) LeaseEndsAtCleared() bool {
+	_, ok := m.clearedFields[FieldLeaseEndsAt]
+	return ok
+}
+
+// ResetLeaseEndsAt resets all changes to the "lease_ends_at" field.
+func (m *Mutation) ResetLeaseEndsAt() {
+	m.lease_ends_at = nil
+	delete(m.clearedFields, FieldLeaseEndsAt)
+}
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (m *Mutation) SetHandedOverAt(t time.Time) {
+	m.handed_over_at = &t
+}
+
+// HandedOverAt returns the value of the "handed_over_at" field in the mutation.
+func (m *Mutation) HandedOverAt() (r time.Time, exists bool) {
+	v := m.handed_over_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (m *Mutation) ClearHandedOverAt() {
+	m.handed_over_at = nil
+	m.clearedFields[FieldHandedOverAt] = struct{}{}
+}
+
+// HandedOverAtCleared returns if the "handed_over_at" field was cleared in this mutation.
+func (m *Mutation) HandedOverAtCleared() bool {
+	_, ok := m.clearedFields[FieldHandedOverAt]
+	return ok
+}
+
+// ResetHandedOverAt resets all changes to the "handed_over_at" field.
+func (m *Mutation) ResetHandedOverAt() {
+	m.handed_over_at = nil
+	delete(m.clearedFields, FieldHandedOverAt)
 }
 
 // SetSentAt sets the "sent_at" field.
@@ -1721,7 +1828,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 42)
+	fields := make([]string, 0, 45)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1778,6 +1885,15 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.claimed_at != nil {
 		fields = append(fields, FieldClaimedAt)
+	}
+	if m.attempt != nil {
+		fields = append(fields, FieldAttempt)
+	}
+	if m.lease_ends_at != nil {
+		fields = append(fields, FieldLeaseEndsAt)
+	}
+	if m.handed_over_at != nil {
+		fields = append(fields, FieldHandedOverAt)
 	}
 	if m.sent_at != nil {
 		fields = append(fields, FieldSentAt)
@@ -1894,6 +2010,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WindowZones()
 	case FieldClaimedAt:
 		return m.ClaimedAt()
+	case FieldAttempt:
+		return m.Attempt()
+	case FieldLeaseEndsAt:
+		return m.LeaseEndsAt()
+	case FieldHandedOverAt:
+		return m.HandedOverAt()
 	case FieldSentAt:
 		return m.SentAt()
 	case FieldDeliveredAt:
@@ -2089,6 +2211,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetClaimedAt(v)
 		return nil
+	case FieldAttempt:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttempt(v)
+		return nil
+	case FieldLeaseEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaseEndsAt(v)
+		return nil
+	case FieldHandedOverAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHandedOverAt(v)
+		return nil
 	case FieldSentAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -2258,6 +2401,9 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.addattempt != nil {
+		fields = append(fields, FieldAttempt)
+	}
 	if m.addautomation_version_number != nil {
 		fields = append(fields, FieldAutomationVersionNumber)
 	}
@@ -2269,6 +2415,8 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldAttempt:
+		return m.AddedAttempt()
 	case FieldAutomationVersionNumber:
 		return m.AddedAutomationVersionNumber()
 	}
@@ -2280,6 +2428,13 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldAttempt:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttempt(v)
+		return nil
 	case FieldAutomationVersionNumber:
 		v, ok := value.(int)
 		if !ok {
@@ -2324,6 +2479,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldDeferralCause) {
 		fields = append(fields, FieldDeferralCause)
+	}
+	if m.FieldCleared(FieldLeaseEndsAt) {
+		fields = append(fields, FieldLeaseEndsAt)
+	}
+	if m.FieldCleared(FieldHandedOverAt) {
+		fields = append(fields, FieldHandedOverAt)
 	}
 	if m.FieldCleared(FieldSentAt) {
 		fields = append(fields, FieldSentAt)
@@ -2431,6 +2592,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldDeferralCause:
 		m.ClearDeferralCause()
+		return nil
+	case FieldLeaseEndsAt:
+		m.ClearLeaseEndsAt()
+		return nil
+	case FieldHandedOverAt:
+		m.ClearHandedOverAt()
 		return nil
 	case FieldSentAt:
 		m.ClearSentAt()
@@ -2559,6 +2726,15 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldClaimedAt:
 		m.ResetClaimedAt()
+		return nil
+	case FieldAttempt:
+		m.ResetAttempt()
+		return nil
+	case FieldLeaseEndsAt:
+		m.ResetLeaseEndsAt()
+		return nil
+	case FieldHandedOverAt:
+		m.ResetHandedOverAt()
 		return nil
 	case FieldSentAt:
 		m.ResetSentAt()

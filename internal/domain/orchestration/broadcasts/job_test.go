@@ -216,7 +216,7 @@ func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging
 	// test writes: another attempt taking over the claim while this send is in flight is the race this test simulates.
 	testhelper.UnscopedOf(s.db).OutboundMessage.Update().
 		Where(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending)).
-		SetClaimedAt(time.Now()).ExecX(ctx)
+		AddAttempt(1).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 	return messaging.Receipt{}, errors.New("smtp unavailable")
 }
 

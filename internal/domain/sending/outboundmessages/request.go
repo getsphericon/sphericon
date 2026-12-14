@@ -146,10 +146,13 @@ func contactDestination(ch channels.Channel, c *ent.Contact) string {
 	return ""
 }
 
-// TransactionalMessage is what a Transactional send is made of. Every send is its own: a client's
-// Idempotency-Key is kept by the external API before the send is made (ADR 0222), so a retry that
-// repeats it never reaches this module.
+// TransactionalMessage is what a Transactional send is made of. A send of an operation (the row of
+// the client's Idempotency-Key, ADR 0245) is that operation's one message, found again by a retry;
+// one without is its own every time.
 type TransactionalMessage struct {
+	// OperationID is the id of the Idempotency-Key row the request runs under, zero for a request
+	// without a key. The message is keyed by it, never by a value of the client's (ADR 0215).
+	OperationID int64
 	Destination string
 	ContactID   int64
 	TemplateID  int64
@@ -162,8 +165,12 @@ type TransactionalMessage struct {
 
 // Transactional is the Request for a Transactional message (no unsubscribe Sending source).
 func Transactional(m TransactionalMessage) Request {
+	key := "transactional:auto:" + ulid.Make().String()
+	if m.OperationID != 0 {
+		key = fmt.Sprintf("transactional:%d", m.OperationID)
+	}
 	return Request{
-		Key:         "transactional:auto:" + ulid.Make().String(),
+		Key:         key,
 		Destination: m.Destination,
 		ContactID:   m.ContactID,
 		Content:     m.Content,

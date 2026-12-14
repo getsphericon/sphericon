@@ -357,6 +357,7 @@ type Inputs interface {
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed DeliveryStateFailed
 	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending DeliveryStatePending
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateSuppressed DeliveryStateSkipped
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateUnconfirmed DeliveryStateUnconfirmed
 	TransactionalStatus(source siteapi.SiteTransactionalEmailDeliveryState) outboundmessage.DeliveryState
 	// goverter:map DeliveryState DeliveryStates
 	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter

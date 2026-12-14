@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"time"
+
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -37,6 +39,18 @@ func (IdempotencyKey) Fields() []ent.Field {
 		field.String("request_hash").
 			NotEmpty().
 			Immutable(),
+		// The attempt that holds the key: 1 for the first request, raised in place by each takeover of
+		// a lapsed row (ADR 0245). Complete and abandon match the generation their attempt began with,
+		// so a stale attempt settles nothing of a newer one's.
+		field.Int("generation").
+			Annotations(Attribute("the fence of the key's settle: raised in place by a takeover, matched by complete and abandon")).
+			Default(1).
+			Positive(),
+		// When the current attempt began: the lease's start. A takeover moves it; created_at, the key's
+		// 24-hour life and the row's id do not.
+		field.Time("leased_at").
+			Annotations(Attribute(reasonExpiry), entsql.Default("CURRENT_TIMESTAMP")).
+			Default(time.Now),
 		// When the first request finished with an answer worth keeping; null while it runs. A request
 		// that failed on the server's side is not kept: its row is deleted, so a retry runs again.
 		field.Time("completed_at").

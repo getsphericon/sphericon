@@ -6981,7 +6981,7 @@
     "/emails": {
       "post": {
         "operationId": "Emails_send",
-        "description": "Send a transactional email and answer `202` with the Message it queued, which\n`GET /messages/{id}` reads again as its delivery moves. The referenced Template's current\ncontent is rendered with the supplied variables at send time. Respects the workspace\nSuppression list (a suppressed destination answers a Message with status `skipped` and\n`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries no\nsending source.\n\nSupply an `Idempotency-Key` to make retries safe: a repeated key replays the\noriginal answer without sending a second email, a key whose first request\nis still in flight returns 409, and a key repeated with a different body\nreturns 400.",
+        "description": "Send a transactional email and answer `202` with the Message once the send is made, not\nqueued: the answer holds the delivery the provider's answer gave, and `GET /messages/{id}`\nreads it again as it moves. The referenced Template's current\ncontent is rendered with the supplied variables at send time. Respects the workspace\nSuppression list (a suppressed destination answers a Message with status `skipped` and\n`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries no\nsending source.\n\nSupply an `Idempotency-Key` to make retries safe: a repeated key answers with the Message\nthe first request made (its recorded answer, or its current state when the answer was lost\nafter the send) and sends no second email, a key whose first request is still in flight\nreturns `409`, and a key repeated with a different body returns `422`. A request without a\nkey sends each time.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -17539,6 +17539,7 @@
         "required": [
           "stepId",
           "sent",
+          "unconfirmed",
           "skipped",
           "skippedByReason",
           "waitingByCause",
@@ -17554,6 +17555,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the\nenrollment moved on to the next step as after a sent one. Not in `sent`"
           },
           "skipped": {
             "type": "integer",
@@ -17749,6 +17755,7 @@
           "version",
           "stepId",
           "sent",
+          "unconfirmed",
           "skipped",
           "skippedByReason",
           "waitingByCause",
@@ -17769,6 +17776,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came, as in AutomationStepFigures"
           },
           "skipped": {
             "type": "integer",
@@ -18516,6 +18528,7 @@
           "skippedByReason",
           "waitingByCause",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "clickedCount",
@@ -18559,6 +18572,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -18784,6 +18802,7 @@
                     }
                   ],
                   "failedCount": 0,
+                  "unconfirmedCount": 0,
                   "pendingCount": 0,
                   "cancelledCount": 0,
                   "clickedCount": 140,
@@ -18811,6 +18830,7 @@
           "waitingByCause",
           "singleZoneCount",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "openedCount",
@@ -18890,6 +18910,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -19107,6 +19132,7 @@
             ],
             "singleZoneCount": null,
             "failedCount": 0,
+            "unconfirmedCount": 0,
             "pendingCount": 0,
             "cancelledCount": 0,
             "openedCount": {
@@ -19161,6 +19187,7 @@
                   "rate": 0.128
                 },
                 "complainedCount": 1,
+                "unconfirmedCount": 0,
                 "complaintRate": null
               }
             ]
@@ -19465,6 +19492,7 @@
                 }
               ],
               "failedCount": 0,
+              "unconfirmedCount": 0,
               "pendingCount": 0,
               "cancelledCount": 0,
               "clickedCount": 140,
@@ -29124,6 +29152,7 @@
           "bounced",
           "clicked",
           "complainedCount",
+          "unconfirmedCount",
           "complaintRate"
         ],
         "properties": {
@@ -29154,6 +29183,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages a recipient complained about, whatever the provider"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known"
           },
           "complaintRate": {
             "anyOf": [
@@ -29303,7 +29337,7 @@
       },
       "MessageDeliveryState": {
         "type": "string",
-        "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed"],
+        "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed", "unconfirmed"],
         "description": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
       },
       "MessageEngagement": {

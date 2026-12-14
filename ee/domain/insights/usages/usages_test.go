@@ -109,6 +109,10 @@ func TestThePeriodIsTheCalendarMonthInUTC(t *testing.T) {
 	assert.Equal(t, feb, usages.PeriodOf(at(2027, time.February, 28, 23)))
 }
 
+// meterPending is the number of pending email messages Meter's fixtures hold, in every month: four
+// of the scenarios of the other months, and the two of month 21 (one claimed since, one released).
+const meterPending = 6
+
 func TestEmailsSentCountsOnePerRecipientOverAllSurfacesAndNeverASkippedOrFailedOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	// Meter's month 17 holds three sends (a Broadcast, an Automation, a Transactional), one skipped
@@ -135,7 +139,7 @@ func TestLiveUsageReportsSendsStillInFlightApartFromEmailsSent(t *testing.T) {
 	assert.False(t, f.Final)
 	assert.True(t, f.ComputedAt.Equal(now), "computed_at is the time of the refresh")
 	inFlight := figureFor(t, env, fixtures.MeterID, month(14), usages.InFlightSends)
-	assert.EqualValues(t, 1, inFlight.Value)
+	assert.EqualValues(t, meterPending, inFlight.Value, "every pending email of the Workspace is in flight, whatever its month")
 	assert.False(t, inFlight.Final)
 }
 
@@ -287,4 +291,28 @@ func TestRefreshSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 	assert.Contains(t, due, int64(fixtures.AcmeID), "live Workspaces are still measured")
 	assert.NotContains(t, due, int64(fixtures.BluthID))
 	assert.Empty(t, stored, "Bluth's job stores nothing")
+}
+
+// Meter's month 21 holds a Broadcast email, a Confirmation request email, an SMS, a Telegram message, a
+// captured email, a pending one and an Unconfirmed one (fixtures/outbound_messages.yml).
+func TestEmailsSentCountsOnlyAcceptedNonCapturedEmailConfirmationRequestsIncluded(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	lic := testhelper.License(t, licensekey.FeatureStaff)
+	err := refresh(t, env, lic, month(20).Add(time.Hour))
+	require.NoError(t, err)
+
+	got := figure(t, env, month(21))
+	assert.EqualValues(t, 2, got.Value, "the Broadcast and the Confirmation request, both email, accepted, not captured; not the Unconfirmed one")
+}
+
+func TestLiveUsageCountsEveryPendingEmailInFlightWhateverItsClaimTime(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	lic := testhelper.License(t, licensekey.FeatureStaff)
+	err := refresh(t, env, lic, moment(21, 10, 12))
+	require.NoError(t, err)
+
+	got := figureFor(t, env, fixtures.MeterID, month(21), usages.InFlightSends)
+	assert.EqualValues(t, meterPending, got.Value, "the released claim and the pending one count, the pending SMS does not")
 }

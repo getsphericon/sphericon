@@ -22,6 +22,7 @@ const period: SiteAnalyticsEmailPeriod = {
   from: '2026-10-02',
   to: '2026-10-31',
   sent: 120,
+  unconfirmed: 3,
   surfaces: { broadcast: 100, automation: 12, transactional: 8 },
   cohort: { tracked: 100, clicked: 20, untracked: 7, clickRate: 0.2 },
   opened: openFigure(60),
@@ -50,6 +51,9 @@ beforeEach(() => {
 test("shows email's figures, each with the previous period", async () => {
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
+  await expect
+    .element(screen.getByRole('article', { name: 'Unconfirmed' }).getByText('3', { exact: true }))
+    .toBeVisible()
   const bounced = screen.getByRole('article', { name: 'Bounced' })
   await expect.element(bounced.getByText('4', { exact: true })).toBeVisible()
   await expectAccessible()

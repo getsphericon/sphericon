@@ -23,6 +23,9 @@ const (
 	DeliverySkipped DeliveryState = "skipped"
 	// DeliveryFailed: failed for good.
 	DeliveryFailed DeliveryState = "failed"
+	// DeliveryUnconfirmed: handed to the provider, whose answer never came (ADR 0245): it may or may
+	// not have gone out, and is never sent again.
+	DeliveryUnconfirmed DeliveryState = "unconfirmed"
 )
 
 // DeliveryStateOf is where m is in its delivery. A bounce is final, so it wins over a delivery
@@ -35,6 +38,8 @@ func DeliveryStateOf(m *ent.OutboundMessage) DeliveryState {
 		return DeliverySkipped
 	case outboundmessage.DeliveryStateFailed:
 		return DeliveryFailed
+	case outboundmessage.DeliveryStateUnconfirmed:
+		return DeliveryUnconfirmed
 	case outboundmessage.DeliveryStateSent:
 		// What the provider reported since the send.
 		switch {
@@ -45,5 +50,6 @@ func DeliveryStateOf(m *ent.OutboundMessage) DeliveryState {
 		}
 		return DeliverySent
 	}
-	return DeliverySent
+	// A state outside the enum (a zero value) is not a delivery that went out.
+	return DeliveryPending
 }

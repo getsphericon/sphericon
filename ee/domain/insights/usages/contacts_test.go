@@ -1,6 +1,7 @@
 package usages_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"testing"
@@ -347,4 +348,121 @@ func goWrite(write func() error) <-chan error {
 	done := make(chan error, 1)
 	go func() { done <- write() }()
 	return done
+}
+
+// raiseBehindARefresh simulates a Contact write that raises the peak to v between the moment a
+// refresh read its inputs and the moment it writes: on the first count of Contacts it makes.
+func raiseBehindARefresh(t *testing.T, env *testhelper.TestEnv, now time.Time, v int64) {
+	t.Helper()
+	fired := false
+	env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			res, err := next.Query(ctx, q)
+			if !fired {
+				fired = true
+				s := env.DB.Scoped(fixtures.InPeakID)
+				// test writes: the raise a concurrent Contact write makes while the refresh is between read and write
+				n, uerr := s.Usage().Update().
+					Where(entusage.PeriodStart(usages.PeriodOf(now)), entusage.Metric(string(usages.Contacts))).
+					SetValue(v).Save(ctx)
+				if uerr == nil && n == 0 {
+					// test writes: the raise creates the row when the refresh has not yet
+					uerr = s.Usage().Create().SetPeriodStart(usages.PeriodOf(now)).SetMetric(string(usages.Contacts)).
+						SetValue(v).SetComputedAt(now).Exec(ctx)
+				}
+				if uerr != nil {
+					return nil, uerr
+				}
+			}
+			return res, err
+		})
+	}))
+}
+
+// refreshInPeak refreshes InPeak alone, so the first Contact count the interceptor sees is its own.
+func refreshInPeak(t *testing.T, env *testhelper.TestEnv, now time.Time) {
+	t.Helper()
+	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), func() time.Time { return now })
+	require.NoError(t, m.Refresh(t.Context(), fixtures.InPeakID))
+}
+
+func TestAStaleRefreshAfterAContactWriteRaisedThePeakKeepsTheRaisedValue(t *testing.T) {
+	now := at(2027, time.February, 10, 12)
+	env, _ := contactsEnv(t, now)
+	refreshAt(t, env, now) // stores the peak base
+	raiseBehindARefresh(t, env, now, base+7)
+
+	refreshInPeak(t, env, now.Add(time.Minute))
+
+	got := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
+	assert.Equal(t, base+7, got.Value)
+}
+
+func TestAnInsertConflictKeepsTheGreaterPeak(t *testing.T) {
+	now := at(2027, time.February, 10, 12)
+	env, _ := contactsEnv(t, now)
+	raiseBehindARefresh(t, env, now, base+7) // no row is stored yet: the refresh inserts and conflicts
+
+	refreshInPeak(t, env, now)
+
+	got := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
+	assert.Equal(t, base+7, got.Value)
+}
+
+// A worker whose clock lags raises the peak of a period that already closed: the Contact write
+// changes nothing of the closed figure, however the raise reaches it (the update, then the insert that
+// meets the closed row).
+func TestAContactWriteInAFinalizedPeriodChangesNothing(t *testing.T) {
+	env, clk := contactsEnv(t, feb.Add(10*24*time.Hour))
+	refreshAt(t, env, clk.Now())
+	clk.Set(at(2027, time.March, 1, 0).Add(time.Minute))
+	refreshAt(t, env, clk.Now())
+	closed := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
+	require.True(t, closed.Final)
+	clk.Set(feb.Add(20 * 24 * time.Hour))
+
+	addContact(t, env, "lagging-clock@example.com")
+
+	got := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
+	assert.Equal(t, closed.Value, got.Value)
+	assert.True(t, got.Final)
+	assert.True(t, closed.ComputedAt.Equal(got.ComputedAt))
+}
+
+// A refresh that read no row for the period meets, at its insert, the row that closed meanwhile: the
+// insert conflicts, and neither the value nor the close of the row it meets is written.
+func TestARefreshWhoseInsertMeetsAFinalizedRowChangesNothing(t *testing.T) {
+	now := at(2027, time.February, 10, 12)
+	env, _ := contactsEnv(t, now)
+	finalizeBehindARefresh(t, env, now, base+7)
+
+	refreshInPeak(t, env, now)
+
+	got := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
+	assert.Equal(t, base+7, got.Value, "the closed row keeps the value it closed with")
+	assert.True(t, got.Final)
+}
+
+// finalizeBehindARefresh simulates the close of the period that lands between the moment a refresh
+// read its inputs and the moment it writes: on the first count of Contacts it makes, the row of the
+// period appears closed at v.
+func finalizeBehindARefresh(t *testing.T, env *testhelper.TestEnv, now time.Time, v int64) {
+	t.Helper()
+	fired := false
+	env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			res, err := next.Query(ctx, q)
+			if !fired {
+				fired = true
+				// test writes: the close that lands while the refresh is between read and write is the race under test
+				uerr := env.DB.Scoped(fixtures.InPeakID).Usage().Create().
+					SetPeriodStart(usages.PeriodOf(now)).SetMetric(string(usages.Contacts)).
+					SetValue(v).SetComputedAt(now).SetFinalizedAt(now).Exec(ctx)
+				if uerr != nil {
+					return nil, uerr
+				}
+			}
+			return res, err
+		})
+	}))
 }

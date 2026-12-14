@@ -57,6 +57,12 @@ const (
 	FieldWindowZones = "window_zones"
 	// FieldClaimedAt holds the string denoting the claimed_at field in the database.
 	FieldClaimedAt = "claimed_at"
+	// FieldAttempt holds the string denoting the attempt field in the database.
+	FieldAttempt = "attempt"
+	// FieldLeaseEndsAt holds the string denoting the lease_ends_at field in the database.
+	FieldLeaseEndsAt = "lease_ends_at"
+	// FieldHandedOverAt holds the string denoting the handed_over_at field in the database.
+	FieldHandedOverAt = "handed_over_at"
 	// FieldSentAt holds the string denoting the sent_at field in the database.
 	FieldSentAt = "sent_at"
 	// FieldDeliveredAt holds the string denoting the delivered_at field in the database.
@@ -228,6 +234,9 @@ var Columns = []string{
 	FieldDeferralCause,
 	FieldWindowZones,
 	FieldClaimedAt,
+	FieldAttempt,
+	FieldLeaseEndsAt,
+	FieldHandedOverAt,
 	FieldSentAt,
 	FieldDeliveredAt,
 	FieldBouncedAt,
@@ -274,6 +283,10 @@ var (
 	IdempotencyKeyValidator func(string) error
 	// DefaultClaimedAt holds the default value on creation for the "claimed_at" field.
 	DefaultClaimedAt func() time.Time
+	// DefaultAttempt holds the default value on creation for the "attempt" field.
+	DefaultAttempt int
+	// AttemptValidator is a validator for the "attempt" field. It is called by the builders before save.
+	AttemptValidator func(int) error
 	// DefaultCaptured holds the default value on creation for the "captured" field.
 	DefaultCaptured bool
 	// DefaultTracked holds the default value on creation for the "tracked" field.
@@ -335,10 +348,11 @@ const DefaultDeliveryState = DeliveryStatePending
 
 // DeliveryState values.
 const (
-	DeliveryStatePending DeliveryState = "pending"
-	DeliveryStateSent    DeliveryState = "sent"
-	DeliveryStateSkipped DeliveryState = "skipped"
-	DeliveryStateFailed  DeliveryState = "failed"
+	DeliveryStatePending     DeliveryState = "pending"
+	DeliveryStateSent        DeliveryState = "sent"
+	DeliveryStateSkipped     DeliveryState = "skipped"
+	DeliveryStateFailed      DeliveryState = "failed"
+	DeliveryStateUnconfirmed DeliveryState = "unconfirmed"
 )
 
 func (ds DeliveryState) String() string {
@@ -348,7 +362,7 @@ func (ds DeliveryState) String() string {
 // DeliveryStateValidator is a validator for the "delivery_state" field enum values. It is called by the builders before save.
 func DeliveryStateValidator(ds DeliveryState) error {
 	switch ds {
-	case DeliveryStatePending, DeliveryStateSent, DeliveryStateSkipped, DeliveryStateFailed:
+	case DeliveryStatePending, DeliveryStateSent, DeliveryStateSkipped, DeliveryStateFailed, DeliveryStateUnconfirmed:
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for delivery_state field: %q", ds)
@@ -499,6 +513,21 @@ func ByWindowZones(opts ...sql.OrderTermOption) OrderOption {
 // ByClaimedAt orders the results by the claimed_at field.
 func ByClaimedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClaimedAt, opts...).ToFunc()
+}
+
+// ByAttempt orders the results by the attempt field.
+func ByAttempt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAttempt, opts...).ToFunc()
+}
+
+// ByLeaseEndsAt orders the results by the lease_ends_at field.
+func ByLeaseEndsAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLeaseEndsAt, opts...).ToFunc()
+}
+
+// ByHandedOverAt orders the results by the handed_over_at field.
+func ByHandedOverAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHandedOverAt, opts...).ToFunc()
 }
 
 // BySentAt orders the results by the sent_at field.
@@ -831,7 +860,7 @@ func (Kind) Values() []string {
 
 // Values is every value of the DeliveryState enum, in the schema's order.
 func (DeliveryState) Values() []string {
-	return []string{"pending", "sent", "skipped", "failed"}
+	return []string{"pending", "sent", "skipped", "failed", "unconfirmed"}
 }
 
 // Values is every value of the WindowZones enum, in the schema's order.

@@ -1,9 +1,12 @@
 package telegram_test
 
 import (
+	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -66,4 +69,61 @@ func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {
 	assert.Equal(t, "/bot"+token+"/getMe", hit.path)
 	span := testhelper.RequireClientSpan(t, recorder, hit.remote, parent.SpanContext())
 	assert.NotContains(t, testhelper.AttrKeys(span), attribute.Key("url.full"))
+}
+
+// A transport error after the request was written may mean Telegram took the message: it is
+// ambiguous, and carries no token. An answer and a failure before the request was written are not
+// (ADR 0245).
+func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T) {
+	msg := messaging.TelegramMessage{ChatID: "42", Text: "hi"}
+
+	t.Run("a connection closed after the request was read is ambiguous", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, copyErr := io.Copy(io.Discard, r.Body)
+			assert.NoError(t, copyErr)
+			conn, _, err := w.(http.Hijacker).Hijack()
+			assert.NoError(t, err)
+			assert.NoError(t, conn.Close())
+		}))
+		t.Cleanup(srv.Close)
+		bot, err := telegram.New(srv.URL, token)
+		require.NoError(t, err)
+		_, err = bot.SendMessage(t.Context(), msg)
+		require.ErrorIs(t, err, messaging.ErrAmbiguous)
+		assert.NotContains(t, err.Error(), token)
+	})
+
+	t.Run("an answer that never came is ambiguous", func(t *testing.T) {
+		release := make(chan struct{})
+		srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-release }))
+		t.Cleanup(srv.Close)
+		t.Cleanup(func() { close(release) })
+		bot, err := telegram.New(srv.URL, token)
+		require.NoError(t, err)
+		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+		t.Cleanup(cancel)
+		_, err = bot.SendMessage(ctx, msg)
+		require.ErrorIs(t, err, messaging.ErrAmbiguous)
+	})
+
+	t.Run("a refused connection is not ambiguous", func(t *testing.T) {
+		_, err := unreachableBot(t).SendMessage(t.Context(), msg)
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+	})
+
+	t.Run("a refusal from the Bot API is an answer, not ambiguous", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, writeErr := io.WriteString(w, `{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}`)
+			assert.NoError(t, writeErr)
+		}))
+		t.Cleanup(srv.Close)
+		bot, err := telegram.New(srv.URL, token)
+		require.NoError(t, err)
+		_, err = bot.SendMessage(t.Context(), msg)
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+	})
 }

@@ -100,6 +100,7 @@ export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
     bounced: { numerator: 1, denominator: 2, rate: 0.5 },
     clicked: { numerator: 1, denominator: 1, rate: 1 },
     complainedCount: 0,
+    unconfirmedCount: 4,
     complaintRate: null,
   },
   {
@@ -108,6 +109,7 @@ export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
     bounced: { numerator: 0, denominator: 1, rate: 0 },
     clicked: { numerator: 0, denominator: 1, rate: 0 },
     complainedCount: 1,
+    unconfirmedCount: 0,
     complaintRate: { numerator: 1, denominator: 1, rate: 1 },
   },
   {
@@ -116,6 +118,7 @@ export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
     bounced: { numerator: 1, denominator: 1, rate: 1 },
     clicked: { numerator: 0, denominator: 0, rate: null },
     complainedCount: 0,
+    unconfirmedCount: 0,
     complaintRate: null,
   },
 ]
@@ -508,6 +511,7 @@ export const SUMMARY_FIGURES: BroadcastFigures = {
   skippedByReason: [],
   waitingByCause: [],
   failedCount: 0,
+  unconfirmedCount: 0,
   pendingCount: 0,
   cancelledCount: 0,
   clickedCount: 0,

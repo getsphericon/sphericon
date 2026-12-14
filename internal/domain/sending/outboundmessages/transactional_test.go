@@ -3,13 +3,19 @@ package outboundmessages_test
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,9 +63,8 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 	assert.Equal(t, "receipt@example.com", msg.Destination)
 }
 
-// Every call is its own send: a client's Idempotency-Key is kept by the external API before the send
-// is made (ADR 0222), so the module holds no key and no digest of the request.
-func TestSendTransactionalIsItsOwnSendEveryCall(t *testing.T) {
+// A request that carries no operation is its own send every call: the key is a fresh ULID.
+func TestSendTransactionalWithoutAnOperationIsItsOwnSendEveryCall(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
@@ -72,4 +77,49 @@ func TestSendTransactionalIsItsOwnSendEveryCall(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.NotEqual(t, first.MessageID, again.MessageID)
+	assert.Equal(t, []string{"a@example.com", "a@example.com"}, sentTo(env), "two provider calls")
+}
+
+// A request of an operation (the Idempotency-Key row's id) finds the message its first attempt made
+// (ADR 0245): the same Message, one provider call, and the key is the row's id, never the client's.
+func TestSendTransactionalOfAnOperationFindsTheMessageItsFirstAttemptMade(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := operation.With(t.Context(), 41)
+	m := newModule(env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com"}
+
+	first, err := m.SendTransactional(ctx, acme, req)
+	require.NoError(t, err)
+	again, err := m.SendTransactional(ctx, acme, req)
+	require.NoError(t, err)
+
+	assert.Equal(t, first.MessageID, again.MessageID)
+	assert.Equal(t, outboundmessages.TransactionalSent, again.Status)
+	assert.Equal(t, []string{"a@example.com"}, sentTo(env), "one provider call in all")
+	assert.Equal(t, "transactional:41", first.Message.IdempotencyKey)
+}
+
+// A retry that meets a live claim is refused as a key still in use: the first attempt is sending.
+func TestSendTransactionalOfAnOperationWhoseClaimIsLiveIsInUse(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := operation.With(t.Context(), 42)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com"}
+	var m *outboundmessages.Module
+	var retryErr error
+	s := &reentrantSender{EmailSender: env.CustomerMail}
+	s.onSend = func() { _, retryErr = m.SendTransactional(ctx, acme, req) }
+	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+
+	_, err := m.SendTransactional(ctx, acme, req)
+
+	require.NoError(t, err)
+	require.ErrorIs(t, retryErr, outboundmessages.ErrTransactionalInUse)
+	assert.Equal(t, []string{"a@example.com"}, sentTo(env))
+}
+
+// sentTo is the recipient of each message the provider was called with.
+func sentTo(env *testhelper.TestEnv) []string {
+	return lo.Map(env.CustomerMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })
 }

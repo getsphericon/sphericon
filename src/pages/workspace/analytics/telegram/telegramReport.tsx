@@ -44,6 +44,11 @@ function TelegramReport() {
             previous={previous.sent}
           />
           <PeriodStatCard
+            label={t(($) => $.analytics.report.unconfirmed)}
+            current={current.unconfirmed}
+            previous={previous.unconfirmed}
+          />
+          <PeriodStatCard
             label={t(($) => $.analytics.report.unsubscribed)}
             current={current.unsubscribed}
             previous={previous.unsubscribed}

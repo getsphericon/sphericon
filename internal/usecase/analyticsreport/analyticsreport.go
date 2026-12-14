@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -97,6 +98,16 @@ func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (report
 func sentIn(since, until time.Time) predicate.OutboundMessage {
 	return outboundmessage.And(
 		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
+	)
+}
+
+// handedOverIn matches the Outbound messages handed to a provider in [since, until): the sent ones,
+// and the Unconfirmed ones, whose answer never came (ADR 0245) and which count from when they were
+// handed over.
+func handedOverIn(since, until time.Time) predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.DeliveryStateIn(handedover.States()...),
 		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
 	)
 }

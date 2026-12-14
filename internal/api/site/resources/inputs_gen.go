@@ -1891,6 +1891,8 @@ func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliv
 		outboundmessageDeliveryState = outboundmessage.DeliveryStateSent
 	case site.SiteTransactionalEmailDeliveryStateSuppressed:
 		outboundmessageDeliveryState = outboundmessage.DeliveryStateSkipped
+	case site.SiteTransactionalEmailDeliveryStateUnconfirmed:
+		outboundmessageDeliveryState = outboundmessage.DeliveryStateUnconfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

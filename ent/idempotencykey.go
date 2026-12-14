@@ -32,6 +32,10 @@ type IdempotencyKey struct {
 	Key string `json:"key,omitempty"`
 	// RequestHash holds the value of the "request_hash" field.
 	RequestHash string `json:"request_hash,omitempty"`
+	// Generation holds the value of the "generation" field.
+	Generation int `json:"generation,omitempty"`
+	// LeasedAt holds the value of the "leased_at" field.
+	LeasedAt time.Time `json:"leased_at,omitempty"`
 	// CompletedAt holds the value of the "completed_at" field.
 	CompletedAt *time.Time `json:"completed_at,omitempty"`
 	// ResponseStatus holds the value of the "response_status" field.
@@ -86,11 +90,11 @@ func (*IdempotencyKey) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case idempotencykey.FieldResponseHeaders, idempotencykey.FieldResponseBody:
 			values[i] = new([]byte)
-		case idempotencykey.FieldID, idempotencykey.FieldWorkspaceID, idempotencykey.FieldAPITokenID, idempotencykey.FieldResponseStatus:
+		case idempotencykey.FieldID, idempotencykey.FieldWorkspaceID, idempotencykey.FieldAPITokenID, idempotencykey.FieldGeneration, idempotencykey.FieldResponseStatus:
 			values[i] = new(sql.NullInt64)
 		case idempotencykey.FieldKey, idempotencykey.FieldRequestHash:
 			values[i] = new(sql.NullString)
-		case idempotencykey.FieldCreatedAt, idempotencykey.FieldUpdatedAt, idempotencykey.FieldCompletedAt:
+		case idempotencykey.FieldCreatedAt, idempotencykey.FieldUpdatedAt, idempotencykey.FieldLeasedAt, idempotencykey.FieldCompletedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -148,6 +152,18 @@ func (_m *IdempotencyKey) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field request_hash", values[i])
 			} else if value.Valid {
 				_m.RequestHash = value.String
+			}
+		case idempotencykey.FieldGeneration:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field generation", values[i])
+			} else if value.Valid {
+				_m.Generation = int(value.Int64)
+			}
+		case idempotencykey.FieldLeasedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field leased_at", values[i])
+			} else if value.Valid {
+				_m.LeasedAt = value.Time
 			}
 		case idempotencykey.FieldCompletedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -240,6 +256,12 @@ func (_m *IdempotencyKey) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("request_hash=")
 	builder.WriteString(_m.RequestHash)
+	builder.WriteString(", ")
+	builder.WriteString("generation=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Generation))
+	builder.WriteString(", ")
+	builder.WriteString("leased_at=")
+	builder.WriteString(_m.LeasedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	if v := _m.CompletedAt; v != nil {
 		builder.WriteString("completed_at=")

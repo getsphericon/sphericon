@@ -94,8 +94,9 @@
   workspace_id: 1
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
-# A pending claim whose attempt died long ago (claimed_at is a day old): a retry takes it
-# over. Tests that need a LIVE claim set claimed_at to now (txdb rolls it back).
+# A pending claim whose attempt died long ago (claimed_at is a day old, its lease ended 23 hours ago):
+# a retry takes it over. A test that needs a LIVE claim sets lease_ends_at ahead (txdb rolls it back), or
+# sets its clock to before the lease end.
 - id: 106 # fixture: OutboundMessageStaleClaim
   kind: transactional
   idempotency_key: 'transactional:fixture-stale-claim'
@@ -104,6 +105,7 @@
   template_id: 1
   delivery_state: pending
   claimed_at: '{{daysAgo 1}}'
+  lease_ends_at: '{{hoursAgo 23}}'
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -4785,6 +4787,107 @@
   workspace_id: 5800
   created_at: '{{monthAgo 19 1 0 1}}'
   updated_at: '{{monthAgo 19 1 0 1}}'
+# Meter's month 21 (the Usage of every channel and surface): the emails a provider accepted and that are not
+# captured (a Broadcast's and a Confirmation request's) count; an SMS, a Telegram message, a captured
+# one, a pending one and an Unconfirmed one (whose answer never came, ADR 0245) do not. The released
+# claim carries the Unix epoch as its claim time: a pending email is in flight whatever its claim time.
+- id: 5818
+  kind: broadcast
+  idempotency_key: 'meter:month21-a'
+  channel: email
+  destination: meter-month21-a@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 21 5 10 0}}'
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5819
+  kind: confirmation
+  idempotency_key: 'meter:month21-b'
+  channel: email
+  destination: meter-month21-b@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 21 5 10 0}}'
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5820
+  kind: automation
+  idempotency_key: 'meter:month21-sms'
+  channel: sms
+  destination: meter-month21-sms@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 21 5 10 0}}'
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5821
+  kind: automation
+  idempotency_key: 'meter:month21-telegram'
+  channel: telegram
+  destination: meter-month21-telegram@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 21 5 10 0}}'
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5822
+  kind: broadcast
+  idempotency_key: 'meter:month21-captured'
+  channel: email
+  destination: meter-month21-captured@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 21 5 10 0}}'
+  captured: true
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5823
+  kind: broadcast
+  idempotency_key: 'meter:month21-pending'
+  channel: email
+  destination: meter-month21-pending@example.com
+  delivery_state: pending
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5824
+  kind: broadcast
+  idempotency_key: 'meter:month21-unconfirmed'
+  channel: email
+  destination: meter-month21-unconfirmed@example.com
+  delivery_state: unconfirmed
+  sent_at: '{{monthAgo 21 5 10 0}}'
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5825
+  kind: broadcast
+  idempotency_key: 'meter:month21-released'
+  channel: email
+  destination: meter-month21-released@example.com
+  delivery_state: pending
+  claimed_at: '1970-01-01T00:00:00Z'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
+- id: 5826
+  kind: broadcast
+  idempotency_key: 'meter:month21-sms-pending'
+  channel: sms
+  destination: meter-month21-sms-pending@example.com
+  delivery_state: pending
+  claimed_at: '{{monthAgo 21 5 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 21 5 10 0}}'
+  updated_at: '{{monthAgo 21 5 10 0}}'
 # Alice's message of the tracking-sample Broadcast (5700): the tracking token names this row. Sent
 # outside the analytics windows, so the dashboard figures stay those of the other fixtures.
 - id: 5700 # fixture: OutboundMessageTrackingSample
@@ -6512,6 +6615,7 @@
   broadcast_recipient_id: 903123
   contact_id: 903112
   claimed_at: '{{daysAgo 1}}'
+  lease_ends_at: '{{hoursAgo 23}}'
   workspace_id: 903100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -6525,6 +6629,7 @@
   broadcast_recipient_id: 903126
   contact_id: 903112
   claimed_at: '{{daysAgo 1}}'
+  lease_ends_at: '{{hoursAgo 23}}'
   workspace_id: 903100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -6538,6 +6643,7 @@
   broadcast_recipient_id: 903130
   contact_id: 903112
   claimed_at: '{{daysAgo 1}}'
+  lease_ends_at: '{{hoursAgo 23}}'
   workspace_id: 903100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -6575,6 +6681,7 @@
   destination: inflight@example.com
   delivery_state: pending
   claimed_at: '{{now}}'
+  lease_ends_at: '{{hoursAhead 1}}'
   workspace_id: 903300
   created_at: '{{now}}'
   updated_at: '{{now}}'

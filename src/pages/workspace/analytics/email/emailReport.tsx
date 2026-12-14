@@ -58,6 +58,11 @@ function EmailReport() {
             previous={previous.sent}
           />
           <PeriodStatCard
+            label={t(($) => $.analytics.report.unconfirmed)}
+            current={current.unconfirmed}
+            previous={previous.unconfirmed}
+          />
+          <PeriodStatCard
             label={t(($) => $.analytics.email.bounced)}
             current={current.bounced}
             previous={previous.bounced}

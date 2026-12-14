@@ -92,6 +92,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("skippedCount"); }
             set { BackingStore?.Set("skippedCount", value); }
         }
+        /// <summary>Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`</summary>
+        public int? UnconfirmedCount
+        {
+            get { return BackingStore?.Get<int?>("unconfirmedCount"); }
+            set { BackingStore?.Set("unconfirmedCount", value); }
+        }
         /// <summary>Recipients that unsubscribed via this broadcast</summary>
         public int? UnsubscribedCount
         {
@@ -162,6 +168,7 @@ namespace Sphericon.Generated.Models
                 { "sentCount", n => { SentCount = n.GetIntValue(); } },
                 { "skippedByReason", n => { SkippedByReason = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>(global::Sphericon.Generated.Models.SkippedReasonCount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "skippedCount", n => { SkippedCount = n.GetIntValue(); } },
+                { "unconfirmedCount", n => { UnconfirmedCount = n.GetIntValue(); } },
                 { "unsubscribeRate", n => { UnsubscribeRate = n.GetFloatValue(); } },
                 { "unsubscribedCount", n => { UnsubscribedCount = n.GetIntValue(); } },
                 { "untrackedCount", n => { UntrackedCount = n.GetIntValue(); } },
@@ -185,6 +192,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("sentCount", SentCount);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>("skippedByReason", SkippedByReason);
             writer.WriteIntValue("skippedCount", SkippedCount);
+            writer.WriteIntValue("unconfirmedCount", UnconfirmedCount);
             writer.WriteIntValue("unsubscribedCount", UnsubscribedCount);
             writer.WriteFloatValue("unsubscribeRate", UnsubscribeRate);
             writer.WriteIntValue("untrackedCount", UntrackedCount);

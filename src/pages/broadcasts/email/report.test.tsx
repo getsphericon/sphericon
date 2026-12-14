@@ -426,13 +426,13 @@ test('splits the messages by mailbox provider, a dash where the provider reports
 
   await screen.getByRole('tab', { name: 'By mailbox provider' }).click()
   await expectAccessible()
-  // provider, sent, delivered, bounced, clicked (each a rate over its counts), complaints, Complaint rate
+  // provider, sent, unconfirmed, delivered, bounced, clicked (each a rate over its counts), complaints, Complaint rate
   await expect
     .element(screen.getByRole('row', { name: /Gmail and Google Workspace/ }))
-    .toHaveTextContent('Gmail and Google Workspace250%1 / 250%1 / 2100%1 / 10–')
+    .toHaveTextContent('Gmail and Google Workspace2450%1 / 250%1 / 2100%1 / 10–')
   await expect
     .element(screen.getByRole('row', { name: /Yahoo and AOL/ }))
-    .toHaveTextContent('Yahoo and AOL1100%1 / 10%0 / 10%0 / 11100%1 / 1')
+    .toHaveTextContent('Yahoo and AOL10100%1 / 10%0 / 10%0 / 11100%1 / 1')
   await expect.element(screen.getByText(/messages sent in the window/)).not.toBeInTheDocument()
 })
 

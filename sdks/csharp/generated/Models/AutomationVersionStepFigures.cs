@@ -78,6 +78,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<Guid?>("stepId"); }
             set { BackingStore?.Set("stepId", value); }
         }
+        /// <summary>Messages handed to the provider whose answer never came, as in AutomationStepFigures</summary>
+        public int? Unconfirmed
+        {
+            get { return BackingStore?.Get<int?>("unconfirmed"); }
+            set { BackingStore?.Set("unconfirmed", value); }
+        }
         /// <summary>The version&apos;s number</summary>
         public int? Version
         {
@@ -132,6 +138,7 @@ namespace Sphericon.Generated.Models
                 { "skipped", n => { Skipped = n.GetIntValue(); } },
                 { "skippedByReason", n => { SkippedByReason = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>(global::Sphericon.Generated.Models.SkippedReasonCount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "stepId", n => { StepId = n.GetGuidValue(); } },
+                { "unconfirmed", n => { Unconfirmed = n.GetIntValue(); } },
                 { "version", n => { Version = n.GetIntValue(); } },
                 { "waitingByCause", n => { WaitingByCause = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.DeferralCauseCount>(global::Sphericon.Generated.Models.DeferralCauseCount.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -149,6 +156,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("skipped", Skipped);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>("skippedByReason", SkippedByReason);
             writer.WriteGuidValue("stepId", StepId);
+            writer.WriteIntValue("unconfirmed", Unconfirmed);
             writer.WriteIntValue("version", Version);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.DeferralCauseCount>("waitingByCause", WaitingByCause);
             writer.WriteAdditionalData(AdditionalData);

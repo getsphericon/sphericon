@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -109,6 +110,7 @@ func Request(ctx context.Context) *http.Request {
 func Of(ctx context.Context, err error) (int, *siteapi.ProblemDetails) {
 	ex, _ := ctx.Value(exchangeKey{}).(*exchange)
 	status, body := decide(ctx, ex, err)
+	retryable.Note(ctx, err)
 	method, path := "", ""
 	if ex != nil {
 		method, path = ex.r.Method, logging.RedactedPath(ex.r.URL.Path)

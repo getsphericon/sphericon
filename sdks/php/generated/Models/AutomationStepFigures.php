@@ -72,6 +72,7 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
             'skipped' => fn(ParseNode $n) => $o->setSkipped($n->getIntegerValue()),
             'skippedByReason' => fn(ParseNode $n) => $o->setSkippedByReason($n->getCollectionOfObjectValues([SkippedReasonCount::class, 'createFromDiscriminatorValue'])),
             'stepId' => fn(ParseNode $n) => $o->setStepId($n->getStringValue()),
+            'unconfirmed' => fn(ParseNode $n) => $o->setUnconfirmed($n->getIntegerValue()),
             'waitingByCause' => fn(ParseNode $n) => $o->setWaitingByCause($n->getCollectionOfObjectValues([DeferralCauseCount::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -151,6 +152,18 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
+     * Gets the unconfirmed property value. Messages handed to the provider whose answer never came (ADR 0245): never sent again, and theenrollment moved on to the next step as after a sent one. Not in `sent`
+     * @return int|null
+    */
+    public function getUnconfirmed(): ?int {
+        $val = $this->getBackingStore()->get('unconfirmed');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'unconfirmed'");
+    }
+
+    /**
      * Gets the waitingByCause property value. The active enrollments standing on the Step whose send waits now, by the cause of its latestDeferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero
      * @return array<DeferralCauseCount>|null
     */
@@ -175,6 +188,7 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
         $writer->writeIntegerValue('skipped', $this->getSkipped());
         $writer->writeCollectionOfObjectValues('skippedByReason', $this->getSkippedByReason());
         $writer->writeStringValue('stepId', $this->getStepId());
+        $writer->writeIntegerValue('unconfirmed', $this->getUnconfirmed());
         $writer->writeCollectionOfObjectValues('waitingByCause', $this->getWaitingByCause());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -241,6 +255,14 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function setStepId(?string $value): void {
         $this->getBackingStore()->set('stepId', $value);
+    }
+
+    /**
+     * Sets the unconfirmed property value. Messages handed to the provider whose answer never came (ADR 0245): never sent again, and theenrollment moved on to the next step as after a sent one. Not in `sent`
+     * @param int|null $value Value to set for the unconfirmed property.
+    */
+    public function setUnconfirmed(?int $value): void {
+        $this->getBackingStore()->set('unconfirmed', $value);
     }
 
     /**

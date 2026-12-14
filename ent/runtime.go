@@ -1187,6 +1187,16 @@ func init() {
 	idempotencykeyDescRequestHash := idempotencykeyFields[3].Descriptor()
 	// idempotencykey.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
 	idempotencykey.RequestHashValidator = idempotencykeyDescRequestHash.Validators[0].(func(string) error)
+	// idempotencykeyDescGeneration is the schema descriptor for generation field.
+	idempotencykeyDescGeneration := idempotencykeyFields[4].Descriptor()
+	// idempotencykey.DefaultGeneration holds the default value on creation for the generation field.
+	idempotencykey.DefaultGeneration = idempotencykeyDescGeneration.Default.(int)
+	// idempotencykey.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	idempotencykey.GenerationValidator = idempotencykeyDescGeneration.Validators[0].(func(int) error)
+	// idempotencykeyDescLeasedAt is the schema descriptor for leased_at field.
+	idempotencykeyDescLeasedAt := idempotencykeyFields[5].Descriptor()
+	// idempotencykey.DefaultLeasedAt holds the default value on creation for the leased_at field.
+	idempotencykey.DefaultLeasedAt = idempotencykeyDescLeasedAt.Default.(func() time.Time)
 	identitysecretMixin := schema.IdentitySecret{}.Mixin()
 	identitysecretMixinFields0 := identitysecretMixin[0].Fields()
 	_ = identitysecretMixinFields0
@@ -1661,12 +1671,18 @@ func init() {
 	outboundmessageDescClaimedAt := outboundmessageFields[16].Descriptor()
 	// outboundmessage.DefaultClaimedAt holds the default value on creation for the claimed_at field.
 	outboundmessage.DefaultClaimedAt = outboundmessageDescClaimedAt.Default.(func() time.Time)
+	// outboundmessageDescAttempt is the schema descriptor for attempt field.
+	outboundmessageDescAttempt := outboundmessageFields[17].Descriptor()
+	// outboundmessage.DefaultAttempt holds the default value on creation for the attempt field.
+	outboundmessage.DefaultAttempt = outboundmessageDescAttempt.Default.(int)
+	// outboundmessage.AttemptValidator is a validator for the "attempt" field. It is called by the builders before save.
+	outboundmessage.AttemptValidator = outboundmessageDescAttempt.Validators[0].(func(int) error)
 	// outboundmessageDescCaptured is the schema descriptor for captured field.
-	outboundmessageDescCaptured := outboundmessageFields[25].Descriptor()
+	outboundmessageDescCaptured := outboundmessageFields[28].Descriptor()
 	// outboundmessage.DefaultCaptured holds the default value on creation for the captured field.
 	outboundmessage.DefaultCaptured = outboundmessageDescCaptured.Default.(bool)
 	// outboundmessageDescTracked is the schema descriptor for tracked field.
-	outboundmessageDescTracked := outboundmessageFields[26].Descriptor()
+	outboundmessageDescTracked := outboundmessageFields[29].Descriptor()
 	// outboundmessage.DefaultTracked holds the default value on creation for the tracked field.
 	outboundmessage.DefaultTracked = outboundmessageDescTracked.Default.(bool)
 	passkeyMixin := schema.Passkey{}.Mixin()

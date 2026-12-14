@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -285,6 +286,54 @@ func TestSendRetriesServerErrors(t *testing.T) {
 	require.NotErrorIs(t, err, messaging.ErrBusy)
 	require.NotErrorIs(t, err, messaging.ErrQuotaExceeded)
 	assert.Equal(t, 3, api.hits, "transient server errors keep the SDK's standard retry budget")
+}
+
+// A transport error after the request was written may mean SES took the message: it is ambiguous
+// and the SDK does not send the request again. An answer, even a server error, and a failure
+// before the request was written are not (ADR 0245).
+func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T) {
+	msg := messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"}
+
+	t.Run("a connection closed after the request was read is ambiguous", func(t *testing.T) {
+		hits := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			hits++
+			_, copyErr := io.Copy(io.Discard, r.Body)
+			assert.NoError(t, copyErr)
+			conn, _, err := w.(http.Hijacker).Hijack()
+			assert.NoError(t, err)
+			assert.NoError(t, conn.Close())
+		}))
+		t.Cleanup(srv.Close)
+		_, err := build(t, srv.URL).Send(t.Context(), msg)
+		require.ErrorIs(t, err, messaging.ErrAmbiguous)
+		assert.Equal(t, 1, hits, "the SDK does not send an ambiguous request again")
+	})
+
+	t.Run("an answer that never came is ambiguous", func(t *testing.T) {
+		release := make(chan struct{})
+		srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-release }))
+		t.Cleanup(srv.Close)
+		t.Cleanup(func() { close(release) })
+		_, err := buildWithClient(t, srv.URL, &http.Client{Timeout: 200 * time.Millisecond}).Send(t.Context(), msg)
+		require.ErrorIs(t, err, messaging.ErrAmbiguous)
+	})
+
+	t.Run("a refused connection is not ambiguous", func(t *testing.T) {
+		srv := httptest.NewServer(http.NotFoundHandler())
+		srvURL := srv.URL
+		srv.Close()
+		_, err := build(t, srvURL).Send(t.Context(), msg)
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+	})
+
+	t.Run("a server error is an answer, not ambiguous", func(t *testing.T) {
+		api := newSESAPIWithErrorType(t, http.StatusServiceUnavailable, "ServiceUnavailableException", `{"message":"unavailable"}`)
+		_, err := build(t, api.srv.URL).Send(t.Context(), msg)
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+	})
 }
 
 func TestDefaultFrom(t *testing.T) {

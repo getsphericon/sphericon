@@ -112,6 +112,16 @@ function sharedRows(
       adverse: true,
     },
   ]
+  // An Unconfirmed message was handed to the provider and never answered: it may or may not have
+  // gone out, so it is its own figure beside Sent and Failed, and has a row once there is one.
+  if (stats.unconfirmedCount > 0) {
+    sending.push({
+      label: t(($) => $.broadcasts.stats.unconfirmed),
+      count: stats.unconfirmedCount,
+      rate: shareOf(stats.unconfirmedCount, recipients),
+      base: 'recipients',
+    })
+  }
   // The cancelled figure is a cancelled Broadcast's own: on any other it is zero, and has no row.
   if (sendState === 'cancelled') {
     sending.push({

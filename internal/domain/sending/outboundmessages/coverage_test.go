@@ -203,26 +203,32 @@ func TestACoreOnlyInstanceIgnoresStaffHoldsButHonorsDeletionAndSuspension(t *tes
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, res.Hold)
 }
 
+// The lease a claim is written with is the module's: its end is the claim's time plus the lease, a
+// retry meeting it live is told the send is in progress, and MarkFailed leaves it alone.
 func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
-	env, clock := setupAtStaleClaim(t)
+	env := testhelper.Setup(t)
 	ctx := t.Context()
-	req := transactional(staleClaimKey, "lease.demo@codebasics.dev")
+	s := env.DB.Scoped(fixtures.AcmeID)
+	const key = "tx:lease-config"
+	req := transactional(key, "lease.demo@codebasics.dev")
+	var during *ent.OutboundMessage
+	var retryErr, failErr error
+	sender := &reentrantSender{EmailSender: env.CustomerMail}
+	sender.onSend = func() {
+		during = env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(key)).OnlyX(ctx)
+		_, retryErr = newModule(env).Send(ctx, s, req)
+		failErr = newModule(env).MarkFailed(ctx, s, key, errors.New("gave up"))
+	}
+	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{Lease: time.Hour}, time.Now)
 
-	// A claim ten minutes old is stale under the default five-minute lease but live
-	// under an hour-long one.
-	clock.Advance(10 * time.Minute)
-	_, err := configured(env, outboundmessages.Config{Lease: time.Hour}).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
-	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
-	assert.Empty(t, env.CustomerMail.Messages())
+	res, err := m.Send(ctx, s, req)
 
-	// MarkFailed honours the same lease: it leaves a claim someone may still be working on.
-	require.NoError(t, configured(env, outboundmessages.Config{Lease: time.Hour}).MarkFailed(ctx, env.DB.Scoped(fixtures.AcmeID), staleClaimKey, errors.New("gave up")))
-	claim := byKey(t, env, staleClaimKey)
-	assert.Equal(t, outboundmessage.DeliveryStatePending, claim.DeliveryState)
-
-	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
+	require.NotNil(t, during.LeaseEndsAt)
+	assert.WithinDuration(t, during.ClaimedAt.Add(time.Hour), *during.LeaseEndsAt, time.Second)
+	require.ErrorIs(t, retryErr, outboundmessages.ErrInProgress)
+	require.NoError(t, failErr)
 }
 
 func TestReplayReportsSkippedAndFailedOutcomes(t *testing.T) {
@@ -409,7 +415,7 @@ func TestClaimErrors(t *testing.T) {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
 				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
-					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).ExecX(ctx)
+					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
 			return next.Mutate(ctx, m)
@@ -428,7 +434,7 @@ func TestClaimErrors(t *testing.T) {
 				// test writes: a concurrent write simulated inside a hook is the race under test
 				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").
-					SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
+					SetClaimedAt(time.Now().Add(-time.Hour)).SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
 			return next.Mutate(ctx, m)
@@ -499,7 +505,7 @@ func TestClaimErrors(t *testing.T) {
 				// The other retry refreshes the claim token just before our conditional update.
 				// test writes: a concurrent retry simulated inside a hook is the race under test
 				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(staleClaimKey)).
-					SetClaimedAt(time.Now().Add(-30 * time.Minute)).ExecX(ctx)
+					AddAttempt(1).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 			}
 			return next.Mutate(ctx, m)
 		})
@@ -553,7 +559,7 @@ func TestFinishErrors(t *testing.T) {
 			if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateSkipped {
 				// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
 				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
-					SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
+					AddAttempt(1).ExecX(ctx)
 			}
 			return next.Mutate(ctx, m)
 		})
@@ -574,7 +580,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 			// Another attempt takes the claim over just before this one writes.
 			// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
 			env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
-				SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
+				AddAttempt(1).ExecX(ctx)
 		}
 		return next.Mutate(ctx, m)
 	})
@@ -612,7 +618,7 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 	slow := takeoverSender{EmailSender: env.CustomerMail, takeOver: func(ctx context.Context) {
 		// test writes: another attempt taking the claim over while the provider's call runs is the race under test
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
-			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
+			AddAttempt(1).ExecX(ctx)
 	}}
 	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: slow}, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 

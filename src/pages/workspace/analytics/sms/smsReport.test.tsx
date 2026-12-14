@@ -19,6 +19,7 @@ const period: SiteAnalyticsSmsPeriod = {
   from: '2026-10-25',
   to: '2026-10-31',
   sent: 1240,
+  unconfirmed: 3,
   surfaces: { broadcast: 1000, automation: 200, transactional: 40 },
   cohort: { tracked: 1150, clicked: 92, untracked: 50, clickRate: 0.08 },
   delivered: 1180,
@@ -53,6 +54,9 @@ beforeEach(() => {
 test("shows SMS's figures, each with the previous period, and no opens or bounces", async () => {
   const { screen } = await renderWithRouter(<SmsReportPage />, mount)
 
+  await expect
+    .element(screen.getByRole('article', { name: 'Unconfirmed' }).getByText('3', { exact: true }))
+    .toBeVisible()
   const delivered = screen.getByRole('article', { name: 'Delivered' })
   await expect.element(delivered.getByText('1,180', { exact: true })).toBeVisible()
   await expectAccessible()

@@ -115,6 +115,21 @@ func ClaimedAt(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldClaimedAt, v))
 }
 
+// Attempt applies equality check predicate on the "attempt" field. It's identical to AttemptEQ.
+func Attempt(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAttempt, v))
+}
+
+// LeaseEndsAt applies equality check predicate on the "lease_ends_at" field. It's identical to LeaseEndsAtEQ.
+func LeaseEndsAt(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldLeaseEndsAt, v))
+}
+
+// HandedOverAt applies equality check predicate on the "handed_over_at" field. It's identical to HandedOverAtEQ.
+func HandedOverAt(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldHandedOverAt, v))
+}
+
 // SentAt applies equality check predicate on the "sent_at" field. It's identical to SentAtEQ.
 func SentAt(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldSentAt, v))
@@ -1033,6 +1048,146 @@ func ClaimedAtLT(v time.Time) predicate.OutboundMessage {
 // ClaimedAtLTE applies the LTE predicate on the "claimed_at" field.
 func ClaimedAtLTE(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldLTE(FieldClaimedAt, v))
+}
+
+// AttemptEQ applies the EQ predicate on the "attempt" field.
+func AttemptEQ(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAttempt, v))
+}
+
+// AttemptNEQ applies the NEQ predicate on the "attempt" field.
+func AttemptNEQ(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldAttempt, v))
+}
+
+// AttemptIn applies the In predicate on the "attempt" field.
+func AttemptIn(vs ...int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldAttempt, vs...))
+}
+
+// AttemptNotIn applies the NotIn predicate on the "attempt" field.
+func AttemptNotIn(vs ...int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldAttempt, vs...))
+}
+
+// AttemptGT applies the GT predicate on the "attempt" field.
+func AttemptGT(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldAttempt, v))
+}
+
+// AttemptGTE applies the GTE predicate on the "attempt" field.
+func AttemptGTE(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldAttempt, v))
+}
+
+// AttemptLT applies the LT predicate on the "attempt" field.
+func AttemptLT(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldAttempt, v))
+}
+
+// AttemptLTE applies the LTE predicate on the "attempt" field.
+func AttemptLTE(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldAttempt, v))
+}
+
+// LeaseEndsAtEQ applies the EQ predicate on the "lease_ends_at" field.
+func LeaseEndsAtEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtNEQ applies the NEQ predicate on the "lease_ends_at" field.
+func LeaseEndsAtNEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtIn applies the In predicate on the "lease_ends_at" field.
+func LeaseEndsAtIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldLeaseEndsAt, vs...))
+}
+
+// LeaseEndsAtNotIn applies the NotIn predicate on the "lease_ends_at" field.
+func LeaseEndsAtNotIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldLeaseEndsAt, vs...))
+}
+
+// LeaseEndsAtGT applies the GT predicate on the "lease_ends_at" field.
+func LeaseEndsAtGT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtGTE applies the GTE predicate on the "lease_ends_at" field.
+func LeaseEndsAtGTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtLT applies the LT predicate on the "lease_ends_at" field.
+func LeaseEndsAtLT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtLTE applies the LTE predicate on the "lease_ends_at" field.
+func LeaseEndsAtLTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtIsNil applies the IsNil predicate on the "lease_ends_at" field.
+func LeaseEndsAtIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldLeaseEndsAt))
+}
+
+// LeaseEndsAtNotNil applies the NotNil predicate on the "lease_ends_at" field.
+func LeaseEndsAtNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldLeaseEndsAt))
+}
+
+// HandedOverAtEQ applies the EQ predicate on the "handed_over_at" field.
+func HandedOverAtEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldHandedOverAt, v))
+}
+
+// HandedOverAtNEQ applies the NEQ predicate on the "handed_over_at" field.
+func HandedOverAtNEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldHandedOverAt, v))
+}
+
+// HandedOverAtIn applies the In predicate on the "handed_over_at" field.
+func HandedOverAtIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldHandedOverAt, vs...))
+}
+
+// HandedOverAtNotIn applies the NotIn predicate on the "handed_over_at" field.
+func HandedOverAtNotIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldHandedOverAt, vs...))
+}
+
+// HandedOverAtGT applies the GT predicate on the "handed_over_at" field.
+func HandedOverAtGT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldHandedOverAt, v))
+}
+
+// HandedOverAtGTE applies the GTE predicate on the "handed_over_at" field.
+func HandedOverAtGTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldHandedOverAt, v))
+}
+
+// HandedOverAtLT applies the LT predicate on the "handed_over_at" field.
+func HandedOverAtLT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldHandedOverAt, v))
+}
+
+// HandedOverAtLTE applies the LTE predicate on the "handed_over_at" field.
+func HandedOverAtLTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldHandedOverAt, v))
+}
+
+// HandedOverAtIsNil applies the IsNil predicate on the "handed_over_at" field.
+func HandedOverAtIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldHandedOverAt))
+}
+
+// HandedOverAtNotNil applies the NotNil predicate on the "handed_over_at" field.
+func HandedOverAtNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldHandedOverAt))
 }
 
 // SentAtEQ applies the EQ predicate on the "sent_at" field.

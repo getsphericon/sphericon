@@ -935,6 +935,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           {
             stepId: stepId(11),
             sent: 41,
+            unconfirmed: 5,
             skipped: 3,
             skippedByReason: [{ reason: 'suppressed', count: 3 }],
             waitingByCause: [{ cause: 'provider_limit', count: 2 }],
@@ -950,6 +951,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           {
             stepId: stepId(13),
             sent: 17,
+            unconfirmed: 0,
             skipped: 29,
             skippedByReason: [],
             waitingByCause: [],
@@ -962,6 +964,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
             version: 1,
             stepId: stepId(13),
             sent: 17,
+            unconfirmed: 0,
             skipped: 29,
             skippedByReason: [],
             waitingByCause: [],
@@ -972,6 +975,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
             version: 1,
             stepId: stepId(11),
             sent: 20,
+            unconfirmed: 0,
             skipped: 3,
             skippedByReason: [],
             waitingByCause: [],
@@ -988,6 +992,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
             version: 2,
             stepId: stepId(11),
             sent: 21,
+            unconfirmed: 2,
             skipped: 0,
             skippedByReason: [],
             waitingByCause: [],
@@ -1013,18 +1018,18 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
   await screen.getByRole('tab', { name: 'Steps' }).click()
   await expect.element(screen.getByText('Send steps')).toBeVisible()
   await expect
-    .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 3.* \$0\.76$/ }))
+    .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 5 3.* \$0\.76$/ }))
     .toBeVisible()
   await expect.element(screen.getByText('Suppressed: 3')).toBeVisible()
   await expect.element(screen.getByText('Provider limit: 2')).toBeVisible()
   await expect
-    .element(screen.getByRole('row', { name: 'Not in the live version 17 29 0 -' }))
+    .element(screen.getByRole('row', { name: 'Not in the live version 17 0 29 0 -' }))
     .toBeVisible()
 
   // More than one version sent: each version's share is a switch away.
   await screen.getByText('By version', { exact: true }).click()
   await expect
-    .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 0 0 $1.00' }))
+    .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 2 0 0 $1.00' }))
     .toBeVisible()
 })
 

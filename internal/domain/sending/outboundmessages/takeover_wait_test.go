@@ -35,9 +35,10 @@ func TestAClaimTakenOverKeepsTheWaitOfTheAttemptThatTookIt(t *testing.T) {
 	s := &reentrantSender{EmailSender: env.CustomerMail}
 	s.onSend = func() {
 		// The first attempt outlives its lease, and the step's next attempt takes its claim over.
-		// test writes: the first attempt's lease lapsing while it sends is the race the takeover answers.
+		// test writes: the first attempt's lease lapsing, before it handed the message over, is the race
+		// the takeover answers (a claim with the hand-over mark ends Unconfirmed, not taken over).
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(retry.Key)).
-			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
+			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ClearHandedOverAt().ExecX(ctx)
 		taken, takenErr = m.Send(ctx, acme(env), retry)
 	}
 	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)

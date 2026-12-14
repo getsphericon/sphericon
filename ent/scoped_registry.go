@@ -3207,6 +3207,8 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetAPITokenID(remap("api_token", "ApiToken", src.APITokenID))
 				b.SetKey(src.Key)
 				b.SetRequestHash(src.RequestHash)
+				b.SetGeneration(src.Generation)
+				b.SetLeasedAt(src.LeasedAt)
 				if src.CompletedAt != nil {
 					b.SetCompletedAt(*src.CompletedAt)
 				}
@@ -4268,6 +4270,13 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetWindowZones(src.WindowZones)
 				b.SetClaimedAt(src.ClaimedAt)
+				b.SetAttempt(src.Attempt)
+				if src.LeaseEndsAt != nil {
+					b.SetLeaseEndsAt(*src.LeaseEndsAt)
+				}
+				if src.HandedOverAt != nil {
+					b.SetHandedOverAt(*src.HandedOverAt)
+				}
 				if src.SentAt != nil {
 					b.SetSentAt(*src.SentAt)
 				}

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
+	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 )
 
 // idempotencyHeader is the request header of a key (ADR 0222, the IETF httpapi draft). A replay
@@ -38,7 +39,7 @@ var keptHeaders = []string{"Content-Type", "Location", "ETag"}
 // authenticated once: the server finds the answer in the context), so a request that fails there is
 // answered as the server answers it and holds no key.
 //
-// An answer of the server's own failure (5xx) or of the rate limit (429) is not kept: the key is
+// An answer of the server's own failure (5xx), of the rate limit (429) or of a Hold is not kept: the key is
 // freed, and the client's retry runs the request again.
 type Idempotency struct {
 	Server   *externalapi.Server
@@ -98,11 +99,13 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	}
 	req := idempotencykeys.Request{TokenID: auth.GetTokenAuth(ctx).TokenID, Key: key, Hash: RequestHash(op, r, body)}
 	outcome, err := i.Keys.Run(ctx, auth.TokenScoped(ctx), req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
+		ctx, retryable := retryable.WithRecorder(ctx)
 		var written bytes.Buffer
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 		ww.Tee(&written)
 		next.ServeHTTP(ww, r.WithContext(ctx))
-		return answerOf(ww, written.Bytes())
+		answer, keep := answerOf(ww, written.Bytes())
+		return answer, keep && !retryable.Load()
 	})
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)

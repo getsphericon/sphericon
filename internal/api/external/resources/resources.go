@@ -494,6 +494,7 @@ type Converter interface {
 	// goverter:map Clicked ClickedCount
 	// goverter:map Unsubscribed UnsubscribedCount
 	// goverter:map Failed FailedCount
+	// goverter:map Unconfirmed UnconfirmedCount
 	// goverter:map Cancelled CancelledCount
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) externalapi.BroadcastFigures
@@ -639,6 +640,7 @@ type Converter interface {
 	// goverter:map Figures.Skipped SkippedCount
 	// goverter:map Figures.Pending PendingCount
 	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
 	// goverter:map Figures.Opened OpenedCount
@@ -1208,6 +1210,7 @@ type Converter interface {
 	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the
 	// provider reports none.
 	// goverter:map Complained ComplainedCount
+	// goverter:map Unconfirmed UnconfirmedCount
 	MailboxProviderFiguresToResource(source mailboxproviders.Figures) externalapi.MailboxProviderFigures
 	MailboxProviderRateToResource(source mailboxproviders.Rate) externalapi.RateTriple
 	// goverter:enum:transform value

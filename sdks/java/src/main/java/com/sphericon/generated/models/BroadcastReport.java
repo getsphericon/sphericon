@@ -130,7 +130,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(26);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(27);
         deserializerMap.put("bouncedCount", (n) -> { this.setBouncedCount(n.getObjectValue(BroadcastReportBouncedCount::createFromDiscriminatorValue)); });
         deserializerMap.put("cancelledCount", (n) -> { this.setCancelledCount(n.getIntegerValue()); });
         deserializerMap.put("capturedCount", (n) -> { this.setCapturedCount(n.getObjectValue(BroadcastReportCapturedCount::createFromDiscriminatorValue)); });
@@ -153,6 +153,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("singleZoneCount", (n) -> { this.setSingleZoneCount(n.getObjectValue(BroadcastReportSingleZoneCount::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedByReason", (n) -> { this.setSkippedByReason(n.getCollectionOfObjectValues(SkippedReasonCount::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedCount", (n) -> { this.setSkippedCount(n.getIntegerValue()); });
+        deserializerMap.put("unconfirmedCount", (n) -> { this.setUnconfirmedCount(n.getIntegerValue()); });
         deserializerMap.put("undeliveredCount", (n) -> { this.setUndeliveredCount(n.getObjectValue(BroadcastReportUndeliveredCount::createFromDiscriminatorValue)); });
         deserializerMap.put("unsubscribedCount", (n) -> { this.setUnsubscribedCount(n.getIntegerValue()); });
         deserializerMap.put("untrackedCount", (n) -> { this.setUntrackedCount(n.getIntegerValue()); });
@@ -272,6 +273,14 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("skippedCount");
     }
     /**
+     * Gets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getUnconfirmedCount() {
+        return this.backingStore.get("unconfirmedCount");
+    }
+    /**
      * Gets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
      * @return a {@link BroadcastReportUndeliveredCount}
      */
@@ -331,6 +340,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeObjectValue("singleZoneCount", this.getSingleZoneCount());
         writer.writeCollectionOfObjectValues("skippedByReason", this.getSkippedByReason());
         writer.writeIntegerValue("skippedCount", this.getSkippedCount());
+        writer.writeIntegerValue("unconfirmedCount", this.getUnconfirmedCount());
         writer.writeObjectValue("undeliveredCount", this.getUndeliveredCount());
         writer.writeIntegerValue("unsubscribedCount", this.getUnsubscribedCount());
         writer.writeIntegerValue("untrackedCount", this.getUntrackedCount());
@@ -505,6 +515,13 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setSkippedCount(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("skippedCount", value);
+    }
+    /**
+     * Sets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @param value Value to set for the unconfirmedCount property.
+     */
+    public void setUnconfirmedCount(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("unconfirmedCount", value);
     }
     /**
      * Sets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none

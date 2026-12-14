@@ -22,6 +22,9 @@ model SiteAnalyticsSmsPeriod {
   /** Texts sent in the period, through every surface */
   sent: int32;
 
+  /** Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again */
+  unconfirmed: int32;
+
   /** The texts sent, by surface */
   surfaces: SiteAnalyticsSurfaces;
 

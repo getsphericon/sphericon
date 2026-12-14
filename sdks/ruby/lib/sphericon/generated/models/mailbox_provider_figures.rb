@@ -77,6 +77,15 @@ module Sphericon
           @backing_store.set("provider", value)
         end
 
+        # Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known
+        def unconfirmed_count
+          @backing_store.get("unconfirmedCount")
+        end
+
+        def unconfirmed_count=(value)
+          @backing_store.set("unconfirmedCount", value)
+        end
+
         # Instantiates a new MailboxProviderFigures and sets the default values.
         # @return a void
         def initialize
@@ -102,7 +111,8 @@ module Sphericon
             "complainedCount" => ->(n) { @backing_store.set("complainedCount", n.get_number_value) },
             "complaintRate" => ->(n) { @backing_store.set("complaintRate", n.get_object_value(->(pn) { Sphericon::Generated::Models::RateTriple.create_from_discriminator_value(pn) })) },
             "delivered" => ->(n) { @backing_store.set("delivered", n.get_object_value(->(pn) { Sphericon::Generated::Models::RateTriple.create_from_discriminator_value(pn) })) },
-            "provider" => ->(n) { @backing_store.set("provider", n.get_enum_value(Sphericon::Generated::Models::MailboxProvider)) }
+            "provider" => ->(n) { @backing_store.set("provider", n.get_enum_value(Sphericon::Generated::Models::MailboxProvider)) },
+            "unconfirmedCount" => ->(n) { @backing_store.set("unconfirmedCount", n.get_number_value) }
           }
         end
 
@@ -118,6 +128,7 @@ module Sphericon
           writer.write_object_value("complaintRate", @backing_store.get("complaintRate"))
           writer.write_object_value("delivered", @backing_store.get("delivered"))
           writer.write_enum_value("provider", @backing_store.get("provider"))
+          writer.write_number_value("unconfirmedCount", @backing_store.get("unconfirmedCount"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

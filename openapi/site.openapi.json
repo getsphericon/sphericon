@@ -21527,6 +21527,7 @@
         "required": [
           "stepId",
           "sent",
+          "unconfirmed",
           "skipped",
           "skippedByReason",
           "waitingByCause",
@@ -21542,6 +21543,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the\nenrollment moved on to the next step as after a sent one. Not in `sent`"
           },
           "skipped": {
             "type": "integer",
@@ -21755,6 +21761,7 @@
           "version",
           "stepId",
           "sent",
+          "unconfirmed",
           "skipped",
           "skippedByReason",
           "waitingByCause",
@@ -21775,6 +21782,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came, as in AutomationStepFigures"
           },
           "skipped": {
             "type": "integer",
@@ -22550,6 +22562,7 @@
           "skippedByReason",
           "waitingByCause",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "clickedCount",
@@ -22593,6 +22606,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -28496,6 +28514,7 @@
           "bounced",
           "clicked",
           "complainedCount",
+          "unconfirmedCount",
           "complaintRate"
         ],
         "properties": {
@@ -28526,6 +28545,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages a recipient complained about, whatever the provider"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known"
           },
           "complaintRate": {
             "anyOf": [
@@ -32140,6 +32164,7 @@
           "from",
           "to",
           "sent",
+          "unconfirmed",
           "surfaces",
           "cohort",
           "opened",
@@ -32162,6 +32187,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Emails sent in the period, through every surface"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again"
           },
           "surfaces": {
             "$ref": "#/components/schemas/SiteAnalyticsSurfaces",
@@ -32572,6 +32602,7 @@
           "from",
           "to",
           "sent",
+          "unconfirmed",
           "surfaces",
           "cohort",
           "delivered",
@@ -32594,6 +32625,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Texts sent in the period, through every surface"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again"
           },
           "surfaces": {
             "$ref": "#/components/schemas/SiteAnalyticsSurfaces",
@@ -32750,7 +32786,16 @@
       },
       "SiteAnalyticsTelegramPeriod": {
         "type": "object",
-        "required": ["from", "to", "sent", "surfaces", "cohort", "unsubscribed", "received"],
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "unconfirmed",
+          "surfaces",
+          "cohort",
+          "unsubscribed",
+          "received"
+        ],
         "properties": {
           "from": {
             "type": "string",
@@ -32764,6 +32809,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Telegram messages sent in the period, through every surface"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again"
           },
           "surfaces": {
             "$ref": "#/components/schemas/SiteAnalyticsSurfaces",
@@ -33442,6 +33492,7 @@
           "skippedByReason",
           "waitingByCause",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "clickedCount",
@@ -33487,6 +33538,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -36157,6 +36213,7 @@
           "skippedByReason",
           "waitingByCause",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "clickedCount",
@@ -36212,6 +36269,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -40443,6 +40505,7 @@
           "skippedByReason",
           "waitingByCause",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "clickedCount",
@@ -40492,6 +40555,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -40970,6 +41038,7 @@
           "skippedByReason",
           "waitingByCause",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "clickedCount",
@@ -41015,6 +41084,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -41347,7 +41421,7 @@
       },
       "SiteTransactionalEmailDeliveryState": {
         "type": "string",
-        "enum": ["pending", "sent", "suppressed", "failed"],
+        "enum": ["pending", "sent", "suppressed", "failed", "unconfirmed"],
         "description": "Outcome of a transactional send"
       },
       "SiteTransactionalEmailResource": {

@@ -112,11 +112,11 @@ test('splits the mail of the window by mailbox provider, a dash where the provid
   // provider, sent, delivered, bounced, clicked (each a rate over its counts), complaints, Complaint rate
   await expect
     .element(screen.getByRole('row', { name: /Gmail and Google Workspace/ }))
-    .toHaveTextContent('Gmail and Google Workspace250%1 / 250%1 / 2100%1 / 10–')
+    .toHaveTextContent('Gmail and Google Workspace2450%1 / 250%1 / 2100%1 / 10–')
   await expect
     .element(screen.getByRole('row', { name: /Yahoo and AOL/ }))
-    .toHaveTextContent('Yahoo and AOL1100%1 / 10%0 / 10%0 / 11100%1 / 1')
+    .toHaveTextContent('Yahoo and AOL10100%1 / 10%0 / 10%0 / 11100%1 / 1')
   await expect
     .element(screen.getByRole('row', { name: /Not looked up yet/ }))
-    .toHaveTextContent('Not looked up yet10%0 / 1100%1 / 1–0 / 00–')
+    .toHaveTextContent('Not looked up yet100%0 / 1100%1 / 1–0 / 00–')
 })

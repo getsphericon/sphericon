@@ -257,6 +257,7 @@ func (c *ConverterImpl) AnalyticsEmailPeriodToResource(source analyticsreport.Em
 	siteapiSiteAnalyticsEmailPeriod.From = source.ChannelPeriod.From
 	siteapiSiteAnalyticsEmailPeriod.To = source.ChannelPeriod.To
 	siteapiSiteAnalyticsEmailPeriod.Sent = count(source.ChannelPeriod.Sent)
+	siteapiSiteAnalyticsEmailPeriod.Unconfirmed = count(source.ChannelPeriod.Unconfirmed)
 	siteapiSiteAnalyticsEmailPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
 	siteapiSiteAnalyticsEmailPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
 	siteapiSiteAnalyticsEmailPeriod.Opened = openCount(source.Opened)
@@ -370,6 +371,7 @@ func (c *ConverterImpl) AnalyticsSMSPeriodToResource(source analyticsreport.SMSP
 	siteapiSiteAnalyticsSmsPeriod.From = source.ChannelPeriod.From
 	siteapiSiteAnalyticsSmsPeriod.To = source.ChannelPeriod.To
 	siteapiSiteAnalyticsSmsPeriod.Sent = count(source.ChannelPeriod.Sent)
+	siteapiSiteAnalyticsSmsPeriod.Unconfirmed = count(source.ChannelPeriod.Unconfirmed)
 	siteapiSiteAnalyticsSmsPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
 	siteapiSiteAnalyticsSmsPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
 	siteapiSiteAnalyticsSmsPeriod.Delivered = count(source.Delivered)
@@ -414,6 +416,7 @@ func (c *ConverterImpl) AnalyticsTelegramPeriodToResource(source analyticsreport
 	siteapiSiteAnalyticsTelegramPeriod.From = source.ChannelPeriod.From
 	siteapiSiteAnalyticsTelegramPeriod.To = source.ChannelPeriod.To
 	siteapiSiteAnalyticsTelegramPeriod.Sent = count(source.ChannelPeriod.Sent)
+	siteapiSiteAnalyticsTelegramPeriod.Unconfirmed = count(source.ChannelPeriod.Unconfirmed)
 	siteapiSiteAnalyticsTelegramPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
 	siteapiSiteAnalyticsTelegramPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
 	siteapiSiteAnalyticsTelegramPeriod.Unsubscribed = count(source.Unsubscribed)
@@ -852,6 +855,7 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	siteapiAutomationVersionStepFigures.Version = count(source.Version)
 	siteapiAutomationVersionStepFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepFigures.StepID)
 	siteapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
+	siteapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	siteapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
 	if source.StepFigures.SkippedByReason != nil {
 		siteapiAutomationVersionStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
@@ -1042,6 +1046,7 @@ func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) si
 		}
 	}
 	siteapiBroadcastFigures.FailedCount = count(source.Failed)
+	siteapiBroadcastFigures.UnconfirmedCount = count(source.Unconfirmed)
 	siteapiBroadcastFigures.PendingCount = count(source.Pending)
 	siteapiBroadcastFigures.CancelledCount = count(source.Cancelled)
 	siteapiBroadcastFigures.ClickedCount = count(source.Clicked)
@@ -2362,6 +2367,7 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 		}
 	}
 	siteapiSiteEmailBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteEmailBroadcastFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
 	siteapiSiteEmailBroadcastFigures.PendingCount = count(source.Figures.Pending)
 	siteapiSiteEmailBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
 	siteapiSiteEmailBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
@@ -3467,6 +3473,7 @@ func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders
 	siteapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
 	siteapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
 	siteapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
+	siteapiMailboxProviderFigures.UnconfirmedCount = count(source.Unconfirmed)
 	siteapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
 	return siteapiMailboxProviderFigures
 }
@@ -4995,6 +5002,7 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 		}
 	}
 	siteapiSiteSmsBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteSmsBroadcastFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
 	siteapiSiteSmsBroadcastFigures.PendingCount = count(source.Figures.Pending)
 	siteapiSiteSmsBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
 	siteapiSiteSmsBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
@@ -5420,6 +5428,7 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 		}
 	}
 	siteapiSiteTelegramBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteTelegramBroadcastFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
 	siteapiSiteTelegramBroadcastFigures.PendingCount = count(source.Figures.Pending)
 	siteapiSiteTelegramBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
 	siteapiSiteTelegramBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
@@ -6350,6 +6359,7 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	var siteapiAutomationStepFigures site.AutomationStepFigures
 	siteapiAutomationStepFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
 	siteapiAutomationStepFigures.Sent = count(source.Sent)
+	siteapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	siteapiAutomationStepFigures.Skipped = count(source.Skipped)
 	if source.SkippedByReason != nil {
 		siteapiAutomationStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))

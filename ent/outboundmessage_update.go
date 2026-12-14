@@ -288,17 +288,64 @@ func (_u *OutboundMessageUpdate) SetNillableWindowZones(v *outboundmessage.Windo
 	return _u
 }
 
-// SetClaimedAt sets the "claimed_at" field.
-func (_u *OutboundMessageUpdate) SetClaimedAt(v time.Time) *OutboundMessageUpdate {
-	_u.mutation.SetClaimedAt(v)
+// SetAttempt sets the "attempt" field.
+func (_u *OutboundMessageUpdate) SetAttempt(v int) *OutboundMessageUpdate {
+	_u.mutation.ResetAttempt()
+	_u.mutation.SetAttempt(v)
 	return _u
 }
 
-// SetNillableClaimedAt sets the "claimed_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableClaimedAt(v *time.Time) *OutboundMessageUpdate {
+// SetNillableAttempt sets the "attempt" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableAttempt(v *int) *OutboundMessageUpdate {
 	if v != nil {
-		_u.SetClaimedAt(*v)
+		_u.SetAttempt(*v)
 	}
+	return _u
+}
+
+// AddAttempt adds value to the "attempt" field.
+func (_u *OutboundMessageUpdate) AddAttempt(v int) *OutboundMessageUpdate {
+	_u.mutation.AddAttempt(v)
+	return _u
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (_u *OutboundMessageUpdate) SetLeaseEndsAt(v time.Time) *OutboundMessageUpdate {
+	_u.mutation.SetLeaseEndsAt(v)
+	return _u
+}
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetLeaseEndsAt(*v)
+	}
+	return _u
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (_u *OutboundMessageUpdate) ClearLeaseEndsAt() *OutboundMessageUpdate {
+	_u.mutation.ClearLeaseEndsAt()
+	return _u
+}
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (_u *OutboundMessageUpdate) SetHandedOverAt(v time.Time) *OutboundMessageUpdate {
+	_u.mutation.SetHandedOverAt(v)
+	return _u
+}
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableHandedOverAt(v *time.Time) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetHandedOverAt(*v)
+	}
+	return _u
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (_u *OutboundMessageUpdate) ClearHandedOverAt() *OutboundMessageUpdate {
+	_u.mutation.ClearHandedOverAt()
 	return _u
 }
 
@@ -850,6 +897,11 @@ func (_u *OutboundMessageUpdate) check() error {
 			return &ValidationError{Name: "window_zones", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.window_zones": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Attempt(); ok {
+		if err := outboundmessage.AttemptValidator(v); err != nil {
+			return &ValidationError{Name: "attempt", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.attempt": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OutboundMessage.workspace"`)
 	}
@@ -945,8 +997,23 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.WindowZones(); ok {
 		_spec.SetField(outboundmessage.FieldWindowZones, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.ClaimedAt(); ok {
-		_spec.SetField(outboundmessage.FieldClaimedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.Attempt(); ok {
+		_spec.SetField(outboundmessage.FieldAttempt, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedAttempt(); ok {
+		_spec.AddField(outboundmessage.FieldAttempt, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LeaseEndsAt(); ok {
+		_spec.SetField(outboundmessage.FieldLeaseEndsAt, field.TypeTime, value)
+	}
+	if _u.mutation.LeaseEndsAtCleared() {
+		_spec.ClearField(outboundmessage.FieldLeaseEndsAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.HandedOverAt(); ok {
+		_spec.SetField(outboundmessage.FieldHandedOverAt, field.TypeTime, value)
+	}
+	if _u.mutation.HandedOverAtCleared() {
+		_spec.ClearField(outboundmessage.FieldHandedOverAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(outboundmessage.FieldSentAt, field.TypeTime, value)
@@ -1535,17 +1602,64 @@ func (_u *OutboundMessageUpdateOne) SetNillableWindowZones(v *outboundmessage.Wi
 	return _u
 }
 
-// SetClaimedAt sets the "claimed_at" field.
-func (_u *OutboundMessageUpdateOne) SetClaimedAt(v time.Time) *OutboundMessageUpdateOne {
-	_u.mutation.SetClaimedAt(v)
+// SetAttempt sets the "attempt" field.
+func (_u *OutboundMessageUpdateOne) SetAttempt(v int) *OutboundMessageUpdateOne {
+	_u.mutation.ResetAttempt()
+	_u.mutation.SetAttempt(v)
 	return _u
 }
 
-// SetNillableClaimedAt sets the "claimed_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableClaimedAt(v *time.Time) *OutboundMessageUpdateOne {
+// SetNillableAttempt sets the "attempt" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableAttempt(v *int) *OutboundMessageUpdateOne {
 	if v != nil {
-		_u.SetClaimedAt(*v)
+		_u.SetAttempt(*v)
 	}
+	return _u
+}
+
+// AddAttempt adds value to the "attempt" field.
+func (_u *OutboundMessageUpdateOne) AddAttempt(v int) *OutboundMessageUpdateOne {
+	_u.mutation.AddAttempt(v)
+	return _u
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (_u *OutboundMessageUpdateOne) SetLeaseEndsAt(v time.Time) *OutboundMessageUpdateOne {
+	_u.mutation.SetLeaseEndsAt(v)
+	return _u
+}
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetLeaseEndsAt(*v)
+	}
+	return _u
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (_u *OutboundMessageUpdateOne) ClearLeaseEndsAt() *OutboundMessageUpdateOne {
+	_u.mutation.ClearLeaseEndsAt()
+	return _u
+}
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (_u *OutboundMessageUpdateOne) SetHandedOverAt(v time.Time) *OutboundMessageUpdateOne {
+	_u.mutation.SetHandedOverAt(v)
+	return _u
+}
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableHandedOverAt(v *time.Time) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetHandedOverAt(*v)
+	}
+	return _u
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (_u *OutboundMessageUpdateOne) ClearHandedOverAt() *OutboundMessageUpdateOne {
+	_u.mutation.ClearHandedOverAt()
 	return _u
 }
 
@@ -2110,6 +2224,11 @@ func (_u *OutboundMessageUpdateOne) check() error {
 			return &ValidationError{Name: "window_zones", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.window_zones": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Attempt(); ok {
+		if err := outboundmessage.AttemptValidator(v); err != nil {
+			return &ValidationError{Name: "attempt", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.attempt": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OutboundMessage.workspace"`)
 	}
@@ -2222,8 +2341,23 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	if value, ok := _u.mutation.WindowZones(); ok {
 		_spec.SetField(outboundmessage.FieldWindowZones, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.ClaimedAt(); ok {
-		_spec.SetField(outboundmessage.FieldClaimedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.Attempt(); ok {
+		_spec.SetField(outboundmessage.FieldAttempt, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedAttempt(); ok {
+		_spec.AddField(outboundmessage.FieldAttempt, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LeaseEndsAt(); ok {
+		_spec.SetField(outboundmessage.FieldLeaseEndsAt, field.TypeTime, value)
+	}
+	if _u.mutation.LeaseEndsAtCleared() {
+		_spec.ClearField(outboundmessage.FieldLeaseEndsAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.HandedOverAt(); ok {
+		_spec.SetField(outboundmessage.FieldHandedOverAt, field.TypeTime, value)
+	}
+	if _u.mutation.HandedOverAtCleared() {
+		_spec.ClearField(outboundmessage.FieldHandedOverAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(outboundmessage.FieldSentAt, field.TypeTime, value)

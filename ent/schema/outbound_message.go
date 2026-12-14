@@ -97,9 +97,11 @@ func (OutboundMessage) Fields() []ent.Field {
 		// pending: claimed, provider not yet answered (or a crashed attempt).
 		// sent: accepted by the provider. skipped: final for this destination
 		// (see skipped_reason). failed: permanent failure of this one message (see failure).
+		// unconfirmed: handed to the provider, whose answer never came (ADR 0245): final, never
+		// resent, counted by every cap as sent is.
 		field.Enum("delivery_state").
 			Annotations(Machine()).
-			Values("pending", "sent", "skipped", "failed").
+			Values("pending", "sent", "skipped", "failed", "unconfirmed").
 			Default("pending"),
 		// Why a skipped message was skipped: set on every skipped message and on no other.
 		// The reasons are skipreason's, the one closed list
@@ -135,11 +137,33 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Enum("window_zones").
 			Values("unjudged", "no_zone", "one_zone", "several_zones").
 			Default("unjudged"),
-		// Lease: a pending claim may be taken over by a retry only when its
-		// claimed_at is older than the lease, so an in-flight send is never raced.
+		// When the message was first claimed (ADR 0245): set once, never moved by a takeover or a
+		// release. It is the Message's public createdAt.
 		field.Time("claimed_at").
 			Annotations(Attribute(reasonWithMachine)).
-			Default(time.Now),
+			Default(time.Now).
+			Immutable(),
+		// The attempt that holds the claim (ADR 0245): 1 for the first, raised by each takeover. It
+		// fences every write of the claim, so a stale attempt changes nothing.
+		field.Int("attempt").
+			Positive().
+			Default(1).
+			Annotations(Attribute(reasonWithMachine)),
+		// Lease: a pending claim may be taken over by a retry only when its lease has ended, so an
+		// in-flight send is never raced. A claim or a takeover sets it; a release clears it, and a
+		// claim with none is free to take over at once.
+		field.Time("lease_ends_at").
+			Annotations(Attribute(reasonWithMachine)).
+			Optional().
+			Nillable(),
+		// When the attempt recorded that it hands the message to the provider (ADR 0245): written in
+		// its own committed write right before the provider call, cleared by a definite refusal
+		// with the release. A claim with it whose lease ran out ends Unconfirmed, never resent;
+		// nothing deletes a claim that has it.
+		field.Time("handed_over_at").
+			Annotations(Attribute(reasonWithMachine)).
+			Optional().
+			Nillable(),
 		field.Time("sent_at").
 			Annotations(Attribute(reasonWithMachine)).
 			Optional().

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -90,8 +91,11 @@ type Outcome struct {
 // called, and the stored answer is the Outcome's. A key kept for another request is ErrReused; a
 // key whose first request still runs is ErrInUse. A key outside the contract's length is refused as any
 // length is (validation.ErrTooShort, validation.ErrTooLong).
+//
+// Only the attempt that holds the key's current generation settles it (ADR 0245): a request that
+// outlived its lease and was taken over completes and abandons nothing of the newer attempt's.
 func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(context.Context) (Answer, bool)) (Outcome, error) {
-	stored, err := m.begin(ctx, s, req)
+	row, stored, err := m.begin(ctx, s, req)
 	if err != nil {
 		return Outcome{}, err
 	}
@@ -105,77 +109,103 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(c
 	kept := false
 	defer func() {
 		if !kept {
-			if err := m.abandon(settle, s, req); err != nil {
+			if err := m.abandon(settle, s, row); err != nil {
 				slog.WarnContext(ctx, "could not free an idempotency key", "error", err)
 			}
 		}
 	}()
-	answer, keep := run(ctx)
+	answer, keep := run(operation.With(ctx, row.id))
 	if !keep {
 		return Outcome{Answer: answer}, nil
 	}
-	if err := m.complete(settle, s, req, answer); err != nil {
-		// The request is done and answered; its key is freed below, and a retry runs it again.
+	if err := m.complete(settle, s, row, answer); err != nil {
+		// The request is done and answered, and its answer is lost. The row stays: it lapses, and the
+		// retry that takes it over keeps its id, so the operation finds what this attempt made
+		// instead of making it again (ADR 0245).
 		slog.WarnContext(ctx, "could not keep the answer of an idempotency key", "error", err)
+		kept = true
 		return Outcome{Answer: answer}, nil
 	}
 	kept = true
 	return Outcome{Answer: answer}, nil
 }
 
-// begin claims the key for the request. It answers nil when the request is the first one with the
-// key, and the stored Answer when the key's first request finished with the same request.
-func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (*Answer, error) {
+// attempt is the row an attempt holds and the generation it began with.
+type attempt struct {
+	id         int64
+	generation int
+}
+
+// begin claims the key for the request. It answers nil and the attempt's row when the request is the
+// first one with the key (or has taken a lapsed one over), and the stored Answer when the key's first
+// request finished with the same request.
+func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (attempt, *Answer, error) {
 	if err := validation.HeaderLength(fieldname.IdempotencyKey, req.Key, bounds.IdempotencyKeyMinLength, bounds.IdempotencyKeyMaxLength); err != nil {
-		return nil, err
+		return attempt{}, nil, err
 	}
 	now := m.now()
-	// A key past its lifetime, and a claim whose request is gone, are forgotten.
+	// A key past its lifetime is forgotten.
 	if _, err := s.IdempotencyKey().Delete().Where(
 		idempotencykey.APITokenID(req.TokenID), idempotencykey.Key(req.Key),
-		idempotencykey.Or(
-			idempotencykey.CreatedAtLTE(now.Add(-Lifetime)),
-			idempotencykey.And(idempotencykey.CompletedAtIsNil(), idempotencykey.CreatedAtLTE(now.Add(-Lease))),
-		),
+		idempotencykey.CreatedAtLTE(now.Add(-Lifetime)),
 	).Exec(ctx); err != nil {
-		return nil, err
+		return attempt{}, nil, err
 	}
-	_, err := s.IdempotencyKey().Create().
+	id, err := s.IdempotencyKey().Create().
 		SetAPITokenID(req.TokenID).
 		SetKey(req.Key).
 		SetRequestHash(req.Hash).
 		SetCreatedAt(now).
+		SetLeasedAt(now).
 		OnConflictColumns(idempotencykey.FieldWorkspaceID, idempotencykey.FieldAPITokenID, idempotencykey.FieldKey).
 		DoNothing().
 		ID(ctx)
 	inserted, err := db.Inserted(err)
-	if err != nil || inserted {
-		return nil, err
+	if err != nil {
+		return attempt{}, nil, err
+	}
+	if inserted {
+		return attempt{id: id, generation: 1}, nil, nil
 	}
 	held, err := s.IdempotencyKey().Query().
 		Where(idempotencykey.APITokenID(req.TokenID), idempotencykey.Key(req.Key)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		// The holder went between the claim and the read: the key is free again.
-		return nil, ErrInUse
+		return attempt{}, nil, ErrInUse
 	}
 	if err != nil {
-		return nil, err
+		return attempt{}, nil, err
 	}
 	switch {
 	case held.RequestHash != req.Hash:
-		return nil, ErrReused
-	case held.CompletedAt == nil:
-		return nil, ErrInUse
+		return attempt{}, nil, ErrReused
+	case held.CompletedAt != nil:
+		return attempt{}, &Answer{Status: *held.ResponseStatus, Headers: held.ResponseHeaders, Body: held.ResponseBody}, nil
 	}
-	return &Answer{Status: *held.ResponseStatus, Headers: held.ResponseHeaders, Body: held.ResponseBody}, nil
+	// A claim whose request is gone is taken over in place: the row keeps its id, and its generation
+	// rises, so the attempt that lost the lease settles nothing of this one's.
+	n, err := s.IdempotencyKey().Update().
+		Where(idempotencykey.ID(held.ID), idempotencykey.Generation(held.Generation),
+			idempotencykey.CompletedAtIsNil(), idempotencykey.LeasedAtLTE(now.Add(-Lease))).
+		AddGeneration(1).
+		SetLeasedAt(now).
+		Save(ctx)
+	if err != nil {
+		return attempt{}, nil, err
+	}
+	if n == 0 {
+		return attempt{}, nil, ErrInUse
+	}
+	return attempt{id: held.ID, generation: held.Generation + 1}, nil, nil
 }
 
-// complete keeps the answer of the first request under its key, for a repeat to get.
-func (m *Module) complete(ctx context.Context, s *ent.Scoped, req Request, answer Answer) error {
+// complete keeps the answer of the attempt's request under its key, for a repeat to get. A newer
+// generation's row is not touched.
+func (m *Module) complete(ctx context.Context, s *ent.Scoped, a attempt, answer Answer) error {
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.IdempotencyKey().Update().
-			Where(idempotencykey.APITokenID(req.TokenID), idempotencykey.Key(req.Key), idempotencykey.CompletedAtIsNil()).
+			Where(idempotencykey.ID(a.id), idempotencykey.Generation(a.generation), idempotencykey.CompletedAtIsNil()).
 			SetCompletedAt(m.now()).
 			SetResponseStatus(answer.Status).
 			SetResponseHeaders(answer.Headers).
@@ -185,11 +215,11 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, req Request, answe
 	})
 }
 
-// abandon frees the key of a request that has no answer to keep (the server failed): the client's
-// retry runs again.
-func (m *Module) abandon(ctx context.Context, s *ent.Scoped, req Request) error {
+// abandon frees the key of an attempt that has no answer to keep (the server failed): the client's
+// retry runs again. A newer generation's row stays.
+func (m *Module) abandon(ctx context.Context, s *ent.Scoped, a attempt) error {
 	_, err := s.IdempotencyKey().Delete().
-		Where(idempotencykey.APITokenID(req.TokenID), idempotencykey.Key(req.Key), idempotencykey.CompletedAtIsNil()).
+		Where(idempotencykey.ID(a.id), idempotencykey.Generation(a.generation), idempotencykey.CompletedAtIsNil()).
 		Exec(ctx)
 	return err
 }

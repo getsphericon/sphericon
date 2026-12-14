@@ -11,4 +11,5 @@ class MessageDeliveryState extends Enum {
     public const BOUNCED = "bounced";
     public const SKIPPED = "skipped";
     public const FAILED = "failed";
+    public const UNCONFIRMED = "unconfirmed";
 }

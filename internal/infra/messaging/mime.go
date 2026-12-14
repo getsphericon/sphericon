@@ -39,7 +39,13 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 		}
 	}
 	m.Subject(msg.Subject)
-	m.SetMessageID()
+	// A message of an Outbound message carries its Message-ID on every attempt (ADR 0245), so a
+	// mailbox provider that receives it twice can tell. Any other message draws a fresh one.
+	if msg.Origin != nil && msg.Origin.OutboundMessageID != 0 {
+		m.SetMessageIDWithValue(fmt.Sprintf("om-%d@%s", msg.Origin.OutboundMessageID, msg.From.Domain()))
+	} else {
+		m.SetMessageID()
+	}
 	if msg.Origin != nil && msg.Origin.Surface == SurfaceTest {
 		m.SetGenHeader("X-Sphericon-Origin", string(SurfaceTest))
 		switch msg.TestSendPreset {

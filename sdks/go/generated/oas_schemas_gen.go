@@ -4874,6 +4874,9 @@ type AutomationStepFigures struct {
 	StepId StepId `json:"stepId"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
+	// Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
+	// enrollment moved on to the next step as after a sent one. Not in `sent`.
+	Unconfirmed int32 `json:"unconfirmed"`
 	// Messages skipped: the contact had no address on the step's Channel, had opted out of it, or was
 	// suppressed. The enrollment moved on to the next step.
 	Skipped int32 `json:"skipped"`
@@ -4900,6 +4903,11 @@ func (s *AutomationStepFigures) GetStepId() StepId {
 // GetSent returns the value of Sent.
 func (s *AutomationStepFigures) GetSent() int32 {
 	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AutomationStepFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
 }
 
 // GetSkipped returns the value of Skipped.
@@ -4935,6 +4943,11 @@ func (s *AutomationStepFigures) SetStepId(val StepId) {
 // SetSent sets the value of Sent.
 func (s *AutomationStepFigures) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AutomationStepFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
 }
 
 // SetSkipped sets the value of Skipped.
@@ -5939,6 +5952,8 @@ type AutomationVersionStepFigures struct {
 	StepId StepId `json:"stepId"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
+	// Messages handed to the provider whose answer never came, as in AutomationStepFigures.
+	Unconfirmed int32 `json:"unconfirmed"`
 	// Messages skipped, as in AutomationStepFigures.
 	Skipped int32 `json:"skipped"`
 	// The skipped messages by Skipped reason, as in AutomationStepFigures.
@@ -5966,6 +5981,11 @@ func (s *AutomationVersionStepFigures) GetStepId() StepId {
 // GetSent returns the value of Sent.
 func (s *AutomationVersionStepFigures) GetSent() int32 {
 	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AutomationVersionStepFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
 }
 
 // GetSkipped returns the value of Skipped.
@@ -6006,6 +6026,11 @@ func (s *AutomationVersionStepFigures) SetStepId(val StepId) {
 // SetSent sets the value of Sent.
 func (s *AutomationVersionStepFigures) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AutomationVersionStepFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
 }
 
 // SetSkipped sets the value of Skipped.
@@ -8860,6 +8885,9 @@ type BroadcastFigures struct {
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
 	// Messages that failed to send.
 	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
 	// over.
 	PendingCount int32 `json:"pendingCount"`
@@ -8909,6 +8937,11 @@ func (s *BroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
 // GetFailedCount returns the value of FailedCount.
 func (s *BroadcastFigures) GetFailedCount() int32 {
 	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *BroadcastFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
 }
 
 // GetPendingCount returns the value of PendingCount.
@@ -8979,6 +9012,11 @@ func (s *BroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
 // SetFailedCount sets the value of FailedCount.
 func (s *BroadcastFigures) SetFailedCount(val int32) {
 	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *BroadcastFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
 }
 
 // SetPendingCount sets the value of PendingCount.
@@ -9138,6 +9176,9 @@ type BroadcastReport struct {
 	SingleZoneCount NilInt32 `json:"singleZoneCount"`
 	// Messages that failed to send.
 	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
 	// over.
 	PendingCount int32 `json:"pendingCount"`
@@ -9230,6 +9271,11 @@ func (s *BroadcastReport) GetSingleZoneCount() NilInt32 {
 // GetFailedCount returns the value of FailedCount.
 func (s *BroadcastReport) GetFailedCount() int32 {
 	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *BroadcastReport) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
 }
 
 // GetPendingCount returns the value of PendingCount.
@@ -9360,6 +9406,11 @@ func (s *BroadcastReport) SetSingleZoneCount(val NilInt32) {
 // SetFailedCount sets the value of FailedCount.
 func (s *BroadcastReport) SetFailedCount(val int32) {
 	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *BroadcastReport) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
 }
 
 // SetPendingCount sets the value of PendingCount.
@@ -27067,6 +27118,9 @@ type MailboxProviderFigures struct {
 	Clicked RateTriple `json:"clicked"`
 	// Messages a recipient complained about, whatever the provider.
 	ComplainedCount int32 `json:"complainedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no
+	// rate, as no delivery or bounce of them is known.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Complaints over delivered messages; null on the row of a provider that reports no complaints (only
 	// Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up,
 	// never 0.
@@ -27096,6 +27150,11 @@ func (s *MailboxProviderFigures) GetClicked() RateTriple {
 // GetComplainedCount returns the value of ComplainedCount.
 func (s *MailboxProviderFigures) GetComplainedCount() int32 {
 	return s.ComplainedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *MailboxProviderFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
 }
 
 // GetComplaintRate returns the value of ComplaintRate.
@@ -27128,6 +27187,11 @@ func (s *MailboxProviderFigures) SetComplainedCount(val int32) {
 	s.ComplainedCount = val
 }
 
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *MailboxProviderFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
+}
+
 // SetComplaintRate sets the value of ComplaintRate.
 func (s *MailboxProviderFigures) SetComplaintRate(val NilRateTriple) {
 	s.ComplaintRate = val
@@ -27142,12 +27206,13 @@ type MaxPerSecond int32
 type MessageDeliveryState string
 
 const (
-	MessageDeliveryStatePending   MessageDeliveryState = "pending"
-	MessageDeliveryStateSent      MessageDeliveryState = "sent"
-	MessageDeliveryStateDelivered MessageDeliveryState = "delivered"
-	MessageDeliveryStateBounced   MessageDeliveryState = "bounced"
-	MessageDeliveryStateSkipped   MessageDeliveryState = "skipped"
-	MessageDeliveryStateFailed    MessageDeliveryState = "failed"
+	MessageDeliveryStatePending     MessageDeliveryState = "pending"
+	MessageDeliveryStateSent        MessageDeliveryState = "sent"
+	MessageDeliveryStateDelivered   MessageDeliveryState = "delivered"
+	MessageDeliveryStateBounced     MessageDeliveryState = "bounced"
+	MessageDeliveryStateSkipped     MessageDeliveryState = "skipped"
+	MessageDeliveryStateFailed      MessageDeliveryState = "failed"
+	MessageDeliveryStateUnconfirmed MessageDeliveryState = "unconfirmed"
 )
 
 // AllValues returns all MessageDeliveryState values.
@@ -27159,6 +27224,7 @@ func (MessageDeliveryState) AllValues() []MessageDeliveryState {
 		MessageDeliveryStateBounced,
 		MessageDeliveryStateSkipped,
 		MessageDeliveryStateFailed,
+		MessageDeliveryStateUnconfirmed,
 	}
 }
 
@@ -27176,6 +27242,8 @@ func (s MessageDeliveryState) MarshalText() ([]byte, error) {
 	case MessageDeliveryStateSkipped:
 		return []byte(s), nil
 	case MessageDeliveryStateFailed:
+		return []byte(s), nil
+	case MessageDeliveryStateUnconfirmed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -27202,6 +27270,9 @@ func (s *MessageDeliveryState) UnmarshalText(data []byte) error {
 		return nil
 	case MessageDeliveryStateFailed:
 		*s = MessageDeliveryStateFailed
+		return nil
+	case MessageDeliveryStateUnconfirmed:
+		*s = MessageDeliveryStateUnconfirmed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

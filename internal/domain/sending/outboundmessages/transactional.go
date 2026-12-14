@@ -11,6 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
+	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -30,6 +32,10 @@ var (
 	// ErrTransactionalInvariant: the Outbound send answered with something a Transactional request
 	// can never get. It is a bug, reported loudly, not a refusal the caller can act on.
 	ErrTransactionalInvariant = errors.New("transactional: invariant violated")
+	// ErrTransactionalInUse: the first attempt of the operation still holds a live claim on its
+	// message, so a retry waits (ADR 0245); it reads as a key still in use.
+	ErrTransactionalInUse = validation.Conflict("transactional: a request with this key is still running", i18n.ErrorsIdempotencyKeyInUse).
+				Coded(validation.CodeIdempotencyKeyInUse)
 )
 
 // TransactionalStatus is how a Transactional send that was not refused ended.
@@ -40,6 +46,8 @@ const (
 	TransactionalSent TransactionalStatus = "sent"
 	// TransactionalSuppressed: Suppression, the global hard floor, forbids the destination.
 	TransactionalSuppressed TransactionalStatus = "suppressed"
+	// TransactionalUnconfirmed: handed to the provider, whose answer never came (ADR 0245).
+	TransactionalUnconfirmed TransactionalStatus = "unconfirmed"
 )
 
 // TransactionalResult is the answer to a TransactionalRequest.
@@ -97,8 +105,10 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		return TransactionalResult{}, err
 	}
 
-	// Every call is its own send; a client's Idempotency-Key is kept by the external API (ADR 0222).
+	// A request under an Idempotency-Key is that key row's one message, found again by a retry (ADR
+	// 0245); without one it is its own send. The key row's id comes in the context (operation).
 	res, err := m.Send(ctx, s, Transactional(TransactionalMessage{
+		OperationID: operation.FromContext(ctx),
 		Destination: dest,
 		ContactID:   contactID,
 		TemplateID:  req.TemplateID,
@@ -106,6 +116,9 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		Variables:   vars,
 		Track:       req.Track,
 	}))
+	if errors.Is(err, ErrInProgress) {
+		return TransactionalResult{}, ErrTransactionalInUse
+	}
 	if err != nil {
 		return TransactionalResult{}, fmt.Errorf("transactional send: %w", err)
 	}
@@ -114,13 +127,18 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	switch res.Outcome {
 	case Sent:
 		out.Status = TransactionalSent
+	case Unconfirmed:
+		// The message may or may not have gone out: the client sees its state and decides whether to
+		// send again under a new key.
+		out.Status = TransactionalUnconfirmed
 	case Skipped:
 		// Transactional skips only on Suppression (the global hard floor).
 		out.Status = TransactionalSuppressed
 	case Failed:
 		return TransactionalResult{}, emailrender.InvalidContent("", res.Failure)
 	case Held:
-		return TransactionalResult{}, ErrHeld.With(HoldDetail(res.Hold))
+		// A Hold is reversible: its answer is not kept under an Idempotency-Key, so a retry sends once it lifts (ADR 0245).
+		return TransactionalResult{}, retryable.Mark(ErrHeld.With(HoldDetail(res.Hold)))
 	default:
 		// Deferral, and Refused (a Test send's outcome): a Transactional request is neither
 		// reserved against the Provider limit nor a Test send.

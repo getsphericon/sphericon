@@ -77,7 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
-// Outcome is what an Outbound send did. Sent, Skipped and Failed are final for the
+// Outcome is what an Outbound send did. Sent, Unconfirmed, Skipped and Failed are final for the
 // destination; Held and Deferral are reversible Outcomes — nothing was consumed, the
 // caller should try the same Request again later (a Held after its own delay, a Deferral
 // when Result.Retry says).
@@ -92,6 +92,10 @@ const (
 	// Failed: this one message can never be sent (e.g. its template failed to render).
 	// Result.Failure says what it failed with.
 	Failed Outcome = "failed"
+	// Unconfirmed: the message was handed to the provider and the provider's answer never came (a
+	// timeout, a broken connection, a worker lost mid-call, ADR 0245). Final and never resent: it may
+	// or may not have gone out. It counts against every send limit as Sent does.
+	Unconfirmed Outcome = "unconfirmed"
 	// Held: the source cannot send right now. Result.Hold says why.
 	Held Outcome = "held"
 	// Deferral: the send waits. Per source, a send limit is spent — the Integration's Provider
@@ -631,10 +635,34 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 		return Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
 	}
 
+	// The hand-over is recorded in a write of its own, committed before the provider is called and
+	// after every gate: a lease that runs out on a marked claim is never taken over and sent (ADR
+	// 0245).
+	if err := m.handOver(ctx, s, msg, g); err != nil {
+		return Result{}, err
+	}
 	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
-	first, stopped, skip, err := m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg)
+	return m.settle(ctx, s, req, msg, g, rendered, m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg))
+}
+
+// delivery is what the provider handoff of a send came to: the target that took it, a Held or a
+// Deferral that stopped it, what Send-eligibility says of those that did not, whether an answer never
+// came, and the error.
+type delivery struct {
+	first      *accepted
+	stopped    *Result
+	skip       skipreason.Reason
+	unanswered bool
+	err        error
+}
+
+// settle records what the handoff came to and answers the send's Result.
+func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, rendered any, d delivery) (Result, error) {
+	first, stopped, skip, unanswered, err := d.first, d.stopped, d.skip, d.unanswered, d.err
 	if err != nil {
 		if stopped != nil {
+			// A Held or a Deferral is a definite refusal: nothing was handed over after all.
+			m.unmark(ctx, s, msg)
 			m.dropClaim(ctx, s, msg)
 			return *stopped, nil
 		}
@@ -642,8 +670,17 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 			// The provider refused the message itself, as it will on every attempt.
 			return m.fail(ctx, s, msg, ce.Error())
 		}
+		if first != nil || unanswered {
+			// A target may have taken the message, and the claim stays handed over: releasing it would
+			// let a retry send the message again. Its lease running out ends it Unconfirmed.
+			return Result{}, err
+		}
 		m.release(ctx, s, msg)
 		return Result{}, err
+	}
+	if first == nil && unanswered {
+		// No target took it and an answer never came: it may have gone out.
+		return m.unconfirm(ctx, s, msg, m.now())
 	}
 	if first == nil {
 		// No target took the message. What the provider said of them is recorded (an opt-out, a
@@ -753,9 +790,12 @@ func (m *Module) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request
 // to the sender) is their opt-out (recordOptedOut, skip is unsubscribed_everything); one that refuses
 // the message for good, for that target alone (chatRefusedError), is a failed target only. The
 // message goes on to the others: first is nil when none took it and none failed, and a contentError
-// with the first refusal's description when none took it and one refused.
-func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, req Request, rendered any, targets []target, origin messaging.Origin, msg *ent.OutboundMessage) (first *accepted, stopped *Result, skip skipreason.Reason, err error) {
+// with the first refusal's description when none took it and one refused. A target whose answer never
+// came (messaging.ErrAmbiguous) is neither: unanswered says one such was met, and the message is
+// Unconfirmed when none took it (ADR 0245).
+func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, req Request, rendered any, targets []target, origin messaging.Origin, msg *ent.OutboundMessage) delivery {
 	messageID := msg.ID
+	var d delivery
 	var refused *chatRefusedError
 	for i, t := range targets {
 		if i > 0 {
@@ -765,26 +805,35 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 		receipt, err := g.route.Sender.send(ctx, g.as, rendered, t, origin)
 		err = g.route.Sender.classify(err)
 		if err == nil {
-			if first == nil {
-				first = &accepted{to: t, receipt: receipt}
+			if d.first == nil {
+				d.first = &accepted{to: t, receipt: receipt}
 			}
+			continue
+		}
+		if errors.Is(err, messaging.ErrAmbiguous) {
+			// The request may have reached the provider: the target is neither taken nor refused. The
+			// message goes on to the others, and is Unconfirmed when none takes it.
+			d.unanswered = true
+			slog.WarnContext(ctx, "outbound: a target's answer never came", "message_id", messageID, "err", err)
 			continue
 		}
 		if _, stopped := errors.AsType[optedOutError](err); stopped {
 			if err := m.recordOptedOut(ctx, s, ch, g, msg, t); err != nil {
-				return first, nil, skip, err
+				d.err = err
+				return d
 			}
 			// The person's opt-out outweighs a dropped target's reason.
-			skip = skipreason.UnsubscribedEverything
+			d.skip = skipreason.UnsubscribedEverything
 			continue
 		}
 		if _, gone := errors.AsType[unreachableError](err); gone {
 			reason, err := m.dropTarget(ctx, s, ch, req, g, t, messageID)
 			if err != nil {
-				return first, nil, skip, err
+				d.err = err
+				return d
 			}
-			if skip == "" {
-				skip = reason
+			if d.skip == "" {
+				d.skip = reason
 			}
 			continue
 		}
@@ -794,22 +843,28 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 			}
 			continue
 		}
-		if first != nil {
+		if d.first != nil {
 			slog.WarnContext(ctx, "outbound: a target did not take the message", "message_id", messageID, "err", err)
 			continue
 		}
+		if d.unanswered {
+			// An earlier target may have taken the message: whatever this one says, the message is
+			// not released to be sent again.
+			slog.WarnContext(ctx, "outbound: a target did not take the message after an unanswered one", "message_id", messageID, "err", err)
+			continue
+		}
 		if stop, serr := m.stopOf(ctx, s, g, req, err); stop != nil || serr != nil {
-			return nil, stop, skip, serr
+			return delivery{stopped: stop, skip: d.skip, err: serr}
 		}
 		if isContentError(err) {
-			return nil, nil, skip, err
+			return delivery{skip: d.skip, err: err}
 		}
-		return nil, nil, skip, fmt.Errorf("outbound: send to %s: %w", t.dest, err)
+		return delivery{skip: d.skip, err: fmt.Errorf("outbound: send to %s: %w", t.dest, err)}
 	}
-	if first == nil && refused != nil {
-		return nil, nil, skip, contentError{errors.New(refused.description)}
+	if d.first == nil && refused != nil && !d.unanswered {
+		d.err = contentError{errors.New(refused.description)}
 	}
-	return first, nil, skip, nil
+	return d
 }
 
 // stopOf is the Held or Deferral Result a provider's refusal of the first send means, nil when it
@@ -940,7 +995,13 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, caus
 	// Never fail a message another attempt is working on: only a claim that was released
 	// (a definite provider failure) or whose lease has expired. The fence is the lease, and
 	// the move is a no-op when the message is final or the lease is live.
-	err = m.failLapsed(ctx, s, msg, cause.Error())
+	if msg.HandedOverAt != nil {
+		// Handed to the provider: whether it took the message is unknown, and failing it would make
+		// room under every cap for a message that may have gone out (ADR 0245).
+		err = m.unconfirmLapsed(ctx, s, msg)
+	} else {
+		err = m.failLapsed(ctx, s, msg, cause.Error())
+	}
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil
 	}
@@ -950,14 +1011,15 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, caus
 // leaseLive says whether the claim on msg is still within its lease: another attempt may be
 // working on it.
 func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
-	return m.now().Sub(msg.ClaimedAt) < m.lease
+	return msg.LeaseEndsAt != nil && m.now().Before(*msg.LeaseEndsAt)
 }
 
 // failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
 // lease has run out, and is lifecycle.ErrInvalidTransition for a final message or a live lease.
 func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
 	return move(ctx, s, msg, []predicate.OutboundMessage{
-		outboundmessage.ClaimedAtLT(m.now().Add(-m.lease)),
+		outboundmessage.Attempt(msg.Attempt),
+		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
 	}, outboundmessage.DeliveryStateFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
 }
 
@@ -1025,6 +1087,10 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 	}
 	if withdrawn, err := m.withdrawLeftBehind(ctx, s, f.Stopped, msg); err != nil || withdrawn {
 		return lo.FromPtr(withdrawnResult(withdrawn)), err
+	}
+	if msg.HandedOverAt != nil {
+		// Handed to the provider, and the answer never came: never failed, never resent (ADR 0245).
+		return m.takeUnconfirmed(ctx, s, msg)
 	}
 	err = m.failLapsed(ctx, s, msg, cause.Error())
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
@@ -1095,7 +1161,12 @@ func replayResult(msg *ent.OutboundMessage) Result {
 		r.Outcome = Sent
 	case outboundmessage.DeliveryStateSkipped:
 		r.Outcome, r.SkippedReason = Skipped, lo.FromPtr(msg.SkippedReason)
-	default:
+	case outboundmessage.DeliveryStateFailed:
+		r.Outcome, r.Failure = Failed, lo.FromPtr(msg.Failure)
+	case outboundmessage.DeliveryStateUnconfirmed:
+		r.Outcome = Unconfirmed
+	case outboundmessage.DeliveryStatePending:
+		// A claim not settled has no outcome to replay; it reads as a failure as before.
 		r.Outcome, r.Failure = Failed, lo.FromPtr(msg.Failure)
 	}
 	return r
@@ -1215,10 +1286,7 @@ func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
 // the Event DedupID make a retry safe.
 func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
 	now := m.now()
-	var integrationID int64
-	if g.route.Integration != nil {
-		integrationID = g.route.Integration.ID
-	}
+	integrationID := integrationIDOf(g)
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
