@@ -12,7 +12,7 @@ import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/b
 import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
 import { Route as telegramEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { emailIntegration, testId } from '../../test/payloads.ts'
+import { DEFAULT_FOOTER, emailIntegration, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -96,7 +96,10 @@ test('an email broadcast is created through its own endpoint and opens on its ow
   await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
   await screen.getByRole('button', { name: 'Create' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Spring' }])
+  // The draft starts with the Brand kit's footer (ADR 0255), the default while the kit has none.
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ name: 'Spring', content: { channel: 'email', doc: DEFAULT_FOOTER } }])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(emailEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)

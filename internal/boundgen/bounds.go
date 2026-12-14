@@ -174,10 +174,6 @@ var Bounds = []Bound{
 		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},
 	},
 	{
-		Name: "BrandKitFooterText", Doc: "is the footer text of a Brand kit.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "footerText", Owners: []string{brandKitOwner},
-	},
-	{
 		Name: "SignupSurveyOther", Doc: "is the text of a Sign-up survey answer's `other` choice.",
 		Spec: site, Schema: "SiteSignupSurveyInput", Property: "roleOther", Owners: []string{"SignupSurveyResponse"},
 	},

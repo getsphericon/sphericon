@@ -13846,8 +13846,28 @@ func (s *BrandKitResource) encodeFields(e *jx.Encoder) {
 		e.Int32(s.ButtonRadius)
 	}
 	{
-		e.FieldStart("footerText")
-		e.Str(s.FooterText)
+		e.FieldStart("footer")
+		e.ArrStart()
+		for _, elem := range s.Footer {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("footerWarnings")
+		e.ArrStart()
+		for _, elem := range s.FooterWarnings {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("defaultFooter")
+		e.ArrStart()
+		for _, elem := range s.DefaultFooter {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
 	}
 	{
 		e.FieldStart("updatedAt")
@@ -13859,7 +13879,7 @@ func (s *BrandKitResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBrandKitResource = [13]string{
+var jsonFieldsNameOfBrandKitResource = [15]string{
 	0:  "saved",
 	1:  "accentColor",
 	2:  "textColor",
@@ -13870,9 +13890,11 @@ var jsonFieldsNameOfBrandKitResource = [13]string{
 	7:  "websiteUrl",
 	8:  "buttonTextColor",
 	9:  "buttonRadius",
-	10: "footerText",
-	11: "updatedAt",
-	12: "revision",
+	10: "footer",
+	11: "footerWarnings",
+	12: "defaultFooter",
+	13: "updatedAt",
+	14: "revision",
 }
 
 // Decode decodes BrandKitResource from json.
@@ -14004,20 +14026,62 @@ func (s *BrandKitResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"buttonRadius\"")
 			}
-		case "footerText":
+		case "footer":
 			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.FooterText = string(v)
-				if err != nil {
+				s.Footer = make([]EmailBlock, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailBlock
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Footer = append(s.Footer, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"footerText\"")
+				return errors.Wrap(err, "decode field \"footer\"")
+			}
+		case "footerWarnings":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				s.FooterWarnings = make([]LintFinding, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem LintFinding
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.FooterWarnings = append(s.FooterWarnings, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"footerWarnings\"")
+			}
+		case "defaultFooter":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				s.DefaultFooter = make([]EmailBlock, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EmailBlock
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.DefaultFooter = append(s.DefaultFooter, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"defaultFooter\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -14027,7 +14091,7 @@ func (s *BrandKitResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -14047,7 +14111,7 @@ func (s *BrandKitResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00011111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -26599,6 +26663,10 @@ func (s *CreateTemplateInput) encodeFields(e *jx.Encoder) {
 		s.Name.Encode(e)
 	}
 	{
+		e.FieldStart("purpose")
+		s.Purpose.Encode(e)
+	}
+	{
 		if s.Subject.Set {
 			e.FieldStart("subject")
 			s.Subject.Encode(e)
@@ -26628,12 +26696,13 @@ func (s *CreateTemplateInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateTemplateInput = [5]string{
+var jsonFieldsNameOfCreateTemplateInput = [6]string{
 	0: "name",
-	1: "subject",
-	2: "previewText",
-	3: "style",
-	4: "doc",
+	1: "purpose",
+	2: "subject",
+	3: "previewText",
+	4: "style",
+	5: "doc",
 }
 
 // Decode decodes CreateTemplateInput from json.
@@ -26654,6 +26723,16 @@ func (s *CreateTemplateInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "purpose":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Purpose.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"purpose\"")
 			}
 		case "subject":
 			if err := func() error {
@@ -26712,7 +26791,7 @@ func (s *CreateTemplateInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -43446,6 +43525,10 @@ func (s *LintCode) Decode(d *jx.Decoder) error {
 		*s = LintCodeInsecureURL
 	case LintCodeURLShortener:
 		*s = LintCodeURLShortener
+	case LintCodeMissingUnsubscribeURL:
+		*s = LintCodeMissingUnsubscribeURL
+	case LintCodeMissingPostalAddress:
+		*s = LintCodeMissingPostalAddress
 	default:
 		*s = LintCode(v)
 	}
@@ -75206,6 +75289,46 @@ func (s *TemplateList) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes TemplatePurpose as json.
+func (s TemplatePurpose) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TemplatePurpose from json.
+func (s *TemplatePurpose) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TemplatePurpose to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TemplatePurpose(v) {
+	case TemplatePurposeMarketing:
+		*s = TemplatePurposeMarketing
+	case TemplatePurposeTransactional:
+		*s = TemplatePurposeTransactional
+	default:
+		*s = TemplatePurpose(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TemplatePurpose) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TemplatePurpose) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *TemplateResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -75222,6 +75345,10 @@ func (s *TemplateResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("name")
 		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("purpose")
+		s.Purpose.Encode(e)
 	}
 	{
 		e.FieldStart("subject")
@@ -75273,18 +75400,19 @@ func (s *TemplateResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfTemplateResource = [11]string{
+var jsonFieldsNameOfTemplateResource = [12]string{
 	0:  "id",
 	1:  "name",
-	2:  "subject",
-	3:  "previewText",
-	4:  "style",
-	5:  "body",
-	6:  "doc",
-	7:  "authors",
-	8:  "revision",
-	9:  "createdAt",
-	10: "updatedAt",
+	2:  "purpose",
+	3:  "subject",
+	4:  "previewText",
+	5:  "style",
+	6:  "body",
+	7:  "doc",
+	8:  "authors",
+	9:  "revision",
+	10: "createdAt",
+	11: "updatedAt",
 }
 
 // Decode decodes TemplateResource from json.
@@ -75318,8 +75446,18 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "subject":
+		case "purpose":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Purpose.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"purpose\"")
+			}
+		case "subject":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Subject = string(v)
@@ -75331,7 +75469,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subject\"")
 			}
 		case "previewText":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.PreviewText = string(v)
@@ -75343,7 +75481,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"previewText\"")
 			}
 		case "style":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Style.Decode(d); err != nil {
 					return err
@@ -75353,7 +75491,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"style\"")
 			}
 		case "body":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.Body = string(v)
@@ -75365,7 +75503,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				switch tt := d.Next(); tt {
 				case jx.Null:
@@ -75391,7 +75529,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"doc\"")
 			}
 		case "authors":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.Authors = make([]Author, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -75409,7 +75547,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"authors\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -75419,7 +75557,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -75429,7 +75567,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -75449,7 +75587,7 @@ func (s *TemplateResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

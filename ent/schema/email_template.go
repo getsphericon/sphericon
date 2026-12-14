@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // EmailTemplate is a workspace-scoped, reusable email body. Broadcasts copy from
@@ -41,6 +42,12 @@ func (EmailTemplate) Fields() []ent.Field {
 		field.String(NameColumn).
 			Annotations(Authored{}).
 			NotEmpty(),
+		// What the Template is for, chosen when it is made and never changed (ADR 0255): a Broadcast
+		// and an Automation copy marketing Templates, a Transactional send references transactional ones. It
+		// has no default: every write names it.
+		field.Enum("purpose").
+			GoType(templatepurpose.Purpose("")).
+			Immutable(),
 		field.String("subject").
 			Annotations(Authored{}).
 			Default(""),

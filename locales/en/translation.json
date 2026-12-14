@@ -862,8 +862,10 @@
     "errorTitle": "Could not save the Brand kit",
     "firstSaveHint": "The first save also creates four starter templates in your brand: a welcome, a receipt, a digest and a one-button message",
     "fontDescription": "Font families separated by commas, for example Georgia, serif",
-    "footerTextDescription": "Plain text printed under the starter templates",
-    "footerTextLabel": "Footer",
+    "footerDescription": "The paragraphs a new message and a new marketing template start with. Put the unsubscribe link and the postal address in from the variable menu",
+    "footerLabel": "Footer",
+    "footerNote": "A change applies to new messages and templates only: a message already written keeps its footer.",
+    "footerRestore": "Restore the default footer",
     "headingFontLabel": "Heading font",
     "loadErrorTitle": "Could not load the Brand kit",
     "logoAlt": "Logo",
@@ -3971,6 +3973,12 @@
     "editTitle": "Edit template",
     "nameLabel": "Name",
     "noRecords": "No templates yet",
+    "purposeDescription": "What the template is for. It cannot be changed afterwards.",
+    "purposeLabel": "Purpose",
+    "purposes": {
+      "marketing": "Marketing",
+      "transactional": "Transactional"
+    },
     "subjectLabel": "Subject"
   },
   "theme": {

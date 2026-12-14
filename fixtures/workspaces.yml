@@ -4241,3 +4241,18 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Kanto: a Workspace in Japan, its Postal address written in its own layout with the region picked from the list,
+# its default email Integration a Test inbox, its confirmation email set up, a Contact a Broadcast reaches and a
+# transactional Template (internal/api/site test_inbox_test.go, internal/api/external templates_test.go).
+- id: 1150000 # fixture: Kanto
+  revision: 1
+  name: Kanto
+  collect_key: omck_test_kanto_collect_key
+  postal_country: JP
+  postal_line1: 1-1 Chiyoda
+  postal_locality: Chiyoda-ku
+  postal_region: '13'
+  postal_postal_code: 100-0001
+  confirmation_from_email: hello@kanto.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

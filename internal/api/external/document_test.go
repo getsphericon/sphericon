@@ -31,6 +31,7 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}]`
 
 	res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+		Purpose:     externalapi.TemplatePurposeMarketing,
 		Name:        "Authored",
 		Subject:     externalapi.NewOptString("Hi {{ first_name }}"),
 		PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
@@ -73,7 +74,8 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	ctx := t.Context()
 
 	_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Bad", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":9}}]`),
+		Purpose: externalapi.TemplatePurposeMarketing,
+		Name:    "Bad", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":9}}]`),
 	}, externalapi.TemplatesCreateParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/0/props/level")
@@ -82,7 +84,8 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	// what is wrong with the document, never repairs it.
 	hostile := `[{"type":"paragraph","content":[{"type":"link","href":"javascript:alert(1)","content":[{"type":"text","text":"x","styles":{}}]}]}]`
 	_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Hostile", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, hostile),
+		Purpose: externalapi.TemplatePurposeMarketing,
+		Name:    "Hostile", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, hostile),
 	}, externalapi.TemplatesCreateParams{})
 	hostileRefused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(hostileRefused.Errors), "/doc/0/content/0/href")
@@ -93,7 +96,7 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 		HeadingFont: "Arial", BodyFont: "Arial", ButtonRadius: 99,
 	})
 	for _, doc := range [][]externalapi.EmailBlock{testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi")), nil} {
-		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "Bad style", Doc: doc, Style: badStyle}, externalapi.TemplatesCreateParams{})
+		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeMarketing, Name: "Bad style", Doc: doc, Style: badStyle}, externalapi.TemplatesCreateParams{})
 		styleRefused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/accentColor")
 		assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/buttonRadius")
@@ -237,7 +240,8 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 	ctx := t.Context()
-	paragraph := testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}]`)
+	paragraph := testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},`+
+		`{"type":"paragraph","content":[{"type":"text","text":"{{ unsubscribe_url }} {{ postal_address }}","styles":{}}]}]`)
 	heading := testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"id":"h1","type":"heading","props":{"level":9},"content":[]}]`)
 	style := externalapi.MessageStyleInput{
 		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",

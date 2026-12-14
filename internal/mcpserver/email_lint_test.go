@@ -116,7 +116,7 @@ func TestMCPEmailLintWarnsOfNoStyleOutsideTheBrandKit(t *testing.T) {
 	got := lint(t, env, map[string]any{"subject": "Hi", "doc": buttonDoc("https://acme.co/track", "Acme"), "style": ownStyle}, "templates:read")
 
 	assert.Empty(t, got.Errors)
-	assert.Empty(t, got.Warnings)
+	assert.Equal(t, footerCodes, codes(got.Warnings), "only the footer's two tags, which the send supplies (ADR 0255)")
 }
 
 func TestMCPEmailLintNeedsTheTemplatesReadScope(t *testing.T) {
@@ -157,15 +157,18 @@ func TestMCPEmailLintWarnsOnANoReplySender(t *testing.T) {
 	assert.NotContains(t, codes(got.Warnings), string(emailrender.CodeNoReplySender))
 }
 
-// A message with one button to a real site, closed by the Brand kit's footer, has nothing to warn
-// about (ADR 0188).
+// footerCodes are the warnings of a message that writes neither footer tag (ADR 0255).
+var footerCodes = []string{"missing_unsubscribe_url", "missing_postal_address"}
+
+// A message with one button to a real site has nothing to warn about but the footer tags it lacks
+// (ADR 0188).
 func TestMCPEmailLintFindsNothingInAButtonToARealSite(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := lintAsInitech(t, env, buttonDoc("https://vandelay.industries", "Initech, 4120 Freidrich Lane"))
 
 	assert.Empty(t, got.Errors)
-	assert.Empty(t, got.Warnings)
+	assert.Equal(t, footerCodes, codes(got.Warnings))
 }
 
 // A button left at a name reserved for examples is warned about.
@@ -174,7 +177,7 @@ func TestMCPEmailLintWarnsOnAButtonLeftAtAnExampleAddress(t *testing.T) {
 
 	got := lintAsInitech(t, env, buttonDoc("https://example.com", "Initech, 4120 Freidrich Lane"))
 
-	assert.Equal(t, []string{"reserved_host"}, codes(got.Warnings))
+	assert.Equal(t, append(footerCodes, "reserved_host"), codes(got.Warnings))
 }
 
 // lintAsInitech lints a document as an agent of Initech, whose Brand kit is saved, writes it: with
@@ -202,13 +205,14 @@ func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
 	linted := lint(t, env, map[string]any{"subject": "Hi", "previewText": "A gift inside", "doc": agentDoc}, apitokens.ScopeTemplatesRead)
 	// test writes: the Template save is the operation whose warnings the test compares with the lint tool's
 	saved, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "Gift", Subject: siteapi.NewOptString("Hi"), PreviewText: siteapi.NewOptPreviewText("A gift inside"),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Gift", Subject: siteapi.NewOptString("Hi"), PreviewText: siteapi.NewOptPreviewText("A gift inside"),
 		Doc: testhelper.SiteBlocks(t, doc),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	savedCodes := lo.Map(saved.Warnings, func(f siteapi.LintFinding, _ int) string { return string(f.Code) })
 
 	assert.Empty(t, linted.Errors)
-	assert.ElementsMatch(t, []string{"hidden_characters", "reserved_host"}, codes(linted.Warnings))
+	assert.ElementsMatch(t, []string{"hidden_characters", "reserved_host", "missing_unsubscribe_url", "missing_postal_address"}, codes(linted.Warnings))
 	assert.Equal(t, savedCodes, codes(linted.Warnings))
 }

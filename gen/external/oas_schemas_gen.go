@@ -8039,11 +8039,11 @@ func (s *BranchStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer. It
-// sets the style a message starts with (ADR 0218): a message written without a `style` takes its
-// colors, fonts and button style. Its values are copied into a message when the message is authored,
-// so saving it never changes a message already written. A Workspace that has not saved one has the
-// defaults and `saved` false.
+// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the
+// paragraphs a new message starts with, ADR 0255). It sets the style a message starts with (ADR 0218):
+// a message written without a `style` takes its colors, fonts and button style. Its values are copied
+// into a message when the message is authored, so saving it never changes a message already written. A
+// Workspace that has not saved one has the defaults and `saved` false.
 // Ref: #/components/schemas/BrandKitResource
 type BrandKitResource struct {
 	// False until the Brand kit is first saved; the values are then the defaults.
@@ -8067,8 +8067,16 @@ type BrandKitResource struct {
 	ButtonTextColor string `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
 	ButtonRadius int32 `json:"buttonRadius"`
-	// Plain text printed under the starter messages, at most 500 characters; empty for none.
-	FooterText string `json:"footerText"`
+	// The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email
+	// blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as
+	// variables. The default footer while the Workspace has set none.
+	Footer []EmailBlock `json:"footer"`
+	// The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a
+	// message that starts from it. Never blocks a save.
+	FooterWarnings []LintFinding `json:"footerWarnings"`
+	// The default footer, in the Instance's language: what `footer` is while none is set, and what a save
+	// restores it to.
+	DefaultFooter []EmailBlock `json:"defaultFooter"`
 	// When the Brand kit was last saved; null while it is not saved.
 	UpdatedAt NilTimestamp `json:"updatedAt"`
 	// The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet
@@ -8126,9 +8134,19 @@ func (s *BrandKitResource) GetButtonRadius() int32 {
 	return s.ButtonRadius
 }
 
-// GetFooterText returns the value of FooterText.
-func (s *BrandKitResource) GetFooterText() string {
-	return s.FooterText
+// GetFooter returns the value of Footer.
+func (s *BrandKitResource) GetFooter() []EmailBlock {
+	return s.Footer
+}
+
+// GetFooterWarnings returns the value of FooterWarnings.
+func (s *BrandKitResource) GetFooterWarnings() []LintFinding {
+	return s.FooterWarnings
+}
+
+// GetDefaultFooter returns the value of DefaultFooter.
+func (s *BrandKitResource) GetDefaultFooter() []EmailBlock {
+	return s.DefaultFooter
 }
 
 // GetUpdatedAt returns the value of UpdatedAt.
@@ -8191,9 +8209,19 @@ func (s *BrandKitResource) SetButtonRadius(val int32) {
 	s.ButtonRadius = val
 }
 
-// SetFooterText sets the value of FooterText.
-func (s *BrandKitResource) SetFooterText(val string) {
-	s.FooterText = val
+// SetFooter sets the value of Footer.
+func (s *BrandKitResource) SetFooter(val []EmailBlock) {
+	s.Footer = val
+}
+
+// SetFooterWarnings sets the value of FooterWarnings.
+func (s *BrandKitResource) SetFooterWarnings(val []LintFinding) {
+	s.FooterWarnings = val
+}
+
+// SetDefaultFooter sets the value of DefaultFooter.
+func (s *BrandKitResource) SetDefaultFooter(val []EmailBlock) {
+	s.DefaultFooter = val
 }
 
 // SetUpdatedAt sets the value of UpdatedAt.
@@ -15000,6 +15028,8 @@ func (s *CreateTelegramConfigInputKind) UnmarshalText(data []byte) error {
 type CreateTemplateInput struct {
 	// Template name.
 	Name Name `json:"name"`
+	// What the template is for; it cannot be changed afterwards.
+	Purpose TemplatePurpose `json:"purpose"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
 	// The line an inbox shows after the subject; empty for none.
@@ -15015,6 +15045,11 @@ type CreateTemplateInput struct {
 // GetName returns the value of Name.
 func (s *CreateTemplateInput) GetName() Name {
 	return s.Name
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *CreateTemplateInput) GetPurpose() TemplatePurpose {
+	return s.Purpose
 }
 
 // GetSubject returns the value of Subject.
@@ -15040,6 +15075,11 @@ func (s *CreateTemplateInput) GetDoc() []EmailBlock {
 // SetName sets the value of Name.
 func (s *CreateTemplateInput) SetName(val Name) {
 	s.Name = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *CreateTemplateInput) SetPurpose(val TemplatePurpose) {
+	s.Purpose = val
 }
 
 // SetSubject sets the value of Subject.
@@ -23844,16 +23884,18 @@ func (s *LinkClicks) SetClicks(val int32) {
 type LintCode string
 
 const (
-	LintCodeInvalidContent   LintCode = "invalid_content"
-	LintCodeMissingAlt       LintCode = "missing_alt"
-	LintCodeLowContrast      LintCode = "low_contrast"
-	LintCodeNoReplySender    LintCode = "no_reply_sender"
-	LintCodeReservedHost     LintCode = "reserved_host"
-	LintCodeHiddenText       LintCode = "hidden_text"
-	LintCodeHiddenCharacters LintCode = "hidden_characters"
-	LintCodeImagesOnly       LintCode = "images_only"
-	LintCodeInsecureURL      LintCode = "insecure_url"
-	LintCodeURLShortener     LintCode = "url_shortener"
+	LintCodeInvalidContent        LintCode = "invalid_content"
+	LintCodeMissingAlt            LintCode = "missing_alt"
+	LintCodeLowContrast           LintCode = "low_contrast"
+	LintCodeNoReplySender         LintCode = "no_reply_sender"
+	LintCodeReservedHost          LintCode = "reserved_host"
+	LintCodeHiddenText            LintCode = "hidden_text"
+	LintCodeHiddenCharacters      LintCode = "hidden_characters"
+	LintCodeImagesOnly            LintCode = "images_only"
+	LintCodeInsecureURL           LintCode = "insecure_url"
+	LintCodeURLShortener          LintCode = "url_shortener"
+	LintCodeMissingUnsubscribeURL LintCode = "missing_unsubscribe_url"
+	LintCodeMissingPostalAddress  LintCode = "missing_postal_address"
 )
 
 // AllValues returns all LintCode values.
@@ -23869,6 +23911,8 @@ func (LintCode) AllValues() []LintCode {
 		LintCodeImagesOnly,
 		LintCodeInsecureURL,
 		LintCodeURLShortener,
+		LintCodeMissingUnsubscribeURL,
+		LintCodeMissingPostalAddress,
 	}
 }
 
@@ -23894,6 +23938,10 @@ func (s LintCode) MarshalText() ([]byte, error) {
 	case LintCodeInsecureURL:
 		return []byte(s), nil
 	case LintCodeURLShortener:
+		return []byte(s), nil
+	case LintCodeMissingUnsubscribeURL:
+		return []byte(s), nil
+	case LintCodeMissingPostalAddress:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -23932,6 +23980,12 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 		return nil
 	case LintCodeURLShortener:
 		*s = LintCodeURLShortener
+		return nil
+	case LintCodeMissingUnsubscribeURL:
+		*s = LintCodeMissingUnsubscribeURL
+		return nil
+	case LintCodeMissingPostalAddress:
+		*s = LintCodeMissingPostalAddress
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -46197,6 +46251,49 @@ func (s *TemplateList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// What an email Template is for, chosen when it is created and never changed (ADR 0255).
+// Ref: #/components/schemas/TemplatePurpose
+type TemplatePurpose string
+
+const (
+	TemplatePurposeMarketing     TemplatePurpose = "marketing"
+	TemplatePurposeTransactional TemplatePurpose = "transactional"
+)
+
+// AllValues returns all TemplatePurpose values.
+func (TemplatePurpose) AllValues() []TemplatePurpose {
+	return []TemplatePurpose{
+		TemplatePurposeMarketing,
+		TemplatePurposeTransactional,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TemplatePurpose) MarshalText() ([]byte, error) {
+	switch s {
+	case TemplatePurposeMarketing:
+		return []byte(s), nil
+	case TemplatePurposeTransactional:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TemplatePurpose) UnmarshalText(data []byte) error {
+	switch TemplatePurpose(data) {
+	case TemplatePurposeMarketing:
+		*s = TemplatePurposeMarketing
+		return nil
+	case TemplatePurposeTransactional:
+		*s = TemplatePurposeTransactional
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Reusable email template.
 // Ref: #/components/schemas/TemplateResource
 type TemplateResource struct {
@@ -46204,6 +46301,8 @@ type TemplateResource struct {
 	ID EntityId `json:"id"`
 	// Template name.
 	Name string `json:"name"`
+	// What the template is for, fixed when it was created.
+	Purpose TemplatePurpose `json:"purpose"`
 	// Default subject line.
 	Subject string `json:"subject"`
 	// The line an inbox shows after the subject; empty for none.
@@ -46237,6 +46336,11 @@ func (s *TemplateResource) GetID() EntityId {
 // GetName returns the value of Name.
 func (s *TemplateResource) GetName() string {
 	return s.Name
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *TemplateResource) GetPurpose() TemplatePurpose {
+	return s.Purpose
 }
 
 // GetSubject returns the value of Subject.
@@ -46292,6 +46396,11 @@ func (s *TemplateResource) SetID(val EntityId) {
 // SetName sets the value of Name.
 func (s *TemplateResource) SetName(val string) {
 	s.Name = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *TemplateResource) SetPurpose(val TemplatePurpose) {
+	s.Purpose = val
 }
 
 // SetSubject sets the value of Subject.

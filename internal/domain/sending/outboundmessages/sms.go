@@ -106,7 +106,7 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 	if !tracked {
 		return smsMessage{body: body}, nil
 	}
-	unsub, _ := vars[unsubscribeURLTag].(string)
+	unsub, _ := vars[emailrender.UnsubscribeURLTag].(string)
 	links, err := c.m.smsShortLinks(ctx, s, messageID, unsub)
 	if err != nil {
 		return nil, err
@@ -258,7 +258,7 @@ const sampleUnsubscribeURL = "https://example.com/e/u/sample"
 // unsubscribe link of a real send as a placeholder.
 func previewVariables() map[string]any {
 	vars := testVariables(testSampleEmail)
-	vars[unsubscribeURLTag] = sampleUnsubscribeURL
+	vars[emailrender.UnsubscribeURLTag] = sampleUnsubscribeURL
 	return vars
 }
 

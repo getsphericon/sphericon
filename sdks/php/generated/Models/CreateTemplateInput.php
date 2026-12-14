@@ -68,6 +68,7 @@ class CreateTemplateInput implements BackedModel, Parsable
             'doc' => fn(ParseNode $n) => $o->setDoc($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'previewText' => fn(ParseNode $n) => $o->setPreviewText($n->getStringValue()),
+            'purpose' => fn(ParseNode $n) => $o->setPurpose($n->getEnumValue(TemplatePurpose::class)),
             'style' => fn(ParseNode $n) => $o->setStyle($n->getObjectValue([MessageStyleInput::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
         ];
@@ -95,6 +96,18 @@ class CreateTemplateInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'previewText'");
+    }
+
+    /**
+     * Gets the purpose property value. What the template is for; it cannot be changed afterwards
+     * @return TemplatePurpose|null
+    */
+    public function getPurpose(): ?TemplatePurpose {
+        $val = $this->getBackingStore()->get('purpose');
+        if (is_null($val) || $val instanceof TemplatePurpose) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'purpose'");
     }
 
     /**
@@ -129,6 +142,7 @@ class CreateTemplateInput implements BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('doc', $this->getDoc());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeStringValue('previewText', $this->getPreviewText());
+        $writer->writeEnumValue('purpose', $this->getPurpose());
         $writer->writeObjectValue('style', $this->getStyle());
         $writer->writeStringValue('subject', $this->getSubject());
     }
@@ -163,6 +177,14 @@ class CreateTemplateInput implements BackedModel, Parsable
     */
     public function setPreviewText(?string $value): void {
         $this->getBackingStore()->set('previewText', $value);
+    }
+
+    /**
+     * Sets the purpose property value. What the template is for; it cannot be changed afterwards
+     * @param TemplatePurpose|null $value Value to set for the purpose property.
+    */
+    public function setPurpose(?TemplatePurpose $value): void {
+        $this->getBackingStore()->set('purpose', $value);
     }
 
     /**

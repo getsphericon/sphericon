@@ -25265,6 +25265,10 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 					Name: "limit",
 					In:   "query",
 				}: params.Limit,
+				{
+					Name: "purpose",
+					In:   "query",
+				}: params.Purpose,
 			},
 			ParamsStruct: params,
 			Raw:          r,

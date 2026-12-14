@@ -3567,3 +3567,16 @@
   workspace_id: 1020002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Kanto: its Test inbox, the default.
+- id: 1150000 # fixture: IntegrationKantoInbox
+  revision: 1
+  ingest_key: omik_test_integrationkantoinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1150000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

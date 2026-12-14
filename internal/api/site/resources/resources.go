@@ -123,6 +123,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -1058,6 +1059,8 @@ type Converter interface {
 	// A Workspace that has not saved a Brand kit has no row to convert, so the mapper
 	// takes the module's Kit.
 	// goverter:map . UpdatedAt | brandKitUpdatedAt
+	// goverter:map . Footer | brandKitFooter
+	// goverter:map . DefaultFooter | brandKitDefaultFooter
 	BrandKitToResource(source brandkits.Kit) siteapi.BrandKitResource
 
 	// The Brand kit a public page is in (the confirmation page, ADR 0013), as it stands.
@@ -1100,6 +1103,8 @@ type Converter interface {
 	// goverter:map ClientName Name
 	// goverter:map ClientHost Host | omitEmpty
 	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
+	// goverter:enum:transform value
+	TemplatePurposeToResource(source templatepurpose.Purpose) siteapi.TemplatePurpose
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
 	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
@@ -1583,6 +1588,14 @@ func eventProperties(e *ent.Event) siteapi.NilJsonObject {
 
 func jsonObject(m map[string]any) siteapi.NilJsonObject {
 	return convert.NilObject[siteapi.NilJsonObject](convert.RawObject[siteapi.JsonObject](m))
+}
+
+// brandKitFooter is the footer a message starts with: the kit's, or the default while it has none.
+func brandKitFooter(k brandkits.Kit) []siteapi.EmailBlock { return emailBlocks(k.FooterOrDefault()) }
+
+// brandKitDefaultFooter is the footer of a Workspace that has set none, which a save can restore.
+func brandKitDefaultFooter(brandkits.Kit) []siteapi.EmailBlock {
+	return emailBlocks(brandkits.DefaultFooter())
 }
 
 // emailBlocks is a stored document of Email blocks as a resource's list of blocks; a message with

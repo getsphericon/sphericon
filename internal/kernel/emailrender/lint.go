@@ -43,7 +43,36 @@ const (
 	// CodeImagesOnly: the message's visible content is images with no text of its own, the
 	// preheader and the footer left out (ADR 0130, lint_images.go).
 	CodeImagesOnly Code = "images_only"
+	// CodeMissingUnsubscribeURL: the body has no {{ unsubscribe_url }}, so the send adds the
+	// unsubscribe line (ADR 0255).
+	CodeMissingUnsubscribeURL Code = "missing_unsubscribe_url"
+	// CodeMissingPostalAddress: the body has no {{ postal_address }}, so the send adds the Postal
+	// address (ADR 0255).
+	CodeMissingPostalAddress Code = "missing_postal_address"
 )
+
+// The footer's two merge tags (ADR 0255). A body uses a tag wherever its source has the name.
+const (
+	UnsubscribeURLTag = "unsubscribe_url"
+	PostalAddressTag  = "postal_address"
+)
+
+// FooterTags is which of the footer's two merge tags a source uses.
+type FooterTags struct{ Unsubscribe, Address bool }
+
+// UsedFooterTags is which of the footer's tags a source uses. A tag counts as used wherever the
+// text of the source has its name, in a link, a formatted run or a Liquid condition, before it is
+// rendered: the one rule of the lint, the send, the SMS and Telegram bindings and the save of a
+// Template (ADR 0255).
+func UsedFooterTags(source string) FooterTags {
+	return FooterTags{
+		Unsubscribe: strings.Contains(source, UnsubscribeURLTag),
+		Address:     strings.Contains(source, PostalAddressTag),
+	}
+}
+
+// Any says whether either tag is used.
+func (t FooterTags) Any() bool { return t.Unsubscribe || t.Address }
 
 // Finding is one result of Lint. Message is fixed text of the server; Element and Detail quote
 // the message and are untrusted data wherever an agent reads them.
@@ -57,15 +86,12 @@ type Finding struct {
 }
 
 // Brand is what Lint reads of the Workspace's Brand kit: the colors text is read in when the
-// message names none, and the footer. It compares nothing in a message to the kit (ADR 0218). A nil
-// *Brand (no Brand kit saved) reads text as black on white and knows no footer.
+// message names none. It compares nothing in a message to the kit (ADR 0218). A nil *Brand (no
+// Brand kit saved) reads text as black on white.
 type Brand struct {
 	// TextColor and BackgroundColor are what text and a page get when the message names none,
 	// for the contrast check.
 	TextColor, BackgroundColor string
-	// FooterText is the kit's footer, which the starter Templates print under the message: the
-	// images-only check leaves it out of the message's text. Empty for none.
-	FooterText string
 }
 
 // Message is what Lint reads of one message: its content as the author wrote it, who sends it and
@@ -80,6 +106,9 @@ type Message struct {
 	From emailaddress.Address
 	// Brand is the Workspace's Brand kit; nil for a Workspace that has saved none.
 	Brand *Brand
+	// NoFooter is a message with no footer to write: a transactional Template has no Sending
+	// source (ADR 0255), so the lint never warns of a missing footer tag in it.
+	NoFooter bool
 }
 
 // Report is the result of Lint over one message.
@@ -128,6 +157,9 @@ func Lint(msg Message) Report {
 	}
 	l := linter{msg: msg, brand: msg.Brand.normalized(), seen: map[Finding]bool{}, styles: map[*html.Node]map[string]string{}}
 	l.sender()
+	if !msg.NoFooter {
+		l.footerTags()
+	}
 	l.walk(root)
 	seen := view{pre: l.preheader(root), shown: shownClasses(root)}
 	l.hiddenContent(renderedSubject, root, seen)
@@ -193,6 +225,29 @@ func (l *linter) sender() {
 	if slices.Contains(noReplyWords, local) {
 		l.add(Finding{Code: CodeNoReplySender, Message: "the From address refuses replies; replies tell mailbox providers the message is wanted", Element: "From", Detail: l.msg.From.String()})
 	}
+}
+
+// footerTags warns of each of the footer's two merge tags the body does not use: a marketing send
+// appends the line or the address the body lacks (ADR 0255), so neither blocks. A tag counts as used
+// wherever the body's source has it, as the send decides it.
+func (l *linter) footerTags() {
+	for _, f := range FooterFindings(l.msg.Body) {
+		l.add(f)
+	}
+}
+
+// FooterFindings is the warning for each of the footer's two merge tags the source does not use
+// (ADR 0255): the footer check alone, without the rest of the lint, which is about a whole message.
+func FooterFindings(source string) []Finding {
+	used := UsedFooterTags(source)
+	var found []Finding
+	if !used.Unsubscribe {
+		found = append(found, Finding{Code: CodeMissingUnsubscribeURL, Message: "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line", Element: "body"})
+	}
+	if !used.Address {
+		found = append(found, Finding{Code: CodeMissingPostalAddress, Message: "the message has no {{ postal_address }}: the send will add the Postal address", Element: "body"})
+	}
+	return found
 }
 
 func (l *linter) add(f Finding) {
@@ -432,6 +487,5 @@ func (b *Brand) normalized() *Brand {
 	out := &Brand{}
 	out.TextColor, _ = normalizeColor(b.TextColor)
 	out.BackgroundColor, _ = normalizeColor(b.BackgroundColor)
-	out.FooterText = strings.Join(strings.FieldsFunc(b.FooterText, isFiller), " ")
 	return out
 }

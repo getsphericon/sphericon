@@ -97,7 +97,7 @@ public class TemplateResource implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("authors", (n) -> { this.setAuthors(n.getCollectionOfObjectValues(Author::createFromDiscriminatorValue)); });
         deserializerMap.put("body", (n) -> { this.setBody(n.getStringValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -105,6 +105,7 @@ public class TemplateResource implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("previewText", (n) -> { this.setPreviewText(n.getStringValue()); });
+        deserializerMap.put("purpose", (n) -> { this.setPurpose(n.getEnumValue(TemplatePurpose::forValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("style", (n) -> { this.setStyle(n.getObjectValue(MessageStyle::createFromDiscriminatorValue)); });
         deserializerMap.put("subject", (n) -> { this.setSubject(n.getStringValue()); });
@@ -134,6 +135,14 @@ public class TemplateResource implements AdditionalDataHolder, BackedModel, Pars
     @jakarta.annotation.Nullable
     public String getPreviewText() {
         return this.backingStore.get("previewText");
+    }
+    /**
+     * Gets the purpose property value. What the template is for, fixed when it was created
+     * @return a {@link TemplatePurpose}
+     */
+    @jakarta.annotation.Nullable
+    public TemplatePurpose getPurpose() {
+        return this.backingStore.get("purpose");
     }
     /**
      * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`
@@ -180,6 +189,7 @@ public class TemplateResource implements AdditionalDataHolder, BackedModel, Pars
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("name", this.getName());
         writer.writeStringValue("previewText", this.getPreviewText());
+        writer.writeEnumValue("purpose", this.getPurpose());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("style", this.getStyle());
         writer.writeStringValue("subject", this.getSubject());
@@ -249,6 +259,13 @@ public class TemplateResource implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setPreviewText(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("previewText", value);
+    }
+    /**
+     * Sets the purpose property value. What the template is for, fixed when it was created
+     * @param value Value to set for the purpose property.
+     */
+    public void setPurpose(@jakarta.annotation.Nullable final TemplatePurpose value) {
+        this.backingStore.set("purpose", value);
     }
     /**
      * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`

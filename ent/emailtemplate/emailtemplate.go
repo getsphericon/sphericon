@@ -3,10 +3,12 @@
 package emailtemplate
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 const (
@@ -26,6 +28,8 @@ const (
 	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
+	// FieldPurpose holds the string denoting the purpose field in the database.
+	FieldPurpose = "purpose"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
 	// FieldPreviewText holds the string denoting the preview_text field in the database.
@@ -76,6 +80,7 @@ var Columns = []string{
 	FieldDiscardedAt,
 	FieldRevision,
 	FieldName,
+	FieldPurpose,
 	FieldSubject,
 	FieldPreviewText,
 	FieldStyle,
@@ -114,6 +119,16 @@ var (
 	DefaultBody string
 )
 
+// PurposeValidator is a validator for the "purpose" field enum values. It is called by the builders before save.
+func PurposeValidator(pu templatepurpose.Purpose) error {
+	switch pu {
+	case "marketing", "transactional":
+		return nil
+	default:
+		return fmt.Errorf("emailtemplate: invalid enum value for purpose field: %q", pu)
+	}
+}
+
 // OrderOption defines the ordering options for the EmailTemplate queries.
 type OrderOption func(*sql.Selector)
 
@@ -150,6 +165,11 @@ func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
+}
+
+// ByPurpose orders the results by the purpose field.
+func ByPurpose(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPurpose, opts...).ToFunc()
 }
 
 // BySubject orders the results by the subject field.

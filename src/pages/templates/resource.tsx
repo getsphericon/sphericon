@@ -1,7 +1,8 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Badge, Button, Group, Radio, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
@@ -21,12 +22,19 @@ import {
   siteTemplatesGetOptions,
   siteTemplatesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { TemplatePurpose } from '../../generated/site/types.gen.ts'
+import { zTemplatePurpose } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
-import { blankTemplate, TemplateFields, templateUpdate } from './TemplateFields.tsx'
+import {
+  blankTemplate,
+  TemplateFields,
+  templateUpdate,
+  withPurposeFooter,
+} from './TemplateFields.tsx'
 import type { TemplateValues } from './TemplateFields.tsx'
 
 // The new Template's page: it starts in the Brand kit's style (ADR 0218), and a success opens its
@@ -51,6 +59,8 @@ function TemplateCreate() {
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
   const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
+  // Chosen here once, outside the form: a Template keeps its purpose (ADR 0255), so no edit form has it.
+  const [purpose, setPurpose] = useState<TemplatePurpose>('marketing')
   const form = useAppForm({
     defaultValues: blankTemplate(kit),
     validators: {
@@ -70,7 +80,7 @@ function TemplateCreate() {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: TemplateValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body: value })
+    await mutation.mutateAsync({ path: { workspaceId }, body: { ...value, purpose } })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -78,7 +88,27 @@ function TemplateCreate() {
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <TemplateFields form={form} />
+          <Radio.Group
+            label={t(($) => $.templates.purposeLabel)}
+            description={t(($) => $.templates.purposeDescription)}
+            withAsterisk
+            value={purpose}
+            onChange={(value) => {
+              // The footer is a marketing Template's alone: the choice adds or removes it and no
+              // more, what was typed stays; the editor, which reads its document once, is mounted
+              // again (its key).
+              const chosen = zTemplatePurpose.parse(value)
+              form.setFieldValue('doc', withPurposeFooter(form.getFieldValue('doc'), kit, chosen))
+              setPurpose(chosen)
+            }}
+          >
+            <Stack gap="xs">
+              {zTemplatePurpose.options.map((option) => (
+                <Radio key={option} value={option} label={t(($) => $.templates.purposes[option])} />
+              ))}
+            </Stack>
+          </Radio.Group>
+          <TemplateFields key={purpose} form={form} />
           <TemplateButtons workspaceId={workspaceId} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
@@ -136,7 +166,11 @@ function TemplateEdit() {
   return (
     <Stack>
       {/* The header names the Template and what it is (docs/standards/ui.md, "Page header"). */}
-      <PageHeader title={data.name} kind={kind} />
+      <PageHeader
+        title={data.name}
+        kind={kind}
+        rightSection={<Badge variant="light">{t(($) => $.templates.purposes[data.purpose])}</Badge>}
+      />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <TemplateFields form={form} />

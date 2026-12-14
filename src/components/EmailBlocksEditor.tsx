@@ -52,7 +52,7 @@ import { createContext, use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
-import { mergeTag } from '../utils/mergeTags.ts'
+import { mergeTag, withoutSchemeBeforeVariable } from '../utils/mergeTags.ts'
 import { PICTURE_SCHEMES } from '../utils/pictures.ts'
 import type { UploadImage } from '../utils/pictures.ts'
 import { LINK_SCHEMES, sendable } from '../utils/sendableAddress.ts'
@@ -259,6 +259,28 @@ function fitBlocks(editor: Editor, blocks: Editor['document'] = editor.document)
   }
 }
 
+// The document with every link whose whole address is `{{ unsubscribe_url }}` written as the tag
+// alone: the link toolbar prefixes `https://` to what the Member types (ADR 0218), which would break
+// it. Any other address keeps its scheme.
+function withoutSchemeBeforeVariables<T>(node: T): T {
+  if (Array.isArray(node)) {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, mapped
+    return node.map((child: unknown) => withoutSchemeBeforeVariables(child)) as T
+  }
+  if (typeof node !== 'object' || node === null) {
+    return node
+  }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, its hrefs mapped
+  return Object.fromEntries(
+    Object.entries(node).map(([key, value]) => [
+      key,
+      key === 'href' && typeof value === 'string'
+        ? withoutSchemeBeforeVariable(value)
+        : withoutSchemeBeforeVariables(value),
+    ]),
+  ) as T
+}
+
 // The inline content fitted to the schema (fitNode), or null when it is already.
 function fitContent(content: unknown[]): unknown[] | null {
   const fitted = content.flatMap((node) => fitNode(node))
@@ -347,7 +369,21 @@ function EmailFormattingToolbar() {
   )
 }
 
+// The blocks of the "/" menu a footer is written in (ADR 0255): text, headings, a divider, a picture
+// and an emoji. A footer is paragraphs with the two merge tags; the other Email blocks are a message's.
+const FOOTER_SLASH_ITEMS = [
+  'paragraph',
+  'heading',
+  'heading_2',
+  'heading_3',
+  'divider',
+  'image',
+  'emoji',
+] as const
+
 export interface EmailBlocksEditorProps {
+  // The editor of the Brand kit's footer: its "/" menu offers only the blocks a footer needs.
+  footer?: boolean
   expanded: boolean
   onCollapse: () => void
   // The message's document as stored, or null for a message with nothing written yet.
@@ -363,6 +399,7 @@ export interface EmailBlocksEditorProps {
 }
 
 export function EmailBlocksEditor({
+  footer = false,
   initial,
   onChange,
   messageStyle: style,
@@ -409,6 +446,11 @@ export function EmailBlocksEditor({
 
   const slashItems = (): DefaultReactSuggestionItem[] => {
     const items = getDefaultReactSlashMenuItems(editor)
+    if (footer) {
+      // The items carry the dictionary's titles, which name them.
+      const titles = new Set(FOOTER_SLASH_ITEMS.map((key) => dictionary.slash_menu[key].title))
+      return items.filter((item) => titles.has(item.title))
+    }
     // The Button is one of BlockNote's basic blocks. The menu heads each run of one group's items,
     // so it goes right after the last of them, not at the end under a second heading.
     const basic = dictionary.slash_menu.paragraph.group
@@ -461,7 +503,7 @@ export function EmailBlocksEditor({
             slashMenu={false}
             sideMenu={false}
             formattingToolbar={false}
-            onChange={() => onChange(editor.document)}
+            onChange={() => onChange(withoutSchemeBeforeVariables(editor.document))}
           >
             <SideMenuController />
             <FormattingToolbarController formattingToolbar={EmailFormattingToolbar} />

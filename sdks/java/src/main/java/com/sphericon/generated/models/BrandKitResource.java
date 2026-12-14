@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The Workspace&apos;s Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
+ * The Workspace&apos;s Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable {
@@ -99,18 +99,28 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("buttonTextColor");
     }
     /**
+     * Gets the defaultFooter property value. The default footer, in the Instance&apos;s language: what `footer` is while none is set, and what a save restores it to
+     * @return a {@link java.util.List<EmailBlock>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<EmailBlock> getDefaultFooter() {
+        return this.backingStore.get("defaultFooter");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
         deserializerMap.put("accentColor", (n) -> { this.setAccentColor(n.getStringValue()); });
         deserializerMap.put("backgroundColor", (n) -> { this.setBackgroundColor(n.getStringValue()); });
         deserializerMap.put("bodyFont", (n) -> { this.setBodyFont(n.getStringValue()); });
         deserializerMap.put("buttonRadius", (n) -> { this.setButtonRadius(n.getIntegerValue()); });
         deserializerMap.put("buttonTextColor", (n) -> { this.setButtonTextColor(n.getStringValue()); });
-        deserializerMap.put("footerText", (n) -> { this.setFooterText(n.getStringValue()); });
+        deserializerMap.put("defaultFooter", (n) -> { this.setDefaultFooter(n.getCollectionOfObjectValues(EmailBlock::createFromDiscriminatorValue)); });
+        deserializerMap.put("footer", (n) -> { this.setFooter(n.getCollectionOfObjectValues(EmailBlock::createFromDiscriminatorValue)); });
+        deserializerMap.put("footerWarnings", (n) -> { this.setFooterWarnings(n.getCollectionOfObjectValues(LintFinding::createFromDiscriminatorValue)); });
         deserializerMap.put("headingFont", (n) -> { this.setHeadingFont(n.getStringValue()); });
         deserializerMap.put("logoUrl", (n) -> { this.setLogoUrl(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
@@ -121,12 +131,20 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         return deserializerMap;
     }
     /**
-     * Gets the footerText property value. Plain text printed under the starter messages, at most 500 characters; empty for none
-     * @return a {@link String}
+     * Gets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * @return a {@link java.util.List<EmailBlock>}
      */
     @jakarta.annotation.Nullable
-    public String getFooterText() {
-        return this.backingStore.get("footerText");
+    public java.util.List<EmailBlock> getFooter() {
+        return this.backingStore.get("footer");
+    }
+    /**
+     * Gets the footerWarnings property value. The lint&apos;s warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+     * @return a {@link java.util.List<LintFinding>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<LintFinding> getFooterWarnings() {
+        return this.backingStore.get("footerWarnings");
     }
     /**
      * Gets the headingFont property value. Font of headings: a CSS font-family list of web-safe families
@@ -195,7 +213,9 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         writer.writeStringValue("bodyFont", this.getBodyFont());
         writer.writeIntegerValue("buttonRadius", this.getButtonRadius());
         writer.writeStringValue("buttonTextColor", this.getButtonTextColor());
-        writer.writeStringValue("footerText", this.getFooterText());
+        writer.writeCollectionOfObjectValues("defaultFooter", this.getDefaultFooter());
+        writer.writeCollectionOfObjectValues("footer", this.getFooter());
+        writer.writeCollectionOfObjectValues("footerWarnings", this.getFooterWarnings());
         writer.writeStringValue("headingFont", this.getHeadingFont());
         writer.writeStringValue("logoUrl", this.getLogoUrl());
         writer.writeIntegerValue("revision", this.getRevision());
@@ -256,11 +276,25 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("buttonTextColor", value);
     }
     /**
-     * Sets the footerText property value. Plain text printed under the starter messages, at most 500 characters; empty for none
-     * @param value Value to set for the footerText property.
+     * Sets the defaultFooter property value. The default footer, in the Instance&apos;s language: what `footer` is while none is set, and what a save restores it to
+     * @param value Value to set for the defaultFooter property.
      */
-    public void setFooterText(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("footerText", value);
+    public void setDefaultFooter(@jakarta.annotation.Nullable final java.util.List<EmailBlock> value) {
+        this.backingStore.set("defaultFooter", value);
+    }
+    /**
+     * Sets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * @param value Value to set for the footer property.
+     */
+    public void setFooter(@jakarta.annotation.Nullable final java.util.List<EmailBlock> value) {
+        this.backingStore.set("footer", value);
+    }
+    /**
+     * Sets the footerWarnings property value. The lint&apos;s warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+     * @param value Value to set for the footerWarnings property.
+     */
+    public void setFooterWarnings(@jakarta.annotation.Nullable final java.util.List<LintFinding> value) {
+        this.backingStore.set("footerWarnings", value);
     }
     /**
      * Sets the headingFont property value. Font of headings: a CSS font-family list of web-safe families

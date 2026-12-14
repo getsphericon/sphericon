@@ -25,7 +25,9 @@ func brandedKit() brandkits.Kit {
 	k.WebsiteURL = "https://acme.co/shop"
 	k.ButtonTextColor = "#fefefe"
 	k.ButtonRadius = 12
-	k.FooterText = "Acme Inc, 1 Main St"
+	k.Footer = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Acme Inc, 1 Main St","styles":{}}]},` +
+		`{"type":"paragraph","content":[{"type":"link","href":"{{ unsubscribe_url }}","content":[{"type":"text","text":"Leave","styles":{}}]},` +
+		`{"type":"variable","props":{"name":"postal_address"}}]}]`)
 	return k
 }
 
@@ -54,6 +56,8 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: body, Brand: brandedKit().Brand()})
 			require.NoError(t, report.Error)
 			codes := lo.Map(report.Warnings, func(w emailrender.Finding, _ int) emailrender.Code { return w.Code })
+			assert.NotContains(t, codes, emailrender.CodeMissingUnsubscribeURL, "the starter's footer links the unsubscribe URL")
+			assert.NotContains(t, codes, emailrender.CodeMissingPostalAddress, "and prints the Postal address")
 			assert.Subset(t, []emailrender.Code{emailrender.CodeLowContrast}, codes,
 				"a starter is made of its own Brand kit: only the test kit's orange button can warn")
 			for _, brand := range []string{
@@ -98,12 +102,27 @@ func TestStartersAreWrittenInEmailBlocksWithTheKitsStyle(t *testing.T) {
 	var doc []block
 	require.NoError(t, json.Unmarshal(welcome.Doc, &doc))
 	types := lo.Map(doc, func(b block, _ int) string { return b.Type })
-	assert.Equal(t, []string{"image", "heading", "paragraph", "button", "divider", "paragraph"}, types)
+	assert.Equal(t, []string{"image", "heading", "paragraph", "button", "paragraph", "paragraph"}, types, "the kit's footer follows the body, with no divider")
 	assert.Equal(t, "https://cdn.acme.co/logo.png", doc[0].Props["url"])
 	variables := lo.FilterMap(doc[1].Content, func(c inline, _ int) (any, bool) { return c.Props["name"], c.Type == "variable" })
 	assert.Equal(t, []any{"first_name"}, variables, "the heading greets by a variable, not by Liquid typed as text")
 	assert.Equal(t, "https://acme.co/shop", doc[3].Props["url"])
-	assert.Equal(t, "Acme Inc, 1 Main St", doc[5].Content[0].Text)
+	assert.Equal(t, "Acme Inc, 1 Main St", doc[4].Content[0].Text, "the kit's footer, copied")
+	assert.Equal(t, "link", doc[5].Content[0].Type)
+	assert.Equal(t, "postal_address", doc[5].Content[1].Props["name"])
+}
+
+// A kit with no footer gives the starters the default: the unsubscribe sentence with its link and
+// the address, as paragraphs.
+func TestStartersOfAKitWithNoFooterCarryTheDefaultFooter(t *testing.T) {
+	for _, s := range brandkits.Starters(brandkits.Defaults()) {
+		var doc []block
+		require.NoError(t, json.Unmarshal(s.Doc, &doc))
+		tail := doc[len(doc)-2:]
+		assert.Equal(t, []string{"paragraph", "paragraph"}, lo.Map(tail, func(b block, _ int) string { return b.Type }), s.Name)
+		assert.Contains(t, string(s.Doc), `"href":"{{ unsubscribe_url }}"`, s.Name)
+		assert.Contains(t, string(s.Doc), `"name":"postal_address"`, s.Name)
+	}
 }
 
 // ADR 0188: a check that fires on what the app itself produces is wrong. No starter holds hidden
@@ -122,6 +141,7 @@ func TestStartersPassTheContentChecks(t *testing.T) {
 				for _, code := range []emailrender.Code{
 					emailrender.CodeHiddenText, emailrender.CodeHiddenCharacters,
 					emailrender.CodeImagesOnly, emailrender.CodeInsecureURL, emailrender.CodeURLShortener,
+					emailrender.CodeMissingUnsubscribeURL, emailrender.CodeMissingPostalAddress,
 				} {
 					assert.NotContains(t, codes, code)
 				}
@@ -140,5 +160,5 @@ func TestStartersWithoutALogoOrFooterOmitThem(t *testing.T) {
 		assert.NotContains(t, body, "<img", s.Name)
 	}
 	welcome := brandkits.Starters(brandkits.Defaults())[0]
-	assert.NotContains(t, string(welcome.Doc), `"divider"`, "no footer, so no rule above it")
+	assert.NotContains(t, string(welcome.Doc), `"divider"`, "no rule above the footer")
 }

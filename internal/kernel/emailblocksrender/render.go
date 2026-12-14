@@ -74,10 +74,51 @@ func Render(doc []byte, style emailblocks.Style, previewText string) (string, er
 	r := renderer{style: style}
 	var rows strings.Builder
 	for _, group := range groupLists(blocks) {
-		fmt.Fprintf(&rows, `<tr><td style="padding:0 %dpx;font-family:%s;color:%s;font-size:16px;line-height:1.5">%s</td></tr>`+"\n",
-			sidePadding, style.BodyFont, style.TextColor, r.group(group, width-2*sidePadding))
+		fmt.Fprintf(&rows, `<tr><td style="%s">%s</td></tr>`+"\n",
+			rowStyle(style), r.group(group, width-2*sidePadding))
 	}
 	return fmt.Sprintf(page, style.BackgroundColor, preheader(previewText), width, rows.String()), nil
+}
+
+// rowStyle is the style of a row's cell: the message's body style, the one every ordinary block
+// inherits.
+func rowStyle(style emailblocks.Style) string {
+	return fmt.Sprintf("padding:0 %dpx;font-family:%s;color:%s;font-size:16px;line-height:1.5", sidePadding, style.BodyFont, style.TextColor)
+}
+
+// paragraph is an ordinary paragraph of the renderer holding markup, already escaped.
+func paragraph(markup string) string {
+	return `<p style="margin:0 0 12px">` + markup + `</p>`
+}
+
+// rowsEnd is what follows the last row of a rendered body.
+const rowsEnd = "</table>\n<!--[if mso]>"
+
+// AppendParagraphs is a rendered body with one paragraph per markup (escaped by the caller) added
+// as its last rows, each as an ordinary paragraph of the renderer in the style of the body's own
+// rows: its fonts and colors, its width and padding. A body that is no render of this package (no
+// row to take the style from) gets the paragraphs after it, in the style of the surroundings.
+func AppendParagraphs(body string, markups ...string) string {
+	if len(markups) == 0 {
+		return body
+	}
+	var plain, rows strings.Builder
+	cell := ""
+	const open = `<tr><td style="`
+	if i := strings.Index(body, open+"padding:0 "); i >= 0 {
+		if style, _, ok := strings.Cut(body[i+len(open):], `"`); ok {
+			cell = style
+		}
+	}
+	for _, m := range markups {
+		plain.WriteString(paragraph(m))
+		fmt.Fprintf(&rows, `<tr><td style="%s">%s</td></tr>`+"\n", cell, paragraph(m))
+	}
+	end := strings.LastIndex(body, rowsEnd)
+	if cell == "" || end < 0 {
+		return body + plain.String()
+	}
+	return body[:end] + rows.String() + body[end:]
 }
 
 // page is the HTML document around the rows: background, preheader, width, rows.

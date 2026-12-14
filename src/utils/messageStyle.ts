@@ -1,6 +1,6 @@
 import { pick } from 'es-toolkit'
 
-import type { BrandKitResource, MessageStyle } from '../generated/site/types.gen.ts'
+import type { MessageStyle } from '../generated/site/types.gen.ts'
 
 // The style of a form's shape before it holds a message (a `withForm` part's default values): no
 // message is ever saved in it, since every form starts from a read message or the Brand kit's.
@@ -15,7 +15,7 @@ export const BLANK_STYLE: MessageStyle = {
 }
 
 // The style a new message starts with: the Brand kit's, copied into it (ADR 0218).
-export function brandStyle(kit: BrandKitResource): MessageStyle {
+export function brandStyle(kit: MessageStyle): MessageStyle {
   return pick(kit, [
     'backgroundColor',
     'textColor',

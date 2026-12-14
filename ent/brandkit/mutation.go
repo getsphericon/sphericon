@@ -4,6 +4,7 @@ package brandkit
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -30,7 +31,8 @@ type Mutation struct {
 	button_text_color *string
 	button_radius     *int
 	addbutton_radius  *int
-	footer_text       *string
+	footer            *json.RawMessage
+	appendfooter      json.RawMessage
 	clearedFields     map[string]struct{}
 	workspace         *int64
 	clearedworkspace  bool
@@ -338,23 +340,52 @@ func (m *Mutation) ResetButtonRadius() {
 	m.addbutton_radius = nil
 }
 
-// SetFooterText sets the "footer_text" field.
-func (m *Mutation) SetFooterText(s string) {
-	m.footer_text = &s
+// SetFooter sets the "footer" field.
+func (m *Mutation) SetFooter(jm json.RawMessage) {
+	m.footer = &jm
+	m.appendfooter = nil
 }
 
-// FooterText returns the value of the "footer_text" field in the mutation.
-func (m *Mutation) FooterText() (r string, exists bool) {
-	v := m.footer_text
+// Footer returns the value of the "footer" field in the mutation.
+func (m *Mutation) Footer() (r json.RawMessage, exists bool) {
+	v := m.footer
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetFooterText resets all changes to the "footer_text" field.
-func (m *Mutation) ResetFooterText() {
-	m.footer_text = nil
+// AppendFooter adds jm to the "footer" field.
+func (m *Mutation) AppendFooter(jm json.RawMessage) {
+	m.appendfooter = append(m.appendfooter, jm...)
+}
+
+// AppendedFooter returns the list of values that were appended to the "footer" field in this mutation.
+func (m *Mutation) AppendedFooter() (json.RawMessage, bool) {
+	if len(m.appendfooter) == 0 {
+		return nil, false
+	}
+	return m.appendfooter, true
+}
+
+// ClearFooter clears the value of the "footer" field.
+func (m *Mutation) ClearFooter() {
+	m.footer = nil
+	m.appendfooter = nil
+	m.clearedFields[FieldFooter] = struct{}{}
+}
+
+// FooterCleared returns if the "footer" field was cleared in this mutation.
+func (m *Mutation) FooterCleared() bool {
+	_, ok := m.clearedFields[FieldFooter]
+	return ok
+}
+
+// ResetFooter resets all changes to the "footer" field.
+func (m *Mutation) ResetFooter() {
+	m.footer = nil
+	m.appendfooter = nil
+	delete(m.clearedFields, FieldFooter)
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -458,8 +489,8 @@ func (m *Mutation) Fields() []string {
 	if m.button_radius != nil {
 		fields = append(fields, FieldButtonRadius)
 	}
-	if m.footer_text != nil {
-		fields = append(fields, FieldFooterText)
+	if m.footer != nil {
+		fields = append(fields, FieldFooter)
 	}
 	return fields
 }
@@ -495,8 +526,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ButtonTextColor()
 	case FieldButtonRadius:
 		return m.ButtonRadius()
-	case FieldFooterText:
-		return m.FooterText()
+	case FieldFooter:
+		return m.Footer()
 	}
 	return nil, false
 }
@@ -604,12 +635,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetButtonRadius(v)
 		return nil
-	case FieldFooterText:
-		v, ok := value.(string)
+	case FieldFooter:
+		v, ok := value.(json.RawMessage)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetFooterText(v)
+		m.SetFooter(v)
 		return nil
 	}
 	return fmt.Errorf("unknown BrandKit field %s", name)
@@ -667,7 +698,11 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldFooter) {
+		fields = append(fields, FieldFooter)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -680,6 +715,11 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldFooter:
+		m.ClearFooter()
+		return nil
+	}
 	return fmt.Errorf("unknown BrandKit nullable field %s", name)
 }
 
@@ -726,8 +766,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldButtonRadius:
 		m.ResetButtonRadius()
 		return nil
-	case FieldFooterText:
-		m.ResetFooterText()
+	case FieldFooter:
+		m.ResetFooter()
 		return nil
 	}
 	return fmt.Errorf("unknown BrandKit field %s", name)

@@ -115,6 +115,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/jackc/pgerrcode"
@@ -14419,23 +14420,13 @@ func (x *BrandKitScopedCreate) SetButtonRadius(v int) *BrandKitScopedCreate {
 
 const RoleOf_BrandKitScopedCreate_SetButtonRadius = RoleStep
 
-// SetFooterText sets the "footer_text" field.
-func (x *BrandKitScopedCreate) SetFooterText(v string) *BrandKitScopedCreate {
-	x.set = append(x.set, func(b *BrandKitCreate) { b.SetFooterText(v) })
+// SetFooter sets the "footer" field.
+func (x *BrandKitScopedCreate) SetFooter(v json.RawMessage) *BrandKitScopedCreate {
+	x.set = append(x.set, func(b *BrandKitCreate) { b.SetFooter(v) })
 	return x
 }
 
-const RoleOf_BrandKitScopedCreate_SetFooterText = RoleStep
-
-// SetNillableFooterText sets the "footer_text" field if the given value is not nil.
-func (x *BrandKitScopedCreate) SetNillableFooterText(v *string) *BrandKitScopedCreate {
-	if v != nil {
-		x.SetFooterText(*v)
-	}
-	return x
-}
-
-const RoleOf_BrandKitScopedCreate_SetNillableFooterText = RoleStep
+const RoleOf_BrandKitScopedCreate_SetFooter = RoleStep
 
 const (
 	TypeOf_BrandKitScopedCreate                        = TypeScopedCreate
@@ -14738,21 +14729,29 @@ func (u *BrandKitScopedUpsert) UpdateButtonRadius() *BrandKitScopedUpsert {
 
 const RoleOf_BrandKitScopedUpsert_UpdateButtonRadius = RoleStep
 
-// SetFooterText sets the "footer_text" field.
-func (u *BrandKitScopedUpsert) SetFooterText(v string) *BrandKitScopedUpsert {
-	u.u.Set(brandkit.FieldFooterText, v)
+// SetFooter sets the "footer" field.
+func (u *BrandKitScopedUpsert) SetFooter(v json.RawMessage) *BrandKitScopedUpsert {
+	u.u.Set(brandkit.FieldFooter, v)
 	return u
 }
 
-const RoleOf_BrandKitScopedUpsert_SetFooterText = RoleStep
+const RoleOf_BrandKitScopedUpsert_SetFooter = RoleStep
 
-// UpdateFooterText sets the "footer_text" field to the value that was provided on create.
-func (u *BrandKitScopedUpsert) UpdateFooterText() *BrandKitScopedUpsert {
-	u.u.SetExcluded(brandkit.FieldFooterText)
+// UpdateFooter sets the "footer" field to the value that was provided on create.
+func (u *BrandKitScopedUpsert) UpdateFooter() *BrandKitScopedUpsert {
+	u.u.SetExcluded(brandkit.FieldFooter)
 	return u
 }
 
-const RoleOf_BrandKitScopedUpsert_UpdateFooterText = RoleStep
+const RoleOf_BrandKitScopedUpsert_UpdateFooter = RoleStep
+
+// ClearFooter clears the value of the "footer" field.
+func (u *BrandKitScopedUpsert) ClearFooter() *BrandKitScopedUpsert {
+	u.u.SetNull(brandkit.FieldFooter)
+	return u
+}
+
+const RoleOf_BrandKitScopedUpsert_ClearFooter = RoleStep
 
 // BrandKitScopedUpsertOne is the "upsert" of one BrandKit: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -15221,23 +15220,29 @@ func (x *BrandKitScopedUpdateOne) AddButtonRadius(v int) *BrandKitScopedUpdateOn
 
 const RoleOf_BrandKitScopedUpdateOne_AddButtonRadius = RoleStep
 
-// SetFooterText sets the "footer_text" field.
-func (x *BrandKitScopedUpdateOne) SetFooterText(v string) *BrandKitScopedUpdateOne {
-	x.set = append(x.set, func(b *BrandKitUpdateOne) { b.SetFooterText(v) })
+// SetFooter sets the "footer" field.
+func (x *BrandKitScopedUpdateOne) SetFooter(v json.RawMessage) *BrandKitScopedUpdateOne {
+	x.set = append(x.set, func(b *BrandKitUpdateOne) { b.SetFooter(v) })
 	return x
 }
 
-const RoleOf_BrandKitScopedUpdateOne_SetFooterText = RoleStep
+const RoleOf_BrandKitScopedUpdateOne_SetFooter = RoleStep
 
-// SetNillableFooterText sets the "footer_text" field if the given value is not nil.
-func (x *BrandKitScopedUpdateOne) SetNillableFooterText(v *string) *BrandKitScopedUpdateOne {
-	if v != nil {
-		x.SetFooterText(*v)
-	}
+// AppendFooter appends value to the "footer" field.
+func (x *BrandKitScopedUpdateOne) AppendFooter(v json.RawMessage) *BrandKitScopedUpdateOne {
+	x.set = append(x.set, func(b *BrandKitUpdateOne) { b.AppendFooter(v) })
 	return x
 }
 
-const RoleOf_BrandKitScopedUpdateOne_SetNillableFooterText = RoleStep
+const RoleOf_BrandKitScopedUpdateOne_AppendFooter = RoleStep
+
+// ClearFooter clears the value of the "footer" field.
+func (x *BrandKitScopedUpdateOne) ClearFooter() *BrandKitScopedUpdateOne {
+	x.set = append(x.set, func(b *BrandKitUpdateOne) { b.ClearFooter() })
+	return x
+}
+
+const RoleOf_BrandKitScopedUpdateOne_ClearFooter = RoleStep
 
 // Save updates the BrandKit.
 func (x *BrandKitScopedUpdateOne) Save(ctx context.Context) (*BrandKit, error) {
@@ -15508,23 +15513,29 @@ func (x *BrandKitScopedUpdate) AddButtonRadius(v int) *BrandKitScopedUpdate {
 
 const RoleOf_BrandKitScopedUpdate_AddButtonRadius = RoleStep
 
-// SetFooterText sets the "footer_text" field.
-func (x *BrandKitScopedUpdate) SetFooterText(v string) *BrandKitScopedUpdate {
-	x.set = append(x.set, func(b *BrandKitUpdate) { b.SetFooterText(v) })
+// SetFooter sets the "footer" field.
+func (x *BrandKitScopedUpdate) SetFooter(v json.RawMessage) *BrandKitScopedUpdate {
+	x.set = append(x.set, func(b *BrandKitUpdate) { b.SetFooter(v) })
 	return x
 }
 
-const RoleOf_BrandKitScopedUpdate_SetFooterText = RoleStep
+const RoleOf_BrandKitScopedUpdate_SetFooter = RoleStep
 
-// SetNillableFooterText sets the "footer_text" field if the given value is not nil.
-func (x *BrandKitScopedUpdate) SetNillableFooterText(v *string) *BrandKitScopedUpdate {
-	if v != nil {
-		x.SetFooterText(*v)
-	}
+// AppendFooter appends value to the "footer" field.
+func (x *BrandKitScopedUpdate) AppendFooter(v json.RawMessage) *BrandKitScopedUpdate {
+	x.set = append(x.set, func(b *BrandKitUpdate) { b.AppendFooter(v) })
 	return x
 }
 
-const RoleOf_BrandKitScopedUpdate_SetNillableFooterText = RoleStep
+const RoleOf_BrandKitScopedUpdate_AppendFooter = RoleStep
+
+// ClearFooter clears the value of the "footer" field.
+func (x *BrandKitScopedUpdate) ClearFooter() *BrandKitScopedUpdate {
+	x.set = append(x.set, func(b *BrandKitUpdate) { b.ClearFooter() })
+	return x
+}
+
+const RoleOf_BrandKitScopedUpdate_ClearFooter = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *BrandKitScopedUpdate) build(s *Scoped) *BrandKitUpdate {
@@ -34211,6 +34222,14 @@ func (x *EmailTemplateScopedCreate) SetName(v string) *EmailTemplateScopedCreate
 }
 
 const RoleOf_EmailTemplateScopedCreate_SetName = RoleStep
+
+// SetPurpose sets the "purpose" field.
+func (x *EmailTemplateScopedCreate) SetPurpose(v templatepurpose.Purpose) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetPurpose(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetPurpose = RoleStep
 
 // SetSubject sets the "subject" field.
 func (x *EmailTemplateScopedCreate) SetSubject(v string) *EmailTemplateScopedCreate {

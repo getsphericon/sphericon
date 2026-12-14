@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // Domain errors. Callers match with errors.Is.
@@ -36,6 +37,39 @@ var (
 	// someone wrote it since the client read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("templates: template changed since it was read", i18n.ErrorsTemplateRevisionChanged).Coded(validation.CodeRevisionChanged)
 )
+
+// ErrPurposeUnknown is a Template created with a purpose that is neither marketing nor
+// transactional (ADR 0255): the purpose has no default, so none is assumed for it.
+var ErrPurposeUnknown = validation.RefuseField(fieldname.Purpose, "templates: unknown purpose", i18n.ErrorsTemplatePurposeUnknown)
+
+// footerTagRefused is a footer tag a transactional Template holds in the field named (ADR 0255): it
+// has no Sending source and no footer.
+func footerTagRefused(field string) error {
+	return validation.RefuseField(field, "templates: a transactional template cannot use the footer's tags", i18n.ErrorsTransactionalTemplateFooterTag)
+}
+
+// refuseFooterTags refuses a transactional Template whose subject, preview text or document uses
+// {{ unsubscribe_url }} or {{ postal_address }}, each field that does on its own (ADR 0255). A
+// marketing Template is never refused.
+func refuseFooterTags(purpose templatepurpose.Purpose, w emailrender.Written) error {
+	if purpose != templatepurpose.Transactional {
+		return nil
+	}
+	uses := func(text string) bool {
+		return emailrender.UsedFooterTags(text).Any()
+	}
+	var refusals []error
+	if w.Subject != nil && uses(*w.Subject) {
+		refusals = append(refusals, footerTagRefused(fieldname.Subject))
+	}
+	if uses(w.PreviewText) {
+		refusals = append(refusals, footerTagRefused(fieldname.PreviewText))
+	}
+	if uses(string(w.Doc)) {
+		refusals = append(refusals, footerTagRefused(fieldname.Doc))
+	}
+	return validation.Fields(refusals...)
+}
 
 // Module holds no Workspace state: every call receives the Workspace-scoped client (ADR 0017).
 // It builds the Brand kit module, whose style a Template made without one takes and whose
@@ -115,7 +149,9 @@ func lintWith(kit brandkits.Kit, msg emailrender.Message) emailrender.Report {
 
 // CreateInput is a new Template; a nil Subject keeps its default.
 type CreateInput struct {
-	Name    string
+	Name string
+	// Purpose is what the Template is for, fixed from now on (ADR 0255).
+	Purpose templatepurpose.Purpose
 	Subject *string
 	// PreviewText is the line an inbox shows after the subject; "" for none.
 	PreviewText string
@@ -141,23 +177,34 @@ type UpdateInput struct {
 	Doc         patch.Field[json.RawMessage]
 }
 
+// ListFilter narrows a list of Templates: by text in the name or subject, and by the purposes the
+// Templates were made for (every purpose for none).
+type ListFilter struct {
+	Search   string
+	Purposes []templatepurpose.Purpose
+}
+
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
 // catalogue).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.EmailTemplate], error) {
-	return pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(emailtemplate.FieldID)))
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, in ListFilter) (pagination.Page[*ent.EmailTemplate], error) {
+	return pagination.List(ctx, p, listQuery(s, in).Order(ent.Asc(emailtemplate.FieldID)))
 }
 
 // Page returns one page of the Workspace's Templates with their authors, newest first with the id
 // as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.EmailTemplate], error) {
-	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, in ListFilter) (pagination.NewestPage[*ent.EmailTemplate], error) {
+	return pagination.ReadNewest(ctx, listQuery(s, in), p, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
-// listQuery is the Templates a search lets through, with their authors.
-func listQuery(s *ent.Scoped, search string) *ent.EmailTemplateQuery {
+// listQuery is the Templates a search and the purposes let through (every purpose for none), with their
+// authors.
+func listQuery(s *ent.Scoped, in ListFilter) *ent.EmailTemplateQuery {
 	q := s.EmailTemplate().Query()
-	if search != "" {
-		q.Where(emailtemplate.Or(emailtemplate.NameContainsFold(search), emailtemplate.SubjectContainsFold(search)))
+	if len(in.Purposes) > 0 {
+		q.Where(emailtemplate.PurposeIn(in.Purposes...))
+	}
+	if in.Search != "" {
+		q.Where(emailtemplate.Or(emailtemplate.NameContainsFold(in.Search), emailtemplate.SubjectContainsFold(in.Search)))
 	}
 	return q.WithAuthors(ent.EmailTemplateAuthorsEarliestFirst)
 }
@@ -173,6 +220,9 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTe
 // content (emailrender.Build), which refuses a document or style that does not fit the Email blocks
 // with every reason.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.EmailTemplate, error) {
+	if !in.Purpose.Valid() {
+		return nil, ErrPurposeUnknown
+	}
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
@@ -182,7 +232,10 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		return nil, err
 	}
 	written := emailrender.Written{Subject: in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc}
-	tpl, err := create(ctx, s, name, written)
+	if err := refuseFooterTags(in.Purpose, written); err != nil {
+		return nil, err
+	}
+	tpl, err := create(ctx, s, name, in.Purpose, written)
 	if err != nil {
 		return nil, err
 	}
@@ -197,18 +250,19 @@ func (m *Module) CreateStarter(ctx context.Context, s *ent.Scoped, starter brand
 	if err != nil {
 		return nil, err
 	}
-	return create(ctx, s.WithAuthor(ent.Author{}), name, emailrender.Written{
+	return create(ctx, s.WithAuthor(ent.Author{}), name, templatepurpose.Marketing, emailrender.Written{
 		Subject: &starter.Subject, Style: starter.Style, Doc: starter.Doc,
 	})
 }
 
-func create(ctx context.Context, s *ent.Scoped, name string, w emailrender.Written) (*ent.EmailTemplate, error) {
+func create(ctx context.Context, s *ent.Scoped, name string, purpose templatepurpose.Purpose, w emailrender.Written) (*ent.EmailTemplate, error) {
 	body, err := emailrender.Build(w)
 	if err != nil {
 		return nil, err
 	}
 	q := s.EmailTemplate().Create().
 		SetName(name).
+		SetPurpose(purpose).
 		SetNillableSubject(w.Subject).
 		SetPreviewText(w.PreviewText).
 		SetStyle(w.Style).
@@ -237,11 +291,14 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		SetNillableName(name.Ptr())
 	content := emailrender.ContentPatch{Subject: in.Subject, PreviewText: in.PreviewText, Style: in.Style, Doc: in.Doc}
 	if content.Changes() {
-		stored, err := storedContent(ctx, s, id)
+		stored, purpose, err := storedContent(ctx, s, id)
 		if err != nil {
 			return nil, err
 		}
 		written := content.Over(stored)
+		if err := refuseFooterTags(purpose, written); err != nil {
+			return nil, err
+		}
 		body, err := emailrender.Build(written)
 		if err != nil {
 			return nil, err
@@ -261,16 +318,16 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	return m.Get(ctx, s, tpl.ID)
 }
 
-// storedContent is the content the Template id holds, read without its authors or its body, which
-// an edit of the content renders again.
-func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, error) {
+// storedContent is the content the Template id holds and its purpose, read without its authors or
+// its body, which an edit of the content renders again.
+func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, templatepurpose.Purpose, error) {
 	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).
-		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc).
+		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc, emailtemplate.FieldPurpose).
 		Only(ctx)
 	if err != nil {
-		return emailrender.Written{}, db.NotFoundAs(err, ErrNotFound)
+		return emailrender.Written{}, "", db.NotFoundAs(err, ErrNotFound)
 	}
-	return emailrender.Written{Subject: &tpl.Subject, PreviewText: tpl.PreviewText, Style: tpl.Style, Doc: tpl.Doc}, nil
+	return emailrender.Written{Subject: &tpl.Subject, PreviewText: tpl.PreviewText, Style: tpl.Style, Doc: tpl.Doc}, tpl.Purpose, nil
 }
 
 // The unique constraint of the Template's authors (ADR 0106): no client can break it.

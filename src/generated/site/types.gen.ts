@@ -1673,7 +1673,7 @@ export type BranchUnknownPathResult = {
 };
 
 /**
- * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).
  * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
  * its colors, fonts and button style.
  * Its values are copied into a message when the message is authored, so saving it never changes a
@@ -1721,9 +1721,17 @@ export type BrandKitResource = {
    */
   buttonRadius: number;
   /**
-   * Plain text printed under the starter messages, at most 500 characters; empty for none
+   * The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
    */
-  footerText: string;
+  footer: Array<EmailBlock>;
+  /**
+   * The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+   */
+  footerWarnings: Array<LintFinding>;
+  /**
+   * The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to
+   */
+  defaultFooter: Array<EmailBlock>;
   /**
    * When the Brand kit was last saved; null while it is not saved
    */
@@ -3869,6 +3877,10 @@ export type CreateTemplateInput = {
    */
   name: Name;
   /**
+   * What the template is for; it cannot be changed afterwards
+   */
+  purpose: TemplatePurpose;
+  /**
    * Default subject line
    */
   subject?: string;
@@ -5945,7 +5957,9 @@ export const LintCode = {
   HIDDEN_CHARACTERS: 'hidden_characters',
   IMAGES_ONLY: 'images_only',
   INSECURE_URL: 'insecure_url',
-  URL_SHORTENER: 'url_shortener'
+  URL_SHORTENER: 'url_shortener',
+  MISSING_UNSUBSCRIBE_URL: 'missing_unsubscribe_url',
+  MISSING_POSTAL_ADDRESS: 'missing_postal_address'
 } as const;
 
 /**
@@ -11255,6 +11269,10 @@ export type SiteCreateTemplateInput = {
    */
   name: Name;
   /**
+   * What the template is for; it cannot be changed afterwards
+   */
+  purpose: TemplatePurpose;
+  /**
    * Default subject line
    */
   subject?: string;
@@ -11770,6 +11788,10 @@ export type SiteEmailTemplateResource = {
    * Template name
    */
   name: string;
+  /**
+   * What the template is for, fixed when it was created
+   */
+  purpose: TemplatePurpose;
   /**
    * Default subject line
    */
@@ -13870,13 +13892,21 @@ export type SiteSaveBrandKitInput = {
    */
   buttonRadius: number;
   /**
-   * Plain text printed under the starter messages, at most 500 characters; empty for none
+   * The footer a new message starts with, as paragraphs of Email blocks (ADR 0255): the server checks it as a message's `doc` and refuses an invalid one on this field. Empty for none: the Workspace then has the default footer
    */
-  footerText: string;
+  footer: Array<EmailBlock>;
   /**
    * The resource's `saved` as read: taken and ignored
    */
   saved?: unknown;
+  /**
+   * The resource's `footerWarnings` as read: taken and ignored
+   */
+  footerWarnings?: unknown;
+  /**
+   * The resource's `defaultFooter` as read: taken and ignored
+   */
+  defaultFooter?: unknown;
   /**
    * The resource's `updatedAt` as read: taken and ignored
    */
@@ -16577,6 +16607,10 @@ export type SiteUpdateTemplateInput = {
    */
   id?: unknown;
   /**
+   * The resource's `purpose` as read: taken and ignored
+   */
+  purpose?: unknown;
+  /**
    * The resource's `body` as read: taken and ignored
    */
   body?: unknown;
@@ -18162,6 +18196,16 @@ export type TelegramStepInput = {
 };
 
 /**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export const TemplatePurpose = { MARKETING: 'marketing', TRANSACTIONAL: 'transactional' } as const;
+
+/**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export type TemplatePurpose = typeof TemplatePurpose[keyof typeof TemplatePurpose];
+
+/**
  * What the Test send of an email broadcast did
  */
 export type TestSendEmailBroadcastResult = {
@@ -19733,6 +19777,16 @@ export type SiteSuppressionResourceKeyWorkspaceId = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteSuppressionResourceParentKey = EntityId;
+
+/**
+ * Keeps the templates made for any of these purposes; every purpose when absent
+ */
+export type SiteTemplatesListFilterPurpose = Array<TemplatePurpose>;
+
+/**
+ * Text contained in the name or identifying text of a record
+ */
+export type SiteTemplatesListFilterSearch = string;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -29115,6 +29169,10 @@ export type SiteTemplatesListData = {
      * Text contained in the name or identifying text of a record
      */
     search?: string;
+    /**
+     * Keeps the templates made for any of these purposes; every purpose when absent
+     */
+    purpose?: Array<TemplatePurpose>;
   };
   url: '/workspaces/{workspaceId}/templates';
 };

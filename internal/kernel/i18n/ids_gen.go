@@ -17,6 +17,9 @@ var (
 	BrandkitDigestSecondBody                              = ID{key: "brandkit.digest.second_body"}
 	BrandkitDigestSecondTitle                             = ID{key: "brandkit.digest.second_title"}
 	BrandkitDigestSubject                                 = ID{key: "brandkit.digest.subject"}
+	BrandkitFooterUnsubscribeAfter                        = ID{key: "brandkit.footer.unsubscribe_after"}
+	BrandkitFooterUnsubscribeBefore                       = ID{key: "brandkit.footer.unsubscribe_before"}
+	BrandkitFooterUnsubscribeLink                         = ID{key: "brandkit.footer.unsubscribe_link"}
 	BrandkitLogoAlt                                       = ID{key: "brandkit.logo_alt"}
 	BrandkitReceiptBody                                   = ID{key: "brandkit.receipt.body"}
 	BrandkitReceiptHeading                                = ID{key: "brandkit.receipt.heading"}
@@ -68,6 +71,8 @@ var (
 	EmailEmailChangedUndo                                 = ID{key: "email.email_changed.undo"}
 	EmailEmailVerifyIntro                                 = ID{key: "email.email_verify.intro"}
 	EmailEmailVerifySubject                               = ID{key: "email.email_verify.subject"}
+	EmailFooterUnsubscribe                                = ID{key: "email.footer.unsubscribe"}
+	EmailFooterUnsubscribeLink                            = ID{key: "email.footer.unsubscribe_link"}
 	EmailIdentityLinkedIntro                              = ID{key: "email.identity_linked.intro"}
 	EmailIdentityLinkedNotMe                              = ID{key: "email.identity_linked.not_me"}
 	EmailIdentityLinkedSubject                            = ID{key: "email.identity_linked.subject"}
@@ -140,7 +145,6 @@ var (
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
 	ErrorsBotCheckFailed                                  = ID{key: "errors.bot_check_failed"}
 	ErrorsBotCheckUnavailable                             = ID{key: "errors.bot_check_unavailable"}
-	ErrorsBrandkitFooter                                  = ID{key: "errors.brandkit_footer"}
 	ErrorsBrandkitLogo                                    = ID{key: "errors.brandkit_logo"}
 	ErrorsBrandkitNotSaved                                = ID{key: "errors.brandkit_not_saved"}
 	ErrorsBrandkitRevisionChanged                         = ID{key: "errors.brandkit_revision_changed"}
@@ -479,6 +483,7 @@ var (
 	ErrorsTelegramStartNotTelegram                        = ID{key: "errors.telegram_start_not_telegram"}
 	ErrorsTelemetryLocked                                 = ID{key: "errors.telemetry_locked"}
 	ErrorsTemplateNotFound                                = ID{key: "errors.template_not_found"}
+	ErrorsTemplatePurposeUnknown                          = ID{key: "errors.template_purpose_unknown"}
 	ErrorsTemplateRevisionChanged                         = ID{key: "errors.template_revision_changed"}
 	ErrorsTemplateSendLocked                              = ID{key: "errors.template_send_locked"}
 	ErrorsTestSendEmailRequired                           = ID{key: "errors.test_send_email_required"}
@@ -501,6 +506,8 @@ var (
 	ErrorsTrackingDomainsOff                              = ID{key: "errors.tracking_domains_off"}
 	ErrorsTrackingLinkExpired                             = ID{key: "errors.tracking_link_expired"}
 	ErrorsTrackingLinkInvalid                             = ID{key: "errors.tracking_link_invalid"}
+	ErrorsTransactionalTemplateFooterTag                  = ID{key: "errors.transactional_template_footer_tag"}
+	ErrorsTransactionalTemplateMarketing                  = ID{key: "errors.transactional_template_marketing"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
 	ErrorsUnverifiedFrom                                  = ID{key: "errors.unverified_from"}

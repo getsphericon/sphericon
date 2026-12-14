@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 func TestListIsAscendingByIDAndPaged(t *testing.T) {
@@ -29,13 +30,13 @@ func TestListIsAscendingByIDAndPaged(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	all, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, "")
+	all, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, emailtemplates.ListFilter{})
 	require.NoError(t, err)
 	templateID := func(tpl *ent.EmailTemplate, _ int) int64 { return tpl.ID }
 	allIDs := lo.Map(all.Items, templateID)
 	assert.IsIncreasing(t, allIDs)
 
-	p, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 2}, "")
+	p, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 2}, emailtemplates.ListFilter{})
 	require.NoError(t, err)
 	ids := lo.Map(p.Items, templateID)
 	require.Equal(t, lo.Slice(allIDs, 0, 2), ids, "the first page is the first two by id")
@@ -61,13 +62,25 @@ func TestGetIsWorkspaceScoped(t *testing.T) {
 	assert.ErrorIs(t, err, emailtemplates.ErrNotFound)
 }
 
+// A purpose that is neither marketing nor transactional is refused on the purpose field, whoever asks
+// (the API checks the contract's list first): there is no default to fall back on (ADR 0255).
+func TestCreateRefusesAPurposeThatIsNoneOfTheTwo(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*emailtemplates.Module](env)
+
+	// test writes: Create is the operation under test: it refuses the purpose and stores nothing
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "A newsletter", Purpose: templatepurpose.Purpose("newsletter")})
+
+	assert.ErrorIs(t, err, emailtemplates.ErrPurposeUnknown)
+}
+
 func TestCreateStoresTheTemplate(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
 	// test writes: Create is the operation under test: it stores the Template with the fields given
-	tpl, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "New", Subject: new("Hi")})
+	tpl, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "New", Purpose: templatepurpose.Marketing, Subject: new("Hi")})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, tpl.WorkspaceID)
 	assert.Equal(t, "Hi", tpl.Subject)
@@ -83,7 +96,7 @@ func TestCreateRefusesABlankName(t *testing.T) {
 			ctx := t.Context()
 
 			// test writes: the refused Create is the operation under test
-			_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: name})
+			_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: name, Purpose: templatepurpose.Marketing})
 			require.ErrorIs(t, err, validation.ErrNameBlank)
 			blank, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.Name(name)).IDs(ctx)
 			require.NoError(t, err)
@@ -194,7 +207,7 @@ func TestCreateReturnsTheWarningsOfTheRender(t *testing.T) {
 
 	// test writes: Create is the save whose render the warnings come from
 	saved, err := testhelper.Module[*emailtemplates.Views](env).Create(ctx, env.DB.Scoped(fixtures.AcmeID),
-		emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Doc: hiddenBlocks})
+		emailtemplates.CreateInput{Name: "Warned", Purpose: templatepurpose.Marketing, Subject: new("Hi"), Doc: hiddenBlocks})
 	require.NoError(t, err)
 	assert.Contains(t, codes(saved.Warnings), emailrender.CodeHiddenCharacters)
 	assert.Contains(t, saved.Template.Body, "Fr\u200bee gift")

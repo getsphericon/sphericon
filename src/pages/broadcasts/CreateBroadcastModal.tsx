@@ -13,6 +13,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  siteBrandKitGetOptions,
   siteEmailBroadcastsCreateMutation,
   siteIntegrationsListOptions,
   siteSmsBroadcastsCreateMutation,
@@ -66,6 +67,8 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const { data: integrations } = useSuspenseQuery(
     siteIntegrationsListOptions({ path: { workspaceId } }),
   )
+  // A new email Broadcast starts with the Brand kit's footer, copied into it (ADR 0255).
+  const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
   const sendable = (channel: BroadcastChannel) =>
     integrations.some((i) => i.enabled && i.channel === channel)
   const unavailable = zBroadcastChannel.options.filter((channel) => !sendable(channel))
@@ -114,12 +117,19 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   })
   const pending = createEmail.isPending || createSms.isPending || createTelegram.isPending
   // The form's submit and the mutations each name the other: a function declaration is hoisted.
-  const creates = { email: createEmail, sms: createSms, telegram: createTelegram } satisfies Record<
-    BroadcastChannel,
-    unknown
-  >
+  // An email draft starts with the footer, the others with nothing written.
+  const creates = {
+    email: async (name: string) =>
+      createEmail.mutateAsync({
+        path: { workspaceId },
+        body: { name, content: { channel: 'email', doc: kit.footer } },
+      }),
+    sms: async (name: string) => createSms.mutateAsync({ path: { workspaceId }, body: { name } }),
+    telegram: async (name: string) =>
+      createTelegram.mutateAsync({ path: { workspaceId }, body: { name } }),
+  } satisfies Record<BroadcastChannel, unknown>
   async function create(value: CreateBroadcastValues) {
-    await creates[value.channel].mutateAsync({ path: { workspaceId }, body: { name: value.name } })
+    await creates[value.channel](value.name)
   }
   const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
 

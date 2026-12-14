@@ -9,6 +9,7 @@
 package brandkits
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -39,8 +40,14 @@ type Kit struct {
 	// is AccentColor.
 	ButtonTextColor string
 	ButtonRadius    int
-	// FooterText is plain text printed under every starter message; empty for none.
-	FooterText string
+	// Footer is the document of Email blocks a new message and a new marketing Template start with
+	// (ADR 0255): paragraphs carrying {{ unsubscribe_url }} and {{ postal_address }}. Empty when the
+	// Workspace has set none; FooterOrDefault is what a reader uses.
+	Footer json.RawMessage
+
+	// FooterWarnings are the lint's findings of the footer's tags: the tag it lacks (ADR 0255). The
+	// module fills them when it reads or saves the kit.
+	FooterWarnings []emailrender.Finding
 
 	// UpdatedAt is when the kit was last saved; zero while it is not saved.
 	UpdatedAt time.Time
@@ -63,8 +70,16 @@ func Defaults() Kit {
 	}
 }
 
-// Brand is the kit as the lint reads it: the colors of text that names none and the footer (ADR
-// 0218). Nil for a Workspace that has not saved a kit: the lint reads text as black on white then.
+// FooterOrDefault is the footer a message starts with: the kit's, or DefaultFooter when the
+// Workspace has set none. The one place that decides it, for the editor, the starters and the lint.
+func (k Kit) FooterOrDefault() json.RawMessage {
+	if len(k.Footer) == 0 {
+		return DefaultFooter()
+	}
+	return k.Footer
+}
+
+// Brand is the kit as the lint reads it: the colors of text that names none (ADR 0218). Nil for a Workspace that has not saved a kit: the lint reads text as black on white then.
 func (k Kit) Brand() *emailrender.Brand {
 	if !k.Saved {
 		return nil
@@ -72,7 +87,6 @@ func (k Kit) Brand() *emailrender.Brand {
 	return &emailrender.Brand{
 		TextColor:       k.TextColor,
 		BackgroundColor: k.BackgroundColor,
-		FooterText:      k.FooterText,
 	}
 }
 

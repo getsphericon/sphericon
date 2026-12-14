@@ -25,7 +25,7 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/templates{?cursor,limit}")
+          super(path_parameters, request_adapter, "{+baseurl}/templates{?cursor,limit,purpose*}")
         end
 
         # List resources, newest first, a page at a time (ADR 0222)
@@ -104,6 +104,9 @@ module Sphericon
 
           # Most items on the page: 25 when absent, at most 100; a larger limit is refused
           attr_accessor :limit
+
+          # Keeps the templates made for any of these purposes; every purpose when absent
+          attr_accessor :purpose
         end
       end
     end

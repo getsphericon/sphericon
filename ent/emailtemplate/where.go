@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // ID filters vertices based on their ID field.
@@ -353,6 +354,36 @@ func NameEqualFold(v string) predicate.EmailTemplate {
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
 func NameContainsFold(v string) predicate.EmailTemplate {
 	return predicate.EmailTemplate(sql.FieldContainsFold(FieldName, v))
+}
+
+// PurposeEQ applies the EQ predicate on the "purpose" field.
+func PurposeEQ(v templatepurpose.Purpose) predicate.EmailTemplate {
+	vc := v
+	return predicate.EmailTemplate(sql.FieldEQ(FieldPurpose, vc))
+}
+
+// PurposeNEQ applies the NEQ predicate on the "purpose" field.
+func PurposeNEQ(v templatepurpose.Purpose) predicate.EmailTemplate {
+	vc := v
+	return predicate.EmailTemplate(sql.FieldNEQ(FieldPurpose, vc))
+}
+
+// PurposeIn applies the In predicate on the "purpose" field.
+func PurposeIn(vs ...templatepurpose.Purpose) predicate.EmailTemplate {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EmailTemplate(sql.FieldIn(FieldPurpose, v...))
+}
+
+// PurposeNotIn applies the NotIn predicate on the "purpose" field.
+func PurposeNotIn(vs ...templatepurpose.Purpose) predicate.EmailTemplate {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EmailTemplate(sql.FieldNotIn(FieldPurpose, v...))
 }
 
 // SubjectEQ applies the EQ predicate on the "subject" field.

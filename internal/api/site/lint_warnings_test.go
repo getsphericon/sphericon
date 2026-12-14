@@ -40,6 +40,15 @@ func hiddenBlocks(t *testing.T) siteapi.OptNilEmailBlockArray {
 	return testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(hiddenText))
 }
 
+// footerParagraph is a paragraph writing both footer tags, so a document holding it draws none of
+// their warnings (ADR 0255).
+const footerParagraph = `{"type":"paragraph","content":[{"type":"text","text":"{{ unsubscribe_url }} {{ postal_address }}","styles":{}}]}`
+
+// withFooter appends footerParagraph to a document of blocks.
+func withFooter(doc string) string {
+	return strings.TrimSuffix(doc, "]") + "," + footerParagraph + "]"
+}
+
 func findings(list []siteapi.LintFinding) map[siteapi.LintCode][]string {
 	got := map[siteapi.LintCode][]string{}
 	for _, f := range list {
@@ -54,7 +63,8 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
@@ -72,7 +82,8 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
@@ -109,7 +120,8 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "Clean", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi")),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Clean", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi"))),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	res := created
@@ -122,7 +134,8 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
@@ -170,12 +183,12 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 		Name:    "Warned",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: hiddenBlocks(t)},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks(hiddenText)))},
 			siteapi.WaitStepInput{Seconds: 3600},
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi")))},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
 				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
-				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]}]}]},`+
+				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]},`+footerParagraph+`]}]},`+
 				`{"weight":50,"steps":[]}]}`),
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
@@ -229,4 +242,27 @@ func stepFindings(list []siteapi.AutomationStepWarnings) map[string]map[siteapi.
 		got[uuid.UUID(s.StepId).String()] = findings(s.Warnings)
 	}
 	return got
+}
+
+// A transactional Template has no footer, so the lint never warns of a missing footer tag in it
+// (ADR 0255); the marketing one with the same content is warned.
+func TestSiteTransactionalTemplateHasNoFooterWarnings(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+
+	receipt, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Purpose: siteapi.TemplatePurposeTransactional, Name: "Receipt", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks")),
+	}, params)
+	require.NoError(t, err)
+	campaign, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Purpose: siteapi.TemplatePurposeMarketing, Name: "Campaign", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks")),
+	}, params)
+	require.NoError(t, err)
+
+	assert.Empty(t, receipt.Warnings)
+	assert.NotEmpty(t, findings(campaign.Warnings)[siteapi.LintCodeMissingUnsubscribeURL])
+	read, err := c.SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceId: params.WorkspaceId, ID: receipt.ID})
+	require.NoError(t, err)
+	assert.Empty(t, read.Warnings)
 }

@@ -38,9 +38,8 @@ model SiteSaveBrandKitInput {
   @maxValue(32)
   buttonRadius: int32;
 
-  /** Plain text printed under the starter messages, at most 500 characters; empty for none */
-  @maxLength(500)
-  footerText: string;
+  /** The footer a new message starts with, as paragraphs of Email blocks (ADR 0255): the server checks it as a message's `doc` and refuses an invalid one on this field. Empty for none: the Workspace then has the default footer */
+  footer: EmailBlock[];
 }
 
 @route("/workspaces/{workspaceId}/brand-kit")

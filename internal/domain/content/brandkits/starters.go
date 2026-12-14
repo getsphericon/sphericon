@@ -76,19 +76,57 @@ var mergeTags = map[string]any{
 
 func (k Kit) starter(name, subject i18n.ID, blocks ...node) Starter {
 	content := slices.DeleteFunc(blocks, func(n node) bool { return n == nil })
-	if k.FooterText != "" {
-		content = append(content, divider(), paragraph(k.FooterText))
-	}
-	raw, err := json.Marshal(content)
+	body, err := json.Marshal(content)
 	if err != nil {
 		// A map of strings and numbers always marshals.
 		panic(fmt.Sprintf("brandkit: marshal the %s starter: %v", name.Key(), err))
+	}
+	raw, err := appendBlocks(body, k.FooterOrDefault())
+	if err != nil {
+		// The footer was checked as a document when it was saved.
+		panic(fmt.Sprintf("brandkit: the footer of the %s starter: %v", name.Key(), err))
 	}
 	return Starter{
 		Name:    i18n.T(name, nil),
 		Subject: i18n.T(subject, nil),
 		Style:   k.Style(),
 		Doc:     raw,
+	}
+}
+
+// appendBlocks is the document of the blocks of head followed by those of tail.
+func appendBlocks(head, tail json.RawMessage) (json.RawMessage, error) {
+	var first, second []json.RawMessage
+	if err := json.Unmarshal(head, &first); err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(tail, &second); err != nil {
+		return nil, err
+	}
+	return json.Marshal(slices.Concat(first, second))
+}
+
+// DefaultFooter is the footer of a Workspace that has set none (ADR 0255): two paragraphs, the
+// unsubscribe sentence with its link on {{ unsubscribe_url }}, then {{ postal_address }}, in the
+// Instance's language.
+func DefaultFooter() json.RawMessage {
+	raw, err := json.Marshal(defaultFooter())
+	if err != nil {
+		// A map of strings always marshals.
+		panic(fmt.Sprintf("brandkit: marshal the default footer: %v", err))
+	}
+	return raw
+}
+
+func defaultFooter() []node {
+	sentence := slices.Concat(
+		inlines(i18n.T(i18n.BrandkitFooterUnsubscribeBefore, nil)),
+		[]node{{typeKey: "link", "href": "{{ unsubscribe_url }}", "content": inlines(i18n.T(i18n.BrandkitFooterUnsubscribeLink, nil))}},
+		inlines(i18n.T(i18n.BrandkitFooterUnsubscribeAfter, nil)),
+	)
+	return []node{
+		{typeKey: "paragraph", "content": sentence},
+		paragraph(variableMark + "postal_address" + variableMark),
 	}
 }
 

@@ -80,6 +80,7 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"time"
 )
@@ -683,7 +684,9 @@ func (c *ConverterImpl) BrandKitToResource(source brandkits.Kit) external.BrandK
 	externalapiBrandKitResource.WebsiteUrl = source.WebsiteURL
 	externalapiBrandKitResource.ButtonTextColor = source.ButtonTextColor
 	externalapiBrandKitResource.ButtonRadius = count(source.ButtonRadius)
-	externalapiBrandKitResource.FooterText = source.FooterText
+	externalapiBrandKitResource.Footer = brandKitFooter(source)
+	externalapiBrandKitResource.FooterWarnings = c.LintFindingsToResource(source.FooterWarnings)
+	externalapiBrandKitResource.DefaultFooter = brandKitDefaultFooter(source)
 	externalapiBrandKitResource.UpdatedAt = brandKitUpdatedAt(source)
 	externalapiBrandKitResource.Revision = revision(source.Revision)
 	return externalapiBrandKitResource
@@ -1618,6 +1621,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 	if source != nil {
 		externalapiTemplateResource.ID = EntityID((*source).ID)
 		externalapiTemplateResource.Name = (*source).Name
+		externalapiTemplateResource.Purpose = c.TemplatePurposeToResource((*source).Purpose)
 		externalapiTemplateResource.Subject = (*source).Subject
 		externalapiTemplateResource.PreviewText = (*source).PreviewText
 		externalapiTemplateResource.Style = c.MessageStyleToResource((*source).Style)
@@ -2172,6 +2176,10 @@ func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) external.Lin
 		externalapiLintCode = external.LintCodeLowContrast
 	case emailrender.CodeMissingAlt:
 		externalapiLintCode = external.LintCodeMissingAlt
+	case emailrender.CodeMissingPostalAddress:
+		externalapiLintCode = external.LintCodeMissingPostalAddress
+	case emailrender.CodeMissingUnsubscribeURL:
+		externalapiLintCode = external.LintCodeMissingUnsubscribeURL
 	case emailrender.CodeNoReplySender:
 		externalapiLintCode = external.LintCodeNoReplySender
 	case emailrender.CodeReservedHost:
@@ -3555,6 +3563,18 @@ func (c *ConverterImpl) TemplateList(source pagination.NewestPage[*ent.EmailTemp
 	externalapiTemplateList.Items = c.EmailTemplatesToResources(source.Items)
 	externalapiTemplateList.NextCursor = omitEmpty(source.Next)
 	return &externalapiTemplateList
+}
+func (c *ConverterImpl) TemplatePurposeToResource(source templatepurpose.Purpose) external.TemplatePurpose {
+	var externalapiTemplatePurpose external.TemplatePurpose
+	switch source {
+	case templatepurpose.Marketing:
+		externalapiTemplatePurpose = external.TemplatePurposeMarketing
+	case templatepurpose.Transactional:
+		externalapiTemplatePurpose = external.TemplatePurposeTransactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiTemplatePurpose
 }
 func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator) external.TextOperator {
 	var externalapiTextOperator external.TextOperator

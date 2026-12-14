@@ -23,7 +23,7 @@ func TestSiteContentChangesAreAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteTemplatesCreate(ctx,
-		&siteapi.SiteCreateTemplateInput{Name: "Audited template", Subject: siteapi.NewOptString("Hi")},
+		&siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: "Audited template", Subject: siteapi.NewOptString("Hi")},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	tmplID := created.ID

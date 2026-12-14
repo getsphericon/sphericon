@@ -36,6 +36,7 @@ func TestLintWarnsOnANoReplySender(t *testing.T) {
 // The message's own findings come first, so a body that fills the report's cap cannot crowd them out.
 func TestLintKeepsTheSenderFindingInAFullReport(t *testing.T) {
 	var body strings.Builder
+	body.WriteString("<p>{{ unsubscribe_url }} {{ postal_address }}</p>")
 	for i := range 80 {
 		fmt.Fprintf(&body, `<img src="https://cdn.acme.com/%d.png">`, i)
 	}

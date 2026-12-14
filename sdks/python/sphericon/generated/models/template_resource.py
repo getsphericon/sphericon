@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .author import Author
     from .email_block import EmailBlock
     from .message_style import MessageStyle
+    from .template_purpose import TemplatePurpose
 
 @dataclass
 class TemplateResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -35,6 +36,8 @@ class TemplateResource(AdditionalDataHolder, BackedModel, Parsable):
     name: Optional[str] = None
     # The line an inbox shows after the subject; empty for none
     preview_text: Optional[str] = None
+    # What the template is for, fixed when it was created
+    purpose: Optional[TemplatePurpose] = None
     # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
     revision: Optional[int] = None
     # The message's style, copied from the Brand kit when the template was made
@@ -63,10 +66,12 @@ class TemplateResource(AdditionalDataHolder, BackedModel, Parsable):
         from .author import Author
         from .email_block import EmailBlock
         from .message_style import MessageStyle
+        from .template_purpose import TemplatePurpose
 
         from .author import Author
         from .email_block import EmailBlock
         from .message_style import MessageStyle
+        from .template_purpose import TemplatePurpose
 
         fields: dict[str, Callable[[Any], None]] = {
             "authors": lambda n : setattr(self, 'authors', n.get_collection_of_object_values(Author)),
@@ -76,6 +81,7 @@ class TemplateResource(AdditionalDataHolder, BackedModel, Parsable):
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "previewText": lambda n : setattr(self, 'preview_text', n.get_str_value()),
+            "purpose": lambda n : setattr(self, 'purpose', n.get_enum_value(TemplatePurpose)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "style": lambda n : setattr(self, 'style', n.get_object_value(MessageStyle)),
             "subject": lambda n : setattr(self, 'subject', n.get_str_value()),
@@ -98,6 +104,7 @@ class TemplateResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("id", self.id)
         writer.write_str_value("name", self.name)
         writer.write_str_value("previewText", self.preview_text)
+        writer.write_enum_value("purpose", self.purpose)
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("style", self.style)
         writer.write_str_value("subject", self.subject)

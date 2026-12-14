@@ -2,15 +2,28 @@
 
 namespace Sphericon;
 
+/** What an email Template is for, chosen when it is created and never changed (ADR 0255) */
+enum TemplatePurpose {
+  /** Copied by a Broadcast or an Automation's email step; carries the footer */
+  marketing,
+
+  /** Referenced by a Transactional send; has no footer */
+  transactional,
+}
+
 /** Request body for creating a template */
 @example(#{
   name: "Welcome email",
+  purpose: TemplatePurpose.marketing,
   subject: "Welcome, {{ firstName }}",
   previewText: "Here is how to get started",
 })
 model CreateTemplateInput {
   /** Template name */
   name: Name;
+
+  /** What the template is for; it cannot be changed afterwards */
+  purpose: TemplatePurpose;
 
   /** Default subject line */
   subject?: string;

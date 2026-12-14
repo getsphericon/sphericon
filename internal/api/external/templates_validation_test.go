@@ -14,7 +14,7 @@ func TestExternalTemplatesMapABlankNameTo400(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 
-	_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""}, externalapi.TemplatesCreateParams{})
+	_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeMarketing, Name: ""}, externalapi.TemplatesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 

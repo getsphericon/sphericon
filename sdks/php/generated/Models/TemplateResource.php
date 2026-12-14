@@ -126,6 +126,7 @@ class TemplateResource implements AdditionalDataHolder, BackedModel, Parsable
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'previewText' => fn(ParseNode $n) => $o->setPreviewText($n->getStringValue()),
+            'purpose' => fn(ParseNode $n) => $o->setPurpose($n->getEnumValue(TemplatePurpose::class)),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'style' => fn(ParseNode $n) => $o->setStyle($n->getObjectValue([MessageStyle::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
@@ -167,6 +168,18 @@ class TemplateResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'previewText'");
+    }
+
+    /**
+     * Gets the purpose property value. What the template is for, fixed when it was created
+     * @return TemplatePurpose|null
+    */
+    public function getPurpose(): ?TemplatePurpose {
+        $val = $this->getBackingStore()->get('purpose');
+        if (is_null($val) || $val instanceof TemplatePurpose) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'purpose'");
     }
 
     /**
@@ -229,6 +242,7 @@ class TemplateResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeStringValue('previewText', $this->getPreviewText());
+        $writer->writeEnumValue('purpose', $this->getPurpose());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('style', $this->getStyle());
         $writer->writeStringValue('subject', $this->getSubject());
@@ -306,6 +320,14 @@ class TemplateResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setPreviewText(?string $value): void {
         $this->getBackingStore()->set('previewText', $value);
+    }
+
+    /**
+     * Sets the purpose property value. What the template is for, fixed when it was created
+     * @param TemplatePurpose|null $value Value to set for the purpose property.
+    */
+    public function setPurpose(?TemplatePurpose $value): void {
+        $this->getBackingStore()->set('purpose', $value);
     }
 
     /**

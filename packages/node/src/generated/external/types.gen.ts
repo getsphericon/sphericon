@@ -2154,7 +2154,7 @@ export type BranchStepInput = {
 };
 
 /**
- * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).
  * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
  * its colors, fonts and button style.
  * Its values are copied into a message when the message is authored, so saving it never changes a
@@ -2202,9 +2202,17 @@ export type BrandKitResource = {
    */
   buttonRadius: number;
   /**
-   * Plain text printed under the starter messages, at most 500 characters; empty for none
+   * The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
    */
-  footerText: string;
+  footer: Array<EmailBlock>;
+  /**
+   * The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+   */
+  footerWarnings: Array<LintFinding>;
+  /**
+   * The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to
+   */
+  defaultFooter: Array<EmailBlock>;
   /**
    * When the Brand kit was last saved; null while it is not saved
    */
@@ -4730,6 +4738,10 @@ export type CreateTemplateInput = {
    * Template name
    */
   name: Name;
+  /**
+   * What the template is for; it cannot be changed afterwards
+   */
+  purpose: TemplatePurpose;
   /**
    * Default subject line
    */
@@ -8316,7 +8328,9 @@ export const LintCode = {
   HIDDEN_CHARACTERS: 'hidden_characters',
   IMAGES_ONLY: 'images_only',
   INSECURE_URL: 'insecure_url',
-  URL_SHORTENER: 'url_shortener'
+  URL_SHORTENER: 'url_shortener',
+  MISSING_UNSUBSCRIBE_URL: 'missing_unsubscribe_url',
+  MISSING_POSTAL_ADDRESS: 'missing_postal_address'
 } as const;
 
 /**
@@ -12825,6 +12839,16 @@ export type TemplateList = {
 };
 
 /**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export const TemplatePurpose = { MARKETING: 'marketing', TRANSACTIONAL: 'transactional' } as const;
+
+/**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export type TemplatePurpose = typeof TemplatePurpose[keyof typeof TemplatePurpose];
+
+/**
  * Reusable email template
  */
 export type TemplateResource = {
@@ -12836,6 +12860,10 @@ export type TemplateResource = {
    * Template name
    */
   name: string;
+  /**
+   * What the template is for, fixed when it was created
+   */
+  purpose: TemplatePurpose;
   /**
    * Default subject line
    */
@@ -14683,6 +14711,11 @@ export type SendingDomainResourceKey = EntityId;
  * Unique identifier
  */
 export type TemplateResourceKey = EntityId;
+
+/**
+ * Keeps the templates made for any of these purposes; every purpose when absent
+ */
+export type TemplatesListFilter = Array<TemplatePurpose>;
 
 /**
  * Unique identifier
@@ -18747,6 +18780,10 @@ export type TemplatesListData = {
      * Most items on the page: 25 when absent, at most 100; a larger limit is refused
      */
     limit?: number;
+    /**
+     * Keeps the templates made for any of these purposes; every purpose when absent
+     */
+    purpose?: Array<TemplatePurpose>;
   };
   url: '/templates';
 };

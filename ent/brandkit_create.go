@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -141,17 +142,9 @@ func (_c *BrandKitCreate) SetButtonRadius(v int) *BrandKitCreate {
 	return _c
 }
 
-// SetFooterText sets the "footer_text" field.
-func (_c *BrandKitCreate) SetFooterText(v string) *BrandKitCreate {
-	_c.mutation.SetFooterText(v)
-	return _c
-}
-
-// SetNillableFooterText sets the "footer_text" field if the given value is not nil.
-func (_c *BrandKitCreate) SetNillableFooterText(v *string) *BrandKitCreate {
-	if v != nil {
-		_c.SetFooterText(*v)
-	}
+// SetFooter sets the "footer" field.
+func (_c *BrandKitCreate) SetFooter(v json.RawMessage) *BrandKitCreate {
+	_c.mutation.SetFooter(v)
 	return _c
 }
 
@@ -221,10 +214,6 @@ func (_c *BrandKitCreate) defaults() {
 		v := brandkit.DefaultWebsiteURL
 		_c.mutation.SetWebsiteURL(v)
 	}
-	if _, ok := _c.mutation.FooterText(); !ok {
-		v := brandkit.DefaultFooterText
-		_c.mutation.SetFooterText(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -272,9 +261,6 @@ func (_c *BrandKitCreate) check() error {
 	}
 	if _, ok := _c.mutation.ButtonRadius(); !ok {
 		return &ValidationError{Name: "button_radius", err: errors.New(`ent: missing required field "BrandKit.button_radius"`)}
-	}
-	if _, ok := _c.mutation.FooterText(); !ok {
-		return &ValidationError{Name: "footer_text", err: errors.New(`ent: missing required field "BrandKit.footer_text"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "BrandKit.workspace"`)}
@@ -360,9 +346,9 @@ func (_c *BrandKitCreate) createSpec() (*BrandKit, *sqlgraph.CreateSpec) {
 		_spec.SetField(brandkit.FieldButtonRadius, field.TypeInt, value)
 		_node.ButtonRadius = value
 	}
-	if value, ok := _c.mutation.FooterText(); ok {
-		_spec.SetField(brandkit.FieldFooterText, field.TypeString, value)
-		_node.FooterText = value
+	if value, ok := _c.mutation.Footer(); ok {
+		_spec.SetField(brandkit.FieldFooter, field.TypeJSON, value)
+		_node.Footer = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -577,15 +563,21 @@ func (u *BrandKitUpsert) AddButtonRadius(v int) *BrandKitUpsert {
 	return u
 }
 
-// SetFooterText sets the "footer_text" field.
-func (u *BrandKitUpsert) SetFooterText(v string) *BrandKitUpsert {
-	u.Set(brandkit.FieldFooterText, v)
+// SetFooter sets the "footer" field.
+func (u *BrandKitUpsert) SetFooter(v json.RawMessage) *BrandKitUpsert {
+	u.Set(brandkit.FieldFooter, v)
 	return u
 }
 
-// UpdateFooterText sets the "footer_text" field to the value that was provided on create.
-func (u *BrandKitUpsert) UpdateFooterText() *BrandKitUpsert {
-	u.SetExcluded(brandkit.FieldFooterText)
+// UpdateFooter sets the "footer" field to the value that was provided on create.
+func (u *BrandKitUpsert) UpdateFooter() *BrandKitUpsert {
+	u.SetExcluded(brandkit.FieldFooter)
+	return u
+}
+
+// ClearFooter clears the value of the "footer" field.
+func (u *BrandKitUpsert) ClearFooter() *BrandKitUpsert {
+	u.SetNull(brandkit.FieldFooter)
 	return u
 }
 
@@ -811,17 +803,24 @@ func (u *BrandKitUpsertOne) UpdateButtonRadius() *BrandKitUpsertOne {
 	})
 }
 
-// SetFooterText sets the "footer_text" field.
-func (u *BrandKitUpsertOne) SetFooterText(v string) *BrandKitUpsertOne {
+// SetFooter sets the "footer" field.
+func (u *BrandKitUpsertOne) SetFooter(v json.RawMessage) *BrandKitUpsertOne {
 	return u.Update(func(s *BrandKitUpsert) {
-		s.SetFooterText(v)
+		s.SetFooter(v)
 	})
 }
 
-// UpdateFooterText sets the "footer_text" field to the value that was provided on create.
-func (u *BrandKitUpsertOne) UpdateFooterText() *BrandKitUpsertOne {
+// UpdateFooter sets the "footer" field to the value that was provided on create.
+func (u *BrandKitUpsertOne) UpdateFooter() *BrandKitUpsertOne {
 	return u.Update(func(s *BrandKitUpsert) {
-		s.UpdateFooterText()
+		s.UpdateFooter()
+	})
+}
+
+// ClearFooter clears the value of the "footer" field.
+func (u *BrandKitUpsertOne) ClearFooter() *BrandKitUpsertOne {
+	return u.Update(func(s *BrandKitUpsert) {
+		s.ClearFooter()
 	})
 }
 
@@ -1213,17 +1212,24 @@ func (u *BrandKitUpsertBulk) UpdateButtonRadius() *BrandKitUpsertBulk {
 	})
 }
 
-// SetFooterText sets the "footer_text" field.
-func (u *BrandKitUpsertBulk) SetFooterText(v string) *BrandKitUpsertBulk {
+// SetFooter sets the "footer" field.
+func (u *BrandKitUpsertBulk) SetFooter(v json.RawMessage) *BrandKitUpsertBulk {
 	return u.Update(func(s *BrandKitUpsert) {
-		s.SetFooterText(v)
+		s.SetFooter(v)
 	})
 }
 
-// UpdateFooterText sets the "footer_text" field to the value that was provided on create.
-func (u *BrandKitUpsertBulk) UpdateFooterText() *BrandKitUpsertBulk {
+// UpdateFooter sets the "footer" field to the value that was provided on create.
+func (u *BrandKitUpsertBulk) UpdateFooter() *BrandKitUpsertBulk {
 	return u.Update(func(s *BrandKitUpsert) {
-		s.UpdateFooterText()
+		s.UpdateFooter()
+	})
+}
+
+// ClearFooter clears the value of the "footer" field.
+func (u *BrandKitUpsertBulk) ClearFooter() *BrandKitUpsertBulk {
+	return u.Update(func(s *BrandKitUpsert) {
+		s.ClearFooter()
 	})
 }
 

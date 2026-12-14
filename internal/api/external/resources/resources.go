@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -689,6 +690,8 @@ type Converter interface {
 	// goverter:map ClientHost Host | omitEmpty
 	AuthorClientToResource(source ent.Author) externalapi.AuthorClient
 	// goverter:enum:transform value
+	TemplatePurposeToResource(source templatepurpose.Purpose) externalapi.TemplatePurpose
+	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) externalapi.AuthorKind
 	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
 	// authors and the hosts the version would reach.
@@ -1028,6 +1031,8 @@ type Converter interface {
 	// A Workspace that has not saved a Brand kit has no row to convert, so the mapper
 	// takes the module's Kit.
 	// goverter:map . UpdatedAt | brandKitUpdatedAt
+	// goverter:map . Footer | brandKitFooter
+	// goverter:map . DefaultFooter | brandKitDefaultFooter
 	BrandKitToResource(source brandkits.Kit) externalapi.BrandKitResource
 
 	// goverter:map . Actor
@@ -1482,6 +1487,16 @@ func broadcastLocation(b *ent.Broadcast) string {
 // emailContentChannel is the Channel email's content names.
 func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChannel {
 	return externalapi.EmailBroadcastContentChannelEmail
+}
+
+// brandKitFooter is the footer a message starts with: the kit's, or the default while it has none.
+func brandKitFooter(k brandkits.Kit) []externalapi.EmailBlock {
+	return emailBlocks(k.FooterOrDefault())
+}
+
+// brandKitDefaultFooter is the footer of a Workspace that has set none, which a save can restore.
+func brandKitDefaultFooter(brandkits.Kit) []externalapi.EmailBlock {
+	return emailBlocks(brandkits.DefaultFooter())
 }
 
 // emailBlocks is a stored document of Email blocks as a resource's list of blocks; a message with

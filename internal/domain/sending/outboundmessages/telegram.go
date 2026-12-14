@@ -157,7 +157,7 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request,
 	// the lengths above are those of what the person reads: a link's href counts for none.
 	var links *shortLinks
 	if tracked {
-		unsub, _ := vars[unsubscribeURLTag].(string)
+		unsub, _ := vars[emailrender.UnsubscribeURLTag].(string)
 		if links, err = c.m.shortLinksFor(ctx, s, messageID, unsub); err != nil {
 			return nil, err
 		}
@@ -171,18 +171,15 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request,
 	return telegramMessage{text: text, imageURL: content.ImageURL, buttons: buttons, noLinkPreview: content.NoLinkPreview, unsubscribeButton: content.UnsubscribeButton}, nil
 }
 
-// unsubscribeURLTag is the merge tag that renders the message's source-scoped unsubscribe link.
-const unsubscribeURLTag = "unsubscribe_url"
-
 // bindUnsubscribeURL binds `unsubscribe_url` when the text uses it: a link that opts the message's
 // Destination (a Telegram user id, a phone number) out on the message's Channel only (ADR 0078): of
 // the message's source on Telegram, of everything on SMS, where every opt-out is Channel-wide (ADR
 // 0077). A send with no source has nothing to unsubscribe from, so the tag renders empty there.
 func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, text string, vars map[string]any) error {
-	if !strings.Contains(text, unsubscribeURLTag) {
+	if !emailrender.UsedFooterTags(text).Unsubscribe {
 		return nil
 	}
-	vars[unsubscribeURLTag] = ""
+	vars[emailrender.UnsubscribeURLTag] = ""
 	if req.source().IsZero() || m.tracker == nil {
 		return nil
 	}
@@ -194,7 +191,7 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return contentError{fmt.Errorf("unsubscribe url: %w", err)}
 	}
-	vars[unsubscribeURLTag] = url
+	vars[emailrender.UnsubscribeURLTag] = url
 	return nil
 }
 

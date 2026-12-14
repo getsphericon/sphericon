@@ -15,4 +15,6 @@ class LintCode extends Enum {
     public const IMAGES_ONLY = "images_only";
     public const INSECURE_URL = "insecure_url";
     public const URL_SHORTENER = "url_shortener";
+    public const MISSING_UNSUBSCRIBE_URL = "missing_unsubscribe_url";
+    public const MISSING_POSTAL_ADDRESS = "missing_postal_address";
 }

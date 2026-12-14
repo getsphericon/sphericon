@@ -2,6 +2,7 @@ package brandkits_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -48,4 +49,30 @@ func TestAKitIsSavedNormalized(t *testing.T) {
 
 	assert.Equal(t, []string{"#ff5500", "#102030", "#f0f4f8", "Georgia, serif", "https://cdn.acme.co/logo.png"},
 		[]string{kit.AccentColor, kit.TextColor, kit.BackgroundColor, kit.HeadingFont, kit.LogoURL})
+}
+
+// The footer is a document of Email blocks, held to the check a message's body is, and a refusal
+// names the footer's own field, not the message's `doc`.
+func TestAFooterThatIsNotEmailBlocksIsRefusedOnTheFooterField(t *testing.T) {
+	in := kitInput()
+	in.Footer = []byte(`[{"type":"carousel"}]`)
+
+	_, err := brandkits.PrepareSave(in)
+
+	refused, ok := errors.AsType[*validation.FieldsError](err)
+	require.Truef(t, ok, "want a *validation.FieldsError, got %v", err)
+	require.NotEmpty(t, refused.Fields)
+	for _, f := range refused.Fields {
+		assert.Truef(t, strings.HasPrefix(f.Name, "footer"), "refused under %q", f.Name)
+	}
+}
+
+func TestAKitWithNoFooterReportsTheDefaultFooter(t *testing.T) {
+	kit := brandkits.Defaults()
+
+	footer := string(kit.FooterOrDefault())
+
+	assert.Equal(t, string(brandkits.DefaultFooter()), footer)
+	assert.Contains(t, footer, `"href":"{{ unsubscribe_url }}"`)
+	assert.Contains(t, footer, `"name":"postal_address"`)
 }

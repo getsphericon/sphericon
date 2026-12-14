@@ -4335,6 +4335,56 @@ func (s *BrandKitResource) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if s.Footer == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "footer",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.FooterWarnings == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.FooterWarnings {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "footerWarnings",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.DefaultFooter == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "defaultFooter",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -9839,6 +9889,17 @@ func (s *CreateTemplateInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "name",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Purpose.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "purpose",
 			Error: err,
 		})
 	}
@@ -15684,6 +15745,10 @@ func (s LintCode) Validate() error {
 	case "insecure_url":
 		return nil
 	case "url_shortener":
+		return nil
+	case "missing_unsubscribe_url":
+		return nil
+	case "missing_postal_address":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -24939,6 +25004,17 @@ func (s *TemplateListHeaders) Validate() error {
 	return nil
 }
 
+func (s TemplatePurpose) Validate() error {
+	switch s {
+	case "marketing":
+		return nil
+	case "transactional":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *TemplateResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -24953,6 +25029,17 @@ func (s *TemplateResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Purpose.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "purpose",
 			Error: err,
 		})
 	}

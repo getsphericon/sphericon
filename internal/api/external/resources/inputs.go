@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -154,6 +155,10 @@ type Inputs interface {
 	// goverter:map Doc | blocksIn
 	// goverter:map PreviewText | previewTextIn
 	EmailLint(source *externalapi.LintEmailInput) emailtemplates.LintInput
+	// goverter:enum:transform value
+	TemplatePurpose(source externalapi.TemplatePurpose) templatepurpose.Purpose
+	// goverter:useEmptyOnNil:slice
+	TemplatePurposes(source []externalapi.TemplatePurpose) []templatepurpose.Purpose
 	MessageStyleIn(source externalapi.MessageStyleInput) emailblocks.Style
 
 	// The content of each Channel's create and update. An email one is rendered from its document,
@@ -197,6 +202,9 @@ type Inputs interface {
 	// goverter:map Channel Channels | broadcastChannelsIn
 	// goverter:ignore Search SendStates Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
+	// goverter:map Purpose Purposes
+	// goverter:ignore Search
+	TemplatesListFilter(source externalapi.TemplatesListParams) emailtemplates.ListFilter
 	// The lists of Automations and Segments: the kept ones, or the archived ones.
 	// goverter:ignore Search States SendsEmail Sort Direction
 	AutomationsListFilter(source externalapi.AutomationsListParams) automations.ListFilter

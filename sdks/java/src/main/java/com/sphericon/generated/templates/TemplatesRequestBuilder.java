@@ -12,6 +12,7 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.CreateTemplateInput;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.TemplateList;
+import com.sphericon.generated.models.TemplatePurpose;
 import com.sphericon.generated.models.TemplateResource;
 import com.sphericon.generated.templates.item.TemplatesItemRequestBuilder;
 import java.util.Collection;
@@ -41,7 +42,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TemplatesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/templates{?cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/templates{?cursor,limit,purpose*}", pathParameters);
     }
     /**
      * Instantiates a new {@link TemplatesRequestBuilder} and sets the default values.
@@ -49,7 +50,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TemplatesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/templates{?cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/templates{?cursor,limit,purpose*}", rawUrl);
     }
     /**
      * List resources, newest first, a page at a time (ADR 0222)
@@ -168,6 +169,11 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public Integer limit;
         /**
+         * Keeps the templates made for any of these purposes; every purpose when absent
+         */
+        @jakarta.annotation.Nonnull
+        public TemplatePurpose[] purpose;
+        /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
          */
@@ -176,6 +182,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("cursor", cursor);
             allQueryParams.put("limit", limit);
+            allQueryParams.put("purpose", purpose);
             return allQueryParams;
         }
     }

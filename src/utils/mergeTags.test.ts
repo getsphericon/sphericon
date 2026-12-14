@@ -9,6 +9,7 @@ import {
   channelTags,
   httpResponse,
   propertyTag,
+  withoutSchemeBeforeVariable,
 } from './mergeTags.ts'
 
 test('names a plain property of the triggering Event with a dot', () => {
@@ -49,7 +50,13 @@ test('each Channel offers the tags its render binds around the bound ones', () =
   const bound = automationTags([], [])
   const contact = CONTACT_TAGS
 
-  expect(channelTags('email', bound)).toEqual([...contact, 'telegram_start_url', 'event.action'])
+  expect(channelTags('email', bound)).toEqual([
+    ...contact,
+    'telegram_start_url',
+    'event.action',
+    'unsubscribe_url',
+    'postal_address',
+  ])
   expect(channelTags('sms', bound)).toEqual([...contact, 'event.action', 'unsubscribe_url'])
   expect(channelTags('telegram', bound)).toEqual([
     ...contact,
@@ -57,4 +64,15 @@ test('each Channel offers the tags its render binds around the bound ones', () =
     'event.action',
     'unsubscribe_url',
   ])
+})
+
+test('a link whose whole address is a variable loses the scheme the link toolbar put before it', () => {
+  expect(withoutSchemeBeforeVariable('https://{{ unsubscribe_url }}')).toBe('{{ unsubscribe_url }}')
+  expect(withoutSchemeBeforeVariable('http://{{unsubscribe_url}}')).toBe('{{unsubscribe_url}}')
+  expect(withoutSchemeBeforeVariable('https://{{ unsubscribe_url }}/x')).toBe(
+    'https://{{ unsubscribe_url }}/x',
+  )
+  expect(withoutSchemeBeforeVariable('https://{{ shop_host }}')).toBe('https://{{ shop_host }}')
+  expect(withoutSchemeBeforeVariable('http://{{ first_name }}')).toBe('http://{{ first_name }}')
+  expect(withoutSchemeBeforeVariable('https://acme.co')).toBe('https://acme.co')
 })

@@ -106,6 +106,7 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	jx "github.com/go-faster/jx"
 	"time"
@@ -1010,7 +1011,9 @@ func (c *ConverterImpl) BrandKitToResource(source brandkits.Kit) site.BrandKitRe
 	siteapiBrandKitResource.WebsiteUrl = source.WebsiteURL
 	siteapiBrandKitResource.ButtonTextColor = source.ButtonTextColor
 	siteapiBrandKitResource.ButtonRadius = count(source.ButtonRadius)
-	siteapiBrandKitResource.FooterText = source.FooterText
+	siteapiBrandKitResource.Footer = brandKitFooter(source)
+	siteapiBrandKitResource.FooterWarnings = c.LintFindingsToResource(source.FooterWarnings)
+	siteapiBrandKitResource.DefaultFooter = brandKitDefaultFooter(source)
 	siteapiBrandKitResource.UpdatedAt = brandKitUpdatedAt(source)
 	siteapiBrandKitResource.Revision = revision(source.Revision)
 	return siteapiBrandKitResource
@@ -2514,6 +2517,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 	if source != nil {
 		siteapiSiteEmailTemplateResource.ID = EntityID((*source).ID)
 		siteapiSiteEmailTemplateResource.Name = (*source).Name
+		siteapiSiteEmailTemplateResource.Purpose = c.TemplatePurposeToResource((*source).Purpose)
 		siteapiSiteEmailTemplateResource.Subject = (*source).Subject
 		siteapiSiteEmailTemplateResource.PreviewText = (*source).PreviewText
 		siteapiSiteEmailTemplateResource.Style = c.MessageStyleToResource((*source).Style)
@@ -3401,6 +3405,10 @@ func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) site.LintCod
 		siteapiLintCode = site.LintCodeLowContrast
 	case emailrender.CodeMissingAlt:
 		siteapiLintCode = site.LintCodeMissingAlt
+	case emailrender.CodeMissingPostalAddress:
+		siteapiLintCode = site.LintCodeMissingPostalAddress
+	case emailrender.CodeMissingUnsubscribeURL:
+		siteapiLintCode = site.LintCodeMissingUnsubscribeURL
 	case emailrender.CodeNoReplySender:
 		siteapiLintCode = site.LintCodeNoReplySender
 	case emailrender.CodeReservedHost:
@@ -4501,6 +4509,13 @@ func (c *ConverterImpl) SavedTemplateToResource(source emailtemplates.Saved) sit
 	if pString != nil {
 		siteapiSiteEmailTemplateResource.Name = *pString
 	}
+	var pTemplatepurposePurpose *templatepurpose.Purpose
+	if source.Template != nil {
+		pTemplatepurposePurpose = &source.Template.Purpose
+	}
+	if pTemplatepurposePurpose != nil {
+		siteapiSiteEmailTemplateResource.Purpose = c.TemplatePurposeToResource(*pTemplatepurposePurpose)
+	}
 	var pString2 *string
 	if source.Template != nil {
 		pString2 = &source.Template.Subject
@@ -5571,6 +5586,18 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 	siteapiTelegramStep.LinkPreview = source.LinkPreview
 	siteapiTelegramStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiTelegramStep
+}
+func (c *ConverterImpl) TemplatePurposeToResource(source templatepurpose.Purpose) site.TemplatePurpose {
+	var siteapiTemplatePurpose site.TemplatePurpose
+	switch source {
+	case templatepurpose.Marketing:
+		siteapiTemplatePurpose = site.TemplatePurposeMarketing
+	case templatepurpose.Transactional:
+		siteapiTemplatePurpose = site.TemplatePurposeTransactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiTemplatePurpose
 }
 func (c *ConverterImpl) TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *site.SiteTemplatesListOK {
 	var siteapiSiteTemplatesListOK site.SiteTemplatesListOK

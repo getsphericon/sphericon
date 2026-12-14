@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // Mutation represents an operation that mutates the EmailTemplate nodes in the graph.
@@ -24,6 +25,7 @@ type Mutation struct {
 	revision                 *int64
 	addrevision              *int64
 	name                     *string
+	purpose                  *templatepurpose.Purpose
 	subject                  *string
 	preview_text             *string
 	style                    *emailblocks.Style
@@ -200,6 +202,25 @@ func (m *Mutation) Name() (r string, exists bool) {
 // ResetName resets all changes to the "name" field.
 func (m *Mutation) ResetName() {
 	m.name = nil
+}
+
+// SetPurpose sets the "purpose" field.
+func (m *Mutation) SetPurpose(t templatepurpose.Purpose) {
+	m.purpose = &t
+}
+
+// Purpose returns the value of the "purpose" field in the mutation.
+func (m *Mutation) Purpose() (r templatepurpose.Purpose, exists bool) {
+	v := m.purpose
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPurpose resets all changes to the "purpose" field.
+func (m *Mutation) ResetPurpose() {
+	m.purpose = nil
 }
 
 // SetSubject sets the "subject" field.
@@ -480,7 +501,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -498,6 +519,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.name != nil {
 		fields = append(fields, FieldName)
+	}
+	if m.purpose != nil {
+		fields = append(fields, FieldPurpose)
 	}
 	if m.subject != nil {
 		fields = append(fields, FieldSubject)
@@ -534,6 +558,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Revision()
 	case FieldName:
 		return m.Name()
+	case FieldPurpose:
+		return m.Purpose()
 	case FieldSubject:
 		return m.Subject()
 	case FieldPreviewText:
@@ -601,6 +627,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
+		return nil
+	case FieldPurpose:
+		v, ok := value.(templatepurpose.Purpose)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPurpose(v)
 		return nil
 	case FieldSubject:
 		v, ok := value.(string)
@@ -733,6 +766,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldName:
 		m.ResetName()
+		return nil
+	case FieldPurpose:
+		m.ResetPurpose()
 		return nil
 	case FieldSubject:
 		m.ResetSubject()

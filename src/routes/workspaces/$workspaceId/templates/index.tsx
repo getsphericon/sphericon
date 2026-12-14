@@ -1,11 +1,16 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { z } from 'zod'
 
+import { zTemplatePurpose } from '../../../../generated/site/zod.gen.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { templatesListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/templates/')({
-  validateSearch: pagedSearch.extend(listTextSearch.shape),
+  // The grid state of the list, its query as it is.
+  validateSearch: pagedSearch
+    .extend(listTextSearch.shape)
+    .extend({ purpose: z.array(zTemplatePurpose).optional().catch(undefined) }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until

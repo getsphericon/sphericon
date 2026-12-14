@@ -11,4 +11,6 @@ class LintCode(str, Enum):
     Images_only = "images_only",
     Insecure_url = "insecure_url",
     Url_shortener = "url_shortener",
+    Missing_unsubscribe_url = "missing_unsubscribe_url",
+    Missing_postal_address = "missing_postal_address",
 

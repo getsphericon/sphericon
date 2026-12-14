@@ -69,7 +69,8 @@ func TestExternalEmailsSendATemplateWrittenInEmailBlocks(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeEmailsSend)
 	ctx := t.Context()
 	tmpl, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Code", Subject: externalapi.NewOptString("Your code"),
+		Purpose: externalapi.TemplatePurposeTransactional,
+		Name:    "Code", Subject: externalapi.NewOptString("Your code"),
 		PreviewText: externalapi.NewOptPreviewText("Valid for ten minutes"),
 		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[`+
 			`{"type":"text","text":"Your code is ","styles":{}},{"type":"variable","props":{"name":"code"}}]}]`),
@@ -367,4 +368,18 @@ func TestExternalEmailsSendDeletedTemplate(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Empty(t, env.CustomerMail.Messages())
+}
+
+// A Transactional send references only transactional Templates: a marketing one is refused on the
+// templateId field with its reason (ADR 0255).
+func TestExternalEmailsSendRefusesAMarketingTemplate(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+
+	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateId: entityIDString(fixtures.TemplateWelcomeID), Destination: "customer@example.com",
+	}, externalapi.EmailsSendParams{})
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("templateId"))
+	assert.Empty(t, env.CustomerMail.Messages(), "nothing was sent")
 }

@@ -189,7 +189,7 @@ func TestExternalEmailsSendReturnsUnconfirmedWhenTheProviderNeverAnswered(t *tes
 	env.CustomerMail.SetErr(fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous))
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateWelcomeID), Destination: "unanswered@example.com",
+		TemplateId: entityIDString(fixtures.TemplateWithLinkID), Destination: "unanswered@example.com",
 	}, externalapi.EmailsSendParams{})
 
 	require.NoError(t, err)
@@ -208,7 +208,7 @@ func TestExternalEmailsSendRetryOfAnUnconfirmedSendMakesNoSecondProviderCall(t *
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	env.CustomerMail.SetErr(fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous))
 	input := &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateWelcomeID), Destination: "retried@example.com",
+		TemplateId: entityIDString(fixtures.TemplateWithLinkID), Destination: "retried@example.com",
 	}
 	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("unanswered-1")}
 

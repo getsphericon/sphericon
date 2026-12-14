@@ -1576,7 +1576,9 @@ export const zLintCode = z.enum([
   'hidden_characters',
   'images_only',
   'insecure_url',
-  'url_shortener'
+  'url_shortener',
+  'missing_unsubscribe_url',
+  'missing_postal_address'
 ]);
 
 /**
@@ -2187,17 +2189,6 @@ export const zPresetResource = z.object({
  * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
  */
 export const zPreviewText = z.string().max(500);
-
-/**
- * Request body for creating a template
- */
-export const zCreateTemplateInput = z.object({
-  name: zName,
-  subject: z.string().exactOptional(),
-  previewText: zPreviewText.exactOptional(),
-  style: zMessageStyleInput.exactOptional(),
-  doc: z.array(zEmailBlock).exactOptional()
-});
 
 /**
  * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
@@ -3438,19 +3429,6 @@ export const zSiteCreateTelegramConfigInput = z.strictObject({
 });
 
 /**
- * Request body for creating a template from the console: the fields its form holds, a blank text
- * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
- * server renders its body.
- */
-export const zSiteCreateTemplateInput = z.strictObject({
-  name: zName,
-  subject: z.string().exactOptional(),
-  previewText: zPreviewText.exactOptional(),
-  style: zMessageStyleInput.exactOptional(),
-  doc: z.array(zEmailBlock).nullable().exactOptional()
-});
-
-/**
  * A Twilio account sending with an API key as a create writes it: its secret is required
  */
 export const zSiteCreateTwilioApiKeyConfigInput = z.strictObject({
@@ -4290,8 +4268,10 @@ export const zSiteSaveBrandKitInput = z.strictObject({
   websiteUrl: z.string().max(2048),
   buttonTextColor: zHexColor,
   buttonRadius: z.int().gte(0).lte(32),
-  footerText: z.string().max(500),
+  footer: z.array(zEmailBlock),
   saved: z.unknown().exactOptional(),
+  footerWarnings: z.unknown().exactOptional(),
+  defaultFooter: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -5100,6 +5080,7 @@ export const zSiteUpdateTemplateInput = z.strictObject({
   style: zMessageStyleInput.exactOptional(),
   doc: z.array(zEmailBlock).nullable().exactOptional(),
   id: z.unknown().exactOptional(),
+  purpose: z.unknown().exactOptional(),
   body: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
@@ -5999,6 +5980,37 @@ export const zTelegramStepInput = z.strictObject({
 });
 
 /**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export const zTemplatePurpose = z.enum(['marketing', 'transactional']);
+
+/**
+ * Request body for creating a template
+ */
+export const zCreateTemplateInput = z.object({
+  name: zName,
+  purpose: zTemplatePurpose,
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).exactOptional()
+});
+
+/**
+ * Request body for creating a template from the console: the fields its form holds, a blank text
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * server renders its body.
+ */
+export const zSiteCreateTemplateInput = z.strictObject({
+  name: zName,
+  purpose: zTemplatePurpose,
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional()
+});
+
+/**
  * What the Test send of an email broadcast did
  */
 export const zTestSendEmailBroadcastResult = z.object({
@@ -6340,7 +6352,7 @@ export const zAutomationDraftReview = z.object({
 });
 
 /**
- * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).
  * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
  * its colors, fonts and button style.
  * Its values are copied into a message when the message is authored, so saving it never changes a
@@ -6357,7 +6369,9 @@ export const zBrandKitResource = z.object({
   websiteUrl: z.string(),
   buttonTextColor: z.string(),
   buttonRadius: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  footerText: z.string(),
+  footer: z.array(zEmailBlock),
+  footerWarnings: z.array(zLintFinding),
+  defaultFooter: z.array(zEmailBlock),
   updatedAt: zTimestamp.nullable(),
   revision: zRevision
 });
@@ -7253,6 +7267,7 @@ export const zSiteEmailBroadcastResource = z.object({
 export const zSiteEmailTemplateResource = z.object({
   id: zEntityId,
   name: z.string(),
+  purpose: zTemplatePurpose,
   subject: z.string(),
   previewText: z.string(),
   style: zMessageStyle,
@@ -10400,6 +10415,16 @@ export const zSiteSuppressionResourceKeyWorkspaceId = zEntityId;
 export const zSiteSuppressionResourceParentKey = zEntityId;
 
 /**
+ * Keeps the templates made for any of these purposes; every purpose when absent
+ */
+export const zSiteTemplatesListFilterPurpose = z.array(zTemplatePurpose);
+
+/**
+ * Text contained in the name or identifying text of a record
+ */
+export const zSiteTemplatesListFilterSearch = z.string();
+
+/**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -12781,7 +12806,8 @@ export const zSiteTemplatesListPath = z.object({
 export const zSiteTemplatesListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  search: z.string().exactOptional()
+  search: z.string().exactOptional(),
+  purpose: z.array(zTemplatePurpose).exactOptional()
 });
 
 /**

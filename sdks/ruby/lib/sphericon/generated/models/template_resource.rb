@@ -87,6 +87,15 @@ module Sphericon
           @backing_store.set("previewText", value)
         end
 
+        # What the template is for, fixed when it was created
+        def purpose
+          @backing_store.get("purpose")
+        end
+
+        def purpose=(value)
+          @backing_store.set("purpose", value)
+        end
+
         # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
         def revision
           @backing_store.get("revision")
@@ -150,6 +159,7 @@ module Sphericon
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "previewText" => ->(n) { @backing_store.set("previewText", n.get_string_value) },
+            "purpose" => ->(n) { @backing_store.set("purpose", n.get_enum_value(Sphericon::Generated::Models::TemplatePurpose)) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "style" => ->(n) { @backing_store.set("style", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageStyle.create_from_discriminator_value(pn) })) },
             "subject" => ->(n) { @backing_store.set("subject", n.get_string_value) },
@@ -170,6 +180,7 @@ module Sphericon
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_string_value("previewText", @backing_store.get("previewText"))
+          writer.write_enum_value("purpose", @backing_store.get("purpose"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("style", @backing_store.get("style"))
           writer.write_string_value("subject", @backing_store.get("subject"))

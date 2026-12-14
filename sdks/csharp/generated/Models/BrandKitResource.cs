@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The Workspace&apos;s Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
+    /// The Workspace&apos;s Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BrandKitResource : IAdditionalDataHolder, IBackedModel, IParsable
@@ -92,20 +92,52 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("buttonTextColor", value); }
         }
 #endif
-        /// <summary>Plain text printed under the starter messages, at most 500 characters; empty for none</summary>
+        /// <summary>The default footer, in the Instance&apos;s language: what `footer` is while none is set, and what a save restores it to</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FooterText
+        public List<global::Sphericon.Generated.Models.EmailBlock>? DefaultFooter
         {
-            get { return BackingStore?.Get<string?>("footerText"); }
-            set { BackingStore?.Set("footerText", value); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EmailBlock>?>("defaultFooter"); }
+            set { BackingStore?.Set("defaultFooter", value); }
         }
 #nullable restore
 #else
-        public string FooterText
+        public List<global::Sphericon.Generated.Models.EmailBlock> DefaultFooter
         {
-            get { return BackingStore?.Get<string>("footerText"); }
-            set { BackingStore?.Set("footerText", value); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EmailBlock>>("defaultFooter"); }
+            set { BackingStore?.Set("defaultFooter", value); }
+        }
+#endif
+        /// <summary>The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message&apos;s `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.EmailBlock>? Footer
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EmailBlock>?>("footer"); }
+            set { BackingStore?.Set("footer", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.EmailBlock> Footer
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EmailBlock>>("footer"); }
+            set { BackingStore?.Set("footer", value); }
+        }
+#endif
+        /// <summary>The lint&apos;s warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.LintFinding>? FooterWarnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.LintFinding>?>("footerWarnings"); }
+            set { BackingStore?.Set("footerWarnings", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.LintFinding> FooterWarnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.LintFinding>>("footerWarnings"); }
+            set { BackingStore?.Set("footerWarnings", value); }
         }
 #endif
         /// <summary>Font of headings: a CSS font-family list of web-safe families</summary>
@@ -231,7 +263,9 @@ namespace Sphericon.Generated.Models
                 { "bodyFont", n => { BodyFont = n.GetStringValue(); } },
                 { "buttonRadius", n => { ButtonRadius = n.GetIntValue(); } },
                 { "buttonTextColor", n => { ButtonTextColor = n.GetStringValue(); } },
-                { "footerText", n => { FooterText = n.GetStringValue(); } },
+                { "defaultFooter", n => { DefaultFooter = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>(global::Sphericon.Generated.Models.EmailBlock.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "footer", n => { Footer = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>(global::Sphericon.Generated.Models.EmailBlock.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "footerWarnings", n => { FooterWarnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.LintFinding>(global::Sphericon.Generated.Models.LintFinding.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "headingFont", n => { HeadingFont = n.GetStringValue(); } },
                 { "logoUrl", n => { LogoUrl = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
@@ -253,7 +287,9 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("bodyFont", BodyFont);
             writer.WriteIntValue("buttonRadius", ButtonRadius);
             writer.WriteStringValue("buttonTextColor", ButtonTextColor);
-            writer.WriteStringValue("footerText", FooterText);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>("defaultFooter", DefaultFooter);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>("footer", Footer);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.LintFinding>("footerWarnings", FooterWarnings);
             writer.WriteStringValue("headingFont", HeadingFont);
             writer.WriteStringValue("logoUrl", LogoUrl);
             writer.WriteIntValue("revision", Revision);

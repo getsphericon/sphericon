@@ -4,12 +4,14 @@ package ent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -189,17 +191,21 @@ func (_u *BrandKitUpdate) AddButtonRadius(v int) *BrandKitUpdate {
 	return _u
 }
 
-// SetFooterText sets the "footer_text" field.
-func (_u *BrandKitUpdate) SetFooterText(v string) *BrandKitUpdate {
-	_u.mutation.SetFooterText(v)
+// SetFooter sets the "footer" field.
+func (_u *BrandKitUpdate) SetFooter(v json.RawMessage) *BrandKitUpdate {
+	_u.mutation.SetFooter(v)
 	return _u
 }
 
-// SetNillableFooterText sets the "footer_text" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableFooterText(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetFooterText(*v)
-	}
+// AppendFooter appends value to the "footer" field.
+func (_u *BrandKitUpdate) AppendFooter(v json.RawMessage) *BrandKitUpdate {
+	_u.mutation.AppendFooter(v)
+	return _u
+}
+
+// ClearFooter clears the value of the "footer" field.
+func (_u *BrandKitUpdate) ClearFooter() *BrandKitUpdate {
+	_u.mutation.ClearFooter()
 	return _u
 }
 
@@ -314,8 +320,16 @@ func (_u *BrandKitUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedButtonRadius(); ok {
 		_spec.AddField(brandkit.FieldButtonRadius, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.FooterText(); ok {
-		_spec.SetField(brandkit.FieldFooterText, field.TypeString, value)
+	if value, ok := _u.mutation.Footer(); ok {
+		_spec.SetField(brandkit.FieldFooter, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedFooter(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, brandkit.FieldFooter, value)
+		})
+	}
+	if _u.mutation.FooterCleared() {
+		_spec.ClearField(brandkit.FieldFooter, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -499,17 +513,21 @@ func (_u *BrandKitUpdateOne) AddButtonRadius(v int) *BrandKitUpdateOne {
 	return _u
 }
 
-// SetFooterText sets the "footer_text" field.
-func (_u *BrandKitUpdateOne) SetFooterText(v string) *BrandKitUpdateOne {
-	_u.mutation.SetFooterText(v)
+// SetFooter sets the "footer" field.
+func (_u *BrandKitUpdateOne) SetFooter(v json.RawMessage) *BrandKitUpdateOne {
+	_u.mutation.SetFooter(v)
 	return _u
 }
 
-// SetNillableFooterText sets the "footer_text" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableFooterText(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetFooterText(*v)
-	}
+// AppendFooter appends value to the "footer" field.
+func (_u *BrandKitUpdateOne) AppendFooter(v json.RawMessage) *BrandKitUpdateOne {
+	_u.mutation.AppendFooter(v)
+	return _u
+}
+
+// ClearFooter clears the value of the "footer" field.
+func (_u *BrandKitUpdateOne) ClearFooter() *BrandKitUpdateOne {
+	_u.mutation.ClearFooter()
 	return _u
 }
 
@@ -654,8 +672,16 @@ func (_u *BrandKitUpdateOne) sqlSave(ctx context.Context) (_node *BrandKit, err 
 	if value, ok := _u.mutation.AddedButtonRadius(); ok {
 		_spec.AddField(brandkit.FieldButtonRadius, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.FooterText(); ok {
-		_spec.SetField(brandkit.FieldFooterText, field.TypeString, value)
+	if value, ok := _u.mutation.Footer(); ok {
+		_spec.SetField(brandkit.FieldFooter, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedFooter(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, brandkit.FieldFooter, value)
+		})
+	}
+	if _u.mutation.FooterCleared() {
+		_spec.ClearField(brandkit.FieldFooter, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &BrandKit{config: _u.config}

@@ -23,6 +23,7 @@ import {
   page,
   paragraphBlocks,
   testId,
+  DEFAULT_FOOTER,
   UNSAVED_BRAND_KIT,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -87,7 +88,16 @@ test('creating a template sends the form as it is, refreshes the list and opens 
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ name: 'Welcome', subject: 'Hi', previewText: '', style: DEFAULT_STYLE, doc: null }])
+    .toEqual([
+      {
+        name: 'Welcome',
+        purpose: 'marketing',
+        subject: 'Hi',
+        previewText: '',
+        style: DEFAULT_STYLE,
+        doc: DEFAULT_FOOTER,
+      },
+    ])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
   await expectAccessible()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
@@ -96,6 +106,62 @@ test('creating a template sends the form as it is, refreshes the list and opens 
     .toBe(
       routeMount(templatesEditRoute, { workspaceId: '101', templateId: testId(42) }).initialPath,
     )
+})
+
+// The purpose is chosen when the Template is made (ADR 0255) and goes in the create as chosen.
+test('a template is created with the purpose chosen', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
+    handleSiteTemplatesCreate(recording(bodies, { id: testId(43), name: 'Receipt' }, 201)),
+    handleSiteTemplatesList({ body: page([]) }),
+  )
+
+  const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Receipt')
+  await screen.getByRole('radio', { name: 'Transactional' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional', doc: null })])
+})
+
+// The purpose can be switched while the message is written, and only the footer comes or goes: what
+// was typed stays (ADR 0255).
+test('switching the purpose adds or removes the footer and keeps what was typed', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
+    handleSiteTemplatesCreate(recording(bodies, { id: testId(44), name: 'Receipt' }, 201)),
+    handleSiteTemplatesList({ body: page([]) }),
+  )
+  const footer = /If you no longer wish to receive these emails/
+
+  const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Receipt')
+  await screen.getByRole('radio', { name: 'Transactional' }).click()
+  await expect.element(screen.getByText(footer)).not.toBeInTheDocument()
+  await screen.getByRole('textbox', { name: 'Message' }).click()
+  await userEvent.keyboard('Thanks for your order')
+
+  await expect.element(screen.getByText('Thanks for your order')).toBeVisible()
+  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Receipt')
+
+  await screen.getByRole('radio', { name: 'Marketing' }).click()
+
+  await expect.element(screen.getByText(footer)).toBeVisible()
+  await expect.element(screen.getByText('Thanks for your order')).toBeVisible()
+
+  await screen.getByRole('radio', { name: 'Transactional' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional' })])
+  const sent = JSON.stringify(bodies)
+  expect(sent).toContain('Thanks for your order')
+  expect(sent).not.toContain('unsubscribe_url')
 })
 
 // A blank name is the server's to refuse (it trims a name first): its message shows under the field.
@@ -118,7 +184,14 @@ test('a blank name is refused under its field, and nothing is created', async ()
     .element(screen.getByLabelText('Name', { exact: false }))
     .toHaveAttribute('aria-invalid', 'true')
   expect(bodies).toEqual([
-    { name: '  ', subject: '', previewText: '', style: DEFAULT_STYLE, doc: null },
+    {
+      name: '  ',
+      purpose: 'marketing',
+      subject: '',
+      previewText: '',
+      style: DEFAULT_STYLE,
+      doc: DEFAULT_FOOTER,
+    },
   ])
   expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)
 })
@@ -193,6 +266,26 @@ test('a save shows the warnings it answers, each with its message and element', 
   await expect.element(screen.getByText('Template updated')).toBeInTheDocument()
   await expect.element(screen.getByText('Image has no alt text')).toBeVisible()
   await expect.element(screen.getByText(missingAlt.element)).toBeVisible()
+})
+
+// A transactional Template has no footer, so the server refuses a footer tag in it on the field that
+// holds it (ADR 0255): the message shows under the message's editor and the Template stays as read.
+test('a footer tag in a transactional template is refused under the document, and nothing is saved', async () => {
+  const refusal = 'A transactional template has no footer, so it cannot use the footer tags'
+  worker.use(
+    handleSiteTemplatesGet(() => HttpResponse.json({ ...STORED, purpose: 'transactional' })),
+    handleSiteTemplatesUpdate(() =>
+      problem(400, { title: 'Unprocessable', errors: { doc: [refusal] } }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+  await screen.getByText('Welcome to the course').click()
+  await userEvent.keyboard('{End} {{ unsubscribe_url }}')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText(refusal)).toBeVisible()
+  await expect.element(screen.getByText('Template updated')).not.toBeInTheDocument()
 })
 
 test('leaving with changes asks, and after a Save leaving asks nothing', async () => {

@@ -40,8 +40,8 @@ const (
 	FieldButtonTextColor = "button_text_color"
 	// FieldButtonRadius holds the string denoting the button_radius field in the database.
 	FieldButtonRadius = "button_radius"
-	// FieldFooterText holds the string denoting the footer_text field in the database.
-	FieldFooterText = "footer_text"
+	// FieldFooter holds the string denoting the footer field in the database.
+	FieldFooter = "footer"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// Table holds the table name of the brandkit in the database.
@@ -71,7 +71,7 @@ var Columns = []string{
 	FieldWebsiteURL,
 	FieldButtonTextColor,
 	FieldButtonRadius,
-	FieldFooterText,
+	FieldFooter,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -99,8 +99,6 @@ var (
 	DefaultLogoURL string
 	// DefaultWebsiteURL holds the default value on creation for the "website_url" field.
 	DefaultWebsiteURL string
-	// DefaultFooterText holds the default value on creation for the "footer_text" field.
-	DefaultFooterText string
 )
 
 // OrderOption defines the ordering options for the BrandKit queries.
@@ -174,11 +172,6 @@ func ByButtonTextColor(opts ...sql.OrderTermOption) OrderOption {
 // ByButtonRadius orders the results by the button_radius field.
 func ByButtonRadius(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldButtonRadius, opts...).ToFunc()
-}
-
-// ByFooterText orders the results by the footer_text field.
-func ByFooterText(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldFooterText, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -33,8 +33,17 @@ import (
 // schema: a document over one is refused for that alone.
 func Check(doc []byte, style emailblocks.Style) error {
 	refused := &validation.FieldsError{}
-	checkDocument(doc, refused)
+	checkDocument(doc, fieldname.Doc, refused)
 	refused.Fields = append(refused.Fields, checkStyle(style).Under(fieldname.Style).Fields...)
+	return orNil(refused)
+}
+
+// CheckDocument holds a document of Email blocks that is not a message's (the Brand kit's footer) to
+// the same schema and limits as Check, naming each violation under root (footer[0].type) instead of
+// under doc.
+func CheckDocument(doc []byte, root string) error {
+	refused := &validation.FieldsError{}
+	checkDocument(doc, root, refused)
 	return orNil(refused)
 }
 
@@ -64,30 +73,30 @@ func checkStyle(style emailblocks.Style) *validation.FieldsError {
 	return refused
 }
 
-// checkDocument adds the violations of a document to refused.
-func checkDocument(doc []byte, refused *validation.FieldsError) {
+// checkDocument adds the violations of a document to refused, each at root and its path into it.
+func checkDocument(doc []byte, root string, refused *validation.FieldsError) {
 	// The size is counted on the bytes, before they are decoded: a JSON Schema has no word for it.
 	if len(doc) > maxBytes {
-		refused.Add(fieldname.Doc, i18n.ID{}, fmt.Sprintf("The document is %d bytes and the limit is %d.", len(doc), maxBytes))
+		refused.Add(root, i18n.ID{}, fmt.Sprintf("The document is %d bytes and the limit is %d.", len(doc), maxBytes))
 		return
 	}
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(doc))
 	if err != nil {
-		refused.Add(fieldname.Doc, i18n.ID{}, fmt.Sprintf("The document is not valid JSON: %s.", err.Error()))
+		refused.Add(root, i18n.ID{}, fmt.Sprintf("The document is not valid JSON: %s.", err.Error()))
 		return
 	}
-	if path, reason, over := overLimit(value); over {
+	if path, reason, over := overLimit(value, root); over {
 		refused.Add(path, i18n.ID{}, reason)
 		return
 	}
-	addViolations(refused, value, fieldname.Doc, compiled().document.Validate(value))
+	addViolations(refused, value, root, compiled().document.Validate(value))
 }
 
 // overLimit finds the first place a decoded document passes its depth or its node count, which a
 // JSON Schema cannot count; it is walked before the schema, so the schema never walks more than an
 // email holds. A node is a block or an inline content: an object of the document's array, or of a
 // "children" or "content" array under one, each a level deeper than the object holding it.
-func overLimit(doc any) (path, reason string, over bool) {
+func overLimit(doc any, root string) (path, reason string, over bool) {
 	nodes := 0
 	var walk func(items any, path string, depth int) (string, string, bool)
 	walk = func(items any, path string, depth int) (string, string, bool) {
@@ -102,7 +111,7 @@ func overLimit(doc any) (path, reason string, over bool) {
 			}
 			nodes++
 			if nodes > maxNodes {
-				return fieldname.Doc, fmt.Sprintf("The document has more than %d blocks and inline content in all, the limit.", maxNodes), true
+				return root, fmt.Sprintf("The document has more than %d blocks and inline content in all, the limit.", maxNodes), true
 			}
 			node, ok := item.(map[string]any)
 			if !ok {
@@ -116,7 +125,7 @@ func overLimit(doc any) (path, reason string, over bool) {
 		}
 		return "", "", false
 	}
-	return walk(doc, fieldname.Doc, 1)
+	return walk(doc, root, 1)
 }
 
 // schemas are the document's and the style's JSON Schemas, compiled for Check, and each as JSON by

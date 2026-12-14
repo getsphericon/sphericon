@@ -72,7 +72,7 @@ func TestViewsReadLintsTheStoredBody(t *testing.T) {
 	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.BcRelayID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastBcRelayDraftLintID})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
-	assert.Equal(t, []emailrender.Code{emailrender.CodeHiddenCharacters}, codes)
+	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingUnsubscribeURL, emailrender.CodeMissingPostalAddress, emailrender.CodeHiddenCharacters}, codes)
 }
 
 // A save's lint reads the From the Broadcast goes out with (ADR 0188): its own, else its

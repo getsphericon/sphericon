@@ -217,6 +217,33 @@ export const NO_CONDITION_TESTS: CustomFieldConditionTests = {
 // app's own palette, so a test builds them here rather than writing color literals.
 export const hex = (digits: string) => `#${digits}`
 
+// The default footer a Workspace that has set none has (ADR 0255): the unsubscribe sentence with its
+// link, then the Postal address, as paragraphs of Email blocks.
+export const DEFAULT_FOOTER: EmailBlock[] = [
+  {
+    id: 'footer-1',
+    type: 'paragraph',
+    props: {},
+    content: [
+      { type: 'text', text: 'If you no longer wish to receive these emails, ', styles: {} },
+      {
+        type: 'link',
+        href: '{{ unsubscribe_url }}',
+        content: [{ type: 'text', text: 'unsubscribe', styles: {} }],
+      },
+      { type: 'text', text: '.', styles: {} },
+    ],
+    children: [],
+  },
+  {
+    id: 'footer-2',
+    type: 'paragraph',
+    props: {},
+    content: [{ type: 'variable', props: { name: 'postal_address' } }],
+    children: [],
+  },
+]
+
 // The Brand kit of a Workspace that has not saved one: the defaults, `saved` false.
 export const UNSAVED_BRAND_KIT: BrandKitResource = {
   saved: false,
@@ -229,7 +256,9 @@ export const UNSAVED_BRAND_KIT: BrandKitResource = {
   websiteUrl: '',
   buttonTextColor: hex('ffffff'),
   buttonRadius: 4,
-  footerText: '',
+  footer: DEFAULT_FOOTER,
+  defaultFooter: DEFAULT_FOOTER,
+  footerWarnings: [],
   updatedAt: null,
   revision: 1,
 }
@@ -356,6 +385,7 @@ export function emailTemplate(
   return {
     id: testId(7),
     name: 'Welcome',
+    purpose: 'marketing',
     subject: 'Hi',
     previewText: '',
     style: DEFAULT_STYLE,

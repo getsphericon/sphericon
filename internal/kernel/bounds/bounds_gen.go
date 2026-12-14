@@ -193,12 +193,6 @@ const (
 	PreviewTextMaxLength = 500
 )
 
-// BrandKitFooterText is the footer text of a Brand kit.
-// From site SiteSaveBrandKitInput.footerText.
-const (
-	BrandKitFooterTextMaxLength = 500
-)
-
 // SignupSurveyOther is the text of a Sign-up survey answer's `other` choice.
 // From site SiteSignupSurveyInput.roleOther, site SiteSignupSurveyInput.companySizeOther, site SiteSignupSurveyInput.mainGoalOther, site SiteSignupSurveyInput.heardFromOther.
 const (
@@ -670,7 +664,6 @@ var Owners = map[string][]string{
 	"BrandKitButtonRadiusMin":               {"internal/kernel/emailblocksrender"},
 	"BrandKitButtonRadiusMax":               {"internal/kernel/emailblocksrender"},
 	"PreviewTextMaxLength":                  {"internal/kernel/emailrender"},
-	"BrandKitFooterTextMaxLength":           {"BrandKit"},
 	"SignupSurveyOtherMaxLength":            {"SignupSurveyResponse"},
 	"CollectEventsMaxItems":                 {"packages/analytics/src"},
 	"SignupItemKeyMinLength":                {"SignupItem"},

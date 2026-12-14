@@ -308,7 +308,7 @@ func (e *BrandKit) auditFields() map[string]any {
 		"website_url":       e.WebsiteURL,
 		"button_text_color": e.ButtonTextColor,
 		"button_radius":     e.ButtonRadius,
-		"footer_text":       e.FooterText,
+		"footer":            e.Footer,
 	}
 }
 
@@ -500,6 +500,7 @@ func (e *EmailTemplate) auditFields() map[string]any {
 	return map[string]any{
 		"discarded_at": derefAudit(e.DiscardedAt),
 		"name":         e.Name,
+		"purpose":      e.Purpose,
 		"subject":      e.Subject,
 		"preview_text": e.PreviewText,
 		"style":        e.Style,

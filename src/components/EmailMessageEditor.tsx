@@ -17,6 +17,8 @@ const EmailBlocksEditor = lazy(async () =>
 )
 
 interface EmailMessageEditorProps {
+  // The editor of the Brand kit's footer, limited to the blocks a footer needs (ADR 0255).
+  footer?: boolean
   // The message's document as stored, or null for a message with nothing written yet.
   doc: EmailBlock[] | null
   onChange: (doc: EmailBlock[]) => void
@@ -34,6 +36,7 @@ interface EmailMessageEditorProps {
 // The editor of a message on email, written in Email blocks (ADR 0218), for every place that holds
 // one: the server checks the document and renders the body from it, its style and its preview text.
 export function EmailMessageEditor({
+  footer = false,
   doc,
   onChange,
   messageStyle,
@@ -77,6 +80,7 @@ export function EmailMessageEditor({
       ) : (
         <Suspense fallback={<BlockSkeleton />}>
           <EmailBlocksEditor
+            footer={footer}
             initial={initial}
             expanded={expanded}
             onCollapse={close}

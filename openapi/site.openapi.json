@@ -17911,7 +17911,10 @@
             "$ref": "#/components/parameters/PageQuery.pageSize"
           },
           {
-            "$ref": "#/components/parameters/SiteListSearch"
+            "$ref": "#/components/parameters/SiteTemplatesListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTemplatesListFilter.purpose"
           }
         ],
         "responses": {
@@ -20243,6 +20246,28 @@
         "schema": {
           "$ref": "#/components/schemas/EntityId"
         }
+      },
+      "SiteTemplatesListFilter.purpose": {
+        "name": "purpose",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the templates made for any of these purposes; every purpose when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/TemplatePurpose"
+          }
+        }
+      },
+      "SiteTemplatesListFilter.search": {
+        "name": "search",
+        "in": "query",
+        "required": false,
+        "description": "Text contained in the name or identifying text of a record",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
       },
       "SiteTransactionalEmailResourceParentKey": {
         "name": "workspaceId",
@@ -22610,7 +22635,9 @@
           "websiteUrl",
           "buttonTextColor",
           "buttonRadius",
-          "footerText",
+          "footer",
+          "footerWarnings",
+          "defaultFooter",
           "updatedAt",
           "revision"
         ],
@@ -22660,9 +22687,27 @@
             "format": "int32",
             "description": "Corner radius of a button in pixels, 0 to 32"
           },
-          "footerText": {
-            "type": "string",
-            "description": "Plain text printed under the starter messages, at most 500 characters; empty for none",
+          "footer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none",
+            "x-untrusted": true
+          },
+          "footerWarnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LintFinding"
+            },
+            "description": "The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save"
+          },
+          "defaultFooter": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to",
             "x-untrusted": true
           },
           "updatedAt": {
@@ -22681,7 +22726,7 @@
             "description": "The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet is revision 1"
           }
         },
-        "description": "The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.\nIt sets the style a message starts with (ADR 0218): a message written without a `style` takes\nits colors, fonts and button style.\nIts values are copied into a message when the message is authored, so saving it never changes a\nmessage already written. A Workspace that has not saved one has the defaults and `saved` false.",
+        "description": "The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).\nIt sets the style a message starts with (ADR 0218): a message written without a `style` takes\nits colors, fonts and button style.\nIts values are copied into a message when the message is authored, so saving it never changes a\nmessage already written. A Workspace that has not saved one has the defaults and `saved` false.",
         "examples": [
           {
             "saved": true,
@@ -22694,7 +22739,29 @@
             "websiteUrl": "https://example.com",
             "buttonTextColor": "#ffffff",
             "buttonRadius": 6,
-            "footerText": "Acme, 1 Main Street, Springfield",
+            "footer": [
+              {
+                "id": "footer-1",
+                "type": "paragraph",
+                "props": {},
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Acme, ",
+                    "styles": {}
+                  },
+                  {
+                    "type": "variable",
+                    "props": {
+                      "name": "postal_address"
+                    }
+                  }
+                ],
+                "children": []
+              }
+            ],
+            "defaultFooter": [],
+            "footerWarnings": [],
             "updatedAt": "2026-03-14T09:30:00Z",
             "revision": 2
           }
@@ -26100,11 +26167,15 @@
       },
       "CreateTemplateInput": {
         "type": "object",
-        "required": ["name"],
+        "required": ["name", "purpose"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
             "description": "Template name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/TemplatePurpose",
+            "description": "What the template is for; it cannot be changed afterwards"
           },
           "subject": {
             "type": "string",
@@ -26130,6 +26201,7 @@
         "examples": [
           {
             "name": "Welcome email",
+            "purpose": "marketing",
             "subject": "Welcome, {{ firstName }}",
             "previewText": "Here is how to get started"
           }
@@ -28600,7 +28672,9 @@
           "hidden_characters",
           "images_only",
           "insecure_url",
-          "url_shortener"
+          "url_shortener",
+          "missing_unsubscribe_url",
+          "missing_postal_address"
         ],
         "description": "What a lint finding is about (ADR 0040)"
       },
@@ -35994,11 +36068,15 @@
       },
       "SiteCreateTemplateInput": {
         "type": "object",
-        "required": ["name"],
+        "required": ["name", "purpose"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
             "description": "Template name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/TemplatePurpose",
+            "description": "What the template is for; it cannot be changed afterwards"
           },
           "subject": {
             "type": "string",
@@ -36739,6 +36817,7 @@
         "required": [
           "id",
           "name",
+          "purpose",
           "subject",
           "previewText",
           "style",
@@ -36757,6 +36836,10 @@
           "name": {
             "type": "string",
             "description": "Template name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/TemplatePurpose",
+            "description": "What the template is for, fixed when it was created"
           },
           "subject": {
             "type": "string",
@@ -39441,7 +39524,7 @@
           "websiteUrl",
           "buttonTextColor",
           "buttonRadius",
-          "footerText"
+          "footer"
         ],
         "properties": {
           "accentColor": {
@@ -39485,13 +39568,21 @@
             "maximum": 32,
             "description": "Corner radius of a button in pixels, 0 to 32"
           },
-          "footerText": {
-            "type": "string",
-            "maxLength": 500,
-            "description": "Plain text printed under the starter messages, at most 500 characters; empty for none"
+          "footer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailBlock"
+            },
+            "description": "The footer a new message starts with, as paragraphs of Email blocks (ADR 0255): the server checks it as a message's `doc` and refuses an invalid one on this field. Empty for none: the Workspace then has the default footer"
           },
           "saved": {
             "description": "The resource's `saved` as read: taken and ignored"
+          },
+          "footerWarnings": {
+            "description": "The resource's `footerWarnings` as read: taken and ignored"
+          },
+          "defaultFooter": {
+            "description": "The resource's `defaultFooter` as read: taken and ignored"
           },
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
@@ -42682,6 +42773,9 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
+          "purpose": {
+            "description": "The resource's `purpose` as read: taken and ignored"
+          },
           "body": {
             "description": "The resource's `body` as read: taken and ignored"
           },
@@ -44566,6 +44660,11 @@
         },
         "description": "A Step that sends a Telegram message, as a request writes it",
         "additionalProperties": false
+      },
+      "TemplatePurpose": {
+        "type": "string",
+        "enum": ["marketing", "transactional"],
+        "description": "What an email Template is for, chosen when it is created and never changed (ADR 0255)"
       },
       "TestSendEmailBroadcastResult": {
         "type": "object",
