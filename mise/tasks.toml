@@ -1214,6 +1214,14 @@ run = ["pnpm exec oxlint --fix", "pnpm exec tsp format typespec", "pnpm exec oxf
 ["fix:be"]
 run = "go fmt ./..."
 
+["fix:imports"]
+description = "golangci-lint fmt (gofmt and goimports, .golangci.yml) over the packages after `--`: fixes and regroups the imports of Go files, e.g. after moving a type between packages. A bare run covers the whole module and takes minutes"
+usage = 'arg "[packages]" var=#true default="./..." help="packages or files to format"'
+run = '''
+eval "set -- $usage_packages"
+golangci-lint fmt "$@"
+'''
+
 # --- build -----------------------------------------------------------------------
 
 ["build:tracker"]
