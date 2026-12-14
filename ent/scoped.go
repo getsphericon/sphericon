@@ -65547,6 +65547,42 @@ func (x *OutboundMessageScopedCreate) SetNillableClaimedAt(v *time.Time) *Outbou
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableClaimedAt = RoleStep
 
+// SetAttempt sets the "attempt" field.
+func (x *OutboundMessageScopedCreate) SetAttempt(v int) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetAttempt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetAttempt = RoleStep
+
+// SetNillableAttempt sets the "attempt" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableAttempt(v *int) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetAttempt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableAttempt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *OutboundMessageScopedCreate) SetLeaseEndsAt(v time.Time) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableLeaseEndsAt = RoleStep
+
 // SetSentAt sets the "sent_at" field.
 func (x *OutboundMessageScopedCreate) SetSentAt(v time.Time) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetSentAt(v) })
@@ -66462,21 +66498,53 @@ func (u *OutboundMessageScopedUpsert) UpdateWindowZones() *OutboundMessageScoped
 
 const RoleOf_OutboundMessageScopedUpsert_UpdateWindowZones = RoleStep
 
-// SetClaimedAt sets the "claimed_at" field.
-func (u *OutboundMessageScopedUpsert) SetClaimedAt(v time.Time) *OutboundMessageScopedUpsert {
-	u.u.Set(outboundmessage.FieldClaimedAt, v)
+// SetAttempt sets the "attempt" field.
+func (u *OutboundMessageScopedUpsert) SetAttempt(v int) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldAttempt, v)
 	return u
 }
 
-const RoleOf_OutboundMessageScopedUpsert_SetClaimedAt = RoleStep
+const RoleOf_OutboundMessageScopedUpsert_SetAttempt = RoleStep
 
-// UpdateClaimedAt sets the "claimed_at" field to the value that was provided on create.
-func (u *OutboundMessageScopedUpsert) UpdateClaimedAt() *OutboundMessageScopedUpsert {
-	u.u.SetExcluded(outboundmessage.FieldClaimedAt)
+// AddAttempt adds v to the "attempt" field.
+func (u *OutboundMessageScopedUpsert) AddAttempt(v int) *OutboundMessageScopedUpsert {
+	u.u.Add(outboundmessage.FieldAttempt, v)
 	return u
 }
 
-const RoleOf_OutboundMessageScopedUpsert_UpdateClaimedAt = RoleStep
+const RoleOf_OutboundMessageScopedUpsert_AddAttempt = RoleStep
+
+// UpdateAttempt sets the "attempt" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateAttempt() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldAttempt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateAttempt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (u *OutboundMessageScopedUpsert) SetLeaseEndsAt(v time.Time) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldLeaseEndsAt, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetLeaseEndsAt = RoleStep
+
+// UpdateLeaseEndsAt sets the "lease_ends_at" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateLeaseEndsAt() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldLeaseEndsAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (u *OutboundMessageScopedUpsert) ClearLeaseEndsAt() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldLeaseEndsAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearLeaseEndsAt = RoleStep
 
 // SetSentAt sets the "sent_at" field.
 func (u *OutboundMessageScopedUpsert) SetSentAt(v time.Time) *OutboundMessageScopedUpsert {
@@ -67379,23 +67447,57 @@ func (x *OutboundMessageScopedUpdateOne) SetNillableWindowZones(v *outboundmessa
 
 const RoleOf_OutboundMessageScopedUpdateOne_SetNillableWindowZones = RoleStep
 
-// SetClaimedAt sets the "claimed_at" field.
-func (x *OutboundMessageScopedUpdateOne) SetClaimedAt(v time.Time) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetClaimedAt(v) })
+// SetAttempt sets the "attempt" field.
+func (x *OutboundMessageScopedUpdateOne) SetAttempt(v int) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetAttempt(v) })
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdateOne_SetClaimedAt = RoleStep
+const RoleOf_OutboundMessageScopedUpdateOne_SetAttempt = RoleStep
 
-// SetNillableClaimedAt sets the "claimed_at" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableClaimedAt(v *time.Time) *OutboundMessageScopedUpdateOne {
+// SetNillableAttempt sets the "attempt" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableAttempt(v *int) *OutboundMessageScopedUpdateOne {
 	if v != nil {
-		x.SetClaimedAt(*v)
+		x.SetAttempt(*v)
 	}
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdateOne_SetNillableClaimedAt = RoleStep
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableAttempt = RoleStep
+
+// AddAttempt adds value to the "attempt" field.
+func (x *OutboundMessageScopedUpdateOne) AddAttempt(v int) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.AddAttempt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_AddAttempt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *OutboundMessageScopedUpdateOne) SetLeaseEndsAt(v time.Time) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *OutboundMessageScopedUpdateOne) ClearLeaseEndsAt() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearLeaseEndsAt = RoleStep
 
 // SetSentAt sets the "sent_at" field.
 func (x *OutboundMessageScopedUpdateOne) SetSentAt(v time.Time) *OutboundMessageScopedUpdateOne {
@@ -68433,23 +68535,57 @@ func (x *OutboundMessageScopedUpdate) SetNillableWindowZones(v *outboundmessage.
 
 const RoleOf_OutboundMessageScopedUpdate_SetNillableWindowZones = RoleStep
 
-// SetClaimedAt sets the "claimed_at" field.
-func (x *OutboundMessageScopedUpdate) SetClaimedAt(v time.Time) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetClaimedAt(v) })
+// SetAttempt sets the "attempt" field.
+func (x *OutboundMessageScopedUpdate) SetAttempt(v int) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetAttempt(v) })
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdate_SetClaimedAt = RoleStep
+const RoleOf_OutboundMessageScopedUpdate_SetAttempt = RoleStep
 
-// SetNillableClaimedAt sets the "claimed_at" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableClaimedAt(v *time.Time) *OutboundMessageScopedUpdate {
+// SetNillableAttempt sets the "attempt" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableAttempt(v *int) *OutboundMessageScopedUpdate {
 	if v != nil {
-		x.SetClaimedAt(*v)
+		x.SetAttempt(*v)
 	}
 	return x
 }
 
-const RoleOf_OutboundMessageScopedUpdate_SetNillableClaimedAt = RoleStep
+const RoleOf_OutboundMessageScopedUpdate_SetNillableAttempt = RoleStep
+
+// AddAttempt adds value to the "attempt" field.
+func (x *OutboundMessageScopedUpdate) AddAttempt(v int) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.AddAttempt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_AddAttempt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *OutboundMessageScopedUpdate) SetLeaseEndsAt(v time.Time) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *OutboundMessageScopedUpdate) ClearLeaseEndsAt() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearLeaseEndsAt = RoleStep
 
 // SetSentAt sets the "sent_at" field.
 func (x *OutboundMessageScopedUpdate) SetSentAt(v time.Time) *OutboundMessageScopedUpdate {

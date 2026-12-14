@@ -4298,6 +4298,10 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetWindowZones(src.WindowZones)
 				b.SetClaimedAt(src.ClaimedAt)
+				b.SetAttempt(src.Attempt)
+				if src.LeaseEndsAt != nil {
+					b.SetLeaseEndsAt(*src.LeaseEndsAt)
+				}
 				if src.SentAt != nil {
 					b.SetSentAt(*src.SentAt)
 				}

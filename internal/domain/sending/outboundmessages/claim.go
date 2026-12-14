@@ -302,7 +302,8 @@ func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResul
 		SetKind(req.Kind()).
 		SetIdempotencyKey(req.Key).
 		SetChannel(req.Channel()).
-		SetClaimedAt(m.claimTime())
+		SetClaimedAt(m.claimTime()).
+		SetLeaseEndsAt(m.leaseEnd())
 	if dest != "" {
 		create.SetDestination(dest)
 	}
@@ -438,7 +439,8 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 	}
 	u := s.OutboundMessage().Update().
 		Where(ownsClaim(existing)...).
-		SetClaimedAt(m.claimTime())
+		AddAttempt(1).
+		SetLeaseEndsAt(m.leaseEnd())
 	req.Waited.restamp(u)
 	u.SetWindowZones(windowZones(req.window))
 	n, err := u.Save(ctx)
@@ -451,12 +453,14 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 	return s.OutboundMessage().Get(ctx, existing.ID)
 }
 
-// claimTime is the module's "now" at the precision the database stores (microseconds), so a
-// claim token read back from the row compares equal to the one we wrote.
+// claimTime is the module's "now" at the precision the database stores (microseconds).
 func (m *Module) claimTime() time.Time { return m.now().Truncate(time.Microsecond) }
 
+// leaseEnd is when a lease taken now ends (ADR 0245).
+func (m *Module) leaseEnd() time.Time { return m.claimTime().Add(m.lease) }
+
 // ownsClaim is the fence for every write an attempt makes to its own claim: the row must
-// still be pending AND still carry the exact claimed_at token the attempt holds. An
+// still be pending AND still carry the attempt number the attempt holds. An
 // attempt that outlived its lease and was taken over matches nothing, so it can never
 // record a result, release a claim or delete a row that now belongs to someone else.
 func ownsClaim(msg *ent.OutboundMessage) []predicate.OutboundMessage {
@@ -466,9 +470,9 @@ func ownsClaim(msg *ent.OutboundMessage) []predicate.OutboundMessage {
 	}, claimFence(msg)...)
 }
 
-// claimFence is the claim token alone: the status condition of a move comes from the lifecycle.
+// claimFence is the attempt number alone: the status condition of a move comes from the lifecycle.
 func claimFence(msg *ent.OutboundMessage) []predicate.OutboundMessage {
-	return []predicate.OutboundMessage{outboundmessage.ClaimedAtEQ(msg.ClaimedAt)}
+	return []predicate.OutboundMessage{outboundmessage.Attempt(msg.Attempt)}
 }
 
 // release hands the claim back after a definite provider failure (the call
@@ -477,7 +481,7 @@ func claimFence(msg *ent.OutboundMessage) []predicate.OutboundMessage {
 func (m *Module) release(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
 	if _, err := s.OutboundMessage().Update().
 		Where(ownsClaim(msg)...).
-		SetClaimedAt(time.Unix(0, 0)).
+		ClearLeaseEndsAt().
 		Save(ctx); err != nil {
 		slog.WarnContext(ctx, "outbound: release claim failed", "message_id", msg.ID, "err", err)
 	}

@@ -950,14 +950,15 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, caus
 // leaseLive says whether the claim on msg is still within its lease: another attempt may be
 // working on it.
 func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
-	return m.now().Sub(msg.ClaimedAt) < m.lease
+	return msg.LeaseEndsAt != nil && m.now().Before(*msg.LeaseEndsAt)
 }
 
 // failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
 // lease has run out, and is lifecycle.ErrInvalidTransition for a final message or a live lease.
 func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
 	return move(ctx, s, msg, []predicate.OutboundMessage{
-		outboundmessage.ClaimedAtLT(m.now().Add(-m.lease)),
+		outboundmessage.Attempt(msg.Attempt),
+		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
 	}, outboundmessage.DeliveryStateFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
 }
 
