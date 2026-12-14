@@ -33,6 +33,10 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   need a wrap at every source (ent, pgx, river) to help. A caller that branches takes a sentinel
   (it only matches a condition) or a typed error (it needs the data), such as
   `validation.FieldsError` for a form a domain module refused.
+- **Handle absence before converting a pointer to an interface.** A nil
+  `*validation.FieldsError` returned as an `error` makes `err != nil` true. Follow
+  [`validation.Labels.Fields`](internal/kernel/validation/fields.go) and return `nil` explicitly
+  on success. Callers can then use the usual error check.
 - **A link the Instance hands out is built from the route it leads to, never joined from strings.**
   A page of the app is the generated function of `internal/kernel/pagelinks` (from
   `src/routeTree.gen.ts`); an operation of `/site` is the generated function of
@@ -47,6 +51,44 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   value)**, keyed by the ent field constant (`membership.FieldRole`), or by a named constant when no
   column holds the value (`workspaces.DiffDeleted`), never a literal (ast-grep
   `audit-diff-key-is-a-constant`).
+
+## Go package design
+
+- **Trace a blocked import to the field, type or call that needs it (rule 5).** When Go reports
+  a cycle or easement rejects an import, check the parameter and result types too. If the caller
+  already knows the required value or can obtain it in the same transaction, pass the value.
+  [Workspace creation](internal/usecase/workspaceview/creation.go) reads the starting Send cap
+  and passes it in `memberships.CreateWorkspaceInput.SendCap`. The lookup stays out of
+  `memberships`, which still checks that the creator is Verified.
+- **Isolate the step that needs both packages (rule 5).** A Template's
+  [lint check](internal/domain/content/emailtemplates/emailtemplates.go) already reads the Brand
+  kit. Having `brandkits` call `emailtemplates` to create starter Templates on the first save would
+  close the cycle. The [`brandkitsaving` use case](internal/usecase/brandkitsaving/brandkitsaving.go)
+  coordinates both writes in one transaction. Use the
+  [placement criteria](docs/architecture/use-cases.md#operation-placement-and-call-contract)
+  to decide who owns the operation.
+- **Before extracting a helper, ask what must change together (rule 6).** A change to Email case
+  applies to every stored address, so they all go through
+  [`emailaddress.Parse`](internal/kernel/emailaddress/emailaddress.go). Two functions that convert
+  domains to ASCII can have independent rules. `Parse` uses `idna.Lookup` for the domain in an
+  address. [`domainname.Normalize`](internal/kernel/domainname/domainname.go) uses
+  `idna.Registration` to check a domain for registration (ADR 0244).
+- **Review the exports from the caller's side.** After moving an operation, run `go doc -all` on
+  each affected package, for example `go doc -all ./internal/usecase/brandkitsaving`. Check which
+  production callers still need each exported step. When the last outside caller moves into the
+  package, unexport the step and test it through the operation (rule 11). Both `Save` and
+  `RecreateStarterTemplates` use the private helper `createStarters`.
+- **Give a value type a defined zero value.** When a type represents a closed set of states, keep
+  the representation private and expose operations that produce the valid states.
+  [`patch.Field`](internal/kernel/patch/patch.go) uses the zero value to keep the stored field.
+  `Set` supplies a replacement and `Clear` explicitly removes it.
+
+## Performance changes
+
+- **Measure the operation the change is meant to improve.** Record the workload and the metric
+  that matters at that scale. Compare before and after under the same conditions. If a benchmark
+  measures a helper, use its cost and call volume to explain the expected effect on the
+  operation.
 
 ## Project checks
 
