@@ -626,7 +626,7 @@ const (
 var Owners = map[string][]string{
 	"NameMaxLength":                         {"internal/kernel/validation"},
 	"UserNameMaxLength":                     {"internal/kernel/validation"},
-	"EmailAddressMaxLength":                 {"internal/kernel/validation"},
+	"EmailAddressMaxLength":                 {"internal/kernel/emailaddress"},
 	"HoldReasonCodeMinLength":               {"Hold"},
 	"HoldReasonCodeMaxLength":               {"Hold"},
 	"HoldReasonCodePattern":                 {"Hold"},
