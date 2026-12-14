@@ -114,7 +114,7 @@ type test interface{ isTest() }
 
 // textTest compares a text value with value by op, which means on a Contact attribute and on a
 // property of the triggering Event what its textOperator says. A number or boolean Custom field's
-// eq and neq are text tests too, compared with the stored value's text.
+// eq and neq are text tests too, their operand read as the field's type (ADR 0247).
 type textTest struct {
 	op      conditiontree.TextOperator
 	meaning textOperator

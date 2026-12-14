@@ -21,10 +21,9 @@
 // NOT and WHERE by Kleene's rules and a Segment or a Rule reads it as no match. So can a Branch's
 // test of the Enrollment's own message (ADR 0122), a boolean bound to the statement that is NULL
 // unless the message went out tracked and is tracked still; every other leaf is meant two-valued. The one dynamic piece is a Custom field's key inside the
-// custom_fields JSON column, which no generated predicate covers; it is addressed
-// with ent's JSON predicates (sqljson) after the key is checked, and by a number or moment test
-// with a jsonpath filter, which is false on a value of another type where a cast would fail the
-// query. A leaf may only name a core attribute, a Tag, an Event action, or a Custom field of the
+// custom_fields JSON column, which no generated predicate covers; it is addressed, after the key is
+// checked, by a jsonpath filter of the field's type (ADR 0247), which is false on a missing key, a
+// null and a value of another type where a cast would fail the query. A leaf may only name a core attribute, a Tag, an Event action, or a Custom field of the
 // Workspace's catalogue (ADR 0006), and a number or moment test only a Custom field of its type.
 package condition
 
@@ -33,8 +32,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
-	"strings"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -42,7 +42,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/tagname"
 
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqljson"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -557,9 +556,9 @@ func present(p predicate.Contact, t presenceTest) predicate.Contact {
 }
 
 // custom is a test of one Custom field. The key must be in the Workspace's catalogue (ADR 0006)
-// and the test must fit its type (fits). A text or presence test is addressed with ent's JSON
-// predicates (sqljson), since no generated predicate addresses a key of the custom_fields JSON
-// column; a number or moment test with a jsonpath filter.
+// and the test must fit its type (fits). Every test compiles to a jsonpath filter on the stored
+// value, read as the field's type (ADR 0247): the filter is false for a missing key, a JSON null
+// and a value of another type, so a negated group is the exact complement of its test.
 func (c *compiler) custom(ctx context.Context, l customFieldLeaf) (predicate.Contact, error) {
 	t, err := c.customFieldType(ctx, l.key)
 	if err != nil {
@@ -570,14 +569,84 @@ func (c *compiler) custom(ctx context.Context, l customFieldLeaf) (predicate.Con
 	}
 	switch test := l.test.(type) {
 	case numberTest:
-		return jsonPath(l.key, asIs, test.meaning.filter(), map[string]any{"v": test.value})
+		return jsonPath(l.key, asIs, `@.type() == "number" && `+test.meaning.filter(), map[string]any{"v": test.value})
 	case momentTest:
 		return c.customMoment(ctx, l.key, test)
 	case withinLastTest:
 		return c.customWindow(ctx, l.key, test)
-	default:
-		return customJSON(l.key, l.test)
+	case presenceTest:
+		return customSet(l.key, t)
+	case textTest:
+		return customText(l.key, t, test)
 	}
+	return nil, fmt.Errorf("unsupported test %T for custom field %q", l.test, l.key)
+}
+
+// jsonTypeOf is the jsonpath type() of a value a Custom field of type t reads, and false for a
+// datetime, whose value is a string read as a moment (customSet).
+func jsonTypeOf(t customfield.Type) (string, bool) {
+	switch t {
+	case customfield.TypeString:
+		return "string", true
+	case customfield.TypeNumber:
+		return "number", true
+	case customfield.TypeBool:
+		return "boolean", true
+	case customfield.TypeDatetime:
+	}
+	return "", false
+}
+
+// customSet is the is-set test of a Custom field: it holds for a value the field's type reads
+// (contacts.TypeReads), not for a missing key, a null or a value of another type.
+func customSet(key string, t customfield.Type) (predicate.Contact, error) {
+	if kind, ok := jsonTypeOf(t); ok {
+		return jsonPath(key, asIs, `@.type() == "`+kind+`"`, map[string]any{})
+	}
+	// A datetime field reads a string that is a moment of either kind (localcalendar.IsISODate).
+	return jsonPath(key, asMoment, eitherKind("1 == 1", "1 == 1"), map[string]any{})
+}
+
+// customText is a text test of a Custom field of type t: eq and neq compare the value as the
+// field's type reads it, the operand parsed as that type, and contains is membership of a JSON
+// list (or equality with a string) of a string field.
+func customText(key string, t customfield.Type, test textTest) (predicate.Contact, error) {
+	if test.op == conditiontree.TextContains {
+		return jsonPath(key, asIs,
+			`(@.type() == "string" && @ == $v) || (@.type() == "array" && exists(@[*] ? (@ == $v)))`,
+			map[string]any{"v": test.value})
+	}
+	operand, err := customOperand(key, t, test.value)
+	if err != nil {
+		return nil, err
+	}
+	kind, _ := jsonTypeOf(t)
+	compare := "=="
+	if test.op == conditiontree.TextNeq {
+		compare = "!="
+	}
+	return jsonPath(key, asIs, `@.type() == "`+kind+`" && @ `+compare+" $v", map[string]any{"v": operand})
+}
+
+// customOperand reads the operand of an eq or neq test as the type of the Custom field key: a
+// number as a finite number, a boolean as true or false, a string as it is. An operand the type
+// does not read is refused, naming the field.
+func customOperand(key string, t customfield.Type, raw string) (any, error) {
+	switch t {
+	case customfield.TypeNumber:
+		n, err := strconv.ParseFloat(raw, 64)
+		if err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) {
+			return n, nil
+		}
+	case customfield.TypeBool:
+		if b, err := strconv.ParseBool(raw); err == nil && (raw == "true" || raw == "false") {
+			return b, nil
+		}
+	case customfield.TypeString:
+		return raw, nil
+	case customfield.TypeDatetime:
+	}
+	return nil, fmt.Errorf("custom field %q of type %s reads no operand %q", key, t, raw)
 }
 
 // fits refuses the leaf's test on a Custom field of type t unless t takes the test and its operator
@@ -610,46 +679,6 @@ func (l customFieldLeaf) fits(t customfield.Type) error {
 	return nil
 }
 
-// customJSON is a text or presence test of a Custom field, addressed with ent's JSON predicates.
-func customJSON(key string, t test) (predicate.Contact, error) {
-	// ent inlines a JSON path key into the statement as a quoted literal instead of binding
-	// it: quotes are doubled so any key stays one literal (standard_conforming_strings
-	// makes a backslash plain), and a key ent would read as an array index is refused.
-	if isIndexKey(key) {
-		return nil, fmt.Errorf("unsupported custom field key %q", key)
-	}
-	path := sqljson.Path(strings.ReplaceAll(key, "'", "''"))
-	var cond func(column string) *sql.Predicate
-	switch t := t.(type) {
-	case presenceTest:
-		// Only set fits a Custom field type (fits): a key that is not set is no test here.
-		if t.set {
-			cond = func(column string) *sql.Predicate { return sqljson.HasKey(column, path) }
-		}
-	case textTest:
-		switch t.op {
-		case conditiontree.TextEq:
-			cond = func(column string) *sql.Predicate { return sqljson.ValueEQ(column, t.value, path) }
-		case conditiontree.TextNeq:
-			cond = func(column string) *sql.Predicate { return sqljson.ValueNEQ(column, t.value, path) }
-		case conditiontree.TextContains:
-			// Membership of a JSON array (jsonb containment of the encoded value). The value
-			// is read as JSON, not unquoted to text, so a string element matches as a string.
-			cond = func(column string) *sql.Predicate {
-				return sqljson.ValueContains(column, t.value, path, sqljson.Unquote(false))
-			}
-		case conditiontree.TextBeginsWith:
-			// beginsWith fits no Custom field type (fits), so it never reaches here.
-		}
-	}
-	if cond == nil {
-		return nil, fmt.Errorf("unsupported test %T for json field %q", t, key)
-	}
-	return predicate.Contact(func(s *sql.Selector) {
-		s.Where(cond(s.C(contact.FieldCustomFields)))
-	}), nil
-}
-
 // customMoment places a datetime Custom field's moment: which side of a bound it is on.
 func (c *compiler) customMoment(ctx context.Context, key string, t momentTest) (predicate.Contact, error) {
 	loc, err := c.location(ctx)
@@ -673,12 +702,6 @@ func (c *compiler) customWindow(ctx context.Context, key string, t withinLastTes
 		"since": since.UTC().Format(momentLayout), "now": c.now.UTC().Format(momentLayout),
 		"sinceLocal": since.In(loc).Format(localLayout), "nowLocal": c.now.In(loc).Format(localLayout),
 	})
-}
-
-// isIndexKey reports whether ent would read key as an array index ("[0]") rather than
-// an object key.
-func isIndexKey(key string) bool {
-	return len(key) > 2 && key[0] == '[' && key[len(key)-1] == ']'
 }
 
 // ErrInvalid marks a Condition that does not compile (one that does not decode, or names what the
