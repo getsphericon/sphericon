@@ -4341,6 +4341,10 @@ const (
 	BroadcastSqWithdrawUsageName = "Withdraw news"
 	// BroadcastSqWithdrawUsageSubject is from fixtures/broadcasts.
 	BroadcastSqWithdrawUsageSubject = "Withdraw news"
+	// BroadcastTelegramArchivedID is from fixtures/broadcasts.
+	BroadcastTelegramArchivedID = 114
+	// BroadcastTelegramArchivedName is from fixtures/broadcasts.
+	BroadcastTelegramArchivedName = "Old Telegram tour"
 	// BroadcastTelegramAtLimitDraftID is from fixtures/broadcasts.
 	BroadcastTelegramAtLimitDraftID = 1000600
 	// BroadcastTelegramAtLimitDraftName is from fixtures/broadcasts.

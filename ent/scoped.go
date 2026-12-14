@@ -59538,16 +59538,6 @@ func (x *OutboundMessageScopedCreate) SetChannel(v channels.Channel) *OutboundMe
 
 const RoleOf_OutboundMessageScopedCreate_SetChannel = RoleStep
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (x *OutboundMessageScopedCreate) SetNillableChannel(v *channels.Channel) *OutboundMessageScopedCreate {
-	if v != nil {
-		x.SetChannel(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedCreate_SetNillableChannel = RoleStep
-
 // SetDestination sets the "destination" field.
 func (x *OutboundMessageScopedCreate) SetDestination(v string) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetDestination(v) })

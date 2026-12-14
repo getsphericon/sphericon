@@ -150,11 +150,11 @@ func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 	return s.Broadcast().Query().Where(broadcast.ID(id), broadcast.SendStateEQ(broadcast.SendStateSending)).Exist(ctx)
 }
 
-// fail ends a recipient's send as Failed with cause: Outbound send records the one message (a
-// send that already went out stays sent). outboundmessages.ErrInProgress is a live claim: the caller
-// waits and asks again.
-func (d *Delivery) fail(ctx context.Context, s *ent.Scoped, rec *ent.BroadcastRecipient, cause error) error {
-	res, err := d.out.FailRecipient(ctx, s, outboundmessages.Failure{Recipient: rec, Cause: cause, Stopped: cancelledAt(rec.BroadcastID)})
+// fail ends a recipient's send of Broadcast b as Failed with cause: Outbound send records the one
+// message, on b's Channel (a send that already went out stays sent). outboundmessages.ErrInProgress
+// is a live claim: the caller waits and asks again.
+func (d *Delivery) fail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error) error {
+	res, err := d.out.FailRecipient(ctx, s, outboundmessages.Failure{Recipient: rec, Channel: b.Channel, Cause: cause, Stopped: cancelledAt(rec.BroadcastID)})
 	if err != nil {
 		return err
 	}
@@ -248,7 +248,7 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 	if stopped, err := cancelledBefore(ctx, s, b, rec); err != nil || stopped {
 		return err
 	}
-	if err := d.fail(ctx, s, rec, cause); err != nil {
+	if err := d.fail(ctx, s, b, rec, cause); err != nil {
 		return err
 	}
 	return finalize(ctx, s, d.bus, rec.BroadcastID, d.out.Now())
