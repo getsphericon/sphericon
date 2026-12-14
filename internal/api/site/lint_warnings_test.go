@@ -40,6 +40,15 @@ func hiddenBlocks(t *testing.T) siteapi.OptNilEmailBlockArray {
 	return testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(hiddenText))
 }
 
+// footerParagraph is a paragraph writing both footer tags, so a document holding it draws none of
+// their warnings (ADR 0255).
+const footerParagraph = `{"type":"paragraph","content":[{"type":"text","text":"{{ unsubscribe_url }} {{ postal_address }}","styles":{}}]}`
+
+// withFooter appends footerParagraph to a document of blocks.
+func withFooter(doc string) string {
+	return strings.TrimSuffix(doc, "]") + "," + footerParagraph + "]"
+}
+
 func findings(list []siteapi.LintFinding) map[siteapi.LintCode][]string {
 	got := map[siteapi.LintCode][]string{}
 	for _, f := range list {
@@ -112,7 +121,7 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
 		Purpose: siteapi.TemplatePurposeMarketing,
-		Name:    "Clean", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi")),
+		Name:    "Clean", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi"))),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	res := created
@@ -174,12 +183,12 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 		Name:    "Warned",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: hiddenBlocks(t)},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks(hiddenText)))},
 			siteapi.WaitStepInput{Seconds: 3600},
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi")))},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
 				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
-				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]}]}]},`+
+				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]},`+footerParagraph+`]}]},`+
 				`{"weight":50,"steps":[]}]}`),
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
