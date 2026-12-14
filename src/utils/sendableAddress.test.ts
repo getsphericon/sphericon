@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import addresses from '../../internal/vocabulary/emailblocks/testdata/addresses.json' with { type: 'json' }
+import addresses from '../../internal/kernel/emaildocument/testdata/addresses.json' with { type: 'json' }
 import { PICTURE_SCHEMES } from './pictures.ts'
 import { LINK_SCHEMES, sendable } from './sendableAddress.ts'
 
