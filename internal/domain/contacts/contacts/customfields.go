@@ -130,10 +130,28 @@ func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined
 	return out, nil
 }
 
-// KnownCustomFields is the part of kv whose keys are defined Custom fields: what an Identify through
-// the public collect key may write, since it creates no definition (ADR 0171). The rest is dropped,
-// as an invalid value of a core attribute is (ADR 0072).
-func (m *Module) KnownCustomFields(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]any, error) {
+// withTraits is in with its Traits split into Core and CustomFields. A trait of a Custom field the
+// Workspace has not defined is kept only for ServerContent (ADR 0258): the rest of an Identify's
+// traits is dropped, as an invalid value of a core attribute is (ADR 0072).
+func (m *Module) withTraits(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+	if in.Traits == nil {
+		return in, nil
+	}
+	core, fields := FromTraits(in.Traits)
+	in.Traits = nil
+	in.Core = core
+	if !in.ServerContent {
+		var err error
+		if fields, err = definedFields(ctx, s, fields); err != nil {
+			return in, err
+		}
+	}
+	in.CustomFields = lo.Assign(in.CustomFields, fields)
+	return in, nil
+}
+
+// definedFields is the part of kv whose keys are defined Custom fields.
+func definedFields(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]any, error) {
 	if len(kv) == 0 {
 		return nil, nil
 	}
