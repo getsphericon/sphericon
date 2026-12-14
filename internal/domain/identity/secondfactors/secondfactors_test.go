@@ -36,6 +36,7 @@ func samCode(t *testing.T, c *testhelper.Clock) string {
 // verify is a second step under the User's current challenge binding.
 func verify(t *testing.T, env *testhelper.TestEnv, userID int64, code string) (secondfactors.Method, error) {
 	t.Helper()
+	// test writes: Verify is the operation under test: every caller asserts its answer and the recovery code or step it spends
 	return testhelper.Module[*secondfactors.Module](env).Verify(t.Context(), pending(userID, binding(t, env, userID)), code)
 }
 

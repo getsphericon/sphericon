@@ -29,6 +29,7 @@ func contactIn(t *testing.T, s *ent.Scoped, id int64) *ent.Contact {
 // the Enrollment begins now and no Event began it. It reports whether one was made.
 func enrollNow(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, automationID, contactID int64) (bool, error) {
 	t.Helper()
+	// test writes: EnrollOnRule is the operation under test: every caller asserts whether it enrolled
 	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), s, automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID})
 	return made.Enrolled, err
 }

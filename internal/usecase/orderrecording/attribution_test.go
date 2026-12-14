@@ -56,7 +56,9 @@ func record(t *testing.T, env *testhelper.TestEnv, ev events.OrderEvent) *ent.Or
 func recordIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ev events.OrderEvent) *ent.Order {
 	t.Helper()
 	s := env.DB.Scoped(workspaceID)
+	// test writes: Prepare is the operation under test: every caller asserts the attribution of the Order it records
 	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Prepare(t.Context(), s, ev))
+	// test writes: Record is the operation under test: every caller asserts the attribution of the Order it records
 	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Record(t.Context(), s, ev))
 	return orderIn(t, env, workspaceID, ev.Properties["order_id"].(string))
 }

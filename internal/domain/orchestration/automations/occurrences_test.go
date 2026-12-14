@@ -77,6 +77,7 @@ func (c *dateCase) publish(id int64) {
 func (c *dateCase) tickAt(id int64, now time.Time) {
 	c.t.Helper()
 	c.clock.Set(now)
+	// test writes: DecideOccurrences is the operation under test: every caller asserts the occurrences it decided at that moment
 	require.NoError(c.t, c.steps.DecideOccurrences(c.t.Context(), c.dated, id))
 }
 

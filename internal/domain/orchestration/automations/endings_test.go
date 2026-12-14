@@ -45,6 +45,7 @@ func statusOf(t *testing.T, env *testhelper.TestEnv, runID int64) automationrun.
 func handEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, action string, at time.Time) {
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: at}}
+	// test writes: OnEvent is the operation under test: every caller asserts whether the Event ended the Enrollment
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
 }
 

@@ -46,6 +46,7 @@ func automationEmailIn(t *testing.T, env *testhelper.TestEnv, s capScenario, con
 // sendIn sends req through m for the scenario's Workspace and requires no error.
 func (s capScenario) sendIn(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
+	// test writes: Send is the operation under test: every caller asserts its result, and the sends before it are what the cap counts
 	res, err := m.Send(t.Context(), s.scope(env), req)
 	require.NoError(t, err)
 	return res

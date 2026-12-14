@@ -2827,3 +2827,12 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 1}}'
+# Reseal: an Automation with a live version and a draft, each with a sealed HTTP step: the secrets
+# re-encryption reads an older version along with the latest (internal/commandline reencryption_test.go).
+- id: 1130000 # fixture: AutomationReseal
+  revision: 1
+  name: Reseal two versions
+  activity_state: inactive
+  workspace_id: 1130000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

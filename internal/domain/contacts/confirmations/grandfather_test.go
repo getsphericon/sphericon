@@ -25,6 +25,7 @@ func grandfatherTyrell(t *testing.T, env *testhelper.TestEnv, limit int) (record
 	for page.More {
 		err := bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.TyrellID), func(ts *ent.Scoped, _ events.Publisher) error {
 			var err error
+			// test writes: Grandfather is the operation under test: every caller asserts how many Confirmations it recorded
 			page, err = confs.Grandfather(t.Context(), ts, page.Last, limit)
 			return err
 		})

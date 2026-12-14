@@ -525,6 +525,7 @@ func (r *recording) endpoint() *ent.WebhookEndpoint {
 // record reports one delivery outcome for the endpoint as it is stored now.
 func (r *recording) record(sendErr error) {
 	r.t.Helper()
+	// test writes: RecordDelivery is the operation under test: every caller asserts the health, the disabling and the notice that follow
 	require.NoError(r.t, r.mod.RecordDelivery(context.Background(), r.scope(), r.endpoint(), sendErr))
 }
 

@@ -61,6 +61,7 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Mod
 // sendToReaderIn sends a marketing message to the Contact of the fixture Workspace ws.
 func sendToReaderIn(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, ws, contactID int64, key string) outboundmessages.Result {
 	t.Helper()
+	// test writes: Send is the operation under test: every caller asserts whether the inbox ceiling lets it through
 	res, err := m.Send(t.Context(), env.DB.Scoped(ws), marketing(t, env, key, contactID))
 	require.NoError(t, err)
 	return res

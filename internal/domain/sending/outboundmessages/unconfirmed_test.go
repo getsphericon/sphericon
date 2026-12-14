@@ -225,6 +225,7 @@ func toTiaThrough(t *testing.T, env *testhelper.TestEnv, bot *scriptedBot, key s
 	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
 		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{Bots: scriptedBots{bot: bot}}, outboundmessages.Config{}, time.Now)
+	// test writes: Send is the operation under test: every caller asserts the outcome of the Telegram send
 	return m.Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), req)
 }
 

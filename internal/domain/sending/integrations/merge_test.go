@@ -39,6 +39,7 @@ func storedIn[T any](t *testing.T, env *testhelper.TestEnv, ws, id int64) T {
 }
 
 func editSMTP(env *testhelper.TestEnv, id int64, c integrations.SMTPConfig) error {
+	// test writes: Update is the operation under test: every caller asserts the merged SMTP config or its refusal
 	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), env.DB.Scoped(fixtures.AcmeID), id,
 		integrations.UpdateInput{Revision: new(env.Unscoped.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(integrations.ConfigInput{SMTP: &c})})
 	return err
@@ -50,6 +51,7 @@ func editSES(env *testhelper.TestEnv, id int64, c integrations.SESConfig) error 
 
 // editSESIn is editSES on an Integration of the Workspace ws.
 func editSESIn(env *testhelper.TestEnv, ws, id int64, c integrations.SESConfig) error {
+	// test writes: Update is the operation under test: every caller asserts the merged SES config or its refusal
 	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), env.DB.Scoped(ws), id,
 		integrations.UpdateInput{Revision: new(env.Unscoped.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(integrations.ConfigInput{SES: &c})})
 	return err

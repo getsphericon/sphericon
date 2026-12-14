@@ -1837,6 +1837,14 @@ const (
 	AutomationRepeatsAgainName = "Repeat purchase again"
 	// AutomationRepeatsAgainVersionID is from fixtures/automation_versions.
 	AutomationRepeatsAgainVersionID = 930033
+	// AutomationResealDraftVersionID is from fixtures/automation_versions.
+	AutomationResealDraftVersionID = 1130001
+	// AutomationResealID is from fixtures/automations.
+	AutomationResealID = 1130000
+	// AutomationResealName is from fixtures/automations.
+	AutomationResealName = "Reseal two versions"
+	// AutomationResealVersionID is from fixtures/automation_versions.
+	AutomationResealVersionID = 1130000
 	// AutomationRespondedBareID is from fixtures/automations.
 	AutomationRespondedBareID = 930015
 	// AutomationRespondedBareName is from fixtures/automations.
@@ -13497,6 +13505,12 @@ const (
 	RenewalID = 1050100
 	// RenewalName is from fixtures/workspaces.
 	RenewalName = "Renewal"
+	// ResealCollectKey is from fixtures/workspaces.
+	ResealCollectKey = "omck_test_reseal_collect_key"
+	// ResealID is from fixtures/workspaces.
+	ResealID = 1130000
+	// ResealName is from fixtures/workspaces.
+	ResealName = "Reseal"
 	// ResetAdminAbeEmail is from fixtures/users.
 	ResetAdminAbeEmail = "abe@ollivanders.test"
 	// ResetAdminAbeID is from fixtures/users.
@@ -13777,6 +13791,16 @@ const (
 	RuleQuahogHookNumberVersionID = 7652
 	// RuleQuahogHookVersionID is from fixtures/rule_versions.
 	RuleQuahogHookVersionID = 7650
+	// RuleResealDeletedDraftVersionID is from fixtures/rule_versions.
+	RuleResealDeletedDraftVersionID = 1130002
+	// RuleResealDeletedFirstVersionID is from fixtures/rule_versions.
+	RuleResealDeletedFirstVersionID = 1130000
+	// RuleResealDeletedID is from fixtures/rules.
+	RuleResealDeletedID = 1130000
+	// RuleResealDeletedLiveVersionID is from fixtures/rule_versions.
+	RuleResealDeletedLiveVersionID = 1130001
+	// RuleResealDeletedName is from fixtures/rules.
+	RuleResealDeletedName = "Resealed Rule"
 	// RuleSealedDraftID is from fixtures/rules.
 	RuleSealedDraftID = 7310
 	// RuleSealedDraftName is from fixtures/rules.

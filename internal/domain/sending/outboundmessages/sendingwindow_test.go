@@ -84,6 +84,7 @@ func (wt *windowTest) text(t *testing.T, contactID int64, key string) outboundme
 	t.Helper()
 	c := wt.env.Unscoped.Contact.GetX(t.Context(), contactID)
 	id := testhelper.Key(wt.account.Integration.ID)
+	// test writes: Send is the operation under test: every caller asserts whether the sending window lets it through
 	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), wt.scope(), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: wt.broadcast()}, Key: key,
 		Destination: lo.FromPtr(c.Phone), Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,

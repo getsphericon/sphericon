@@ -1452,3 +1452,8 @@
   workspace_id: 1120010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Reseal.
+- id: 1130000
+  workspace_id: 1130000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -31,6 +31,7 @@ func (d *delivery) module() *broadcasts.Module {
 
 // cancel cancels the Broadcast through the module.
 func (d *delivery) cancel(id int64) (broadcasts.Cancelled, error) {
+	// test writes: Cancel is the operation under test: every caller asserts the answer and the state it leaves
 	return d.module().Cancel(d.t.Context(), d.s, id)
 }
 
@@ -156,6 +157,7 @@ func cancelAfterTheClaim(d *delivery, cancelled chan<- broadcasts.Cancelled) ent
 				return v, err
 			}
 			done = true
+			// test writes: Cancel is the writer raced against the claim: the test asserts the answer it gets
 			answer, cerr := d.module().Cancel(ctx, d.s, d.broadcastID)
 			if cerr != nil {
 				return v, cerr
@@ -196,6 +198,7 @@ func onCommitCancel(d *delivery, tx *ent.Tx, cancelled chan<- broadcasts.Cancell
 			if err := commit.Commit(ctx, tx); err != nil {
 				return err
 			}
+			// test writes: Cancel is the writer raced against the commit: the test asserts the answer it gets
 			answer, err := d.module().Cancel(ctx, d.s, d.broadcastID)
 			if err != nil {
 				return err

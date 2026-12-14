@@ -16,25 +16,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// The three Contacts the SQL form is read over: Alice refused tracking, Bob granted it, Liam has
-// nothing recorded.
-var trio = []int64{fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactLiamID}
-
-// recordTrio records Alice's refusal and Bob's grant, as a member does on the Contact card.
-func recordTrio(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	m := testhelper.Module[*engagementtracking.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	for address, state := range map[string]engagementtracking.State{fixtures.ContactAliceEmail: engagementtracking.Denied, fixtures.ContactBobEmail: engagementtracking.Granted} {
-		_, err := m.Record(t.Context(), s, engagementtracking.RecordInput{Channel: channels.Email, Destination: address, State: state, Provenance: engagementtracking.Manual})
-		require.NoError(t, err)
-	}
-}
+// The three Contacts the SQL form is read over: TrackOff's Alice refused tracking, Bob granted it,
+// Liam has nothing recorded (fixtures/engagement_tracking_consents.yml).
+var trio = []int64{fixtures.TrackOffAliceID, fixtures.TrackOffBobID, fixtures.TrackOffLiamID}
 
 // trioWhere is the Contacts of the trio the predicate keeps.
 func trioWhere(t *testing.T, env *testhelper.TestEnv, where func(channels.Channel, engagementtracking.Decision, string) func(*sql.Selector), d engagementtracking.Decision) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().
+	ids, err := env.DB.Scoped(fixtures.TrackOffID).Contact().Query().
 		Where(contact.IDIn(trio...), predicate.Contact(where(channels.Email, d, contact.FieldEmail))).
 		IDs(t.Context())
 	require.NoError(t, err)
@@ -44,21 +33,19 @@ func trioWhere(t *testing.T, env *testhelper.TestEnv, where func(channels.Channe
 // Under track, every Destination is tracked but one that refused.
 func TestTheSQLFormTracksAllButARefusalUnderTrack(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTrio(t, env)
 
 	untracked := trioWhere(t, env, engagementtracking.UntrackedWhere, engagementtracking.Track)
 
-	assert.ElementsMatch(t, []int64{fixtures.ContactAliceID}, untracked)
+	assert.ElementsMatch(t, []int64{fixtures.TrackOffAliceID}, untracked)
 }
 
 // Under dont_track, only a Destination that granted is tracked.
 func TestTheSQLFormTracksOnlyAGrantUnderDontTrack(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTrio(t, env)
 
 	untracked := trioWhere(t, env, engagementtracking.UntrackedWhere, engagementtracking.DontTrack)
 
-	assert.ElementsMatch(t, []int64{fixtures.ContactAliceID, fixtures.ContactLiamID}, untracked)
+	assert.ElementsMatch(t, []int64{fixtures.TrackOffAliceID, fixtures.TrackOffLiamID}, untracked)
 }
 
 // One Destination's effective consent follows the Workspace's default where nothing is recorded,

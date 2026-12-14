@@ -59,6 +59,7 @@ func (p *pass) Run(ctx context.Context, at time.Time) (outcomes, error) {
 	}
 	var errs []error
 	for _, ws := range due {
+		// test writes: Judge is the operation under test: every caller asserts which Workspaces the pass warned or froze and what it left stored
 		outcome, err := p.detector.Judge(ctx, ws)
 		switch outcome {
 		case abusedetector.Warned:

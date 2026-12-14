@@ -45,6 +45,7 @@ func handStoredAs(t *testing.T, env *testhelper.TestEnv, contactID int64, action
 	require.NotEmpty(t, stored)
 	last := stored[len(stored)-1]
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
+	// test writes: OnEvent is the operation under test: every caller asserts whether the Event entered, exited or reached the goal
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
 }
 

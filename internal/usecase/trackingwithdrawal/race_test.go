@@ -70,6 +70,7 @@ func writers(t *testing.T, env *testhelper.TestEnv) map[string]testhelper.Writer
 			})
 		}},
 		"withdrawal": {Name: "withdrawal", Run: func() error {
+			// test writes: the withdrawal is the write under test: the callers assert it races the open, the click stamp and the order record
 			return testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(ctx, s, trackingwithdrawal.Refusal{
 				Channel: channels.Email, Destination: destination,
 			})

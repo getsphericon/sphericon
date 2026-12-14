@@ -39,6 +39,7 @@ func razed(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 // restore is the Owner of Razed restoring it.
 func restore(t *testing.T, env *testhelper.TestEnv) (workspaceview.View, error) {
 	t.Helper()
+	// test writes: Restore is the operation under test: every caller asserts the Workspace it restores or the refusal
 	return testhelper.Module[*workspaceview.UseCase](env).Restore(t.Context(), workspaceview.RestoreInput{
 		UserID: fixtures.RazedOwnerID, WorkspaceID: fixtures.RazedID, Actor: events.Actor{Kind: events.ActorUser},
 	})

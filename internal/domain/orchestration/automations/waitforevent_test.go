@@ -102,12 +102,14 @@ func handSendLocked(t *testing.T, env *testhelper.TestEnv, contactID int64, acti
 	last := stored[len(stored)-1]
 	require.True(t, last.SendLocked)
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt, SendLocked: true}}
+	// test writes: OnEvent is the operation under test: the caller asserts the send-locked Event is not collected
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
 }
 
 // timeout runs the Wait for event's job, as it runs at the clock's moment.
 func (w waiting) timeout(t *testing.T, runID int64) {
 	t.Helper()
+	// test writes: Step is the operation under test: every caller asserts what the wait's timeout does
 	require.NoError(t, testhelper.Module[*automations.StepExecution](w.env).Step(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), runID, w.wait))
 }
 

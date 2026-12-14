@@ -74,6 +74,7 @@ func raceThePick(t *testing.T, meanwhile func(ctx context.Context, mod *automati
 // longer active, it enrolls nobody.
 func TestADeactivateBetweenPickingAndEnrollingEnrollsNobody(t *testing.T) {
 	runs := raceThePick(t, func(ctx context.Context, mod *automations.Module, s *ent.Scoped) error {
+		// test writes: the Deactivate is the writer raced against the enrolling Event: the test asserts nobody is enrolled
 		_, err := mod.Deactivate(ctx, s, fixtures.AutomationHoldDemoID)
 		return err
 	})
@@ -85,6 +86,7 @@ func TestADeactivateBetweenPickingAndEnrollingEnrollsNobody(t *testing.T) {
 // live version again and, started by another action now, it enrolls nobody.
 func TestAPublishThatMovesTheTriggerBetweenPickingAndEnrollingEnrollsNobody(t *testing.T) {
 	runs := raceThePick(t, func(ctx context.Context, mod *automations.Module, s *ent.Scoped) error {
+		// test writes: the Update that moves the trigger is the writer raced against the enrolling Event: the test asserts nobody is enrolled
 		_, updated := mod.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo_moved"}}})
 		// test writes: the Publish that moves the trigger is the writer raced against the enrolling Event: the test asserts the Enrollment re-reads the live version under the lock and enrolls nobody
 		_, published := mod.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
@@ -104,6 +106,7 @@ func TestAPublishThatFiltersTheTriggerBetweenPickingAndEnrollingEnrollsNobody(t 
 	filter := &conditiontree.EventFilter{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{leaf}}
 
 	runs := raceThePick(t, func(ctx context.Context, mod *automations.Module, s *ent.Scoped) error {
+		// test writes: the Update that filters the trigger is the writer raced against the enrolling Event: the test asserts nobody is enrolled
 		_, updated := mod.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo", Filter: filter}}})
 		// test writes: the Publish that filters the trigger is the writer raced against the enrolling Event: the test asserts the Enrollment re-runs the live filter and enrolls nobody
 		_, published := mod.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))

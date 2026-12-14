@@ -62,6 +62,7 @@ func (f respondedFlow) answer(t *testing.T, runID int64, status int, body string
 	t.Helper()
 	// test writes: the hook's answer is the operation under test of every caller: the step keeps or drops it, and the caller asserts what keeping it (or the body it could not keep) does
 	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status, body: body}, f.clock.Now)
+	// test writes: ExecuteHTTP is the operation under test: every caller asserts what the step keeps of the hook's answer
 	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})

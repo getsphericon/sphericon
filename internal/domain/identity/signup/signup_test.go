@@ -146,6 +146,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 
 func (r rig) signUp(t *testing.T, name, email, password string) signup.SignUpResult {
 	t.Helper()
+	// test writes: SignUp is the operation under test: every caller asserts the User, the event or the budget it leaves
 	res, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: name, Email: email, Password: password, SignupItems: requiredAnswers})
 	require.NoError(t, err)
 	return res

@@ -18,6 +18,7 @@ import (
 // and answers the first Workspace the Sign-up created for her.
 func firstWorkspace(t *testing.T, env *testhelper.TestEnv, module *signup.Module) *ent.Workspace {
 	t.Helper()
+	// test writes: SignUpVerified is the operation under test: every caller asserts the starting Send cap of the first Workspace it creates
 	usr, err := module.SignUpVerified(t.Context(), users.NewUser{
 		Name: "Grace Hopper", Email: "grace@example.com", PasswordHash: "signed-up-hash",
 	})

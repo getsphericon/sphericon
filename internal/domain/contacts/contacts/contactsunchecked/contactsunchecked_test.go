@@ -40,6 +40,7 @@ func update(t *testing.T, env *testhelper.TestEnv, id int64, in contacts.CustomF
 		if err != nil {
 			return err
 		}
+		// test writes: ApplyCustomFieldUpdate is the operation under test of the callers that run apply: they assert the retype and the refusal of a stale revision
 		return then(edit{CustomFieldUpdate: u, apply: func() (*ent.CustomField, error) { return m.ApplyCustomFieldUpdate(ctx, wl, u) }})
 	})
 }

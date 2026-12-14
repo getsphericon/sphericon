@@ -34,6 +34,7 @@ func pruneEach(t *testing.T, u *auditlogretention.UseCase) int {
 	require.NoError(t, err)
 	var total int
 	for _, ws := range due {
+		// test writes: Prune is the operation under test: the caller asserts how many audit entries it removed and which stay
 		n, err := u.Prune(t.Context(), ws)
 		require.NoError(t, err)
 		total += n

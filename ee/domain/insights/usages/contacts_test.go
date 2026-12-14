@@ -383,6 +383,7 @@ func raiseBehindARefresh(t *testing.T, env *testhelper.TestEnv, now time.Time, v
 func refreshInPeak(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
 	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), func() time.Time { return now })
+	// test writes: Refresh is the operation under test: every caller asserts the usage figures it stored for the Workspace in its peak
 	require.NoError(t, m.Refresh(t.Context(), fixtures.InPeakID))
 }
 

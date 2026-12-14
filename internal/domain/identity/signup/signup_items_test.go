@@ -45,6 +45,7 @@ var (
 
 func (r rig) signUpAnswering(t *testing.T, email string, answers ...consentrecords.Answer) (signup.SignUpResult, error) {
 	t.Helper()
+	// test writes: SignUp is the operation under test: every caller asserts the consent it records or refuses
 	return r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Grace", Email: email, Password: password, SignupItems: answers})
 }
 

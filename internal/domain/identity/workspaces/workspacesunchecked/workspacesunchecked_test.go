@@ -34,6 +34,7 @@ func tombstone(t *testing.T, env *testhelper.TestEnv, workspaceID int64, at time
 	var erased bool
 	var err error
 	txErr := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: TombstoneIn is the operation under test: every caller asserts whether it erased and the state it leaves
 		erased, err = unchecked(env, at).TombstoneIn(t.Context(), tx, workspaceID)
 		return nil
 	})
@@ -110,6 +111,7 @@ func restoreIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, at time
 	t.Helper()
 	var err error
 	txErr := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: RestoreIn is the operation under test: every caller asserts its refusal
 		_, err = unchecked(env, at).RestoreIn(t.Context(), tx, workspaceID, events.CLIStaff())
 		return nil
 	})
@@ -152,6 +154,7 @@ func switchAcme(t *testing.T, env *testhelper.TestEnv, on bool, meanwhile func(*
 		func(ts *ent.Scoped, _ events.Publisher) error {
 			meanwhile(ts)
 			var err error
+			// test writes: SwitchConfirmedOptInIn is the operation under test: every caller asserts what it switched and recorded
 			switched, err = unchecked(env, env.FixturesNow()).SwitchConfirmedOptInIn(t.Context(), ts, workspacesunchecked.SwitchConfirmedOptInInput{On: on, Recorded: 3})
 			return err
 		})

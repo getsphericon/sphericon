@@ -42,6 +42,7 @@ func olgaResets() memberships.Caller {
 // resetReese is a reset of Reese's Second factor from Ollivanders by caller.
 func resetReese(t *testing.T, env *testhelper.TestEnv, caller memberships.Caller) error {
 	t.Helper()
+	// test writes: Reset is the operation under test: every caller asserts the refusal or the state it leaves
 	return testhelper.Module[*secondfactors.Module](env).Reset(t.Context(), env.DB.Scoped(fixtures.OllivandersID), fixtures.OllivandersReeseMembershipID, caller)
 }
 

@@ -49,6 +49,7 @@ import (
 // erase erases what id names in the Workspace, as an API token asks for it.
 func erase(t *testing.T, env *testhelper.TestEnv, workspaceID int64, id contacterasure.Identifier) error {
 	t.Helper()
+	// test writes: Erase is the operation under test: every caller asserts what it erases, keeps or refuses
 	return testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(workspaceID), id, apiRequester)
 }
 

@@ -155,6 +155,7 @@ func (r *limiterRun) reservation() providerlimit.Reservation {
 func (r *limiterRun) Reserve(t *rapid.T) {
 	want, borderline := r.model.wait(r.now)
 
+	// test writes: Reserve is the operation under test: the model test asserts every reservation against the bucket model
 	short, err := r.buckets().Reserve(t.Context(), r.s, r.reservation())
 
 	require.NoErrorf(t, err, "reserve at %v", r.now)
@@ -165,6 +166,7 @@ func (r *limiterRun) Reserve(t *rapid.T) {
 	assert.InDeltaf(t, expected, short.Wait, float64(2*time.Millisecond), "at %v the wait", r.now)
 	if short.Wait != 0 {
 		r.now = r.now.Add(short.Wait)
+		// test writes: Reserve is the operation under test: the model test asserts a reservation after the reported wait is granted
 		again, err := r.buckets().Reserve(t.Context(), r.s, r.reservation())
 		require.NoError(t, err)
 		require.Zerof(t, again.Wait, "after the reported wait of %v the reservation still waits", short.Wait)
@@ -183,6 +185,7 @@ func expectedWait(model time.Duration, borderline bool, limiter time.Duration) t
 
 // Spend takes a token for a Transactional send, granted or not.
 func (r *limiterRun) Spend(t *rapid.T) {
+	// test writes: Spend is the operation under test: the model test asserts it against the bucket model
 	err := r.buckets().Spend(t.Context(), r.s, r.reservation())
 	require.NoErrorf(t, err, "spend at %v", r.now)
 	r.model.take(r.now)

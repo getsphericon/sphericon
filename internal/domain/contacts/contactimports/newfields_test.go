@@ -28,8 +28,10 @@ func newFieldImport(t *testing.T, env *testhelper.TestEnv, role membership.Role)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
+	// test writes: Upload makes the import whose mapping refusal and run the callers assert: Acme's fixture imports hold no import with these columns
 	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader("email,visits\nann@example.com,3\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
+	// test writes: SaveMapping is the operation under test of the first caller (its refusal by Role) and the mapping the other two callers run
 	_, saved := imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Role: role, Mapping: csvimport.Mapping{
 		Columns: []csvimport.Column{
 			{Kind: csvimport.KindKey, Key: fieldname.Email},

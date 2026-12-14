@@ -47,11 +47,13 @@ func TestAttentionRequiresAnEnabledExplicitSubscription(t *testing.T) {
 func (r *recording) startAttention() {
 	r.t.Helper()
 	e := r.endpoint()
+	// test writes: the subscription is the start of the continuity the callers assert is broken and restored; the filter is first cleared so the first observation is silent
 	_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
 		Revision: new(e.Revision), EventTypes: patch.Set([]string{}),
 	})
 	require.NoError(r.t, err)
 	e = r.endpoint()
+	// test writes: subscribing to the resolved event is the start of the observation whose continuity the callers assert
 	_, err = r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
 		Revision: new(e.Revision), EventTypes: patch.Set([]string{"needs_attention.resolved"}),
 	})
@@ -65,6 +67,7 @@ func (r *recording) subscribeToAttention() {
 	r.t.Helper()
 	ctx := r.t.Context()
 	id := int64(fixtures.WebhookCodebasicsFailingID)
+	// test writes: restoring the subscription is the operation under test: the callers assert no resolution is reported after the loss
 	_, err := r.mod.Update(ctx, r.scope(), id, webhookendpoints.UpdateInput{
 		Revision: new(testhelper.WebhookRevisionIn(ctx, r.t, r.scope(), id)), EventTypes: patch.Set([]string{events.NameAttentionResolved}),
 	})
@@ -75,6 +78,7 @@ func (r *recording) observeAttention(blocked ...webhookendpoints.BlockedItem) {
 	r.t.Helper()
 	ctx := r.t.Context()
 	require.NoError(r.t, r.env.Bus.WithinWorkspaceLockTx(ctx, r.scope(), func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		// test writes: RecordAttention is the operation under test: every caller asserts the items it observes and resolves
 		return r.mod.RecordAttention(ctx, l, blocked)
 	}))
 }

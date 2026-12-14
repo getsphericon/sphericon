@@ -34,6 +34,7 @@ func withdraw(t *testing.T, env *testhelper.TestEnv, workspaceID int64, which pr
 	var got reachbackunchecked.Progress
 	err := env.Bus.WithinScopedTx(ctx, env.DB.Scoped(workspaceID), func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
+		// test writes: Withdraw is the operation under test: every caller asserts the progress it reports and the messages it withdrew
 		got, err = m.Withdraw(ctx, ts, which, after)
 		return err
 	})

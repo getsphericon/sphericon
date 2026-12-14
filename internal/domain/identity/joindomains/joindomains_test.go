@@ -226,11 +226,13 @@ func handedOverAndBack(ctx context.Context, t *testing.T, env *testhelper.TestEn
 	t.Helper()
 	globexRecord, acmeRecord := joindomains.RecordOf(globex), joindomains.RecordOf(acme)
 	zone.PublishTXT(t, globexRecord.Host, globexRecord.Value)
+	// test writes: Verify of Globex's domain is the first half of the handover the caller asserts
 	if _, err := m.Verify(ctx, acting(env, fixtures.GlobexID), globex.ID); err != nil {
 		return err
 	}
 	zone.WithdrawTXT(globexRecord.Host)
 	zone.PublishTXT(t, acmeRecord.Host, acmeRecord.Value)
+	// test writes: Verify of Acme's domain is the operation under test: the caller asserts it is refused after the handover
 	_, err := m.Verify(ctx, acting(env, fixtures.AcmeID), acme.ID)
 	return err
 }
@@ -239,11 +241,13 @@ func handedOverAndBack(ctx context.Context, t *testing.T, env *testhelper.TestEn
 // then Acme publish it and verify the domain anew.
 func revertedAndVerifiedAgain(ctx context.Context, t *testing.T, env *testhelper.TestEnv, zone *dnstest.Zone, m *joindomains.Module, acme *ent.JoinDomain) error {
 	t.Helper()
+	// test writes: Recheck is the operation under test: the caller asserts the domain is unverified after it and verifies again
 	if _, err := m.Recheck(ctx, env.DB.Scoped(acme.WorkspaceID), acme.ID); err != nil {
 		return err
 	}
 	record := joindomains.RecordOf(acme)
 	zone.PublishTXT(t, record.Host, record.Value)
+	// test writes: Verify is the operation under test: the caller asserts the domain verifies again after its recheck
 	_, err := m.Verify(ctx, acting(env, fixtures.AcmeID), acme.ID)
 	return err
 }

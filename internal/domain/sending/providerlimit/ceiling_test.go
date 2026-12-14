@@ -29,6 +29,7 @@ func granted(t *testing.T, b *providerlimit.Buckets, env *testhelper.TestEnv, r 
 	t.Helper()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	for n := range limit {
+		// test writes: Reserve is the operation under test: every caller asserts how many reservations the ceiling grants
 		short, err := b.Reserve(t.Context(), s, r)
 		require.NoError(t, err)
 		if short.Wait != 0 {

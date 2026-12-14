@@ -48,6 +48,7 @@ func handLast(t *testing.T, env *testhelper.TestEnv, contactID int64, action str
 	require.NotEmpty(t, stored)
 	last := stored[len(stored)-1]
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
+	// test writes: OnEvent is the operation under test: every caller asserts whether the Event ended the Enrollment
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
 }
 
@@ -160,6 +161,7 @@ func handFixtureEvent(t *testing.T, env *testhelper.TestEnv, eventID int64) {
 	t.Helper()
 	stored := env.Unscoped.Event.GetX(t.Context(), eventID)
 	in := automations.OnEventInput{ContactID: *stored.ContactID, Event: automations.Event{Action: stored.Action, SourceID: *stored.SourceID, OccurredAt: stored.OccurredAt}}
+	// test writes: OnEvent is the operation under test: the caller asserts whether each Event ended the Enrollment
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
 }
 

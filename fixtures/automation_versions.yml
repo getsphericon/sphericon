@@ -3534,3 +3534,22 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Reseal: the live version of AutomationReseal and the draft that followed it.
+- id: 1130000 # fixture: AutomationResealVersion
+  automation_id: 1130000
+  trigger_action: reseal_two_versions
+  version: 1
+  publication_state: live
+  steps: '{"id":"6b1d2c70-4e5a-5f83-9c1b-1130000000a1","steps":[{"id":"01900000-0000-0000-0000-000000000001","type":"http","name":"notify","url":"{{ encrypt "https://hooks.slack.com/services/T000/B000/XXXX" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer slack-demo-token" }}"}],"body":"{}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"}]}'
+  workspace_id: 1130000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1130001 # fixture: AutomationResealDraftVersion
+  automation_id: 1130000
+  trigger_action: reseal_two_versions
+  version: 2
+  publication_state: draft
+  steps: '{"id":"6b1d2c70-4e5a-5f83-9c1b-1130000000a1","steps":[{"id":"01900000-0000-0000-0000-000000000001","type":"http","name":"notify","url":"{{ encrypt "https://hooks.example.test/v2" }}","body":"{\"v\":2}","secret":"{{ encrypt "whsec_c3BoZXJpY29uLXRlc3Qtc2Vjb25kLXZlcnNpb24=" }}"}]}'
+  workspace_id: 1130000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

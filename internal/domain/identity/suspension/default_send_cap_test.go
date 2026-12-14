@@ -18,6 +18,7 @@ func setDefault(t *testing.T, client *ent.Client, d *suspension.DefaultSendCap, 
 	t.Helper()
 	tx, err := client.Tx(t.Context())
 	require.NoError(t, err)
+	// test writes: SetIn is the operation under test of the callers that assert its change and diff; the callers that only store a default first (the refusal and the no-caps Instance) are setup the single-row instance state cannot give from fixtures
 	change, err := d.SetIn(t.Context(), tx.Client(), perDay)
 	require.NoError(t, err)
 	require.NoError(t, tx.Commit())

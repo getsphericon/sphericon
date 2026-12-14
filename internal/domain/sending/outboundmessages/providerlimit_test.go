@@ -35,6 +35,7 @@ func changeLimit(t *testing.T, env *testhelper.TestEnv, workspaceID, integration
 
 func send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
 	t.Helper()
+	// test writes: Send is the operation under test: every caller asserts whether the provider limit lets it through
 	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, key, fixtures.ContactAliceID))
 	require.NoError(t, err)
 	return res
@@ -44,6 +45,7 @@ func send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key
 func sendVia(id int64) func(*testing.T, *outboundmessages.Module, *testhelper.TestEnv, string) outboundmessages.Result {
 	return func(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
 		t.Helper()
+		// test writes: Send is the operation under test: every caller asserts whether the provider limit lets it through
 		res, err := m.Send(t.Context(), acme(env), named(marketing(t, env, key, fixtures.ContactAliceID), id))
 		require.NoError(t, err)
 		return res
@@ -350,6 +352,7 @@ func TestSentMessageIsStampedWithItsIntegrationAndCountsAsUsage(t *testing.T) {
 func sendIn(ws, contactID int64) func(*testing.T, *outboundmessages.Module, *testhelper.TestEnv, string) outboundmessages.Result {
 	return func(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
 		t.Helper()
+		// test writes: Send is the operation under test: every caller asserts whether the provider limit lets it through
 		res, err := m.Send(t.Context(), env.DB.Scoped(ws), marketing(t, env, key, contactID))
 		require.NoError(t, err)
 		return res

@@ -71,6 +71,7 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 		scope: s,
 		clear: testhelper.Writer{Name: "clear", Run: func() error {
 			ws := env.DB.Workspace.GetX(ctx, fixtures.PostmasterID)
+			// test writes: the postal address clear is the write under test: the callers assert it waits for the Workspace's lock
 			_, err := view.Update(ctx, s, memberships.Caller{Membership: m}, workspaceview.UpdateInput{Revision: new(ws.Revision), Name: ws.Name, PostalAddress: patch.Clear[postaladdress.Address]()})
 			return err
 		}},

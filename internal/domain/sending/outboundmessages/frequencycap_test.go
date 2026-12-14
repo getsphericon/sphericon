@@ -181,6 +181,7 @@ func (s capScenario) marketing(t *testing.T, env *testhelper.TestEnv, key string
 // send sends the Broadcast email of key to the reader through m and requires no error.
 func (s capScenario) send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
 	t.Helper()
+	// test writes: Send is the operation under test: every caller asserts what each send does to the cap across clocks
 	res, err := m.Send(t.Context(), s.scope(env), s.marketing(t, env, key))
 	require.NoError(t, err)
 	return res

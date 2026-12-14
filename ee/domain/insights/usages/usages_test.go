@@ -44,6 +44,7 @@ func refresh(t *testing.T, env *testhelper.TestEnv, lic *licensekey.License, now
 	require.NoError(t, err)
 	errs := make([]error, 0, len(due))
 	for _, ws := range due {
+		// test writes: Refresh is the operation under test: every caller asserts the usage rows it wrote, or the refusal it returned
 		errs = append(errs, m.Refresh(t.Context(), ws))
 	}
 	return errors.Join(errs...)
