@@ -71,5 +71,5 @@ func TestLintWarnsOfNoColorOrFontOutsideTheBrandKit(t *testing.T) {
 	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<table><tbody><tr><td style="background:#0b6e99;color:#ffffff;font-family:Georgia, serif">Blue</td></tr></tbody></table>`, Brand: brand})
 
 	require.NoError(t, report.Error)
-	assert.Empty(t, report.Warnings)
+	assert.Empty(t, withoutFooterWarnings(report.Warnings), "no finding but the footer tags the send supplies")
 }

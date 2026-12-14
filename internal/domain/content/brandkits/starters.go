@@ -79,6 +79,7 @@ func (k Kit) starter(name, subject i18n.ID, blocks ...node) Starter {
 	if k.FooterText != "" {
 		content = append(content, divider(), paragraph(k.FooterText))
 	}
+	content = append(content, defaultFooter()...)
 	raw, err := json.Marshal(content)
 	if err != nil {
 		// A map of strings and numbers always marshals.
@@ -89,6 +90,20 @@ func (k Kit) starter(name, subject i18n.ID, blocks ...node) Starter {
 		Subject: i18n.T(subject, nil),
 		Style:   k.Style(),
 		Doc:     raw,
+	}
+}
+
+// defaultFooter is the footer a starter carries (ADR 0255): the unsubscribe sentence with its link on
+// {{ unsubscribe_url }}, then {{ postal_address }}, in the Instance's language.
+func defaultFooter() []node {
+	sentence := slices.Concat(
+		inlines(i18n.T(i18n.BrandkitFooterUnsubscribeBefore, nil)),
+		[]node{{typeKey: "link", "href": "{{ unsubscribe_url }}", "content": inlines(i18n.T(i18n.BrandkitFooterUnsubscribeLink, nil))}},
+		inlines(i18n.T(i18n.BrandkitFooterUnsubscribeAfter, nil)),
+	)
+	return []node{
+		{typeKey: "paragraph", "content": sentence},
+		paragraph(variableMark + "postal_address" + variableMark),
 	}
 }
 

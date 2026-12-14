@@ -3403,6 +3403,10 @@ func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) site.LintCod
 		siteapiLintCode = site.LintCodeLowContrast
 	case emailrender.CodeMissingAlt:
 		siteapiLintCode = site.LintCodeMissingAlt
+	case emailrender.CodeMissingPostalAddress:
+		siteapiLintCode = site.LintCodeMissingPostalAddress
+	case emailrender.CodeMissingUnsubscribeURL:
+		siteapiLintCode = site.LintCodeMissingUnsubscribeURL
 	case emailrender.CodeNoReplySender:
 		siteapiLintCode = site.LintCodeNoReplySender
 	case emailrender.CodeReservedHost:

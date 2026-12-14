@@ -35,6 +35,12 @@ enum LintCode {
 
   /** A link goes through a URL shortening service such as `bit.ly` or `t.co`, which hides where it goes (ADR 0130, ADR 0188) */
   url_shortener,
+
+  /** The body has no `{{ unsubscribe_url }}`: the send adds an unsubscribe line after it. A warning, never a block (ADR 0255) */
+  missing_unsubscribe_url,
+
+  /** The body has no `{{ postal_address }}`: the send adds the Workspace's Postal address after it. A warning, never a block (ADR 0255) */
+  missing_postal_address,
 }
 
 /**

@@ -43,6 +43,12 @@ const (
 	// CodeImagesOnly: the message's visible content is images with no text of its own, the
 	// preheader and the footer left out (ADR 0130, lint_images.go).
 	CodeImagesOnly Code = "images_only"
+	// CodeMissingUnsubscribeURL: the body has no {{ unsubscribe_url }}, so the send adds the
+	// unsubscribe line (ADR 0255).
+	CodeMissingUnsubscribeURL Code = "missing_unsubscribe_url"
+	// CodeMissingPostalAddress: the body has no {{ postal_address }}, so the send adds the Postal
+	// address (ADR 0255).
+	CodeMissingPostalAddress Code = "missing_postal_address"
 )
 
 // Finding is one result of Lint. Message is fixed text of the server; Element and Detail quote
@@ -128,6 +134,7 @@ func Lint(msg Message) Report {
 	}
 	l := linter{msg: msg, brand: msg.Brand.normalized(), seen: map[Finding]bool{}, styles: map[*html.Node]map[string]string{}}
 	l.sender()
+	l.footerTags()
 	l.walk(root)
 	seen := view{pre: l.preheader(root), shown: shownClasses(root)}
 	l.hiddenContent(renderedSubject, root, seen)
@@ -192,6 +199,18 @@ func (l *linter) sender() {
 	}
 	if slices.Contains(noReplyWords, local) {
 		l.add(Finding{Code: CodeNoReplySender, Message: "the From address refuses replies; replies tell mailbox providers the message is wanted", Element: "From", Detail: l.msg.From.String()})
+	}
+}
+
+// footerTags warns of each of the footer's two merge tags the body does not use: a marketing send
+// appends the line or the address the body lacks (ADR 0255), so neither blocks. A tag counts as used
+// wherever the body's source has it, as the send decides it.
+func (l *linter) footerTags() {
+	if !strings.Contains(l.msg.Body, "unsubscribe_url") {
+		l.add(Finding{Code: CodeMissingUnsubscribeURL, Message: "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line", Element: "body"})
+	}
+	if !strings.Contains(l.msg.Body, "postal_address") {
+		l.add(Finding{Code: CodeMissingPostalAddress, Message: "the message has no {{ postal_address }}: the send will add the Postal address", Element: "body"})
 	}
 }
 

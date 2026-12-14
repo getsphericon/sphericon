@@ -63,6 +63,7 @@ func requireOnce(t *testing.T, msg messaging.EmailMessage, needle string, want i
 
 func TestABodyWithBothTagsGetsNothingAppended(t *testing.T) {
 	eachSend(t, `<p>Hi</p><p><a href="{{ unsubscribe_url }}">Leave</a></p><p>{{ postal_address }}</p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
 		requireOnce(t, msg, "/e/u/", 1)
 		requireOnce(t, msg, footerAddress, 1)
 		assert.NotContains(t, msg.HTML, footerSentence)
@@ -72,6 +73,7 @@ func TestABodyWithBothTagsGetsNothingAppended(t *testing.T) {
 
 func TestABodyWithNeitherTagGetsTheLineThenTheAddress(t *testing.T) {
 	eachSend(t, `<p>Hi</p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
 		requireOnce(t, msg, "/e/u/", 1)
 		requireOnce(t, msg, footerAddress, 1)
 		requireOnce(t, msg, footerSentence, 1)
@@ -81,6 +83,7 @@ func TestABodyWithNeitherTagGetsTheLineThenTheAddress(t *testing.T) {
 
 func TestABodyWithOnlyTheLinkGetsTheAddress(t *testing.T) {
 	eachSend(t, `<p><a href="{{ unsubscribe_url }}">Leave</a></p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
 		requireOnce(t, msg, "/e/u/", 1)
 		requireOnce(t, msg, footerAddress, 1)
 		assert.NotContains(t, msg.HTML, footerSentence)
@@ -89,6 +92,7 @@ func TestABodyWithOnlyTheLinkGetsTheAddress(t *testing.T) {
 
 func TestABodyWithOnlyTheAddressGetsTheLine(t *testing.T) {
 	eachSend(t, `<p>{{ postal_address }}</p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
 		requireOnce(t, msg, "/e/u/", 1)
 		requireOnce(t, msg, footerAddress, 1)
 		requireOnce(t, msg, footerSentence, 1)
@@ -98,6 +102,7 @@ func TestABodyWithOnlyTheAddressGetsTheLine(t *testing.T) {
 // A tag inside a Liquid condition counts as used, even where the condition is false.
 func TestATagInsideAConditionCountsAsUsed(t *testing.T) {
 	eachSend(t, `{% if first_name == "nobody" %}<a href="{{ unsubscribe_url }}">x</a>{{ postal_address }}{% endif %}<p>Hi</p>`, func(t *testing.T, msg messaging.EmailMessage) {
+		t.Helper()
 		assert.NotContains(t, msg.HTML, footerSentence)
 		assert.NotContains(t, msg.HTML, footerAddress)
 	})

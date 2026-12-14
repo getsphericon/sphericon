@@ -17,6 +17,9 @@ var (
 	BrandkitDigestSecondBody                              = ID{key: "brandkit.digest.second_body"}
 	BrandkitDigestSecondTitle                             = ID{key: "brandkit.digest.second_title"}
 	BrandkitDigestSubject                                 = ID{key: "brandkit.digest.subject"}
+	BrandkitFooterUnsubscribeAfter                        = ID{key: "brandkit.footer.unsubscribe_after"}
+	BrandkitFooterUnsubscribeBefore                       = ID{key: "brandkit.footer.unsubscribe_before"}
+	BrandkitFooterUnsubscribeLink                         = ID{key: "brandkit.footer.unsubscribe_link"}
 	BrandkitLogoAlt                                       = ID{key: "brandkit.logo_alt"}
 	BrandkitReceiptBody                                   = ID{key: "brandkit.receipt.body"}
 	BrandkitReceiptHeading                                = ID{key: "brandkit.receipt.heading"}

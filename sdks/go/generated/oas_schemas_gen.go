@@ -26718,16 +26718,18 @@ func (s *LinkClicks) SetClicks(val int32) {
 type LintCode string
 
 const (
-	LintCodeInvalidContent   LintCode = "invalid_content"
-	LintCodeMissingAlt       LintCode = "missing_alt"
-	LintCodeLowContrast      LintCode = "low_contrast"
-	LintCodeNoReplySender    LintCode = "no_reply_sender"
-	LintCodeReservedHost     LintCode = "reserved_host"
-	LintCodeHiddenText       LintCode = "hidden_text"
-	LintCodeHiddenCharacters LintCode = "hidden_characters"
-	LintCodeImagesOnly       LintCode = "images_only"
-	LintCodeInsecureURL      LintCode = "insecure_url"
-	LintCodeURLShortener     LintCode = "url_shortener"
+	LintCodeInvalidContent        LintCode = "invalid_content"
+	LintCodeMissingAlt            LintCode = "missing_alt"
+	LintCodeLowContrast           LintCode = "low_contrast"
+	LintCodeNoReplySender         LintCode = "no_reply_sender"
+	LintCodeReservedHost          LintCode = "reserved_host"
+	LintCodeHiddenText            LintCode = "hidden_text"
+	LintCodeHiddenCharacters      LintCode = "hidden_characters"
+	LintCodeImagesOnly            LintCode = "images_only"
+	LintCodeInsecureURL           LintCode = "insecure_url"
+	LintCodeURLShortener          LintCode = "url_shortener"
+	LintCodeMissingUnsubscribeURL LintCode = "missing_unsubscribe_url"
+	LintCodeMissingPostalAddress  LintCode = "missing_postal_address"
 )
 
 // AllValues returns all LintCode values.
@@ -26743,6 +26745,8 @@ func (LintCode) AllValues() []LintCode {
 		LintCodeImagesOnly,
 		LintCodeInsecureURL,
 		LintCodeURLShortener,
+		LintCodeMissingUnsubscribeURL,
+		LintCodeMissingPostalAddress,
 	}
 }
 
@@ -26768,6 +26772,10 @@ func (s LintCode) MarshalText() ([]byte, error) {
 	case LintCodeInsecureURL:
 		return []byte(s), nil
 	case LintCodeURLShortener:
+		return []byte(s), nil
+	case LintCodeMissingUnsubscribeURL:
+		return []byte(s), nil
+	case LintCodeMissingPostalAddress:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -26806,6 +26814,12 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 		return nil
 	case LintCodeURLShortener:
 		*s = LintCodeURLShortener
+		return nil
+	case LintCodeMissingUnsubscribeURL:
+		*s = LintCodeMissingUnsubscribeURL
+		return nil
+	case LintCodeMissingPostalAddress:
+		*s = LintCodeMissingPostalAddress
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

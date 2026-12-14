@@ -27,7 +27,7 @@ func TestLintTakesTheTriggeringEventsMergeTags(t *testing.T) {
 	report := emailrender.Lint(emailrender.Message{Subject: "Your {{ event.action }}", Body: body})
 
 	require.NoError(t, report.Error)
-	assert.Empty(t, report.Warnings)
+	assert.Empty(t, withoutFooterWarnings(report.Warnings), "no finding but the footer tags the send supplies")
 }
 
 func TestRenderEmailHTML(t *testing.T) {

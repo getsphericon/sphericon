@@ -17,7 +17,9 @@ public enum LintCode implements ValuedEnum {
     Hidden_characters("hidden_characters"),
     Images_only("images_only"),
     Insecure_url("insecure_url"),
-    Url_shortener("url_shortener");
+    Url_shortener("url_shortener"),
+    Missing_unsubscribe_url("missing_unsubscribe_url"),
+    Missing_postal_address("missing_postal_address");
     public final String value;
     LintCode(final String value) {
         this.value = value;
@@ -38,6 +40,8 @@ public enum LintCode implements ValuedEnum {
             case "images_only": return Images_only;
             case "insecure_url": return Insecure_url;
             case "url_shortener": return Url_shortener;
+            case "missing_unsubscribe_url": return Missing_unsubscribe_url;
+            case "missing_postal_address": return Missing_postal_address;
             default: return null;
         }
     }

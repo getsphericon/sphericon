@@ -37,7 +37,7 @@ func TestLintLeavesThePreheaderAndItsPaddingAlone(t *testing.T) {
 	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: paddedPreheader("Sale ends today") + `<p>Hello</p>`})
 
 	require.NoError(t, report.Error)
-	assert.Empty(t, report.Warnings)
+	assert.Empty(t, withoutFooterWarnings(report.Warnings), "no finding but the footer tags the send supplies")
 }
 
 func TestLintWarnsOnHiddenTextAfterThePreheader(t *testing.T) {
@@ -149,7 +149,7 @@ func TestLintLeavesEmojiAndTheJoinersOfScriptsAlone(t *testing.T) {
 			report := emailrender.Lint(emailrender.Message{Subject: text, Body: "<p>" + text + "</p>"})
 
 			require.NoError(t, report.Error)
-			assert.Empty(t, report.Warnings)
+			assert.Empty(t, withoutFooterWarnings(report.Warnings), "no finding but the footer tags the send supplies")
 		})
 	}
 }

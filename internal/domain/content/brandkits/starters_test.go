@@ -54,6 +54,8 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: body, Brand: brandedKit().Brand()})
 			require.NoError(t, report.Error)
 			codes := lo.Map(report.Warnings, func(w emailrender.Finding, _ int) emailrender.Code { return w.Code })
+			assert.NotContains(t, codes, emailrender.CodeMissingUnsubscribeURL, "the starter's footer links the unsubscribe URL")
+			assert.NotContains(t, codes, emailrender.CodeMissingPostalAddress, "and prints the Postal address")
 			assert.Subset(t, []emailrender.Code{emailrender.CodeLowContrast}, codes,
 				"a starter is made of its own Brand kit: only the test kit's orange button can warn")
 			for _, brand := range []string{
@@ -98,7 +100,7 @@ func TestStartersAreWrittenInEmailBlocksWithTheKitsStyle(t *testing.T) {
 	var doc []block
 	require.NoError(t, json.Unmarshal(welcome.Doc, &doc))
 	types := lo.Map(doc, func(b block, _ int) string { return b.Type })
-	assert.Equal(t, []string{"image", "heading", "paragraph", "button", "divider", "paragraph"}, types)
+	assert.Equal(t, []string{"image", "heading", "paragraph", "button", "divider", "paragraph", "paragraph", "paragraph"}, types)
 	assert.Equal(t, "https://cdn.acme.co/logo.png", doc[0].Props["url"])
 	variables := lo.FilterMap(doc[1].Content, func(c inline, _ int) (any, bool) { return c.Props["name"], c.Type == "variable" })
 	assert.Equal(t, []any{"first_name"}, variables, "the heading greets by a variable, not by Liquid typed as text")
@@ -122,6 +124,7 @@ func TestStartersPassTheContentChecks(t *testing.T) {
 				for _, code := range []emailrender.Code{
 					emailrender.CodeHiddenText, emailrender.CodeHiddenCharacters,
 					emailrender.CodeImagesOnly, emailrender.CodeInsecureURL, emailrender.CodeURLShortener,
+					emailrender.CodeMissingUnsubscribeURL, emailrender.CodeMissingPostalAddress,
 				} {
 					assert.NotContains(t, codes, code)
 				}

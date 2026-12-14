@@ -43537,6 +43537,10 @@ func (s *LintCode) Decode(d *jx.Decoder) error {
 		*s = LintCodeInsecureURL
 	case LintCodeURLShortener:
 		*s = LintCodeURLShortener
+	case LintCodeMissingUnsubscribeURL:
+		*s = LintCodeMissingUnsubscribeURL
+	case LintCodeMissingPostalAddress:
+		*s = LintCodeMissingPostalAddress
 	default:
 		*s = LintCode(v)
 	}

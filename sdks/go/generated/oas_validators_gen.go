@@ -15696,6 +15696,10 @@ func (s LintCode) Validate() error {
 		return nil
 	case "url_shortener":
 		return nil
+	case "missing_unsubscribe_url":
+		return nil
+	case "missing_postal_address":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

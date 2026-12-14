@@ -18,15 +18,19 @@ export const CONTACT_TAGS = Object.values(contactTag)
 // renders empty when the Workspace has none. A token is issued only for a message that uses it.
 const TELEGRAM_START_TAG = 'telegram_start_url'
 
-// The source-scoped unsubscribe link a Telegram message or an SMS may carry (ADR 0078): it opts the
-// Destination out of the message's source on its Channel only. Email keeps its footer.
+// The source-scoped unsubscribe link a message may carry (ADR 0078, ADR 0255): on Telegram and SMS it
+// opts the Destination out of the message's source on its Channel only; an email's footer links it.
 const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
+
+// The Workspace's Postal address, in its country's layout, which an email's footer carries (ADR 0255).
+const POSTAL_ADDRESS_TAG = 'postal_address'
 
 // A merge tag a message binds on its Channel, whoever sends it.
 type ChannelTag =
   | (typeof CONTACT_TAGS)[number]
   | typeof TELEGRAM_START_TAG
   | typeof UNSUBSCRIBE_URL_TAG
+  | typeof POSTAL_ADDRESS_TAG
 
 // The action of the Event an Automation's Enrollment began on (#752). An Automation's messages bind
 // that Event as `event`, the shape a Rule's HTTP action binds: `event.action` and `event.properties`.
@@ -110,13 +114,13 @@ export function automationTags(awaited: readonly string[], http: readonly string
 
 // The tags a message binds on its Channel beyond the Contact's, keyed by every Channel as the
 // server's renders bind them (outboundmessages): the Telegram start link where startLinkBinding runs
-// (email, Telegram), listed before the surface's bound tags, and the unsubscribe link where
-// bindUnsubscribeURL runs (SMS, Telegram), listed after them.
+// (email, Telegram), listed before the surface's bound tags, and the unsubscribe link where it is
+// bound (email, SMS, Telegram), listed after them, with the email's Postal address.
 const CHANNEL_OWN_TAGS: Record<
   IntegrationChannel,
   { before: readonly ChannelTag[]; after: readonly ChannelTag[] }
 > = {
-  email: { before: [TELEGRAM_START_TAG], after: [] },
+  email: { before: [TELEGRAM_START_TAG], after: [UNSUBSCRIBE_URL_TAG, POSTAL_ADDRESS_TAG] },
   sms: { before: [], after: [UNSUBSCRIBE_URL_TAG] },
   telegram: { before: [TELEGRAM_START_TAG], after: [UNSUBSCRIBE_URL_TAG] },
 }
@@ -139,4 +143,11 @@ export function insertTag(text: string, field: HTMLTextAreaElement | null, tag: 
   const at = field?.selectionStart ?? text.length
   const end = field?.selectionEnd ?? at
   return `${text.slice(0, at)}${mergeTag(tag)}${text.slice(end)}`
+}
+
+// The href BlockNote's link toolbar gives a link typed as a variable: it prefixes `https://` to any
+// address without a scheme, so `{{ unsubscribe_url }}` comes out as `https://{{ unsubscribe_url }}`.
+// A link whose whole address is a variable is the variable alone (ADR 0218); any other href is kept.
+export function withoutSchemeBeforeVariable(href: string): string {
+  return href.replace(/^https?:\/\/(\{\{\s*[\w.-]+\s*\}\})$/, '$1')
 }

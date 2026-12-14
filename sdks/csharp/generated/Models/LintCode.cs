@@ -47,5 +47,13 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Url_shortener,
         #pragma warning restore CS1591
+        [EnumMember(Value = "missing_unsubscribe_url")]
+        #pragma warning disable CS1591
+        Missing_unsubscribe_url,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "missing_postal_address")]
+        #pragma warning disable CS1591
+        Missing_postal_address,
+        #pragma warning restore CS1591
     }
 }

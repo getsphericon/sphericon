@@ -52,7 +52,7 @@ import { createContext, use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
-import { mergeTag } from '../utils/mergeTags.ts'
+import { mergeTag, withoutSchemeBeforeVariable } from '../utils/mergeTags.ts'
 import { PICTURE_SCHEMES } from '../utils/pictures.ts'
 import type { UploadImage } from '../utils/pictures.ts'
 import { LINK_SCHEMES, sendable } from '../utils/sendableAddress.ts'
@@ -259,6 +259,28 @@ function fitBlocks(editor: Editor, blocks: Editor['document'] = editor.document)
   }
 }
 
+// The document with every link whose whole address is a variable written as the variable alone: the
+// link toolbar prefixes `https://` to what the Member types (ADR 0218), which would break
+// `{{ unsubscribe_url }}`.
+function withoutSchemeBeforeVariables<T>(node: T): T {
+  if (Array.isArray(node)) {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, mapped
+    return node.map((child: unknown) => withoutSchemeBeforeVariables(child)) as T
+  }
+  if (typeof node !== 'object' || node === null) {
+    return node
+  }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, its hrefs mapped
+  return Object.fromEntries(
+    Object.entries(node).map(([key, value]) => [
+      key,
+      key === 'href' && typeof value === 'string'
+        ? withoutSchemeBeforeVariable(value)
+        : withoutSchemeBeforeVariables(value),
+    ]),
+  ) as T
+}
+
 // The inline content fitted to the schema (fitNode), or null when it is already.
 function fitContent(content: unknown[]): unknown[] | null {
   const fitted = content.flatMap((node) => fitNode(node))
@@ -461,7 +483,7 @@ export function EmailBlocksEditor({
             slashMenu={false}
             sideMenu={false}
             formattingToolbar={false}
-            onChange={() => onChange(editor.document)}
+            onChange={() => onChange(withoutSchemeBeforeVariables(editor.document))}
           >
             <SideMenuController />
             <FormattingToolbarController formattingToolbar={EmailFormattingToolbar} />

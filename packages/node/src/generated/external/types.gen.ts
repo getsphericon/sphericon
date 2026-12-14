@@ -8320,7 +8320,9 @@ export const LintCode = {
   HIDDEN_CHARACTERS: 'hidden_characters',
   IMAGES_ONLY: 'images_only',
   INSECURE_URL: 'insecure_url',
-  URL_SHORTENER: 'url_shortener'
+  URL_SHORTENER: 'url_shortener',
+  MISSING_UNSUBSCRIBE_URL: 'missing_unsubscribe_url',
+  MISSING_POSTAL_ADDRESS: 'missing_postal_address'
 } as const;
 
 /**

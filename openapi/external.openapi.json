@@ -29261,7 +29261,9 @@
           "hidden_characters",
           "images_only",
           "insecure_url",
-          "url_shortener"
+          "url_shortener",
+          "missing_unsubscribe_url",
+          "missing_postal_address"
         ],
         "description": "What a lint finding is about (ADR 0040)"
       },

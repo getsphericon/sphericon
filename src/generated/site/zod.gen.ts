@@ -1576,7 +1576,9 @@ export const zLintCode = z.enum([
   'hidden_characters',
   'images_only',
   'insecure_url',
-  'url_shortener'
+  'url_shortener',
+  'missing_unsubscribe_url',
+  'missing_postal_address'
 ]);
 
 /**
