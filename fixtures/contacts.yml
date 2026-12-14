@@ -6333,3 +6333,84 @@
   workspace_id: 928200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# OrScenarios: one Contact for each Enrollment that stands after the Wait for event an order arrived on (the Arrived... runs of automation_runs.yml), so that no Event wakes another's.
+- id: 1101000 # fixture: ContactOrScenariosArrivedThanks
+  source: manual
+  revision: 1
+  email: arrivedthanks@orscenarios.example.com
+  first_name: ArrivedThanks
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101001 # fixture: ContactOrScenariosArrivedHook
+  source: manual
+  revision: 1
+  email: arrivedhook@orscenarios.example.com
+  first_name: ArrivedHook
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101002 # fixture: ContactOrScenariosArrivedEndingExit
+  source: manual
+  revision: 1
+  email: arrivedendingexit@orscenarios.example.com
+  first_name: ArrivedEndingExit
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101003 # fixture: ContactOrScenariosArrivedEndingGoal
+  source: manual
+  revision: 1
+  email: arrivedendinggoal@orscenarios.example.com
+  first_name: ArrivedEndingGoal
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101004 # fixture: ContactOrScenariosArrivedEndingRefused
+  source: manual
+  revision: 1
+  email: arrivedendingrefused@orscenarios.example.com
+  first_name: ArrivedEndingRefused
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101005 # fixture: ContactOrScenariosArrivedEndingDone
+  source: manual
+  revision: 1
+  email: arrivedendingdone@orscenarios.example.com
+  first_name: ArrivedEndingDone
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101006 # fixture: ContactOrScenariosArrivedJudged150
+  source: manual
+  revision: 1
+  email: arrivedjudged150@orscenarios.example.com
+  first_name: ArrivedJudged150
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101007 # fixture: ContactOrScenariosArrivedReviewed150
+  source: manual
+  revision: 1
+  email: arrivedreviewed150@orscenarios.example.com
+  first_name: ArrivedReviewed150
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101008 # fixture: ContactOrScenariosArrivedJudged50
+  source: manual
+  revision: 1
+  email: arrivedjudged50@orscenarios.example.com
+  first_name: ArrivedJudged50
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1101009 # fixture: ContactOrScenariosArrivedReviewed50
+  source: manual
+  revision: 1
+  email: arrivedreviewed50@orscenarios.example.com
+  first_name: ArrivedReviewed50
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

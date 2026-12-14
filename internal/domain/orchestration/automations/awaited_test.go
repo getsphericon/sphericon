@@ -64,14 +64,20 @@ func awaitFlow(t *testing.T, runID int64) awaitedFlow {
 }
 
 // awaitFlowOn stands the fixture Enrollment runID on env, whose clock is clock, which it moves to the
-// moment the Enrollment reached the Wait for event; the wait's job is queued for its deadline.
+// moment the Enrollment reached the Step it stands on; the job of a wait is queued for its deadline,
+// that of any other Step for now. An Enrollment of the Arrived... fixtures has had its Wait for event
+// arrive on an order, and stands on the Step after it.
 func awaitFlowOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, runID int64) awaitedFlow {
 	t.Helper()
 	run, record := standingOn(t, env, clock, runID)
 	version := liveVersionOf(t, env, run.AutomationID)
 	contact, err := env.Unscoped.Contact.Get(t.Context(), run.ContactID)
 	require.NoError(t, err)
-	queueTimeout(t, env, run, record)
+	if record.DueAt == nil {
+		queueStepOf(t, env, run, record)
+	} else {
+		queueTimeout(t, env, run, record)
+	}
 	return awaitedFlow{
 		env: env, clock: clock, automationID: run.AutomationID, trigger: version.TriggerAction, wait: version.Steps.Steps[0].ID,
 		runID: runID, contact: contact,
@@ -81,7 +87,7 @@ func awaitFlowOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock,
 // order records the Contact's order of product, occurred now.
 func (f awaitedFlow) order(t *testing.T, c *ent.Contact, product string) {
 	t.Helper()
-	// test writes: the order's arrival is the operation under test of every caller: the Wait for event keeps the order it arrived on, and the caller asserts what the Step after the wait prints or sends of it
+	// test writes: the order's arrival is the operation under test of its one caller: it completes an Enrollment whose Wait for event is its last Step, keeping no copy
 	handStored(t, f.env, c.ID, awaitedAction, collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"product": product}))
 }
 
@@ -96,23 +102,18 @@ func (f awaitedFlow) run(t *testing.T) {
 // `timed_out` it prints nothing for it, and `event` still prints the triggering Event.
 func TestAnEmailAfterTheWaitPrintsTheAwaitedEvent(t *testing.T) {
 	for name, c := range map[string]struct {
-		order  func(t *testing.T, f awaitedFlow, c *ent.Contact)
+		runID  int64
+		wait   time.Duration
 		prints string
 	}{
-		"arrived": {func(t *testing.T, f awaitedFlow, c *ent.Contact) {
-			t.Helper()
-			f.clock.Advance(time.Minute)
-			f.order(t, c, "Lamp")
-		}, "Thanks for [Lamp] of [order.created], since awaited_thanks_started on pro"},
-		"timed out": {func(_ *testing.T, f awaitedFlow, _ *ent.Contact) {
-			f.clock.Advance(waitTimeout)
-		}, "Thanks for [] of [], since awaited_thanks_started on pro"},
+		"arrived":   {fixtures.AutomationRunArrivedThanksID, 0, "Thanks for [Lamp] of [order.created], since awaited_thanks_started on pro"},
+		"timed out": {fixtures.AutomationRunAwaitedThanksID, waitTimeout, "Thanks for [] of [], since awaited_thanks_started on pro"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitFlow(t, fixtures.AutomationRunAwaitedThanksID)
+			f := awaitFlow(t, c.runID)
 			contact := f.contact
 
-			c.order(t, f, contact)
+			f.clock.Advance(c.wait)
 			f.run(t)
 
 			sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email).String())
@@ -130,10 +131,7 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 		env, clock := awaitedEnv(t)
 		env.OrScenariosTwilio(t)
 		f := awaitFlowOn(t, env, clock, fixtures.AutomationRunAwaitedTextID)
-		contact := f.contact
 
-		f.clock.Advance(time.Minute)
-		f.order(t, contact, "Lamp")
 		f.run(t)
 
 		sent := env.Twilio.Messages()
@@ -144,10 +142,7 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 		env, clock := awaitedEnv(t)
 		env.OrScenariosTelegram(t) // the fake Telegram of the bot Liam is bound to (BindingOrScenariosLiam)
 		f := awaitFlowOn(t, env, clock, fixtures.AutomationRunAwaitedTelegramID)
-		contact := f.contact
 
-		f.clock.Advance(time.Minute)
-		f.order(t, contact, "Lamp")
 		f.run(t)
 
 		sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
@@ -172,22 +167,17 @@ func (c capturedCall) Do(req *http.Request) (*http.Response, error) {
 // `timed_out` the property is empty, and `event` is still the triggering Event.
 func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 	for name, c := range map[string]struct {
-		order func(t *testing.T, f awaitedFlow, c *ent.Contact)
+		runID int64
+		wait  time.Duration
 		sends string
 	}{
-		"arrived": {func(t *testing.T, f awaitedFlow, c *ent.Contact) {
-			t.Helper()
-			f.clock.Advance(time.Minute)
-			f.order(t, c, `Lamp "XL"`)
-		}, `{"product": "Lamp \"XL\"", "trigger": "awaited_hook_started"}`},
-		"timed out": {func(_ *testing.T, f awaitedFlow, _ *ent.Contact) {
-			f.clock.Advance(waitTimeout)
-		}, `{"product": "", "trigger": "awaited_hook_started"}`},
+		"arrived":   {fixtures.AutomationRunArrivedHookID, 0, `{"product": "Lamp \"XL\"", "trigger": "awaited_hook_started"}`},
+		"timed out": {fixtures.AutomationRunAwaitedHookID, waitTimeout, `{"product": "", "trigger": "awaited_hook_started"}`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitFlow(t, fixtures.AutomationRunAwaitedHookID)
-			contact, runID := f.contact, f.runID
-			c.order(t, f, contact)
+			f := awaitFlow(t, c.runID)
+			runID := f.runID
+			f.clock.Advance(c.wait)
 			f.run(t)
 			var body string
 			stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, capturedCall{body: &body}, f.clock.Now)
@@ -261,26 +251,27 @@ func (f awaitedFlow) callHook(t *testing.T, runID int64, status int) {
 func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 	const cancelled, upgraded = "subscription.cancelled", "plan.upgraded"
 	for name, c := range map[string]struct {
-		end  func(t *testing.T, f awaitedFlow, c *ent.Contact, runID int64)
-		ends automationrun.ProgressState
+		runID int64
+		end   func(t *testing.T, f awaitedFlow, c *ent.Contact, runID int64)
+		ends  automationrun.ProgressState
 	}{
-		"an exit event": {func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
+		"an exit event": {fixtures.AutomationRunArrivedEndingExitID, func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
 			// test writes: the exit Event's arrival is what ends the Enrollment, the operation under test
 			handStored(t, f.env, c.ID, cancelled, collected(c.ID, cancelled, f.clock.Now(), nil))
 		}, automationrun.ProgressStateExited},
-		"the goal event": {func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
+		"the goal event": {fixtures.AutomationRunArrivedEndingGoalID, func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
 			// test writes: the goal Event's arrival is what ends the Enrollment, the operation under test
 			handStored(t, f.env, c.ID, upgraded, collected(c.ID, upgraded, f.clock.Now(), nil))
 		}, automationrun.ProgressStateGoalReached},
-		"a refused call": {func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
+		"a refused call": {fixtures.AutomationRunArrivedEndingRefusedID, func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
 			t.Helper()
 			f.clock.Advance(2 * time.Hour)
 			f.run(t)
 			f.callHook(t, runID, http.StatusNotFound)
 		}, automationrun.ProgressStateFailed},
-		"the last step done": {func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
+		"the last step done": {fixtures.AutomationRunArrivedEndingDoneID, func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
 			t.Helper()
 			f.clock.Advance(2 * time.Hour)
 			f.run(t)
@@ -289,10 +280,8 @@ func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env, clock := awaitedEnv(t)
-			f := awaitFlowOn(t, env, clock, fixtures.AutomationRunAwaitedEndingID)
+			f := awaitFlowOn(t, env, clock, c.runID)
 			contact, runID := f.contact, f.runID
-			f.clock.Advance(time.Minute)
-			f.order(t, contact, "Lamp")
 			whileRunning, _ := f.keptOf(t, runID)
 
 			c.end(t, f, contact, runID)

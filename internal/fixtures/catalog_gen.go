@@ -919,6 +919,14 @@ const (
 	AutomationJeDatedYearlySplitName = "Je dated yearly split"
 	// AutomationJeDatedYearlySplitVersionID is from fixtures/automation_versions.
 	AutomationJeDatedYearlySplitVersionID = 1100060
+	// AutomationJeGreetingDraftedDraftVersionID is from fixtures/automation_versions.
+	AutomationJeGreetingDraftedDraftVersionID = 1101101
+	// AutomationJeGreetingDraftedID is from fixtures/automations.
+	AutomationJeGreetingDraftedID = 1101100
+	// AutomationJeGreetingDraftedName is from fixtures/automations.
+	AutomationJeGreetingDraftedName = "Jobs greeting with a draft"
+	// AutomationJeGreetingDraftedVersionID is from fixtures/automation_versions.
+	AutomationJeGreetingDraftedVersionID = 1101100
 	// AutomationJeHeldHelloID is from fixtures/automations.
 	AutomationJeHeldHelloID = 913000
 	// AutomationJeHeldHelloName is from fixtures/automations.
@@ -1895,6 +1903,26 @@ const (
 	AutomationReviewPublishingName = "Review hosts Publishing"
 	// AutomationRunArchivedErasableID is from fixtures/automation_runs.
 	AutomationRunArchivedErasableID = 3003
+	// AutomationRunArrivedEndingDoneID is from fixtures/automation_runs.
+	AutomationRunArrivedEndingDoneID = 1101005
+	// AutomationRunArrivedEndingExitID is from fixtures/automation_runs.
+	AutomationRunArrivedEndingExitID = 1101002
+	// AutomationRunArrivedEndingGoalID is from fixtures/automation_runs.
+	AutomationRunArrivedEndingGoalID = 1101003
+	// AutomationRunArrivedEndingRefusedID is from fixtures/automation_runs.
+	AutomationRunArrivedEndingRefusedID = 1101004
+	// AutomationRunArrivedHookID is from fixtures/automation_runs.
+	AutomationRunArrivedHookID = 1101001
+	// AutomationRunArrivedJudged150ID is from fixtures/automation_runs.
+	AutomationRunArrivedJudged150ID = 1101006
+	// AutomationRunArrivedJudged50ID is from fixtures/automation_runs.
+	AutomationRunArrivedJudged50ID = 1101008
+	// AutomationRunArrivedReviewed150ID is from fixtures/automation_runs.
+	AutomationRunArrivedReviewed150ID = 1101007
+	// AutomationRunArrivedReviewed50ID is from fixtures/automation_runs.
+	AutomationRunArrivedReviewed50ID = 1101009
+	// AutomationRunArrivedThanksID is from fixtures/automation_runs.
+	AutomationRunArrivedThanksID = 1101000
 	// AutomationRunAwaitedBareID is from fixtures/automation_runs.
 	AutomationRunAwaitedBareID = 933505
 	// AutomationRunAwaitedEndingID is from fixtures/automation_runs.
@@ -5919,6 +5947,46 @@ const (
 	ContactOrScenariosAdaEmail = "ada@orscenarios.example.com"
 	// ContactOrScenariosAdaID is from fixtures/contacts.
 	ContactOrScenariosAdaID = 938210
+	// ContactOrScenariosArrivedEndingDoneEmail is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingDoneEmail = "arrivedendingdone@orscenarios.example.com"
+	// ContactOrScenariosArrivedEndingDoneID is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingDoneID = 1101005
+	// ContactOrScenariosArrivedEndingExitEmail is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingExitEmail = "arrivedendingexit@orscenarios.example.com"
+	// ContactOrScenariosArrivedEndingExitID is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingExitID = 1101002
+	// ContactOrScenariosArrivedEndingGoalEmail is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingGoalEmail = "arrivedendinggoal@orscenarios.example.com"
+	// ContactOrScenariosArrivedEndingGoalID is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingGoalID = 1101003
+	// ContactOrScenariosArrivedEndingRefusedEmail is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingRefusedEmail = "arrivedendingrefused@orscenarios.example.com"
+	// ContactOrScenariosArrivedEndingRefusedID is from fixtures/contacts.
+	ContactOrScenariosArrivedEndingRefusedID = 1101004
+	// ContactOrScenariosArrivedHookEmail is from fixtures/contacts.
+	ContactOrScenariosArrivedHookEmail = "arrivedhook@orscenarios.example.com"
+	// ContactOrScenariosArrivedHookID is from fixtures/contacts.
+	ContactOrScenariosArrivedHookID = 1101001
+	// ContactOrScenariosArrivedJudged150Email is from fixtures/contacts.
+	ContactOrScenariosArrivedJudged150Email = "arrivedjudged150@orscenarios.example.com"
+	// ContactOrScenariosArrivedJudged150ID is from fixtures/contacts.
+	ContactOrScenariosArrivedJudged150ID = 1101006
+	// ContactOrScenariosArrivedJudged50Email is from fixtures/contacts.
+	ContactOrScenariosArrivedJudged50Email = "arrivedjudged50@orscenarios.example.com"
+	// ContactOrScenariosArrivedJudged50ID is from fixtures/contacts.
+	ContactOrScenariosArrivedJudged50ID = 1101008
+	// ContactOrScenariosArrivedReviewed150Email is from fixtures/contacts.
+	ContactOrScenariosArrivedReviewed150Email = "arrivedreviewed150@orscenarios.example.com"
+	// ContactOrScenariosArrivedReviewed150ID is from fixtures/contacts.
+	ContactOrScenariosArrivedReviewed150ID = 1101007
+	// ContactOrScenariosArrivedReviewed50Email is from fixtures/contacts.
+	ContactOrScenariosArrivedReviewed50Email = "arrivedreviewed50@orscenarios.example.com"
+	// ContactOrScenariosArrivedReviewed50ID is from fixtures/contacts.
+	ContactOrScenariosArrivedReviewed50ID = 1101009
+	// ContactOrScenariosArrivedThanksEmail is from fixtures/contacts.
+	ContactOrScenariosArrivedThanksEmail = "arrivedthanks@orscenarios.example.com"
+	// ContactOrScenariosArrivedThanksID is from fixtures/contacts.
+	ContactOrScenariosArrivedThanksID = 1101000
 	// ContactOrScenariosAwaitedBareEmail is from fixtures/contacts.
 	ContactOrScenariosAwaitedBareEmail = "awaitedbare@orscenarios.example.com"
 	// ContactOrScenariosAwaitedBareID is from fixtures/contacts.
@@ -16695,10 +16763,6 @@ const (
 	UnroutedOwnerName = "Unrouted owner"
 	// UnroutedOwnerPassword is from fixtures/users.
 	UnroutedOwnerPassword = "password"
-	// UnsubscribeAcmeErasedStopperDestination is from fixtures/unsubscribes.
-	UnsubscribeAcmeErasedStopperDestination = "44342ee2bb9ed24047e1d45447a2482ba113f3fa5384d311c7bc842b1335161e"
-	// UnsubscribeAcmeErasedStopperID is from fixtures/unsubscribes.
-	UnsubscribeAcmeErasedStopperID = 1100110
 	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.

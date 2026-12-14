@@ -36,7 +36,7 @@ func editGreeting(t *testing.T, c *externalapi.Client) {
 	t.Helper()
 	read, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID)})
 	require.NoError(t, err)
-	// test writes: the draft edit through /api is what each caller needs above the live version: the first asserts an edit without the publish scope changes nothing that sends, the second publishes it; a fixture draft on this Automation would reach the other tests that read it
+	// test writes: the draft edit through /api with only the read and write scopes is the operation under test of its one caller: it must change nothing that sends
 	_, err = c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("job_hijacked")),
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
@@ -75,23 +75,22 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 }
 
 // After Publish with automations:publish, the next Enrollment follows the new version (its
-// Trigger, Steps and Integration); an Enrollment already in flight stays on its version. Fixture: Carol's
-// Enrollment in the greeting Automation.
+// Trigger, Steps and Integration); an Enrollment already in flight stays on its version. Fixtures: the
+// greeting Automation with its draft (AutomationJeGreetingDrafted), and Carol's Enrollment in it.
 func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	inFlight := int64(fixtures.AutomationRunPublishGreetingCarolID)
 	queueStep(t, env, inFlight)
-	editGreeting(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	publisher := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
 	// test writes: publishing with automations:publish is the operation under test: the next Enrollment must follow the new version while the in-flight one stays on its own
-	_, err := publisher.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID))))})
+	_, err := publisher.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationJeGreetingDraftedID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.AutomationJeGreetingDraftedID))))})
 	require.NoError(t, err)
 
 	// test writes: the new trigger Event after the publish is the entry under test: Bob enrolls on the new version
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: "job_hijacked", OccurredAt: time.Now()}}))
-	enrollmentOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactBobID, "the published Trigger enrolls")
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: "job_drafted_new", OccurredAt: time.Now()}}))
+	enrollmentOf(t, env, fixtures.AutomationJeGreetingDraftedID, fixtures.ContactBobID, "the published Trigger enrolls")
 
 	fs := &fakeSender{}
 	var through []int64
@@ -101,5 +100,5 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	assert.ElementsMatch(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
 	stayed, err := env.Unscoped.AutomationRun.Get(ctx, inFlight)
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AutomationJobsGreetingVersionID, stayed.VersionID)
+	assert.EqualValues(t, fixtures.AutomationJeGreetingDraftedVersionID, stayed.VersionID)
 }

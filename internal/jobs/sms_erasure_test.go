@@ -203,14 +203,19 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 }
 
 // The time an erased person stopped is kept by the number's hash, as their opt-out is (ADR 0154):
-// a START that occurred before that stop, delivered after the Erasure, lifts nothing. The fixtures
-// hold what the Erasure leaves of a person who only stopped (UnsubscribeAcmeErasedStopper and its stamp).
+// a START that occurred before that stop, delivered after the Erasure, lifts nothing.
 func TestAStartOlderThanAnErasedPersonsStopLiftsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	const number = "+14155559160" // the number the fixtures hold by its hash
+	number := fixtures.ContactTexterPhone
 	stopped := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+	// test writes: the STOP is the stop whose time the Erasure keeps by the hash, and the Erasure that follows is the operation under test: its output is the opt-out and the stamp the START is compared with
+	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStopObserved{
+		WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
+	}))
+
+	eraseContact(t, env, fixtures.ContactTexterID)
 
 	assertNothingNames(t, env, number)
 	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStartObserved{

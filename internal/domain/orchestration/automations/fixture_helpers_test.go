@@ -40,6 +40,14 @@ func standingOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, 
 	return run, record
 }
 
+// queueStepOf puts the job of the Step the fixture Enrollment stands on in the queue, as the arrival of
+// the Event its Wait for event left on `arrived` would have queued it.
+func queueStepOf(t *testing.T, env *testhelper.TestEnv, run *ent.AutomationRun, record *ent.AutomationStepRecord) {
+	t.Helper()
+	// test writes: the queued job is the one the arrival at the Step queued: no fixture holds a job in the queue
+	env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: run.WorkspaceID, RunID: run.ID, StepID: record.StepID})
+}
+
 // queueTimeout puts the job of the Wait for event the fixture Enrollment stands on in the queue,
 // due at the record's deadline, as the job its arrival at the Step queued would wait.
 func queueTimeout(t *testing.T, env *testhelper.TestEnv, run *ent.AutomationRun, record *ent.AutomationStepRecord) {

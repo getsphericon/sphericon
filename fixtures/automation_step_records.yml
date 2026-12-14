@@ -471,7 +471,8 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # OrScenarios: the step records of the awaited-Event Automations, one Contact each so an order wakes only its own: each stands on its Wait for event for an hour, begun by the
-# Trigger's Event with the plan `pro` (awaited_test.go, awaited_condition_test.go); the texter and the Telegram Contact are Tessa and Liam.
+# Trigger's Event with the plan `pro` (awaited_test.go, awaited_condition_test.go); the texter and the Telegram Contact are Tessa and Liam, whose Wait for event has left on `arrived`
+# with an order of Lamp, and whose text stands open.
 - id: 933500
   run_id: 933500
   workspace_id: 938200
@@ -484,16 +485,40 @@
   run_id: 933501
   workspace_id: 938200
   step_id: '5e0f0c56-759c-4128-aefd-d7487cf93f08'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '951aae2e-1fcc-44bd-9377-9a3c0d7fd9a6'
+  awaited_event_id: 1101030
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp"}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101020
+  run_id: 933501
+  workspace_id: 938200
+  step_id: 'f3b44211-d6ed-4933-8590-43a6610a1392'
   reached_at: '{{now}}'
-  due_at: '{{hoursAhead 1}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
 - id: 933502
   run_id: 933502
   workspace_id: 938200
   step_id: '4300d133-1165-4ef0-90d6-2e19df5dc93b'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: 'e45f6e57-4f7d-4631-92bb-a2330fa14798'
+  awaited_event_id: 1101031
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp"}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101021
+  run_id: 933502
+  workspace_id: 938200
+  step_id: '9e8eb7ce-f99d-4bd6-9337-7ce50a298c4d'
   reached_at: '{{now}}'
-  due_at: '{{hoursAhead 1}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
 - id: 933503
@@ -2021,3 +2046,210 @@
   reached_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# OrScenarios: the records of the Arrived... Enrollments: the Wait for event left on `arrived` with the order it kept, then the record of the Step the Enrollment stands on.
+- id: 1101000
+  run_id: 1101000
+  workspace_id: 938200
+  step_id: '86b11b19-3221-4f8b-a309-29ac55a48cca'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '4f9eb226-9ba3-47d0-a028-2f9fecd6da1b'
+  awaited_event_id: 1101000
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp"}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101001
+  run_id: 1101000
+  workspace_id: 938200
+  step_id: 'c5c735bd-efad-4ce1-8620-3a45f45842ed'
+  reached_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101002
+  run_id: 1101001
+  workspace_id: 938200
+  step_id: '7baf673e-af76-4a03-9f0a-2b4f624c680e'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: 'f63cf855-c172-4ae7-b6d9-152d41f9e5ff'
+  awaited_event_id: 1101001
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp \"XL\""}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101003
+  run_id: 1101001
+  workspace_id: 938200
+  step_id: 'e2501f56-7938-4cf5-8d60-1ba985193170'
+  reached_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101004
+  run_id: 1101002
+  workspace_id: 938200
+  step_id: '0fa3fea4-38b3-4b9a-82f7-a7f0f0c318de'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '7e2ebef9-13a7-486d-a239-24110128282b'
+  awaited_event_id: 1101002
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp"}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101005
+  run_id: 1101002
+  workspace_id: 938200
+  step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  reached_at: '{{now}}'
+  due_at: '{{hoursAhead 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101006
+  run_id: 1101003
+  workspace_id: 938200
+  step_id: '0fa3fea4-38b3-4b9a-82f7-a7f0f0c318de'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '7e2ebef9-13a7-486d-a239-24110128282b'
+  awaited_event_id: 1101003
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp"}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101007
+  run_id: 1101003
+  workspace_id: 938200
+  step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  reached_at: '{{now}}'
+  due_at: '{{hoursAhead 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101008
+  run_id: 1101004
+  workspace_id: 938200
+  step_id: '0fa3fea4-38b3-4b9a-82f7-a7f0f0c318de'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '7e2ebef9-13a7-486d-a239-24110128282b'
+  awaited_event_id: 1101004
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp"}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101009
+  run_id: 1101004
+  workspace_id: 938200
+  step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  reached_at: '{{now}}'
+  due_at: '{{hoursAhead 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101010
+  run_id: 1101005
+  workspace_id: 938200
+  step_id: '0fa3fea4-38b3-4b9a-82f7-a7f0f0c318de'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '7e2ebef9-13a7-486d-a239-24110128282b'
+  awaited_event_id: 1101005
+  awaited_action: order.created
+  awaited_properties: '{"product":"Lamp"}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101011
+  run_id: 1101005
+  workspace_id: 938200
+  step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  reached_at: '{{now}}'
+  due_at: '{{hoursAhead 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101012
+  run_id: 1101006
+  workspace_id: 938200
+  step_id: '9c82565f-7826-4be7-a0a6-b3e591a9b212'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '57a9a2b8-fa36-43e3-8a75-a0b9abf3d9b1'
+  awaited_event_id: 1101006
+  awaited_action: order.created
+  awaited_properties: '{"total":150}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101013
+  run_id: 1101006
+  workspace_id: 938200
+  step_id: '4cd526ae-e5b6-4605-80bc-2fb5fe700b6a'
+  reached_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101014
+  run_id: 1101007
+  workspace_id: 938200
+  step_id: '295760b1-e019-482f-832a-c68b89be5f4f'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '5ef97c30-4d84-45b8-8bb5-442427fcc407'
+  awaited_event_id: 1101007
+  awaited_action: order.created
+  awaited_properties: '{"total":150}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101015
+  run_id: 1101007
+  workspace_id: 938200
+  step_id: '1d09579e-471a-4c45-9b13-53b67b70e3fe'
+  reached_at: '{{now}}'
+  due_at: '{{hoursAhead 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101016
+  run_id: 1101008
+  workspace_id: 938200
+  step_id: '9c82565f-7826-4be7-a0a6-b3e591a9b212'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '57a9a2b8-fa36-43e3-8a75-a0b9abf3d9b1'
+  awaited_event_id: 1101008
+  awaited_action: order.created
+  awaited_properties: '{"total":50}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101017
+  run_id: 1101008
+  workspace_id: 938200
+  step_id: '4cd526ae-e5b6-4605-80bc-2fb5fe700b6a'
+  reached_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1101018
+  run_id: 1101009
+  workspace_id: 938200
+  step_id: '295760b1-e019-482f-832a-c68b89be5f4f'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{now}}'
+  outcome: path
+  path_id: '5ef97c30-4d84-45b8-8bb5-442427fcc407'
+  awaited_event_id: 1101009
+  awaited_action: order.created
+  awaited_properties: '{"total":50}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101019
+  run_id: 1101009
+  workspace_id: 938200
+  step_id: '1d09579e-471a-4c45-9b13-53b67b70e3fe'
+  reached_at: '{{now}}'
+  due_at: '{{hoursAhead 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
