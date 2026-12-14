@@ -51,6 +51,12 @@ const (
 	CodeMissingPostalAddress Code = "missing_postal_address"
 )
 
+// The footer's two merge tags (ADR 0255). A body uses a tag wherever its source has the name.
+const (
+	UnsubscribeURLTag = "unsubscribe_url"
+	PostalAddressTag  = "postal_address"
+)
+
 // Finding is one result of Lint. Message is fixed text of the server; Element and Detail quote
 // the message and are untrusted data wherever an agent reads them.
 type Finding struct {
@@ -83,6 +89,9 @@ type Message struct {
 	From emailaddress.Address
 	// Brand is the Workspace's Brand kit; nil for a Workspace that has saved none.
 	Brand *Brand
+	// NoFooter is a message with no footer to write: a transactional Template has no Sending
+	// source (ADR 0255), so the lint never warns of a missing footer tag in it.
+	NoFooter bool
 }
 
 // Report is the result of Lint over one message.
@@ -131,7 +140,9 @@ func Lint(msg Message) Report {
 	}
 	l := linter{msg: msg, brand: msg.Brand.normalized(), seen: map[Finding]bool{}, styles: map[*html.Node]map[string]string{}}
 	l.sender()
-	l.footerTags()
+	if !msg.NoFooter {
+		l.footerTags()
+	}
 	l.walk(root)
 	seen := view{pre: l.preheader(root), shown: shownClasses(root)}
 	l.hiddenContent(renderedSubject, root, seen)
@@ -203,10 +214,10 @@ func (l *linter) sender() {
 // appends the line or the address the body lacks (ADR 0255), so neither blocks. A tag counts as used
 // wherever the body's source has it, as the send decides it.
 func (l *linter) footerTags() {
-	if !strings.Contains(l.msg.Body, "unsubscribe_url") {
+	if !strings.Contains(l.msg.Body, UnsubscribeURLTag) {
 		l.add(Finding{Code: CodeMissingUnsubscribeURL, Message: "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line", Element: "body"})
 	}
-	if !strings.Contains(l.msg.Body, "postal_address") {
+	if !strings.Contains(l.msg.Body, PostalAddressTag) {
 		l.add(Finding{Code: CodeMissingPostalAddress, Message: "the message has no {{ postal_address }}: the send will add the Postal address", Element: "body"})
 	}
 }

@@ -129,3 +129,34 @@ func TestExternalTemplatesAreMadeWithAPurposeAndListByIt(t *testing.T) {
 	assert.Contains(t, ids, receipt.Response.ID)
 	assert.NotContains(t, ids, marketing.Response.ID)
 }
+
+// A transactional Template has no footer, so a footer tag in it is refused on the field that holds
+// it; a marketing Template accepts both (ADR 0255).
+func TestExternalTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
+	ctx := t.Context()
+
+	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}"} {
+		_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+			Purpose: externalapi.TemplatePurposeTransactional, Name: externalapi.Name("Receipt " + tag),
+			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Thanks "+tag)),
+		}, externalapi.TemplatesCreateParams{})
+		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, tag)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc", tag)
+
+		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+			Purpose: externalapi.TemplatePurposeMarketing, Name: externalapi.Name("Campaign " + tag),
+			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi "+tag)),
+		}, externalapi.TemplatesCreateParams{})
+		require.NoError(t, err, tag)
+	}
+
+	receipt, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeTransactional, Name: "Receipt"}, externalapi.TemplatesCreateParams{})
+	require.NoError(t, err)
+	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
+		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Thanks {{ unsubscribe_url }}")),
+	}, externalapi.TemplatesUpdateParams{ID: receipt.Response.ID, IfMatch: testhelper.ETag(int64(1))})
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")
+}

@@ -234,3 +234,26 @@ func stepFindings(list []siteapi.AutomationStepWarnings) map[string]map[siteapi.
 	}
 	return got
 }
+
+// A transactional Template has no footer, so the lint never warns of a missing footer tag in it
+// (ADR 0255); the marketing one with the same content is warned.
+func TestSiteTransactionalTemplateHasNoFooterWarnings(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+
+	receipt, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Purpose: siteapi.TemplatePurposeTransactional, Name: "Receipt", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks")),
+	}, params)
+	require.NoError(t, err)
+	campaign, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Purpose: siteapi.TemplatePurposeMarketing, Name: "Campaign", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks")),
+	}, params)
+	require.NoError(t, err)
+
+	assert.Empty(t, receipt.Warnings)
+	assert.NotEmpty(t, findings(campaign.Warnings)[siteapi.LintCodeMissingUnsubscribeURL])
+	read, err := c.SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceId: params.WorkspaceId, ID: receipt.ID})
+	require.NoError(t, err)
+	assert.Empty(t, read.Warnings)
+}

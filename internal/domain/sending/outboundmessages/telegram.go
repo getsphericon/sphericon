@@ -172,7 +172,7 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request,
 }
 
 // unsubscribeURLTag is the merge tag that renders the message's source-scoped unsubscribe link.
-const unsubscribeURLTag = "unsubscribe_url"
+const unsubscribeURLTag = emailrender.UnsubscribeURLTag
 
 // bindUnsubscribeURL binds `unsubscribe_url` when the text uses it: a link that opts the message's
 // Destination (a Telegram user id, a phone number) out on the message's Channel only (ADR 0078): of

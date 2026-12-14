@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // Saved is a Template as stored, with the lint warnings of its content (ADR 0040): advice for the
@@ -58,7 +59,7 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 // saved lints what is stored: the document's rendered HTML. A message that cannot render was
 // refused by its save.
 func (v *Views) saved(ctx context.Context, s *ent.Scoped, tpl *ent.EmailTemplate) (Saved, error) {
-	report, err := v.m.lint(ctx, s, emailrender.Message{Subject: tpl.Subject, Body: tpl.Body})
+	report, err := v.m.lint(ctx, s, emailrender.Message{Subject: tpl.Subject, Body: tpl.Body, NoFooter: tpl.Purpose == templatepurpose.Transactional})
 	if err != nil {
 		return Saved{}, err
 	}

@@ -505,6 +505,7 @@ var (
 	ErrorsTrackingDomainsOff                              = ID{key: "errors.tracking_domains_off"}
 	ErrorsTrackingLinkExpired                             = ID{key: "errors.tracking_link_expired"}
 	ErrorsTrackingLinkInvalid                             = ID{key: "errors.tracking_link_invalid"}
+	ErrorsTransactionalTemplateFooterTag                  = ID{key: "errors.transactional_template_footer_tag"}
 	ErrorsTransactionalTemplateMarketing                  = ID{key: "errors.transactional_template_marketing"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}

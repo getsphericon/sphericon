@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -400,4 +401,34 @@ func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t 
 	assert.Equal(t, siteapi.CapturedMessageSurfaceConfirmation, captured.Surface)
 	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
 	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda")                   //nolint:gosmopolitan // the test asserts the native-script layout
+}
+
+// A Transactional send of a transactional Template has no Sending source and no footer (ADR 0255):
+// what the Test inbox captures carries no unsubscribe line, no Postal address and no
+// List-Unsubscribe header, in the HTML, the text and the headers.
+func TestATransactionalSendInTheTestInboxCarriesNoFooterNoHeaderAndNoTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID)
+	_, err := setPostalAddress(t, john, workspace, japanesePostalAddress())
+	require.NoError(t, err)
+
+	sent, err := sendInboxFirstTransactional(t, env, "ada@example.com")
+	require.NoError(t, err)
+
+	captures := newInboxFirstCaptures(t, env)
+	require.NotEmpty(t, captures)
+	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[0].ID)})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.CapturedMessageSurfaceTransactional, captured.Surface)
+	assert.EqualValues(t, sent.ID, captured.OutboundMessageId.Value)
+	for _, part := range []string{captured.HTML, captured.Text} {
+		assert.NotContains(t, strings.ToLower(part), "unsubscribe")
+		assert.NotContains(t, part, "unsubscribe_url")
+		assert.NotContains(t, part, "postal_address")
+		assert.NotContains(t, part, "100-0001", "the Postal address is the marketing footer's")
+	}
+	for _, h := range captured.Headers {
+		assert.NotContains(t, strings.ToLower(h.Name), "list-unsubscribe")
+	}
 }

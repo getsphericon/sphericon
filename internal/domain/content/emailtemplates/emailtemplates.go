@@ -38,6 +38,35 @@ var (
 	ErrRevisionChanged = validation.Conflict("templates: template changed since it was read", i18n.ErrorsTemplateRevisionChanged).Coded(validation.CodeRevisionChanged)
 )
 
+// footerTagRefused is a footer tag a transactional Template holds in the field named (ADR 0255): it
+// has no Sending source and no footer.
+func footerTagRefused(field string) error {
+	return validation.RefuseField(field, "templates: a transactional template cannot use the footer's tags", i18n.ErrorsTransactionalTemplateFooterTag)
+}
+
+// refuseFooterTags refuses a transactional Template whose subject, preview text or document uses
+// {{ unsubscribe_url }} or {{ postal_address }}, each field that does on its own (ADR 0255). A
+// marketing Template is never refused.
+func refuseFooterTags(purpose templatepurpose.Purpose, w emailrender.Written) error {
+	if purpose != templatepurpose.Transactional {
+		return nil
+	}
+	uses := func(text string) bool {
+		return strings.Contains(text, emailrender.UnsubscribeURLTag) || strings.Contains(text, emailrender.PostalAddressTag)
+	}
+	var refusals []error
+	if w.Subject != nil && uses(*w.Subject) {
+		refusals = append(refusals, footerTagRefused(fieldname.Subject))
+	}
+	if uses(w.PreviewText) {
+		refusals = append(refusals, footerTagRefused(fieldname.PreviewText))
+	}
+	if uses(string(w.Doc)) {
+		refusals = append(refusals, footerTagRefused(fieldname.Doc))
+	}
+	return validation.Fields(refusals...)
+}
+
 // Module holds no Workspace state: every call receives the Workspace-scoped client (ADR 0017).
 // It builds the Brand kit module, whose style a Template made without one takes and whose
 // colors of text and footer the lint reads.
@@ -196,6 +225,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		return nil, err
 	}
 	written := emailrender.Written{Subject: in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc}
+	if err := refuseFooterTags(in.Purpose, written); err != nil {
+		return nil, err
+	}
 	tpl, err := create(ctx, s, name, in.Purpose, written)
 	if err != nil {
 		return nil, err
@@ -252,11 +284,14 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		SetNillableName(name.Ptr())
 	content := emailrender.ContentPatch{Subject: in.Subject, PreviewText: in.PreviewText, Style: in.Style, Doc: in.Doc}
 	if content.Changes() {
-		stored, err := storedContent(ctx, s, id)
+		stored, purpose, err := storedContent(ctx, s, id)
 		if err != nil {
 			return nil, err
 		}
 		written := content.Over(stored)
+		if err := refuseFooterTags(purpose, written); err != nil {
+			return nil, err
+		}
 		body, err := emailrender.Build(written)
 		if err != nil {
 			return nil, err
@@ -276,16 +311,16 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	return m.Get(ctx, s, tpl.ID)
 }
 
-// storedContent is the content the Template id holds, read without its authors or its body, which
-// an edit of the content renders again.
-func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, error) {
+// storedContent is the content the Template id holds and its purpose, read without its authors or
+// its body, which an edit of the content renders again.
+func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, templatepurpose.Purpose, error) {
 	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).
-		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc).
+		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc, emailtemplate.FieldPurpose).
 		Only(ctx)
 	if err != nil {
-		return emailrender.Written{}, db.NotFoundAs(err, ErrNotFound)
+		return emailrender.Written{}, "", db.NotFoundAs(err, ErrNotFound)
 	}
-	return emailrender.Written{Subject: &tpl.Subject, PreviewText: tpl.PreviewText, Style: tpl.Style, Doc: tpl.Doc}, nil
+	return emailrender.Written{Subject: &tpl.Subject, PreviewText: tpl.PreviewText, Style: tpl.Style, Doc: tpl.Doc}, tpl.Purpose, nil
 }
 
 // The unique constraint of the Template's authors (ADR 0106): no client can break it.

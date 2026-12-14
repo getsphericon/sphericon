@@ -4,6 +4,7 @@ import (
 	stdhtml "html"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
@@ -14,7 +15,7 @@ import (
 // (ADR 0255).
 
 // postalAddressTag is the merge tag that renders the Workspace's Postal address.
-const postalAddressTag = "postal_address"
+const postalAddressTag = emailrender.PostalAddressTag
 
 // footerTags is which of the footer's two merge tags a body uses. A tag counts as used wherever it
 // stands, in a link, a formatted run or a Liquid condition, as the SMS and Telegram bindings decide

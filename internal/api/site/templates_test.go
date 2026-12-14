@@ -117,3 +117,58 @@ func TestSiteTemplatesKeepTheirPurposeAndListByIt(t *testing.T) {
 		assert.Equal(t, siteapi.TemplatePurposeTransactional, it.Purpose)
 	}
 }
+
+// A transactional Template has no Sending source and no footer, so a footer tag in it is refused on
+// the field that holds it, and a marketing Template accepts both (ADR 0255).
+func TestSiteTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+
+	for _, tag := range []string{"{{ unsubscribe_url }}", "{{ postal_address }}"} {
+		_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+			Purpose: siteapi.TemplatePurposeTransactional, Name: siteapi.Name("Receipt " + tag),
+			Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks "+tag)),
+		}, params)
+		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest, tag)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc", tag)
+
+		_, err = c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+			Purpose: siteapi.TemplatePurposeTransactional, Name: siteapi.Name("Receipt subject " + tag),
+			Subject: siteapi.NewOptString("Receipt " + tag),
+		}, params)
+		refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest, tag)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/subject", tag)
+
+		_, err = c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+			Purpose: siteapi.TemplatePurposeMarketing, Name: siteapi.Name("Campaign " + tag),
+			Subject: siteapi.NewOptString("News " + tag),
+			Doc:     testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi "+tag)),
+		}, params)
+		require.NoError(t, err, tag)
+	}
+}
+
+// The same refusal holds on a save of a Template that exists.
+func TestSiteTransactionalTemplateUpdateRefusesTheFootersTags(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	receipt, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Purpose: siteapi.TemplatePurposeTransactional, Name: "Receipt",
+		Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks")),
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+
+	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks {{ postal_address }}")),
+	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: receipt.ID})
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")
+	stored, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: receipt.ID})
+	require.NoError(t, err)
+	assert.NotContains(t, stored.Body, "postal_address", "nothing was written")
+}

@@ -231,6 +231,26 @@ test('a save shows the warnings it answers, each with its message and element', 
   await expect.element(screen.getByText(missingAlt.element)).toBeVisible()
 })
 
+// A transactional Template has no footer, so the server refuses a footer tag in it on the field that
+// holds it (ADR 0255): the message shows under the message's editor and the Template stays as read.
+test('a footer tag in a transactional template is refused under the document, and nothing is saved', async () => {
+  const refusal = 'A transactional template has no footer, so it cannot use the footer tags'
+  worker.use(
+    handleSiteTemplatesGet(() => HttpResponse.json({ ...STORED, purpose: 'transactional' })),
+    handleSiteTemplatesUpdate(() =>
+      problem(400, { title: 'Unprocessable', errors: { doc: [refusal] } }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+  await screen.getByText('Welcome to the course').click()
+  await userEvent.keyboard('{End} {{ unsubscribe_url }}')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText(refusal)).toBeVisible()
+  await expect.element(screen.getByText('Template updated')).not.toBeInTheDocument()
+})
+
 test('leaving with changes asks, and after a Save leaving asks nothing', async () => {
   let current = STORED
   worker.use(
