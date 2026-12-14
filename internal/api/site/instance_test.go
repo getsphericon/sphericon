@@ -34,7 +34,7 @@ func requireReleaseRefused(t *testing.T, c *siteapi.Client) {
 // John owns Acme, the oldest Workspace, and Jane owns Globex: an owner of any Workspace is told.
 // Mary is a member of both and Oscar of none: neither is.
 func TestTheReleaseBannerReachesAnOwnerOfAnyWorkspaceAndNoOneElse(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"))
+	env, _ := releaseEnvWith(t, "0.1.0", "", []testhelper.Option{testhelper.WithStoredRelease("0.2.0")})
 
 	john := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	jane := latestRelease(t, env.SiteActor(t, fixtures.OwnerJaneEmail))
