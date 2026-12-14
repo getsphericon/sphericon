@@ -35,7 +35,19 @@ type Schema struct {
 	graph    *gen.Graph
 	entities map[*gen.Type]*entity
 	fields   map[*gen.Field]*fieldAnnotations
+	owners   []OwnerKey
 }
+
+// OwnerKey is an owner key declared on an edge (schema.OwnerKey, ADR 0250): the table's foreign key
+// on Field, to the child it references, also names the owner in the column Owner of the same row,
+// and the child names its owner in the column ChildOwner of its own.
+type OwnerKey struct {
+	Table, Field, Owner, ChildOwner string
+}
+
+// OwnerKeys lists the owner keys the schema declares, in the graph's order: what the migration
+// generator writes beside the Workspace keys.
+func (s *Schema) OwnerKeys() []OwnerKey { return s.owners }
 
 // entity is what the classification knows of one node.
 type entity struct {
@@ -90,6 +102,9 @@ func Classify(g *gen.Graph) (*Schema, []Problem) {
 		c.relate(n)
 	}
 	c.resolveAuthors()
+	for _, n := range g.Nodes {
+		c.resolveOwnerKeys(n)
+	}
 	for _, n := range g.Nodes {
 		c.check(n)
 	}
@@ -397,4 +412,52 @@ func fieldNamed(n *gen.Type, name string) *gen.Field {
 		}
 	}
 	return nil
+}
+
+// resolveOwnerKeys reads the schema.OwnerKey of every edge of n that holds a foreign key, and finds
+// the owner column of the row and the child's.
+func (c *checker) resolveOwnerKeys(n *gen.Type) {
+	for _, edge := range n.Edges {
+		where := n.Name + "." + edge.Name
+		key, ok := decode[schema.OwnerKey](c, where, edge.Annotations)
+		if !ok {
+			continue
+		}
+		problem := func(format string, args ...any) {
+			c.add(Problem{Entity: n.Name, Field: edge.Name, Rule: RuleOwnerKeyField, Message: fmt.Sprintf(format, args...)})
+		}
+		fk := edge.Field()
+		if fk == nil || !edge.Unique {
+			problem("schema.OwnerKey is on a unique edge with a field of its entity, the column the key is on")
+			continue
+		}
+		if !c.s.kind(n).WorkspaceOwned || !c.s.kind(edge.Type).WorkspaceOwned {
+			problem("schema.OwnerKey is on an edge between Workspace-owned entities, whose keys are composite (ADR 0017)")
+			continue
+		}
+		var owner *gen.Edge
+		for _, other := range n.Edges {
+			if f := other.Field(); f != nil && f.Name == key.Field && other != edge {
+				owner = other
+			}
+		}
+		if owner == nil {
+			problem("schema.OwnerKey names %q, which is no edge field of %s: name the column of the row that holds the owner's id", key.Field, n.Name)
+			continue
+		}
+		var childOwners []*gen.Field
+		for _, other := range edge.Type.Edges {
+			if f := other.Field(); f != nil && other.Type == owner.Type {
+				childOwners = append(childOwners, f)
+			}
+		}
+		if len(childOwners) != 1 {
+			problem("schema.OwnerKey needs %s to have exactly one edge field that names a %s, the owner %q refers to (it has %d)",
+				edge.Type.Name, owner.Type.Name, key.Field, len(childOwners))
+			continue
+		}
+		c.s.owners = append(c.s.owners, OwnerKey{
+			Table: n.Table(), Field: fk.StorageKey(), Owner: owner.Field().StorageKey(), ChildOwner: childOwners[0].StorageKey(),
+		})
+	}
 }

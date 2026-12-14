@@ -229,7 +229,9 @@ func (RuleFiring) Edges() []ent.Edge {
 			Field("version_id").
 			Required().
 			Unique().
-			Immutable(),
+			Immutable().
+			// The version belongs to the Firing's Rule (ADR 0250).
+			Annotations(OwnerKey{Field: "rule_id"}),
 	}
 }
 
@@ -246,6 +248,8 @@ func (RuleFiring) Indexes() []ent.Index {
 			StorageKey("rule_firings_workspace_id_contact_id"),
 		// The version foreign key's index.
 		index.Fields("workspace_id", "version_id"),
+		// The version's owner key's index (ADR 0250): deleting a version finds its Firings by it.
+		index.Fields("workspace_id", "rule_id", "version_id"),
 	}
 }
 

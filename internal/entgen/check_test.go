@@ -69,6 +69,7 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 			"Thing.code unique-not-partial", "Thing.token unique-not-partial", "Thing index things_name unique-not-partial",
 		}},
 		{"m2mthroughowned", []string{"Contact.tags m2m-through-owned"}},
+		{"ownerkeyfield", []string{"Item.part ownerkey-field", "Item.spare_part ownerkey-field"}},
 		{"workspaceoutsidemixin", []string{
 			"Journal.workspace_id workspace-outside-mixin", "Trace.workspace_id workspace-outside-mixin",
 			"Claim.workspace_id workspace-outside-mixin", "Claim marker-without-mixin",
@@ -101,6 +102,18 @@ func TestClassifyGivesEachEntityItsKind(t *testing.T) {
 		"Definition":        {WorkspaceOwned: true, Archivable: true, Versioned: true, Revised: true},
 		"DefinitionVersion": {WorkspaceOwned: true},
 	}, kinds)
+}
+
+// An edge's owner key names the owner column of its row and the owner column of the child it
+// references, once for a required edge and once for an optional one.
+func TestAnOwnerKeyNamesTheColumnsOfItsRowAndOfItsChild(t *testing.T) {
+	s, problems := load(t, "./"+filepath.Join("testdata", "ownerkeys"))
+	require.Empty(t, lo.Map(problems, func(p entgen.Problem, _ int) string { return p.String() }))
+
+	assert.Equal(t, []entgen.OwnerKey{
+		{Table: "items", Field: "part_id", Owner: "group_id", ChildOwner: "group_id"},
+		{Table: "items", Field: "spare_part_id", Owner: "group_id", ChildOwner: "group_id"},
+	}, s.OwnerKeys())
 }
 
 // An entity authored through another records its authors on the object at the end of its edges: a

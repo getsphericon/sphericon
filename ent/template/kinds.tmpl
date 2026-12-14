@@ -1,5 +1,5 @@
 {{/*
-The manifest of kinds: every entity, its table and the kinds ent/schema gives it (internal/entgen
+The manifest of kinds, and of owner keys: every entity, its table and the kinds ent/schema gives it (internal/entgen
 classifies them by the markers of their mixins, ent/schema/kinds.go). internal/infra/devdb reads the
 Workspace-owned tables from it, internal/app/entclient the types with a revision, and the registry
 of the scoped client (ScopedEntity) carries each Workspace-owned entity's.
@@ -34,6 +34,26 @@ var Kinds = map[string]Kind{
 		{{- if $e.Revised }}Revised: true, {{ end }}
 		{{- if $e.Streamed }}Streamed: true, {{ end }}
 		{{- if $e.Singleton }}Singleton: true, {{ end }}}},
+{{- end }}
+}
+
+// OwnerKey is an owner key declared on an edge (schema.OwnerKey, ADR 0250): the foreign key of
+// Table on Field to its child also names the owner, in the column Owner of the same row; the child
+// names its owner in its column ChildOwner.
+type OwnerKey struct {
+	Table, Field, Owner, ChildOwner string
+}
+
+const (
+	TypeOf_OwnerKey   = TypeOther
+	EntityOf_OwnerKey = ""
+)
+
+// OwnerKeys are the owner keys of the schema: internal/infra/devdb writes them beside the Workspace
+// keys.
+var OwnerKeys = []OwnerKey{
+{{- range $k := ownerKeys }}
+	{Table: "{{ $k.Table }}", Field: "{{ $k.Field }}", Owner: "{{ $k.Owner }}", ChildOwner: "{{ $k.ChildOwner }}"},
 {{- end }}
 }
 {{ end }}
