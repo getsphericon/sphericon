@@ -28,8 +28,8 @@ func TestTimeOfDayRefusesAMalformedLocalTimeAndKeepsTheWeekdayErrors(t *testing.
 	_, err := validation.ParseTimeOfDay("7pm", []localcalendar.Weekday{localcalendar.Monday, localcalendar.Monday, "someday"})
 
 	require.ErrorIs(t, err, validation.ErrPatternMismatch)
-	require.NotErrorIs(t, err, localcalendar.ErrRepeatedWeekday)
-	require.NotErrorIs(t, err, localcalendar.ErrWeekday)
+	require.ErrorIs(t, err, localcalendar.ErrRepeatedWeekday)
+	require.ErrorIs(t, err, localcalendar.ErrWeekday)
 }
 
 func TestMomentRefusesAValueOfAnotherShapeOnItsField(t *testing.T) {
@@ -43,15 +43,12 @@ func TestMomentRefusesAValueOfAnotherShapeOnItsField(t *testing.T) {
 	assert.Equal(t, 9, at.Hour())
 }
 
-func TestCalendarRefusesWhatItDoesNotMapAsAnInvalidValueOnItsField(t *testing.T) {
+func TestCalendarLeavesTheRecurrenceAndWeekdayErrorsToItsCaller(t *testing.T) {
 	_, err := validation.ParseSchedule("sometimes", 0, "09:00")
-	var refusal *validation.RefusalError
-	require.ErrorAs(t, err, &refusal)
-	require.ErrorIs(t, err, validation.ErrPatternMismatch)
-	assert.Equal(t, "recurrence", refusal.Field())
+	require.ErrorIs(t, err, localcalendar.ErrRecurrence)
+	require.NotErrorIs(t, err, validation.ErrPatternMismatch)
 
 	_, err = validation.ParseTimeOfDay("09:00", []localcalendar.Weekday{"someday"})
-	require.ErrorAs(t, err, &refusal)
-	require.ErrorIs(t, err, validation.ErrPatternMismatch)
-	assert.Equal(t, "weekdays", refusal.Field())
+	require.ErrorIs(t, err, localcalendar.ErrWeekday)
+	require.NotErrorIs(t, err, validation.ErrPatternMismatch)
 }

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
@@ -13,10 +13,10 @@ import (
 
 func TestUnknownAPIVersionGivesTheUnknownVersionItsRefusal(t *testing.T) {
 	err := validation.UnknownAPIVersion(fmt.Errorf("wrapped: %w", apiversion.ErrUnknown))
-	assert.ErrorIs(t, err, validation.ErrUnknownAPIVersion)
+	require.ErrorIs(t, err, validation.ErrUnknownAPIVersion)
 
 	other := validation.UnknownAPIVersion(errors.New("other"))
-	assert.ErrorIs(t, other, validation.ErrPatternMismatch)
-	assert.NotErrorIs(t, other, validation.ErrUnknownAPIVersion)
-	assert.NoError(t, validation.UnknownAPIVersion(nil))
+	require.ErrorIs(t, other, validation.ErrPatternMismatch)
+	require.NotErrorIs(t, other, validation.ErrUnknownAPIVersion)
+	require.NoError(t, validation.UnknownAPIVersion(nil))
 }

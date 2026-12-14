@@ -41,10 +41,10 @@ func ParseMoment(field, value string, loc *time.Location) (time.Time, error) {
 }
 
 // refuseCalendar turns each refusal of the calendar a joined error holds into the refusal of its
-// field, in the order the calendar reported them; an error it does not map is refused as an invalid
-// value (ErrPatternMismatch) on the field it is about, or on none.
+// field, in the order the calendar reported them; the recurrence and weekday errors pass as they are,
+// for the caller to refuse, and any other error is refused as an invalid value (ErrPatternMismatch).
 func refuseCalendar(err error) error {
-	if joined, ok := err.(interface{ Unwrap() []error }); ok { //nolint:errorlint // only a join is split
+	if joined, ok := err.(interface{ Unwrap() []error }); ok {
 		parts := joined.Unwrap()
 		refused := make([]error, len(parts))
 		for i, part := range parts {
@@ -61,10 +61,11 @@ func refuseCalendar(err error) error {
 		})
 	case errors.Is(err, localcalendar.ErrLocalTime):
 		return patternRefusal(fieldname.LocalTime)
-	case errors.Is(err, localcalendar.ErrRecurrence):
-		return patternRefusal(fieldname.Recurrence)
-	case errors.Is(err, localcalendar.ErrWeekday), errors.Is(err, localcalendar.ErrRepeatedWeekday):
-		return patternRefusal(fieldname.Weekdays)
+	case errors.Is(err, localcalendar.ErrRecurrence),
+		errors.Is(err, localcalendar.ErrWeekday),
+		errors.Is(err, localcalendar.ErrRepeatedWeekday):
+		// The callers name these themselves (a Wait until's step, a Trigger's date).
+		return err
 	}
 	return patternRefusal("")
 }

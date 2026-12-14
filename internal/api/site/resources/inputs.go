@@ -662,9 +662,9 @@ func exportStatesIn(c Inputs, p siteapi.SiteContactCsvExportsCreateParams) map[c
 }
 
 // statesIn is the Channel states of each Channel that names some, member by member.
-func statesIn(c Inputs, email, sms, telegram []siteapi.ChannelState) map[channels.Channel][]eligibility.State {
+func statesIn(c Inputs, email, sms, tg []siteapi.ChannelState) map[channels.Channel][]eligibility.State {
 	out := map[channels.Channel][]eligibility.State{}
-	for ch, states := range map[channels.Channel][]siteapi.ChannelState{channels.Email: email, channels.SMS: sms, channels.Telegram: telegram} {
+	for ch, states := range map[channels.Channel][]siteapi.ChannelState{channels.Email: email, channels.SMS: sms, channels.Telegram: tg} {
 		if len(states) > 0 {
 			out[ch] = lo.Map(states, func(st siteapi.ChannelState, _ int) eligibility.State { return c.ChannelStateIn(st) })
 		}
