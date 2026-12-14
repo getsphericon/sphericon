@@ -270,7 +270,7 @@ type Inputs interface {
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171).
 	// goverter:map . Core
-	// goverter:ignore GuessedTimeZone GuessedLocale Claimed
+	// goverter:ignore GuessedTimeZone GuessedLocale Claimed Traits ServerOnly
 	ContactUpsert(source externalapi.UpsertContactInput) contacts.UpsertInput
 	// An import row: the Contact it asserts, the Tags it adds and the email, SMS and Engagement
 	// tracking consent it carries.

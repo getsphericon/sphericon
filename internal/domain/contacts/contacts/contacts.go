@@ -156,6 +156,14 @@ type UpsertInput struct {
 	SubjectID, Email, Phone        *string
 	GuessedTimeZone, GuessedLocale *string
 	CustomFields                   map[string]any
+	// Traits are a write's raw traits, split by the module into the core attributes they assert and
+	// the Custom fields (FromTraits) and added to Core and CustomFields.
+	Traits map[string]any
+	// ServerOnly marks a write through a server-only Event source, the one fact about the source
+	// the module cannot read from it: with the source it decides whether an unknown Custom field
+	// the write names is declared by use or dropped (declaresByUse, ADR 0258). It is independent
+	// of Claimed.
+	ServerOnly bool
 
 	// Claimed marks an assertion nobody proved: an Identify through the public collect key
 	// without the customer's proof (ADR 0171). Its keys still resolve or create the Contact, and
@@ -434,7 +442,7 @@ func prepared(in UpsertInput) (UpsertInput, error) {
 // upsertIn is Upsert in the transaction s is bound to. An import's (ch other than recordChanges)
 // refuses a Custom field value its field's type does not read (checkFieldTypes, ADR 0138).
 func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput, ch changes) (Result, error) {
-	in, err := prepared(in)
+	in, err := prepared(withTraits(in))
 	if err != nil {
 		return Result{}, err
 	}
@@ -446,6 +454,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 	defined, err := fieldTypes(ctx, s, in.CustomFields)
 	if err != nil {
 		return Result{}, err
+	}
+	if !declaresByUse(src, in) {
+		in.CustomFields = lo.PickByKeys(in.CustomFields, lo.Keys(defined))
 	}
 	if ch != recordChanges {
 		if err := refuseFieldTypes(in.CustomFields, defined); err != nil {

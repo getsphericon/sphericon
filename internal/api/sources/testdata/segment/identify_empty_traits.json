@@ -1,0 +1,11 @@
+{
+  "type": "identify",
+  "userId": "user-empty",
+  "traits": {},
+  "context": {
+    "traits": {
+      "email": "empty@example.com",
+      "firstName": "Eve"
+    }
+  }
+}

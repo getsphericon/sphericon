@@ -30757,6 +30757,23 @@ func (m *TrackingAttemptMutation) OldSource(ctx context.Context) (v string, err 
 	return oldValue.Source, nil
 }
 
+// OldCall returns the old "call" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldCall(ctx context.Context) (v trackingattempt.Call, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCall is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCall requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCall: %w", err)
+	}
+	return oldValue.Call, nil
+}
+
 // OldAction returns the old "action" field's value of the TrackingAttempt entity.
 // If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -30978,6 +30995,8 @@ func (m *TrackingAttemptMutation) OldField(ctx context.Context, name string) (en
 		return m.OldRequestID(ctx)
 	case trackingattempt.FieldSource:
 		return m.OldSource(ctx)
+	case trackingattempt.FieldCall:
+		return m.OldCall(ctx)
 	case trackingattempt.FieldAction:
 		return m.OldAction(ctx)
 	case trackingattempt.FieldOutcome:

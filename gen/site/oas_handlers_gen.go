@@ -28065,6 +28065,10 @@ func (s *Server) handleSiteLiveEventsListRequest(args [1]string, argsEscaped boo
 					In:   "query",
 				}: params.Source,
 				{
+					Name: "call",
+					In:   "query",
+				}: params.Call,
+				{
 					Name: "action",
 					In:   "query",
 				}: params.Action,

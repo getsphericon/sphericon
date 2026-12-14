@@ -22769,6 +22769,23 @@ func (c *Client) sendSiteLiveEventsList(ctx context.Context, params SiteLiveEven
 		}
 	}
 	{
+		// Encode "call" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "call",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Call.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "action" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "action",

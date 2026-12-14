@@ -16,6 +16,7 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -76,7 +77,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 // A syntactically valid batch can fail contract validation as a whole. Its items are
 // still attributable to the request. Malformed JSON yields one body-less request error.
 func (o intakeObserver) request(source, operation string, raw []byte, req *http.Request) (r events.TrackingRequest, items []map[string]any) {
-	r = events.TrackingRequest{Source: source, ID: ulid.Make().String(), Received: o.now(), Identify: operation == collectapi.CollectIdentifyCreateOperation}
+	r = events.TrackingRequest{Source: source, ID: ulid.Make().String(), Received: o.now(), Call: callOfOperation(operation)}
 	var body map[string]any
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
@@ -86,7 +87,7 @@ func (o intakeObserver) request(source, operation string, raw []byte, req *http.
 	authValue := strings.TrimPrefix(req.Header.Get("Authorization"), "Bearer ")
 	identity, _ := body["identityToken"].(string)
 	r.OmitCredentials(authValue, req.Header.Get("X-Collect-Key"), identity)
-	if r.Identify {
+	if r.Call == trackingattempt.CallIdentify {
 		return r, []map[string]any{body}
 	}
 	if backfill, _ := body["backfill"].(bool); backfill && operation == externalapi.EventsCreateOperation {
@@ -158,4 +159,12 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 	if _, writeErr := r.BeginAttempts(ctx, s, items, events.AttemptResult{Outcome: "rejected", Reason: reason}); writeErr != nil {
 		slog.WarnContext(ctx, "could not store rejected tracking request", "request_id", r.ID)
 	}
+}
+
+// callOfOperation is the call an attempt records for a collect or external operation.
+func callOfOperation(operation string) trackingattempt.Call {
+	if operation == collectapi.CollectIdentifyCreateOperation {
+		return trackingattempt.CallIdentify
+	}
+	return trackingattempt.CallEvent
 }

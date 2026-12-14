@@ -2052,7 +2052,7 @@ export default interface Resources {
     },
     "customFields": {
       "editTitle": "Edit custom field",
-      "emptyState": "Custom fields appear here once a contact is identified with a new attribute",
+      "emptyState": "Custom fields appear here once a contact gets a new attribute from the API, an import or a server-side Event source",
       "keyLabel": "Key",
       "nameLabel": "Name",
       "noRecords": "No custom fields yet",
@@ -2297,6 +2297,7 @@ export default interface Resources {
     },
     "liveEvents": {
       "absent": "Absent",
+      "call": "Call",
       "empty": "No tracking attempts in the last 24 hours",
       "error": "Could not load tracking attempts",
       "identifier": "Visitor, subject or client event ID",

@@ -81993,6 +81993,14 @@ func (x *TrackingAttemptScopedCreate) SetSource(v string) *TrackingAttemptScoped
 
 const RoleOf_TrackingAttemptScopedCreate_SetSource = RoleStep
 
+// SetCall sets the "call" field.
+func (x *TrackingAttemptScopedCreate) SetCall(v trackingattempt.Call) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetCall(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetCall = RoleStep
+
 // SetAction sets the "action" field.
 func (x *TrackingAttemptScopedCreate) SetAction(v string) *TrackingAttemptScopedCreate {
 	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetAction(v) })

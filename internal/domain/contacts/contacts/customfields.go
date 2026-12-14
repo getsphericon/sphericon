@@ -130,18 +130,33 @@ func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined
 	return out, nil
 }
 
-// KnownCustomFields is the part of kv whose keys are defined Custom fields: what an Identify through
-// the public collect key may write, since it creates no definition (ADR 0171). The rest is dropped,
-// as an invalid value of a core attribute is (ADR 0072).
-func (m *Module) KnownCustomFields(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]any, error) {
-	if len(kv) == 0 {
-		return nil, nil
+// withTraits is in with its Traits split into Core and CustomFields.
+func withTraits(in UpsertInput) UpsertInput {
+	if in.Traits == nil {
+		return in
 	}
-	var defined []string
-	if err := s.CustomField().Query().Where(customfield.KeyIn(lo.Keys(kv)...)).Select(customfield.FieldKey).Scan(ctx, &defined); err != nil {
-		return nil, err
+	core, fields := FromTraits(in.Traits)
+	in.Traits = nil
+	in.Core = core
+	in.CustomFields = lo.Assign(in.CustomFields, fields)
+	return in
+}
+
+// declaresByUse is whether a write from src may declare a Custom field the Workspace has not
+// defined (ADR 0006, ADR 0258): the customer's own content may (the external API, an import, a
+// Member, the instance, a server-only Event source) and the browser's tracker and an Event source
+// that is not server-only may not, as there the rest of the write is dropped as an invalid value of
+// a core attribute is (ADR 0072).
+func declaresByUse(src contact.Source, in UpsertInput) bool {
+	switch src {
+	case contact.SourceAPI, contact.SourceImport, contact.SourceManual, contact.SourceInstance:
+		return true
+	case contact.SourceEventSource:
+		return in.ServerOnly
+	case contact.SourceTracker:
+		return false
 	}
-	return lo.PickByKeys(kv, defined), nil
+	return false
 }
 
 // Domain errors of a Custom field's edit. Callers match with errors.Is.

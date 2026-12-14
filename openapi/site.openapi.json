@@ -14442,6 +14442,15 @@
             "explode": false
           },
           {
+            "name": "call",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SiteTrackingCall"
+            },
+            "explode": false
+          },
+          {
             "name": "action",
             "in": "query",
             "required": false,
@@ -41448,6 +41457,7 @@
           "requestId",
           "receivedAt",
           "source",
+          "call",
           "action",
           "outcome",
           "reason",
@@ -41468,8 +41478,13 @@
           "source": {
             "$ref": "#/components/schemas/SiteTrackingSource"
           },
+          "call": {
+            "$ref": "#/components/schemas/SiteTrackingCall",
+            "description": "The call the attempt records."
+          },
           "action": {
-            "type": "string"
+            "type": "string",
+            "description": "The Event's action; empty for any other call."
           },
           "outcome": {
             "$ref": "#/components/schemas/SiteTrackingOutcome"
@@ -41495,6 +41510,10 @@
           }
         },
         "description": "A tracking item as received, including unsuccessful submissions (ADR 0199)."
+      },
+      "SiteTrackingCall": {
+        "type": "string",
+        "enum": ["event", "identify", "group", "alias"]
       },
       "SiteTrackingOutcome": {
         "type": "string",

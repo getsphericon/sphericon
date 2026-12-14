@@ -30430,6 +30430,71 @@ func (o OptSitePasskeyRequestOptionsUserVerification) Ptr() *SitePasskeyRequestO
 	return &v
 }
 
+// NewOptSiteTrackingCall returns new OptSiteTrackingCall with value set to v.
+func NewOptSiteTrackingCall(v SiteTrackingCall) OptSiteTrackingCall {
+	return OptSiteTrackingCall{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteTrackingCall is optional SiteTrackingCall.
+type OptSiteTrackingCall struct {
+	Value SiteTrackingCall
+	Set   bool
+}
+
+// IsSet returns true if OptSiteTrackingCall was set.
+func (o OptSiteTrackingCall) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteTrackingCall) Reset() {
+	var v SiteTrackingCall
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteTrackingCall) SetTo(v SiteTrackingCall) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteTrackingCall) Get() (v SiteTrackingCall, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteTrackingCall) Or(d SiteTrackingCall) SiteTrackingCall {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteTrackingCallFromPtr returns new OptSiteTrackingCall with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteTrackingCallFromPtr(v *SiteTrackingCall) OptSiteTrackingCall {
+	if v == nil {
+		return OptSiteTrackingCall{}
+	}
+	return NewOptSiteTrackingCall(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteTrackingCall) Ptr() *SiteTrackingCall {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteTrackingOutcome returns new OptSiteTrackingOutcome with value set to v.
 func NewOptSiteTrackingOutcome(v SiteTrackingOutcome) OptSiteTrackingOutcome {
 	return OptSiteTrackingOutcome{
@@ -60537,10 +60602,13 @@ type SiteTokensDeleteNoContent struct{}
 // A tracking item as received, including unsuccessful submissions (ADR 0199).
 // Ref: #/components/schemas/SiteTrackingAttempt
 type SiteTrackingAttempt struct {
-	ID                   EntityId            `json:"id"`
-	RequestId            string              `json:"requestId"`
-	ReceivedAt           Timestamp           `json:"receivedAt"`
-	Source               SiteTrackingSource  `json:"source"`
+	ID         EntityId           `json:"id"`
+	RequestId  string             `json:"requestId"`
+	ReceivedAt Timestamp          `json:"receivedAt"`
+	Source     SiteTrackingSource `json:"source"`
+	// The call the attempt records.
+	Call SiteTrackingCall `json:"call"`
+	// The Event's action; empty for any other call.
 	Action               string              `json:"action"`
 	Outcome              SiteTrackingOutcome `json:"outcome"`
 	Reason               string              `json:"reason"`
@@ -60567,6 +60635,11 @@ func (s *SiteTrackingAttempt) GetReceivedAt() Timestamp {
 // GetSource returns the value of Source.
 func (s *SiteTrackingAttempt) GetSource() SiteTrackingSource {
 	return s.Source
+}
+
+// GetCall returns the value of Call.
+func (s *SiteTrackingAttempt) GetCall() SiteTrackingCall {
+	return s.Call
 }
 
 // GetAction returns the value of Action.
@@ -60619,6 +60692,11 @@ func (s *SiteTrackingAttempt) SetSource(val SiteTrackingSource) {
 	s.Source = val
 }
 
+// SetCall sets the value of Call.
+func (s *SiteTrackingAttempt) SetCall(val SiteTrackingCall) {
+	s.Call = val
+}
+
 // SetAction sets the value of Action.
 func (s *SiteTrackingAttempt) SetAction(val string) {
 	s.Action = val
@@ -60647,6 +60725,62 @@ func (s *SiteTrackingAttempt) SetIdentityTokenPresent(val bool) {
 // SetIdentityVerification sets the value of IdentityVerification.
 func (s *SiteTrackingAttempt) SetIdentityVerification(val string) {
 	s.IdentityVerification = val
+}
+
+// Ref: #/components/schemas/SiteTrackingCall
+type SiteTrackingCall string
+
+const (
+	SiteTrackingCallEvent    SiteTrackingCall = "event"
+	SiteTrackingCallIdentify SiteTrackingCall = "identify"
+	SiteTrackingCallGroup    SiteTrackingCall = "group"
+	SiteTrackingCallAlias    SiteTrackingCall = "alias"
+)
+
+// AllValues returns all SiteTrackingCall values.
+func (SiteTrackingCall) AllValues() []SiteTrackingCall {
+	return []SiteTrackingCall{
+		SiteTrackingCallEvent,
+		SiteTrackingCallIdentify,
+		SiteTrackingCallGroup,
+		SiteTrackingCallAlias,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTrackingCall) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTrackingCallEvent:
+		return []byte(s), nil
+	case SiteTrackingCallIdentify:
+		return []byte(s), nil
+	case SiteTrackingCallGroup:
+		return []byte(s), nil
+	case SiteTrackingCallAlias:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTrackingCall) UnmarshalText(data []byte) error {
+	switch SiteTrackingCall(data) {
+	case SiteTrackingCallEvent:
+		*s = SiteTrackingCallEvent
+		return nil
+	case SiteTrackingCallIdentify:
+		*s = SiteTrackingCallIdentify
+		return nil
+	case SiteTrackingCallGroup:
+		*s = SiteTrackingCallGroup
+		return nil
+	case SiteTrackingCallAlias:
+		*s = SiteTrackingCallAlias
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // SiteTrackingDomainsRemoveNoContent is response for SiteTrackingDomainsRemove operation.

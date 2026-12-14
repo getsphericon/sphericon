@@ -1,0 +1,7 @@
+{
+  "type": "identify",
+  "userId": "user-aliased",
+  "traits": {
+    "email": "keeps.alias@stark.test"
+  }
+}

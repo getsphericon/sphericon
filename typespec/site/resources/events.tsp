@@ -187,7 +187,13 @@ model SiteTrackingAttempt {
   requestId: string;
   receivedAt: Timestamp;
   source: SiteTrackingSource;
+
+  /** The call the attempt records. */
+  call: SiteTrackingCall;
+
+  /** The Event's action; empty for any other call. */
   action: string;
+
   outcome: SiteTrackingOutcome;
   reason: string;
   payload: JsonObject | null;
@@ -201,6 +207,12 @@ enum SiteTrackingSource {
   backfill,
   segment,
   rudderstack,
+}
+enum SiteTrackingCall {
+  event,
+  identify,
+  group,
+  `alias`,
 }
 enum SiteTrackingOutcome {
   pending,
@@ -220,6 +232,7 @@ namespace SiteLiveEvents {
     @path workspaceId: EntityId,
     ...PageQuery,
     @query source?: SiteTrackingSource,
+    @query call?: SiteTrackingCall,
     @query action?: string,
     @query outcome?: SiteTrackingOutcome,
     @query identifier?: string,

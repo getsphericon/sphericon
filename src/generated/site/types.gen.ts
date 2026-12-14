@@ -15571,6 +15571,13 @@ export type SiteTrackingAttempt = {
   requestId: string;
   receivedAt: Timestamp;
   source: SiteTrackingSource;
+  /**
+   * The call the attempt records.
+   */
+  call: SiteTrackingCall;
+  /**
+   * The Event's action; empty for any other call.
+   */
   action: string;
   outcome: SiteTrackingOutcome;
   reason: string;
@@ -15578,6 +15585,15 @@ export type SiteTrackingAttempt = {
   identityTokenPresent: boolean;
   identityVerification: string;
 };
+
+export const SiteTrackingCall = {
+  EVENT: 'event',
+  IDENTIFY: 'identify',
+  GROUP: 'group',
+  ALIAS: 'alias'
+} as const;
+
+export type SiteTrackingCall = typeof SiteTrackingCall[keyof typeof SiteTrackingCall];
 
 export const SiteTrackingOutcome = {
   PENDING: 'pending',
@@ -27055,6 +27071,7 @@ export type SiteLiveEventsListData = {
      */
     pageSize?: number;
     source?: SiteTrackingSource;
+    call?: SiteTrackingCall;
     action?: string;
     outcome?: SiteTrackingOutcome;
     identifier?: string;

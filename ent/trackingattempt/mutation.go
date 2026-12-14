@@ -21,6 +21,7 @@ type Mutation struct {
 	updated_at             *time.Time
 	request_id             *string
 	source                 *string
+	call                   *Call
 	action                 *string
 	outcome                *string
 	reason                 *string
@@ -181,6 +182,25 @@ func (m *Mutation) Source() (r string, exists bool) {
 // ResetSource resets all changes to the "source" field.
 func (m *Mutation) ResetSource() {
 	m.source = nil
+}
+
+// SetCall sets the "call" field.
+func (m *Mutation) SetCall(t Call) {
+	m.call = &t
+}
+
+// Call returns the value of the "call" field in the mutation.
+func (m *Mutation) Call() (r Call, exists bool) {
+	v := m.call
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCall resets all changes to the "call" field.
+func (m *Mutation) ResetCall() {
+	m.call = nil
 }
 
 // SetAction sets the "action" field.
@@ -656,7 +676,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -674,6 +694,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, FieldSource)
+	}
+	if m.call != nil {
+		fields = append(fields, FieldCall)
 	}
 	if m.action != nil {
 		fields = append(fields, FieldAction)
@@ -731,6 +754,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.RequestID()
 	case FieldSource:
 		return m.Source()
+	case FieldCall:
+		return m.Call()
 	case FieldAction:
 		return m.Action()
 	case FieldOutcome:
@@ -812,6 +837,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case FieldCall:
+		v, ok := value.(Call)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCall(v)
 		return nil
 	case FieldAction:
 		v, ok := value.(string)
@@ -1035,6 +1067,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSource:
 		m.ResetSource()
+		return nil
+	case FieldCall:
+		m.ResetCall()
 		return nil
 	case FieldAction:
 		m.ResetAction()

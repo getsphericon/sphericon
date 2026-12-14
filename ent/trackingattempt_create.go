@@ -84,6 +84,12 @@ func (_c *TrackingAttemptCreate) SetSource(v string) *TrackingAttemptCreate {
 	return _c
 }
 
+// SetCall sets the "call" field.
+func (_c *TrackingAttemptCreate) SetCall(v trackingattempt.Call) *TrackingAttemptCreate {
+	_c.mutation.SetCall(v)
+	return _c
+}
+
 // SetAction sets the "action" field.
 func (_c *TrackingAttemptCreate) SetAction(v string) *TrackingAttemptCreate {
 	_c.mutation.SetAction(v)
@@ -323,6 +329,14 @@ func (_c *TrackingAttemptCreate) check() error {
 	if _, ok := _c.mutation.Source(); !ok {
 		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "TrackingAttempt.source"`)}
 	}
+	if _, ok := _c.mutation.Call(); !ok {
+		return &ValidationError{Name: "call", err: errors.New(`ent: missing required field "TrackingAttempt.call"`)}
+	}
+	if v, ok := _c.mutation.Call(); ok {
+		if err := trackingattempt.CallValidator(v); err != nil {
+			return &ValidationError{Name: "call", err: fmt.Errorf(`ent: validator failed for field "TrackingAttempt.call": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Outcome(); !ok {
 		return &ValidationError{Name: "outcome", err: errors.New(`ent: missing required field "TrackingAttempt.outcome"`)}
 	}
@@ -379,6 +393,10 @@ func (_c *TrackingAttemptCreate) createSpec() (*TrackingAttempt, *sqlgraph.Creat
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(trackingattempt.FieldSource, field.TypeString, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.Call(); ok {
+		_spec.SetField(trackingattempt.FieldCall, field.TypeEnum, value)
+		_node.Call = value
 	}
 	if value, ok := _c.mutation.Action(); ok {
 		_spec.SetField(trackingattempt.FieldAction, field.TypeString, value)

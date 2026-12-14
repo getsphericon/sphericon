@@ -4,13 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-)
-
-// The actions of a page and a screen view. `page.view` is the one the tracker records for a page
-// (packages/analytics trackPageView); `screen.view` is its twin for an app screen.
-const (
-	actionPageView   = "page.view"
-	actionScreenView = "screen.view"
+	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
 )
 
 // The properties of a page's Event, as the tracker records them.
@@ -24,7 +18,7 @@ func (u *UseCase) page(ctx context.Context, s *ent.Scoped, in Input) (Result, er
 			props[key] = v
 		}
 	}
-	return u.record(ctx, s, in, actionPageView, props)
+	return u.record(ctx, s, in, segmentspec.ActionPageView, props)
 }
 
 // screen records `screen.view` with the name of the screen.
@@ -37,7 +31,7 @@ func (u *UseCase) screen(ctx context.Context, s *ent.Scoped, in Input) (Result, 
 	if name != "" {
 		props["name"] = name
 	}
-	return u.record(ctx, s, in, actionScreenView, props)
+	return u.record(ctx, s, in, segmentspec.ActionScreenView, props)
 }
 
 // ignore answers a call type the Event source takes and deliberately never records.

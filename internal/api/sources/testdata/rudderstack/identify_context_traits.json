@@ -1,0 +1,28 @@
+{
+  "type": "identify",
+  "userId": "user-rudder-ada",
+  "anonymousId": "e1c2a7d0-5b34-4c1e-8f19-3a6d2b7c9e40",
+  "messageId": "rs-identify-4d2f8a61-9c3e-47b0-a1f5-6e0b3d7c2a98",
+  "channel": "server",
+  "context": {
+    "library": {
+      "name": "rudder-sdk-ruby-sync",
+      "version": "1.0.0"
+    },
+    "traits": {
+      "email": "Ada.Lovelace@example.com",
+      "phone": "+14155550142",
+      "firstName": "Ada",
+      "lastName": "Lovelace",
+      "country": "GB",
+      "timeZone": "Europe/London",
+      "plan": "pro",
+      "city": "London",
+      "locale": "en-GB",
+      "birthday": "1815-12-10",
+      "avatar": "https://example.com/ada.png"
+    }
+  },
+  "originalTimestamp": "2026-12-11T11:00:00.000Z",
+  "timestamp": "2026-12-11T11:00:00.000Z"
+}

@@ -3,6 +3,7 @@
   workspace_id: 2
   request_id: fixture-browser-retry
   source: browser
+  call: event
   action: page.view
   outcome: duplicate
   client_event_id: fixture-page-view
@@ -12,17 +13,39 @@
   workspace_id: 1
   request_id: fixture-server-delivery
   source: server
+  call: event
   action: Order Completed
   outcome: accepted
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# An Event and an Identify of one visitor in Globex, for the Live Events filter by call.
+- id: 902
+  workspace_id: 2
+  request_id: fixture-call-filter-event
+  source: browser
+  call: event
+  action: page.view
+  outcome: accepted
+  visitor_id: call-filter
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 903
+  workspace_id: 2
+  request_id: fixture-call-filter-identify
+  source: browser
+  call: identify
+  outcome: accepted
+  visitor_id: call-filter
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
 # InRazedAll: its tracking attempts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
   request_id: 'fixture-server-delivery'
   source: 'server'
-  action: 'Order Completed'
+  call: event
+  action: Order Completed
   outcome: 'accepted'
   identity_token_present: false
   workspace_id: 985000

@@ -3,6 +3,7 @@
 package trackingattempt
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -26,6 +27,8 @@ const (
 	FieldRequestID = "request_id"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
+	// FieldCall holds the string denoting the call field in the database.
+	FieldCall = "call"
 	// FieldAction holds the string denoting the action field in the database.
 	FieldAction = "action"
 	// FieldOutcome holds the string denoting the outcome field in the database.
@@ -90,6 +93,7 @@ var Columns = []string{
 	FieldContactID,
 	FieldRequestID,
 	FieldSource,
+	FieldCall,
 	FieldAction,
 	FieldOutcome,
 	FieldReason,
@@ -124,6 +128,31 @@ var (
 	// DefaultIdentityTokenPresent holds the default value on creation for the "identity_token_present" field.
 	DefaultIdentityTokenPresent bool
 )
+
+// Call defines the type for the "call" enum field.
+type Call string
+
+// Call values.
+const (
+	CallEvent    Call = "event"
+	CallIdentify Call = "identify"
+	CallGroup    Call = "group"
+	CallAlias    Call = "alias"
+)
+
+func (c Call) String() string {
+	return string(c)
+}
+
+// CallValidator is a validator for the "call" field enum values. It is called by the builders before save.
+func CallValidator(c Call) error {
+	switch c {
+	case CallEvent, CallIdentify, CallGroup, CallAlias:
+		return nil
+	default:
+		return fmt.Errorf("trackingattempt: invalid enum value for call field: %q", c)
+	}
+}
 
 // OrderOption defines the ordering options for the TrackingAttempt queries.
 type OrderOption func(*sql.Selector)
@@ -161,6 +190,11 @@ func ByRequestID(opts ...sql.OrderTermOption) OrderOption {
 // BySource orders the results by the source field.
 func BySource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// ByCall orders the results by the call field.
+func ByCall(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCall, opts...).ToFunc()
 }
 
 // ByAction orders the results by the action field.
@@ -273,3 +307,8 @@ const (
 	ReadsOf_HasEventSourceWith = "EventSource"
 	ReadsOf_ByEventSourceField = "EventSource"
 )
+
+// Values is every value of the Call enum, in the schema's order.
+func (Call) Values() []string {
+	return []string{"event", "identify", "group", "alias"}
+}

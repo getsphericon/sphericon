@@ -357,6 +357,8 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	// contactsUpsertInput.GuessedTimeZone: ignore
 	// contactsUpsertInput.GuessedLocale: ignore
 	contactsUpsertInput.CustomFields = nilObjectIn(source.CustomFields)
+	// contactsUpsertInput.Traits: ignore
+	// contactsUpsertInput.ServerOnly: ignore
 	// contactsUpsertInput.Claimed: ignore
 	return contactsUpsertInput
 }

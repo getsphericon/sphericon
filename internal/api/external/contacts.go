@@ -85,7 +85,8 @@ func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.C
 
 // ContactsBatchUpsert upserts each Contact independently and reports a per-item result.
 func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResult, error) {
-	upserted, err := h.Contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contact.SourceAPI, inputs.ContactIntakes(req.Contacts))
+	rows := inputs.ContactIntakes(req.Contacts)
+	upserted, err := h.Contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contact.SourceAPI, rows)
 	if err != nil {
 		return nil, err
 	}

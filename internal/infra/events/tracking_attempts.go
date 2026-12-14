@@ -14,12 +14,15 @@ import (
 
 const attemptRetention = 24 * time.Hour
 
-type AttemptFilter struct{ Source, Outcome, Action, Identifier string }
+type AttemptFilter struct{ Source, Outcome, Action, Identifier, Call string }
 
 func ListAttempts(ctx context.Context, s *ent.Scoped, now time.Time, f AttemptFilter, p pagination.Params) (pagination.Page[*ent.TrackingAttempt], error) {
 	q := s.TrackingAttempt().Query().Where(trackingattempt.CreatedAtGTE(now.Add(-attemptRetention))).Order(ent.Desc(trackingattempt.FieldCreatedAt, trackingattempt.FieldID))
 	if f.Source != "" {
 		q.Where(trackingattempt.Source(f.Source))
+	}
+	if f.Call != "" {
+		q.Where(trackingattempt.CallEQ(trackingattempt.Call(f.Call)))
 	}
 	if f.Action != "" {
 		q.Where(trackingattempt.Action(f.Action))
@@ -44,7 +47,8 @@ func PruneAttempts(ctx context.Context, unscoped *ent.Unscoped, now time.Time, b
 type TrackingRequest struct {
 	ID, Source string
 	Received   time.Time
-	Identify   bool
+	// Call is the call the request records; every request names its own.
+	Call trackingattempt.Call
 	// EventSourceID is the Event source the request came through (ADR 0236), nil for the others: with
 	// the visitorId of an attempt it names the Visitor, so that an anonymousId is never matched
 	// with the tracker's visitor of the same text.
@@ -66,14 +70,17 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 		present := read("identityToken") != ""
 		r.redactTracking(payload)
 		action := read("action")
-		if r.Identify {
-			action = "Identify"
+		// The action is the Event's: the other calls have none.
+		switch r.Call {
+		case trackingattempt.CallEvent:
+		case trackingattempt.CallIdentify, trackingattempt.CallGroup, trackingattempt.CallAlias:
+			action = ""
 		}
 		number := read("phone")
 		if normalized, err := phone.Normalize(number, ""); err == nil {
 			number = normalized
 		}
-		w := s.TrackingAttempt().Create().SetRequestID(r.ID).SetSource(r.Source).SetCreatedAt(r.Received).
+		w := s.TrackingAttempt().Create().SetRequestID(r.ID).SetSource(r.Source).SetCall(r.Call).SetCreatedAt(r.Received).
 			SetAction(action).SetOutcome(status.Outcome).SetReason(r.clean(status.Reason)).
 			SetVisitorID(read("visitorId")).SetNillableEventSourceID(r.EventSourceID).SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
 			SetPhone(number).SetNillableEmail(parsedEmail(read("email")))

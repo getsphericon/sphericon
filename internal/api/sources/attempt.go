@@ -19,7 +19,7 @@ func item(m segmentspec.Message, body []byte) map[string]any {
 			return nil
 		}
 	}
-	payload["action"] = m.Event
+	payload["action"] = m.Action()
 	payload["subjectId"] = m.UserID
 	payload["visitorId"] = m.AnonymousID
 	payload["clientEventId"] = m.MessageID

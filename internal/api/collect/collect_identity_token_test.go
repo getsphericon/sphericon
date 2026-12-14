@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
@@ -69,6 +70,28 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	require.NoError(t, err)
 	again := env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID})
 	assert.Equal(t, bound.Envelope.ID, again.Envelope.ID, "handed over once")
+}
+
+// A proven Identify comes through the browser's tracker: a trait of a Custom field the Workspace has
+// not defined is dropped and declares nothing, whatever the token proves (ADR 0258).
+func TestAProvenIdentifyDropsATraitOfAnUndefinedCustomFieldAndDeclaresNone(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
+		VisitorId:     fixtures.VisitorLiamVisitorID,
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, fixtures.IdentitySecretAcmeSecret, jwt.MapClaims{"sub": "bob-1", "email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
+		Traits:        collectapi.NewOptNilJsonObject(collectapi.JsonObject{"firstName": jx.Raw(`"Robert"`), "plan_tier": jx.Raw(`"gold"`)}),
+	})
+
+	require.NoError(t, err)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	bob, err := acme.Contact().Get(t.Context(), fixtures.ContactBobID)
+	require.NoError(t, err)
+	assert.Equal(t, "Robert", lo.FromPtr(bob.FirstName), "a core attribute is written")
+	assert.NotContains(t, bob.CustomFields, "plan_tier")
+	declared, err := acme.CustomField().Query().Where(customfield.Key("plan_tier")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, declared)
 }
 
 // A token that does not verify refuses the Identify; it is never read as a claim.

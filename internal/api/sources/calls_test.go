@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
@@ -29,6 +30,33 @@ func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) 
 			outcomes := attemptOutcomes(t, env, "segment")
 			assert.Equal(t, []string{tc.recorded}, stored)
 			assert.Equal(t, []string{"accepted"}, outcomes)
+		})
+	}
+}
+
+func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
+	for name, tc := range map[string]struct {
+		message string
+		call    trackingattempt.Call
+		action  string
+	}{
+		"a track":                {"track_server", trackingattempt.CallEvent, "Subscription Renewed"},
+		"a page":                 {"page", trackingattempt.CallEvent, "page.view"},
+		"a screen":               {"screen", trackingattempt.CallEvent, "screen.view"},
+		"a track named Identify": {"track_named_identify", trackingattempt.CallEvent, "Identify"},
+		"an identify":            {"identify_new_user", trackingattempt.CallIdentify, ""},
+		"a group":                {"group", trackingattempt.CallGroup, ""},
+		"an alias":               {"alias", trackingattempt.CallAlias, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+
+			deliverSegmentOK(t, env, tc.message)
+
+			rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
+			require.NoError(t, err)
+			recorded := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
+			assert.Equal(t, []string{string(tc.call) + "|" + tc.action}, recorded)
 		})
 	}
 }
