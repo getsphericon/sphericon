@@ -154,8 +154,8 @@ func TestDeletingAContactWithEventsIsRefused(t *testing.T) {
 	ev, err := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactAliceID)).First(ctx)
 	require.NoError(t, err, "the fixtures hold Events of Alice")
 
-	// test writes: the Contact delete is the operation under test, which the key refuses
 	err = env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: the Contact delete is the operation under test, which the key refuses
 		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactAliceID).Exec(ctx)
 	})
 
