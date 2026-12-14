@@ -74,6 +74,9 @@
   and `sphericon upgrade-notes` reads the `Upgrade:` lines from its BREAKING CHANGES section; the
   repository squashes with the PR title and the commit messages).
 - The schema is plain tables: no database functions, triggers or views (`CODING_STANDARDS.md`).
+- **A field's `Default` is only a value with no meaning** (review rule 8): a counter's `0`, an empty
+  list or text, the moment of the insert. An initial state or any other value that means something is
+  set by the owner's create.
 - **A reference between two Workspace-owned tables is a composite foreign key** (ADR 0017):
   `mise run db:generate` turns an edge's `x_id` key into `(workspace_id, x_id)` → parent
   `(workspace_id, id)` and gives the parent that unique key (`internal/infra/devdb/tenantkeys.go`),
