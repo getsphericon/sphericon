@@ -1,7 +1,7 @@
 import { sumBy } from 'es-toolkit'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import type { MessageStyle } from '../../generated/site/types.gen.ts'
+import type { EmailBlock, MessageStyle } from '../../generated/site/types.gen.ts'
 import {
   allSteps,
   forkPaths,
@@ -49,15 +49,26 @@ function newBranchPath(): BranchPathDraft {
 }
 
 // A new Step of a kind edited in its own form, with what its kind starts with. A new email step is
-// written in the Brand kit's style, copied into it (ADR 0218), as a new Template is.
-function newEditedStep(kind: EditedKind, brandStyle: MessageStyle): EditedStep {
+// written in the Brand kit's style, copied into it (ADR 0218), and starts with its footer (ADR 0255),
+// as a new marketing Template does.
+function newEditedStep(
+  kind: EditedKind,
+  brandStyle: MessageStyle,
+  footer: EmailBlock[],
+): EditedStep {
   const id = newId()
   switch (kind) {
     case 'email':
       return {
         id,
         kind,
-        draft: { integrationId: null, subject: '', previewText: '', style: brandStyle, doc: null },
+        draft: {
+          integrationId: null,
+          subject: '',
+          previewText: '',
+          style: brandStyle,
+          doc: footer,
+        },
       }
     case 'telegram':
       return {
@@ -104,8 +115,12 @@ function newWaitForEventDraft(): WaitForEventDraft {
 
 // A new Step of the kind, with an id of its own. A Branch starts with one path to give a Condition
 // and an empty `otherwise`, a Split with two even paths, a Wait for event with its two paths empty,
-// and an email step is in the Brand kit's style.
-export function newStep(kind: InsertedKind, brandStyle: MessageStyle): FlowStep {
+// and an email step is in the Brand kit's style and starts with its footer.
+export function newStep(
+  kind: InsertedKind,
+  brandStyle: MessageStyle,
+  footer: EmailBlock[],
+): FlowStep {
   if (kind === 'branch') {
     return { id: newId(), kind, paths: [newBranchPath()], otherwise: newPath(), unknown: null }
   }
@@ -117,7 +132,7 @@ export function newStep(kind: InsertedKind, brandStyle: MessageStyle): FlowStep 
     const draft = newWaitForEventDraft()
     return { id: newId(), kind, draft, arrived: newPath(), timedOut: newPath(), unknown: null }
   }
-  return kind === 'end' ? { id: newId(), kind } : newEditedStep(kind, brandStyle)
+  return kind === 'end' ? { id: newId(), kind } : newEditedStep(kind, brandStyle, footer)
 }
 
 // withPaths is the fork with each of its paths replaced by what `change` makes of it.

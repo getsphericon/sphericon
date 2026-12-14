@@ -58,6 +58,7 @@ function AutomationEdit() {
       workspaceId={workspaceId}
       automation={automation}
       brandStyle={brandStyle(kit)}
+      brandFooter={kit.footer}
     />
   )
 }

@@ -369,7 +369,21 @@ function EmailFormattingToolbar() {
   )
 }
 
+// The blocks of the "/" menu a footer is written in (ADR 0255): text, headings, a divider, a picture
+// and an emoji. A footer is paragraphs with the two merge tags; the other Email blocks are a message's.
+const FOOTER_SLASH_ITEMS = [
+  'paragraph',
+  'heading',
+  'heading_2',
+  'heading_3',
+  'divider',
+  'image',
+  'emoji',
+] as const
+
 export interface EmailBlocksEditorProps {
+  // The editor of the Brand kit's footer: its "/" menu offers only the blocks a footer needs.
+  footer?: boolean
   expanded: boolean
   onCollapse: () => void
   // The message's document as stored, or null for a message with nothing written yet.
@@ -385,6 +399,7 @@ export interface EmailBlocksEditorProps {
 }
 
 export function EmailBlocksEditor({
+  footer = false,
   initial,
   onChange,
   messageStyle: style,
@@ -431,6 +446,11 @@ export function EmailBlocksEditor({
 
   const slashItems = (): DefaultReactSuggestionItem[] => {
     const items = getDefaultReactSlashMenuItems(editor)
+    if (footer) {
+      // The items carry the dictionary's titles, which name them.
+      const titles = new Set(FOOTER_SLASH_ITEMS.map((key) => dictionary.slash_menu[key].title))
+      return items.filter((item) => titles.has(item.title))
+    }
     // The Button is one of BlockNote's basic blocks. The menu heads each run of one group's items,
     // so it goes right after the last of them, not at the end under a second heading.
     const basic = dictionary.slash_menu.paragraph.group

@@ -20,6 +20,7 @@ import {
   NO_AUTOMATION_REPORT,
   NO_REVENUE_PER_RECIPIENT,
   stepId,
+  DEFAULT_FOOTER,
   DEFAULT_STYLE,
   hex,
   UNSAVED_BRAND_KIT,
@@ -186,7 +187,8 @@ test('an HTTP step and an email step inserted on the canvas are edited in their 
         // A new step is written in the Brand kit's style (ADR 0218).
         style: DEFAULT_STYLE,
         integrationId: null,
-        doc: null,
+        // and starts with the Brand kit's footer (ADR 0255).
+        doc: DEFAULT_FOOTER,
       },
     ],
   ])
@@ -212,7 +214,7 @@ test("a new email step saved untouched carries the Brand kit's style", async () 
         previewText: '',
         style: { ...DEFAULT_STYLE, accentColor: hex('ff5500'), buttonRadius: 12 },
         integrationId: null,
-        doc: null,
+        doc: DEFAULT_FOOTER,
       },
     ],
   ])

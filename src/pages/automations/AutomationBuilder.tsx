@@ -20,7 +20,11 @@ import {
   siteAutomationsRevertMutation,
   siteAutomationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { MessageStyle, SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import type {
+  EmailBlock,
+  MessageStyle,
+  SiteAutomationResource,
+} from '../../generated/site/types.gen.ts'
 import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useNotify } from '../../hooks/useNotify.ts'
@@ -72,8 +76,10 @@ interface AutomationBuilderProps {
   // The Automation as read (the page's query): its draft, else live version, is what the canvas
   // starts from and a Save writes over.
   automation: SiteAutomationResource
-  // The Brand kit's style, which a new email step is written in (ADR 0218).
+  // The Brand kit's style, which a new email step is written in (ADR 0218), and its footer, which the
+  // step starts with (ADR 0255).
   brandStyle: MessageStyle
+  brandFooter: EmailBlock[]
 }
 
 // AutomationBuilder hosts the flow editor. It edits the draft, or the live version when there is
@@ -83,7 +89,12 @@ interface AutomationBuilderProps {
 // sends the name and the flow together and blocks the editor until it is answered (ADR 0205); the
 // Automation it answers is what the canvas holds then. Publish and Revert act on the stored version,
 // so they wait while the canvas holds changes; Revert puts the live version on the canvas.
-export function AutomationBuilder({ workspaceId, automation, brandStyle }: AutomationBuilderProps) {
+export function AutomationBuilder({
+  workspaceId,
+  automation,
+  brandStyle,
+  brandFooter,
+}: AutomationBuilderProps) {
   const { t } = useTranslation()
   const notify = useNotify()
   const path = { workspaceId, id: automation.id }
@@ -372,7 +383,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
             selected={selected}
             select={setSelected}
             insert={(place, kind) => {
-              const step = newStep(kind, brandStyle)
+              const step = newStep(kind, brandStyle, brandFooter)
               setFlow(insertStep(flow, place, step))
               setSelected(step.id)
             }}

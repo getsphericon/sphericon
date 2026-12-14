@@ -1,12 +1,16 @@
-import { Button, Fieldset, Group, Image, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Button, Fieldset, Group, Image, Input, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQueries } from '@tanstack/react-query'
+import { isEqual } from 'es-toolkit'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { EmailMessageEditor } from '../../components/EmailMessageEditor.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
+import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { MessageStyleFields } from '../../components/MessageStyleFields.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { PictureUploadButton } from '../../components/PictureUploadButton.tsx'
@@ -25,12 +29,11 @@ import type { BrandKitResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveBrandKitInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
+import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
+import { brandStyle } from '../../utils/messageStyle.ts'
 import { can } from '../../utils/permissions.ts'
 import { isPictureAddress } from '../../utils/pictures.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
-
-// The contract's bound (TypeSpec -> zod) is the single source for the footer's length.
-const FOOTER = zSiteSaveBrandKitInput.shape.footerText
 
 // The kit as the form holds it: the save's input, which the read is.
 type BrandKitValues = z.input<typeof zSiteSaveBrandKitInput>
@@ -155,6 +158,10 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  // The footer's editor reads its document once; a restore of the default mounts it again.
+  const [restores, setRestores] = useState(0)
+  // The footer is drawn in the style the form holds, as a message is in its own.
+  const style = useSelector(form.store, (state) => brandStyle(state.values), { compare: isEqual })
   // The picture follows the address once typing pauses, so each keystroke fetches nothing.
   const [logoUrl] = useDebouncedValue(
     useSelector(form.store, (state) => state.values.logoUrl),
@@ -217,17 +224,44 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                 )}
               </form.AppField>
             </SimpleGrid>
-            <form.AppField name="footerText">
-              {(field) => (
-                <field.TextareaField
-                  label={t(($) => $.brandKit.footerTextLabel)}
-                  description={t(($) => $.brandKit.footerTextDescription)}
-                  autosize
-                  minRows={2}
-                  maxLength={FOOTER.maxLength ?? undefined}
-                />
-              )}
-            </form.AppField>
+            <Input.Wrapper
+              label={t(($) => $.brandKit.footerLabel)}
+              description={t(($) => $.brandKit.footerDescription)}
+            >
+              <form.AppField name="footer">
+                {(field) => (
+                  <EmailMessageEditor
+                    // The editor reads its document once: a restore mounts it again.
+                    key={restores}
+                    footer
+                    doc={field.state.value}
+                    onChange={field.handleChange}
+                    messageStyle={style}
+                    bound={NOTHING_BOUND}
+                    actions={
+                      <>
+                        <LintWarnings warnings={kit.footerWarnings} compact />
+                        {canChange && (
+                          <Button
+                            size="compact-sm"
+                            variant="default"
+                            onClick={() => {
+                              field.handleChange(kit.defaultFooter)
+                              setRestores((n) => n + 1)
+                            }}
+                          >
+                            {t(($) => $.brandKit.footerRestore)}
+                          </Button>
+                        )}
+                      </>
+                    }
+                  />
+                )}
+              </form.AppField>
+              <Text size="sm" c="dimmed">
+                {t(($) => $.brandKit.footerNote)}
+              </Text>
+            </Input.Wrapper>
             {canChange && (
               <Group justify="flex-end">
                 <Button type="submit" loading={mutation.isPending}>

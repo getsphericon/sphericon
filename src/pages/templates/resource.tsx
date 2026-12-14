@@ -27,7 +27,7 @@ import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
-import { blankTemplate, TemplateFields, templateUpdate } from './TemplateFields.tsx'
+import { blankTemplate, startingDoc, TemplateFields, templateUpdate } from './TemplateFields.tsx'
 import type { TemplateValues } from './TemplateFields.tsx'
 
 // The new Template's page: it starts in the Brand kit's style (ADR 0218), and a success opens its
@@ -74,13 +74,21 @@ function TemplateCreate() {
     await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  const chosenPurpose = useSelector(form.store, (state) => state.values.purpose)
 
   return (
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           {/* Chosen here once: a Template keeps its purpose (ADR 0255). */}
-          <form.AppField name="purpose">
+          <form.AppField
+            name="purpose"
+            listeners={{
+              // The footer is a marketing Template's alone: the choice sets what the message starts
+              // with, and the editor, which reads its document once, is mounted again (its key).
+              onChange: ({ value }) => form.setFieldValue('doc', startingDoc(kit, value)),
+            }}
+          >
             {(field) => (
               <field.RadioGroupField
                 label={t(($) => $.templates.purposeLabel)}
@@ -99,7 +107,7 @@ function TemplateCreate() {
               </field.RadioGroupField>
             )}
           </form.AppField>
-          <TemplateFields form={form} />
+          <TemplateFields key={chosenPurpose} form={form} />
           <TemplateButtons workspaceId={workspaceId} pending={mutation.isPending} />
         </Stack>
       </SaveForm>

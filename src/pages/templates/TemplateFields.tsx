@@ -5,7 +5,11 @@ import type * as z from 'zod'
 import { EmailContentFields, PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import type { BrandKitResource } from '../../generated/site/types.gen.ts'
+import type {
+  BrandKitResource,
+  EmailBlock,
+  TemplatePurpose,
+} from '../../generated/site/types.gen.ts'
 import { zSiteUpdateTemplateInput, zTemplatePurpose } from '../../generated/site/zod.gen.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE, brandStyle } from '../../utils/messageStyle.ts'
@@ -29,9 +33,14 @@ export const templateUpdate = zSiteUpdateTemplateInput
   .extend({ purpose: zTemplatePurpose })
 export type TemplateValues = z.input<typeof templateUpdate>
 
+// The document a new Template of the purpose starts with: the Brand kit's footer, copied into it as it
+// is authored, for a marketing Template (ADR 0255); a transactional Template has none.
+export function startingDoc(kit: BrandKitResource, purpose: TemplatePurpose): EmailBlock[] | null {
+  return purpose === 'marketing' ? kit.footer : null
+}
+
 // A new Template: a blank name, subject and preview text, the Brand kit's style (ADR 0218), copied
-// into it as it is authored, and no document yet, which the editor makes once the message is
-// written in it.
+// into it as it is authored, and the footer of the Brand kit a marketing Template starts with.
 export function blankTemplate(kit: BrandKitResource): TemplateValues {
   return {
     name: '',
@@ -39,7 +48,7 @@ export function blankTemplate(kit: BrandKitResource): TemplateValues {
     subject: '',
     previewText: '',
     style: brandStyle(kit),
-    doc: null,
+    doc: startingDoc(kit, 'marketing'),
   }
 }
 

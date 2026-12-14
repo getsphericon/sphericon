@@ -23,6 +23,7 @@ import {
   page,
   paragraphBlocks,
   testId,
+  DEFAULT_FOOTER,
   UNSAVED_BRAND_KIT,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -94,7 +95,7 @@ test('creating a template sends the form as it is, refreshes the list and opens 
         subject: 'Hi',
         previewText: '',
         style: DEFAULT_STYLE,
-        doc: null,
+        doc: DEFAULT_FOOTER,
       },
     ])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
@@ -123,7 +124,7 @@ test('a template is created with the purpose chosen', async () => {
 
   await expect
     .poll(() => bodies)
-    .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional' })])
+    .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional', doc: null })])
 })
 
 // A blank name is the server's to refuse (it trims a name first): its message shows under the field.
@@ -152,7 +153,7 @@ test('a blank name is refused under its field, and nothing is created', async ()
       subject: '',
       previewText: '',
       style: DEFAULT_STYLE,
-      doc: null,
+      doc: DEFAULT_FOOTER,
     },
   ])
   expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)

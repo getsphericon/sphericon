@@ -6,7 +6,7 @@ import type {
   AutomationVersion,
   BranchCondition,
 } from '../../generated/site/types.gen.ts'
-import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
+import { stepId, DEFAULT_FOOTER, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { flowOf, forkPaths, pathInputOf } from './definition.ts'
 import type { BranchStep, Flow } from './definition.ts'
 import {
@@ -48,11 +48,22 @@ function version(steps: AutomationStep[]): AutomationVersion {
   }
 }
 
+// A new email step starts in the Brand kit's style with its footer copied into it (ADR 0255); the
+// other kinds of Step have no message.
+test('a new email step starts with the Brand kit footer', () => {
+  const email = newStep('email', DEFAULT_STYLE, DEFAULT_FOOTER)
+
+  expect(email).toMatchObject({
+    kind: 'email',
+    draft: { style: DEFAULT_STYLE, doc: DEFAULT_FOOTER },
+  })
+})
+
 test('a Step inserted on an edge goes there, with a new id of its own', () => {
   const flow = flowOf(version(STEPS))
-  const tag = newStep('remove_tag', DEFAULT_STYLE)
-  const wait = newStep('wait', DEFAULT_STYLE)
-  const other = newStep('apply_tag', DEFAULT_STYLE)
+  const tag = newStep('remove_tag', DEFAULT_STYLE, DEFAULT_FOOTER)
+  const wait = newStep('wait', DEFAULT_STYLE, DEFAULT_FOOTER)
+  const other = newStep('apply_tag', DEFAULT_STYLE, DEFAULT_FOOTER)
 
   const between = insertStep(flow, { path: ROOT, at: 1 }, tag)
   const first = insertStep(flow, { path: ROOT, at: 0 }, wait)
@@ -165,7 +176,7 @@ function branchOf(flow: Flow): BranchStep {
 test('a Step inserted into an empty path of a fork goes there', () => {
   const flow = flowOf(version(BRANCHING))
 
-  const end = newStep('end', DEFAULT_STYLE)
+  const end = newStep('end', DEFAULT_STYLE, DEFAULT_FOOTER)
 
   const inserted = insertStep(flow, { path: stepId(23), at: 0 }, end)
 
@@ -192,7 +203,7 @@ test("a fork's Conditions and weights are set by path id, its paths' Steps left 
   const flow = insertStep(
     flowOf(version(BRANCHING)),
     { path: stepId(21), at: 1 },
-    newStep('end', DEFAULT_STYLE),
+    newStep('end', DEFAULT_STYLE, DEFAULT_FOOTER),
   )
 
   const edited = updateFork(flow, stepId(20), [{ id: stepId(21), condition: BUYER }])
@@ -342,7 +353,7 @@ test('switching a Wait for event to an open or click adds an empty unknown path,
   const filled = insertStep(
     onClick,
     { path: unknown?.id ?? '', at: 0 },
-    newStep('apply_tag', DEFAULT_STYLE),
+    newStep('apply_tag', DEFAULT_STYLE, DEFAULT_FOOTER),
   )
   const back = setAwaitedForm(filled, stepId(40), 'event')
 

@@ -9,13 +9,14 @@ import {
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
+  EmailBlock,
   Permission,
   BrandKitResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { hex, workspace as workspacePayload } from '../../test/payloads.ts'
+import { DEFAULT_FOOTER, hex, workspace as workspacePayload } from '../../test/payloads.ts'
 import { pickPicture, UPLOADED_IMAGE, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
@@ -39,6 +40,17 @@ const renderPage = async (permissions: Permission[]) => {
   return renderWithRouter(<BrandKitPage />, routeMount(brandKitRoute, { workspaceId: '1' }))
 }
 
+// A footer the Workspace wrote: one paragraph, no tag in it.
+const ACME_FOOTER: EmailBlock[] = [
+  {
+    id: 'acme-1',
+    type: 'paragraph',
+    props: {},
+    content: [{ type: 'text', text: 'Acme Inc, 1 Main St', styles: {} }],
+    children: [],
+  },
+]
+
 const KIT: BrandKitResource = {
   saved: true,
   accentColor: hex('ff5500'),
@@ -50,7 +62,9 @@ const KIT: BrandKitResource = {
   websiteUrl: 'https://acme.co',
   buttonTextColor: hex('fefefe'),
   buttonRadius: 12,
-  footerText: 'Acme Inc',
+  footer: ACME_FOOTER,
+  defaultFooter: DEFAULT_FOOTER,
+  footerWarnings: [],
   updatedAt: '2026-01-01T00:00:00Z',
   revision: 2,
 }
@@ -61,7 +75,8 @@ const UNSAVED: BrandKitResource = {
   accentColor: hex('2563eb'),
   logoUrl: '',
   websiteUrl: '',
-  footerText: '',
+  footer: DEFAULT_FOOTER,
+  footerWarnings: [],
   updatedAt: null,
   revision: 1,
 }
@@ -79,14 +94,11 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
   await expect
     .element(screen.getByRole('button', { name: 'Recreate the starter templates' }))
     .not.toBeInTheDocument()
-  await screen.getByLabelText('Footer').fill('Acme Inc')
   await screen.getByLabelText('Website').fill(' https://acme.co/shop ')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   // The kit goes as read with the edits, the website as typed: the server trims it (ADR 0206).
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ ...UNSAVED, footerText: 'Acme Inc', websiteUrl: ' https://acme.co/shop ' }])
+  await expect.poll(() => bodies).toEqual([{ ...UNSAVED, websiteUrl: ' https://acme.co/shop ' }])
 })
 
 // The Brand kit's style is the fields a message's Style panel edits (ADR 0218): each shows the
@@ -143,12 +155,12 @@ test('the recreation waits while the form holds a change, and a Save makes the f
   const recreate = screen.getByRole('button', { name: 'Recreate the starter templates' })
   await expect.element(recreate).toBeEnabled()
 
-  await screen.getByLabelText('Footer').fill('Mine')
+  await screen.getByLabelText('Website').fill('https://acme.co/shop')
   await expect.element(recreate).toBeDisabled()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('Brand kit saved')).toBeInTheDocument()
-  await expect.element(screen.getByLabelText('Footer')).toHaveValue('Mine')
+  await expect.element(screen.getByLabelText('Website')).toHaveValue('https://acme.co/shop')
   await expect.element(recreate).toBeEnabled()
 })
 
@@ -156,13 +168,74 @@ test('without brand_kit:manage the Brand kit shows but does not change', async (
   worker.use(handleSiteBrandKitGet({ body: KIT }))
   const { screen } = await renderPage([])
 
-  await expect.element(screen.getByLabelText('Footer')).toHaveValue('Acme Inc')
-  await expect.element(screen.getByLabelText('Footer')).toBeDisabled()
+  await expect.element(screen.getByLabelText('Website')).toHaveValue('https://acme.co')
+  await expect.element(screen.getByLabelText('Website')).toBeDisabled()
   await expect
     .element(screen.getByText('Only owners and admins can change the Brand kit'))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Upload logo' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Restore the default footer' }))
+    .not.toBeInTheDocument()
+})
+
+// The footer is written in the message editor (ADR 0255): what a new message starts with.
+test('the footer shows the default while none is set, and says a change applies to new messages only', async () => {
+  worker.use(handleSiteBrandKitGet({ body: UNSAVED }))
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await expect
+    .element(screen.getByText(/If you no longer wish to receive these emails/))
+    .toBeVisible()
+  await expect
+    .element(screen.getByText(/A change applies to new messages and templates only/))
+    .toBeVisible()
+})
+
+test('a saved footer is read back in the editor', async () => {
+  worker.use(handleSiteBrandKitGet({ body: KIT }))
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
+  await expect.element(screen.getByText(/If you no longer wish/)).not.toBeInTheDocument()
+})
+
+test('a footer lacking a tag shows the warning a message gets', async () => {
+  worker.use(
+    handleSiteBrandKitGet({
+      body: {
+        ...KIT,
+        footerWarnings: [
+          {
+            code: 'missing_unsubscribe_url',
+            message:
+              'the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line',
+            element: 'body',
+          },
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await expect.element(screen.getByRole('button', { name: '1 content warning' })).toBeVisible()
+})
+
+test('Restore the default footer puts the default in the editor and the save sends it', async () => {
+  const bodies: unknown[] = []
+  worker.use(handleSiteBrandKitGet({ body: KIT }), handleSiteBrandKitSave(recording(bodies, KIT)))
+  const { screen } = await renderPage(['brand_kit:manage'])
+  await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
+
+  await screen.getByRole('button', { name: 'Restore the default footer' }).click()
+
+  await expect
+    .element(screen.getByText(/If you no longer wish to receive these emails/))
+    .toBeVisible()
+  await expect.element(screen.getByText('Acme Inc, 1 Main St')).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toEqual([{ ...KIT, footer: DEFAULT_FOOTER }])
 })
 
 test('a refused value shows the reason the server gave', async () => {
@@ -174,7 +247,7 @@ test('a refused value shows the reason the server gave', async () => {
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 
-  await expect.element(screen.getByLabelText('Footer')).toHaveValue('Acme Inc')
+  await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
