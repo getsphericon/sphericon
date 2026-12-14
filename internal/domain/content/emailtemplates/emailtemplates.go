@@ -164,7 +164,7 @@ func listQuery(s *ent.Scoped, search string) *ent.EmailTemplateQuery {
 
 // Get returns one Template of the Workspace with its authors (ADR 0132).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTemplate, error) {
-	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id), emailtemplate.DiscardedAtIsNil()).WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Only(ctx)
+	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Only(ctx)
 	return tpl, db.NotFoundAs(err, ErrNotFound)
 }
 
@@ -264,7 +264,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // storedContent is the content the Template id holds, read without its authors or its body, which
 // an edit of the content renders again.
 func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, error) {
-	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id), emailtemplate.DiscardedAtIsNil()).
+	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).
 		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc).
 		Only(ctx)
 	if err != nil {

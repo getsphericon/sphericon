@@ -87,7 +87,7 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	// Workspace-scoped: another Workspace's Template id is not found, never sent. The Template is
 	// bound by reference (GLOSSARY "Transactional send"): its current content is what is sent.
 	tmpl, err := s.EmailTemplate().Query().
-		Where(emailtemplate.ID(req.TemplateID), emailtemplate.DiscardedAtIsNil()).Only(ctx)
+		Where(emailtemplate.ID(req.TemplateID)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return TransactionalResult{}, ErrTransactionalTemplateNotFound
 	}
