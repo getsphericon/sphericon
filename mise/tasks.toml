@@ -232,9 +232,10 @@ arg "[issue]" var=#true help="the issues the work closes"
 run = "node mise/scripts/land.ts"
 
 ["pr:wait"]
-description = "Wait for a pull request's CI (this branch's by default), every check main's ruleset requires included, and print only the red checks with their failed steps' tails; --merge squashes it once green, rebasing it first when it is behind main. Exits 1 on a red check: run it in the background and wait for it to exit"
+description = "Wait for a pull request's CI (this branch's by default), every check main's ruleset requires included, and print only the red checks (all of them once nothing is pending; --fail-fast stops at the first) with the failing tests of their failed jobs, those jobs' log tails and whether they are red on main too; --merge squashes it once green, rebasing it first when it is behind main, red or green. Retries gh on connection errors and 5xx. Exits 1 on a red check: run it in the background and wait for it to exit"
 usage = '''
 flag "--merge" help="squash-merge the pull request once every check passed"
+flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
 arg "[pr]" help="the pull request number (the current branch's by default)"
 '''
 run = "node mise/scripts/pr-wait.ts"
