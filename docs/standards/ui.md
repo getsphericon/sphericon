@@ -357,8 +357,8 @@ the confirmation.
   narrow screen the grid's toolbar wraps its items onto more rows; none is cut off.
 - A feed (Activity, the Audit log, the live events, a Contact's and the workspace's recent activity)
   is not a paged list's grid and keeps its own filters: `FilterTextInput` for its search, a
-  removable pill of `ActiveTableFilters` for a filter a link sets, and `RouteFilterReset`, the first
-  of the table's actions, which restores the route without query parameters.
+  removable pill of `ActiveTableFilters` for a filter a link sets, and `ResetFiltersButton`, the
+  first of the table's actions.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).

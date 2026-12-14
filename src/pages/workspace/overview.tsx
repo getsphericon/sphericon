@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import { siteSetupChecklistGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../../generated/site/zod.gen.ts'
@@ -59,7 +58,7 @@ export function OverviewPage() {
           workspaceId={workspaceId}
           range={range}
           periodControl={
-            <Group justify="space-between">
+            <Group>
               <SegmentedControl<SiteAnalyticsRange>
                 size="xs"
                 value={range}
@@ -68,7 +67,6 @@ export function OverviewPage() {
                 onChange={(next) => void navigate({ search: { range: next }, resetScroll: false })}
                 data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
               />
-              <RouteFilterReset />
             </Group>
           }
         />

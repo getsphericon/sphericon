@@ -1,5 +1,4 @@
 import { Group, Pill, Scroller } from '@mantine/core'
-import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { TableToolbarAction } from './TableRefresh.tsx'
@@ -44,17 +43,6 @@ export function ResetFiltersButton({ active, onClear }: { active: boolean; onCle
       label={t(($) => $.table.clearFilters)}
       disabled={!active}
       onClick={onClear}
-    />
-  )
-}
-
-export function RouteFilterReset() {
-  const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
-  const navigate = useNavigate()
-  return (
-    <ResetFiltersButton
-      active={hasQuery}
-      onClear={() => void navigate({ to: '.', search: {}, replace: true })}
     />
   )
 }
