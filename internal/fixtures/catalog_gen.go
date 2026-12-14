@@ -9204,7 +9204,7 @@ const (
 	// InboxFirstOwnerMembershipID is from fixtures/memberships.
 	InboxFirstOwnerMembershipID = 1110023
 	// InboxFirstOwnerName is from fixtures/users.
-	InboxFirstOwnerName = "Lines"
+	InboxFirstOwnerName = "Ines"
 	// InboxFirstOwnerPassword is from fixtures/users.
 	InboxFirstOwnerPassword = "password"
 	// InboxesCollectKey is from fixtures/workspaces.
