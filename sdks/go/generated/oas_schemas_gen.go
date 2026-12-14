@@ -2079,6 +2079,7 @@ const (
 	AuditActionTemplateCreate              AuditAction = "template.create"
 	AuditActionTemplateUpdate              AuditAction = "template.update"
 	AuditActionTemplateDelete              AuditAction = "template.delete"
+	AuditActionTemplateDiscard             AuditAction = "template.discard"
 	AuditActionHoldCreate                  AuditAction = "hold.create"
 	AuditActionHoldUpdate                  AuditAction = "hold.update"
 	AuditActionHoldDelete                  AuditAction = "hold.delete"
@@ -2185,6 +2186,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionTemplateCreate,
 		AuditActionTemplateUpdate,
 		AuditActionTemplateDelete,
+		AuditActionTemplateDiscard,
 		AuditActionHoldCreate,
 		AuditActionHoldUpdate,
 		AuditActionHoldDelete,
@@ -2354,6 +2356,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionTemplateUpdate:
 		return []byte(s), nil
 	case AuditActionTemplateDelete:
+		return []byte(s), nil
+	case AuditActionTemplateDiscard:
 		return []byte(s), nil
 	case AuditActionHoldCreate:
 		return []byte(s), nil
@@ -2627,6 +2631,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionTemplateDelete:
 		*s = AuditActionTemplateDelete
+		return nil
+	case AuditActionTemplateDiscard:
+		*s = AuditActionTemplateDiscard
 		return nil
 	case AuditActionHoldCreate:
 		*s = AuditActionHoldCreate

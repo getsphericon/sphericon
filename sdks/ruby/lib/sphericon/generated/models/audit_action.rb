@@ -68,6 +68,7 @@ module Sphericon
         TemplateCreate: "template.create",
         TemplateUpdate: "template.update",
         TemplateDelete: "template.delete",
+        TemplateDiscard: "template.discard",
         HoldCreate: "hold.create",
         HoldUpdate: "hold.update",
         HoldDelete: "hold.delete",

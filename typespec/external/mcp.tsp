@@ -33,6 +33,7 @@ namespace Sphericon;
 @@mcp(Export.messages, #{ hidden: true });
 @@mcp(Export.audit, #{ hidden: true });
 @@mcp(Export.erasures, #{ hidden: true });
+@@mcp(Export.removals, #{ hidden: true });
 
 // Names in sphericon vocabulary where the default would read poorly.
 @@mcp(ConfirmationRequests.create, #{ name: "contacts_confirmation_request" });

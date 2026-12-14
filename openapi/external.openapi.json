@@ -8565,7 +8565,10 @@
           }
         },
         "tags": ["Export"],
-        "x-required-scopes": ["export:read"]
+        "x-required-scopes": ["export:read"],
+        "x-mcp": {
+          "hidden": true
+        }
       }
     },
     "/integrations": {
@@ -16154,6 +16157,7 @@
           "template.create",
           "template.update",
           "template.delete",
+          "template.discard",
           "hold.create",
           "hold.update",
           "hold.delete",

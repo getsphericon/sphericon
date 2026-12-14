@@ -87,6 +87,7 @@ export const zAuditAction = z.enum([
   'template.create',
   'template.update',
   'template.delete',
+  'template.discard',
   'hold.create',
   'hold.update',
   'hold.delete',

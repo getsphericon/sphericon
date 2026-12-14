@@ -198,6 +198,9 @@ enum AuditAction {
   /** Deleted a template */
   templateDelete: "template.delete",
 
+  /** Deleted a template for good (it stays as history) */
+  templateDiscard: "template.discard",
+
   /** Placed a Staff hold */
   holdCreate: "hold.create",
 

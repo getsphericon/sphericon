@@ -47,7 +47,7 @@ func TestSiteContentChangesAreAudited(t *testing.T) {
 	assert.Equal(t, events.ActorUser, byAction["template.create"].Actor.Kind)
 	require.Contains(t, byAction, "template.update")
 	assert.Equal(t, map[string]any{"subject": map[string]any{"from": "Hi", "to": "Hello"}}, byAction["template.update"].Diff)
-	require.Contains(t, byAction, "template.delete")
+	require.Contains(t, byAction, "template.discard")
 	require.Contains(t, byAction, "segment.create")
 	assert.Equal(t, "Audited segment", byAction["segment.create"].TargetName)
 }

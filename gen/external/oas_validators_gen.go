@@ -1112,6 +1112,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "template.delete":
 		return nil
+	case "template.discard":
+		return nil
 	case "hold.create":
 		return nil
 	case "hold.update":
