@@ -42,17 +42,12 @@ func TestSiteEventsListFiltersByContact(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	all, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	allPage := all
-
 	res, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(idStr(fixtures.ContactAliceID)),
 		PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 	page := res
-	assert.Less(t, page.TotalItems, allPage.TotalItems, "the contact filter narrows the list")
 	want, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.ContactID(fixtures.ContactAliceID)).IDs(ctx)
 	require.NoError(t, err)
 	listed := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) int64 { return testhelper.Key(item.ID) })

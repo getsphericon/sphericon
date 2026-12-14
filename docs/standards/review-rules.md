@@ -13,7 +13,7 @@ or `AGENTS.md`.
 - What a rule allows is written here and changes only here, in a change the owner asked for. A
   directory's `AGENTS.md`, `CODING_STANDARDS.md` and every other guide apply a rule as written and
   name it by number; the one exception to a rule is the marked reason its check reads
-  (`// test writes:`, `// raw sql:`), given call by call.
+  (`// test writes:`, `// raw sql:`, `// weak assert:`), given call by call.
 - A rule that needs Go types is checked by an analyzer of our own; one that needs only syntax, by an
   ast-grep rule. Which rules have a check, and how to add one, is in "Project checks" of
   `CODING_STANDARDS.md`: this file does not list them.

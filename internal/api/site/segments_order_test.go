@@ -54,7 +54,7 @@ func TestNoOrderInNinetyDaysMatchesWhoseLastOrderIsOlderAndWhoNeverOrdered(t *te
 	lapsed := previewCountIn(t, c, ws, orderCount("atMost", 0, within(90)))
 
 	assert.Equal(t, int32(4), everyone)
-	assert.Equal(t, everyone-1, lapsed, "only Cleo's Order is inside the window: 200 and 120 days are outside it, and Dan never ordered")
+	assert.Equal(t, int32(3), lapsed, "only Cleo's Order is inside the window: 200 and 120 days are outside it, and Dan never ordered")
 }
 
 func TestAFullyRefundedOrderAndAnOrderInAnotherCurrencyStillCount(t *testing.T) {

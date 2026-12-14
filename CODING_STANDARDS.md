@@ -22,6 +22,10 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   fixture scope (review rule 11). A fuzz target has no
   expected entity, so a bound on the size of what the input produced is a property it may assert.
   The `no-go-quantity-assertions` and `no-ts-quantity-assertions` rules enforce these checks.
+  In Go, `weakassert` reads what those rules cannot see by syntax: a testify `Greater`,
+  `GreaterOrEqual`, `Less` or `LessOrEqual` whose operand is named like a count (`Count`, `Total`, `Len`:
+  `page.TotalItems`, `sentCount`), and an `Equal` of a difference of such values (`after - before`). A bound
+  or a delta that is the fact under test carries `// weak assert: <why>` on the line above or trailing.
 - **No error is dropped silently, and `_ =` is not a way to drop one** (`errcheck` runs with
   `check-blank`). Handle it; for the step after the work is done (closing a connection, shutting
   a server down, removing a temporary file) call `internal/kernel/cleanup`, which logs it. The functions
@@ -243,6 +247,12 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   from `fixtures/` (add a row, `internal/AGENTS.md`). The test harness (`internal/testhelper`) is read like a
   test: a helper writes a row only when that write is what its caller checks, and names that reason, and
   the test that calls it names its own.
+- **Rule 11, `weakassert`.** In a `_test.go` file, a testify `assert` or `require` `Greater`, `GreaterOrEqual`,
+  `Less` or `LessOrEqual` (and their `f` forms) with an operand named like a count (a call, field or variable
+  whose name has the word `Count`, `Total` or `Len`), or an `Equal` or `EqualValues` with a difference
+  (`after - before`) of such values, needs `// weak assert: <why a bound or a delta is the fact under test>` on
+  the line above its statement or trailing on its line; an empty reason is still a finding. `len(...)` and a
+  query's `Count` are `no-go-quantity-assertions`'s (ast-grep), and a fuzz target is not read.
 - **Rule 5, `entityaccess`.** Only the owner writes a table (ADR 0102): `owners` in
   `tools/analyzers/entityaccess` names, for every ent entity, the package that owns its table, and a write
   to the entity from any other package is a finding, as is a write to an entity the map does not name (a

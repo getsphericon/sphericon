@@ -48,7 +48,7 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 	env := testhelper.Setup(t)
 	telegramBefore := grantingReport(t, env, fixtures.BroadcastGrantingFayOnlyTelegramID)
 	require.Zero(t, telegramBefore.UntrackedCount, "every Telegram message went out tracked")
-	require.Greater(t, telegramBefore.SentCount, int32(1), "the chat that granted is not the only one")
+	require.Equal(t, int32(4), telegramBefore.SentCount, "four chats, the one that granted among them")
 
 	turnGrantingDefaultOff(t, env)
 
@@ -56,7 +56,7 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 	telegram := grantingReport(t, env, fixtures.BroadcastGrantingFayOnlyTelegramID)
 	assert.Equal(t, int32(1), sms.SentCount)
 	assert.Equal(t, int32(1), sms.UntrackedCount, "the SMS to a number without a granted is withdrawn")
-	assert.Equal(t, telegramBefore.SentCount-1, telegram.UntrackedCount, "every chat's message but the granted one is withdrawn")
+	assert.Equal(t, int32(3), telegram.UntrackedCount, "every chat's message but the granted one is withdrawn")
 }
 
 // stopTrackingGrantingsChats turns Granting's default to dont_track, works the withdrawal, and reads

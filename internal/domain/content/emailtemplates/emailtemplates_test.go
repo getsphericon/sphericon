@@ -41,6 +41,7 @@ func TestListIsAscendingByIDAndPaged(t *testing.T) {
 	require.Equal(t, lo.Slice(allIDs, 0, 2), ids, "the first page is the first two by id")
 	assert.EqualValues(t, fixtures.TemplateWelcomeID, p.Items[0].ID)
 	assert.Less(t, p.Items[0].ID, p.Items[1].ID)
+	// weak assert: Acme is shared, so its total is not pinned (rule 11); a total past the page of two shows it counts the list, not the page
 	assert.GreaterOrEqual(t, p.TotalItems, 3)
 	for _, it := range p.Items {
 		assert.EqualValues(t, fixtures.AcmeID, it.WorkspaceID, "another Workspace's Templates are never listed")

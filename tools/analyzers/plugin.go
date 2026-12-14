@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/tools/analyzers/rawsql"
 	"github.com/getsphericon/sphericon/tools/analyzers/statemoment"
 	"github.com/getsphericon/sphericon/tools/analyzers/testwrites"
+	"github.com/getsphericon/sphericon/tools/analyzers/weakassert"
 )
 
 func init() {
@@ -36,7 +37,7 @@ type Plugin struct {
 
 // New builds the plugin; it takes no settings.
 func New(any) (register.LinterPlugin, error) {
-	return Plugin{analyzers: []*analysis.Analyzer{noprint.Analyzer, rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer}}, nil
+	return Plugin{analyzers: []*analysis.Analyzer{noprint.Analyzer, rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer, weakassert.Analyzer}}, nil
 }
 
 // BuildAnalyzers returns the checks registered for this linter.
