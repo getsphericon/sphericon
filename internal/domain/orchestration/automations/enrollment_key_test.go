@@ -342,7 +342,7 @@ func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) 
 }
 
 // The report counts the entries skipped for want of the key and past the ceiling, and each order's
-// Enrollment of the one Contact.
+// Enrollment of the Contact, beside the fixture Enrollments of KeyedHolder.
 func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
@@ -357,7 +357,8 @@ func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 
 	require.NoError(t, err)
 	current := report.Results.Current
-	assert.Equal(t, 10, current.Entered)
-	assert.Equal(t, 1, current.Contacts)
+	// Bea's ten, and the two of KeyedHolder's orders A and B the fixtures hold (AutomationRunKeyedOnceHolderA, B).
+	assert.Equal(t, 12, current.Entered)
+	assert.Equal(t, 2, current.Contacts)
 	assert.Equal(t, automations.SkippedCounts{NoEnrollmentKey: 1, EnrollmentCeiling: 1}, current.Skipped)
 }

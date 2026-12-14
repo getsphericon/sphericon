@@ -36,15 +36,6 @@ func decodeToken(t *testing.T, rec *httptest.ResponseRecorder) tokenResponse {
 	return tok
 }
 
-// connect plays the whole consent and code exchange and returns the first token response.
-func connect(t *testing.T, env *testhelper.TestEnv, scope string) tokenResponse {
-	t.Helper()
-	back := consent(t, env, approval(scope, false))
-	rec := exchange(t, env, tokenForm(back.Query().Get("code")))
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	return decodeToken(t, rec)
-}
-
 // agentConnectionOf is the Agent connection the access token was issued for.
 func agentConnectionOf(t *testing.T, env *testhelper.TestEnv, accessToken string) *ent.ApiToken {
 	t.Helper()

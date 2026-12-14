@@ -3553,3 +3553,17 @@
   workspace_id: 920000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# PayGoal: its default email Integration, which the Recovery emails of the event render tests go out through
+# (internal/jobs automation_event_test.go).
+- id: 1140000 # fixture: IntegrationPayGoalDefault
+  revision: 1
+  ingest_key: omik_test_integrationpaygoaldefault
+  name: Mailpit (dev SMTP)
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@paygoal.test\",\"fromName\":\"PayGoal\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
