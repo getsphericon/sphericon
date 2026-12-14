@@ -12,7 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // Several rows copy the id of a relation that never changes by its meaning (a version's Automation
@@ -84,6 +86,32 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 		disagree := lo.FilterMap(messages, func(m *ent.OutboundMessage, _ int) (string, bool) {
 			b := m.Edges.Broadcast
 			return fmt.Sprintf("outbound message %d is on %s, its Broadcast %d on %s", m.ID, m.Channel, b.ID, b.Channel), m.Channel != b.Channel
+		})
+		assert.Empty(t, disagree)
+	})
+
+	// The send stamps a message's Sending source from its kind: every Broadcast shares one, an
+	// Automation is its own, and a transactional or confirmation message carries none.
+	t.Run("a message's Sending source is its kind's", func(t *testing.T) {
+		want := map[outboundmessage.Kind]sendingsource.Kind{
+			outboundmessage.KindBroadcast:     sendingsource.KindBroadcasts,
+			outboundmessage.KindAutomation:    sendingsource.KindAutomation,
+			outboundmessage.KindTransactional: "",
+			outboundmessage.KindConfirmation:  "",
+		}
+		messages, err := env.Unscoped.OutboundMessage.Query().All(ctx)
+		require.NoError(t, err)
+		require.NotEmpty(t, messages, "the fixtures hold an outbound message")
+		disagree := lo.FilterMap(messages, func(m *ent.OutboundMessage, _ int) (string, bool) {
+			source, known := want[m.Kind]
+			got := lo.FromPtr(m.SendingSource)
+			if got != "" {
+				// Read as the app reads it: an `automation` source names the message's own Automation.
+				if _, err := sendingsource.Of(got, outboundmessages.SourceAutomationID(m)); err != nil {
+					return fmt.Sprintf("outbound message %d has Sending source %q without its Automation", m.ID, got), true
+				}
+			}
+			return fmt.Sprintf("outbound message %d of kind %s has Sending source %q, its kind's is %q", m.ID, m.Kind, got, source), !known || got != source
 		})
 		assert.Empty(t, disagree)
 	})

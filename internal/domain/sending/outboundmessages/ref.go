@@ -33,6 +33,19 @@ type Ref interface {
 	check() error
 }
 
+// stampRef writes on a new Outbound message what its Ref says of it: its kind, the kind of its
+// Sending source (none for a message whose mode carries none: transactional, confirmation), and the
+// record's ids, among them the Automation an `automation` source names. Every write of a new message
+// goes through it, a claim and a failure recorded before any claim alike, so the two cannot stamp
+// one send differently.
+func stampRef(c *ent.OutboundMessageScopedCreate, ref Ref) {
+	c.SetKind(ref.Kind())
+	if src := ref.mode().Source(); !src.IsZero() {
+		c.SetSendingSource(src.Kind())
+	}
+	ref.stamp(c)
+}
+
 // BroadcastRef is a Broadcast recipient's message.
 type BroadcastRef struct {
 	BroadcastID int64

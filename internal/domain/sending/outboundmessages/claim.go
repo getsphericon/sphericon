@@ -304,7 +304,6 @@ func (m *Module) skippedMessage(s *ent.Scoped, req Request, dest string, g gateR
 // holds resolved.
 func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResult) *ent.OutboundMessageScopedCreate {
 	create := s.OutboundMessage().Create().
-		SetKind(req.Kind()).
 		SetIdempotencyKey(req.Key).
 		SetChannel(req.Channel()).
 		SetDeliveryState(outboundmessage.DeliveryStatePending).
@@ -319,14 +318,10 @@ func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResul
 	if g.as.sendingDomain != "" {
 		create.SetSendingDomain(g.as.sendingDomain)
 	}
-	if src := req.source(); !src.IsZero() {
-		// An Automation's source names the message's own Automation, which its Ref stamps.
-		create.SetSendingSource(src.Kind())
-	}
 	if contactID := req.contactID(); contactID != 0 {
 		create.SetContactID(contactID)
 	}
-	req.Ref.stamp(create)
+	stampRef(create, req.Ref)
 	req.Waited.stamp(create)
 	create.SetWindowZones(windowZones(req.window))
 	return create
