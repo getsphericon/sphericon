@@ -1,4 +1,4 @@
-package emailblocks_test
+package emaildocument_test
 
 import (
 	"encoding/json"
@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 const hostile = `<script>alert(1)</script><img src=x onerror=alert(1)>"'&`
@@ -33,7 +33,7 @@ func TestHostileTextAndAttributesAreEscaped(t *testing.T) {
 		{"type": "button", "props": map[string]any{"text": hostile, "url": "https://shop.test/"}},
 	})
 
-	body, err := emailblocks.Render(doc, style, hostile)
+	body, err := emaildocument.Render(doc, style, hostile)
 
 	require.NoError(t, err)
 	assert.NotContains(t, body, "<script>")
@@ -66,7 +66,7 @@ func TestHostileAddressesAreRefused(t *testing.T) {
 				"button": {{"type": "button", "props": map[string]any{"text": "Go", "url": address}}},
 				"image":  {{"type": "image", "props": map[string]any{"url": address}}},
 			} {
-				_, err := emailblocks.Render(mustJSON(t, doc), style, "")
+				_, err := emaildocument.Render(mustJSON(t, doc), style, "")
 
 				_, refused := errors.AsType[*validation.FieldsError](err)
 				assert.Truef(t, refused, "%s %q: %v", name, address, err)
@@ -84,7 +84,7 @@ func TestAnAddressKeepsItsLiquid(t *testing.T) {
 		}},
 	})
 
-	body, err := emailblocks.Render(doc, style, "")
+	body, err := emaildocument.Render(doc, style, "")
 
 	require.NoError(t, err)
 	assert.Contains(t, body, `href="https://shop.test/?a=1&amp;ref={{ email | url_encode }}&amp;t={{ 'x' | append: y }}"`)
@@ -98,7 +98,7 @@ func TestHostileVariableNamesAreRefused(t *testing.T) {
 				{"type": "variable", "props": map[string]any{"name": name}},
 			}}})
 
-			_, err := emailblocks.Render(doc, style, "")
+			_, err := emaildocument.Render(doc, style, "")
 
 			_, refused := errors.AsType[*validation.FieldsError](err)
 			assert.Truef(t, refused, "%v", err)
@@ -117,8 +117,8 @@ func FuzzCheckRefusesCleanly(f *testing.F) {
 	f.Add([]byte(`[`))
 
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		checked := emailblocks.Check(doc, style)
-		_, rendered := emailblocks.Render(doc, style, "preview")
+		checked := emaildocument.Check(doc, style)
+		_, rendered := emaildocument.Render(doc, style, "preview")
 
 		_, invalid := errors.AsType[*validation.FieldsError](checked)
 		assert.True(t, checked == nil || invalid, "%q was refused with an error of no known kind: %v", doc, checked)

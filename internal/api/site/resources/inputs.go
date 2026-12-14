@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -1439,5 +1440,5 @@ func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Fie
 // requiredSendingSourceIn is the Sending source a request must name: its kind and, for an
 // Automation, its id; sendingsource.Of refuses a kind and an id that do not go together.
 func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsource.Source, error) {
-	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
 }

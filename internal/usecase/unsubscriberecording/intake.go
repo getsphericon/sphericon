@@ -76,10 +76,10 @@ func (u *UseCase) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest st
 }
 
 // checkSource holds an Automation's source to an Automation of the Workspace, archived or not
-// (ErrUnknownAutomation), and refuses the zero Source (sendingsource.ErrInvalid): the Automations
+// (ErrUnknownAutomation), and refuses the zero Source (validation.ErrSendingSourceInvalid): the Automations
 // are above the opt-outs' context, so the use case asks them.
 func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
-	if err := sendingsource.Required(source); err != nil {
+	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
 	automationID, isAutomation := source.AutomationID()

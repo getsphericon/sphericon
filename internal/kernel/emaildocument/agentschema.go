@@ -1,4 +1,4 @@
-package emailblocks
+package emaildocument
 
 import (
 	"encoding/json"

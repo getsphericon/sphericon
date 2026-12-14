@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
@@ -17,5 +18,5 @@ func onWorkspaceClock(local string, workspaceZone *string) (time.Time, error) {
 	if err != nil {
 		return time.Time{}, err
 	}
-	return localcalendar.Moment(fieldname.ScheduledAt, local, zone)
+	return validation.Moment(fieldname.ScheduledAt, local, zone)
 }

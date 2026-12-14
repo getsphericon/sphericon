@@ -1,4 +1,4 @@
-package emailblocks
+package emaildocument
 
 import (
 	"bytes"
@@ -19,12 +19,10 @@ import (
 	"golang.org/x/text/message"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	// easement:disable-next-line dependency -- leaves with #2662 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	// easement:disable-next-line dependency -- leaves with #2662 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	// easement:disable-next-line dependency -- leaves with #2662 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 // Check holds a document (BlockNote's Block[] as JSON) and a style to their JSON Schemas (schema.go)
@@ -32,7 +30,7 @@ import (
 // (doc[3].children[0].props.level, style.accentColor) with the reason in words, or nil. It repairs
 // nothing (ADR 0040). The document is held to its limits of size, depth and node count before the
 // schema: a document over one is refused for that alone.
-func Check(doc []byte, style Style) error {
+func Check(doc []byte, style emailblocks.Style) error {
 	refused := &validation.FieldsError{}
 	checkDocument(doc, refused)
 	refused.Fields = append(refused.Fields, checkStyle(style).Under(fieldname.Style).Fields...)
@@ -42,7 +40,7 @@ func Check(doc []byte, style Style) error {
 // CheckStyle holds a message's style to its JSON Schema, the rules of the Brand kit's message fields,
 // and returns a *validation.FieldsError naming each refused field by its own name (accentColor), or
 // nil. The Brand kit holds its own fields to it.
-func CheckStyle(style Style) error {
+func CheckStyle(style emailblocks.Style) error {
 	return orNil(checkStyle(style))
 }
 
@@ -55,7 +53,7 @@ func orNil(refused *validation.FieldsError) error {
 }
 
 // checkStyle is the refusal of a style's fields, empty when it refuses none.
-func checkStyle(style Style) *validation.FieldsError {
+func checkStyle(style emailblocks.Style) *validation.FieldsError {
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(mustJSON(style)))
 	if err != nil {
 		panic(fmt.Sprintf("emailblocks: a style is always JSON: %v", err))

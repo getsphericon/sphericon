@@ -149,7 +149,7 @@ func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op exter
 	// The answer is made at the version the credential pins, unless the request names one (ADR 0222);
 	// a pin the API no longer serves is refused as a version the request names would be.
 	if err := apiversion.Pin(authed, GetTokenAuth(authed).APIVersion); err != nil {
-		return ctx, err
+		return ctx, validation.UnknownAPIVersion(err)
 	}
 	if err := permitted(op, GetTokenAuth(authed)); err != nil {
 		return ctx, err

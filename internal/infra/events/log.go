@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -182,7 +183,7 @@ func UnsubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
 	if !ok {
 		return sendingsource.Source{}, false
 	}
-	src, err := sendingsource.Of(sendingsource.Kind(kind), e.AutomationID)
+	src, err := validation.SendingSourceOf(sendingsource.Kind(kind), e.AutomationID)
 	return src, err == nil
 }
 

@@ -229,10 +229,10 @@ func FromSource(src sendingsource.Source) predicate.Unsubscribe {
 	return unsubscribe.And(unsubscribe.SendingSourceEQ(src.Kind()), unsubscribe.AutomationIDIsNil())
 }
 
-// SourceOf is the Sending source u opted out of, or sendingsource.ErrInvalid for a row whose kind
+// SourceOf is the Sending source u opted out of, or validation.ErrSendingSourceInvalid for a row whose kind
 // and Automation disagree, which no write of this module makes.
 func SourceOf(u *ent.Unsubscribe) (sendingsource.Source, error) {
-	return sendingsource.Of(u.SendingSource, u.AutomationID)
+	return validation.SendingSourceOf(u.SendingSource, u.AutomationID)
 }
 
 // AddSMSInput is a stop of a phone number from every text of the Workspace.

@@ -7,15 +7,10 @@
 package sendingsource
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 
-	// easement:disable-next-line dependency -- leaves with #2659 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	// easement:disable-next-line dependency -- leaves with #2659 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	// easement:disable-next-line dependency -- leaves with #2659 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
@@ -44,8 +39,7 @@ func (Kind) Values() []string { return order.Values() }
 // ErrInvalid refuses a Sending source that is none of `everything`, `broadcasts` and an
 // Automation: a text other than `everything`, `broadcasts` and `automation:<id>`, or a stored kind
 // without its Automation or with one it does not take.
-var ErrInvalid = validation.RefuseField(fieldname.SendingSource,
-	"consent: sendingSource must be everything, broadcasts or an automation", i18n.ErrorsSendingSourceInvalid)
+var ErrInvalid = errors.New("sendingsource: invalid Sending source")
 
 // Source is a Sending source. Its zero value is no source (a transactional message carries none);
 // every other is built by Everything, Broadcasts, Automation, Parse or Of. It is comparable, so two

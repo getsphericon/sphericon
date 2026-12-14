@@ -79,7 +79,7 @@ func (u *UseCase) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInp
 // an Automation of the Workspace, kept and sending email, looked up once. On sms and telegram the
 // Channel stops refuse any source but `everything` before they write (channelstop.AcceptsHand).
 func (u *UseCase) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.Channel, source sendingsource.Source) error {
-	if err := sendingsource.Required(source); err != nil {
+	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
 	automationID, isAutomation := source.AutomationID()

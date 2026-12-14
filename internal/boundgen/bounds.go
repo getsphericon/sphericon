@@ -16,7 +16,7 @@ const (
 	city                 = "city"
 	contactOwner         = "Contact"
 	brandKitOwner        = "BrandKit"
-	styleOwner           = "internal/vocabulary/emailblocks"
+	styleOwner           = "internal/kernel/emaildocument"
 	limit                = "limit"
 	telemetryReport      = "TelemetryReport"
 	httpcallOwner        = "internal/infra/httpcall"
@@ -166,7 +166,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{styleOwner},
 	},
 	// A message's style takes the Brand kit's rules (ADR 0218), and the Email blocks' style schema
-	// checks both (emailblocks.CheckStyle); /api's MessageStyleInput, HexColor and FontFamily are the
+	// checks both (emaildocument.CheckStyle); /api's MessageStyleInput, HexColor and FontFamily are the
 	// same places as /site's.
 	{Name: "BrandKitButtonRadius", Spec: site, Schema: "MessageStyleInput", Property: "buttonRadius"},
 	{

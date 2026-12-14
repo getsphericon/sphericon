@@ -10,16 +10,13 @@ package localcalendar
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	// easement:disable-next-line dependency -- leaves with #2661 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	// easement:disable-next-line dependency -- leaves with #2661 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -134,10 +131,17 @@ func Zone(contact, workspace *string) (*time.Location, error) {
 	return own, nil
 }
 
-// The refusals of a constructor beside the contract's bounds, matched with errors.Is. A bound the
-// contract declares, an offset in days (DateOffsetDays) or a local time (LocalTime), is refused in
-// the kernel's one form: validation.ErrOutOfRange or validation.ErrPatternMismatch on its field.
+// The refusals of a constructor, matched with errors.Is. They carry no code and no message:
+// validation's NewSchedule, NewTimeOfDay and Moment turn them into the refusal of the field that
+// held the value.
 var (
+	// ErrOffsetDays is an offset in days beyond the contract's DateOffsetDays.
+	ErrOffsetDays = errors.New("offset out of range")
+	// ErrLocalTime is a local time that is not of the contract's LocalTime shape.
+	ErrLocalTime = errors.New("malformed local time")
+	// ErrLocalDateTime is a local date and time that is not of the contract's LocalDateTime shape
+	// or names a date the calendar does not have.
+	ErrLocalDateTime = errors.New("malformed local date and time")
 	// ErrRecurrence is a recurrence that is no DateRecurrence of the contract.
 	ErrRecurrence = errors.New("unknown recurrence")
 	// ErrWeekday is a name that is no Weekday of the contract.
@@ -150,11 +154,16 @@ type hhmm struct {
 	hour, minute int
 }
 
+var (
+	localTimePattern     = regexp.MustCompile(bounds.LocalTimePattern)
+	localDateTimePattern = regexp.MustCompile(bounds.LocalDateTimePattern)
+)
+
 // parseLocalTime reads a local time of the contract's shape (LocalTime: HH:MM from 00:00 to
-// 23:59), or refuses it on its field (validation.Pattern).
+// 23:59), or refuses it (ErrLocalTime).
 func parseLocalTime(s string) (hhmm, error) {
-	if err := validation.Pattern(fieldname.LocalTime, s, bounds.LocalTimePattern); err != nil {
-		return hhmm{}, err
+	if !localTimePattern.MatchString(s) {
+		return hhmm{}, fmt.Errorf("%w: %q", ErrLocalTime, s)
 	}
 	hour, hourErr := strconv.Atoi(s[0:2])
 	minute, minuteErr := strconv.Atoi(s[3:5])
@@ -169,15 +178,15 @@ const localDateTimeLayout = "2006-01-02T15:04"
 
 // Moment is the moment a local date and time of the contract's shape (LocalDateTime:
 // YYYY-MM-DDTHH:MM) names in loc, by the calendar rules of the package; a value of another shape, or
-// a date the calendar does not have (30 February), is refused on field (validation.Pattern).
-func Moment(field, value string, loc *time.Location) (time.Time, error) {
-	if err := validation.Pattern(field, value, bounds.LocalDateTimePattern); err != nil {
-		return time.Time{}, err
+// a date the calendar does not have (30 February), is refused (ErrLocalDateTime).
+func Moment(value string, loc *time.Location) (time.Time, error) {
+	if !localDateTimePattern.MatchString(value) {
+		return time.Time{}, fmt.Errorf("%w: %q", ErrLocalDateTime, value)
 	}
 	wall, err := time.Parse(localDateTimeLayout, value)
 	if err != nil {
 		// The pattern admits a day past its month's end, which no instant reads as.
-		return time.Time{}, validation.Pattern(field, "", bounds.LocalDateTimePattern)
+		return time.Time{}, fmt.Errorf("%w: %q", ErrLocalDateTime, value)
 	}
 	return DateOf(wall).At(wall.Hour()*60+wall.Minute(), loc), nil
 }
@@ -226,15 +235,15 @@ type Schedule struct {
 }
 
 // NewSchedule is the schedule of the recurrence, offset and local time given, or the refusal of
-// every one out of bounds, joined: ErrRecurrence, an offset beyond the contract's DateOffsetDays
-// (validation.Range) and a local time not of its LocalTime (validation.Pattern).
+// every one out of bounds, joined: ErrRecurrence, ErrOffsetDays for an offset beyond the contract's
+// DateOffsetDays and ErrLocalTime for a local time not of its LocalTime.
 func NewSchedule(recurrence Recurrence, offsetDays int, localTime string) (Schedule, error) {
 	var errs []error
 	if !slices.Contains(Recurrences, recurrence) {
 		errs = append(errs, fmt.Errorf("%w: %q", ErrRecurrence, recurrence))
 	}
-	if err := validation.Range(fieldname.OffsetDays, offsetDays, bounds.DateOffsetDaysMin, bounds.DateOffsetDaysMax); err != nil {
-		errs = append(errs, err)
+	if offsetDays < bounds.DateOffsetDaysMin || offsetDays > bounds.DateOffsetDaysMax {
+		errs = append(errs, fmt.Errorf("%w: %d", ErrOffsetDays, offsetDays))
 	}
 	at, err := parseLocalTime(localTime)
 	if err != nil {
@@ -296,7 +305,7 @@ type TimeOfDay struct {
 }
 
 // NewTimeOfDay is the local time on the weekdays named, or the refusal of every part out of bounds,
-// joined: a local time not of the contract's LocalTime (validation.Pattern), ErrWeekday and
+// joined: ErrLocalTime for a local time not of the contract's LocalTime, ErrWeekday and
 // ErrRepeatedWeekday.
 func NewTimeOfDay(localTime string, weekdays []Weekday) (TimeOfDay, error) {
 	var errs []error

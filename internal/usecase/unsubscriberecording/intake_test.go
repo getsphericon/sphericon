@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -26,7 +27,7 @@ func TestUnsubscribeValidatesTheSourceAndIsIdempotent(t *testing.T) {
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, "  ", sendingsource.Broadcasts())
 	require.ErrorIs(t, err, unsubscribes.ErrDestinationEmpty)
 	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Source{})
-	require.ErrorIs(t, err, sendingsource.ErrInvalid)
+	require.ErrorIs(t, err, validation.ErrSendingSourceInvalid)
 	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Automation(999999))
 	require.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation)
 
