@@ -17,6 +17,7 @@ type LegalDocumentDraft struct {
 func (LegalDocumentDraft) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "legal_document_drafts"},
+		entsql.WithUpsert(true),
 	}
 }
 

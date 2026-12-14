@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
@@ -19,7 +18,6 @@ type PrivateRelayRangeCreate struct {
 	config
 	mutation *PrivateRelayRangeMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -151,7 +149,6 @@ func (_c *PrivateRelayRangeCreate) createSpec() (*PrivateRelayRange, *sqlgraph.C
 		_node = &PrivateRelayRange{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(privaterelayrange.Table, sqlgraph.NewFieldSpec(privaterelayrange.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -171,174 +168,11 @@ func (_c *PrivateRelayRangeCreate) createSpec() (*PrivateRelayRange, *sqlgraph.C
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.PrivateRelayRange.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.PrivateRelayRangeUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *PrivateRelayRangeCreate) OnConflict(opts ...sql.ConflictOption) *PrivateRelayRangeUpsertOne {
-	_c.conflict = opts
-	return &PrivateRelayRangeUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.PrivateRelayRange.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *PrivateRelayRangeCreate) OnConflictColumns(columns ...string) *PrivateRelayRangeUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &PrivateRelayRangeUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// PrivateRelayRangeUpsertOne is the builder for "upsert"-ing
-	//  one PrivateRelayRange node.
-	PrivateRelayRangeUpsertOne struct {
-		create *PrivateRelayRangeCreate
-	}
-
-	// PrivateRelayRangeUpsert is the "OnConflict" setter.
-	PrivateRelayRangeUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *PrivateRelayRangeUpsert) SetUpdatedAt(v time.Time) *PrivateRelayRangeUpsert {
-	u.Set(privaterelayrange.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *PrivateRelayRangeUpsert) UpdateUpdatedAt() *PrivateRelayRangeUpsert {
-	u.SetExcluded(privaterelayrange.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.PrivateRelayRange.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(privaterelayrange.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *PrivateRelayRangeUpsertOne) UpdateNewValues() *PrivateRelayRangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(privaterelayrange.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(privaterelayrange.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.Cidr(); exists {
-			s.SetIgnore(privaterelayrange.FieldCidr)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.PrivateRelayRange.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *PrivateRelayRangeUpsertOne) Ignore() *PrivateRelayRangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *PrivateRelayRangeUpsertOne) DoNothing() *PrivateRelayRangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the PrivateRelayRangeCreate.OnConflict
-// documentation for more info.
-func (u *PrivateRelayRangeUpsertOne) Update(set func(*PrivateRelayRangeUpsert)) *PrivateRelayRangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&PrivateRelayRangeUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *PrivateRelayRangeUpsertOne) SetUpdatedAt(v time.Time) *PrivateRelayRangeUpsertOne {
-	return u.Update(func(s *PrivateRelayRangeUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *PrivateRelayRangeUpsertOne) UpdateUpdatedAt() *PrivateRelayRangeUpsertOne {
-	return u.Update(func(s *PrivateRelayRangeUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *PrivateRelayRangeUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for PrivateRelayRangeCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *PrivateRelayRangeUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *PrivateRelayRangeUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *PrivateRelayRangeUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // PrivateRelayRangeCreateBulk is the builder for creating many PrivateRelayRange entities in bulk.
 type PrivateRelayRangeCreateBulk struct {
 	config
 	err      error
 	builders []*PrivateRelayRangeCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the PrivateRelayRange entities in the database.
@@ -368,7 +202,6 @@ func (_c *PrivateRelayRangeCreateBulk) Save(ctx context.Context) ([]*PrivateRela
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -419,140 +252,6 @@ func (_c *PrivateRelayRangeCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *PrivateRelayRangeCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.PrivateRelayRange.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.PrivateRelayRangeUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *PrivateRelayRangeCreateBulk) OnConflict(opts ...sql.ConflictOption) *PrivateRelayRangeUpsertBulk {
-	_c.conflict = opts
-	return &PrivateRelayRangeUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.PrivateRelayRange.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *PrivateRelayRangeCreateBulk) OnConflictColumns(columns ...string) *PrivateRelayRangeUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &PrivateRelayRangeUpsertBulk{
-		create: _c,
-	}
-}
-
-// PrivateRelayRangeUpsertBulk is the builder for "upsert"-ing
-// a bulk of PrivateRelayRange nodes.
-type PrivateRelayRangeUpsertBulk struct {
-	create *PrivateRelayRangeCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.PrivateRelayRange.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(privaterelayrange.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *PrivateRelayRangeUpsertBulk) UpdateNewValues() *PrivateRelayRangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(privaterelayrange.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(privaterelayrange.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.Cidr(); exists {
-				s.SetIgnore(privaterelayrange.FieldCidr)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.PrivateRelayRange.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *PrivateRelayRangeUpsertBulk) Ignore() *PrivateRelayRangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *PrivateRelayRangeUpsertBulk) DoNothing() *PrivateRelayRangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the PrivateRelayRangeCreateBulk.OnConflict
-// documentation for more info.
-func (u *PrivateRelayRangeUpsertBulk) Update(set func(*PrivateRelayRangeUpsert)) *PrivateRelayRangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&PrivateRelayRangeUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *PrivateRelayRangeUpsertBulk) SetUpdatedAt(v time.Time) *PrivateRelayRangeUpsertBulk {
-	return u.Update(func(s *PrivateRelayRangeUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *PrivateRelayRangeUpsertBulk) UpdateUpdatedAt() *PrivateRelayRangeUpsertBulk {
-	return u.Update(func(s *PrivateRelayRangeUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *PrivateRelayRangeUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the PrivateRelayRangeCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for PrivateRelayRangeCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *PrivateRelayRangeUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

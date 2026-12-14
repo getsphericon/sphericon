@@ -170,6 +170,7 @@ type RuleFiring struct {
 func (RuleFiring) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "rule_firings"},
+		entsql.WithUpsert(true),
 	}
 }
 

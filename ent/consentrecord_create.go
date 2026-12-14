@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
@@ -21,7 +20,6 @@ type ConsentRecordCreate struct {
 	config
 	mutation *ConsentRecordMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -229,7 +227,6 @@ func (_c *ConsentRecordCreate) createSpec() (*ConsentRecord, *sqlgraph.CreateSpe
 		_node = &ConsentRecord{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(consentrecord.Table, sqlgraph.NewFieldSpec(consentrecord.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -295,189 +292,11 @@ func (_c *ConsentRecordCreate) createSpec() (*ConsentRecord, *sqlgraph.CreateSpe
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ConsentRecord.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ConsentRecordUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ConsentRecordCreate) OnConflict(opts ...sql.ConflictOption) *ConsentRecordUpsertOne {
-	_c.conflict = opts
-	return &ConsentRecordUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ConsentRecord.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ConsentRecordCreate) OnConflictColumns(columns ...string) *ConsentRecordUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ConsentRecordUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// ConsentRecordUpsertOne is the builder for "upsert"-ing
-	//  one ConsentRecord node.
-	ConsentRecordUpsertOne struct {
-		create *ConsentRecordCreate
-	}
-
-	// ConsentRecordUpsert is the "OnConflict" setter.
-	ConsentRecordUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ConsentRecordUpsert) SetUpdatedAt(v time.Time) *ConsentRecordUpsert {
-	u.Set(consentrecord.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ConsentRecordUpsert) UpdateUpdatedAt() *ConsentRecordUpsert {
-	u.SetExcluded(consentrecord.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.ConsentRecord.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(consentrecord.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ConsentRecordUpsertOne) UpdateNewValues() *ConsentRecordUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(consentrecord.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(consentrecord.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.UserID(); exists {
-			s.SetIgnore(consentrecord.FieldUserID)
-		}
-		if _, exists := u.create.mutation.VersionID(); exists {
-			s.SetIgnore(consentrecord.FieldVersionID)
-		}
-		if _, exists := u.create.mutation.Decision(); exists {
-			s.SetIgnore(consentrecord.FieldDecision)
-		}
-		if _, exists := u.create.mutation.Source(); exists {
-			s.SetIgnore(consentrecord.FieldSource)
-		}
-		if _, exists := u.create.mutation.IP(); exists {
-			s.SetIgnore(consentrecord.FieldIP)
-		}
-		if _, exists := u.create.mutation.UserAgent(); exists {
-			s.SetIgnore(consentrecord.FieldUserAgent)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ConsentRecord.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *ConsentRecordUpsertOne) Ignore() *ConsentRecordUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ConsentRecordUpsertOne) DoNothing() *ConsentRecordUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ConsentRecordCreate.OnConflict
-// documentation for more info.
-func (u *ConsentRecordUpsertOne) Update(set func(*ConsentRecordUpsert)) *ConsentRecordUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ConsentRecordUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ConsentRecordUpsertOne) SetUpdatedAt(v time.Time) *ConsentRecordUpsertOne {
-	return u.Update(func(s *ConsentRecordUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ConsentRecordUpsertOne) UpdateUpdatedAt() *ConsentRecordUpsertOne {
-	return u.Update(func(s *ConsentRecordUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *ConsentRecordUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ConsentRecordCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ConsentRecordUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *ConsentRecordUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *ConsentRecordUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // ConsentRecordCreateBulk is the builder for creating many ConsentRecord entities in bulk.
 type ConsentRecordCreateBulk struct {
 	config
 	err      error
 	builders []*ConsentRecordCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the ConsentRecord entities in the database.
@@ -507,7 +326,6 @@ func (_c *ConsentRecordCreateBulk) Save(ctx context.Context) ([]*ConsentRecord, 
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -558,155 +376,6 @@ func (_c *ConsentRecordCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *ConsentRecordCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ConsentRecord.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ConsentRecordUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ConsentRecordCreateBulk) OnConflict(opts ...sql.ConflictOption) *ConsentRecordUpsertBulk {
-	_c.conflict = opts
-	return &ConsentRecordUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ConsentRecord.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ConsentRecordCreateBulk) OnConflictColumns(columns ...string) *ConsentRecordUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ConsentRecordUpsertBulk{
-		create: _c,
-	}
-}
-
-// ConsentRecordUpsertBulk is the builder for "upsert"-ing
-// a bulk of ConsentRecord nodes.
-type ConsentRecordUpsertBulk struct {
-	create *ConsentRecordCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.ConsentRecord.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(consentrecord.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ConsentRecordUpsertBulk) UpdateNewValues() *ConsentRecordUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(consentrecord.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(consentrecord.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.UserID(); exists {
-				s.SetIgnore(consentrecord.FieldUserID)
-			}
-			if _, exists := b.mutation.VersionID(); exists {
-				s.SetIgnore(consentrecord.FieldVersionID)
-			}
-			if _, exists := b.mutation.Decision(); exists {
-				s.SetIgnore(consentrecord.FieldDecision)
-			}
-			if _, exists := b.mutation.Source(); exists {
-				s.SetIgnore(consentrecord.FieldSource)
-			}
-			if _, exists := b.mutation.IP(); exists {
-				s.SetIgnore(consentrecord.FieldIP)
-			}
-			if _, exists := b.mutation.UserAgent(); exists {
-				s.SetIgnore(consentrecord.FieldUserAgent)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ConsentRecord.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *ConsentRecordUpsertBulk) Ignore() *ConsentRecordUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ConsentRecordUpsertBulk) DoNothing() *ConsentRecordUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ConsentRecordCreateBulk.OnConflict
-// documentation for more info.
-func (u *ConsentRecordUpsertBulk) Update(set func(*ConsentRecordUpsert)) *ConsentRecordUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ConsentRecordUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ConsentRecordUpsertBulk) SetUpdatedAt(v time.Time) *ConsentRecordUpsertBulk {
-	return u.Update(func(s *ConsentRecordUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ConsentRecordUpsertBulk) UpdateUpdatedAt() *ConsentRecordUpsertBulk {
-	return u.Update(func(s *ConsentRecordUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *ConsentRecordUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ConsentRecordCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ConsentRecordCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ConsentRecordUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

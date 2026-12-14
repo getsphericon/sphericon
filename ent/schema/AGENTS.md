@@ -11,6 +11,11 @@
   `statemoment` analyzer's list (`ent/stateform.go`) up to date. A machine is named after the state
   it tracks (ADR 0243): an enum `<x>_state` (`delivery_state`), a moment `<x>_at`, never a bool; the
   generation refuses one named otherwise.
+- **An entity has upsert builders only when its schema asks for them** with `entsql.WithUpsert(true)`
+  in `Annotations` (an author table has them through `AuthorMixin`). `internal/entgen` turns them off
+  for every other entity: generated for all 118 they were a quarter of the compiled `ent` package, which
+  every schema change rebuilds. A first `OnConflict` or `OnConflictColumns` on an entity adds the
+  annotation, then `mise run generate:ent`; without it the call does not compile.
 - **An entity's kind comes from its mixins.** `WorkspaceMixin` (Workspace-owned), `ArchiveMixin`,
   `DiscardMixin`, `VersionedMixin` and `RevisionMixin` each declare their kind with a marker
   (`kinds.go`), and a singleton is a whole unique index on `workspace_id` alone. `internal/entgen`

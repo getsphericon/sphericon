@@ -34,7 +34,7 @@ type OutboundMessage struct {
 }
 
 func (OutboundMessage) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "outbound_messages"}}
+	return []schema.Annotation{entsql.Annotation{Table: "outbound_messages"}, entsql.WithUpsert(true)}
 }
 
 func (OutboundMessage) Mixin() []ent.Mixin {

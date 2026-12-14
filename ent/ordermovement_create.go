@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -21,7 +20,6 @@ type OrderMovementCreate struct {
 	config
 	mutation *OrderMovementMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -219,7 +217,6 @@ func (_c *OrderMovementCreate) createSpec() (*OrderMovement, *sqlgraph.CreateSpe
 		_node = &OrderMovement{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(ordermovement.Table, sqlgraph.NewFieldSpec(ordermovement.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -285,189 +282,11 @@ func (_c *OrderMovementCreate) createSpec() (*OrderMovement, *sqlgraph.CreateSpe
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.OrderMovement.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.OrderMovementUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *OrderMovementCreate) OnConflict(opts ...sql.ConflictOption) *OrderMovementUpsertOne {
-	_c.conflict = opts
-	return &OrderMovementUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.OrderMovement.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *OrderMovementCreate) OnConflictColumns(columns ...string) *OrderMovementUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &OrderMovementUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// OrderMovementUpsertOne is the builder for "upsert"-ing
-	//  one OrderMovement node.
-	OrderMovementUpsertOne struct {
-		create *OrderMovementCreate
-	}
-
-	// OrderMovementUpsert is the "OnConflict" setter.
-	OrderMovementUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *OrderMovementUpsert) SetUpdatedAt(v time.Time) *OrderMovementUpsert {
-	u.Set(ordermovement.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *OrderMovementUpsert) UpdateUpdatedAt() *OrderMovementUpsert {
-	u.SetExcluded(ordermovement.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.OrderMovement.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(ordermovement.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *OrderMovementUpsertOne) UpdateNewValues() *OrderMovementUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(ordermovement.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(ordermovement.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(ordermovement.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.OrderID(); exists {
-			s.SetIgnore(ordermovement.FieldOrderID)
-		}
-		if _, exists := u.create.mutation.Kind(); exists {
-			s.SetIgnore(ordermovement.FieldKind)
-		}
-		if _, exists := u.create.mutation.Currency(); exists {
-			s.SetIgnore(ordermovement.FieldCurrency)
-		}
-		if _, exists := u.create.mutation.Amount(); exists {
-			s.SetIgnore(ordermovement.FieldAmount)
-		}
-		if _, exists := u.create.mutation.OccurredAt(); exists {
-			s.SetIgnore(ordermovement.FieldOccurredAt)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.OrderMovement.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *OrderMovementUpsertOne) Ignore() *OrderMovementUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *OrderMovementUpsertOne) DoNothing() *OrderMovementUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the OrderMovementCreate.OnConflict
-// documentation for more info.
-func (u *OrderMovementUpsertOne) Update(set func(*OrderMovementUpsert)) *OrderMovementUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&OrderMovementUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *OrderMovementUpsertOne) SetUpdatedAt(v time.Time) *OrderMovementUpsertOne {
-	return u.Update(func(s *OrderMovementUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *OrderMovementUpsertOne) UpdateUpdatedAt() *OrderMovementUpsertOne {
-	return u.Update(func(s *OrderMovementUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *OrderMovementUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for OrderMovementCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *OrderMovementUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *OrderMovementUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *OrderMovementUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // OrderMovementCreateBulk is the builder for creating many OrderMovement entities in bulk.
 type OrderMovementCreateBulk struct {
 	config
 	err      error
 	builders []*OrderMovementCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the OrderMovement entities in the database.
@@ -497,7 +316,6 @@ func (_c *OrderMovementCreateBulk) Save(ctx context.Context) ([]*OrderMovement, 
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -548,155 +366,6 @@ func (_c *OrderMovementCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *OrderMovementCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.OrderMovement.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.OrderMovementUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *OrderMovementCreateBulk) OnConflict(opts ...sql.ConflictOption) *OrderMovementUpsertBulk {
-	_c.conflict = opts
-	return &OrderMovementUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.OrderMovement.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *OrderMovementCreateBulk) OnConflictColumns(columns ...string) *OrderMovementUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &OrderMovementUpsertBulk{
-		create: _c,
-	}
-}
-
-// OrderMovementUpsertBulk is the builder for "upsert"-ing
-// a bulk of OrderMovement nodes.
-type OrderMovementUpsertBulk struct {
-	create *OrderMovementCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.OrderMovement.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(ordermovement.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *OrderMovementUpsertBulk) UpdateNewValues() *OrderMovementUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(ordermovement.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(ordermovement.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(ordermovement.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.OrderID(); exists {
-				s.SetIgnore(ordermovement.FieldOrderID)
-			}
-			if _, exists := b.mutation.Kind(); exists {
-				s.SetIgnore(ordermovement.FieldKind)
-			}
-			if _, exists := b.mutation.Currency(); exists {
-				s.SetIgnore(ordermovement.FieldCurrency)
-			}
-			if _, exists := b.mutation.Amount(); exists {
-				s.SetIgnore(ordermovement.FieldAmount)
-			}
-			if _, exists := b.mutation.OccurredAt(); exists {
-				s.SetIgnore(ordermovement.FieldOccurredAt)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.OrderMovement.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *OrderMovementUpsertBulk) Ignore() *OrderMovementUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *OrderMovementUpsertBulk) DoNothing() *OrderMovementUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the OrderMovementCreateBulk.OnConflict
-// documentation for more info.
-func (u *OrderMovementUpsertBulk) Update(set func(*OrderMovementUpsert)) *OrderMovementUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&OrderMovementUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *OrderMovementUpsertBulk) SetUpdatedAt(v time.Time) *OrderMovementUpsertBulk {
-	return u.Update(func(s *OrderMovementUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *OrderMovementUpsertBulk) UpdateUpdatedAt() *OrderMovementUpsertBulk {
-	return u.Update(func(s *OrderMovementUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *OrderMovementUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the OrderMovementCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for OrderMovementCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *OrderMovementUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

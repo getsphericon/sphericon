@@ -23,6 +23,7 @@ type ProviderLimiter struct {
 func (ProviderLimiter) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "provider_limiters"},
+		entsql.WithUpsert(true),
 	}
 }
 

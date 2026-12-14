@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
@@ -19,7 +18,6 @@ type TrackingHostChangeCreate struct {
 	config
 	mutation *TrackingHostChangeMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -174,7 +172,6 @@ func (_c *TrackingHostChangeCreate) createSpec() (*TrackingHostChange, *sqlgraph
 		_node = &TrackingHostChange{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(trackinghostchange.Table, sqlgraph.NewFieldSpec(trackinghostchange.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -202,180 +199,11 @@ func (_c *TrackingHostChangeCreate) createSpec() (*TrackingHostChange, *sqlgraph
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.TrackingHostChange.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.TrackingHostChangeUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *TrackingHostChangeCreate) OnConflict(opts ...sql.ConflictOption) *TrackingHostChangeUpsertOne {
-	_c.conflict = opts
-	return &TrackingHostChangeUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.TrackingHostChange.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *TrackingHostChangeCreate) OnConflictColumns(columns ...string) *TrackingHostChangeUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &TrackingHostChangeUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// TrackingHostChangeUpsertOne is the builder for "upsert"-ing
-	//  one TrackingHostChange node.
-	TrackingHostChangeUpsertOne struct {
-		create *TrackingHostChangeCreate
-	}
-
-	// TrackingHostChangeUpsert is the "OnConflict" setter.
-	TrackingHostChangeUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *TrackingHostChangeUpsert) SetUpdatedAt(v time.Time) *TrackingHostChangeUpsert {
-	u.Set(trackinghostchange.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *TrackingHostChangeUpsert) UpdateUpdatedAt() *TrackingHostChangeUpsert {
-	u.SetExcluded(trackinghostchange.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.TrackingHostChange.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(trackinghostchange.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *TrackingHostChangeUpsertOne) UpdateNewValues() *TrackingHostChangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(trackinghostchange.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(trackinghostchange.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(trackinghostchange.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.Host(); exists {
-			s.SetIgnore(trackinghostchange.FieldHost)
-		}
-		if _, exists := u.create.mutation.State(); exists {
-			s.SetIgnore(trackinghostchange.FieldState)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.TrackingHostChange.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *TrackingHostChangeUpsertOne) Ignore() *TrackingHostChangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *TrackingHostChangeUpsertOne) DoNothing() *TrackingHostChangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the TrackingHostChangeCreate.OnConflict
-// documentation for more info.
-func (u *TrackingHostChangeUpsertOne) Update(set func(*TrackingHostChangeUpsert)) *TrackingHostChangeUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&TrackingHostChangeUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *TrackingHostChangeUpsertOne) SetUpdatedAt(v time.Time) *TrackingHostChangeUpsertOne {
-	return u.Update(func(s *TrackingHostChangeUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *TrackingHostChangeUpsertOne) UpdateUpdatedAt() *TrackingHostChangeUpsertOne {
-	return u.Update(func(s *TrackingHostChangeUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *TrackingHostChangeUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for TrackingHostChangeCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *TrackingHostChangeUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *TrackingHostChangeUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *TrackingHostChangeUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // TrackingHostChangeCreateBulk is the builder for creating many TrackingHostChange entities in bulk.
 type TrackingHostChangeCreateBulk struct {
 	config
 	err      error
 	builders []*TrackingHostChangeCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the TrackingHostChange entities in the database.
@@ -405,7 +233,6 @@ func (_c *TrackingHostChangeCreateBulk) Save(ctx context.Context) ([]*TrackingHo
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -456,146 +283,6 @@ func (_c *TrackingHostChangeCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *TrackingHostChangeCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.TrackingHostChange.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.TrackingHostChangeUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *TrackingHostChangeCreateBulk) OnConflict(opts ...sql.ConflictOption) *TrackingHostChangeUpsertBulk {
-	_c.conflict = opts
-	return &TrackingHostChangeUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.TrackingHostChange.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *TrackingHostChangeCreateBulk) OnConflictColumns(columns ...string) *TrackingHostChangeUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &TrackingHostChangeUpsertBulk{
-		create: _c,
-	}
-}
-
-// TrackingHostChangeUpsertBulk is the builder for "upsert"-ing
-// a bulk of TrackingHostChange nodes.
-type TrackingHostChangeUpsertBulk struct {
-	create *TrackingHostChangeCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.TrackingHostChange.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(trackinghostchange.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *TrackingHostChangeUpsertBulk) UpdateNewValues() *TrackingHostChangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(trackinghostchange.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(trackinghostchange.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(trackinghostchange.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.Host(); exists {
-				s.SetIgnore(trackinghostchange.FieldHost)
-			}
-			if _, exists := b.mutation.State(); exists {
-				s.SetIgnore(trackinghostchange.FieldState)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.TrackingHostChange.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *TrackingHostChangeUpsertBulk) Ignore() *TrackingHostChangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *TrackingHostChangeUpsertBulk) DoNothing() *TrackingHostChangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the TrackingHostChangeCreateBulk.OnConflict
-// documentation for more info.
-func (u *TrackingHostChangeUpsertBulk) Update(set func(*TrackingHostChangeUpsert)) *TrackingHostChangeUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&TrackingHostChangeUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *TrackingHostChangeUpsertBulk) SetUpdatedAt(v time.Time) *TrackingHostChangeUpsertBulk {
-	return u.Update(func(s *TrackingHostChangeUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *TrackingHostChangeUpsertBulk) UpdateUpdatedAt() *TrackingHostChangeUpsertBulk {
-	return u.Update(func(s *TrackingHostChangeUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *TrackingHostChangeUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the TrackingHostChangeCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for TrackingHostChangeCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *TrackingHostChangeUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

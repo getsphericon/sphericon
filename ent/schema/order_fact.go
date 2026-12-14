@@ -13,7 +13,7 @@ import (
 type OrderFact struct{ ent.Schema }
 
 func (OrderFact) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "order_facts"}}
+	return []schema.Annotation{entsql.Annotation{Table: "order_facts"}, entsql.WithUpsert(true)}
 }
 
 func (OrderFact) Mixin() []ent.Mixin {

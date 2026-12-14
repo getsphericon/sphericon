@@ -20,6 +20,7 @@ type Hold struct {
 func (Hold) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "holds"},
+		entsql.WithUpsert(true),
 		Audited{Action: "hold", NameField: "key"},
 	}
 }

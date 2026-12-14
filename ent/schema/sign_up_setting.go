@@ -19,6 +19,7 @@ type SignUpSetting struct {
 func (SignUpSetting) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "sign_up_setting"},
+		entsql.WithUpsert(true),
 	}
 }
 

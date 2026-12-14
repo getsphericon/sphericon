@@ -18,6 +18,7 @@ type BrandKit struct {
 func (BrandKit) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "brand_kits"},
+		entsql.WithUpsert(true),
 		Audited{Action: "brand_kit"},
 	}
 }

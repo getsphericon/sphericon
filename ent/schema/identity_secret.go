@@ -18,6 +18,7 @@ type IdentitySecret struct {
 func (IdentitySecret) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "identity_secrets"},
+		entsql.WithUpsert(true),
 		Audited{Action: "identity_secret"},
 	}
 }

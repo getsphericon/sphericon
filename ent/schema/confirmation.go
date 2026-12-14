@@ -29,6 +29,7 @@ type Confirmation struct {
 func (Confirmation) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "confirmations"},
+		entsql.WithUpsert(true),
 	}
 }
 

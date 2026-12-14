@@ -35,6 +35,7 @@ type Unsubscribe struct {
 func (Unsubscribe) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "unsubscribes"},
+		entsql.WithUpsert(true),
 	}
 }
 

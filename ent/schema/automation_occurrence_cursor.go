@@ -21,6 +21,7 @@ type AutomationOccurrenceCursor struct {
 func (AutomationOccurrenceCursor) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "automation_occurrence_cursors"},
+		entsql.WithUpsert(true),
 	}
 }
 

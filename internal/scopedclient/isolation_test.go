@@ -304,7 +304,7 @@ func TestScopedClientIsolation(t *testing.T) {
 						"another Workspace's row": firstID(ctx, t, env.DB, entities, bad.target, globex),
 						"a missing row":           missingID,
 					}
-					for _, via := range []ent.ReplantVia{ent.ReplantCreate, ent.ReplantBulk, ent.ReplantUpsert} {
+					for _, via := range replantVias(e) {
 						for what, to := range targets {
 							err := replantRefusing(ctx, t, env, entities, e, own, foreign[0], via, bad.name, to)
 							requireRefused(t, err, to == missingID, bad.name, bad.target, fmt.Sprintf("via %d, set to %s", via, what))
@@ -367,4 +367,12 @@ func TestEveryCompositeWorkspaceKeyIsKnownByItsDatabaseName(t *testing.T) {
 	known := ent.WorkspaceKeyNames()
 
 	assert.ElementsMatch(t, inDatabase, known)
+}
+
+// replantVias are the ways Replant writes a row of e: through an upsert too when e has its builders.
+func replantVias(e *ent.ScopedEntity) []ent.ReplantVia {
+	if e.Upsert {
+		return []ent.ReplantVia{ent.ReplantCreate, ent.ReplantBulk, ent.ReplantUpsert}
+	}
+	return []ent.ReplantVia{ent.ReplantCreate, ent.ReplantBulk}
 }

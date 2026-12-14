@@ -21,6 +21,7 @@ type WorkspaceStanding struct {
 func (WorkspaceStanding) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "workspace_standing"},
+		entsql.WithUpsert(true),
 	}
 }
 

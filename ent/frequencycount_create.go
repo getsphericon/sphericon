@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
@@ -22,7 +21,6 @@ type FrequencyCountCreate struct {
 	config
 	mutation *FrequencyCountMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -211,7 +209,6 @@ func (_c *FrequencyCountCreate) createSpec() (*FrequencyCount, *sqlgraph.CreateS
 		_node = &FrequencyCount{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(frequencycount.Table, sqlgraph.NewFieldSpec(frequencycount.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -273,186 +270,11 @@ func (_c *FrequencyCountCreate) createSpec() (*FrequencyCount, *sqlgraph.CreateS
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.FrequencyCount.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.FrequencyCountUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *FrequencyCountCreate) OnConflict(opts ...sql.ConflictOption) *FrequencyCountUpsertOne {
-	_c.conflict = opts
-	return &FrequencyCountUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.FrequencyCount.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *FrequencyCountCreate) OnConflictColumns(columns ...string) *FrequencyCountUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &FrequencyCountUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// FrequencyCountUpsertOne is the builder for "upsert"-ing
-	//  one FrequencyCount node.
-	FrequencyCountUpsertOne struct {
-		create *FrequencyCountCreate
-	}
-
-	// FrequencyCountUpsert is the "OnConflict" setter.
-	FrequencyCountUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *FrequencyCountUpsert) SetUpdatedAt(v time.Time) *FrequencyCountUpsert {
-	u.Set(frequencycount.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *FrequencyCountUpsert) UpdateUpdatedAt() *FrequencyCountUpsert {
-	u.SetExcluded(frequencycount.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.FrequencyCount.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(frequencycount.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *FrequencyCountUpsertOne) UpdateNewValues() *FrequencyCountUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(frequencycount.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(frequencycount.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(frequencycount.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.OutboundMessageID(); exists {
-			s.SetIgnore(frequencycount.FieldOutboundMessageID)
-		}
-		if _, exists := u.create.mutation.Channel(); exists {
-			s.SetIgnore(frequencycount.FieldChannel)
-		}
-		if _, exists := u.create.mutation.Destination(); exists {
-			s.SetIgnore(frequencycount.FieldDestination)
-		}
-		if _, exists := u.create.mutation.CountedAt(); exists {
-			s.SetIgnore(frequencycount.FieldCountedAt)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.FrequencyCount.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *FrequencyCountUpsertOne) Ignore() *FrequencyCountUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *FrequencyCountUpsertOne) DoNothing() *FrequencyCountUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the FrequencyCountCreate.OnConflict
-// documentation for more info.
-func (u *FrequencyCountUpsertOne) Update(set func(*FrequencyCountUpsert)) *FrequencyCountUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&FrequencyCountUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *FrequencyCountUpsertOne) SetUpdatedAt(v time.Time) *FrequencyCountUpsertOne {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *FrequencyCountUpsertOne) UpdateUpdatedAt() *FrequencyCountUpsertOne {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *FrequencyCountUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for FrequencyCountCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *FrequencyCountUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *FrequencyCountUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *FrequencyCountUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // FrequencyCountCreateBulk is the builder for creating many FrequencyCount entities in bulk.
 type FrequencyCountCreateBulk struct {
 	config
 	err      error
 	builders []*FrequencyCountCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the FrequencyCount entities in the database.
@@ -482,7 +304,6 @@ func (_c *FrequencyCountCreateBulk) Save(ctx context.Context) ([]*FrequencyCount
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -533,152 +354,6 @@ func (_c *FrequencyCountCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *FrequencyCountCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.FrequencyCount.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.FrequencyCountUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *FrequencyCountCreateBulk) OnConflict(opts ...sql.ConflictOption) *FrequencyCountUpsertBulk {
-	_c.conflict = opts
-	return &FrequencyCountUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.FrequencyCount.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *FrequencyCountCreateBulk) OnConflictColumns(columns ...string) *FrequencyCountUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &FrequencyCountUpsertBulk{
-		create: _c,
-	}
-}
-
-// FrequencyCountUpsertBulk is the builder for "upsert"-ing
-// a bulk of FrequencyCount nodes.
-type FrequencyCountUpsertBulk struct {
-	create *FrequencyCountCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.FrequencyCount.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(frequencycount.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *FrequencyCountUpsertBulk) UpdateNewValues() *FrequencyCountUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(frequencycount.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(frequencycount.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(frequencycount.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.OutboundMessageID(); exists {
-				s.SetIgnore(frequencycount.FieldOutboundMessageID)
-			}
-			if _, exists := b.mutation.Channel(); exists {
-				s.SetIgnore(frequencycount.FieldChannel)
-			}
-			if _, exists := b.mutation.Destination(); exists {
-				s.SetIgnore(frequencycount.FieldDestination)
-			}
-			if _, exists := b.mutation.CountedAt(); exists {
-				s.SetIgnore(frequencycount.FieldCountedAt)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.FrequencyCount.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *FrequencyCountUpsertBulk) Ignore() *FrequencyCountUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *FrequencyCountUpsertBulk) DoNothing() *FrequencyCountUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the FrequencyCountCreateBulk.OnConflict
-// documentation for more info.
-func (u *FrequencyCountUpsertBulk) Update(set func(*FrequencyCountUpsert)) *FrequencyCountUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&FrequencyCountUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *FrequencyCountUpsertBulk) SetUpdatedAt(v time.Time) *FrequencyCountUpsertBulk {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *FrequencyCountUpsertBulk) UpdateUpdatedAt() *FrequencyCountUpsertBulk {
-	return u.Update(func(s *FrequencyCountUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *FrequencyCountUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the FrequencyCountCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for FrequencyCountCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *FrequencyCountUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

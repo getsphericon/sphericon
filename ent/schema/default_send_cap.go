@@ -19,6 +19,7 @@ type DefaultSendCap struct {
 func (DefaultSendCap) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "default_send_cap"},
+		entsql.WithUpsert(true),
 	}
 }
 

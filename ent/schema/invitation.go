@@ -21,7 +21,7 @@ type Invitation struct {
 }
 
 func (Invitation) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "invitations"}}
+	return []schema.Annotation{entsql.Annotation{Table: "invitations"}, entsql.WithUpsert(true)}
 }
 
 func (Invitation) Mixin() []ent.Mixin {
