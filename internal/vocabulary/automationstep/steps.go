@@ -12,11 +12,10 @@ import (
 	"strings"
 	"uuid"
 
-	// easement:disable-next-line dependency -- leaves with #2660 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
 )
@@ -271,7 +270,7 @@ type PlacedPath struct {
 }
 
 // listedPlace is where the i-th listed path of a fork lies in its Step's document.
-func listedPlace(i int) string { return validation.Index("paths", i) }
+func listedPlace(i int) string { return fieldpath.Index("paths", i) }
 
 func (b Branch) Forks() []PlacedPath {
 	out := make([]PlacedPath, 0, len(b.Paths)+2)
