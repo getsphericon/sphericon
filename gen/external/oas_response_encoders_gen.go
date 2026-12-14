@@ -1213,6 +1213,19 @@ func encodeCustomFieldsListResponse(response *CustomFieldList, w http.ResponseWr
 	return nil
 }
 
+func encodeCustomFieldsUnreadCountResponse(response *CustomFieldUnreadCount, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeCustomFieldsUpdateResponse(response *CustomFieldResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Etag")

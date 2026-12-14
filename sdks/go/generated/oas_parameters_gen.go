@@ -391,6 +391,14 @@ type CustomFieldsListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
+// CustomFieldsUnreadCountParams is parameters of CustomFields_unreadCount operation.
+type CustomFieldsUnreadCountParams struct {
+	// The id of the custom field.
+	ID EntityId
+	// The candidate type.
+	Type CustomFieldType
+}
+
 // CustomFieldsUpdateParams is parameters of CustomFields_update operation.
 type CustomFieldsUpdateParams struct {
 	// The id of the custom field.

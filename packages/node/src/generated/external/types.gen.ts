@@ -5010,6 +5010,16 @@ export const CustomFieldType = {
 export type CustomFieldType = typeof CustomFieldType[keyof typeof CustomFieldType];
 
 /**
+ * How many Contacts a candidate type for a Custom field does not read
+ */
+export type CustomFieldUnreadCount = {
+  /**
+   * The Workspace's Contacts whose stored value for the field the candidate type does not read: a number is read by a JSON number only, a boolean by a JSON boolean, text by a string, a datetime by a string in an ISO form. A missing key and a JSON null are no value and are not counted
+   */
+  count: number;
+};
+
+/**
  * The data of a customer's own Event, whose `type` is its action
  */
 export type CustomerEventWebhookData = {
@@ -16794,6 +16804,42 @@ export type CustomFieldsUpdateResponses = {
 };
 
 export type CustomFieldsUpdateResponse = CustomFieldsUpdateResponses[keyof CustomFieldsUpdateResponses];
+
+export type CustomFieldsUnreadCountData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the custom field
+     */
+    id: EntityId;
+  };
+  query: {
+    /**
+     * The candidate type
+     */
+    type: CustomFieldType;
+  };
+  url: '/custom-fields/{id}/unread-count';
+};
+
+export type CustomFieldsUnreadCountErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type CustomFieldsUnreadCountError = CustomFieldsUnreadCountErrors[keyof CustomFieldsUnreadCountErrors];
+
+export type CustomFieldsUnreadCountResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: CustomFieldUnreadCount;
+};
+
+export type CustomFieldsUnreadCountResponse = CustomFieldsUnreadCountResponses[keyof CustomFieldsUnreadCountResponses];
 
 export type DestinationsLookupData = {
   body: LookupDestinationInput;

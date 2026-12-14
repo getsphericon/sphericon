@@ -59,6 +59,7 @@ const (
 	ContactsUpdateOperation              OperationName = "ContactsUpdate"
 	CustomFieldsGetOperation             OperationName = "CustomFieldsGet"
 	CustomFieldsListOperation            OperationName = "CustomFieldsList"
+	CustomFieldsUnreadCountOperation     OperationName = "CustomFieldsUnreadCount"
 	CustomFieldsUpdateOperation          OperationName = "CustomFieldsUpdate"
 	DestinationsLookupOperation          OperationName = "DestinationsLookup"
 	EmailLintLintOperation               OperationName = "EmailLintLint"

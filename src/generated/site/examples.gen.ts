@@ -442,6 +442,12 @@ export function createWebhookInputExample() {
   };
 }
 
+export function customFieldUnreadCountExample() {
+  return {
+    count: 12
+  };
+}
+
 export function dryRunHttpStepInputExample() {
   return {
     body: '{"email": "{{ contact.email }}"}',

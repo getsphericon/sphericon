@@ -8,6 +8,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
+import com.sphericon.generated.customfields.item.unreadcount.UnreadCountRequestBuilder;
 import com.sphericon.generated.models.CustomFieldResource;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateCustomFieldInput;
@@ -20,6 +21,14 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CustomFieldsItemRequestBuilder extends BaseRequestBuilder {
+    /**
+     * The unreadCount property
+     * @return a {@link UnreadCountRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnreadCountRequestBuilder unreadCount() {
+        return new UnreadCountRequestBuilder(pathParameters, requestAdapter);
+    }
     /**
      * Instantiates a new {@link CustomFieldsItemRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request

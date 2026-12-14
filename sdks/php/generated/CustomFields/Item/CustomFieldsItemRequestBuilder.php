@@ -8,6 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\CustomFields\Item\UnreadCount\UnreadCountRequestBuilder;
 use Sphericon\Generated\Models\CustomFieldResource;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateCustomFieldInput;
@@ -17,6 +18,13 @@ use Sphericon\Generated\Models\UpdateCustomFieldInput;
 */
 class CustomFieldsItemRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The unreadCount property
+    */
+    public function unreadCount(): UnreadCountRequestBuilder {
+        return new UnreadCountRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * Instantiates a new CustomFieldsItemRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.

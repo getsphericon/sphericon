@@ -96,6 +96,7 @@ const (
 	SiteContactsUpdateOperation                         OperationName = "SiteContactsUpdate"
 	SiteCustomFieldsGetOperation                        OperationName = "SiteCustomFieldsGet"
 	SiteCustomFieldsListOperation                       OperationName = "SiteCustomFieldsList"
+	SiteCustomFieldsUnreadCountOperation                OperationName = "SiteCustomFieldsUnreadCount"
 	SiteCustomFieldsUpdateOperation                     OperationName = "SiteCustomFieldsUpdate"
 	SiteDomainJoinGetOperation                          OperationName = "SiteDomainJoinGet"
 	SiteDomainJoinSetOperation                          OperationName = "SiteDomainJoinSet"
