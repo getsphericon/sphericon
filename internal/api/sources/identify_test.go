@@ -4,6 +4,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/foxcpp/go-mockdns"
@@ -160,4 +161,45 @@ func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExisting
 			assert.Equal(t, tc.subjectID, c.SubjectID, "a claim fills no alias key; a proven identify does")
 		})
 	}
+}
+
+func TestARudderStackIdentifyWithTraitsOnlyInContextTraitsCreatesItsContactAsASegmentOneDoes(t *testing.T) {
+	env := setup(t, mailAt(t, "example.com"))
+
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "identify_context_traits")})
+	c := starkContact(t, env, "user-rudder-ada")
+	assert.Equal(t, "ada.lovelace@example.com", c.Email.String())
+	assert.Equal(t, "+14155550142", *c.Phone)
+	assert.Equal(t, "Ada", *c.FirstName)
+	assert.Equal(t, "Lovelace", *c.LastName)
+	assert.Equal(t, "GB", *c.Country)
+	assert.Equal(t, "Europe/London", *c.TimeZone)
+	assert.Equal(t, map[string]any{"plan": "pro"}, c.CustomFields)
+}
+
+func TestAnIdentifyWithANonEmptyTraitsTakesItWholeAndNoKeyOfContextTraitsReachesTheContact(t *testing.T) {
+	env := setup(t, mailAt(t, "example.com"))
+	body := `{"type":"identify","userId":"user-whole","traits":{"firstName":"Top"},` +
+		`"context":{"traits":{"email":"stale@example.com","phone":"+14155550199","lastName":"Stale","plan":"pro"}}}`
+
+	for _, d := range []delivery{{path: segmentPath, key: segmentKey}, {path: rudderPath, key: rudderKey}} {
+		d.body = strings.Replace(body, "user-whole", "user-whole-"+d.path[9:10], 1)
+		deliverOK(t, env, d)
+		c := starkContact(t, env, "user-whole-"+d.path[9:10])
+		assert.Equal(t, "Top", *c.FirstName)
+		assert.Nil(t, c.Email)
+		assert.Nil(t, c.Phone)
+		assert.Nil(t, c.LastName)
+		assert.Empty(t, c.CustomFields)
+	}
+}
+
+func TestAnIdentifyWithAnEmptyTraitsObjectTakesContextTraits(t *testing.T) {
+	env := setup(t, mailAt(t, "example.com"))
+	body := `{"type":"identify","userId":"user-empty","traits":{},"context":{"traits":{"email":"empty@example.com","firstName":"Eve"}}}`
+
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+	c := starkContact(t, env, "user-empty")
+	assert.Equal(t, "empty@example.com", c.Email.String())
+	assert.Equal(t, "Eve", *c.FirstName)
 }
