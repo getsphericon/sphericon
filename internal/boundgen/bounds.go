@@ -52,7 +52,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: emailAddress, Doc: "is a stored email address.",
-		Spec: site, Schema: emailAddress, Owners: []string{"internal/kernel/validation"},
+		Spec: site, Schema: emailAddress, Owners: []string{"internal/kernel/emailaddress"},
 	},
 	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
 	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: email},
