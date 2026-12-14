@@ -120,6 +120,25 @@ func (m *Module) untag(ctx context.Context, s *ent.Scoped, c *ent.Contact, t *en
 	return m.publishTagChange(ctx, s, systemevent.ContactUntagged, c, t)
 }
 
+// UntagEveryContactIn takes the Tag with the id off every Contact that has it, inside the
+// transaction s is bound to, and touches each of those Contacts, so the Contacts Export stream
+// re-delivers it with its new Tags (ADR 0246). It records no System event: it is the removal of the
+// Tag itself (tagsunchecked.Module.ApplyDeletion), which no Contact's own change is.
+func (m *Module) UntagEveryContactIn(ctx context.Context, s *ent.Scoped, tagID int64) error {
+	links, err := s.ContactTag().Query().Where(contacttag.TagID(tagID)).All(ctx)
+	if err != nil {
+		return err
+	}
+	if _, err := s.ContactTag().Delete().Where(contacttag.TagID(tagID)).Exec(ctx); err != nil {
+		return err
+	}
+	if len(links) == 0 {
+		return nil
+	}
+	ids := lo.Map(links, func(l *ent.ContactTag, _ int) int64 { return l.ContactID })
+	return events.Unaudited(s).Contact().Update().Where(contact.IDIn(ids...)).Exec(ctx)
+}
+
 // SetTagsIn makes the named Tags the Contact's complete set inside the transaction s is bound to,
 // which the module's bus opened: it applies the missing ones (creating them on first use) and removes the rest, each
 // change recorded as ApplyTagIn and RemoveTagIn do. Names are compared as Tags are matched

@@ -13,13 +13,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
-// A Template is discarded, never deleted (ADR 0246, 0049): a message keeps the id of the Template it
-// was rendered from.
-//
 // EmailTemplate is a workspace-scoped, reusable email body. Broadcasts copy from
 // a template (no FK) so editing or deleting a template never affects a sent or
 // in-flight broadcast. Its name and content are Authored: who changes them is kept in
 // EmailTemplateAuthor, every author since it was made, since nothing approves a Template (ADR 0132).
+//
+// A Template is discarded, never deleted (ADR 0246, 0049): a message keeps the id of the Template it
+// was rendered from.
 type EmailTemplate struct {
 	ent.Schema
 }

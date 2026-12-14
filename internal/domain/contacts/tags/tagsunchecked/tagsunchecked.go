@@ -8,24 +8,24 @@ package tagsunchecked
 import (
 	"context"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // Module is the tags module's unchecked removal: it opens a Deletion on the Tag's row and applies
 // it once the use case's check has passed (docs/architecture/modules.md, the unchecked operations).
 type Module struct {
 	catalogue *tags.Module
+	people    *contacts.Module
 }
 
-// New builds the unchecked removal over the catalogue it reads the Tag from.
-func New(catalogue *tags.Module) *Module { return &Module{catalogue: catalogue} }
+// New builds the unchecked removal over the catalogue it reads the Tag from and the contacts module
+// that takes it off the Contacts that carry it.
+func New(catalogue *tags.Module, people *contacts.Module) *Module {
+	return &Module{catalogue: catalogue, people: people}
+}
 
 // Deletion is the plan of the removal of one Tag: the row DeletionIn read under the Workspace's
 // lock (ADR 0108), so that the use case runs the Removal check (the Tag's Definition use) on the
@@ -52,23 +52,11 @@ func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int6
 // the use case's Removal check, run before in the transaction l holds the lock in, the one d was
 // opened in.
 func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
-	// The Tag's rows in contact_tags are removed here, through ent, and each Contact that carried it is
-	// touched, as removing the Tag from one Contact does (ADR 0246): the database does not cascade,
-	// so the Contacts Export stream re-delivers each with its new Tags.
-	s := l.Scope()
-	links, err := s.ContactTag().Query().Where(contacttag.TagID(d.tag.ID)).All(ctx)
-	if err != nil {
+	// The Tag's rows in contact_tags are the contacts module's, which owns them: it removes them and
+	// touches each Contact that carried it (ADR 0246), as the database does not cascade.
+	if err := m.people.UntagEveryContactIn(ctx, l.Scope(), d.tag.ID); err != nil {
 		return err
 	}
-	contactIDs := lo.Map(links, func(l *ent.ContactTag, _ int) int64 { return l.ContactID })
-	if _, err := s.ContactTag().Delete().Where(contacttag.TagID(d.tag.ID)).Exec(ctx); err != nil {
-		return err
-	}
-	if len(contactIDs) > 0 {
-		if err := events.Unaudited(s).Contact().Update().Where(contact.IDIn(contactIDs...)).Exec(ctx); err != nil {
-			return err
-		}
-	}
-	err = l.Tag().DeleteOneID(d.tag.ID).Exec(ctx)
+	err := l.Tag().DeleteOneID(d.tag.ID).Exec(ctx)
 	return db.NotFoundAs(err, tags.ErrNotFound)
 }
