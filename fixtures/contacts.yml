@@ -1433,12 +1433,12 @@
 # Wonka (workspace 62): the number and date leaves (#750). score holds a number, a number as text,
 # a boolean, null, a list or nothing (Zulu's is 1.0, a number written with a fraction); plan and
 # active hold the shapes of a string and a boolean field likewise; seen_at a moment with an offset (past or to come), text, a bare
-# date, a date-time without an offset or nothing. WonkaNone has no custom_fields at all.
+# date, a date-time with a space (no ISO form) or nothing. WonkaNone has no custom_fields at all.
 - id: 5570 # fixture: WonkaTen
   source: manual
   revision: 1
   email: ten@wonka.test
-  custom_fields: '{"score":10,"seen_at":"{{daysAgo 3}}","plan":"pro","active":true}'
+  custom_fields: '{"score":10,"seen_at":"{{isoDaysAgo 3}}","plan":"pro","active":true}'
   workspace_id: 62
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1446,7 +1446,7 @@
   source: manual
   revision: 1
   email: nine@wonka.test
-  custom_fields: '{"score":9.5,"seen_at":"{{daysAgo 10}}","plan":"free","active":false}'
+  custom_fields: '{"score":9.5,"seen_at":"{{isoDaysAgo 10}}","plan":"free","active":false}'
   workspace_id: 62
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1454,7 +1454,7 @@
   source: manual
   revision: 1
   email: minus@wonka.test
-  custom_fields: '{"score":-2.5,"seen_at":"{{daysAgo 40}}"}'
+  custom_fields: '{"score":-2.5,"seen_at":"{{isoDaysAgo 40}}"}'
   workspace_id: 62
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1486,7 +1486,7 @@
   source: manual
   revision: 1
   email: list@wonka.test
-  custom_fields: '{"score":[10],"seen_at":"{{daysAhead 2}}","plan":["pro","beta"],"active":[true]}'
+  custom_fields: '{"score":[10],"seen_at":"{{isoDaysAhead 2}}","plan":["pro","beta"],"active":[true]}'
   workspace_id: 62
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

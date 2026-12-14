@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
@@ -401,10 +402,23 @@ func asIs(b *sql.Builder, column, key string) {
 // asMoment is the value of key as text with a trailing Z written +00:00. jsonpath's datetime()
 // reads an offset as ±hh[:mm] on the older Postgres majors this runs on (14 among them), so a Z,
 // as JavaScript and RFC 3339 write UTC, would make a moment no moment. A value of another type
-// becomes its text, which is no date-time; a missing key stays NULL.
+// becomes its text, which is no date-time; a missing key stays NULL. Only an upper-case Z is
+// UTC, as localcalendar.IsISODate reads it.
 func asMoment(b *sql.Builder, column, key string) {
 	b.WriteString("to_jsonb(regexp_replace(").WriteString(column).WriteString(" ->> ").Arg(key).
-		WriteString("::text, '[Zz]$', '+00:00'))")
+		WriteString("::text, 'Z$', '+00:00'))")
+}
+
+// isoMoment is the jsonpath test that @ (read by asMoment) has one of the ISO forms a datetime
+// Custom field reads (localcalendar.IsISODate): a date-time with an offset, one without and a bare
+// date, whose fraction of a second has 1 to 9 digits. jsonpath's datetime() alone also reads forms
+// that are no ISO date, such as a space between the date and the time.
+const isoMoment = `@ like_regex "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?([+-][0-9]{2}:[0-9]{2})?)?$"`
+
+// readAsMoment is filter on a value the field's type reads: every datetime test of a Custom field
+// holds only for what contacts.TypeReads reads, so a value is read by all of them or by none.
+func readAsMoment(filter string) string {
+	return "(" + isoMoment + ") && (" + filter + ")"
 }
 
 // jsonPath is the jsonpath filter holding for the value of key in the custom_fields column, read by
@@ -582,56 +596,56 @@ func (c *compiler) custom(ctx context.Context, l customFieldLeaf) (predicate.Con
 	return nil, fmt.Errorf("unsupported test %T for custom field %q", l.test, l.key)
 }
 
-// jsonTypeOf is the jsonpath type() of a value a Custom field of type t reads, and false for a
-// datetime, whose value is a string read as a moment (customSet).
-func jsonTypeOf(t customfield.Type) (string, bool) {
-	switch t {
-	case customfield.TypeString:
-		return "string", true
-	case customfield.TypeNumber:
-		return "number", true
-	case customfield.TypeBool:
-		return "boolean", true
-	case customfield.TypeDatetime:
-	}
-	return "", false
-}
-
 // customSet is the is-set test of a Custom field: it holds for a value the field's type reads
 // (contacts.TypeReads), not for a missing key, a null or a value of another type.
 func customSet(key string, t customfield.Type) (predicate.Contact, error) {
-	if kind, ok := jsonTypeOf(t); ok {
-		return jsonPath(key, asIs, `@.type() == "`+kind+`"`, map[string]any{})
+	kind, ok := contacts.ReadJSONType(t)
+	if !ok {
+		return nil, fmt.Errorf("custom field %q: no type %q", key, t)
 	}
-	// A datetime field reads a string that is a moment of either kind (localcalendar.IsISODate).
-	return jsonPath(key, asMoment, eitherKind("1 == 1", "1 == 1"), map[string]any{})
+	switch t {
+	case customfield.TypeNumber, customfield.TypeBool, customfield.TypeString:
+		return jsonPath(key, asIs, `@.type() == "`+kind+`"`, map[string]any{})
+	case customfield.TypeDatetime:
+		return jsonPath(key, asMoment, readAsMoment("1 == 1"), map[string]any{})
+	}
+	return nil, fmt.Errorf("custom field %q: no type %q", key, t)
 }
 
 // customText is a text test of a Custom field of type t: eq and neq compare the value as the
 // field's type reads it, the operand parsed as that type, and contains is membership of a JSON
 // list (or equality with a string) of a string field.
 func customText(key string, t customfield.Type, test textTest) (predicate.Contact, error) {
-	if test.op == conditiontree.TextContains {
+	switch test.op {
+	case conditiontree.TextContains:
 		return jsonPath(key, asIs,
 			`(@.type() == "string" && @ == $v) || (@.type() == "array" && exists(@[*] ? (@ == $v)))`,
 			map[string]any{"v": test.value})
+	case conditiontree.TextEq:
+		return customCompare(key, t, test, "==")
+	case conditiontree.TextNeq:
+		return customCompare(key, t, test, "!=")
+	case conditiontree.TextBeginsWith:
 	}
-	operand, err := customOperand(key, t, test.value)
+	return nil, fmt.Errorf("custom field %q of type %s takes no text test %q", key, t, test.op)
+}
+
+// customCompare is eq or neq (compare) of a Custom field of type t, against the operand read as t.
+func customCompare(key string, t customfield.Type, test textTest, compare string) (predicate.Contact, error) {
+	operand, err := customOperand(key, t, test)
 	if err != nil {
 		return nil, err
 	}
-	kind, _ := jsonTypeOf(t)
-	compare := "=="
-	if test.op == conditiontree.TextNeq {
-		compare = "!="
-	}
+	kind, _ := contacts.ReadJSONType(t)
 	return jsonPath(key, asIs, `@.type() == "`+kind+`" && @ `+compare+" $v", map[string]any{"v": operand})
 }
 
 // customOperand reads the operand of an eq or neq test as the type of the Custom field key: a
 // number as a finite number, a boolean as true or false, a string as it is. An operand the type
-// does not read is refused, naming the field.
-func customOperand(key string, t customfield.Type, raw string) (any, error) {
+// does not read is refused, naming the field, the test's operator and the operand, which tell two
+// leaves on one key apart.
+func customOperand(key string, t customfield.Type, test textTest) (any, error) {
+	raw := test.value
 	switch t {
 	case customfield.TypeNumber:
 		n, err := strconv.ParseFloat(raw, 64)
@@ -646,7 +660,7 @@ func customOperand(key string, t customfield.Type, raw string) (any, error) {
 		return raw, nil
 	case customfield.TypeDatetime:
 	}
-	return nil, fmt.Errorf("custom field %q of type %s reads no operand %q", key, t, raw)
+	return nil, fmt.Errorf("custom field %q of type %s reads no operand %q of its text test %q", key, t, raw, test.op)
 }
 
 // fits refuses the leaf's test on a Custom field of type t unless t takes the test and its operator
@@ -685,7 +699,7 @@ func (c *compiler) customMoment(ctx context.Context, key string, t momentTest) (
 	if err != nil {
 		return nil, err
 	}
-	return jsonPath(key, asMoment, t.side.filter, map[string]any{
+	return jsonPath(key, asMoment, readAsMoment(t.side.filter), map[string]any{
 		"at": t.at.UTC().Format(momentLayout), "atLocal": t.at.In(loc).Format(localLayout),
 	})
 }
@@ -698,7 +712,7 @@ func (c *compiler) customWindow(ctx context.Context, key string, t withinLastTes
 		return nil, err
 	}
 	since := c.since(t.days)
-	return jsonPath(key, asMoment, window, map[string]any{
+	return jsonPath(key, asMoment, readAsMoment(window), map[string]any{
 		"since": since.UTC().Format(momentLayout), "now": c.now.UTC().Format(momentLayout),
 		"sinceLocal": since.In(loc).Format(localLayout), "nowLocal": c.now.In(loc).Format(localLayout),
 	})

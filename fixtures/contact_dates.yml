@@ -428,6 +428,46 @@
   written_at: '2026-01-01 00:00:00'
   send_locked: false
   workspace_id: 84
+# WonkaTen's seen_at, a moment relative to now.
+- id: 5570
+  contact_id: 5570
+  kind: customField
+  key: 'seen_at'
+  date: '{{dateOffset -3}}'
+  month_day: { { monthDayOffset -3 } }
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 62
+# WonkaNineAndAHalf's seen_at, a moment relative to now.
+- id: 5571
+  contact_id: 5571
+  kind: customField
+  key: 'seen_at'
+  date: '{{dateOffset -10}}'
+  month_day: { { monthDayOffset -10 } }
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 62
+# WonkaMinus's seen_at, a moment relative to now.
+- id: 5572
+  contact_id: 5572
+  kind: customField
+  key: 'seen_at'
+  date: '{{dateOffset -40}}'
+  month_day: { { monthDayOffset -40 } }
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 62
+# WonkaList's seen_at, a moment relative to now.
+- id: 5576
+  contact_id: 5576
+  kind: customField
+  key: 'seen_at'
+  date: '{{dateOffset 2}}'
+  month_day: { { monthDayOffset 2 } }
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 62
 # WonkaTokyoFlag's bare seen_at.
 - id: 950000
   contact_id: 950000

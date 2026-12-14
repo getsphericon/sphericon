@@ -269,13 +269,21 @@ func TypeReads(t customfield.Type, value any) bool {
 	return false
 }
 
-// jsonTypesRead are the JSON types (jsonb_typeof) a Custom field of each type can read; for a
-// datetime that is a string, of which only those in an ISO form are read (TypeReads).
+// jsonTypesRead is the one table of what a Custom field of each type reads: the JSON type
+// (jsonb_typeof, jsonpath's type()) of its value. A datetime field reads a string, of which only
+// those in an ISO form (TypeReads).
 var jsonTypesRead = map[customfield.Type]string{
 	customfield.TypeNumber:   "number",
 	customfield.TypeBool:     "boolean",
 	customfield.TypeString:   "string",
 	customfield.TypeDatetime: "string",
+}
+
+// ReadJSONType is the JSON type of the value a Custom field of type t reads (TypeReads), false for
+// a type the table does not list.
+func ReadJSONType(t customfield.Type) (string, bool) {
+	kind, ok := jsonTypesRead[t]
+	return kind, ok
 }
 
 // UnreadCount is how many of the Workspace's Contacts hold a stored value for the field that a
@@ -297,7 +305,7 @@ type UnreadCount struct {
 }
 
 func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t customfield.Type) (int, error) {
-	read, ok := jsonTypesRead[t]
+	read, ok := ReadJSONType(t)
 	if !ok {
 		return 0, fmt.Errorf("count unread values of %q: no type %q", field.Key, t)
 	}
@@ -325,12 +333,14 @@ func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t c
 	if err != nil {
 		return 0, fmt.Errorf("count values of %q that %s does not read: %w", field.Key, t, err)
 	}
-	if t != customfield.TypeDatetime {
+	switch t {
+	case customfield.TypeNumber, customfield.TypeBool, customfield.TypeString:
 		return unread, nil
+	case customfield.TypeDatetime:
 	}
 	// A datetime reads a string in an ISO form, which only the Go reading tells apart: the strings
 	// are counted by distinct value.
-	var strings []struct {
+	var stringValues []struct {
 		Value string `sql:"value"`
 		Count int    `sql:"count"`
 	}
@@ -343,13 +353,15 @@ func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t c
 	}).Modify(func(sel *entsql.Selector) {
 		// raw sql: the text of a key of a JSON column, grouped
 		sel.Select(entsql.As(entsql.Count("*"), "count")).
-			AppendSelectExprAs(entsql.Expr(sel.C(contact.FieldCustomFields)+" ->> $1", field.Key), "value").
+			AppendSelectExprAs(entsql.ExprFunc(func(b *entsql.Builder) {
+				b.WriteString(sel.C(contact.FieldCustomFields)).WriteString(" ->> ").Arg(field.Key)
+			}), "value").
 			GroupBy("value")
-	}).Scan(ctx, &strings)
+	}).Scan(ctx, &stringValues)
 	if err != nil {
 		return 0, fmt.Errorf("count strings of %q that are no date: %w", field.Key, err)
 	}
-	for _, row := range strings {
+	for _, row := range stringValues {
 		if !localcalendar.IsISODate(row.Value) {
 			unread += row.Count
 		}

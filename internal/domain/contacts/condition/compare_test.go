@@ -60,24 +60,25 @@ func TestNotOfANumberLeafHoldsForAValueThatIsNotANumber(t *testing.T) {
 }
 
 // Wonka's seen_at: Ten 3 days ago, NineAndAHalf 10, Minus 40, Zulu and Offset in 2020, List 2
-// days to come; Text holds "soon", Flag a bare date, Null a date-time without an offset, and None
-// nothing. Only a date-time with an offset (a Z included) is a moment.
+// days to come; Text holds "soon", Flag a bare date, Null "2026-01-01 00:00:00" (a space, no ISO
+// form), and None nothing. A moment is what the type reads (contacts.TypeReads): an ISO date-time
+// with or without an offset (a Z included) or a bare date, so Null is read by no test.
 func TestDateLeafTestsADatetimeCustomField(t *testing.T) {
 	env := testhelper.Setup(t)
 	const ten, nine, minus, list = fixtures.WonkaTenEmail, fixtures.WonkaNineAndAHalfEmail, fixtures.WonkaMinusEmail, fixtures.WonkaListEmail
 	const zulu, offset = fixtures.WonkaZuluEmail, fixtures.WonkaOffsetEmail
-	const flag, null = fixtures.WonkaFlagEmail, fixtures.WonkaNullEmail // a bare date, a date-time without an offset
+	const flag = fixtures.WonkaFlagEmail // a bare date
 	fiveDaysAgo := time.Now().AddDate(0, 0, -5)
 
 	for name, tc := range map[string]struct {
 		test leaf
 		want []string
 	}{
-		"before":                     {moment("before", fiveDaysAgo), []string{flag, minus, nine, null, offset, zulu}},
+		"before":                     {moment("before", fiveDaysAgo), []string{flag, minus, nine, offset, zulu}},
 		"after, a moment to come":    {moment("after", fiveDaysAgo), []string{list, ten}},
 		"within a week":              {withinLast(7), []string{ten}},
 		"within a month":             {withinLast(30), []string{nine, ten}},
-		"a window past every moment": {withinLast(math.MaxInt32), []string{flag, minus, nine, null, offset, ten, zulu}},
+		"a window past every moment": {withinLast(math.MaxInt32), []string{flag, minus, nine, offset, ten, zulu}},
 	} {
 		got := emailsIn(t, env, fixtures.WonkaID, segmentOf(customField(seenAt, tc.test)))
 		assert.Equal(t, tc.want, got, name)
@@ -271,6 +272,18 @@ func listedTests(typ customfield.Type, tests condition.Tests) []leaf {
 	return out
 }
 
+// wonkaSeenAtEveryoneBut is the sorted emails of all without those of out.
+func wonkaSeenAtEveryoneBut(all, out []string) []string {
+	var rest []string
+	for _, e := range all {
+		if !slices.Contains(out, e) {
+			rest = append(rest, e)
+		}
+	}
+	slices.Sort(rest)
+	return rest
+}
+
 // Wonka's score is 10 (Ten), 9.5, -2.5, 1.0 (Zulu, a number written with a fraction), "10" (Text),
 // true (Flag), null, [10] (List) or missing (None, Offset); active is true (Ten), false (Nine),
 // "true" (Text), 1 (Flag), null, [true] (List) or missing; plan is "pro" (Ten), "free" (Nine),
@@ -285,15 +298,8 @@ func TestCustomFieldTestsReadTheOperandAsTheFieldsType(t *testing.T) {
 		return emailsIn(t, env, fixtures.WonkaID, conditiontree.Segment{Group: groupOf(conditiontree.And, true, l)})
 	}
 	everyoneBut := func(out ...string) []string {
-		all := []string{ten, nine, minus, zulu, textual, flag, null, list, none, offset}
-		var rest []string
-		for _, e := range all {
-			if !slices.Contains(out, e) {
-				rest = append(rest, e)
-			}
-		}
-		slices.Sort(rest)
-		return rest
+		return wonkaSeenAtEveryoneBut(
+			[]string{ten, nine, minus, zulu, textual, flag, null, list, none, offset}, out)
 	}
 
 	// A number is a number however it is written, and a string is not one.
@@ -321,9 +327,9 @@ func TestCustomFieldTestsReadTheOperandAsTheFieldsType(t *testing.T) {
 	assert.Equal(t, []string{list}, match(customField(plan, text("contains", "beta"))))
 	assert.Equal(t, []string{nine, ten, zulu}, match(customField(plan, presence("set"))))
 
-	// A datetime is set only as a string that reads as a moment, the same reading its moment tests
-	// have (Null's "2026-01-01 00:00:00" is a date-time without an offset to them).
-	assert.Equal(t, everyoneBut(textual, none), match(customField(seenAt, presence("set"))))
+	// A datetime is set only as a string the type reads (contacts.TypeReads), the reading its moment
+	// tests have: Null's "2026-01-01 00:00:00" has a space, no ISO form.
+	assert.Equal(t, []string{flag, list, minus, nine, offset, ten, zulu}, match(customField(seenAt, presence("set"))))
 }
 
 // An operand the field's type does not read is refused, naming the field.
@@ -342,5 +348,7 @@ func TestCompileRefusesAnOperandTheCustomFieldTypeDoesNotRead(t *testing.T) {
 		require.ErrorIs(t, err, condition.ErrInvalid, name)
 	}
 	_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(score, text("eq", "ten"))))
-	assert.ErrorContains(t, err, `custom field "score"`)
+	assert.EqualError(t, err, `entry 0: custom field "score" of type number reads no operand "ten" of its text test "eq"`)
+	_, err = condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(score, text("neq", "ten"))))
+	assert.EqualError(t, err, `entry 0: custom field "score" of type number reads no operand "ten" of its text test "neq"`)
 }
