@@ -98,6 +98,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.MailboxProvider?>("provider"); }
             set { BackingStore?.Set("provider", value); }
         }
+        /// <summary>Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known</summary>
+        public int? UnconfirmedCount
+        {
+            get { return BackingStore?.Get<int?>("unconfirmedCount"); }
+            set { BackingStore?.Set("unconfirmedCount", value); }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.MailboxProviderFigures"/> and sets the default values.
         /// </summary>
@@ -130,6 +136,7 @@ namespace Sphericon.Generated.Models
                 { "complaintRate", n => { ComplaintRate = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
                 { "delivered", n => { Delivered = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
                 { "provider", n => { Provider = n.GetEnumValue<global::Sphericon.Generated.Models.MailboxProvider>(); } },
+                { "unconfirmedCount", n => { UnconfirmedCount = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -145,6 +152,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("complaintRate", ComplaintRate);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("delivered", Delivered);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.MailboxProvider>("provider", Provider);
+            writer.WriteIntValue("unconfirmedCount", UnconfirmedCount);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

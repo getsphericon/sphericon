@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -184,7 +185,7 @@ func (m *Module) Usage(ctx context.Context, s *ent.Scoped) (map[int64]int, error
 	}
 	err := s.OutboundMessage().Query().
 		Where(
-			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
+			outboundmessage.DeliveryStateIn(handedover.States()...),
 			outboundmessage.SentAtGT(now.Add(-window)),
 			outboundmessage.IntegrationIDNotNil(),
 		).

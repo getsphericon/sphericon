@@ -215,8 +215,6 @@ type Inputs interface {
 	ContactErasureIdentifier(source *externalapi.ContactErasureInput) contacterasure.Identifier
 	// goverter:map TemplateId TemplateID
 	// goverter:map Variables | transactionalVariablesIn
-	// The operation is the Idempotency-Key row's, which the handler sets.
-	// goverter:ignore OperationID
 	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
 	// goverter:map Revision | ifMatchRevision
 	// goverter:context ifMatch

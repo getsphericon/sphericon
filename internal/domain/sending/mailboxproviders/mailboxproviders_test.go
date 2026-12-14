@@ -194,3 +194,18 @@ func TestEveryEventIsInExactlyOneRow(t *testing.T) {
 		fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID, fixtures.EventWayneDeliveredErasedID,
 	}, rows)
 }
+
+// A message whose provider never answered (ADR 0245) is its own figure of its row, and in no rate:
+// Meter's month 21 holds an Unconfirmed email beside three sent ones, all to domains not looked up.
+func TestAnUnconfirmedMessageIsItsOwnFigureAndEntersNoRate(t *testing.T) {
+	env := testhelper.Setup(t)
+	month21 := outboundmessage.IdempotencyKeyHasPrefix("meter:month21-")
+
+	rows, err := mailboxproviders.NewSplit().Of(t.Context(), env.DB.Scoped(fixtures.MeterID), month21)
+
+	require.NoError(t, err)
+	notLookedUp := rows[len(rows)-1]
+	assert.Nil(t, notLookedUp.Provider)
+	assert.Equal(t, 1, notLookedUp.Unconfirmed)
+	assert.Equal(t, 3, notLookedUp.Delivered.Denominator, "the sent emails only: the Broadcast's, the Confirmation request's and the captured one")
+}

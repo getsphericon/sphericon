@@ -104,13 +104,14 @@ public class MailboxProviderFigures implements AdditionalDataHolder, BackedModel
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("bounced", (n) -> { this.setBounced(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("clicked", (n) -> { this.setClicked(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("complainedCount", (n) -> { this.setComplainedCount(n.getIntegerValue()); });
         deserializerMap.put("complaintRate", (n) -> { this.setComplaintRate(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("delivered", (n) -> { this.setDelivered(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("provider", (n) -> { this.setProvider(n.getEnumValue(MailboxProvider::forValue)); });
+        deserializerMap.put("unconfirmedCount", (n) -> { this.setUnconfirmedCount(n.getIntegerValue()); });
         return deserializerMap;
     }
     /**
@@ -120,6 +121,14 @@ public class MailboxProviderFigures implements AdditionalDataHolder, BackedModel
     @jakarta.annotation.Nullable
     public MailboxProvider getProvider() {
         return this.backingStore.get("provider");
+    }
+    /**
+     * Gets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getUnconfirmedCount() {
+        return this.backingStore.get("unconfirmedCount");
     }
     /**
      * Serializes information the current object
@@ -133,6 +142,7 @@ public class MailboxProviderFigures implements AdditionalDataHolder, BackedModel
         writer.writeObjectValue("complaintRate", this.getComplaintRate());
         writer.writeObjectValue("delivered", this.getDelivered());
         writer.writeEnumValue("provider", this.getProvider());
+        writer.writeIntegerValue("unconfirmedCount", this.getUnconfirmedCount());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -191,5 +201,12 @@ public class MailboxProviderFigures implements AdditionalDataHolder, BackedModel
      */
     public void setProvider(@jakarta.annotation.Nullable final MailboxProvider value) {
         this.backingStore.set("provider", value);
+    }
+    /**
+     * Sets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known
+     * @param value Value to set for the unconfirmedCount property.
+     */
+    public void setUnconfirmedCount(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("unconfirmedCount", value);
     }
 }

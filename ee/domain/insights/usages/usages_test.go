@@ -3,7 +3,6 @@ package usages_test
 import (
 	"context"
 	"errors"
-	"fmt"
 	"testing"
 	"time"
 
@@ -17,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -111,8 +109,9 @@ func TestThePeriodIsTheCalendarMonthInUTC(t *testing.T) {
 	assert.Equal(t, feb, usages.PeriodOf(at(2027, time.February, 28, 23)))
 }
 
-// meterPending is the number of pending email messages Meter's fixtures hold, in every month.
-const meterPending = 4
+// meterPending is the number of pending email messages Meter's fixtures hold, in every month: four
+// of the scenarios of the other months, and the two of month 21 (one claimed since, one released).
+const meterPending = 6
 
 func TestEmailsSentCountsOnePerRecipientOverAllSurfacesAndNeverASkippedOrFailedOne(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -294,50 +293,26 @@ func TestRefreshSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 	assert.Empty(t, stored, "Bluth's job stores nothing")
 }
 
-// outbound adds one Outbound message to Meter's month n, in the given state and channel.
-func outbound(t *testing.T, env *testhelper.TestEnv, id int64, kind outboundmessage.Kind, channel channels.Channel, state outboundmessage.DeliveryState, captured bool, when time.Time) {
-	t.Helper()
-	// test writes: the messages of one period, of every channel and surface, are the data under test
-	c := env.DB.Scoped(fixtures.MeterID).OutboundMessage().Create().
-		SetKind(kind).SetIdempotencyKey(fmt.Sprintf("usage-test:%d", id)).
-		SetChannel(channel).SetDeliveryState(state).SetCaptured(captured).SetClaimedAt(when)
-	if state == outboundmessage.DeliveryStateSent {
-		c.SetSentAt(when)
-	}
-	require.NoError(t, c.Exec(t.Context()))
-}
-
+// Meter's month 21 holds a Broadcast email, a Confirmation request email, an SMS, a Telegram message, a
+// captured email, a pending one and an Unconfirmed one (fixtures/outbound_messages.yml).
 func TestEmailsSentCountsOnlyAcceptedNonCapturedEmailConfirmationRequestsIncluded(t *testing.T) {
 	env := testhelper.Setup(t)
-	when := moment(21, 5, 10)
-	sent, pending := outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStatePending
-	outbound(t, env, 9100001, outboundmessage.KindBroadcast, channels.Email, sent, false, when)
-	outbound(t, env, 9100002, outboundmessage.KindConfirmation, channels.Email, sent, false, when)
-	outbound(t, env, 9100003, outboundmessage.KindAutomation, channels.SMS, sent, false, when)
-	outbound(t, env, 9100004, outboundmessage.KindAutomation, channels.Telegram, sent, false, when)
-	outbound(t, env, 9100005, outboundmessage.KindBroadcast, channels.Email, sent, true, when)
-	outbound(t, env, 9100006, outboundmessage.KindBroadcast, channels.Email, pending, false, when)
 
 	lic := testhelper.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, month(20).Add(time.Hour))
 	require.NoError(t, err)
 
 	got := figure(t, env, month(21))
-	assert.EqualValues(t, 2, got.Value, "the Broadcast and the Confirmation request, both email, accepted, not captured")
+	assert.EqualValues(t, 2, got.Value, "the Broadcast and the Confirmation request, both email, accepted, not captured; not the Unconfirmed one")
 }
 
 func TestLiveUsageCountsEveryPendingEmailInFlightWhateverItsClaimTime(t *testing.T) {
 	env := testhelper.Setup(t)
-	pending := outboundmessage.DeliveryStatePending
-	// A released claim carries the Unix epoch as its claim time until the claim moves to a lease end.
-	outbound(t, env, 9100011, outboundmessage.KindBroadcast, channels.Email, pending, false, time.Unix(0, 0).UTC())
-	outbound(t, env, 9100012, outboundmessage.KindBroadcast, channels.Email, pending, false, moment(21, 5, 10))
-	outbound(t, env, 9100013, outboundmessage.KindBroadcast, channels.SMS, pending, false, moment(21, 5, 10))
 
 	lic := testhelper.License(t, licensekey.FeatureStaff)
 	err := refresh(t, env, lic, moment(21, 10, 12))
 	require.NoError(t, err)
 
 	got := figureFor(t, env, fixtures.MeterID, month(21), usages.InFlightSends)
-	assert.EqualValues(t, meterPending+2, got.Value, "the released claim and the old one count, the SMS does not")
+	assert.EqualValues(t, meterPending, got.Value, "the released claim and the pending one count, the pending SMS does not")
 }

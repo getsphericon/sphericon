@@ -352,6 +352,7 @@ union TestSendBroadcastInput {
       bounced: #{ numerator: 5, denominator: 705, rate: 0.007 },
       clicked: #{ numerator: 90, denominator: 705, rate: 0.128 },
       complainedCount: 1,
+      unconfirmedCount: 0,
       complaintRate: null,
     }
   ],

@@ -398,6 +398,7 @@ type Converter interface {
 	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the
 	// provider reports none.
 	// goverter:map Complained ComplainedCount
+	// goverter:map Unconfirmed UnconfirmedCount
 	MailboxProviderFiguresToResource(source mailboxproviders.Figures) siteapi.MailboxProviderFigures
 	MailboxProviderRateToResource(source mailboxproviders.Rate) siteapi.RateTriple
 	// goverter:enum:transform value

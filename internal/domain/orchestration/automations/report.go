@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -357,7 +358,7 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 	err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.AutomationID(id),
-			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed, outboundmessage.DeliveryStateSkipped),
+			outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStateSkipped)...),
 		).
 		GroupBy(outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
 		Aggregate(ent.Count(), aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone")).

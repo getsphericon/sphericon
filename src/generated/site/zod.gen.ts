@@ -2338,6 +2338,7 @@ export const zMailboxProviderFigures = z.object({
   bounced: zRateTriple,
   clicked: zRateTriple,
   complainedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unconfirmedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   complaintRate: zRateTriple.nullable()
 });
 

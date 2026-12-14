@@ -180,7 +180,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		if invalidCredentials(err) {
 			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", messaging.ErrSenderConfiguration, err)
 		}
-		if unanswered(err) {
+		if transportFailed(err) {
 			return messaging.Receipt{}, fmt.Errorf("ses: send: %w", messaging.Ambiguous(err))
 		}
 		return messaging.Receipt{}, fmt.Errorf("ses: send: %w", err)
@@ -211,10 +211,10 @@ func refusalOf(err error) error {
 	return refusals[api.ErrorCode()]
 }
 
-// unanswered is whether err left SES's answer to the request unknown: a transport failure
+// transportFailed is whether err left SES's answer to the request unknown: a transport failure
 // (messaging.Ambiguous) with no HTTP answer behind it. Any answer, a server error too, says what SES
 // did with the request.
-func unanswered(err error) bool {
+func transportFailed(err error) bool {
 	if _, ok := errors.AsType[smithy.APIError](err); ok {
 		return false
 	}
@@ -224,11 +224,11 @@ func unanswered(err error) bool {
 	return errors.Is(messaging.Ambiguous(err), messaging.ErrAmbiguous)
 }
 
-// noRetryOnUnanswered refuses a retry of a request SES may have taken: the SDK's own retry of a
+// noRetryOnTransportFailure refuses a retry of a request SES may have taken: the SDK's own retry of a
 // timeout or a broken connection would send the message again, and the error reaches the Outbound
 // send, which ends the message Unconfirmed (ADR 0245). Any other error is left to the SDK.
-func noRetryOnUnanswered(err error) aws.Ternary {
-	if unanswered(err) {
+func noRetryOnTransportFailure(err error) aws.Ternary {
+	if transportFailed(err) {
 		return aws.FalseTernary
 	}
 	return aws.UnknownTernary
@@ -376,7 +376,7 @@ func (s *sender) client() *sesv2.Client {
 		// errors reach our Deferral path immediately (ADR 0023).
 		o.Retryables = slices.Insert(o.Retryables, 0,
 			retry.IsErrorRetryable(retry.IsErrorRetryableFunc(noRetryOnThrottle)),
-			retry.IsErrorRetryable(retry.IsErrorRetryableFunc(noRetryOnUnanswered)))
+			retry.IsErrorRetryable(retry.IsErrorRetryableFunc(noRetryOnTransportFailure)))
 	})
 	opts := sesv2.Options{
 		Region:        s.cfg.Region,

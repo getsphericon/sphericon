@@ -5,13 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/kernel/operation"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
+	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -63,9 +64,6 @@ type TransactionalResult struct {
 // TransactionalRequest is one Transactional send (GLOSSARY, ADR 0005). Variables are raw JSON
 // values, decoded here to their natural Go types so merge tags like {{ amount }} render correctly.
 type TransactionalRequest struct {
-	// OperationID is the Idempotency-Key row the request runs under (zero: none); a retry of one
-	// operation finds the message its first attempt made.
-	OperationID int64
 	TemplateID  int64
 	Destination string
 	Variables   map[string]json.RawMessage
@@ -80,10 +78,6 @@ type TransactionalRequest struct {
 // and the send record (ADR 0015). Its result is closed: a Transactional request is never rate
 // limited or deferred (ADR 0023), so a Deferral that comes back is an ErrTransactionalInvariant.
 func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req TransactionalRequest) (TransactionalResult, error) {
-	// A request under an Idempotency-Key is that key row's one send (ADR 0245): a retry finds its message.
-	if req.OperationID == 0 {
-		req.OperationID = operation.FromContext(ctx)
-	}
 	dest := destination(req.Destination)
 	if dest == "" {
 		return TransactionalResult{}, ErrTransactionalEmptyDestination
@@ -111,9 +105,10 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		return TransactionalResult{}, err
 	}
 
-	// A request of an operation is that operation's one message (ADR 0245); without one it is its own send.
+	// A request under an Idempotency-Key is that key row's one message, found again by a retry (ADR
+	// 0245); without one it is its own send. The key row's id comes in the context (operation).
 	res, err := m.Send(ctx, s, Transactional(TransactionalMessage{
-		OperationID: req.OperationID,
+		OperationID: operation.FromContext(ctx),
 		Destination: dest,
 		ContactID:   contactID,
 		TemplateID:  req.TemplateID,
@@ -142,7 +137,8 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	case Failed:
 		return TransactionalResult{}, emailrender.InvalidContent("", res.Failure)
 	case Held:
-		return TransactionalResult{}, ErrHeld.With(HoldDetail(res.Hold))
+		// A Hold is reversible: its answer is not kept under an Idempotency-Key, so a retry sends once it lifts (ADR 0245).
+		return TransactionalResult{}, retryable.Mark(ErrHeld.With(HoldDetail(res.Hold)))
 	default:
 		// Deferral, and Refused (a Test send's outcome): a Transactional request is neither
 		// reserved against the Provider limit nor a Test send.

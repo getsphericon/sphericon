@@ -1143,7 +1143,6 @@ func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput, contex
 func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmailInput) outboundmessages.TransactionalRequest {
 	var outboundmessagesTransactionalRequest outboundmessages.TransactionalRequest
 	if source != nil {
-		// outboundmessagesTransactionalRequest.OperationID: ignore
 		outboundmessagesTransactionalRequest.TemplateID = EntityKey((*source).TemplateId)
 		outboundmessagesTransactionalRequest.Destination = string((*source).Destination)
 		outboundmessagesTransactionalRequest.Variables = transactionalVariablesIn((*source).Variables)

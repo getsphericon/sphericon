@@ -42,6 +42,11 @@ function SmsReport() {
             previous={previous.sent}
           />
           <PeriodStatCard
+            label={t(($) => $.analytics.report.unconfirmed)}
+            current={current.unconfirmed}
+            previous={previous.unconfirmed}
+          />
+          <PeriodStatCard
             label={t(($) => $.analytics.sms.delivered)}
             current={current.delivered}
             previous={previous.delivered}

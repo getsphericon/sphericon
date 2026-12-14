@@ -92,6 +92,7 @@ function StepFigures({
               )}
               <Table.Th>{t(($) => $.automations.stepFigures.step)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.sent)}</Table.Th>
+              <Table.Th>{t(($) => $.automations.stepFigures.unconfirmed)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.skipped)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.waiting)}</Table.Th>
               <Table.Th>{t(($) => $.messageRevenue.perRecipient)}</Table.Th>
@@ -112,6 +113,7 @@ function StepFigures({
                     </Text>
                   )}
                 </Table.Td>
+                <Table.Td>{formatNumber(figures.unconfirmed)}</Table.Td>
                 <Table.Td>
                   {formatNumber(figures.skipped)}
                   <OutcomeLines skippedByReason={figures.skippedByReason} />

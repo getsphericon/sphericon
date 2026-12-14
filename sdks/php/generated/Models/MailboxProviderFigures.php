@@ -131,6 +131,7 @@ class MailboxProviderFigures implements AdditionalDataHolder, BackedModel, Parsa
             'complaintRate' => fn(ParseNode $n) => $o->setComplaintRate($n->getObjectValue([RateTriple::class, 'createFromDiscriminatorValue'])),
             'delivered' => fn(ParseNode $n) => $o->setDelivered($n->getObjectValue([RateTriple::class, 'createFromDiscriminatorValue'])),
             'provider' => fn(ParseNode $n) => $o->setProvider($n->getEnumValue(MailboxProvider::class)),
+            'unconfirmedCount' => fn(ParseNode $n) => $o->setUnconfirmedCount($n->getIntegerValue()),
         ];
     }
 
@@ -147,6 +148,18 @@ class MailboxProviderFigures implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
+     * Gets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known
+     * @return int|null
+    */
+    public function getUnconfirmedCount(): ?int {
+        $val = $this->getBackingStore()->get('unconfirmedCount');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'unconfirmedCount'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -157,6 +170,7 @@ class MailboxProviderFigures implements AdditionalDataHolder, BackedModel, Parsa
         $writer->writeObjectValue('complaintRate', $this->getComplaintRate());
         $writer->writeObjectValue('delivered', $this->getDelivered());
         $writer->writeEnumValue('provider', $this->getProvider());
+        $writer->writeIntegerValue('unconfirmedCount', $this->getUnconfirmedCount());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -222,6 +236,14 @@ class MailboxProviderFigures implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function setProvider(?MailboxProvider $value): void {
         $this->getBackingStore()->set('provider', $value);
+    }
+
+    /**
+     * Sets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known
+     * @param int|null $value Value to set for the unconfirmedCount property.
+    */
+    public function setUnconfirmedCount(?int $value): void {
+        $this->getBackingStore()->set('unconfirmedCount', $value);
     }
 
 }

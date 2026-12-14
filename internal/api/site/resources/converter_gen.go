@@ -3473,6 +3473,7 @@ func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders
 	siteapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
 	siteapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
 	siteapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
+	siteapiMailboxProviderFigures.UnconfirmedCount = count(source.Unconfirmed)
 	siteapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
 	return siteapiMailboxProviderFigures
 }

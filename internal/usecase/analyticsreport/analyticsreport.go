@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -106,7 +107,7 @@ func sentIn(since, until time.Time) predicate.OutboundMessage {
 // handed over.
 func handedOverIn(since, until time.Time) predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
+		outboundmessage.DeliveryStateIn(handedover.States()...),
 		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
 	)
 }

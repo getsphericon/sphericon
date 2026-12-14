@@ -67,6 +67,12 @@ export function MailboxProviderTable({
             cell: ({ row: { original: row } }) => formatNumber(row.delivered.denominator),
           },
           {
+            id: 'unconfirmedCount',
+            header: t(($) => $.mailboxProviders.columns.unconfirmed),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => formatNumber(row.unconfirmedCount),
+          },
+          {
             id: 'delivered',
             header: t(($) => $.mailboxProviders.columns.delivered),
             meta: { align: 'end' },

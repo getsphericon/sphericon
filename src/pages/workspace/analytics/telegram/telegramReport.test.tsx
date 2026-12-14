@@ -19,7 +19,7 @@ const period: SiteAnalyticsTelegramPeriod = {
   from: '2026-10-25',
   to: '2026-10-31',
   sent: 860,
-  unconfirmed: 0,
+  unconfirmed: 3,
   surfaces: { broadcast: 700, automation: 150, transactional: 10 },
   cohort: { tracked: 800, clicked: 96, untracked: 50, clickRate: 0.12 },
   unsubscribed: 9,
@@ -40,6 +40,9 @@ test("shows Telegram's figures, each with the previous period, and says it repor
   await expect.element(sent.getByText('860', { exact: true })).toBeVisible()
   await expectAccessible()
   await expect.element(sent.getByText(/Previous 7 days: 640/)).toBeVisible()
+  await expect
+    .element(screen.getByRole('article', { name: 'Unconfirmed' }).getByText('3', { exact: true }))
+    .toBeVisible()
   await expect
     .element(screen.getByRole('article', { name: 'Click rate' }).getByText('12%'))
     .toBeVisible()

@@ -406,23 +406,33 @@ func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.
 }
 
 // handOver records, in a write of its own that commits before the provider is called, that the
-// attempt hands the message over (ADR 0245). A lost fence means the claim was taken over meanwhile.
-func (m *Module) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) error {
-	n, err := s.OutboundMessage().Update().Where(ownsClaim(msg)...).SetHandedOverAt(m.claimTime()).Save(ctx)
-	if err != nil {
-		return fmt.Errorf("outbound: record the hand-over of message %d: %w", msg.ID, err)
+// attempt hands the message over (ADR 0245), with the Integration it goes through, so an Unconfirmed
+// message counts against that Integration's Provider limit as a Sent one does. A lost fence means the
+// claim was taken over meanwhile.
+func (m *Module) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, g gateResult) error {
+	return moveOrStale(ctx, s, msg, triggerHandOver, func(u *ent.OutboundMessageScopedUpdate) {
+		u.SetHandedOverAt(m.claimTime())
+		if id := integrationIDOf(g); id != 0 {
+			u.SetIntegrationID(id)
+		}
+	})
+}
+
+// integrationIDOf is the id of the Integration a send goes through, 0 for a sender with no
+// Integration row.
+func integrationIDOf(g gateResult) int64 {
+	if g.route.Integration == nil {
+		return 0
 	}
-	if n == 0 {
-		return ErrInProgress
-	}
-	return nil
+	return g.route.Integration.ID
 }
 
 // unmark clears the hand-over mark of a claim whose provider call was refused for good: nothing
 // reached the provider, so the claim may be dropped or retried. Best effort, as release is: a mark
 // left behind ends the claim Unconfirmed when its lease runs out.
 func (m *Module) unmark(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
-	if _, err := s.OutboundMessage().Update().Where(ownsClaim(msg)...).ClearHandedOverAt().Save(ctx); err != nil {
+	err := move(ctx, s, msg, claimFence(msg), triggerUnmark, func(u *ent.OutboundMessageScopedUpdate) { u.ClearHandedOverAt() })
+	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		slog.WarnContext(ctx, "outbound: clear the hand-over failed", "message_id", msg.ID, "err", err)
 	}
 }
@@ -504,18 +514,22 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 	if m.leaseLive(existing) {
 		return nil, ErrInProgress
 	}
-	u := s.OutboundMessage().Update().
-		Where(ownsClaim(existing)...).
-		AddAttempt(1).
-		SetLeaseEndsAt(m.leaseEnd())
-	req.Waited.restamp(u)
-	u.SetWindowZones(windowZones(req.window))
-	n, err := u.Save(ctx)
+	// The fence holds in the write itself, not only in what was read: a slow holder may have written
+	// its hand-over since, and a claim handed over is never taken over to be sent again.
+	fence := append(claimFence(existing),
+		outboundmessage.HandedOverAtIsNil(),
+		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
+	)
+	err := move(ctx, s, existing, fence, triggerTakeOver, func(u *ent.OutboundMessageScopedUpdate) {
+		u.AddAttempt(1).SetLeaseEndsAt(m.leaseEnd())
+		req.Waited.restamp(u)
+		u.SetWindowZones(windowZones(req.window))
+	})
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return nil, ErrInProgress
+	}
 	if err != nil {
 		return nil, err
-	}
-	if n == 0 {
-		return nil, ErrInProgress
 	}
 	return s.OutboundMessage().Get(ctx, existing.ID)
 }
@@ -546,11 +560,10 @@ func claimFence(msg *ent.OutboundMessage) []predicate.OutboundMessage {
 // returned), clearing the hand-over mark with the lease, so the next attempt may retry immediately instead of waiting out the
 // lease. Best effort: if it fails, the lease expires on its own.
 func (m *Module) release(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
-	if _, err := s.OutboundMessage().Update().
-		Where(ownsClaim(msg)...).
-		ClearLeaseEndsAt().
-		ClearHandedOverAt().
-		Save(ctx); err != nil {
+	err := move(ctx, s, msg, claimFence(msg), triggerRelease, func(u *ent.OutboundMessageScopedUpdate) {
+		u.ClearLeaseEndsAt().ClearHandedOverAt()
+	})
+	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		slog.WarnContext(ctx, "outbound: release claim failed", "message_id", msg.ID, "err", err)
 	}
 }

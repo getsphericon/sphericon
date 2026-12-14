@@ -8443,6 +8443,10 @@ export type MailboxProviderFigures = {
    */
   complainedCount: number;
   /**
+   * Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known
+   */
+  unconfirmedCount: number;
+  /**
    * Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0
    */
   complaintRate: RateTriple | null;

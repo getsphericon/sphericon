@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -83,10 +84,10 @@ func TestSendTransactionalWithoutAnOperationIsItsOwnSendEveryCall(t *testing.T) 
 // (ADR 0245): the same Message, one provider call, and the key is the row's id, never the client's.
 func TestSendTransactionalOfAnOperationFindsTheMessageItsFirstAttemptMade(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	ctx := operation.With(t.Context(), 41)
 	m := newModule(env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com", OperationID: 41}
+	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com"}
 
 	first, err := m.SendTransactional(ctx, acme, req)
 	require.NoError(t, err)
@@ -102,9 +103,9 @@ func TestSendTransactionalOfAnOperationFindsTheMessageItsFirstAttemptMade(t *tes
 // A retry that meets a live claim is refused as a key still in use: the first attempt is sending.
 func TestSendTransactionalOfAnOperationWhoseClaimIsLiveIsInUse(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	ctx := operation.With(t.Context(), 42)
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com", OperationID: 42}
+	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com"}
 	var m *outboundmessages.Module
 	var retryErr error
 	s := &reentrantSender{EmailSender: env.CustomerMail}

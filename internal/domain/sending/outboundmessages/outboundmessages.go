@@ -638,12 +638,11 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	// The hand-over is recorded in a write of its own, committed before the provider is called and
 	// after every gate: a lease that runs out on a marked claim is never taken over and sent (ADR
 	// 0245).
-	if err := m.handOver(ctx, s, msg); err != nil {
+	if err := m.handOver(ctx, s, msg, g); err != nil {
 		return Result{}, err
 	}
 	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
-	first, stopped, skip, unanswered, err := m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg)
-	return m.settle(ctx, s, req, msg, g, rendered, delivery{first: first, stopped: stopped, skip: skip, unanswered: unanswered, err: err})
+	return m.settle(ctx, s, req, msg, g, rendered, m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg))
 }
 
 // delivery is what the provider handoff of a send came to: the target that took it, a Held or a
@@ -670,6 +669,11 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *en
 		if ce, ok := errors.AsType[contentError](err); ok {
 			// The provider refused the message itself, as it will on every attempt.
 			return m.fail(ctx, s, msg, ce.Error())
+		}
+		if first != nil || unanswered {
+			// A target may have taken the message, and the claim stays handed over: releasing it would
+			// let a retry send the message again. Its lease running out ends it Unconfirmed.
+			return Result{}, err
 		}
 		m.release(ctx, s, msg)
 		return Result{}, err
@@ -789,8 +793,9 @@ func (m *Module) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request
 // with the first refusal's description when none took it and one refused. A target whose answer never
 // came (messaging.ErrAmbiguous) is neither: unanswered says one such was met, and the message is
 // Unconfirmed when none took it (ADR 0245).
-func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, req Request, rendered any, targets []target, origin messaging.Origin, msg *ent.OutboundMessage) (first *accepted, stopped *Result, skip skipreason.Reason, unanswered bool, err error) {
+func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, req Request, rendered any, targets []target, origin messaging.Origin, msg *ent.OutboundMessage) delivery {
 	messageID := msg.ID
+	var d delivery
 	var refused *chatRefusedError
 	for i, t := range targets {
 		if i > 0 {
@@ -800,33 +805,35 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 		receipt, err := g.route.Sender.send(ctx, g.as, rendered, t, origin)
 		err = g.route.Sender.classify(err)
 		if err == nil {
-			if first == nil {
-				first = &accepted{to: t, receipt: receipt}
+			if d.first == nil {
+				d.first = &accepted{to: t, receipt: receipt}
 			}
 			continue
 		}
 		if errors.Is(err, messaging.ErrAmbiguous) {
 			// The request may have reached the provider: the target is neither taken nor refused. The
 			// message goes on to the others, and is Unconfirmed when none takes it.
-			unanswered = true
+			d.unanswered = true
 			slog.WarnContext(ctx, "outbound: a target's answer never came", "message_id", messageID, "err", err)
 			continue
 		}
 		if _, stopped := errors.AsType[optedOutError](err); stopped {
 			if err := m.recordOptedOut(ctx, s, ch, g, msg, t); err != nil {
-				return first, nil, skip, unanswered, err
+				d.err = err
+				return d
 			}
 			// The person's opt-out outweighs a dropped target's reason.
-			skip = skipreason.UnsubscribedEverything
+			d.skip = skipreason.UnsubscribedEverything
 			continue
 		}
 		if _, gone := errors.AsType[unreachableError](err); gone {
 			reason, err := m.dropTarget(ctx, s, ch, req, g, t, messageID)
 			if err != nil {
-				return first, nil, skip, unanswered, err
+				d.err = err
+				return d
 			}
-			if skip == "" {
-				skip = reason
+			if d.skip == "" {
+				d.skip = reason
 			}
 			continue
 		}
@@ -836,28 +843,28 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 			}
 			continue
 		}
-		if first != nil {
+		if d.first != nil {
 			slog.WarnContext(ctx, "outbound: a target did not take the message", "message_id", messageID, "err", err)
 			continue
 		}
-		if unanswered {
+		if d.unanswered {
 			// An earlier target may have taken the message: whatever this one says, the message is
 			// not released to be sent again.
 			slog.WarnContext(ctx, "outbound: a target did not take the message after an unanswered one", "message_id", messageID, "err", err)
 			continue
 		}
 		if stop, serr := m.stopOf(ctx, s, g, req, err); stop != nil || serr != nil {
-			return nil, stop, skip, unanswered, serr
+			return delivery{stopped: stop, skip: d.skip, err: serr}
 		}
 		if isContentError(err) {
-			return nil, nil, skip, unanswered, err
+			return delivery{skip: d.skip, err: err}
 		}
-		return nil, nil, skip, unanswered, fmt.Errorf("outbound: send to %s: %w", t.dest, err)
+		return delivery{skip: d.skip, err: fmt.Errorf("outbound: send to %s: %w", t.dest, err)}
 	}
-	if first == nil && refused != nil && !unanswered {
-		return nil, nil, skip, unanswered, contentError{errors.New(refused.description)}
+	if d.first == nil && refused != nil && !d.unanswered {
+		d.err = contentError{errors.New(refused.description)}
 	}
-	return first, nil, skip, unanswered, nil
+	return d
 }
 
 // stopOf is the Held or Deferral Result a provider's refusal of the first send means, nil when it
@@ -1279,10 +1286,7 @@ func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
 // the Event DedupID make a retry safe.
 func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
 	now := m.now()
-	var integrationID int64
-	if g.route.Integration != nil {
-		integrationID = g.route.Integration.ID
-	}
+	integrationID := integrationIDOf(g)
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)

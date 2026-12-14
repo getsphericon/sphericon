@@ -9,7 +9,6 @@ import (
 	"maps"
 	"net/http"
 	"strings"
-	"sync/atomic"
 
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
+	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 )
 
 // idempotencyHeader is the request header of a key (ADR 0222, the IETF httpapi draft). A replay
@@ -99,14 +99,13 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	}
 	req := idempotencykeys.Request{TokenID: auth.GetTokenAuth(ctx).TokenID, Key: key, Hash: RequestHash(op, r, body)}
 	outcome, err := i.Keys.Run(ctx, auth.TokenScoped(ctx), req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
-		var freed atomic.Bool
-		ctx = context.WithValue(ctx, freeKeyContext{}, &freed)
+		ctx, retryable := retryable.WithRecorder(ctx)
 		var written bytes.Buffer
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 		ww.Tee(&written)
 		next.ServeHTTP(ww, r.WithContext(ctx))
 		answer, keep := answerOf(ww, written.Bytes())
-		return answer, keep && !freed.Load()
+		return answer, keep && !retryable.Load()
 	})
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
@@ -114,16 +113,6 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	}
 	if outcome.Replayed {
 		replay(w, outcome.Answer)
-	}
-}
-
-type freeKeyContext struct{}
-
-// freeKey tells the Idempotency middleware, when the request runs under a key, that its answer is
-// not to be kept: a handler calls it for an answer a retry may change (a Hold, ADR 0245).
-func freeKey(ctx context.Context) {
-	if freed, ok := ctx.Value(freeKeyContext{}).(*atomic.Bool); ok {
-		freed.Store(true)
 	}
 }
 
