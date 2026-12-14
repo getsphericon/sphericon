@@ -20,7 +20,7 @@ func TestAccountEmail(t *testing.T) {
 		"grace.hopper+news@mail.example.co.uk":   true,
 		"o'brien@example.com":                    true,
 		"a_@example.com":                         true,
-		"user@xn--e1afmkfd.xn--p1ai":             true,
+		"user@xn--bcher-kva.de":             true,
 		"user@sub-domain.example.com":            true,
 		strings.Repeat("a", 64) + "@example.com": true,
 
@@ -74,7 +74,7 @@ func TestPasswordLength(t *testing.T) {
 }
 
 func FuzzAccountEmail(f *testing.F) {
-	for _, seed := range []string{"grace@example.com", "fdsadsf@fdsa", "a@b c", `"a"@example.com`, "user@xn--p1ai.xn--p1ai", ""} {
+	for _, seed := range []string{"grace@example.com", "fdsadsf@fdsa", "a@b c", `"a"@example.com`, "user@xn--caf-dma.xn--bcher-kva", ""} {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, s string) {

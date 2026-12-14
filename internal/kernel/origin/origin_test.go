@@ -16,7 +16,7 @@ func TestParseKeepsTheSchemeAndHostOnly(t *testing.T) {
 		"http://localhost:3000":         "http://localhost:3000",
 		"HTTPS://[::1]:8443":            "https://[::1]:8443",
 		"https://sphericon.localhost./": "https://sphericon.localhost.",
-		"https://Пример.рф":             "https://xn--e1afmkfd.xn--p1ai",
+		"https://Bücher.de":             "https://xn--bcher-kva.de",
 		"https://bücher.example:8443/":  "https://xn--bcher-kva.example:8443",
 	}
 	for raw, want := range cases {

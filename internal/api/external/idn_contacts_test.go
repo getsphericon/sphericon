@@ -24,10 +24,10 @@ func TestExternalAContactOnAnInternationalizedDomainIsOneContactWhicheverFormIsT
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	_, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Anna@пример.рф")}, externalapi.ContactsCreateParams{})
+	_, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Anna@bücher.de")}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	_, err = c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
-		Email:     externalapi.NewOptNilEmailAddress("anna@xn--e1afmkfd.xn--p1ai"),
+		Email:     externalapi.NewOptNilEmailAddress("anna@xn--bcher-kva.de"),
 		FirstName: externalapi.NewOptNilString("Anna"),
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
@@ -36,7 +36,7 @@ func TestExternalAContactOnAnInternationalizedDomainIsOneContactWhicheverFormIsT
 	require.NoError(t, err)
 	emails := lo.Map(rows, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email).String() })
 	firstNames := lo.Map(rows, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.FirstName) })
-	assert.Equal(t, []string{"anna@xn--e1afmkfd.xn--p1ai"}, emails)
+	assert.Equal(t, []string{"anna@xn--bcher-kva.de"}, emails)
 	assert.Equal(t, []string{"Anna"}, firstNames)
 }
 
@@ -46,10 +46,10 @@ func TestExternalAnOptOutHoldsWhicheverFormOfTheAddressIsSentTo(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeSuppressionsWrite)
 
-	_, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "Anna@пример.рф"}, externalapi.UnsubscribesCreateParams{})
+	_, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "Anna@bücher.de"}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
-	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "anna@xn--e1afmkfd.xn--p1ai", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "anna@xn--bcher-kva.de", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.False(t, verdict.Eligible)
 }

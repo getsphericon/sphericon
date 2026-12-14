@@ -82,22 +82,11 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 
 // The host of an http Action a Rule's draft adds reaches an agent wrapped as data, used by HTTP,
 // and nothing of its URL past the host does: the path and query may carry a secret. Fixture: Acme's
-// "Execute HTTP actions", live with an http Action and no draft.
+// "Notify the CRM", live with an http Action to hooks.example.com, its draft adding one to
+// crm.shopfront.io.
 func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	id := int64(fixtures.RuleHTTPExecutionID)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read, err := owner.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
-	require.NoError(t, err)
-	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
-	edit.Actions = []siteapi.SiteRuleActionEdit{{
-		Type: siteapi.RuleActionTypeHTTP, AutomationId: siteapi.NilEntityId{Null: true}, Body: "{}",
-		URL: "https://crm.shopfront.io/hooks/contacts?token=s3cret", Headers: []siteapi.SiteRuleHttpHeaderInput{},
-	}}
-	// test writes: the Rule draft with an added http Action is the write whose agent read the test checks
-	_, err = owner.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
-	require.NoError(t, err)
+	id := int64(fixtures.RuleHTTPDraftReviewID)
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 
 	res := call(t, s, "rules_review", map[string]any{"id": testhelper.ID(id)})

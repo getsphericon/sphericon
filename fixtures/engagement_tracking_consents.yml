@@ -416,3 +416,38 @@
   workspace_id: 1050000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqConsentDenied: its reader refused tracking. SqConsentGranted: its reader agreed to it under the dont_track default.
+- id: 1060030
+  channel: email
+  destination: reader@sqconsentdenied.test
+  state: denied
+  provenance: manual
+  workspace_id: 1060030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032
+  channel: email
+  destination: reader@sqconsentgranted.test
+  state: granted
+  provenance: manual
+  workspace_id: 1060032
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackSms: Tess's phone refused tracking, stored in its normalized form (condition tracking_test).
+- id: 1070001
+  channel: sms
+  destination: '+14155550810'
+  state: denied
+  provenance: imported
+  workspace_id: 998130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reborn: the refusal of ContactRebornAgain's number, recorded before its first Contact was erased.
+- id: 1070002
+  channel: sms
+  destination: '+14155550830'
+  state: denied
+  provenance: manual
+  workspace_id: 1070011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

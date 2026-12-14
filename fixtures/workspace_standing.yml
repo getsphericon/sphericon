@@ -1362,3 +1362,35 @@
   workspace_id: 1050100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqIdn.
+- id: 1060000
+  workspace_id: 1060000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqLinkId, SqConsentDenied, SqConsentDontTrack, SqConsentGranted.
+- id: 1060020
+  workspace_id: 1060020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060030
+  workspace_id: 1060030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031
+  workspace_id: 1060031
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032
+  workspace_id: 1060032
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Declared.
+- id: 1070010
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reborn.
+- id: 1070011
+  workspace_id: 1070011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -10,9 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -99,24 +97,18 @@ func TestOnlyARecordedRefusalIsRefusedWhateverTheDefault(t *testing.T) {
 
 // A number's refusal outlives the Erasure of the Contact whose phone it was, kept by the number's
 // hash: for a Contact made again with the number, one Destination's answer and the SQL form agree
-// that it is not tracked. Initech's ContactRefuser refused tracking of its number.
+// that it is not tracked. Reborn's ContactRebornAgain holds the number of an erased Contact that
+// refused tracking of it.
 func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	number := fixtures.ContactRefuserPhone
-	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
-	// test writes: the Contact erasure is the operation under test: the refusal of the number must outlive it
-	erased := eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactRefuserID)})
-	require.NoError(t, erased)
-	// test writes: the Contact made again with the number is what the refusal must still hold for: the SQL form and the destination's answer are compared on it
-	again, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsWrite)).ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	s := env.DB.Scoped(fixtures.InitechID)
+	number := fixtures.ContactRebornAgainPhone
+	s := env.DB.Scoped(fixtures.RebornID)
 
 	one, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, s, channels.SMS, number)
 	require.NoError(t, err)
 	untracked, err := s.Contact().Query().
-		Where(contact.ID(testhelper.Key(again.Response.ID)), predicate.Contact(engagementtracking.UntrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
+		Where(contact.ID(fixtures.ContactRebornAgainID), predicate.Contact(engagementtracking.UntrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
 		Exist(ctx)
 	require.NoError(t, err)
 

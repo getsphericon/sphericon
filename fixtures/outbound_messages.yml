@@ -9084,3 +9084,44 @@
   workspace_id: 1050000
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# SqLinkId: the reader's tracked email, one that went out untracked and one whose tracking was withdrawn, sent an hour ago.
+- id: 1060020 # fixture: OutboundMessageSqLinkIdTracked
+  kind: transactional
+  idempotency_key: 'transactional:sqlinkid:1060020'
+  channel: email
+  destination: reader@sqlinkid.test
+  contact_id: 1060020
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1060020
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1060021 # fixture: OutboundMessageSqLinkIdUntracked
+  kind: transactional
+  idempotency_key: 'transactional:sqlinkid:1060021'
+  channel: email
+  destination: reader@sqlinkid.test
+  contact_id: 1060020
+  delivery_state: sent
+  tracked: false
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1060020
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1060022 # fixture: OutboundMessageSqLinkIdWithdrawn
+  kind: transactional
+  idempotency_key: 'transactional:sqlinkid:1060022'
+  channel: email
+  destination: reader@sqlinkid.test
+  contact_id: 1060020
+  delivery_state: sent
+  tracked: true
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1060020
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

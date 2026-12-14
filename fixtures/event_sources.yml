@@ -11,7 +11,8 @@
 # Stark's two Event sources (ADR 0236), the doors the intake tests post through; Stark's Contacts
 # are the ones the contacts module tests change, kept off Acme and Globex so their audiences and
 # counts stay as they are. The Keys are omes_starksegment_<secret> and omes_starkrudders_<secret>,
-# each secret 40 characters.
+# each secret 40 characters. The RudderStack one is declared server-only, the Segment one is not
+# (identify_test reads the difference).
 - id: 2 # fixture: EventSourceStarkSegment
   platform: segment
   key_prefix: starksegment
@@ -23,6 +24,7 @@
   platform: rudderstack
   key_prefix: starkrudders
   key_hash: '{{secretHash "stark-rudderstack-secret-000000000000000"}}'
+  server_only: true
   workspace_id: 87
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

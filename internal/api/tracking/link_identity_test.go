@@ -10,9 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -22,32 +20,15 @@ import (
 // the redirect adds it exactly when the click is recorded, the Workspace has turned it on, the
 // destination is https on a listed host and the message went out less than 7 days ago.
 
-// readerSite is the host of the Globex reader's link (readerLink).
-const readerSite = "dest.test"
-
 // linkIdentityParam is the query parameter the token travels in: the name the tracker reads
 // (packages/analytics), written out so a rename on either side fails here.
 const linkIdentityParam = "sph_lit"
 
-// turnOnLinkIdentity turns Link identity tokens on for hosts, as the Workspace's Owner does.
-func turnOnLinkIdentity(t *testing.T, env *testhelper.TestEnv, ownerEmail string, workspace siteapi.EntityId, hosts ...string) {
-	t.Helper()
-	listed := make([]siteapi.LinkIdentityHost, 0, len(hosts))
-	for _, h := range hosts {
-		listed = append(listed, siteapi.LinkIdentityHost(h))
-	}
-	// test writes: turning Link identity on is the operation under test of the tokens in the sent mail
-	_, err := env.SiteActor(t, ownerEmail).SiteWorkspacesSetLinkIdentity(t.Context(), &siteapi.SiteSetLinkIdentityInput{
-		LinkIdentityEnabled: true, LinkIdentityHosts: listed,
-	}, siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: workspace})
-	require.NoError(t, err)
-}
-
-// readerClickTo is the click path of a link to dest in the message the Globex reader was sent.
+// readerClickTo is the click path of a link to dest in the tracked message of the SqLinkId Workspace
+// (Link identity on for dest.test), which went to its reader an hour ago.
 func readerClickTo(t *testing.T, env *testhelper.TestEnv, dest string) string {
 	t.Helper()
-	id := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactGlobexReaderEmail), outboundmessage.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).OnlyIDX(t.Context())
-	return clickPathTo(t, env, id, dest)
+	return clickPathTo(t, env, fixtures.OutboundMessageSqLinkIdTrackedID, dest)
 }
 
 // splitToken parses a redirect's Location into the destination without the token and the token.
@@ -64,10 +45,8 @@ func splitToken(t *testing.T, location string) (dest, token string) {
 // Contact in the Workspace.
 func TestAClickToAListedSiteCarriesTheRecipientsLinkIdentityToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	html := sendToReader(t, env)
 
-	click := capturedClick.FindString(html)
+	click := readerClickTo(t, env, readerLink)
 	followed := trackingGet(t, env, click)
 
 	require.Equal(t, http.StatusFound, followed.Code)
@@ -75,14 +54,12 @@ func TestAClickToAListedSiteCarriesTheRecipientsLinkIdentityToken(t *testing.T) 
 	assert.Equal(t, readerLink, dest)
 	got, err := env.Tracker.DecodeLinkIdentity(token)
 	require.NoError(t, err)
-	assert.Equal(t, messagetoken.LinkIdentity{WorkspaceID: fixtures.GlobexID, ContactID: fixtures.ContactGlobexReaderID}, got)
+	assert.Equal(t, messagetoken.LinkIdentity{WorkspaceID: fixtures.SqLinkIdID, ContactID: fixtures.ContactSqLinkIdReaderID}, got)
 }
 
 // The token joins the destination's own query and leaves its fragment where it is.
 func TestTheTokenKeepsTheDestinationsQueryAndFragment(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	sendToReader(t, env)
 
 	click := readerClickTo(t, env, "https://dest.test/a?utm_source=mail&q=a%20b#top")
 	followed := trackingGet(t, env, click)
@@ -95,8 +72,6 @@ func TestTheTokenKeepsTheDestinationsQueryAndFragment(t *testing.T) {
 // A machine's click gets it too: the tracker keeps a scanner out on the site.
 func TestAMachinesClickCarriesTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	sendToReader(t, env)
 
 	click := readerClickTo(t, env, readerLink)
 	followed := hit(t, env, click, scannerUA, personAddr)
@@ -108,25 +83,23 @@ func TestAMachinesClickCarriesTheToken(t *testing.T) {
 // A Short tracked link of an SMS or a Telegram message carries it as an email's link does.
 func TestAShortTrackedLinkCarriesTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "example.com")
 
-	short := env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID)
+	short := env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkSqLinkIdID)
 	followed := trackingGet(t, env, "/c/"+short.Token)
 
 	require.Equal(t, http.StatusFound, followed.Code)
 	dest, token := splitToken(t, followed.Header().Get("Location"))
-	assert.Equal(t, fixtures.TrackedLinkAcmeURL, dest)
+	assert.Equal(t, fixtures.TrackedLinkSqLinkIdURL, dest)
 	got, err := env.Tracker.DecodeLinkIdentity(token)
 	require.NoError(t, err)
-	assert.Equal(t, messagetoken.LinkIdentity{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID}, got)
+	assert.Equal(t, messagetoken.LinkIdentity{WorkspaceID: fixtures.SqLinkIdID, ContactID: fixtures.ContactSqLinkIdReaderID}, got)
 }
 
 // Switched off, no link carries it.
 func TestWithLinkIdentityOffNoClickCarriesTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	html := sendToReader(t, env)
 
-	click := capturedClick.FindString(html)
+	click := clickPathTo(t, env, fixtures.OutboundMessageGlobexAutomationCapturedID, readerLink)
 	followed := trackingGet(t, env, click)
 
 	assert.Equal(t, readerLink, followed.Header().Get("Location"))
@@ -135,8 +108,6 @@ func TestWithLinkIdentityOffNoClickCarriesTheToken(t *testing.T) {
 // A link to a site off the list, or to a listed site over plain http, redirects without it.
 func TestOnlyAnHTTPSLinkToAListedSiteCarriesTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	sendToReader(t, env)
 
 	for _, dest := range []string{"https://other.test/a", "https://shop.dest.test/a", "http://dest.test/a"} {
 		t.Run(dest, func(t *testing.T) {
@@ -152,8 +123,6 @@ func TestOnlyAnHTTPSLinkToAListedSiteCarriesTheToken(t *testing.T) {
 func TestAMessageSentMoreThanSevenDaysAgoCarriesNoToken(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	sendToReader(t, env)
 
 	click := readerClickTo(t, env, readerLink)
 
@@ -171,11 +140,7 @@ func TestAMessageSentMoreThanSevenDaysAgoCarriesNoToken(t *testing.T) {
 // A message that went out untracked records no click, and its link carries no token.
 func TestAnUntrackedMessagesLinkCarriesNoToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
-	sendToReader(t, env)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
-	click := readerClickTo(t, env, readerLink)
+	click := clickPathTo(t, env, fixtures.OutboundMessageSqLinkIdUntrackedID, readerLink)
 
 	followed := trackingGet(t, env, click)
 
@@ -185,13 +150,8 @@ func TestAnUntrackedMessagesLinkCarriesNoToken(t *testing.T) {
 // A message whose tracking was withdrawn carries none, even once the default tracks again.
 func TestAMessageWhoseTrackingWasWithdrawnCarriesNoToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	html := sendToReader(t, env)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
-	withdraw(t, env)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
 
-	click := capturedClick.FindString(html)
+	click := clickPathTo(t, env, fixtures.OutboundMessageSqLinkIdWithdrawnID, readerLink)
 	followed := trackingGet(t, env, click)
 
 	assert.Equal(t, readerLink, followed.Header().Get("Location"))
@@ -200,11 +160,9 @@ func TestAMessageWhoseTrackingWasWithdrawnCarriesNoToken(t *testing.T) {
 // A Destination that refused tracking after the send gets none.
 func TestARefusalAfterTheSendTakesTheTokenOffTheLink(t *testing.T) {
 	env := testhelper.Setup(t)
-	turnOnLinkIdentity(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), readerSite)
-	html := sendToReader(t, env)
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
+	click := readerClickTo(t, env, readerLink)
+	recordTracking(t, env, fixtures.SqLinkIdID, fixtures.ContactSqLinkIdReaderEmail, externalapi.EngagementTrackingStateDenied)
 
-	click := capturedClick.FindString(html)
 	followed := trackingGet(t, env, click)
 
 	assert.Equal(t, readerLink, followed.Header().Get("Location"))

@@ -32,8 +32,8 @@ func TestParseReadsAnASCIIAddressWhateverItsPaddingAndCase(t *testing.T) {
 func TestParseConvertsAUnicodeDomainToItsLookupForm(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		local := rapid.StringMatching(`[a-z0-9]{1,12}`).Draw(rt, "local")
-		label := rapid.StringMatching(`[a-zäöüéа-я0-9]{1,10}`).Draw(rt, "label")
-		domain := label + "." + rapid.SampledFrom([]string{"рф", "com", "de"}).Draw(rt, "tld")
+		label := rapid.StringMatching(`[a-zäöüéα-ρσ-ω0-9]{1,10}`).Draw(rt, "label")
+		domain := label + "." + rapid.SampledFrom([]string{"ελ", "com", "de"}).Draw(rt, "tld")
 		ascii, convErr := idna.Lookup.ToASCII(domain)
 		require.NoError(rt, convErr, "the generated domains convert")
 
@@ -86,10 +86,10 @@ func TestParseRefusals(t *testing.T) {
 }
 
 func TestParseExample(t *testing.T) {
-	got, err := emailaddress.Parse(" Info@ПРИМЕР.рф ")
+	got, err := emailaddress.Parse(" Info@BÜCHER.de ")
 	require.NoError(t, err)
-	assert.Equal(t, "info@xn--e1afmkfd.xn--p1ai", got.String())
-	assert.Equal(t, "xn--e1afmkfd.xn--p1ai", got.Domain())
+	assert.Equal(t, "info@xn--bcher-kva.de", got.String())
+	assert.Equal(t, "xn--bcher-kva.de", got.Domain())
 }
 
 // An address read from JSON is in its Email case, and one that was written reads back as itself.

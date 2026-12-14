@@ -3499,7 +3499,7 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# TrackSms: two Contacts on the SMS consent condition: Tess, whose phone the test records refused in another form of the number, and Sam with a phone of its own (condition tracking_test).
+# TrackSms: two Contacts on the SMS consent condition: Tess, whose phone has a recorded tracking refusal (engagement_tracking_consents.yml), and Sam with a phone of its own (condition tracking_test).
 - id: 998130 # fixture: TrackSms
   revision: 1
   name: TrackSms
@@ -3949,6 +3949,96 @@
   revision: 1
   name: Renewal
   collect_key: omck_test_renewal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqIdn: a Workspace whose verified Sending domain is internationalized (xn--bcher-kva.de, bücher.de), with its default email Integration, one Contact and a draft Broadcast
+# (idn_sender_test of the site API, idn_lint_test of the external API).
+- id: 1060000 # fixture: SqIdn
+  revision: 1
+  name: SqIdn
+  collect_key: omck_test_sqidn_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqLinkId: a Workspace with Link identity on for dest.test, holding a tracked, an untracked and a withdrawn email message to its reader and a short tracked link
+# (tracking/link_identity_test). SqConsentDenied, SqConsentDontTrack and SqConsentGranted: a reader whose address refused tracking, one under a dont_track default with no consent,
+# and one under it that granted its consent, each with the draft Broadcast of Globex's reader link through its Test inbox (tracking/engagement_consent_test).
+- id: 1060020 # fixture: SqLinkId
+  revision: 1
+  name: SqLinkId
+  collect_key: omck_test_sqlinkid_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  link_identity_enabled: true
+  link_identity_hosts: '["dest.test"]'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060030 # fixture: SqConsentDenied
+  revision: 1
+  name: SqConsentDenied
+  collect_key: omck_test_sqconsentdenied_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031 # fixture: SqConsentDontTrack
+  revision: 1
+  name: SqConsentDontTrack
+  collect_key: omck_test_sqconsentdonttrack_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  engagement_tracking_default: dont_track
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032 # fixture: SqConsentGranted
+  revision: 1
+  name: SqConsentGranted
+  collect_key: omck_test_sqconsentgranted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  engagement_tracking_default: dont_track
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Declared: a Workspace whose five generic-Preset Integrations each declare the report kinds of their source as a
+# member sets them on the Preset form (callbackinterpretation declared_reports_test.go).
+- id: 1070010 # fixture: Declared
+  revision: 1
+  name: Declared
+  collect_key: omck_test_declared_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reborn: a Workspace whose Contact holds a phone that refused Engagement tracking and was erased once before, so the
+# refusal and the Erasure outlive the Contact that made them (engagementtracking_test.go).
+- id: 1070011 # fixture: Reborn
+  revision: 1
+  name: Reborn
+  collect_key: omck_test_reborn_collect_key
   postal_country: US
   postal_line1: 100 Market Street
   postal_locality: Springfield

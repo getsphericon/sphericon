@@ -1502,3 +1502,33 @@
   role: 'owner'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqIdn: its Owner.
+- id: 1060000 # fixture: SqIdnOwnerMembership
+  source: creator
+  user_id: 1060000
+  workspace_id: 1060000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConsentDenied, SqConsentDontTrack and SqConsentGranted: their Owner.
+- id: 1060030 # fixture: SqConsentDeniedOwnerMembership
+  source: creator
+  user_id: 1060010
+  workspace_id: 1060030
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031 # fixture: SqConsentDontTrackOwnerMembership
+  source: creator
+  user_id: 1060010
+  workspace_id: 1060031
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032 # fixture: SqConsentGrantedOwnerMembership
+  source: creator
+  user_id: 1060010
+  workspace_id: 1060032
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

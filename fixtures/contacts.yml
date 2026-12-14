@@ -6166,3 +6166,53 @@
   workspace_id: 1050000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqIdn: the Contact its Broadcast reaches.
+- id: 1060000 # fixture: ContactSqIdnIda
+  source: manual
+  revision: 1
+  email: ida@sqidn.test
+  first_name: Ida
+  workspace_id: 1060000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqLinkId, SqConsentDenied, SqConsentDontTrack and SqConsentGranted: their reader.
+- id: 1060020 # fixture: ContactSqLinkIdReader
+  source: manual
+  revision: 1
+  email: reader@sqlinkid.test
+  first_name: Reese
+  workspace_id: 1060020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060030 # fixture: ContactSqConsentDeniedReader
+  source: manual
+  revision: 1
+  email: reader@sqconsentdenied.test
+  first_name: Reese
+  workspace_id: 1060030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031 # fixture: ContactSqConsentDontTrackReader
+  source: manual
+  revision: 1
+  email: reader@sqconsentdontrack.test
+  first_name: Reese
+  workspace_id: 1060031
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032 # fixture: ContactSqConsentGrantedReader
+  source: manual
+  revision: 1
+  email: reader@sqconsentgranted.test
+  first_name: Reese
+  workspace_id: 1060032
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reborn: the Contact made again with the number an erased Contact refused tracking of.
+- id: 1070011 # fixture: ContactRebornAgain
+  source: manual
+  revision: 1
+  phone: '+14155550830'
+  workspace_id: 1070011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

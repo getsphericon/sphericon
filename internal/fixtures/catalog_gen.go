@@ -3535,6 +3535,10 @@ const (
 	BroadcastJtTelegramSentID = 919800
 	// BroadcastJtTelegramSentName is from fixtures/broadcasts.
 	BroadcastJtTelegramSentName = "Weekly tips"
+	// BroadcastKrustySmsSentID is from fixtures/broadcasts.
+	BroadcastKrustySmsSentID = 1070003
+	// BroadcastKrustySmsSentName is from fixtures/broadcasts.
+	BroadcastKrustySmsSentName = "Welcome back"
 	// BroadcastLacunaSmsDeliveryID is from fixtures/broadcasts.
 	BroadcastLacunaSmsDeliveryID = 1010000
 	// BroadcastLacunaSmsDeliveryName is from fixtures/broadcasts.
@@ -4115,6 +4119,30 @@ const (
 	BroadcastSoukName = "Souk sale"
 	// BroadcastSoukSubject is from fixtures/broadcasts.
 	BroadcastSoukSubject = "Souk sale"
+	// BroadcastSqConsentDeniedReaderLinkID is from fixtures/broadcasts.
+	BroadcastSqConsentDeniedReaderLinkID = 1060030
+	// BroadcastSqConsentDeniedReaderLinkName is from fixtures/broadcasts.
+	BroadcastSqConsentDeniedReaderLinkName = "Globex reader link"
+	// BroadcastSqConsentDeniedReaderLinkSubject is from fixtures/broadcasts.
+	BroadcastSqConsentDeniedReaderLinkSubject = "Globex reader link"
+	// BroadcastSqConsentDontTrackReaderLinkID is from fixtures/broadcasts.
+	BroadcastSqConsentDontTrackReaderLinkID = 1060031
+	// BroadcastSqConsentDontTrackReaderLinkName is from fixtures/broadcasts.
+	BroadcastSqConsentDontTrackReaderLinkName = "Globex reader link"
+	// BroadcastSqConsentDontTrackReaderLinkSubject is from fixtures/broadcasts.
+	BroadcastSqConsentDontTrackReaderLinkSubject = "Globex reader link"
+	// BroadcastSqConsentGrantedReaderLinkID is from fixtures/broadcasts.
+	BroadcastSqConsentGrantedReaderLinkID = 1060032
+	// BroadcastSqConsentGrantedReaderLinkName is from fixtures/broadcasts.
+	BroadcastSqConsentGrantedReaderLinkName = "Globex reader link"
+	// BroadcastSqConsentGrantedReaderLinkSubject is from fixtures/broadcasts.
+	BroadcastSqConsentGrantedReaderLinkSubject = "Globex reader link"
+	// BroadcastSqIdnDraftID is from fixtures/broadcasts.
+	BroadcastSqIdnDraftID = 1060000
+	// BroadcastSqIdnDraftName is from fixtures/broadcasts.
+	BroadcastSqIdnDraftName = "Sq idn draft"
+	// BroadcastSqIdnDraftSubject is from fixtures/broadcasts.
+	BroadcastSqIdnDraftSubject = "A summer treat is coming"
 	// BroadcastSqListsEmailOneID is from fixtures/broadcasts.
 	BroadcastSqListsEmailOneID = 974040
 	// BroadcastSqListsEmailOneName is from fixtures/broadcasts.
@@ -6177,6 +6205,10 @@ const (
 	ContactReaderMailReaderEmail = "reader@readermail.test"
 	// ContactReaderMailReaderID is from fixtures/contacts.
 	ContactReaderMailReaderID = 1000400
+	// ContactRebornAgainID is from fixtures/contacts.
+	ContactRebornAgainID = 1070011
+	// ContactRebornAgainPhone is from fixtures/contacts.
+	ContactRebornAgainPhone = "+14155550830"
 	// ContactRefuserEmail is from fixtures/contacts.
 	ContactRefuserEmail = "rita@initech.test"
 	// ContactRefuserID is from fixtures/contacts.
@@ -6295,10 +6327,30 @@ const (
 	ContactSqConfirmerRaeEmail = "rae@sqconfirmer.test"
 	// ContactSqConfirmerRaeID is from fixtures/contacts.
 	ContactSqConfirmerRaeID = 974035
+	// ContactSqConsentDeniedReaderEmail is from fixtures/contacts.
+	ContactSqConsentDeniedReaderEmail = "reader@sqconsentdenied.test"
+	// ContactSqConsentDeniedReaderID is from fixtures/contacts.
+	ContactSqConsentDeniedReaderID = 1060030
+	// ContactSqConsentDontTrackReaderEmail is from fixtures/contacts.
+	ContactSqConsentDontTrackReaderEmail = "reader@sqconsentdontrack.test"
+	// ContactSqConsentDontTrackReaderID is from fixtures/contacts.
+	ContactSqConsentDontTrackReaderID = 1060031
+	// ContactSqConsentGrantedReaderEmail is from fixtures/contacts.
+	ContactSqConsentGrantedReaderEmail = "reader@sqconsentgranted.test"
+	// ContactSqConsentGrantedReaderID is from fixtures/contacts.
+	ContactSqConsentGrantedReaderID = 1060032
 	// ContactSqExportSourceSubjectEmail is from fixtures/contacts.
 	ContactSqExportSourceSubjectEmail = "subject@sqexport.test"
 	// ContactSqExportSourceSubjectID is from fixtures/contacts.
 	ContactSqExportSourceSubjectID = 974020
+	// ContactSqIdnIdaEmail is from fixtures/contacts.
+	ContactSqIdnIdaEmail = "ida@sqidn.test"
+	// ContactSqIdnIdaID is from fixtures/contacts.
+	ContactSqIdnIdaID = 1060000
+	// ContactSqLinkIdReaderEmail is from fixtures/contacts.
+	ContactSqLinkIdReaderEmail = "reader@sqlinkid.test"
+	// ContactSqLinkIdReaderID is from fixtures/contacts.
+	ContactSqLinkIdReaderID = 1060020
 	// ContactSqShopfrontNewAliceEmail is from fixtures/contacts.
 	ContactSqShopfrontNewAliceEmail = "alice@example.com"
 	// ContactSqShopfrontNewAliceID is from fixtures/contacts.
@@ -6639,6 +6691,12 @@ const (
 	DataNoticeID = 3
 	// DataNoticeKey is from fixtures/signup_items.
 	DataNoticeKey = "data-notice"
+	// DeclaredCollectKey is from fixtures/workspaces.
+	DeclaredCollectKey = "omck_test_declared_collect_key"
+	// DeclaredID is from fixtures/workspaces.
+	DeclaredID = 1070010
+	// DeclaredName is from fixtures/workspaces.
+	DeclaredName = "Declared"
 	// DeferringCollectKey is from fixtures/workspaces.
 	DeferringCollectKey = "omck_test_deferring_collect_key"
 	// DeferringID is from fixtures/workspaces.
@@ -9403,6 +9461,46 @@ const (
 	IntegrationCrackedDefaultName = "Cracked SMTP"
 	// IntegrationCrackedDefaultProvider is from fixtures/integrations.
 	IntegrationCrackedDefaultProvider = "smtp"
+	// IntegrationDeclaredComplaintThenDeliveryID is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryID = 1070009
+	// IntegrationDeclaredComplaintThenDeliveryIngestKey is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryIngestKey = "omik_test_integrationdeclaredcomplaintthendelivery"
+	// IntegrationDeclaredComplaintThenDeliveryName is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryName = "DeclaredComplaintThenDelivery"
+	// IntegrationDeclaredComplaintThenDeliveryProvider is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryProvider = "smtp"
+	// IntegrationDeclaredComplaintsID is from fixtures/integrations.
+	IntegrationDeclaredComplaintsID = 1070006
+	// IntegrationDeclaredComplaintsIngestKey is from fixtures/integrations.
+	IntegrationDeclaredComplaintsIngestKey = "omik_test_integrationdeclaredcomplaints"
+	// IntegrationDeclaredComplaintsName is from fixtures/integrations.
+	IntegrationDeclaredComplaintsName = "DeclaredComplaints"
+	// IntegrationDeclaredComplaintsProvider is from fixtures/integrations.
+	IntegrationDeclaredComplaintsProvider = "smtp"
+	// IntegrationDeclaredDeliveriesID is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesID = 1070007
+	// IntegrationDeclaredDeliveriesIngestKey is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesIngestKey = "omik_test_integrationdeclareddeliveries"
+	// IntegrationDeclaredDeliveriesName is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesName = "DeclaredDeliveries"
+	// IntegrationDeclaredDeliveriesProvider is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesProvider = "smtp"
+	// IntegrationDeclaredDeliveryThenComplaintID is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintID = 1070008
+	// IntegrationDeclaredDeliveryThenComplaintIngestKey is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintIngestKey = "omik_test_integrationdeclareddeliverythencomplaint"
+	// IntegrationDeclaredDeliveryThenComplaintName is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintName = "DeclaredDeliveryThenComplaint"
+	// IntegrationDeclaredDeliveryThenComplaintProvider is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintProvider = "smtp"
+	// IntegrationDeclaredNoneID is from fixtures/integrations.
+	IntegrationDeclaredNoneID = 1070005
+	// IntegrationDeclaredNoneIngestKey is from fixtures/integrations.
+	IntegrationDeclaredNoneIngestKey = "omik_test_integrationdeclarednone"
+	// IntegrationDeclaredNoneName is from fixtures/integrations.
+	IntegrationDeclaredNoneName = "DeclaredNone"
+	// IntegrationDeclaredNoneProvider is from fixtures/integrations.
+	IntegrationDeclaredNoneProvider = "smtp"
 	// IntegrationDispatchDefaultID is from fixtures/integrations.
 	IntegrationDispatchDefaultID = 903100
 	// IntegrationDispatchDefaultIngestKey is from fixtures/integrations.
@@ -10579,6 +10677,14 @@ const (
 	IntegrationSqConfirmerEmailName = "Sq confirmer SMTP"
 	// IntegrationSqConfirmerEmailProvider is from fixtures/integrations.
 	IntegrationSqConfirmerEmailProvider = "smtp"
+	// IntegrationSqIdnEmailID is from fixtures/integrations.
+	IntegrationSqIdnEmailID = 1060000
+	// IntegrationSqIdnEmailIngestKey is from fixtures/integrations.
+	IntegrationSqIdnEmailIngestKey = "omik_test_integrationsqidnemail"
+	// IntegrationSqIdnEmailName is from fixtures/integrations.
+	IntegrationSqIdnEmailName = "Sq idn SMTP"
+	// IntegrationSqIdnEmailProvider is from fixtures/integrations.
+	IntegrationSqIdnEmailProvider = "smtp"
 	// IntegrationSqTwilioID is from fixtures/integrations.
 	IntegrationSqTwilioID = 974010
 	// IntegrationSqTwilioIngestKey is from fixtures/integrations.
@@ -12223,6 +12329,18 @@ const (
 	OutboundMessageSkippedDestination = "ethan.data@codebasics.dev"
 	// OutboundMessageSkippedID is from fixtures/outbound_messages.
 	OutboundMessageSkippedID = 103
+	// OutboundMessageSqLinkIdTrackedDestination is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdTrackedDestination = "reader@sqlinkid.test"
+	// OutboundMessageSqLinkIdTrackedID is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdTrackedID = 1060020
+	// OutboundMessageSqLinkIdUntrackedDestination is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdUntrackedDestination = "reader@sqlinkid.test"
+	// OutboundMessageSqLinkIdUntrackedID is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdUntrackedID = 1060021
+	// OutboundMessageSqLinkIdWithdrawnDestination is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdWithdrawnDestination = "reader@sqlinkid.test"
+	// OutboundMessageSqLinkIdWithdrawnID is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdWithdrawnID = 1060022
 	// OutboundMessageStaleClaimDestination is from fixtures/outbound_messages.
 	OutboundMessageStaleClaimDestination = "lease.demo@codebasics.dev"
 	// OutboundMessageStaleClaimID is from fixtures/outbound_messages.
@@ -12817,6 +12935,12 @@ const (
 	ReaderMailOwnerName = "Rhea"
 	// ReaderMailOwnerPassword is from fixtures/users.
 	ReaderMailOwnerPassword = "password"
+	// RebornCollectKey is from fixtures/workspaces.
+	RebornCollectKey = "omck_test_reborn_collect_key"
+	// RebornID is from fixtures/workspaces.
+	RebornID = 1070011
+	// RebornName is from fixtures/workspaces.
+	RebornName = "Reborn"
 	// RecipientDomainFreshDomain is from fixtures/recipient_domains.
 	RecipientDomainFreshDomain = "fresh.test"
 	// RecipientDomainFreshID is from fixtures/recipient_domains.
@@ -13063,6 +13187,14 @@ const (
 	RuleGlobexID = 900
 	// RuleGlobexName is from fixtures/rules.
 	RuleGlobexName = "Globex rule"
+	// RuleHTTPDraftReviewDraftVersionID is from fixtures/rule_versions.
+	RuleHTTPDraftReviewDraftVersionID = 1070002
+	// RuleHTTPDraftReviewID is from fixtures/rules.
+	RuleHTTPDraftReviewID = 1070001
+	// RuleHTTPDraftReviewLiveVersionID is from fixtures/rule_versions.
+	RuleHTTPDraftReviewLiveVersionID = 1070001
+	// RuleHTTPDraftReviewName is from fixtures/rules.
+	RuleHTTPDraftReviewName = "Notify the CRM"
 	// RuleHTTPExecutionID is from fixtures/rules.
 	RuleHTTPExecutionID = 140
 	// RuleHTTPExecutionName is from fixtures/rules.
@@ -13529,6 +13661,22 @@ const (
 	SegmentAllContactsSoukID = 60078
 	// SegmentAllContactsSoukName is from fixtures/segments.
 	SegmentAllContactsSoukName = "All contacts"
+	// SegmentAllContactsSqConsentDeniedID is from fixtures/segments.
+	SegmentAllContactsSqConsentDeniedID = 1060030
+	// SegmentAllContactsSqConsentDeniedName is from fixtures/segments.
+	SegmentAllContactsSqConsentDeniedName = "All contacts"
+	// SegmentAllContactsSqConsentDontTrackID is from fixtures/segments.
+	SegmentAllContactsSqConsentDontTrackID = 1060031
+	// SegmentAllContactsSqConsentDontTrackName is from fixtures/segments.
+	SegmentAllContactsSqConsentDontTrackName = "All contacts"
+	// SegmentAllContactsSqConsentGrantedID is from fixtures/segments.
+	SegmentAllContactsSqConsentGrantedID = 1060032
+	// SegmentAllContactsSqConsentGrantedName is from fixtures/segments.
+	SegmentAllContactsSqConsentGrantedName = "All contacts"
+	// SegmentAllContactsSqIdnID is from fixtures/segments.
+	SegmentAllContactsSqIdnID = 1060000
+	// SegmentAllContactsSqIdnName is from fixtures/segments.
+	SegmentAllContactsSqIdnName = "All contacts"
 	// SegmentAllContactsUmbrellaID is from fixtures/segments.
 	SegmentAllContactsUmbrellaID = 60004
 	// SegmentAllContactsUmbrellaName is from fixtures/segments.
@@ -13989,6 +14137,10 @@ const (
 	SendingDomainCrackedDomain = "mail.cracked.test"
 	// SendingDomainCrackedID is from fixtures/sending_domains.
 	SendingDomainCrackedID = 947100
+	// SendingDomainDeclaredDomain is from fixtures/sending_domains.
+	SendingDomainDeclaredDomain = "news.declared.test"
+	// SendingDomainDeclaredID is from fixtures/sending_domains.
+	SendingDomainDeclaredID = 1070004
 	// SendingDomainDispatchDomain is from fixtures/sending_domains.
 	SendingDomainDispatchDomain = "mail.dispatch.test"
 	// SendingDomainDispatchID is from fixtures/sending_domains.
@@ -14283,6 +14435,10 @@ const (
 	SendingDomainSqConfirmerDomain = "codebasics.dev"
 	// SendingDomainSqConfirmerID is from fixtures/sending_domains.
 	SendingDomainSqConfirmerID = 974030
+	// SendingDomainSqIdnDomain is from fixtures/sending_domains.
+	SendingDomainSqIdnDomain = "xn--bcher-kva.de"
+	// SendingDomainSqIdnID is from fixtures/sending_domains.
+	SendingDomainSqIdnID = 1060000
 	// SendingDomainStrainedDomain is from fixtures/sending_domains.
 	SendingDomainStrainedDomain = "mail.strained.test"
 	// SendingDomainStrainedID is from fixtures/sending_domains.
@@ -14303,6 +14459,10 @@ const (
 	SendingDomainUmbrellaDomain = "mail.umbrella.test"
 	// SendingDomainUmbrellaID is from fixtures/sending_domains.
 	SendingDomainUmbrellaID = 502
+	// SendingDomainUmbrellaIDNDomain is from fixtures/sending_domains.
+	SendingDomainUmbrellaIDNDomain = "xn--caf-dma.fr"
+	// SendingDomainUmbrellaIDNID is from fixtures/sending_domains.
+	SendingDomainUmbrellaIDNID = 1070001
 	// SendingDomainUnverifiedDomain is from fixtures/sending_domains.
 	SendingDomainUnverifiedDomain = "news.acme.com"
 	// SendingDomainUnverifiedID is from fixtures/sending_domains.
@@ -14579,6 +14739,38 @@ const (
 	SqConfirmerName = "SqConfirmer"
 	// SqConfirmerOwnerMembershipID is from fixtures/memberships.
 	SqConfirmerOwnerMembershipID = 974030
+	// SqConsentDeniedCollectKey is from fixtures/workspaces.
+	SqConsentDeniedCollectKey = "omck_test_sqconsentdenied_collect_key"
+	// SqConsentDeniedID is from fixtures/workspaces.
+	SqConsentDeniedID = 1060030
+	// SqConsentDeniedName is from fixtures/workspaces.
+	SqConsentDeniedName = "SqConsentDenied"
+	// SqConsentDeniedOwnerMembershipID is from fixtures/memberships.
+	SqConsentDeniedOwnerMembershipID = 1060030
+	// SqConsentDontTrackCollectKey is from fixtures/workspaces.
+	SqConsentDontTrackCollectKey = "omck_test_sqconsentdonttrack_collect_key"
+	// SqConsentDontTrackID is from fixtures/workspaces.
+	SqConsentDontTrackID = 1060031
+	// SqConsentDontTrackName is from fixtures/workspaces.
+	SqConsentDontTrackName = "SqConsentDontTrack"
+	// SqConsentDontTrackOwnerMembershipID is from fixtures/memberships.
+	SqConsentDontTrackOwnerMembershipID = 1060031
+	// SqConsentGrantedCollectKey is from fixtures/workspaces.
+	SqConsentGrantedCollectKey = "omck_test_sqconsentgranted_collect_key"
+	// SqConsentGrantedID is from fixtures/workspaces.
+	SqConsentGrantedID = 1060032
+	// SqConsentGrantedName is from fixtures/workspaces.
+	SqConsentGrantedName = "SqConsentGranted"
+	// SqConsentGrantedOwnerMembershipID is from fixtures/memberships.
+	SqConsentGrantedOwnerMembershipID = 1060032
+	// SqConsentOwnerEmail is from fixtures/users.
+	SqConsentOwnerEmail = "cora@sqconsent.test"
+	// SqConsentOwnerID is from fixtures/users.
+	SqConsentOwnerID = 1060010
+	// SqConsentOwnerName is from fixtures/users.
+	SqConsentOwnerName = "Cora"
+	// SqConsentOwnerPassword is from fixtures/users.
+	SqConsentOwnerPassword = "password"
 	// SqExportSourceCollectKey is from fixtures/workspaces.
 	SqExportSourceCollectKey = "omck_test_sqexportsource_collect_key"
 	// SqExportSourceID is from fixtures/workspaces.
@@ -14587,6 +14779,28 @@ const (
 	SqExportSourceName = "SqExportSource"
 	// SqExportSourceOwnerMembershipID is from fixtures/memberships.
 	SqExportSourceOwnerMembershipID = 974020
+	// SqIdnCollectKey is from fixtures/workspaces.
+	SqIdnCollectKey = "omck_test_sqidn_collect_key"
+	// SqIdnID is from fixtures/workspaces.
+	SqIdnID = 1060000
+	// SqIdnName is from fixtures/workspaces.
+	SqIdnName = "SqIdn"
+	// SqIdnOwnerEmail is from fixtures/users.
+	SqIdnOwnerEmail = "ivo@sqidn.test"
+	// SqIdnOwnerID is from fixtures/users.
+	SqIdnOwnerID = 1060000
+	// SqIdnOwnerMembershipID is from fixtures/memberships.
+	SqIdnOwnerMembershipID = 1060000
+	// SqIdnOwnerName is from fixtures/users.
+	SqIdnOwnerName = "Ivo"
+	// SqIdnOwnerPassword is from fixtures/users.
+	SqIdnOwnerPassword = "password"
+	// SqLinkIdCollectKey is from fixtures/workspaces.
+	SqLinkIdCollectKey = "omck_test_sqlinkid_collect_key"
+	// SqLinkIdID is from fixtures/workspaces.
+	SqLinkIdID = 1060020
+	// SqLinkIdName is from fixtures/workspaces.
+	SqLinkIdName = "SqLinkId"
 	// SqListsCollectKey is from fixtures/workspaces.
 	SqListsCollectKey = "omck_test_sqlists_collect_key"
 	// SqListsID is from fixtures/workspaces.
@@ -15791,6 +16005,10 @@ const (
 	TrackedLinkGlobexID = 900
 	// TrackedLinkGlobexURL is from fixtures/tracked_links.
 	TrackedLinkGlobexURL = "https://example.com/globex"
+	// TrackedLinkSqLinkIdID is from fixtures/tracked_links.
+	TrackedLinkSqLinkIdID = 1060020
+	// TrackedLinkSqLinkIdURL is from fixtures/tracked_links.
+	TrackedLinkSqLinkIdURL = "https://dest.test/short"
 	// TrackingDomainAcmeHost is from fixtures/tracking_domains.
 	TrackingDomainAcmeHost = "t.acme.com"
 	// TrackingDomainAcmeID is from fixtures/tracking_domains.

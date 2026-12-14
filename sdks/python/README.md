@@ -5,9 +5,14 @@ document with Kiota. It needs Python 3.10 or later.
 
 ## Install
 
+The package is not on PyPI yet; install it straight from GitHub:
+
 ```sh
-pip install /absolute/path/to/sdks/python
+pip install "sphericon @ git+https://github.com/getsphericon/sphericon.git#subdirectory=sdks/python"
 ```
+
+Add `@<commit>` after `.git` to pin a commit. A local checkout installs with
+`pip install /absolute/path/to/sdks/python`.
 
 ## Connect
 

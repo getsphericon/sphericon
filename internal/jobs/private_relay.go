@@ -8,6 +8,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
+	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
 // privateRelayRefreshInterval is how often the published iCloud Private Relay egress ranges
@@ -19,6 +20,12 @@ const privateRelayRefreshInterval = 24 * time.Hour
 type RefreshPrivateRelayArgs struct{}
 
 func (RefreshPrivateRelayArgs) Kind() string { return "private_relay_refresh" }
+
+// InsertOpts queues one refresh at a time (jobkind.QueuedOnce): each backend start queues one
+// (RunOnStart), and a run of restarts must not leave several to run at once.
+func (RefreshPrivateRelayArgs) InsertOpts() river.InsertOpts {
+	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce()}
+}
 
 // RefreshPrivateRelayWorker fetches the published list into the ranges table. A failed fetch
 // returns the error, so river retries with its backoff, and the previous ranges stay in place.

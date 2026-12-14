@@ -23,9 +23,9 @@ func TestSiteSendingDomainsCreateNormalizesAndValidatesNames(t *testing.T) {
 			siteapi.SiteSendingDomainsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	}
 
-	res, err := create("Почта.Пример.рф")
+	res, err := create("Café.Bücher.de")
 	require.NoError(t, err, "an internationalized domain is accepted")
-	assert.Equal(t, "xn--80a1acny.xn--e1afmkfd.xn--p1ai", res.Domain, "stored as punycode")
+	assert.Equal(t, "xn--caf-dma.xn--bcher-kva.de", res.Domain, "stored as punycode")
 
 	for _, bad := range []string{"192.0.2.1", "-bad.example.com", "exa mple.com", "https://example.com", "under_score.example.com"} {
 		_, err := create(bad)

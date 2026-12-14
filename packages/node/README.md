@@ -4,9 +4,16 @@ A typed client of Sphericon's external API (`/api`) for your server: upsert cont
 events, send transactional email and everything else the API offers. Every function is generated
 from the OpenAPI document of the API, so its names and types follow the contract.
 
-The package is not published to npm yet; take it from this repository. It ships TypeScript source,
-so run it through a bundler or a runtime that runs TypeScript from dependencies (tsx, Bun, Deno).
-Node's own type stripping skips files under `node_modules`.
+The package is not published to npm yet; install it straight from GitHub with pnpm (npm cannot
+install a package from a directory of a Git repository):
+
+```sh
+pnpm add "github:getsphericon/sphericon#path:packages/node"
+```
+
+Put `<commit>&path:packages/node` after the `#` to pin a commit. The package ships TypeScript
+source, so run it through a bundler or a runtime that runs TypeScript from dependencies (tsx, Bun,
+Deno). Node's own type stripping skips files under `node_modules`.
 
 ## Set it up
 

@@ -3366,3 +3366,124 @@
   workspace_id: 1050000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqIdn: its default email Integration.
+- id: 1060000 # fixture: IntegrationSqIdnEmail
+  revision: 1
+  ingest_key: omik_test_integrationsqidnemail
+  name: Sq idn SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq idn\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1060000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConsent*: the Test inbox each consent Workspace's Broadcast goes through.
+- id: 1060030
+  revision: 1
+  ingest_key: omik_test_integrationsqconsentdeniedinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1060030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031
+  revision: 1
+  ingest_key: omik_test_integrationsqconsentdonttrackinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1060031
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032
+  revision: 1
+  ingest_key: omik_test_integrationsqconsentgrantedinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1060032
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Declared: generic-Preset Integrations declaring no report kind, complaints, deliveries, and both in either order.
+- id: 1070005 # fixture: IntegrationDeclaredNone
+  revision: 1
+  ingest_key: omik_test_integrationdeclarednone
+  name: DeclaredNone
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
+  preset: generic
+  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[]}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070006 # fixture: IntegrationDeclaredComplaints
+  revision: 1
+  ingest_key: omik_test_integrationdeclaredcomplaints
+  name: DeclaredComplaints
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
+  preset: generic
+  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"complaint\"]}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070007 # fixture: IntegrationDeclaredDeliveries
+  revision: 1
+  ingest_key: omik_test_integrationdeclareddeliveries
+  name: DeclaredDeliveries
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
+  preset: generic
+  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"delivery\"]}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070008 # fixture: IntegrationDeclaredDeliveryThenComplaint
+  revision: 1
+  ingest_key: omik_test_integrationdeclareddeliverythencomplaint
+  name: DeclaredDeliveryThenComplaint
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
+  preset: generic
+  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"delivery\",\"complaint\"]}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070009 # fixture: IntegrationDeclaredComplaintThenDelivery
+  revision: 1
+  ingest_key: omik_test_integrationdeclaredcomplaintthendelivery
+  name: DeclaredComplaintThenDelivery
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
+  preset: generic
+  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"complaint\",\"delivery\"]}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

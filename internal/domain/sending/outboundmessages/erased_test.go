@@ -47,13 +47,11 @@ func TestSendToAnErasedContactIdIsRefusedAtTheClaim(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: the Erasure is the operation under test: a send to the erased Contact id must be refused at the claim
-	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(ctx, s, contacterasure.Identifier{ContactID: fixtures.ContactAliceID},
-		contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
+	erased := env.Unscoped.Erasure.GetX(ctx, fixtures.AcmeOldErasureID)
 	before := env.CustomerMail.Messages()
 
-	req := transactional("tx:erased-id", fixtures.ContactAliceEmail)
-	req.ContactID = fixtures.ContactAliceID
+	req := transactional("tx:erased-id", "erased-7001@acme.test")
+	req.ContactID = *erased.ContactID
 	_, err := newModule(env).Send(ctx, s, req)
 
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)

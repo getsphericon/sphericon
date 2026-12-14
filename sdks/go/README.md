@@ -5,13 +5,14 @@ client-only mode.
 
 ## Install
 
-The module is `github.com/getsphericon/sphericon/sdks/go`. To try a checkout from another Go module,
-point the module at it, then add it:
+The SDK is not tagged yet; take the module straight from GitHub, at `main` or at a commit:
 
 ```sh
-go mod edit -replace github.com/getsphericon/sphericon/sdks/go=/absolute/path/to/sdks/go
-go get github.com/getsphericon/sphericon/sdks/go
+go get github.com/getsphericon/sphericon/sdks/go@main
 ```
+
+To try a local checkout instead, point the module at it with
+`go mod edit -replace github.com/getsphericon/sphericon/sdks/go=/absolute/path/to/sdks/go`.
 
 ## Connect
 
