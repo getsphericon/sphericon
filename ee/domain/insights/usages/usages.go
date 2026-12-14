@@ -231,21 +231,20 @@ func materialize(ctx context.Context, s *ent.Scoped, p Period, metric Metric, me
 			return err
 		}
 	}
-	if closed == nil {
-		u := row().SetComputedAt(now)
-		if !peak {
-			u = u.SetValue(value)
+	// The peak's value was raised above, in a statement of its own: the refresh and the close leave it alone.
+	setValue := func(u *ent.UsageScopedUpdate) *ent.UsageScopedUpdate {
+		if peak {
+			return u
 		}
-		_, err = u.Save(ctx)
+		return u.SetValue(value)
+	}
+	if closed == nil {
+		_, err = setValue(row().SetComputedAt(now)).Save(ctx)
 		return err
 	}
 	// The snapshot is a latch (ADR 0109): once final, a Usage is never rewritten.
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		u := row().Where(entusage.FinalizedAtIsNil()).SetFinalizedAt(*closed).SetComputedAt(now)
-		if !peak {
-			u = u.SetValue(value)
-		}
-		n, err := u.Save(ctx)
+		n, err := setValue(row().Where(entusage.FinalizedAtIsNil()).SetFinalizedAt(*closed).SetComputedAt(now)).Save(ctx)
 		return n > 0, err
 	})
 	// Another refresh stored the snapshot first.
