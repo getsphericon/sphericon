@@ -5171,18 +5171,8 @@ const (
 	ContactErasableEmail = "erin@initech.test"
 	// ContactErasableID is from fixtures/contacts.
 	ContactErasableID = 300
-	// ContactErasableOptedOutEmail is from fixtures/contacts.
-	ContactErasableOptedOutEmail = "opted-out-erin@initech.test"
-	// ContactErasableOptedOutID is from fixtures/contacts.
-	ContactErasableOptedOutID = 944300
 	// ContactErasablePhone is from fixtures/contacts.
 	ContactErasablePhone = "+14155550300"
-	// ContactErasedExporterEmail is from fixtures/contacts.
-	ContactErasedExporterEmail = "erased.exporter@example.com"
-	// ContactErasedExporterID is from fixtures/contacts.
-	ContactErasedExporterID = 913800
-	// ContactErasedExporterPhone is from fixtures/contacts.
-	ContactErasedExporterPhone = "+14155559201"
 	// ContactErasedReturnerExportID is from fixtures/contacts.
 	ContactErasedReturnerExportID = 1080131
 	// ContactErasedReturnerExportPhone is from fixtures/contacts.
@@ -15241,10 +15231,6 @@ const (
 	SuppressionErasableLiftedDestination = "erin.old@initech.test"
 	// SuppressionErasableLiftedID is from fixtures/suppressions.
 	SuppressionErasableLiftedID = 301
-	// SuppressionErasedExporterSmsDestination is from fixtures/suppressions.
-	SuppressionErasedExporterSmsDestination = "+14155559201"
-	// SuppressionErasedExporterSmsID is from fixtures/suppressions.
-	SuppressionErasedExporterSmsID = 913800
 	// SuppressionErasedReturnDestination is from fixtures/suppressions.
 	SuppressionErasedReturnDestination = "erin@erasedreturn.test"
 	// SuppressionErasedReturnID is from fixtures/suppressions.
@@ -16433,14 +16419,6 @@ const (
 	UnsubscribeErasableDestination = "erin@initech.test"
 	// UnsubscribeErasableID is from fixtures/unsubscribes.
 	UnsubscribeErasableID = 300
-	// UnsubscribeErasableOptedOutDestination is from fixtures/unsubscribes.
-	UnsubscribeErasableOptedOutDestination = "opted-out-erin@initech.test"
-	// UnsubscribeErasableOptedOutID is from fixtures/unsubscribes.
-	UnsubscribeErasableOptedOutID = 944300
-	// UnsubscribeErasedExporterSmsDestination is from fixtures/unsubscribes.
-	UnsubscribeErasedExporterSmsDestination = "+14155559201"
-	// UnsubscribeErasedExporterSmsID is from fixtures/unsubscribes.
-	UnsubscribeErasedExporterSmsID = 913800
 	// UnsubscribeErasedReturnOptedOutDestination is from fixtures/unsubscribes.
 	UnsubscribeErasedReturnOptedOutDestination = "opted-out-erin@erasedreturn.test"
 	// UnsubscribeErasedReturnOptedOutID is from fixtures/unsubscribes.

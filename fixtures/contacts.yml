@@ -3661,16 +3661,6 @@
   workspace_id: 955200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Initech: ContactErasableOptedOut holds an opt-out and no Suppression; the Identify-after-Erasure test of the collect API erases it and
-# reads the Unsubscribe alone refuse mail to its address (collect_identify_after_erasure_test.go).
-- id: 944300 # fixture: ContactErasableOptedOut
-  source: manual
-  revision: 1
-  email: opted-out-erin@initech.test
-  first_name: Erin
-  workspace_id: 3
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # SxCursor: three Contacts for its Enrollments, Skipped entries and Tags (lists_cursor_test.go).
 - id: 944101 # fixture: SxCursorContactA
   source: manual
@@ -5065,16 +5055,6 @@
   email: bea@jeberlin.example.com
   first_name: Bea
   workspace_id: 913040
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-# Erased: a second texter, whose opt-out and Suppression the export test of internal/jobs (sms_erasure_test.go) erases.
-- id: 913800 # fixture: ContactErasedExporter
-  source: manual
-  revision: 1
-  email: erased.exporter@example.com
-  first_name: ErasedExporter
-  phone: '+14155559201'
-  workspace_id: 904200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # JeNewYork: a second Contact whose trial ended before the day of the report test (automation_wait_until_report_test.go).

@@ -539,16 +539,6 @@
   workspace_id: 928020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# ContactErasableOptedOut's opt-out of the Broadcasts, which must outlive its Erasure with no Suppression beside it
-# (collect_identify_after_erasure_test.go).
-- id: 944300 # fixture: UnsubscribeErasableOptedOut
-  channel: email
-  destination: opted-out-erin@initech.test
-  sending_source: broadcasts
-  contact_id: 944300
-  workspace_id: 3
-  created_at: '2026-01-02 00:00:00'
-  updated_at: '2026-01-02 00:00:00'
 # SxCursor: three Unsubscribes on addresses no Contact holds (consent_records_test.go).
 - id: 944101 # fixture: SxCursorUnsubscribeA
   channel: email
@@ -616,16 +606,6 @@
   sending_source: everything
   contact_id: 974032
   workspace_id: 974030
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-# Erased: ContactErasedExporter's opt-out of every text, which an Erasure keeps by the number's hash (sms_erasure_test.go).
-- id: 913800 # fixture: UnsubscribeErasedExporterSms
-  channel: sms
-  destination: '+14155559201'
-  sending_source: everything
-  via: manual
-  contact_id: 913800
-  workspace_id: 904200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Erased: ContactErasedStamped's opt-out of the Broadcasts, after its address confirmed (consent_stamp_erasure_test.go).
