@@ -160,6 +160,7 @@ func TestTheRuleEvaluationOfAnOversizedEventHasNoProperties(t *testing.T) {
 func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	// test writes: Liam's second rule_revisit is stored by its publish and queues the evaluation job the test retries: the Rule counts the stored Events, this one included
 	publishEvent(t, env, &events.CollectedEvent{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam", Action: "rule_revisit",
 	})

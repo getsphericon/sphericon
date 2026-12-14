@@ -338,10 +338,9 @@ func TestAnAutomationRefusesAStepIntegrationThatIsMissingOrArchived(t *testing.T
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Integration().Discard(ctx, fixtures.IntegrationAcmeMailgunID, time.Now()))
 	before := automationNames(t, env)
 
-	for name, id := range map[string]int64{"unknown": 999999, "archived": fixtures.IntegrationAcmeMailgunID} {
+	for name, id := range map[string]int64{"unknown": 999999, "archived": fixtures.IntegrationAcmeArchivedID} {
 		sending := steps(emailVia(nil), emailVia(&id))
 		// test writes: the Create under test: it refuses a step whose Integration is missing or archived
 		_, err := m.Create(ctx, acme, automations.CreateInput{Name: "X", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: sending})

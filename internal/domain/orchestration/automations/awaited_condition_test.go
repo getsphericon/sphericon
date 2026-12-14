@@ -123,13 +123,6 @@ func TestATestOfTheAwaitedEventNamingNoWaitForEventBeforeItIsRefused(t *testing.
 	}
 }
 
-// orderOf records the Contact's order.created of the total, occurred now.
-func (f awaitedFlow) orderOf(t *testing.T, c *ent.Contact, total float64) {
-	t.Helper()
-	// test writes: the order's arrival is the operation under test: it wakes the Enrollment standing on the Wait for event
-	handStored(t, f.env, c.ID, awaitedAction, collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"total": total}))
-}
-
 // recordOf is the Enrollment's record of the Step the version's root path holds at i.
 func (f awaitedFlow) recordOf(t *testing.T, runID int64, i int) (*ent.AutomationStepRecord, automationstep.Step) {
 	t.Helper()
@@ -151,29 +144,20 @@ func (f awaitedFlow) recordOf(t *testing.T, runID int64, i int) (*ent.Automation
 // taken. The Step record keeps each path's outcome, never the value tested.
 func TestABranchRoutesByTheAwaitedEvent(t *testing.T) {
 	for name, c := range map[string]struct {
-		order   func(t *testing.T, f awaitedFlow, c *ent.Contact)
+		runID   int64
+		wait    time.Duration
 		listed  bool
 		outcome conditiontree.Truth
 	}{
-		"an order of 150": {func(t *testing.T, f awaitedFlow, c *ent.Contact) {
-			t.Helper()
-			f.clock.Advance(time.Minute)
-			f.orderOf(t, c, 150)
-		}, true, conditiontree.TruthTrue},
-		"an order of 50": {func(t *testing.T, f awaitedFlow, c *ent.Contact) {
-			t.Helper()
-			f.clock.Advance(time.Minute)
-			f.orderOf(t, c, 50)
-		}, false, conditiontree.TruthFalse},
-		"no order": {func(_ *testing.T, f awaitedFlow, _ *ent.Contact) {
-			f.clock.Advance(waitTimeout)
-		}, false, conditiontree.TruthFalse},
+		"an order of 150": {fixtures.AutomationRunArrivedJudged150ID, 0, true, conditiontree.TruthTrue},
+		"an order of 50":  {fixtures.AutomationRunArrivedJudged50ID, 0, false, conditiontree.TruthFalse},
+		"no order":        {fixtures.AutomationRunAwaitedJudgedID, waitTimeout, false, conditiontree.TruthFalse},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitFlow(t, fixtures.AutomationRunAwaitedJudgedID)
-			contact, runID := f.contact, f.runID
+			f := awaitFlow(t, c.runID)
+			runID := f.runID
 
-			c.order(t, f, contact)
+			f.clock.Advance(c.wait)
 			f.run(t)
 
 			record, st := f.recordOf(t, runID, 1)
@@ -192,17 +176,15 @@ func TestABranchRoutesByTheAwaitedEvent(t *testing.T) {
 func TestAWaitForEventsConditionReadsTheEarlierAwaitedEvent(t *testing.T) {
 	const reviewed = "review.posted"
 	for name, c := range map[string]struct {
-		total   float64
+		runID   int64
 		arrived bool
 	}{
-		"an order of 150": {150, true},
-		"an order of 50":  {50, false},
+		"an order of 150": {fixtures.AutomationRunArrivedReviewed150ID, true},
+		"an order of 50":  {fixtures.AutomationRunArrivedReviewed50ID, false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitFlow(t, fixtures.AutomationRunAwaitedReviewedID)
+			f := awaitFlow(t, c.runID)
 			contact, runID := f.contact, f.runID
-			f.clock.Advance(time.Minute)
-			f.orderOf(t, contact, c.total)
 
 			f.clock.Advance(time.Minute)
 			// test writes: the review's arrival is the operation under test: it wakes the second Wait for event

@@ -257,19 +257,10 @@ func TestALastAttemptGivesUpOverAnExpiredClaim(t *testing.T) {
 
 // A send that reached the provider but whose job did not finish is sent, whatever the attempts
 // that followed found: the recipient follows its message, and a last attempt that would fail it
-// leaves it sent.
+// leaves it sent. Bob's message in BobSent is sent, and the fake provider fails the late attempt.
 func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
-	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
-	id := d.recipient(fixtures.ContactDispatchAliceID)
-	b := d.broadcastRow()
-	rec := d.recipientRow(id)
-	c := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactDispatchAliceID)
-	req, err := outboundmessages.BroadcastRecipient(b, rec, c)
-	require.NoError(d.t, err)
-	// test writes: the first attempt's Send, whose mail leaves through the fake, is the step under test: the late last attempt must keep the recipient sent and mail no one again
-	res, err := d.out.Send(d.t.Context(), d.s, req)
-	require.NoError(t, err)
-	require.Equal(t, outboundmessages.Sent, res.Outcome)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchBobSentID)
+	id := d.recipient(fixtures.ContactDispatchBobID)
 	d.box.err = errors.New("late failure")
 
 	out := d.deliver(id, lastAttempt)
@@ -277,8 +268,7 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.False(t, d.pending(id))
 	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
-	sentTo := d.box.recipients()
-	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, sentTo)
+	assert.Empty(t, d.box.recipients(), "no mail goes out again")
 }
 
 // A recipient that is already decided keeps its outcome: a late attempt neither fails it nor

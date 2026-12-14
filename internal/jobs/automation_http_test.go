@@ -387,18 +387,15 @@ func TestHTTPStepRateLimitEndsAtTheRetryHorizon(t *testing.T) {
 	assert.Equal(t, automationrun.FailureKindHTTPStatus, *r.kind)
 }
 
-func TestHTTPStepOfAnErasedContactSendsNothing(t *testing.T) {
+// An HTTP step job whose Enrollment is gone (an Erasure of its Contact after the job was queued takes it
+// with it) ends quietly and calls nothing: the queued job names a run no row holds.
+func TestHTTPStepOfAMissingEnrollmentSendsNothing(t *testing.T) {
 	h := newHTTPStepHarness(t)
-	runID := int64(fixtures.AutomationRunQuahogHookID)
-	step := h.httpStepOf(runID)
-	// test writes: the Erasure of the Contact after its step was queued is the change under test: the step job finds the Enrollment
-	// gone with it and calls nothing.
-	eraseContactIn(t, h.TestEnv, fixtures.QuahogID, fixtures.ContactQuahogQuinnID)
+	step := h.httpStepOf(fixtures.AutomationRunQuahogHookID)
 
-	require.NoError(t, h.attemptStep(h.worker(h.rcv.allow), runID, step, 1))
+	require.NoError(t, h.attemptStep(h.worker(h.rcv.allow), 424242, step, 1), "a missing run ends the job")
+
 	assert.Empty(t, h.rcv.received())
-
-	require.NoError(t, h.attemptStep(h.worker(h.rcv.allow), 424242, step, 1), "an erased run ends the job too")
 }
 
 func TestHTTPStepRunsOnAQueueOfItsOwn(t *testing.T) {

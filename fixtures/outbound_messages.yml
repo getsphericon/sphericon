@@ -9306,3 +9306,27 @@
   workspace_id: 1110022
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# JcTrackWithdrawn: the email AutomationJbOpenBranch sent Wanda tracked, opened by her, whose tracking the address's refusal withdrew afterwards
+# (internal/jobs automation_step_message_test.go).
+- id: 1100050 # fixture: OutboundMessageJcTrackWithdrawn
+  kind: automation
+  idempotency_key: 'automation:1100050:70f6c9f6-dac5-439d-a0ec-e3b496b51357'
+  channel: email
+  destination: withdrawn@jctrack.example
+  contact_id: 1100050
+  sending_source: automation
+  delivery_state: sent
+  tracked: true
+  integration_id: 928200
+  sent_at: '{{hoursAgo 4}}'
+  claimed_at: '{{hoursAgo 4}}'
+  opened_at: '{{hoursAgo 3}}'
+  tracking_withdrawn_at: '{{hoursAgo 2}}'
+  automation_id: 915010
+  automation_run_id: 1100050
+  automation_version_id: 915010
+  automation_version_number: 1
+  automation_step_id: '70f6c9f6-dac5-439d-a0ec-e3b496b51357'
+  workspace_id: 928200
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 2}}'

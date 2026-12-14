@@ -92,11 +92,10 @@ func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
 }
 
 // Opens, clicks and unsubscribes each count once: the call that sets one reports it, a repeat
-// does not, so the event is published once.
+// does not, so the event is published once. Bob's message in BobSent is sent.
 func TestEngagementIsRecordedOnce(t *testing.T) {
-	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
-	id := d.recipient(fixtures.ContactDispatchAliceID)
-	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchBobSentID)
+	id := d.recipient(fixtures.ContactDispatchBobID)
 	messageID := d.messageOf(id).ID
 
 	// An open and a click are stamps of the recipient's Outbound message (ADR 0053), read by the

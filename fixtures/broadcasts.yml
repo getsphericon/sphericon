@@ -2935,7 +2935,9 @@
   channel: sms
   text: 'Hello'
   integration_id: 910300
-  send_state: draft
+  send_state: sending
+  sending_started_at: '2026-01-01 00:00:00'
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
   workspace_id: 910300
   segment_id: 910300
   created_at: '2026-01-01 00:00:00'
@@ -2987,7 +2989,9 @@
   body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
   doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
   style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
-  send_state: draft
+  send_state: sending
+  sending_started_at: '{{hoursAgo 1}}'
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
   workspace_id: 910200
   segment_id: 910200
   created_at: '{{daysAgo 10}}'
@@ -3901,15 +3905,17 @@
   workspace_id: 928020
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
-# JcWindow: the draft SMS Broadcasts to all its Contacts: the news the window tests plan and deliver, and the greeting whose texts
-# Bea is sent earlier.
+# JcWindow: the SMS Broadcasts to all its Contacts: the news, already sending with its four texters' recipients placed (the window tests deliver
+# them), and the draft greeting whose texts Bea is sent earlier.
 - id: 928030 # fixture: BroadcastJcWindowHello
   revision: 1
   name: Jc window SMS news
   channel: sms
   text: 'Hello'
   integration_id: 928030
-  send_state: draft
+  send_state: sending
+  sending_started_at: '{{hoursAgo 1}}'
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
   workspace_id: 928030
   segment_id: 928030
   created_at: '2026-01-01 00:00:00'
@@ -4950,3 +4956,39 @@
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcRelayLowered: BcRelay's sending Broadcast through the Integration limited to 1 per second, whose three recipients
+# (Alice, Carol, Liam) are pending and due (internal/domain/orchestration/broadcasts plan_test.go).
+- id: 1100000 # fixture: BroadcastBcRelayLowered
+  channel: email
+  revision: 1
+  name: BcRelay lowered
+  subject: Hello from BcRelay
+  from_name: BcRelay
+  from_email: hello@mail.bcrelay.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  integration_id: 1100000
+  workspace_id: 920000
+  segment_id: 920000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# LacunaTelegramLost: Lacuna's Telegram Broadcast already sending, whose one recipient, Cal, holds no Binding on its bot (his is on the
+# other one): the send finds no destination (internal/jobs broadcast_telegram_test.go).
+- id: 1100080 # fixture: BroadcastLacunaTelegramLost
+  revision: 1
+  name: Lacuna Telegram lost Binding
+  channel: telegram
+  text: 'Hello'
+  buttons: '[]'
+  integration_id: 7741
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 96
+  segment_id: 60096
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

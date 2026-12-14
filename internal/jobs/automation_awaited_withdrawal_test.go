@@ -90,6 +90,8 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	purchases := awaitedIn(t, env, fixtures.AutomationJbAwaitPurchaseID, 0)
 	alice := standingOn(t, env, clicks.automationID, fixtures.ContactJcTrackAliceID)
 	bob := standingOn(t, env, clicks.automationID, fixtures.ContactJcTrackBobID)
+	// test writes: the welcomes sent through the production step, the clicks on them and the order are the history the Waits keep a copy of: the copies the
+	// refusal deletes must be the ones the production paths wrote, which carry the destination and the message the click came from
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped, "Alice's welcome is sent")
 	stepped = env.RunNextStep(t, stepper)

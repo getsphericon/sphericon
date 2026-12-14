@@ -111,11 +111,13 @@ func TestPublishIsRefusedForAnSMSStepThatCannotSend(t *testing.T) {
 	}
 	for name, integration := range cases {
 		t.Run(name, func(t *testing.T) {
+			// test writes: the Update under test: a draft may name a text Step that cannot send
 			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 				Steps: steps(smsVia(integration, "Hi")),
 			})
 			require.NoError(t, err, "a draft may name it")
 
+			// test writes: the Publish under test: it refuses a text Step that cannot send
 			_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
 
 			require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
@@ -145,6 +147,7 @@ func TestAnSMSStepNeedsATextThatRenders(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
+	// test writes: the Update under test: it refuses a text that does not render
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(smsVia(nil, "{% if %}")),
 	})
@@ -157,11 +160,13 @@ func TestABlankSMSStepIsRefusedAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
+	// test writes: the Update under test: saving a blank text does not refuse
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(smsVia(nil, "  ")),
 	})
 	require.NoError(t, err, "saving a blank text does not refuse")
 
+	// test writes: the Publish under test: it refuses a blank text
 	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
@@ -174,11 +179,13 @@ func TestSavingAnSMSStepOverTwiliosLengthLimitIsRefused(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	atLimit := strings.Repeat("я", 700)
 
+	// test writes: the Update under test: a text of 700 characters saves
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(smsVia(nil, atLimit)),
 	})
 	require.NoError(t, err)
 	over := automationstep.Root(automationstep.Step{ID: automationstep.MustParseID("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01"), Payload: smsVia(nil, atLimit+"я")})
+	// test writes: the Update under test: a text of 701 characters is refused
 	_, err = m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: &over,
 	})

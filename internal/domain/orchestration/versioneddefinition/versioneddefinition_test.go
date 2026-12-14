@@ -390,6 +390,7 @@ func TestPublishMakesTheDraftLiveAndKeepsTheOldLiveVersion(t *testing.T) {
 			env := testhelper.Setup(t)
 			k := row.build(env)
 			ctx := t.Context()
+			// test writes: the edit makes the draft whose mark Publish must find in the new live version; the fixture drafts carry the Trigger of their live version, which could not show it
 			edited, err := k.edit(ctx, acme(env), k.live, "drafts-published")
 			require.NoError(t, err)
 
@@ -414,6 +415,7 @@ func TestPublishWithoutADraftReactivatesTheLiveVersion(t *testing.T) {
 			k := row.build(env)
 			ctx := t.Context()
 			start := time.Now()
+			// test writes: the deactivation leaves the stopped object with a live version that Publish reactivates; Acme holds no stopped Rule with a live version, and a fixture one would change the Rules other tests list
 			stopped, err := k.deactivate(ctx, acme(env), k.live)
 			require.NoError(t, err)
 			require.False(t, stopped.active)

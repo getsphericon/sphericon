@@ -140,7 +140,7 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 	// test writes: the send to the chat that refused is the operation under test: its text links and buttons must stay as written
 	clicksErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsTelegramClicksID)
 	require.NoError(t, clicksErr)
-	// test writes: the send of the rich draft to the same chats is the operation under test: the chat that did not refuse gets short tracked links
+	// test writes: the send of the rich draft to the same chats is the operation under test: its photo to the chat that refused keeps the button URL as written and the unsubscribe button
 	richErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsTelegramRichID)
 	require.NoError(t, richErr)
 

@@ -40,7 +40,7 @@ import (
 func confirmSMSIn(t *testing.T, env *testhelper.TestEnv, ws int64, number string) {
 	t.Helper()
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeContactsWrite))
-	// test writes: the Confirmation an API client records for the number is the entry under test: its consent is what lets the Automation text it
+	// test writes: the Confirmation an API client records for the number is its consent, and it lands after an Erasure removed the number's earlier one, so no fixture can hold it
 	_, err := client.ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: number,
 		Wording: "Yes, text me offers from Acme. Reply STOP to opt out.", Source: "checkout form", Brand: "Acme",

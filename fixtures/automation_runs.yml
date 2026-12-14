@@ -1982,7 +1982,8 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # OrScenarios: the Enrollments of the awaited-Event Automations, one Contact each so an order wakes only its own: each stands on its Wait for event for an hour, begun by the
-# Trigger's Event with the plan `pro` (awaited_test.go, awaited_condition_test.go); the texter and the Telegram Contact are Tessa and Liam.
+# Trigger's Event with the plan `pro` (awaited_test.go, awaited_condition_test.go); the texter and the Telegram Contact are Tessa and Liam, whose Enrollments (AwaitedText, AwaitedTelegram)
+# have had it arrive on an order of Lamp and stand on the text after it.
 - id: 933500 # fixture: AutomationRunAwaitedThanks
   automation_id: 930001
   version_id: 930001
@@ -2006,10 +2007,9 @@
   progress_state: active
   event_action: awaited_text_started
   event_properties: '{"plan":"pro"}'
-  current_step_id: '5e0f0c56-759c-4128-aefd-d7487cf93f08'
-  resume_at: '{{hoursAhead 1}}'
-  began_at: '{{now}}'
-  created_at: '{{now}}'
+  current_step_id: 'f3b44211-d6ed-4933-8590-43a6610a1392'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
   updated_at: '{{now}}'
 - id: 933502 # fixture: AutomationRunAwaitedTelegram
   automation_id: 930003
@@ -2020,10 +2020,9 @@
   progress_state: active
   event_action: awaited_telegram_started
   event_properties: '{"plan":"pro"}'
-  current_step_id: '4300d133-1165-4ef0-90d6-2e19df5dc93b'
-  resume_at: '{{hoursAhead 1}}'
-  began_at: '{{now}}'
-  created_at: '{{now}}'
+  current_step_id: '9e8eb7ce-f99d-4bd6-9337-7ce50a298c4d'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
   updated_at: '{{now}}'
 - id: 933503 # fixture: AutomationRunAwaitedHook
   automation_id: 930004
@@ -4138,12 +4137,12 @@
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
 # In-flight Enrollments the publish tests (internal/jobs automation_test.go, automation_publish_test.go) keep on their version: Bob on the email
-# of AutomationJobsEditable, past its wait, and Carol on the first email of AutomationJobsGreeting.
+# of AutomationJobsEditable, past its wait, and Carol on the first email of AutomationJeGreetingDrafted.
 - id: 1080140 # fixture: AutomationRunPublishGreetingCarol
-  automation_id: 5560
-  version_id: 5560
+  automation_id: 1101100
+  version_id: 1101100
   contact_id: 3
-  ordinal: 2
+  ordinal: 1
   workspace_id: 1
   progress_state: active
   current_step_id: '773dd70f-bb4b-585e-9b46-5d520730b648'
@@ -4161,3 +4160,261 @@
   began_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# OrDatedDecided: ContactOrDatedLocal's Enrollment for the anniversary year 2027, ended after the 2028 occurrence was skipped
+# (internal/domain/orchestration/automations occurrences_test.go).
+- {
+    id: 1100010, # fixture: AutomationRunOrDatedDecidedLocal
+    automation_id: 1100010,
+    version_id: 1100010,
+    contact_id: 938002,
+    ordinal: 1,
+    occurrence: 2027,
+    workspace_id: 938001,
+    progress_state: exited,
+    began_at: '2027-03-14 10:00:00+00',
+    ended_at: '2028-03-14 10:10:00+00',
+    created_at: '2027-03-14 10:00:00+00',
+    updated_at: '2028-03-14 10:10:00+00',
+  }
+# OrScenariosKeyedHolder: its Enrollments for orders A and B of AutomationKeyedOnce, both active in the month's wait
+# (internal/domain/orchestration/automations enrollment_key_test.go).
+- id: 1100020 # fixture: AutomationRunKeyedOnceHolderA
+  automation_id: 930031
+  version_id: 930031
+  contact_id: 1100020
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: keyed_order_placed
+  event_properties: '{"order_id":"A"}'
+  key_value: 'A'
+  current_step_id: '60e55230-3bb4-4a8f-9509-c1e75b221107'
+  resume_at: '{{daysAhead 30}}'
+  began_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 1100021 # fixture: AutomationRunKeyedOnceHolderB
+  automation_id: 930031
+  version_id: 930031
+  contact_id: 1100020
+  ordinal: 2
+  workspace_id: 938200
+  progress_state: active
+  event_action: keyed_order_placed
+  event_properties: '{"order_id":"B"}'
+  key_value: 'B'
+  current_step_id: '60e55230-3bb4-4a8f-9509-c1e75b221107'
+  resume_at: '{{daysAhead 30}}'
+  began_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# OrScenariosRespondedKept: the Enrollment in AutomationRespondedWait that stands on the wait after the HTTP step, which kept the answer
+# (internal/domain/orchestration/automations http_response_test.go).
+- id: 1100030 # fixture: AutomationRunRespondedKept
+  automation_id: 930014
+  version_id: 930014
+  contact_id: 1100030
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: responded_wait_started
+  current_step_id: '746c9722-037f-44cd-acf8-fa2318d5e9ed'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# JcClick: Uma's active Enrollment in AutomationOuroborosOnClick, begun by an earlier click on its own email, waiting its hour
+# (internal/jobs automation_cycle_test.go).
+- id: 1100040 # fixture: AutomationRunOuroborosOnClickUma
+  automation_id: 15536
+  version_id: 15536
+  contact_id: 928104
+  ordinal: 1
+  workspace_id: 928104
+  progress_state: active
+  event_action: email.clicked
+  current_step_id: 'ff98b46d-d5c6-433b-bd2c-7fbbddbbcf11'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+# JcClickAgain: Uma's first Enrollment in AutomationJbOuroborosOnClickAgain (cooldown one hour), begun by a click on its own email three hours
+# ago and ended since (internal/jobs automation_entry_policy_test.go).
+- id: 1100041 # fixture: AutomationRunJbOuroborosOnClickAgainUmaFirst
+  automation_id: 915140
+  version_id: 915140
+  contact_id: 928105
+  ordinal: 1
+  workspace_id: 928105
+  progress_state: exited
+  event_action: email.clicked
+  current_step_id: 'ff98b46d-d5c6-433b-bd2c-7fbbddbbcf11'
+  began_at: '{{hoursAgo 3}}'
+  ended_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 2}}'
+# JcTrackWithdrawn: Wanda's Enrollment in AutomationJbOpenBranch, past its email, standing on the Branch (internal/jobs automation_step_message_test.go).
+- id: 1100050 # fixture: AutomationRunJbOpenBranchWithdrawn
+  automation_id: 915010
+  version_id: 915010
+  contact_id: 1100050
+  ordinal: 1
+  workspace_id: 928200
+  progress_state: active
+  current_step_id: '20292699-c83e-41f5-a92c-58fadaefb19f'
+  event_action: jb_open_branch
+  began_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 3}}'
+# Bob's Enrollment in AutomationJbExitProbe, waiting its hour (internal/jobs automation_send_lock_test.go).
+- id: 1100070 # fixture: AutomationRunJbExitProbeBob
+  automation_id: 915130
+  version_id: 915130
+  contact_id: 2
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  event_action: jb_exit_probe_start
+  current_step_id: '7f1c2d3e-4a5b-5c6d-8e7f-915130000002'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# OrScenarios: the Enrollments that have had their Wait for event arrive on an order.created, each standing on the Step after it (awaited_test.go, awaited_condition_test.go): the Wait for event's
+# record is left on `arrived` with the order it kept, and the Step after it has its record open. One Contact each.
+- id: 1101000 # fixture: AutomationRunArrivedThanks
+  automation_id: 930001
+  version_id: 930001
+  contact_id: 1101000
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_thanks_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: 'c5c735bd-efad-4ce1-8620-3a45f45842ed'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101001 # fixture: AutomationRunArrivedHook
+  automation_id: 930004
+  version_id: 930004
+  contact_id: 1101001
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_hook_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: 'e2501f56-7938-4cf5-8d60-1ba985193170'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101002 # fixture: AutomationRunArrivedEndingExit
+  automation_id: 930005
+  version_id: 930005
+  contact_id: 1101002
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_ending_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101003 # fixture: AutomationRunArrivedEndingGoal
+  automation_id: 930005
+  version_id: 930005
+  contact_id: 1101003
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_ending_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101004 # fixture: AutomationRunArrivedEndingRefused
+  automation_id: 930005
+  version_id: 930005
+  contact_id: 1101004
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_ending_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101005 # fixture: AutomationRunArrivedEndingDone
+  automation_id: 930005
+  version_id: 930005
+  contact_id: 1101005
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_ending_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '7bc510b8-2ef6-4486-9dfd-29e786fa23e6'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101006 # fixture: AutomationRunArrivedJudged150
+  automation_id: 930008
+  version_id: 930008
+  contact_id: 1101006
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_judged_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '4cd526ae-e5b6-4605-80bc-2fb5fe700b6a'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101007 # fixture: AutomationRunArrivedReviewed150
+  automation_id: 930009
+  version_id: 930009
+  contact_id: 1101007
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_reviewed_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '1d09579e-471a-4c45-9b13-53b67b70e3fe'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101008 # fixture: AutomationRunArrivedJudged50
+  automation_id: 930008
+  version_id: 930008
+  contact_id: 1101008
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_judged_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '4cd526ae-e5b6-4605-80bc-2fb5fe700b6a'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'
+- id: 1101009 # fixture: AutomationRunArrivedReviewed50
+  automation_id: 930009
+  version_id: 930009
+  contact_id: 1101009
+  ordinal: 1
+  workspace_id: 938200
+  progress_state: active
+  event_action: awaited_reviewed_started
+  event_properties: '{"plan":"pro"}'
+  current_step_id: '1d09579e-471a-4c45-9b13-53b67b70e3fe'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{now}}'

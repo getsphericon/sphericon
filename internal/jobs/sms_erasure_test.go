@@ -118,9 +118,9 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	require.Equal(t, http.StatusFound, clicked.Code)
 	textIn(t, env, account, "SM0301", number, "Thanks, my card is 4111")
 	textIn(t, env, account, "SM0302", number, "STOP")
-	// test writes: the manual Suppression of the number is the state the Erasure must keep by the hash, and the person's texts, clicks
-	// and STOP above are played through the production paths first: a Suppression standing before them would refuse every send of
-	// the story, so no fixture can hold it beside the history the Erasure erases.
+	// test writes: the manual Suppression of the number is the state the Erasure must keep by the hash. It lands after the person's texts,
+	// clicks and STOP above, which are played through the production paths this test erases (events, messages, tracked links, short
+	// links); one standing before them would refuse every send of that story.
 	err := s.Suppression().Create().SetChannel(channels.SMS).SetDestination(number).SetReason(entsuppression.ReasonManual).Exec(ctx)
 	require.NoError(t, err)
 	kinds := []string{systemevent.SmsClicked, systemevent.SmsDelivered, systemevent.SmsSent, systemevent.SmsUnsubscribed}
@@ -210,6 +210,7 @@ func TestAStartOlderThanAnErasedPersonsStopLiftsNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	number := fixtures.ContactTexterPhone
 	stopped := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+	// test writes: the STOP is the stop whose time the Erasure keeps by the hash, and the Erasure that follows is the operation under test: its output is the opt-out and the stamp the START is compared with
 	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStopObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
 	}))

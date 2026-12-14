@@ -48,6 +48,7 @@ func keyedAutomation(policy automationversion.EntryPolicy) int64 {
 // properties are props.
 func order(t *testing.T, env *testhelper.TestEnv, contactID int64, action string, at time.Time, props map[string]any) {
 	t.Helper()
+	// test writes: the Event's arrival is the operation under test of every caller: it enrolls, exits or reaches the goal of the keyed Enrollments the caller asserts
 	handStored(t, env, contactID, action, collected(contactID, action, at, props))
 }
 
@@ -122,9 +123,7 @@ func TestEachOrderRunsItsOwnEnrollmentAndACancelEndsItsOwnOnly(t *testing.T) {
 func TestAGoalEventWithTheKeyReachesTheGoalOfItsOwnEnrollmentOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
-	order(t, env, c.ID, orderPlaced, moment(40), keyed("B"))
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosKeyedHolderID) // holds active Enrollments for orders A and B
 
 	order(t, env, c.ID, orderPaid, moment(30), keyed("B"))
 
@@ -137,9 +136,7 @@ func TestAGoalEventWithTheKeyReachesTheGoalOfItsOwnEnrollmentOnly(t *testing.T) 
 func TestExitEndsEveryKeyedEnrollmentOfTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
-	order(t, env, c.ID, orderPlaced, moment(40), keyed("B"))
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosKeyedHolderID) // holds active Enrollments for orders A and B
 
 	// test writes: the exit is the operation under test: it must end every keyed enrollment of the Contact
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)

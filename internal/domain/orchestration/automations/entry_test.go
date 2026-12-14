@@ -23,6 +23,7 @@ func handSourcedEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, ac
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, SourceID: sourceID, OccurredAt: at}}
 	workspaceID := env.Unscoped.Contact.GetX(t.Context(), contactID).WorkspaceID
+	// test writes: the hand-over of the Event is what every caller exercises: the Entry policy decides on the history of those handed, and the caller asserts what it enrolled, exited or skipped
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(workspaceID), in))
 }
 

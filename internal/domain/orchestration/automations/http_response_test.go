@@ -60,7 +60,7 @@ func respondOn(t *testing.T, runID int64) respondedFlow {
 // body.
 func (f respondedFlow) answer(t *testing.T, runID int64, status int, body string) {
 	t.Helper()
-	// test writes: the hook's answer is the operation under test: the step keeps or drops it
+	// test writes: the hook's answer is the operation under test of every caller: the step keeps or drops it, and the caller asserts what keeping it (or the body it could not keep) does
 	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status, body: body}, f.clock.Now)
 	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
@@ -220,11 +220,9 @@ func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
 
 // The Enrollment resource returns the responses its HTTP steps kept, by name, while it runs.
 func TestAnEnrollmentReturnsItsKeptResponses(t *testing.T) {
-	f := respondOn(t, fixtures.AutomationRunRespondedWaitID)
-	runID := f.runID
-	f.answer(t, runID, http.StatusAccepted, `{"code":"X1"}`)
+	env := testhelper.Setup(t) // the fixture Enrollment stands on its wait, its HTTP step having kept the answer 202 {"code":"X1"}
 
-	run, err := testhelper.Module[*automations.Module](f.env).Enrollment(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), f.automationID, runID)
+	run, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), fixtures.AutomationRespondedWaitID, fixtures.AutomationRunRespondedKeptID)
 	require.NoError(t, err)
 	kept := automations.KeptResponses(run)
 

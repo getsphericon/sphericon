@@ -2962,3 +2962,94 @@
   workspace_id: 1050000
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# BcThrottleSuppressed: Dina's recipient of BcThrottle's sending Broadcast, pending (internal/domain/orchestration/broadcasts plan_test.go).
+- id: 1100000
+  broadcast_id: 920202
+  contact_id: 1100000
+  workspace_id: 920200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# BcRelayLowered: a sending Broadcast of BcRelay through an Integration limited to 1 per second, three recipients pending
+# and due (internal/domain/orchestration/broadcasts plan_test.go).
+- id: 1100001
+  broadcast_id: 1100000
+  contact_id: 920001
+  workspace_id: 920000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1100002
+  broadcast_id: 1100000
+  contact_id: 920002
+  workspace_id: 920000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1100003
+  broadcast_id: 1100000
+  contact_id: 920003
+  workspace_id: 920000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# LacunaTelegramLost: Cal's recipient of the Broadcast, pending (internal/jobs broadcast_telegram_test.go).
+- id: 1100080
+  broadcast_id: 1100080
+  contact_id: 7754
+  workspace_id: 96
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# JcWindow: the four texters' recipients of BroadcastJcWindowHello, pending (internal/jobs sending_window_test.go).
+- id: 1100090
+  broadcast_id: 928030
+  contact_id: 928030
+  workspace_id: 928030
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1100091
+  broadcast_id: 928030
+  contact_id: 928031
+  workspace_id: 928030
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1100092
+  broadcast_id: 928030
+  contact_id: 928032
+  workspace_id: 928030
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1100093
+  broadcast_id: 928030
+  contact_id: 928033
+  workspace_id: 928030
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Capped: Eli's recipient of BroadcastCappedHello, pending (internal/jobs ratelimit_test.go).
+- id: 1100095
+  broadcast_id: 910200
+  contact_id: 910201
+  workspace_id: 910200
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Pacer: the four confirmed phones' recipients of BroadcastPacerSmsHello, pending, which the pacing test spaces (internal/jobs broadcast_sms_test.go).
+- id: 1100100
+  broadcast_id: 910300
+  contact_id: 910300
+  workspace_id: 910300
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1100101
+  broadcast_id: 910300
+  contact_id: 910301
+  workspace_id: 910300
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1100102
+  broadcast_id: 910300
+  contact_id: 910302
+  workspace_id: 910300
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1100103
+  broadcast_id: 910300
+  contact_id: 910303
+  workspace_id: 910300
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

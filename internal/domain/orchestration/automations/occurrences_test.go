@@ -195,20 +195,12 @@ func TestAnOccurrenceDuringLastYearsEnrollmentIsSkippedUntilItEnds(t *testing.T)
 }
 
 // An occurrence skipped as `active_enrollment` stays decided: once last year's Enrollment has
-// ended, a birthday moved to a later day of the same year enrolls no one for that year.
+// ended, a birthday moved to a later day of the same year enrolls no one for that year. Decided's
+// 2028 occurrence of Local was skipped while the 2027 Enrollment ran, which has ended since.
 func TestAnOccurrenceSkippedForAnActiveEnrollmentStaysDecided(t *testing.T) {
-	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	id := int64(fixtures.AutomationOrDatedBirthdayID)
-	c.tickAt(id, at(2027, time.March, 14, 10, 5))
-	c.tickAt(id, at(2028, time.March, 14, 10, 5))
-	// test writes: the Exit ends last year's Enrollment: the skipped occurrence must stay decided after it, which the test checks
-	err := c.env.Bus.WithinScopedTx(t.Context(), c.dated, func(ts *ent.Scoped, _ events.Publisher) error {
-		_, err := c.module.Exit(t.Context(), ts, id, fixtures.ContactOrDatedLocalID)
-		return err
-	})
-	require.NoError(t, err)
+	c := newDateCase(t, at(2028, time.March, 14, 11, 0))
+	id := int64(fixtures.AutomationOrDatedDecidedID)
 
-	c.clock.Set(at(2028, time.March, 14, 11, 0))
 	// test writes: moving the birthday to a later day of the year is the operation under test: the occurrence it makes is already decided
 	c.born(fixtures.ContactOrDatedLocalID, at(1990, time.March, 15, 0, 0), "")
 	c.tickAt(id, at(2028, time.March, 15, 10, 5))

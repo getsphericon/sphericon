@@ -263,9 +263,11 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	mod := testhelper.Module[*automations.Module](env)
 	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
-	early := enrollVia(t, env, fixtures.AutomationJobsEditableID, fixtures.ContactAliceID)
+	early := int64(fixtures.AutomationRunPublishEditableBobID) // Bob's Enrollment, past its wait, stands on the email step
+	queueStep(t, env, early)
 	env.RunQueuedSteps(t, stepper)
 	// Version 2 inserts a wait above the email, which keeps its id.
+	// test writes: the edit saves the draft, version 2, whose wait above the email the Publish below makes live
 	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID)), Steps: new(automationstep.Root(
 		automationstep.New(automationstep.Wait{Seconds: 60}),
 		automationstep.New(automationstep.Wait{Seconds: 1}),

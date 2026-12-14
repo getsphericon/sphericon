@@ -78,8 +78,7 @@ func sentMessageOf(t *testing.T, env *testhelper.TestEnv, runID int64, step auto
 
 // A Branch on whether the Enrollment's own email was opened reads the message that Step sent it,
 // once its open is stamped: opened takes the path, sent tracked and not opened by a person (a
-// scanner's hit is not an open) takes otherwise, and a message whose tracking was withdrawn after
-// the send takes unknown whatever was stamped, as one sent untracked does (ADR 0122).
+// scanner's hit is not an open) takes otherwise (ADR 0122).
 func TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -99,13 +98,6 @@ func TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen(t *testing.T) {
 			openAs(t, env, id, scanner)
 		},
 			func(b openedBranch) automationstep.ID { return b.otherwise }, conditiontree.TruthFalse},
-		{"opened, then its tracking withdrawn", func(t *testing.T, env *testhelper.TestEnv, id int64) {
-			t.Helper()
-			openAs(t, env, id, browserUA)
-			// test writes: the refusal of tracking after the open, and its reach-back that withdraws the sent message's tracking, are the
-			// change under test: no fixture can hold a message sent tracked whose tracking is withdrawn afterwards.
-			refuseTracking(t, env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceEmail)
-		}, func(b openedBranch) automationstep.ID { return b.unknown }, conditiontree.TruthUnknown},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -129,6 +121,22 @@ func TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen(t *testing.T) {
 			assert.Equal(t, map[automationstep.ID]conditiontree.Truth{b.opened: tc.truth}, rec.PathOutcomes)
 		})
 	}
+}
+
+// A message whose tracking was withdrawn after the send takes unknown whatever was stamped, as one
+// sent untracked does (ADR 0122). Wanda's message was opened, and the address's refusal withdrew its tracking.
+func TestABranchOnAMessageWhoseTrackingWasWithdrawnTakesUnknown(t *testing.T) {
+	env := testhelper.Setup(t)
+	auto := int64(fixtures.AutomationJbOpenBranchID)
+	b := openedBranchOf(t, definitionOf(t, env, auto).Steps[1])
+	runID := standingOn(t, env, auto, fixtures.ContactJcTrackWithdrawnID)
+
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+
+	rec := recordOf(t, env, runID, b.step.ID)
+	took := tookPath(rec)
+	assert.Equal(t, b.unknown, took)
+	assert.Equal(t, map[automationstep.ID]conditiontree.Truth{b.opened: conditiontree.TruthUnknown}, rec.PathOutcomes)
 }
 
 // The test is unknown, never false, when the message went out untracked (the address refused
