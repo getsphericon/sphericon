@@ -63,7 +63,7 @@ func (s capScenario) keyHolds(t *testing.T, env *testhelper.TestEnv, key string)
 func TestAnAutomationSendOverTheCapIsDeferredUntilThePlaceFrees(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	c.Set(env.FixturesNow())
+	c.Set(env.FixturesNow().Truncate(time.Second)) // the fixtures store their moments to the second
 	m := newModule(env)
 	s := capEmail3
 	start := c.Now().Add(-3 * time.Hour)
@@ -91,7 +91,7 @@ func TestAnAutomationSendOverTheCapIsDeferredUntilThePlaceFrees(t *testing.T) {
 func TestAnAutomationSendStillOverTheCapAtItsBoundIsSkipped(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	c.Set(env.FixturesNow())
+	c.Set(env.FixturesNow().Truncate(time.Second)) // the fixtures store their moments to the second
 	m := newModule(env)
 	s := capEmail3
 	since := c.Now().Add(-4 * time.Hour)
@@ -117,7 +117,7 @@ func TestAnAutomationSendStillOverTheCapAtItsBoundIsSkipped(t *testing.T) {
 func TestAnUnsubscribedContactsSendOverTheCapIsSkippedNotDeferred(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	c.Set(env.FixturesNow())
+	c.Set(env.FixturesNow().Truncate(time.Second)) // the fixtures store their moments to the second
 	m := newModule(env)
 	s := capEmail1
 	leo := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactCapEmail1OptedOutOfWelcomeID)

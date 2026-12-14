@@ -44,3 +44,18 @@
   workspace_id: 991001
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# ImportFields: the file of both its imports, `email,visits` with one row (newfields_test.go).
+- id: 1130020
+  contact_import_id: 1130000
+  seq: 0
+  data: "email,visits\nann@example.com,3\n"
+  workspace_id: 1130001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1130021
+  contact_import_id: 1130001
+  seq: 0
+  data: "email,visits\nann@example.com,3\n"
+  workspace_id: 1130001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

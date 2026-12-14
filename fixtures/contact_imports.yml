@@ -118,7 +118,7 @@
   progress_state: uploaded
   delimiter: comma
   header: '["email","visits"]'
-  size: 33
+  size: 31
   row_count: 1
   malformed_rows: 0
   workspace_id: 1130001
@@ -129,7 +129,7 @@
   progress_state: ready
   delimiter: comma
   header: '["email","visits"]'
-  size: 33
+  size: 31
   row_count: 1
   malformed_rows: 0
   mapping: '{"columns":[{"kind":"key","key":"email"},{"kind":"newCustomField","key":"visits","label":"Visits","fieldType":"number"}],"decimalSeparator":"point"}'
