@@ -7,7 +7,6 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 )
 

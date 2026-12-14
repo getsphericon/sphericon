@@ -1,4 +1,4 @@
-package emailblocks_test
+package emaildocument_test
 
 import (
 	"encoding/json"
@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
@@ -39,7 +40,7 @@ func requireRefusedAt(t *testing.T, err error, path string) validation.FieldRefu
 // requireRefused is that Check refuses the document for the reason, at the path.
 func requireRefused(t *testing.T, tc refusal) {
 	t.Helper()
-	field := requireRefusedAt(t, emailblocks.Check([]byte(tc.doc), style), tc.path)
+	field := requireRefusedAt(t, emaildocument.Check([]byte(tc.doc), style), tc.path)
 	assert.Contains(t, field.Messages[0], tc.reason)
 }
 
@@ -243,7 +244,7 @@ func TestCheckReturnsEveryViolation(t *testing.T) {
 		`{"id":"b7","type":"paragraph"},{"id":"b8","type":"paragraph"},{"id":"b9","type":"paragraph"},` +
 		`{"id":"b10","type":"paragraph"},{"id":"b11","type":"heading","props":{"level":0}}]`)
 
-	err := emailblocks.Check(doc, emailblocks.Style{
+	err := emaildocument.Check(doc, emailblocks.Style{
 		BackgroundColor: "white", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",
 		HeadingFont: "Arial", BodyFont: "Arial", ButtonRadius: 99,
 	})
@@ -263,8 +264,8 @@ func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
 		prefix string
 		call   func(emailblocks.Style) error
 	}{
-		"with a document": {"style.", func(s emailblocks.Style) error { return emailblocks.Check([]byte(`[]`), s) }},
-		"alone":           {"", emailblocks.CheckStyle},
+		"with a document": {"style.", func(s emailblocks.Style) error { return emaildocument.Check([]byte(`[]`), s) }},
+		"alone":           {"", emaildocument.CheckStyle},
 	} {
 		for _, tc := range styleRefusals {
 			t.Run(name+"/"+tc.name, func(t *testing.T) {
@@ -280,7 +281,7 @@ func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
 }
 
 func TestCheckStyleTakesTheBrandKitsStyle(t *testing.T) {
-	err := emailblocks.CheckStyle(style)
+	err := emaildocument.CheckStyle(style)
 
 	require.NoError(t, err)
 }
@@ -325,7 +326,7 @@ func TestCheckHoldsTheDocumentToTheLimits(t *testing.T) {
 // A document as the editor stores it may leave out what BlockNote fills in: an id, props, content
 // and children.
 func TestCheckTakesTheDefaultsBlockNoteFillsIn(t *testing.T) {
-	err := emailblocks.Check([]byte(`[{"type":"paragraph"},{"type":"heading","content":[{"type":"text","text":"Hi"}]},{"type":"divider"}]`), style)
+	err := emaildocument.Check([]byte(`[{"type":"paragraph"},{"type":"heading","content":[{"type":"text","text":"Hi"}]},{"type":"divider"}]`), style)
 
 	require.NoError(t, err)
 }
@@ -336,7 +337,7 @@ func TestCheckTakesLiquidInAnAddress(t *testing.T) {
 		`{"type":"link","href":"{{ cta_url }}","content":[]},{"type":"link","href":"mailto:help@shop.test","content":[]},` +
 		`{"type":"variable","props":{"name":"event.properties.plan-name"}}`)
 
-	err := emailblocks.Check(doc, style)
+	err := emaildocument.Check(doc, style)
 
 	require.NoError(t, err)
 }
@@ -346,7 +347,7 @@ func TestAVariableNameTheCheckTakesIsOneLiquidReads(t *testing.T) {
 	for _, name := range []string{"first_name", "event.action", "awaited.signup.action", "event.properties.plan-name", "_x"} {
 		t.Run(name, func(t *testing.T) {
 			doc := inParagraph(`{"type":"variable","props":{"name":"` + name + `"}}`)
-			require.NoError(t, emailblocks.Check(doc, style))
+			require.NoError(t, emaildocument.Check(doc, style))
 
 			out, err := liquid.Render("{{ "+name+" }}", map[string]any{})
 
@@ -375,7 +376,7 @@ func TestCheckTakesTheAddressesOfTheSharedTable(t *testing.T) {
 			address, err := json.Marshal(c.Address)
 			require.NoError(t, err)
 
-			err = emailblocks.Check(documentWithAddress(c.Kind, string(address)), style)
+			err = emaildocument.Check(documentWithAddress(c.Kind, string(address)), style)
 
 			assert.Equal(t, c.OK, err == nil, "refused as %v", err)
 		})

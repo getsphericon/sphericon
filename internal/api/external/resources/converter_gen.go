@@ -55,6 +55,7 @@ import (
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
+	emaildocument "github.com/getsphericon/sphericon/internal/kernel/emaildocument"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	etag "github.com/getsphericon/sphericon/internal/kernel/etag"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -77,7 +78,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	telegramrender "github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"time"
 )
@@ -1588,7 +1589,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 	}
 	return externalapiEmailBroadcastResource
 }
-func (c *ConverterImpl) EmailSchemaToResource(source emailblocks.AgentDescription) external.EmailSchemaResult {
+func (c *ConverterImpl) EmailSchemaToResource(source emaildocument.AgentDescription) external.EmailSchemaResult {
 	var externalapiEmailSchemaResult external.EmailSchemaResult
 	externalapiEmailSchemaResult.Document = schemaObject(source.Document)
 	externalapiEmailSchemaResult.Style = schemaObject(source.Style)
@@ -3492,7 +3493,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 	}
 	return externalapiTelegramBroadcastResource
 }
-func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) external.TelegramButton {
+func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) external.TelegramButton {
 	var externalapiTelegramButton external.TelegramButton
 	externalapiTelegramButton.Label = source.Label
 	externalapiTelegramButton.URL = source.URL

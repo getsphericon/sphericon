@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
@@ -138,7 +139,7 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 	out := mapping
 	out.Columns = make([]csvimport.Column, len(mapping.Columns))
 	for i, col := range mapping.Columns {
-		at := validation.Index(fieldname.Columns, i)
+		at := fieldpath.Index(fieldname.Columns, i)
 		checked, target, err := checkedColumn(col, fields)
 		if err != nil {
 			return csvimport.Mapping{}, columnRefusal(err, at)

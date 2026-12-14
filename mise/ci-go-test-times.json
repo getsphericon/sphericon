@@ -151,7 +151,7 @@
   "github.com/getsphericon/sphericon/internal/kernel/segmentspec": 0,
   "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource": 0,
   "github.com/getsphericon/sphericon/internal/kernel/smsrender": 0.1,
-  "github.com/getsphericon/sphericon/internal/vocabulary/telegramrender": 0.1,
+  "github.com/getsphericon/sphericon/internal/kernel/telegramrender": 0.1,
   "github.com/getsphericon/sphericon/internal/kernel/untrusted": 0.4,
   "github.com/getsphericon/sphericon/internal/kernel/validation": 0,
   "github.com/getsphericon/sphericon/internal/mcpserver": 19.7,

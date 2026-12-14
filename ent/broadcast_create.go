@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // BroadcastCreate is the builder for creating a Broadcast entity.
@@ -198,7 +198,7 @@ func (_c *BroadcastCreate) SetNillableImageURL(v *string) *BroadcastCreate {
 }
 
 // SetButtons sets the "buttons" field.
-func (_c *BroadcastCreate) SetButtons(v []telegramrender.Button) *BroadcastCreate {
+func (_c *BroadcastCreate) SetButtons(v []telegram.Button) *BroadcastCreate {
 	_c.mutation.SetButtons(v)
 	return _c
 }
@@ -1016,7 +1016,7 @@ func (u *BroadcastUpsert) ClearImageURL() *BroadcastUpsert {
 }
 
 // SetButtons sets the "buttons" field.
-func (u *BroadcastUpsert) SetButtons(v []telegramrender.Button) *BroadcastUpsert {
+func (u *BroadcastUpsert) SetButtons(v []telegram.Button) *BroadcastUpsert {
 	u.Set(broadcast.FieldButtons, v)
 	return u
 }
@@ -1578,7 +1578,7 @@ func (u *BroadcastUpsertOne) ClearImageURL() *BroadcastUpsertOne {
 }
 
 // SetButtons sets the "buttons" field.
-func (u *BroadcastUpsertOne) SetButtons(v []telegramrender.Button) *BroadcastUpsertOne {
+func (u *BroadcastUpsertOne) SetButtons(v []telegram.Button) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetButtons(v)
 	})
@@ -2354,7 +2354,7 @@ func (u *BroadcastUpsertBulk) ClearImageURL() *BroadcastUpsertBulk {
 }
 
 // SetButtons sets the "buttons" field.
-func (u *BroadcastUpsertBulk) SetButtons(v []telegramrender.Button) *BroadcastUpsertBulk {
+func (u *BroadcastUpsertBulk) SetButtons(v []telegram.Button) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetButtons(v)
 	})

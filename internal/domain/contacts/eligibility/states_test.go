@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -373,7 +374,7 @@ func TestChannelStatesFailOnAnOptOutOfNoSource(t *testing.T) {
 
 	_, err := eligibility.New().ChannelStates(t.Context(), s, workspaceContacts(t, env, fixtures.DomBrokenOptOutID))
 
-	require.ErrorIs(t, err, sendingsource.ErrInvalid)
+	require.ErrorIs(t, err, validation.ErrSendingSourceInvalid)
 	assert.ErrorContains(t, err, "opt-out")
 }
 
@@ -384,7 +385,7 @@ func TestChannelStatesFailOnAConsentStampOfNoSource(t *testing.T) {
 
 	_, err := eligibility.New().ChannelStates(t.Context(), s, workspaceContacts(t, env, fixtures.DomBrokenStampID))
 
-	assert.ErrorIs(t, err, sendingsource.ErrInvalid)
+	assert.ErrorIs(t, err, validation.ErrSendingSourceInvalid)
 }
 
 // A number's rows are kept by the number and by its hash: the same scope kept under both is one

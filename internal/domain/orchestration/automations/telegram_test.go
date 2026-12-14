@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // The Telegram step's checks (ADR 0081): what Publish refuses and which `telegram.` Events may
@@ -141,9 +141,9 @@ func TestATelegramStepRefusesABadImageAndBadButtons(t *testing.T) {
 	cases := map[string]func(*automationstep.Telegram){
 		"an http image": func(st *automationstep.Telegram) { st.ImageURL = "http://cdn.example.com/a.png" },
 		"a blank label": func(st *automationstep.Telegram) {
-			st.Buttons = []telegramrender.Button{{Label: "", URL: "https://x.test"}}
+			st.Buttons = []telegram.Button{{Label: "", URL: "https://x.test"}}
 		},
-		"a relative link": func(st *automationstep.Telegram) { st.Buttons = []telegramrender.Button{{Label: "a", URL: "/x"}} },
+		"a relative link": func(st *automationstep.Telegram) { st.Buttons = []telegram.Button{{Label: "a", URL: "/x"}} },
 	}
 	for name, edit := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -168,7 +168,7 @@ func TestATelegramStepRefusesItsBoundsAtTheirFields(t *testing.T) {
 	}{
 		"nine buttons": {
 			func(st *automationstep.Telegram) {
-				st.Buttons = make([]telegramrender.Button, bounds.TelegramButtonsMaxItems+1)
+				st.Buttons = make([]telegram.Button, bounds.TelegramButtonsMaxItems+1)
 			},
 			validation.ErrTooMany, "steps.steps[0].buttons",
 		},

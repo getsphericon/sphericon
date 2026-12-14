@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -46,7 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -344,7 +345,7 @@ type Inputs interface {
 	RemoveTagStepIn(source externalapi.RemoveTagStepInput) automationstep.RemoveTag
 	// goverter:map . Call
 	HttpStepIn(source externalapi.HttpStepInput) automationstep.HTTP
-	TelegramButton(source externalapi.TelegramButtonInput) telegramrender.Button
+	TelegramButton(source externalapi.TelegramButtonInput) telegram.Button
 	// goverter:map Trigger | automationTriggerIn
 	// goverter:map Trigger Entry | automationEntryIn
 	// goverter:map ExitEvents | automationExitsIn
@@ -437,14 +438,14 @@ func consentIn(c Inputs, o externalapi.OptImportedConsentEvidence) *confirmation
 }
 
 // sendingSourceIn is the Sending source a request names, the zero Source when it names none (the
-// Channel's default), or sendingsource.ErrInvalid for an `automation` source without its
+// Channel's default), or validation.ErrSendingSourceInvalid for an `automation` source without its
 // Automation or another kind with one.
 func sendingSourceIn(c Inputs, o externalapi.OptSendingSourceInput) (sendingsource.Source, error) {
 	v, ok := o.Get()
 	if !ok {
 		return sendingsource.Source{}, nil
 	}
-	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
 }
 
 // engagementTrackingIn is the Engagement tracking consent a batch item carries, none when it
@@ -585,18 +586,18 @@ func timestampIn(o externalapi.OptNilTimestamp) time.Time {
 
 // buttonsPtrIn is the link buttons a Telegram Broadcast's update replaces: an omitted list (nil)
 // keeps the stored ones, an empty list removes them.
-func buttonsPtrIn(c Inputs, list []externalapi.TelegramButtonInput) *[]telegramrender.Button {
+func buttonsPtrIn(c Inputs, list []externalapi.TelegramButtonInput) *[]telegram.Button {
 	if list == nil {
 		return nil
 	}
-	out := make([]telegramrender.Button, len(list))
+	out := make([]telegram.Button, len(list))
 	for i, b := range list {
 		out[i] = c.TelegramButton(b)
 	}
 	return &out
 }
 
-func buttonsPatch(c Inputs, list []externalapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {
+func buttonsPatch(c Inputs, list []externalapi.TelegramButtonInput) patch.Field[[]telegram.Button] {
 	return patch.FromPtr(buttonsPtrIn(c, list))
 }
 

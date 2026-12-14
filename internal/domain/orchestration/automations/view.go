@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // PathView is a stored path as the API shows it: its id and a view of each of its Steps, in order.
@@ -45,7 +45,7 @@ type TelegramView struct {
 	Type              automationstep.Kind
 	Text              string
 	ImageURL          *string
-	Buttons           []telegramrender.Button
+	Buttons           []telegram.Button
 	LinkPreview       bool
 	UnsubscribeButton *string
 	IntegrationID     *int64
@@ -270,7 +270,7 @@ func leafView(st *automationstep.Step) StepView {
 	case automationstep.Telegram:
 		v := TelegramView{
 			ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Text: s.Text,
-			Buttons:     append([]telegramrender.Button{}, s.Buttons...),
+			Buttons:     append([]telegram.Button{}, s.Buttons...),
 			LinkPreview: s.LinkPreview == nil || *s.LinkPreview,
 		}
 		if s.ImageURL != "" {

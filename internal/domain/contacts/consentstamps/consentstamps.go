@@ -20,14 +20,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// SourceOf is the Sending source the stamp st is kept for, or sendingsource.ErrInvalid for a row
+// SourceOf is the Sending source the stamp st is kept for, or validation.ErrSendingSourceInvalid for a row
 // whose kind and Automation disagree, which no write of this module makes.
 func SourceOf(st *ent.ConsentStamp) (sendingsource.Source, error) {
-	return sendingsource.Of(st.SendingSource, st.AutomationID)
+	return validation.SendingSourceOf(st.SendingSource, st.AutomationID)
 }
 
 // ErrNoOccurrence refuses an observation applied without the time it occurred, a caller's bug.

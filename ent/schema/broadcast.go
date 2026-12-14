@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // Broadcast is a workspace-scoped one-off send on one Channel, fixed when it is created (ADR
@@ -94,7 +94,7 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		field.JSON("buttons", []telegramrender.Button{}).
+		field.JSON("buttons", []telegram.Button{}).
 			Annotations(Authored{}).
 			Optional(),
 		// Only a Telegram Broadcast reads it; an email Broadcast keeps the default.

@@ -12,13 +12,12 @@ import (
 	"strings"
 	"uuid"
 
-	// easement:disable-next-line dependency -- leaves with #2660 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // Kind is the kind of a Step: the `type` it is stored and shown under.
@@ -149,7 +148,7 @@ type Telegram struct {
 	// ImageURL is the https URL of the image, "" for none.
 	ImageURL string `json:"imageUrl,omitempty"`
 	// Buttons are the link buttons, one per row, at most bounds.TelegramButtonsMaxItems.
-	Buttons []telegramrender.Button `json:"buttons,omitempty"`
+	Buttons []telegram.Button `json:"buttons,omitempty"`
 	// LinkPreview is whether a link in the text unfolds a preview; nil is on.
 	LinkPreview *bool `json:"linkPreview,omitempty"`
 }
@@ -271,7 +270,7 @@ type PlacedPath struct {
 }
 
 // listedPlace is where the i-th listed path of a fork lies in its Step's document.
-func listedPlace(i int) string { return validation.Index("paths", i) }
+func listedPlace(i int) string { return fieldpath.Index("paths", i) }
 
 func (b Branch) Forks() []PlacedPath {
 	out := make([]PlacedPath, 0, len(b.Paths)+2)

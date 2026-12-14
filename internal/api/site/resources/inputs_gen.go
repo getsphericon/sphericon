@@ -63,7 +63,7 @@ import (
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-	telegramrender "github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 type InputsImpl struct{}
@@ -1820,11 +1820,11 @@ func (c *InputsImpl) TelegramBroadcastUpdate(source *site.SiteUpdateTelegramBroa
 	}
 	return broadcastsUpdateInput
 }
-func (c *InputsImpl) TelegramButton(source site.TelegramButtonInput) telegramrender.Button {
-	var telegramrenderButton telegramrender.Button
-	telegramrenderButton.Label = source.Label
-	telegramrenderButton.URL = source.URL
-	return telegramrenderButton
+func (c *InputsImpl) TelegramButton(source site.TelegramButtonInput) telegram.Button {
+	var telegramButton telegram.Button
+	telegramButton.Label = source.Label
+	telegramButton.URL = source.URL
+	return telegramButton
 }
 func (c *InputsImpl) TelegramStepIn(source site.TelegramStepInput) automationstep.Telegram {
 	var automationstepTelegram automationstep.Telegram
@@ -1833,7 +1833,7 @@ func (c *InputsImpl) TelegramStepIn(source site.TelegramStepInput) automationste
 	automationstepTelegram.UnsubscribeButton = stringIn(source.UnsubscribeButton)
 	automationstepTelegram.ImageURL = stringIn(source.ImageUrl)
 	if source.Buttons != nil {
-		automationstepTelegram.Buttons = make([]telegramrender.Button, len(source.Buttons))
+		automationstepTelegram.Buttons = make([]telegram.Button, len(source.Buttons))
 		for i := 0; i < len(source.Buttons); i++ {
 			automationstepTelegram.Buttons[i] = c.TelegramButton(source.Buttons[i])
 		}

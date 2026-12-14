@@ -1,4 +1,4 @@
-package emailblocks
+package emaildocument
 
 import (
 	"fmt"
@@ -9,7 +9,6 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	// easement:disable-next-line dependency -- leaves with #2662 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 

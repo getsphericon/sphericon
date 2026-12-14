@@ -6,22 +6,18 @@ package apiversion
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"slices"
-
-	// easement:disable-next-line dependency -- leaves with #2658 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	// easement:disable-next-line dependency -- leaves with #2658 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Version is a version of the external API: a date, such as "2026-12-10".
 type Version string
 
-// errUnknown refuses a version the API does not have, or no longer serves: one a request names in
-// the Sphericon-Version header, or one a credential pinned that has since been retired.
-var errUnknown = validation.Refuse("api version: the version is not one the API serves",
-	i18n.ErrorsUnknownApiVersion).Coded(validation.CodeUnknownApiVersion)
+// ErrUnknown is a version the API does not have, or no longer serves: one a request names in the
+// Sphericon-Version header, or one a credential pinned that has since been retired. It has no code
+// and no message; validation.UnknownAPIVersion gives it its refusal.
+var ErrUnknown = errors.New("api version: the version is not one the API serves")
 
 // Known reports whether v is a version the API serves.
 func Known(v Version) bool { return slices.Contains(Versions, v) }
@@ -51,7 +47,7 @@ type answerKey struct{}
 func Begin(ctx context.Context, header http.Header, requested Version) (context.Context, error) {
 	if requested != "" && !Known(requested) {
 		header.Set(Header, string(Current))
-		return ctx, errUnknown
+		return ctx, ErrUnknown
 	}
 	version := requested
 	if version == "" {
@@ -70,7 +66,7 @@ func Pin(ctx context.Context, pinned Version) error {
 		return nil
 	}
 	if !Known(pinned) {
-		return errUnknown
+		return ErrUnknown
 	}
 	a.header.Set(Header, string(pinned))
 	return nil

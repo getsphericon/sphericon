@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // BroadcastUpdate is the builder for updating Broadcast entities.
@@ -233,13 +233,13 @@ func (_u *BroadcastUpdate) ClearImageURL() *BroadcastUpdate {
 }
 
 // SetButtons sets the "buttons" field.
-func (_u *BroadcastUpdate) SetButtons(v []telegramrender.Button) *BroadcastUpdate {
+func (_u *BroadcastUpdate) SetButtons(v []telegram.Button) *BroadcastUpdate {
 	_u.mutation.SetButtons(v)
 	return _u
 }
 
 // AppendButtons appends value to the "buttons" field.
-func (_u *BroadcastUpdate) AppendButtons(v []telegramrender.Button) *BroadcastUpdate {
+func (_u *BroadcastUpdate) AppendButtons(v []telegram.Button) *BroadcastUpdate {
 	_u.mutation.AppendButtons(v)
 	return _u
 }
@@ -1157,13 +1157,13 @@ func (_u *BroadcastUpdateOne) ClearImageURL() *BroadcastUpdateOne {
 }
 
 // SetButtons sets the "buttons" field.
-func (_u *BroadcastUpdateOne) SetButtons(v []telegramrender.Button) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) SetButtons(v []telegram.Button) *BroadcastUpdateOne {
 	_u.mutation.SetButtons(v)
 	return _u
 }
 
 // AppendButtons appends value to the "buttons" field.
-func (_u *BroadcastUpdateOne) AppendButtons(v []telegramrender.Button) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) AppendButtons(v []telegram.Button) *BroadcastUpdateOne {
 	_u.mutation.AppendButtons(v)
 	return _u
 }

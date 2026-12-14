@@ -113,7 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/jackc/pgerrcode"
@@ -15982,7 +15982,7 @@ func (x *BroadcastScopedCreate) SetNillableImageURL(v *string) *BroadcastScopedC
 const RoleOf_BroadcastScopedCreate_SetNillableImageURL = RoleStep
 
 // SetButtons sets the "buttons" field.
-func (x *BroadcastScopedCreate) SetButtons(v []telegramrender.Button) *BroadcastScopedCreate {
+func (x *BroadcastScopedCreate) SetButtons(v []telegram.Button) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetButtons(v) })
 	return x
 }
@@ -16653,7 +16653,7 @@ func (u *BroadcastScopedUpsert) ClearImageURL() *BroadcastScopedUpsert {
 const RoleOf_BroadcastScopedUpsert_ClearImageURL = RoleStep
 
 // SetButtons sets the "buttons" field.
-func (u *BroadcastScopedUpsert) SetButtons(v []telegramrender.Button) *BroadcastScopedUpsert {
+func (u *BroadcastScopedUpsert) SetButtons(v []telegram.Button) *BroadcastScopedUpsert {
 	u.u.Set(broadcast.FieldButtons, v)
 	return u
 }
@@ -17544,7 +17544,7 @@ func (x *BroadcastScopedUpdateOne) ClearImageURL() *BroadcastScopedUpdateOne {
 const RoleOf_BroadcastScopedUpdateOne_ClearImageURL = RoleStep
 
 // SetButtons sets the "buttons" field.
-func (x *BroadcastScopedUpdateOne) SetButtons(v []telegramrender.Button) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetButtons(v []telegram.Button) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetButtons(v) })
 	return x
 }
@@ -17552,7 +17552,7 @@ func (x *BroadcastScopedUpdateOne) SetButtons(v []telegramrender.Button) *Broadc
 const RoleOf_BroadcastScopedUpdateOne_SetButtons = RoleStep
 
 // AppendButtons appends value to the "buttons" field.
-func (x *BroadcastScopedUpdateOne) AppendButtons(v []telegramrender.Button) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) AppendButtons(v []telegram.Button) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AppendButtons(v) })
 	return x
 }
@@ -18345,7 +18345,7 @@ func (x *BroadcastScopedUpdate) ClearImageURL() *BroadcastScopedUpdate {
 const RoleOf_BroadcastScopedUpdate_ClearImageURL = RoleStep
 
 // SetButtons sets the "buttons" field.
-func (x *BroadcastScopedUpdate) SetButtons(v []telegramrender.Button) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetButtons(v []telegram.Button) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetButtons(v) })
 	return x
 }
@@ -18353,7 +18353,7 @@ func (x *BroadcastScopedUpdate) SetButtons(v []telegramrender.Button) *Broadcast
 const RoleOf_BroadcastScopedUpdate_SetButtons = RoleStep
 
 // AppendButtons appends value to the "buttons" field.
-func (x *BroadcastScopedUpdate) AppendButtons(v []telegramrender.Button) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) AppendButtons(v []telegram.Button) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.AppendButtons(v) })
 	return x
 }

@@ -31,7 +31,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // confirmTTL is how long a double-opt-in confirmation link stays valid. Unlike
@@ -221,7 +220,7 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 	}
 	// The claim keeps the source's text form, so a link mailed before the source was typed still
 	// opts out of its source.
-	source, err := sendingsource.Parse(c.Source)
+	source, err := validation.ParseSendingSource(c.Source)
 	if err != nil {
 		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or invalid src claim")
 	}

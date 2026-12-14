@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // Mutation represents an operation that mutates the Broadcast nodes in the graph.
@@ -37,8 +37,8 @@ type Mutation struct {
 	from_email         *emailaddress.Address
 	text               *string
 	image_url          *string
-	buttons            *[]telegramrender.Button
-	appendbuttons      []telegramrender.Button
+	buttons            *[]telegram.Button
+	appendbuttons      []telegram.Button
 	link_preview       *bool
 	unsubscribe_button *string
 	link_tracking      *bool
@@ -472,13 +472,13 @@ func (m *Mutation) ResetImageURL() {
 }
 
 // SetButtons sets the "buttons" field.
-func (m *Mutation) SetButtons(t []telegramrender.Button) {
+func (m *Mutation) SetButtons(t []telegram.Button) {
 	m.buttons = &t
 	m.appendbuttons = nil
 }
 
 // Buttons returns the value of the "buttons" field in the mutation.
-func (m *Mutation) Buttons() (r []telegramrender.Button, exists bool) {
+func (m *Mutation) Buttons() (r []telegram.Button, exists bool) {
 	v := m.buttons
 	if v == nil {
 		return
@@ -487,12 +487,12 @@ func (m *Mutation) Buttons() (r []telegramrender.Button, exists bool) {
 }
 
 // AppendButtons adds t to the "buttons" field.
-func (m *Mutation) AppendButtons(t []telegramrender.Button) {
+func (m *Mutation) AppendButtons(t []telegram.Button) {
 	m.appendbuttons = append(m.appendbuttons, t...)
 }
 
 // AppendedButtons returns the list of values that were appended to the "buttons" field in this mutation.
-func (m *Mutation) AppendedButtons() ([]telegramrender.Button, bool) {
+func (m *Mutation) AppendedButtons() ([]telegram.Button, bool) {
 	if len(m.appendbuttons) == 0 {
 		return nil, false
 	}
@@ -1456,7 +1456,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetImageURL(v)
 		return nil
 	case FieldButtons:
-		v, ok := value.([]telegramrender.Button)
+		v, ok := value.([]telegram.Button)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

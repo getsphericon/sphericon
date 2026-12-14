@@ -18,14 +18,11 @@ import (
 	"golang.org/x/net/html/atom"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // MaxText is the longest text Telegram accepts in a message, in characters.
@@ -61,13 +58,6 @@ func CheckWritten(text string, hasImage bool) error {
 		return &TooLongError{Length: n, Limit: limit}
 	}
 	return nil
-}
-
-// Button is a link button under a message: a label and the URL it opens, shown as an inline URL
-// button on a row of its own.
-type Button struct {
-	Label string `json:"label"`
-	URL   string `json:"url"`
 }
 
 // ErrContent is a Telegram message's image or buttons that Telegram would refuse.
@@ -155,7 +145,7 @@ func CheckUnsubscribeButton(label string) error {
 // CheckButtons refuses more buttons than the contract allows (bounds.TelegramButtonsMaxItems), in
 // the bound's form (validation.Items) against the message's `buttons`, then a button with no label
 // and one whose URL is not an absolute http or https URL (ErrContent).
-func CheckButtons(buttons []Button) error {
+func CheckButtons(buttons []telegram.Button) error {
 	if err := validation.Items(fieldname.Buttons, len(buttons), 0, bounds.TelegramButtonsMaxItems); err != nil {
 		return err
 	}

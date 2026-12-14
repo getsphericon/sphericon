@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -69,7 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/samber/lo"
 )
 
@@ -498,7 +499,7 @@ type Inputs interface {
 	RemoveTagStepIn(source siteapi.RemoveTagStepInput) automationstep.RemoveTag
 	// goverter:map . Call
 	HttpStepIn(source siteapi.HttpStepInput) automationstep.HTTP
-	TelegramButton(source siteapi.TelegramButtonInput) telegramrender.Button
+	TelegramButton(source siteapi.TelegramButtonInput) telegram.Button
 	// goverter:map Trigger | automationTriggerIn
 	// goverter:map Trigger Entry | automationEntryIn
 	// goverter:map ExitEvents | automationExitsIn
@@ -667,9 +668,9 @@ func exportStatesIn(c Inputs, p siteapi.SiteContactCsvExportsCreateParams) map[c
 }
 
 // statesIn is the Channel states of each Channel that names some, member by member.
-func statesIn(c Inputs, email, sms, telegram []siteapi.ChannelState) map[channels.Channel][]eligibility.State {
+func statesIn(c Inputs, email, sms, tg []siteapi.ChannelState) map[channels.Channel][]eligibility.State {
 	out := map[channels.Channel][]eligibility.State{}
-	for ch, states := range map[channels.Channel][]siteapi.ChannelState{channels.Email: email, channels.SMS: sms, channels.Telegram: telegram} {
+	for ch, states := range map[channels.Channel][]siteapi.ChannelState{channels.Email: email, channels.SMS: sms, channels.Telegram: tg} {
 		if len(states) > 0 {
 			out[ch] = lo.Map(states, func(st siteapi.ChannelState, _ int) eligibility.State { return c.ChannelStateIn(st) })
 		}
@@ -704,11 +705,11 @@ func int32ToInt(v int32) int { return int(v) }
 
 // buttonsPtrIn is the link buttons a Telegram Broadcast's update replaces: an omitted list (nil)
 // keeps the stored ones, an empty list removes them.
-func buttonsPtrIn(c Inputs, list []siteapi.TelegramButtonInput) *[]telegramrender.Button {
+func buttonsPtrIn(c Inputs, list []siteapi.TelegramButtonInput) *[]telegram.Button {
 	if list == nil {
 		return nil
 	}
-	out := make([]telegramrender.Button, len(list))
+	out := make([]telegram.Button, len(list))
 	for i, b := range list {
 		out[i] = c.TelegramButton(b)
 	}
@@ -1311,7 +1312,7 @@ func listSet(list []string) patch.Field[[]string] {
 }
 
 // buttonsSet is a Telegram message's buttons, written whole.
-func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {
+func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegram.Button] {
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
 }
 
@@ -1445,5 +1446,5 @@ func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Fie
 // requiredSendingSourceIn is the Sending source a request must name: its kind and, for an
 // Automation, its id; sendingsource.Of refuses a kind and an id that do not go together.
 func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsource.Source, error) {
-	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
 }
