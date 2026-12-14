@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 )
@@ -21,7 +22,7 @@ func TestAMarkedErrorKeepsItsChainAndIsRecordedWhereItIsAnswered(t *testing.T) {
 	retryable.Note(ctx, err)
 
 	assert.True(t, seen.Load())
-	assert.ErrorIs(t, err, errHold)
+	require.ErrorIs(t, err, errHold)
 	assert.True(t, retryable.Is(err))
 	assert.False(t, retryable.Is(errHold))
 	assert.NoError(t, retryable.Mark(nil))
