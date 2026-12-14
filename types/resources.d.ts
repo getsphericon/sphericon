@@ -3822,7 +3822,6 @@ export default interface Resources {
       "lastName": "Last name",
       "locale": "Locale",
       "localeHint": "A language tag, such as de or pt-BR",
-      "noFiltersToClear": "No filters to clear",
       "noSearchResults": "No matching records",
       "phone": "Phone",
       "refresh": "Refresh",

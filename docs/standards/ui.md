@@ -359,9 +359,14 @@ the confirmation.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).
-- A table's actions are icons with their name in a tooltip at the right of its toolbar
-  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one behind its
-  confirmation), then Refresh last. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
+- A table's actions are labelled buttons at the right of its toolbar (`TableToolbarAction`,
+  `src/components/TableRefresh.tsx`), a plain Mantine `Button`, never a menu
+  ([Global actions](https://cloudscape.design/patterns/general/actions/global-actions/): "Add
+  actions as buttons"; Button: icons beside the text only when it is ambiguous; the grid's own
+  `DataGrid.ExportButton` is a labelled button too): what acts on the rows (Export CSV, Delete all,
+  a destructive one behind its confirmation), then Refresh last, the one icon, an
+  `ActionIcon` with its name as tooltip and accessible name (Cloudscape's refresh is an icon
+  button as well). A filter reset with nothing to clear is disabled. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a

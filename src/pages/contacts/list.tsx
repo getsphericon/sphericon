@@ -11,7 +11,7 @@ import {
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
+import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -192,12 +192,7 @@ export function ContactsListPage() {
             </AddSplitButton>
           ),
           tableActions: can(workspace, 'contacts:export') && (
-            <TableToolbarAction
-              label={t(($) => $.contactCsvExport.action)}
-              size="grid-toolbar"
-              icon={<IconDownload size={16} />}
-              onClick={openExport}
-            />
+            <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={openExport} />
           ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />,
           toolbar: (

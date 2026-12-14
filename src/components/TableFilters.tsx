@@ -1,6 +1,4 @@
 import { Group, Pill, Scroller } from '@mantine/core'
-import type { ActionIconProps } from '@mantine/core'
-import { IconFilterOff } from '@tabler/icons-react'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -39,36 +37,23 @@ export function ActiveTableFilters({ filters }: { filters: TableFilter[] }) {
   )
 }
 
-type ToolbarSize = ActionIconProps['size'] | undefined
-
-export function ResetFiltersButton({
-  active,
-  size,
-  onClear,
-}: {
-  active: boolean
-  size?: ToolbarSize
-  onClear: () => void
-}) {
+export function ResetFiltersButton({ active, onClear }: { active: boolean; onClear: () => void }) {
   const { t } = useTranslation()
   return (
     <TableToolbarAction
       label={t(($) => $.table.clearFilters)}
-      icon={<IconFilterOff size={16} />}
-      idleHint={active ? undefined : t(($) => $.table.noFiltersToClear)}
-      size={size}
+      disabled={!active}
       onClick={onClear}
     />
   )
 }
 
-export function RouteFilterReset({ size }: { size?: ToolbarSize }) {
+export function RouteFilterReset() {
   const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
   const navigate = useNavigate()
   return (
     <ResetFiltersButton
       active={hasQuery}
-      size={size}
       onClear={() => void navigate({ to: '.', search: {}, replace: true })}
     />
   )

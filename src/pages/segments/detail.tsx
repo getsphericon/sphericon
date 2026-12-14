@@ -1,6 +1,6 @@
 import { Button, EmptyState, Menu, Stack, Text, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconArchive, IconArchiveOff, IconDownload } from '@tabler/icons-react'
+import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { startTransition } from 'react'
@@ -190,12 +190,7 @@ function SegmentContacts({
       emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
       tableActions={
         onExport && (
-          <TableToolbarAction
-            label={t(($) => $.contactCsvExport.action)}
-            icon={<IconDownload size={16} />}
-            onClick={onExport}
-            size="grid-toolbar"
-          />
+          <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={onExport} />
         )
       }
       columns={[
