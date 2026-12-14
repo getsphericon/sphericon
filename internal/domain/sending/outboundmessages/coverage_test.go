@@ -357,6 +357,8 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			req := transactional("refs:"+name, "refs@example.com")
 			req.ContactID = fixtures.ContactAliceID
 			req.Ref = tc.ref
+			// The fixtures' recipient has one message already (ADR 0015): the send is of one that has none.
+			env.Unscoped.OutboundMessage.Delete().Where(outboundmessage.BroadcastRecipientID(fixtures.BroadcastRecipientSentID)).ExecX(ctx)
 
 			res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 			require.NoError(t, err)

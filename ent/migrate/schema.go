@@ -3418,9 +3418,25 @@ var (
 				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[12]},
 			},
 			{
+				Name:    "outbound_messages_workspace_id_broadcast_recipient_id_key",
+				Unique:  true,
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "broadcast_recipient_id IS NOT NULL",
+				},
+			},
+			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id",
 				Unique:  false,
 				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
+			},
+			{
+				Name:    "outbound_messages_workspace_id_automation_run_id_step_key",
+				Unique:  true,
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[43], OutboundMessagesColumns[35]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "automation_run_id IS NOT NULL AND automation_step_id IS NOT NULL",
+				},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_id",
