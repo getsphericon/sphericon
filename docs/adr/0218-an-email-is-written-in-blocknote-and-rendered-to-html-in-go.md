@@ -6,6 +6,10 @@ terms: [Email block]
 
 # An email is written in BlockNote and rendered to HTML in Go
 
+> **Amended by [[0256-a-test-send-and-the-preview-show-the-real-mail]]:** Preview renders the email
+> as the marketing send, footer, headers, wrapped links and pixel included, with sample data and
+> inert tokens.
+
 > **Amended by [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]:** the
 > unsubscribe link of a marketing send is the author's, from the Brand kit's footer copied into the
 > message, and the system adds it only when the message lacks it. The footer is paragraphs, not a block.

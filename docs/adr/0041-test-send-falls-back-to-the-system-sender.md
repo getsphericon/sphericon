@@ -4,6 +4,10 @@ status: accepted
 
 # A test send falls back to the System sender while a Workspace has no verified Sending domain
 
+> **Amended by [[0256-a-test-send-and-the-preview-show-the-real-mail]]:** an email Test send of a
+> Broadcast is rendered as the marketing send with every token inert, and its result names the
+> sender that made it, so the editor explains the System sender's From only when it was used.
+
 > **Amended by [ADR 0227](0227-the-setup-checklist-covers-basic-workspace-setup.md):**
 > the Setup checklist tracks an Integration and a Contact.
 

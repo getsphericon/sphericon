@@ -792,7 +792,7 @@ _Avoid_: Provider resolution, sender lookup
 A Broadcast's author sending it to one address they name, to see the mail before it goes out. On
 SMS and WhatsApp the address is a phone number they type with its country code, sent through the
 Broadcast's Integration with sample merge data, no unsubscribe link and no delivery report asked
-for; Telegram and push have no Test send. It skips Send-eligibility and leaves no Outbound message
+for. On email it is the mail as the marketing send makes it (the footer, List-Unsubscribe, wrapped links and pixel), with every token inert: a click redirects and records nothing, the unsubscribe link records nothing and its page says it was a test. The editor's Preview renders the same way with sample data, and a Test send's result names the sender that made it (the System sender or the Integration). Telegram and push have no Test send. It skips Send-eligibility and leaves no Outbound message
 or `<channel>.sent` Event, so it never shows in Activity or the rates. It goes through the Integration the Broadcast sends through (its own, else
 the Workspace's default). While none of the Workspace's Sending domains is verified and that
 Integration delivers outside (or there is none to send through), it goes from the System sender, and
@@ -1729,7 +1729,11 @@ _Avoid_: Reply tracking, inbox, two-way email
 **Reply mailbox**:
 The team's address a Sending domain forwards replies to under **Reply handling**: each forward comes
 from the domain, in the person's name, with the person's address as its `Reply-To`.
-_Avoid_: Reply-To address, support inbox
+_Avoid_: Reply-To address (that is a **Default Reply-To** or a reply token's address), support inbox
+
+**Default Reply-To**:
+The optional `Reply-To` address of a Sending domain, carried by its emails when **Reply handling** is off. Under Reply handling the reply token's address comes first; with neither there is none. An Integration, being only the transport, carries none; the **System sender** sets its own from the Instance's configuration. Not the **Reply mailbox**, which is where replies are forwarded to.
+_Avoid_: Reply-To address (unqualified)
 
 **Ingest hook** (inbound provider webhook):
 The inbound endpoint of one Integration that **receives** its provider's callbacks (delivery

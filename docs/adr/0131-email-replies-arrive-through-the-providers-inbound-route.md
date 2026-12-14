@@ -5,6 +5,13 @@ build: none
 
 # Email replies arrive through the provider's inbound route
 
+> **Amended by [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]]:** the provider's
+> inbound route is read by that provider's Go adapter on the Ingest hook, not a Preset.
+
+> **Amended by [[0257-reply-to-belongs-to-reply-handling-and-the-sending-domain]]:** an Integration
+> carries no `Reply-To`. With Reply handling off, a Sending domain's optional default `Reply-To`
+> applies, else none; the System sender sets its own from configuration.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** a reply is an Event like any other, never deleted by age; its 1 KiB cut stands.
 
 > **Amended by [[0184-spf-is-the-integrations-and-is-shown-per-integration]]:** the Return-Path
