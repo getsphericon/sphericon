@@ -44,6 +44,8 @@ func (ConfirmationRef) stamp(*ent.OutboundMessageScopedCreate) {}
 
 func (ConfirmationRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 
+func (ConfirmationRef) check() error { return nil }
+
 // policy: a message about the person's own address (ADR 0013) neither counts nor waits under the
 // limits of its recipient (ADR 0178). It is no Transactional message, so the Provider limit, the
 // Send cap and the provider defer it as they defer marketing (ADR 0023).

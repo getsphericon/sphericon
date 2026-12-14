@@ -514,7 +514,7 @@ func (r Request) validate() error {
 	case destination(r.Destination) == "" && r.Contact == nil:
 		return errors.New("outbound: destination required")
 	}
-	return nil
+	return r.Ref.check()
 }
 
 // Send performs one Outbound send. A returned error is a retryable infrastructure

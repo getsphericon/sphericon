@@ -78,6 +78,14 @@ func TestSendRejectsIncompleteRequests(t *testing.T) {
 		"no key":         {func(r *outboundmessages.Request) { r.Key = "" }, "idempotency key required"},
 		"no destination": {func(r *outboundmessages.Request) { r.Destination = "   " }, "destination required"},
 		"no ref":         {func(r *outboundmessages.Request) { r.Ref = nil }, "ref required"},
+		// The owner keys cannot say a recipient implies its Broadcast, nor an Enrollment its
+		// Automation (ADR 0250): the operation refuses the message that names one without the other.
+		"recipient without its broadcast": {func(r *outboundmessages.Request) {
+			r.Ref = outboundmessages.BroadcastRef{RecipientID: 1}
+		}, "recipient needs its broadcast"},
+		"enrollment without its automation": {func(r *outboundmessages.Request) {
+			r.Ref = outboundmessages.AutomationRef{RunID: 1}
+		}, "enrollment needs its automation"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -358,6 +366,7 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			req.ContactID = fixtures.ContactAliceID
 			req.Ref = tc.ref
 			// The fixtures' recipient has one message already (ADR 0015): the send is of one that has none.
+			// test writes: dropping the recipient's message is the setup of the send under test.
 			env.Unscoped.OutboundMessage.Delete().Where(outboundmessage.BroadcastRecipientID(fixtures.BroadcastRecipientSentID)).ExecX(ctx)
 
 			res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)

@@ -3444,9 +3444,14 @@ var (
 				},
 			},
 			{
-				Name:    "outbound_messages_workspace_id_automation_id",
+				Name:    "outbound_messages_workspace_id_broadcast_id_recipient",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[39]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[42]},
+			},
+			{
+				Name:    "outbound_messages_workspace_id_automation_id_run",
+				Unique:  false,
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[39], OutboundMessagesColumns[43]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id",

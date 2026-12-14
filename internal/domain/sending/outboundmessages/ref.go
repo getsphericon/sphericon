@@ -1,6 +1,8 @@
 package outboundmessages
 
 import (
+	"errors"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -26,6 +28,9 @@ type Ref interface {
 	// owners is the Broadcast and the Automation the message is stamped with on its Events, 0
 	// for none.
 	owners() (broadcastID, automationID int64)
+	// check refuses a record that names a child without its owner: the owner keys of the database
+	// hold a pair of ids together, and cannot say one implies the other (ADR 0250, review rule 8).
+	check() error
 }
 
 // BroadcastRef is a Broadcast recipient's message.
@@ -44,6 +49,13 @@ func (r BroadcastRef) stamp(c *ent.OutboundMessageScopedCreate) {
 }
 
 func (r BroadcastRef) owners() (broadcastID, automationID int64) { return r.BroadcastID, 0 }
+
+func (r BroadcastRef) check() error {
+	if r.RecipientID != 0 && r.BroadcastID == 0 {
+		return errors.New("outbound: a recipient needs its broadcast")
+	}
+	return nil
+}
 
 // mode: all Broadcasts share one Sending source.
 func (BroadcastRef) mode() eligibility.Mode {
@@ -75,6 +87,13 @@ func (r AutomationRef) stamp(c *ent.OutboundMessageScopedCreate) {
 }
 
 func (r AutomationRef) owners() (broadcastID, automationID int64) { return 0, r.AutomationID }
+
+func (r AutomationRef) check() error {
+	if r.RunID != 0 && r.AutomationID == 0 {
+		return errors.New("outbound: an enrollment needs its automation")
+	}
+	return nil
+}
 
 // mode: each Automation is its own Sending source.
 func (r AutomationRef) mode() eligibility.Mode {
@@ -116,6 +135,8 @@ func (r TransactionalRef) stamp(c *ent.OutboundMessageScopedCreate) {
 }
 
 func (TransactionalRef) owners() (broadcastID, automationID int64) { return 0, 0 }
+
+func (TransactionalRef) check() error { return nil }
 
 func (TransactionalRef) mode() eligibility.Mode { return eligibility.Transactional() }
 

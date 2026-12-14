@@ -39,8 +39,7 @@ func stepRequest(t *testing.T, env *testhelper.TestEnv, key string) outboundmess
 
 // violated is the name of the unique key the error broke, "" when it broke none.
 func violated(err error) string {
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == pgerrcode.UniqueViolation {
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == pgerrcode.UniqueViolation {
 		return pgErr.ConstraintName
 	}
 	return ""
