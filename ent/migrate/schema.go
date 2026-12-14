@@ -1579,7 +1579,7 @@ var (
 				Symbol:     "contact_tags_tag_id",
 				Columns:    []*schema.Column{ContactTagsColumns[1]},
 				RefColumns: []*schema.Column{TagsColumns[0]},
-				OnDelete:   schema.Cascade,
+				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "contact_tags_workspaces_contact_tags",

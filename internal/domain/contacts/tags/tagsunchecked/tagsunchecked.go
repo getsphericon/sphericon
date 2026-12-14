@@ -8,9 +8,14 @@ package tagsunchecked
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // Module is the tags module's unchecked removal: it opens a Deletion on the Tag's row and applies
@@ -47,6 +52,23 @@ func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int6
 // the use case's Removal check, run before in the transaction l holds the lock in, the one d was
 // opened in.
 func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
-	err := l.Tag().DeleteOneID(d.tag.ID).Exec(ctx)
+	// The Tag's rows in contact_tags are removed here, through ent, and each Contact that carried it is
+	// touched, as removing the Tag from one Contact does (ADR 0246): the database does not cascade,
+	// so the Contacts Export stream re-delivers each with its new Tags.
+	s := l.Scope()
+	links, err := s.ContactTag().Query().Where(contacttag.TagID(d.tag.ID)).All(ctx)
+	if err != nil {
+		return err
+	}
+	contactIDs := lo.Map(links, func(l *ent.ContactTag, _ int) int64 { return l.ContactID })
+	if _, err := s.ContactTag().Delete().Where(contacttag.TagID(d.tag.ID)).Exec(ctx); err != nil {
+		return err
+	}
+	if len(contactIDs) > 0 {
+		if err := events.Unaudited(s).Contact().Update().Where(contact.IDIn(contactIDs...)).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	err = l.Tag().DeleteOneID(d.tag.ID).Exec(ctx)
 	return db.NotFoundAs(err, tags.ErrNotFound)
 }

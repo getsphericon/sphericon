@@ -85,6 +85,40 @@ func TestExportContactsDeliversAContactAgainOnATagChange(t *testing.T) {
 	assert.Equal(t, []any{}, bob["tags"])
 }
 
+func TestExportContactsDeliversAContactAgainWhenItsTagIsDeletedFromTheCatalogue(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := exportContactsClient(t, env, fixtures.AcmeID)
+	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"},
+		externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	require.NoError(t, err)
+	checkpoint := readExportContacts(t, c, "", 0)
+	require.Equal(t, []any{"churn-risk"}, checkpoint.row(fixtures.ContactBobID)["tags"])
+
+	require.NoError(t, c.TagsDelete(ctx, externalapi.TagsDeleteParams{ID: tag.ID}))
+
+	after := readExportContacts(t, c, checkpoint.cursor, 0)
+	bob := after.row(fixtures.ContactBobID)
+	require.NotNil(t, bob, "deleting a Tag re-delivers the Contact that carried it")
+	assert.Equal(t, []any{}, bob["tags"])
+}
+
+func TestExportContactsDeletingATagNoContactCarriesDeliversNoContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := exportContactsClient(t, env, fixtures.AcmeID)
+	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"},
+		externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	require.NoError(t, err)
+	require.NoError(t, c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), TagId: tag.ID}))
+	checkpoint := readExportContacts(t, c, "", 0)
+
+	require.NoError(t, c.TagsDelete(ctx, externalapi.TagsDeleteParams{ID: tag.ID}))
+
+	after := readExportContacts(t, c, checkpoint.cursor, 0)
+	assert.Empty(t, after.rows)
+}
+
 func TestExportContactsPagingLosesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := exportContactsClient(t, env, fixtures.AcmeID)

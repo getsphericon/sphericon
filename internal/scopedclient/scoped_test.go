@@ -163,6 +163,9 @@ func TestScopedConditionalBulkDelete(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: the scoped conditional bulk delete confined to its Workspace is the subject
+	// contact_tags keys to Tags are RESTRICT (ADR 0246): the rows that carry them go first.
+	_, err := env.DB.Scoped(acme).ContactTag().Delete().Exec(ctx)
+	require.NoError(t, err)
 	n, err := env.DB.Scoped(acme).Tag().Delete().Where(tag.NameNEQ("")).Exec(ctx)
 	require.NoError(t, err)
 	assert.Positive(t, n)
