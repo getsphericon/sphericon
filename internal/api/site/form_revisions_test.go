@@ -1,10 +1,11 @@
 package site_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/http"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

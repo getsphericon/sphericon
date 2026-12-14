@@ -2,9 +2,10 @@ package webhookendpoints
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/http"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/qmuntal/stateless"
 

@@ -3,6 +3,7 @@ package external
 import (
 	"context"
 	"fmt"
+
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"

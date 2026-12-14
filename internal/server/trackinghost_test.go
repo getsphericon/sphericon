@@ -2,7 +2,6 @@ package server_test
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -10,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 
 	"entgo.io/ent"
 	"github.com/stretchr/testify/assert"

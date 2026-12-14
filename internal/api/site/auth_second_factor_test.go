@@ -2,10 +2,11 @@ package site_test
 
 import (
 	"encoding/json"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"net/http"
 	"testing"
 	"time"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 
 	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/assert"

@@ -1,9 +1,10 @@
 package schema
 
 import (
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"strings"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"

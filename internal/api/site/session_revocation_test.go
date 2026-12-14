@@ -1,12 +1,13 @@
 package site_test
 
 import (
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

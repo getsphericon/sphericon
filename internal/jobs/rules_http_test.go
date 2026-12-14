@@ -3,11 +3,12 @@ package jobs_test
 import (
 	"context"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/http"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"

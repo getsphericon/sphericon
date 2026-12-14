@@ -3,12 +3,13 @@ package webhook
 import (
 	"errors"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/doyensec/safeurl"
 )

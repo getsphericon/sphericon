@@ -2,12 +2,13 @@ package jobs_test
 
 import (
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strconv"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

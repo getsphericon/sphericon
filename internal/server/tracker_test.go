@@ -6,9 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestTrackerScriptServed(t *testing.T) {

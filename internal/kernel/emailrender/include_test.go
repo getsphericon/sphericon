@@ -6,9 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 )
 
 const htmlWithText = `<table><tbody><tr><td>%s</td></tr></tbody></table>`

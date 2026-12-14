@@ -6,8 +6,9 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"

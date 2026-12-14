@@ -8,6 +8,8 @@ import (
 
 	"github.com/go-faster/jx"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -71,7 +73,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
-	"github.com/samber/lo"
 )
 
 // Inputs maps request bodies onto the modules' inputs: the input direction of the contract, so a

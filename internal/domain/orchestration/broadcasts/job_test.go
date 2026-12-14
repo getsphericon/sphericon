@@ -3,10 +3,11 @@ package broadcasts_test
 import (
 	"context"
 	"errors"
-	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

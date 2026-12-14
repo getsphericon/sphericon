@@ -2,10 +2,11 @@ package external_test
 
 import (
 	"errors"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

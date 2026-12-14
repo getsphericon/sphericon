@@ -2,8 +2,9 @@ package staff
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 	"time"
+
+	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"

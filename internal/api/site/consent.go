@@ -3,6 +3,7 @@ package site
 import (
 	"context"
 	"fmt"
+
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"

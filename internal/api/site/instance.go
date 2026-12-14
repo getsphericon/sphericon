@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+
 	"github.com/getsphericon/sphericon/internal/api/auth"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"

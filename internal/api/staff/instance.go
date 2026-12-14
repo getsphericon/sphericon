@@ -3,6 +3,7 @@ package staff
 import (
 	"context"
 	"encoding/json"
+
 	"github.com/getsphericon/sphericon/internal/api/staff/resources"
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"

@@ -1,10 +1,11 @@
 package callbackinterpretation_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/testhelper"
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/testhelper"
 
 	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/require"

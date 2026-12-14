@@ -1,8 +1,9 @@
 package mcpserver_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

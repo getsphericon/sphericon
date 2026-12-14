@@ -5,9 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func TestMapKeepsTheEnvelopeAndMapsTheItems(t *testing.T) {

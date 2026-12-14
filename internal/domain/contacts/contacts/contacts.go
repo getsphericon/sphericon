@@ -20,10 +20,11 @@ package contacts
 
 import (
 	"context"
-	"entgo.io/ent/dialect/sql"
 	"reflect"
 	"strings"
 	"time"
+
+	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
