@@ -70,7 +70,7 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 // confirmNumber records the Confirmation an API client asserts for the number.
 func confirmNumber(t *testing.T, env *testhelper.TestEnv, number string) {
 	t.Helper()
-	// test writes: the keyword confirmation is the step under test: the START after STOP must lift the opt-out
+	// test writes: the Confirmation is the consent the callers' STOP then ends and START restores; no Acme Contact holds one without an opt-out, and a new one would join the Broadcast audiences of other tests
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: number,
 		Wording: "Text me offers from Acme. Reply STOP to opt out.", Source: "checkout form", Brand: "Acme",

@@ -45,7 +45,7 @@ func (w *work) Run(ctx context.Context) error {
 	if w.next != nil {
 		w.next()
 	}
-	// test writes: the Event is what the work did
+	// test writes: the Event the work writes in the transaction is the write whose commit or rollback the test observes
 	return testhelper.UnscopedOf(w.tx.Client()).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID(w.subject).SetAction("x").Exec(ctx)
 }
 

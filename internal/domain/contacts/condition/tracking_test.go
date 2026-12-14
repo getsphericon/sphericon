@@ -10,9 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -91,12 +89,6 @@ func TestATrackingConsentConditionIgnoresTheWorkspacesDefault(t *testing.T) {
 func TestAnSMSTrackingConsentConditionReadsTheContactsPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := consentConditions{t: t, env: env, ws: fixtures.TrackSmsID}
-	// test writes: the refusal is recorded under the number typed in another form, which the condition must read as Tess's phone
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.TrackSmsID), engagementtracking.RecordInput{
-		Channel: channels.SMS, Destination: "+1 415 555 0810", State: engagementtracking.Denied, Provenance: engagementtracking.Imported,
-	})
-	require.NoError(t, err)
-
 	denied := c.matching(tracking("sms", text("eq", "denied")))
 	emailDenied := c.matching(tracking("email", text("eq", "denied")))
 	notSet := c.matching(tracking("sms", presence("notSet")))

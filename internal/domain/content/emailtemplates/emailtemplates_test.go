@@ -65,7 +65,7 @@ func TestCreateStoresTheTemplate(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
-	// test writes: Create is the operation under test
+	// test writes: Create is the operation under test: it stores the Template with the fields given
 	tpl, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "New", Subject: new("Hi")})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, tpl.WorkspaceID)

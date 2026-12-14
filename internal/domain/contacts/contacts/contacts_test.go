@@ -26,7 +26,7 @@ func TestCreatePersistsAndPublishesContactCreated(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	// test writes: Create is the operation under test
+	// test writes: Create is the operation under test: it stores the Contact with a normalized email and publishes contact.created
 	c, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{
 		Email:        new("  New.Person@Example.com "),
 		FirstName:    new("New"),

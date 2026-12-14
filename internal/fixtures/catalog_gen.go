@@ -13127,6 +13127,14 @@ const (
 	RuleGlobexID = 900
 	// RuleGlobexName is from fixtures/rules.
 	RuleGlobexName = "Globex rule"
+	// RuleHTTPDraftReviewDraftVersionID is from fixtures/rule_versions.
+	RuleHTTPDraftReviewDraftVersionID = 1070002
+	// RuleHTTPDraftReviewID is from fixtures/rules.
+	RuleHTTPDraftReviewID = 1070001
+	// RuleHTTPDraftReviewLiveVersionID is from fixtures/rule_versions.
+	RuleHTTPDraftReviewLiveVersionID = 1070001
+	// RuleHTTPDraftReviewName is from fixtures/rules.
+	RuleHTTPDraftReviewName = "Notify the CRM"
 	// RuleHTTPExecutionID is from fixtures/rules.
 	RuleHTTPExecutionID = 140
 	// RuleHTTPExecutionName is from fixtures/rules.
@@ -14387,6 +14395,10 @@ const (
 	SendingDomainUmbrellaDomain = "mail.umbrella.test"
 	// SendingDomainUmbrellaID is from fixtures/sending_domains.
 	SendingDomainUmbrellaID = 502
+	// SendingDomainUmbrellaIDNDomain is from fixtures/sending_domains.
+	SendingDomainUmbrellaIDNDomain = "xn--80a1acny.xn--p1ai"
+	// SendingDomainUmbrellaIDNID is from fixtures/sending_domains.
+	SendingDomainUmbrellaIDNID = 1070001
 	// SendingDomainUnverifiedDomain is from fixtures/sending_domains.
 	SendingDomainUnverifiedDomain = "news.acme.com"
 	// SendingDomainUnverifiedID is from fixtures/sending_domains.

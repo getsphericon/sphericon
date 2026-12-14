@@ -61,17 +61,17 @@ func TestCreateAcceptsValidAndEmptyDefinition(t *testing.T) {
 	ctx := t.Context()
 
 	def := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"x"}}]}`
-	// test writes: Create is the operation under test
+	// test writes: Create saving a valid condition as given is the operation under test
 	s, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Good", Condition: new(testhelper.SegmentCondition(t, def))})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, s.WorkspaceID)
 	saved := testhelper.Document(t, s.Condition)
 	assert.JSONEq(t, def, saved)
 
-	// test writes: Create is the operation under test
+	// test writes: Create saving an empty group is the operation under test
 	_, err = save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Empty", Condition: &conditiontree.Segment{Group: conditiontree.Empty()}})
 	require.NoError(t, err)
-	// test writes: Create is the operation under test
+	// test writes: Create saving no condition is the operation under test
 	_, err = save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Nil"})
 	require.NoError(t, err)
 }
