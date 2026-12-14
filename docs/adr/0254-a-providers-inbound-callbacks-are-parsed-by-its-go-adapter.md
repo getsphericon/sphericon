@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2687]
+build: [2687, 2688, 2689, 2690, 2691, 2692, 2694, 2695]
 ---
 
 # A provider's inbound callbacks are parsed by its Go adapter
