@@ -127,6 +127,43 @@ test('a template is created with the purpose chosen', async () => {
     .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional', doc: null })])
 })
 
+// The purpose can be switched while the message is written, and only the footer comes or goes: what
+// was typed stays (ADR 0255).
+test('switching the purpose adds or removes the footer and keeps what was typed', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
+    handleSiteTemplatesCreate(recording(bodies, { id: testId(44), name: 'Receipt' }, 201)),
+    handleSiteTemplatesList({ body: page([]) }),
+  )
+  const footer = /If you no longer wish to receive these emails/
+
+  const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Receipt')
+  await screen.getByRole('radio', { name: 'Transactional' }).click()
+  await expect.element(screen.getByText(footer)).not.toBeInTheDocument()
+  await screen.getByRole('textbox', { name: 'Message' }).click()
+  await userEvent.keyboard('Thanks for your order')
+
+  await expect.element(screen.getByText('Thanks for your order')).toBeVisible()
+  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Receipt')
+
+  await screen.getByRole('radio', { name: 'Marketing' }).click()
+
+  await expect.element(screen.getByText(footer)).toBeVisible()
+  await expect.element(screen.getByText('Thanks for your order')).toBeVisible()
+
+  await screen.getByRole('radio', { name: 'Transactional' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional' })])
+  const sent = JSON.stringify(bodies)
+  expect(sent).toContain('Thanks for your order')
+  expect(sent).not.toContain('unsubscribe_url')
+})
+
 // A blank name is the server's to refuse (it trims a name first): its message shows under the field.
 test('a blank name is refused under its field, and nothing is created', async () => {
   const bodies: unknown[] = []

@@ -259,9 +259,9 @@ function fitBlocks(editor: Editor, blocks: Editor['document'] = editor.document)
   }
 }
 
-// The document with every link whose whole address is a variable written as the variable alone: the
-// link toolbar prefixes `https://` to what the Member types (ADR 0218), which would break
-// `{{ unsubscribe_url }}`.
+// The document with every link whose whole address is `{{ unsubscribe_url }}` written as the tag
+// alone: the link toolbar prefixes `https://` to what the Member types (ADR 0218), which would break
+// it. Any other address keeps its scheme.
 function withoutSchemeBeforeVariables<T>(node: T): T {
   if (Array.isArray(node)) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, mapped

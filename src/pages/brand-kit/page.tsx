@@ -234,7 +234,8 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                     // The editor reads its document once: a restore mounts it again.
                     key={restores}
                     footer
-                    doc={field.state.value}
+                    // No footer set shows the default one: the kit follows it again.
+                    doc={field.state.value.length === 0 ? kit.defaultFooter : field.state.value}
                     onChange={field.handleChange}
                     messageStyle={style}
                     bound={NOTHING_BOUND}
@@ -246,7 +247,9 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                             size="compact-sm"
                             variant="default"
                             onClick={() => {
-                              field.handleChange(kit.defaultFooter)
+                              // None set: the save stores no footer, so the kit follows the default
+                              // as it changes (ADR 0255).
+                              field.handleChange([])
                               setRestores((n) => n + 1)
                             }}
                           >

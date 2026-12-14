@@ -10,27 +10,24 @@ import type {
   EmailBlock,
   TemplatePurpose,
 } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateTemplateInput, zTemplatePurpose } from '../../generated/site/zod.gen.ts'
-import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
+import { zSiteUpdateTemplateInput } from '../../generated/site/zod.gen.ts'
+import { NOTHING_BOUND, usesFooterTag } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE, brandStyle } from '../../utils/messageStyle.ts'
 
 // The Template the form edits is the /site Template as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Template and a create from its blanks, and Save sends the values as they are. The
 // update's schema checks them: it takes the read's members the form does not edit (the id, the
-// authors, the warnings, the revision, the timestamps, the rendered body) and the server ignores
-// them. Each field the form edits is in every read, so the form holds all of them, where an update
-// may leave one out.
-export const templateUpdate = zSiteUpdateTemplateInput
-  .required({
-    name: true,
-    subject: true,
-    previewText: true,
-    style: true,
-    doc: true,
-  })
-  // The purpose is chosen when the Template is created and never changed (ADR 0255): the update
-  // takes it as read and ignores it.
-  .extend({ purpose: zTemplatePurpose })
+// purpose, the authors, the warnings, the revision, the timestamps, the rendered body) and the
+// server ignores them. Each field the form edits is in every read, so the form holds all of them,
+// where an update may leave one out. The purpose is chosen once, where a Template is created
+// (ADR 0255), and is no field of this form.
+export const templateUpdate = zSiteUpdateTemplateInput.required({
+  name: true,
+  subject: true,
+  previewText: true,
+  style: true,
+  doc: true,
+})
 export type TemplateValues = z.input<typeof templateUpdate>
 
 // The document a new Template of the purpose starts with: the Brand kit's footer, copied into it as it
@@ -39,12 +36,30 @@ export function startingDoc(kit: BrandKitResource, purpose: TemplatePurpose): Em
   return purpose === 'marketing' ? kit.footer : null
 }
 
+// The document of a Template whose purpose is switched while it is written: what was typed stays,
+// and only the footer comes or goes (ADR 0255). A marketing Template gets the Brand kit's footer
+// after its content when none of the footer's tags is in it; a transactional one loses the blocks
+// that use a tag, the footer it cannot have. A document left with nothing is none.
+export function withPurposeFooter(
+  doc: EmailBlock[] | null | undefined,
+  kit: BrandKitResource,
+  purpose: TemplatePurpose,
+): EmailBlock[] | null {
+  const blocks = doc ?? []
+  const footerless = blocks.filter((block) => !usesFooterTag(block))
+  const hasFooter = footerless.length < blocks.length
+  if (purpose === 'transactional') {
+    return footerless.length > 0 ? footerless : null
+  }
+  const switched = hasFooter ? blocks : [...blocks, ...kit.footer]
+  return switched.length > 0 ? switched : null
+}
+
 // A new Template: a blank name, subject and preview text, the Brand kit's style (ADR 0218), copied
 // into it as it is authored, and the footer of the Brand kit a marketing Template starts with.
 export function blankTemplate(kit: BrandKitResource): TemplateValues {
   return {
     name: '',
-    purpose: 'marketing',
     subject: '',
     previewText: '',
     style: brandStyle(kit),
@@ -54,7 +69,6 @@ export function blankTemplate(kit: BrandKitResource): TemplateValues {
 
 const noValues: TemplateValues = {
   name: '',
-  purpose: 'marketing',
   subject: '',
   previewText: '',
   style: BLANK_STYLE,

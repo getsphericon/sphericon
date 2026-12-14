@@ -25,6 +25,13 @@ const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
 // The Workspace's Postal address, in its country's layout, which an email's footer carries (ADR 0255).
 const POSTAL_ADDRESS_TAG = 'postal_address'
 
+// Whether a block of a document (BlockNote's, as stored) uses a tag of the footer: the server tells a
+// footer by the same rule, the tag named anywhere in the block (ADR 0255).
+export function usesFooterTag(block: unknown): boolean {
+  const source = JSON.stringify(block)
+  return source.includes(UNSUBSCRIBE_URL_TAG) || source.includes(POSTAL_ADDRESS_TAG)
+}
+
 // A merge tag a message binds on its Channel, whoever sends it.
 type ChannelTag =
   | (typeof CONTACT_TAGS)[number]
@@ -145,9 +152,10 @@ export function insertTag(text: string, field: HTMLTextAreaElement | null, tag: 
   return `${text.slice(0, at)}${mergeTag(tag)}${text.slice(end)}`
 }
 
-// The href BlockNote's link toolbar gives a link typed as a variable: it prefixes `https://` to any
-// address without a scheme, so `{{ unsubscribe_url }}` comes out as `https://{{ unsubscribe_url }}`.
-// A link whose whole address is a variable is the variable alone (ADR 0218); any other href is kept.
+// The href BlockNote's link toolbar gives a link typed as the unsubscribe link: it prefixes `https://`
+// to any address without a scheme, so `{{ unsubscribe_url }}` comes out as
+// `https://{{ unsubscribe_url }}`, which is no address. A link whose whole address is that tag is the
+// tag alone (ADR 0218, ADR 0255); any other href is kept, `https://{{ shop_host }}` with its scheme.
 export function withoutSchemeBeforeVariable(href: string): string {
-  return href.replace(/^https?:\/\/(\{\{\s*[\w.-]+\s*\}\})$/, '$1')
+  return href.replace(new RegExp(`^https?://(\\{\\{\\s*${UNSUBSCRIBE_URL_TAG}\\s*\\}\\})$`), '$1')
 }

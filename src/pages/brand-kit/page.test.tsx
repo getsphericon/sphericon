@@ -222,7 +222,8 @@ test('a footer lacking a tag shows the warning a message gets', async () => {
   await expect.element(screen.getByRole('button', { name: '1 content warning' })).toBeVisible()
 })
 
-test('Restore the default footer puts the default in the editor and the save sends it', async () => {
+// The default is no copy of the footer: the kit goes back to having none set, so it follows the default.
+test('Restore the default footer shows the default in the editor and the save clears the footer to none set', async () => {
   const bodies: unknown[] = []
   worker.use(handleSiteBrandKitGet({ body: KIT }), handleSiteBrandKitSave(recording(bodies, KIT)))
   const { screen } = await renderPage(['brand_kit:manage'])
@@ -235,7 +236,7 @@ test('Restore the default footer puts the default in the editor and the save sen
     .toBeVisible()
   await expect.element(screen.getByText('Acme Inc, 1 Main St')).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => bodies).toEqual([{ ...KIT, footer: DEFAULT_FOOTER }])
+  await expect.poll(() => bodies).toEqual([{ ...KIT, footer: [] }])
 })
 
 test('a refused value shows the reason the server gave', async () => {
