@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
@@ -34,14 +35,18 @@ func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) 
 }
 
 func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
-	for name, tc := range map[string]struct{ message, call, action string }{
-		"track":          {"track_server", "event", "Subscription Renewed"},
-		"page":           {"page", "event", "page.view"},
-		"screen":         {"screen", "event", "screen.view"},
-		"track Identify": {"track_named_identify", "event", "Identify"},
-		"identify":       {"identify_new_user", "identify", ""},
-		"group":          {"group", "group", ""},
-		"alias":          {"alias", "alias", ""},
+	for name, tc := range map[string]struct {
+		message string
+		call    trackingattempt.Call
+		action  string
+	}{
+		"a track":                {"track_server", trackingattempt.CallEvent, "Subscription Renewed"},
+		"a page":                 {"page", trackingattempt.CallEvent, "page.view"},
+		"a screen":               {"screen", trackingattempt.CallEvent, "screen.view"},
+		"a track named Identify": {"track_named_identify", trackingattempt.CallEvent, "Identify"},
+		"an identify":            {"identify_new_user", trackingattempt.CallIdentify, ""},
+		"a group":                {"group", trackingattempt.CallGroup, ""},
+		"an alias":               {"alias", trackingattempt.CallAlias, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
@@ -51,7 +56,7 @@ func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
 			rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
 			require.NoError(t, err)
 			recorded := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
-			assert.Equal(t, []string{tc.call + "|" + tc.action}, recorded)
+			assert.Equal(t, []string{string(tc.call) + "|" + tc.action}, recorded)
 		})
 	}
 }
