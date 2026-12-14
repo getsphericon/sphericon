@@ -4,6 +4,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/foxcpp/go-mockdns"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -158,6 +160,71 @@ func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExisting
 			c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkAliasedID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.subjectID, c.SubjectID, "a claim fills no alias key; a proven identify does")
+		})
+	}
+}
+
+func TestARudderStackIdentifyWithTraitsOnlyInContextTraitsCreatesItsContactAsASegmentOneDoes(t *testing.T) {
+	env := setup(t, mailAt(t, "example.com"))
+
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "identify_context_traits")})
+	c := starkContact(t, env, "user-rudder-ada")
+	assert.Equal(t, "ada.lovelace@example.com", c.Email.String())
+	assert.Equal(t, "+14155550142", *c.Phone)
+	assert.Equal(t, "Ada", *c.FirstName)
+	assert.Equal(t, "Lovelace", *c.LastName)
+	assert.Equal(t, "GB", *c.Country)
+	assert.Equal(t, "Europe/London", *c.TimeZone)
+	assert.Equal(t, map[string]any{"plan": "pro"}, c.CustomFields)
+}
+
+func TestAnIdentifyWithANonEmptyTraitsTakesItWholeAndNoKeyOfContextTraitsReachesTheContact(t *testing.T) {
+	env := setup(t, mailAt(t, "example.com"))
+	body := `{"type":"identify","userId":"user-whole","traits":{"firstName":"Top"},` +
+		`"context":{"traits":{"email":"stale@example.com","phone":"+14155550199","lastName":"Stale","plan":"pro"}}}`
+
+	for _, d := range []delivery{{path: segmentPath, key: segmentKey}, {path: rudderPath, key: rudderKey}} {
+		d.body = strings.Replace(body, "user-whole", "user-whole-"+d.path[9:10], 1)
+		deliverOK(t, env, d)
+		c := starkContact(t, env, "user-whole-"+d.path[9:10])
+		assert.Equal(t, "Top", *c.FirstName)
+		assert.Nil(t, c.Email)
+		assert.Nil(t, c.Phone)
+		assert.Nil(t, c.LastName)
+		assert.Empty(t, c.CustomFields)
+	}
+}
+
+func TestAnIdentifyWithAnEmptyTraitsObjectTakesContextTraits(t *testing.T) {
+	env := setup(t, mailAt(t, "example.com"))
+	body := `{"type":"identify","userId":"user-empty","traits":{},"context":{"traits":{"email":"empty@example.com","firstName":"Eve"}}}`
+
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+	c := starkContact(t, env, "user-empty")
+	assert.Equal(t, "empty@example.com", c.Email.String())
+	assert.Equal(t, "Eve", *c.FirstName)
+}
+
+// Stark's Segment Event source is not declared server-only and its RudderStack one is (fixtures).
+func TestAnIdentifyDeclaresACustomFieldByUseOnlyThroughAServerOnlyEventSource(t *testing.T) {
+	for name, tc := range map[string]struct {
+		path, key string
+		declared  bool
+		stored    map[string]any
+	}{
+		"not declared": {segmentPath, segmentKey, false, map[string]any{"plan": "pro"}},
+		"declared":     {rudderPath, rudderKey, true, map[string]any{"plan": "pro", "lifetime_value": float64(42)}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+			body := `{"type":"identify","userId":"user-declares","traits":{"lifetime_value":42,"plan":"pro"}}`
+
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: body})
+			defined, err := env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.StarkID), customfield.Key("lifetime_value")).Exist(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, tc.declared, defined)
+			c := starkContact(t, env, "user-declares")
+			assert.Equal(t, tc.stored, c.CustomFields)
 		})
 	}
 }

@@ -18,8 +18,9 @@ import (
 // server-only (ADR 0236): a Contact that exists then gains no alias key and only the attributes and
 // Custom fields it has no value of, while one it creates has everything and the Contact source
 // `event_source`. Through a server-only Event source it is proven, as the external API's upsert is:
-// it overwrites core attributes and fills alias keys, and hands over no Binding. As on the tracker, a
-// trait of a Custom field the Workspace has not defined is dropped. The address passes the mail-domain check of the Contact
+// it overwrites core attributes and fills alias keys, and hands over no Binding. A trait of a
+// Custom field the Workspace has not defined declares it only through a server-only Event source, as
+// the API does (ADR 0258); otherwise it is dropped, as on the tracker. The address passes the mail-domain check of the Contact
 // intake (ADR 0117) as the batch upsert does, except that an address at a domain without mail is
 // dropped and the Contact written without it: a platform drops a 4xx for good.
 //
@@ -33,18 +34,14 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	if m.UserID == "" && email == nil && phone == nil {
 		return Result{}, events.Reject("an identify needs a userId, an email or a phone")
 	}
-	core, traits := contacts.FromTraits(m.Traits)
-	fields, err := u.contacts.KnownCustomFields(ctx, s, traits)
-	if err != nil {
-		return Result{}, err
-	}
 	asserted, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
-		SubjectID:    lo.EmptyableToPtr(m.UserID),
-		Email:        email,
-		Phone:        phone,
-		Core:         core,
-		CustomFields: fields,
-		Claimed:      !proven,
+		SubjectID: lo.EmptyableToPtr(m.UserID),
+		Email:     email,
+		Phone:     phone,
+		Traits:    m.Traits,
+		Claimed:   !proven,
+		// A server-only Event source's content is the customer's servers' own (ADR 0258).
+		ServerContent: proven,
 	})
 	if err != nil {
 		return Result{}, err
