@@ -112,8 +112,8 @@ func TestAnOwnerKeyNamesTheColumnsOfItsRowAndOfItsChild(t *testing.T) {
 	require.Empty(t, lo.Map(problems, func(p entgen.Problem, _ int) string { return p.String() }))
 
 	assert.Equal(t, []schema.OwnerKeyColumns{
-		{Table: "items", Field: "part_id", Owner: "group_id", ChildOwner: "group_id"},
-		{Table: "items", Field: "spare_part_id", Owner: "group_id", ChildOwner: "group_id"},
+		{Table: "items", Field: "part_id", Owner: "group_id", Child: "parts", ChildOwner: "group_id"},
+		{Table: "items", Field: "spare_part_id", Owner: "group_id", Child: "parts", ChildOwner: "group_id"},
 	}, s.OwnerKeys())
 }
 

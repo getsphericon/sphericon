@@ -109,3 +109,20 @@ func TestDeletingAnEnrollmentOfAMessageIsRefused(t *testing.T) {
 
 	testhelper.AssertPgViolation(t, err, pgerrcode.RestrictViolation, "outbound_messages_automation_runs_automation_run")
 }
+
+// A version that an Enrollment names cannot move to another Automation: the Enrollment's owner key
+// refuses it, before the version's own Workspace key says whether the Automation is the Workspace's
+// (Postgres checks the keys that restrict a row's referenced columns before those that check its
+// references). The scoped client reads ErrNotInWorkspace for a version no Enrollment names.
+func TestAVersionAnEnrollmentNamesCannotMoveToAnotherAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	// The second version of the onboarding drip, which an Enrollment is on; the win-back has one version.
+	run, err := env.Unscoped.AutomationRun.Get(ctx, fixtures.AutomationRunOnboardingOnVersion2ID)
+	require.NoError(t, err)
+
+	// test writes: the change the database refuses is the operation under test.
+	err = env.Unscoped.AutomationVersion.UpdateOneID(run.VersionID).SetAutomationID(fixtures.AutomationWinBackID).Exec(ctx)
+
+	testhelper.AssertPgViolation(t, err, pgerrcode.ForeignKeyViolation, "automation_runs_version_id_owner")
+}

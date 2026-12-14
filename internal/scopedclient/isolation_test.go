@@ -97,14 +97,40 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 	}
 }
 
-// ownerOfKeyedChildren are the references that are the owner column of an owner key's child
-// (ent.OwnerKeys), by entity and edge, with the key that refuses a change of them while a row names
-// the version: the fixtures hold such a row for each.
-var ownerOfKeyedChildren = map[string]string{
-	"AutomationVersion.automation": "automation_runs_version_id_owner",
-	"RuleVersion.rule":             "rule_firings_version_id_owner",
-	"BroadcastRecipient.broadcast": "outbound_messages_broadcast_recipient_id_owner",
-	"AutomationRun.automation":     "outbound_messages_automation_run_id_owner",
+// ownerRefsOfKeyedChildren are the references, "Entity.edge", that hold the owner of an owner key's
+// child (ent.OwnerKeys): an Automation Version's Automation, a recipient's Broadcast. A row that a
+// keyed row names cannot move to another owner, and Postgres checks that before the row's own
+// Workspace key (the keys that restrict the referenced columns of a row fire before those that
+// check its references), so the isolation test sets such a reference on a row nobody names.
+func ownerRefsOfKeyedChildren(t *testing.T, entities []*ent.ScopedEntity) map[string]bool {
+	t.Helper()
+	owners := map[string]bool{}
+	for _, k := range ent.OwnerKeys {
+		child, ok := lo.Find(entities, func(e *ent.ScopedEntity) bool { return e.Table == k.Child })
+		require.True(t, ok, "no scoped entity of table %s", k.Child)
+		for _, r := range lo.Filter(child.Refs, func(r ent.ScopedRef, _ int) bool { return r.Name+"_id" == k.ChildOwner }) {
+			owners[child.Name+"."+r.Name] = true
+		}
+	}
+	return owners
+}
+
+// subjectOf is the row of e whose reference ref the isolation test sets: the Workspace's first row,
+// or a new row of its own when ref holds the owner of a keyed child, which no keyed row names.
+func subjectOf(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*ent.ScopedEntity, e *ent.ScopedEntity, first, from int64, ownerOfKeyed bool) int64 {
+	t.Helper()
+	if !ownerOfKeyed {
+		return first
+	}
+	before, err := e.IDs(ctx, env.DB, acme)
+	require.NoError(t, err)
+	_, err = replantInAcme(ctx, t, env, entities, e, from)
+	require.NoError(t, err)
+	after, err := e.IDs(ctx, env.DB, acme)
+	require.NoError(t, err)
+	added, _ := lo.Difference(after, before)
+	require.NotEmpty(t, added, "the row replanted in Acme")
+	return added[0]
 }
 
 // requireRefused holds err to be ErrNotInWorkspace naming the edge. A unique key over the reference
@@ -265,38 +291,25 @@ func TestScopedClientIsolation(t *testing.T) {
 			})
 
 			t.Run("a foreign reference is refused", func(t *testing.T) {
-				keyed := lo.Filter(e.Refs, func(ref ent.ScopedRef, _ int) bool { return ownerOfKeyedChildren[e.Name+"."+ref.Name] != "" })
-				unkeyed := lo.Filter(e.Refs, func(ref ent.ScopedRef, _ int) bool { return ownerOfKeyedChildren[e.Name+"."+ref.Name] == "" })
-				// The owner of a version is the owner column of the owner keys of the rows that name the
-				// version (ADR 0250), which Postgres checks before the version's own Workspace key: the
-				// refusal is a fault of that key, and the row stays put.
-				for _, ref := range keyed {
+				ownerRefs := ownerRefsOfKeyedChildren(t, entities)
+				for _, ref := range e.Refs {
+					subject := subjectOf(ctx, t, env, entities, e, own[0], foreign[0], ownerRefs[e.Name+"."+ref.Name])
 					target := firstID(ctx, t, env.DB, entities, ref.Target, globex)
-					for _, to := range []int64{target, missingID} {
-						err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], to) })
-						pgErr, isPg := errors.AsType[*pgconn.PgError](err)
-						require.True(t, isPg, "ref %s -> %s", ref.Name, ref.Target)
-						assert.Equal(t, pgerrcode.ForeignKeyViolation, pgErr.Code)
-						assert.Equal(t, ownerOfKeyedChildren[e.Name+"."+ref.Name], pgErr.ConstraintName)
-					}
-				}
-				for _, ref := range unkeyed {
-					target := firstID(ctx, t, env.DB, entities, ref.Target, globex)
-					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], target) })
+					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, subject, target) })
 					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
 					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
 					// A row that does not exist answers as another Workspace's does.
-					err = inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], missingID) })
+					err = inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, subject, missingID) })
 					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "missing ref %s -> %s", ref.Name, ref.Target)
 					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
 					// Through the refusable-write savepoint the caller's transaction goes on.
 					require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 						scoped := tx.Scoped(acme)
-						refused := refusable.Write(ctx, scoped, func() error { return ref.Set(ctx, scoped, own[0], target) })
+						refused := refusable.Write(ctx, scoped, func() error { return ref.Set(ctx, scoped, subject, target) })
 						require.ErrorIs(t, refused, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
-						return e.Touch(ctx, scoped, own[0])
+						return e.Touch(ctx, scoped, subject)
 					}), "the transaction runs its next statement after the refusal of %s", ref.Name)
 				}
 				// The same reference to an own row is accepted.
