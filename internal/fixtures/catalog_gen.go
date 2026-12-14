@@ -16517,6 +16517,12 @@ const (
 	TemplateKantoName = "Kanto receipt"
 	// TemplateKantoSubject is from fixtures/email_templates.
 	TemplateKantoSubject = "Kanto"
+	// TemplateReceiptID is from fixtures/email_templates.
+	TemplateReceiptID = 3
+	// TemplateReceiptName is from fixtures/email_templates.
+	TemplateReceiptName = "Receipt"
+	// TemplateReceiptSubject is from fixtures/email_templates.
+	TemplateReceiptSubject = "Your CodeBasics receipt"
 	// TemplateReviewHostsID is from fixtures/email_templates.
 	TemplateReviewHostsID = 947970
 	// TemplateReviewHostsName is from fixtures/email_templates.

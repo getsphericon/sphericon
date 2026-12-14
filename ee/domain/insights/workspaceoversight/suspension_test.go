@@ -51,10 +51,10 @@ func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id int64) *staff
 	return res
 }
 
-// trySendOnAPI sends the welcome template to on /api.
+// trySendOnAPI sends the receipt template to on /api.
 func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
-	return h.trySendVia(t, h.env.ExternalScoped(t, apitokens.ScopeEmailsSend), fixtures.TemplateWelcomeID, to)
+	return h.trySendVia(t, h.env.ExternalScoped(t, apitokens.ScopeEmailsSend), fixtures.TemplateReceiptID, to)
 }
 
 // trySendVia sends the Template to on /api through the client.

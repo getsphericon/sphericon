@@ -23,7 +23,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 20}}'
-- id: 3
+- id: 3 # fixture: TemplateReceipt
   purpose: transactional
   revision: 1
   name: Receipt
@@ -161,7 +161,7 @@
 
 # Vandelay (workspace 7): a template for the send refused while the detector has frozen it.
 - id: 5701 # fixture: TemplateVandelay
-  purpose: marketing
+  purpose: transactional
   revision: 1
   name: Vandelay notice
   subject: Vandelay notice
