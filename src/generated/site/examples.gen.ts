@@ -194,7 +194,29 @@ export function brandKitResourceExample() {
     websiteUrl: 'https://example.com',
     buttonTextColor: '#ffffff',
     buttonRadius: 6,
-    footerText: 'Acme, 1 Main Street, Springfield',
+    footer: [
+      {
+        id: 'footer-1',
+        type: 'paragraph',
+        props: {},
+        content: [
+          {
+            type: 'text',
+            text: 'Acme, ',
+            styles: {}
+          },
+          {
+            type: 'variable',
+            props: {
+              name: 'postal_address'
+            }
+          }
+        ],
+        children: []
+      }
+    ],
+    defaultFooter: [],
+    footerWarnings: [],
     updatedAt: '2026-03-14T09:30:00Z',
     revision: 2
   };

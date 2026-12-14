@@ -5,8 +5,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -30,8 +33,16 @@ func brandKitInput() *siteapi.SiteSaveBrandKitInput {
 		WebsiteUrl:      "https://vandelay.industries/shop",
 		ButtonTextColor: "#fefefe",
 		ButtonRadius:    12,
-		FooterText:      "Vandelay Industries, 1 Main St",
+		Footer:          footerOf("Vandelay Industries, 1 Main St"),
 	}
+}
+
+// footerOf is a footer of one paragraph of text, as the console sends it.
+func footerOf(text string) []siteapi.EmailBlock {
+	return []siteapi.EmailBlock{{
+		"type":    jx.Raw(`"paragraph"`),
+		"content": jx.Raw(`[{"type":"text","text":` + strconv.Quote(text) + `,"styles":{}}]`),
+	}}
 }
 
 // saveBrandKit saves in as the Brand kit of the Workspace.
@@ -208,7 +219,7 @@ func TestSiteBrandKitEditChangesNoMessageAlreadyWritten(t *testing.T) {
 
 	changed := brandKitInput()
 	changed.LogoUrl = ""
-	changed.FooterText = ""
+	changed.Footer = []siteapi.EmailBlock{}
 	saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.InitechID), changed)
 
 	assert.Equal(t, before, take())
@@ -270,8 +281,9 @@ func TestSiteBrandKitRefusesAValueThatCannotBeWrittenIntoAMessage(t *testing.T) 
 		"website has no host":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https:shop" }},
 		"website has a quote":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = `https://x.test/a" onclick="b` }},
 		"website is liquid":    {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https://{{ host }}" }},
-		"footer is liquid":     {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.FooterText = "{% if %}" }},
-		"footer has a newline": {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.FooterText = "a\nb" }},
+		"footer is not blocks": {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) {
+			in.Footer = []siteapi.EmailBlock{{"type": jx.Raw(`"carousel"`)}}
+		}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := brandKitInput()
@@ -284,21 +296,86 @@ func TestSiteBrandKitRefusesAValueThatCannotBeWrittenIntoAMessage(t *testing.T) 
 	}
 }
 
-func TestSiteBrandKitFooterIsWrittenAsTextNotMarkup(t *testing.T) {
+// The footer is a document of Email blocks (ADR 0255): a save stores it and a read answers it, the
+// default footer, with both tags, while the Workspace has set none.
+func TestSiteBrandKitSavesAndReadsTheFooterAndAnswersTheDefaultWhileNoneIsSet(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.VandelayID)
-	lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
+	vandelay := testhelper.EID[siteapi.EntityId](fixtures.VandelayID)
 
-	in := brandKitInput()
-	in.FooterText = `<img src=x onerror=alert(1)> & co`
-	saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), in)
+	unsaved := getBrandKit(t, c, vandelay)
+	defaultJSON := blocksJSON(t, unsaved.DefaultFooter)
+	unsavedFooter := blocksJSON(t, unsaved.Footer)
+	assert.JSONEq(t, defaultJSON, unsavedFooter, "no footer set: the footer is the default")
+	assert.Contains(t, defaultJSON, `{{ unsubscribe_url }}`)
+	assert.Contains(t, defaultJSON, `"postal_address"`)
 
-	for _, tpl := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).AllX(ctx) {
-		assert.NotContains(t, tpl.Body, "<img src=x", tpl.Name)
-		assert.Contains(t, tpl.Body, "&lt;img src=x onerror=alert(1)&gt;", tpl.Name)
+	saved := saveBrandKit(t, c, vandelay, brandKitInput())
+	savedFooter := blocksJSON(t, saved.Footer)
+	savedDefault := blocksJSON(t, saved.DefaultFooter)
+	read := getBrandKit(t, c, vandelay)
+	readFooter := blocksJSON(t, read.Footer)
+	assert.Contains(t, savedFooter, "Vandelay Industries, 1 Main St")
+	assert.JSONEq(t, savedFooter, readFooter, "a read answers the saved footer")
+	assert.JSONEq(t, defaultJSON, savedDefault, "the default is still told")
+
+	cleared := brandKitInput()
+	cleared.Footer = []siteapi.EmailBlock{}
+	again := saveBrandKit(t, c, vandelay, cleared)
+	againFooter := blocksJSON(t, again.Footer)
+	assert.JSONEq(t, defaultJSON, againFooter, "a save of none is the default again")
+}
+
+// A footer lacking a tag is saved with the warning a message gets (ADR 0255), on the save and on every
+// read, and the default footer and one with both tags draw none.
+func TestSiteBrandKitWarnsOfAFooterLackingATag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	vandelay := testhelper.EID[siteapi.EntityId](fixtures.VandelayID)
+	codes := func(kit *siteapi.BrandKitResource) []siteapi.LintCode {
+		return lo.Map(kit.FooterWarnings, func(f siteapi.LintFinding, _ int) siteapi.LintCode { return f.Code })
 	}
+	unsaved := getBrandKit(t, c, vandelay)
+	assert.Empty(t, codes(unsaved), "the default footer carries both tags")
+
+	saved := saveBrandKit(t, c, vandelay, brandKitInput())
+	read := getBrandKit(t, c, vandelay)
+
+	want := []siteapi.LintCode{siteapi.LintCodeMissingUnsubscribeURL, siteapi.LintCodeMissingPostalAddress}
+	assert.ElementsMatch(t, want, codes(saved))
+	assert.ElementsMatch(t, want, codes(read))
+
+	cleared := brandKitInput()
+	cleared.Footer = []siteapi.EmailBlock{}
+	again := saveBrandKit(t, c, vandelay, cleared)
+	assert.Empty(t, codes(again))
+}
+
+// A footer that is not the editor's document is refused on the footer's own field, with every reason.
+func TestSiteBrandKitRefusesAnInvalidFooterOnItsOwnField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	in := brandKitInput()
+	in.Footer = []siteapi.EmailBlock{
+		{"type": jx.Raw(`"paragraph"`), "content": jx.Raw(`[{"type":"text","text":"ok","styles":{}}]`)},
+		{"type": jx.Raw(`"carousel"`)},
+	}
+
+	_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
+
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	require.NotEmpty(t, problem.Errors)
+	for _, f := range problem.Errors {
+		assert.Truef(t, strings.HasPrefix(f.Pointer, "/footer"), "refused under %q, not a message's doc", f.Pointer)
+	}
+}
+
+// blocksJSON is a document as one comparable string.
+func blocksJSON(t *testing.T, doc []siteapi.EmailBlock) string {
+	t.Helper()
+	raw, err := json.Marshal(doc)
+	require.NoError(t, err)
+	return string(raw)
 }
 
 // The console sends the fonts, the logo and the website as typed (ADR 0206): the server stores them
@@ -401,13 +478,13 @@ func TestSiteBrandKitStartersWarnOnlyOfAButtonWithoutAWebsite(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 			ctx := t.Context()
-			// The default colors and fonts, no logo, a footer and the website of the case.
+			// The default colors and fonts, no logo, no footer (the default one) and the website of the case.
 			defaults := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
 			in := &siteapi.SiteSaveBrandKitInput{
 				AccentColor: siteapi.HexColor(defaults.AccentColor), TextColor: siteapi.HexColor(defaults.TextColor),
 				BackgroundColor: siteapi.HexColor(defaults.BackgroundColor), HeadingFont: siteapi.FontFamily(defaults.HeadingFont),
 				BodyFont: siteapi.FontFamily(defaults.BodyFont), ButtonTextColor: siteapi.HexColor(defaults.ButtonTextColor),
-				ButtonRadius: defaults.ButtonRadius, WebsiteUrl: tc.website, FooterText: "Vandelay Industries",
+				ButtonRadius: defaults.ButtonRadius, WebsiteUrl: tc.website, Footer: []siteapi.EmailBlock{},
 			}
 			s := env.DB.Scoped(fixtures.VandelayID)
 			lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID

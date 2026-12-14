@@ -818,7 +818,7 @@ var (
 		{Name: "website_url", Type: field.TypeString, Default: ""},
 		{Name: "button_text_color", Type: field.TypeString},
 		{Name: "button_radius", Type: field.TypeInt},
-		{Name: "footer_text", Type: field.TypeString, Default: ""},
+		{Name: "footer", Type: field.TypeJSON, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// BrandKitsTable holds the schema information for the "brand_kits" table.

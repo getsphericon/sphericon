@@ -1,6 +1,7 @@
 package brandkitsaving_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/samber/lo"
@@ -20,7 +21,7 @@ var kit = brandkits.Input{
 	Revision:    new(int64(1)),
 	AccentColor: "#ff5500", TextColor: "#102030", BackgroundColor: "#f0f4f8",
 	HeadingFont: "Georgia, serif", BodyFont: "Verdana, sans-serif", LogoURL: "https://cdn.example.com/logo.png",
-	ButtonTextColor: "#fefefe", ButtonRadius: 12, FooterText: "Umbrella, 1 Main St",
+	ButtonTextColor: "#fefefe", ButtonRadius: 12, Footer: json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Umbrella, 1 Main St","styles":{}}]}]`),
 }
 
 // A first save that a concurrent first save beat to the row finds the Brand kit there when its

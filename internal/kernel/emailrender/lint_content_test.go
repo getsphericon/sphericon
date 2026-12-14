@@ -119,11 +119,14 @@ func TestLintLeavesTheTextOfThePreheaderAndTheFooterOutOfAnImagesOnlyMessage(t *
 		"a footer element": {
 			image + `<footer><p>Acme Inc, 1 Main St</p><img src="https://cdn.acme.co/x.png" alt="X"></footer>`, nil,
 		},
-		"the Brand kit's footer": {
-			image + `<hr><p style="font-size:12px">Acme   Inc, 1 Main St</p>`, &emailrender.Brand{FooterText: "Acme Inc, 1 Main St"},
+		"the paragraphs of the footer's tags": {
+			image + `<hr><p style="font-size:12px">No more? <a href="{{ unsubscribe_url }}">Unsubscribe</a>.</p><p>{{ postal_address }}</p>`, nil,
 		},
-		"the Brand kit's footer in a cell": {
-			`<table><tr><td>` + image + `</td></tr><tr><td><p>Acme Inc</p></td></tr></table>`, &emailrender.Brand{FooterText: "Acme Inc"},
+		"the footer's tags in a cell": {
+			`<table><tr><td>` + image + `</td></tr><tr><td><p>{{ postal_address }}</p></td></tr></table>`, nil,
+		},
+		"a footer's tag in a condition": {
+			image + `{% if first_name %}<p>Sent to {{ first_name }}</p>{% endif %}<p><a href="{{ unsubscribe_url }}">Leave</a></p>`, nil,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -141,14 +144,14 @@ func TestLintTakesAMessageWithTextOfItsOwnForMoreThanImages(t *testing.T) {
 		body  string
 		brand *emailrender.Brand
 	}{
-		"an image and a paragraph":       {image + `<p>Half off everything this week.</p>`, nil},
-		"text beside the image":          {`<td>` + image + ` Half off</td>`, nil},
-		"footer text with no Brand kit":  {image + `<p>Acme Inc, 1 Main St</p>`, nil},
-		"text that is not the footer":    {image + `<p>Acme Inc, 1 Main St</p>`, &emailrender.Brand{FooterText: "Initech"}},
-		"text beside the Brand's footer": {image + `<p>Half off</p><p>Acme Inc</p>`, &emailrender.Brand{FooterText: "Acme Inc"}},
-		"no image at all":                {`<p>Hello</p>`, nil},
-		"only a hidden open pixel":       {`<img src="https://t.acme.co/o.gif" alt="" style="display:none">`, nil},
-		"an empty message":               {``, nil},
+		"an image and a paragraph":         {image + `<p>Half off everything this week.</p>`, nil},
+		"text beside the image":            {`<td>` + image + ` Half off</td>`, nil},
+		"a paragraph with no tag":          {image + `<p>Acme Inc, 1 Main St</p>`, nil},
+		"text beside the footer's tags":    {image + `<p>Half off</p><p>{{ postal_address }}</p>`, nil},
+		"an image in a paragraph of a tag": {`<p><img src="https://cdn.acme.co/x.png" alt="X"> {{ postal_address }} Half off</p>`, nil},
+		"no image at all":                  {`<p>Hello</p>`, nil},
+		"only a hidden open pixel":         {`<img src="https://t.acme.co/o.gif" alt="" style="display:none">`, nil},
+		"an empty message":                 {``, nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: tc.body, Brand: tc.brand})
@@ -179,23 +182,22 @@ func TestLintFindsNoImagesOnlyOrInsecureOrShortenedLinkInTheRenderOfTheGoldenDoc
 	assert.Empty(t, elements(report, emailrender.CodeURLShortener))
 }
 
-// imageAndFooterDoc is a document of an image and the Brand kit's footer under a divider, as the
-// starter Templates write it.
+// imageAndFooterDoc is a document of an image and a footer of the two tags, as the Brand kit's
+// footer is copied into a message (ADR 0255).
 const imageAndFooterDoc = `[
 	{"type":"image","props":{"url":"https://cdn.acme.co/sale.png","name":"Sale","previewWidth":120}},
-	{"type":"divider"},
-	{"type":"paragraph","content":[{"type":"text","text":"Acme Inc, 1 Main St","styles":{}}]}]`
+	{"type":"paragraph","content":[{"type":"text","text":"No more? ","styles":{}},
+		{"type":"link","href":"{{ unsubscribe_url }}","content":[{"type":"text","text":"Unsubscribe","styles":{}}]}]},
+	{"type":"paragraph","content":[{"type":"variable","props":{"name":"postal_address"}}]}]`
 
-func TestLintLeavesTheBrandKitsFooterOutOfARenderedImagesOnlyMessage(t *testing.T) {
+func TestLintLeavesTheFootersTagsOutOfARenderedImagesOnlyMessage(t *testing.T) {
 	body, err := emailrender.Build(emailrender.Written{Style: testStyle, Doc: []byte(imageAndFooterDoc)})
 	require.NoError(t, err)
 
-	withKit := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body, Brand: &emailrender.Brand{FooterText: "Acme Inc, 1 Main St"}})
-	withoutKit := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body})
+	report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body})
 
-	require.NoError(t, withKit.Error)
-	assert.Equal(t, []string{`<img src="https://cdn.acme.co/sale.png">`}, elements(withKit, emailrender.CodeImagesOnly))
-	assert.Empty(t, elements(withoutKit, emailrender.CodeImagesOnly), "with no Brand kit the footer is text of the message")
+	require.NoError(t, report.Error)
+	assert.Equal(t, []string{`<img src="https://cdn.acme.co/sale.png">`}, elements(report, emailrender.CodeImagesOnly))
 }
 
 // testStyle is a message's style, as a Brand kit gives it.

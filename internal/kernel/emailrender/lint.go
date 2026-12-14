@@ -63,15 +63,12 @@ type Finding struct {
 }
 
 // Brand is what Lint reads of the Workspace's Brand kit: the colors text is read in when the
-// message names none, and the footer. It compares nothing in a message to the kit (ADR 0218). A nil
-// *Brand (no Brand kit saved) reads text as black on white and knows no footer.
+// message names none. It compares nothing in a message to the kit (ADR 0218). A nil *Brand (no
+// Brand kit saved) reads text as black on white.
 type Brand struct {
 	// TextColor and BackgroundColor are what text and a page get when the message names none,
 	// for the contrast check.
 	TextColor, BackgroundColor string
-	// FooterText is the kit's footer, which the starter Templates print under the message: the
-	// images-only check leaves it out of the message's text. Empty for none.
-	FooterText string
 }
 
 // Message is what Lint reads of one message: its content as the author wrote it, who sends it and
@@ -451,6 +448,5 @@ func (b *Brand) normalized() *Brand {
 	out := &Brand{}
 	out.TextColor, _ = normalizeColor(b.TextColor)
 	out.BackgroundColor, _ = normalizeColor(b.BackgroundColor)
-	out.FooterText = strings.Join(strings.FieldsFunc(b.FooterText, isFiller), " ")
 	return out
 }

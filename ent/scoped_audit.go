@@ -308,7 +308,7 @@ func (e *BrandKit) auditFields() map[string]any {
 		"website_url":       e.WebsiteURL,
 		"button_text_color": e.ButtonTextColor,
 		"button_radius":     e.ButtonRadius,
-		"footer_text":       e.FooterText,
+		"footer":            e.Footer,
 	}
 }
 

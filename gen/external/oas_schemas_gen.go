@@ -8039,11 +8039,11 @@ func (s *BranchStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer. It
-// sets the style a message starts with (ADR 0218): a message written without a `style` takes its
-// colors, fonts and button style. Its values are copied into a message when the message is authored,
-// so saving it never changes a message already written. A Workspace that has not saved one has the
-// defaults and `saved` false.
+// The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the
+// paragraphs a new message starts with, ADR 0255). It sets the style a message starts with (ADR 0218):
+// a message written without a `style` takes its colors, fonts and button style. Its values are copied
+// into a message when the message is authored, so saving it never changes a message already written. A
+// Workspace that has not saved one has the defaults and `saved` false.
 // Ref: #/components/schemas/BrandKitResource
 type BrandKitResource struct {
 	// False until the Brand kit is first saved; the values are then the defaults.
@@ -8067,8 +8067,16 @@ type BrandKitResource struct {
 	ButtonTextColor string `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
 	ButtonRadius int32 `json:"buttonRadius"`
-	// Plain text printed under the starter messages, at most 500 characters; empty for none.
-	FooterText string `json:"footerText"`
+	// The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email
+	// blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as
+	// variables. The default footer while the Workspace has set none.
+	Footer []EmailBlock `json:"footer"`
+	// The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a
+	// message that starts from it. Never blocks a save.
+	FooterWarnings []LintFinding `json:"footerWarnings"`
+	// The default footer, in the Instance's language: what `footer` is while none is set, and what a save
+	// restores it to.
+	DefaultFooter []EmailBlock `json:"defaultFooter"`
 	// When the Brand kit was last saved; null while it is not saved.
 	UpdatedAt NilTimestamp `json:"updatedAt"`
 	// The revision of the state this answer shows (ADR 0119): a save names it. A Brand kit not saved yet
@@ -8126,9 +8134,19 @@ func (s *BrandKitResource) GetButtonRadius() int32 {
 	return s.ButtonRadius
 }
 
-// GetFooterText returns the value of FooterText.
-func (s *BrandKitResource) GetFooterText() string {
-	return s.FooterText
+// GetFooter returns the value of Footer.
+func (s *BrandKitResource) GetFooter() []EmailBlock {
+	return s.Footer
+}
+
+// GetFooterWarnings returns the value of FooterWarnings.
+func (s *BrandKitResource) GetFooterWarnings() []LintFinding {
+	return s.FooterWarnings
+}
+
+// GetDefaultFooter returns the value of DefaultFooter.
+func (s *BrandKitResource) GetDefaultFooter() []EmailBlock {
+	return s.DefaultFooter
 }
 
 // GetUpdatedAt returns the value of UpdatedAt.
@@ -8191,9 +8209,19 @@ func (s *BrandKitResource) SetButtonRadius(val int32) {
 	s.ButtonRadius = val
 }
 
-// SetFooterText sets the value of FooterText.
-func (s *BrandKitResource) SetFooterText(val string) {
-	s.FooterText = val
+// SetFooter sets the value of Footer.
+func (s *BrandKitResource) SetFooter(val []EmailBlock) {
+	s.Footer = val
+}
+
+// SetFooterWarnings sets the value of FooterWarnings.
+func (s *BrandKitResource) SetFooterWarnings(val []LintFinding) {
+	s.FooterWarnings = val
+}
+
+// SetDefaultFooter sets the value of DefaultFooter.
+func (s *BrandKitResource) SetDefaultFooter(val []EmailBlock) {
+	s.DefaultFooter = val
 }
 
 // SetUpdatedAt sets the value of UpdatedAt.

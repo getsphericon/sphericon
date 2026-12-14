@@ -544,6 +544,8 @@ type Inputs interface {
 	TokenCreate(source *siteapi.SiteCreateTokenInput) apitokens.Input
 	PersonalTokenCreate(source *siteapi.SiteCreatePersonalTokenInput) apitokens.PersonalInput
 
+	// An empty footer is none set: the Workspace then has the default.
+	// goverter:map Footer | footerIn
 	BrandKitSave(source *siteapi.SiteSaveBrandKitInput) brandkits.Input
 
 	// goverter:map TurnstileToken BotToken
@@ -1343,6 +1345,9 @@ func blocksPatch(o siteapi.OptNilEmailBlockArray) patch.Field[json.RawMessage] {
 	}
 	return patch.Set(convert.BlocksJSON(o.Value, true))
 }
+
+// footerIn is the Brand kit's footer of a save: an empty list is none, which is the default footer.
+func footerIn(doc []siteapi.EmailBlock) json.RawMessage { return convert.BlocksJSON(doc, len(doc) > 0) }
 
 // blocksOf is a document of Email blocks a request requires.
 func blocksOf(doc []siteapi.EmailBlock) json.RawMessage { return convert.BlocksJSON(doc, true) }

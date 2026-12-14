@@ -38,7 +38,8 @@ func TestMCPBrandGetReturnsTheBrandKitAndWrapsItsTextAsUntrusted(t *testing.T) {
 	assert.Equal(t, map[string]any{"untrusted_data": "Georgia, serif"}, kit["headingFont"])
 	assert.Equal(t, map[string]any{"untrusted_data": "https://cdn.initech.test/logo.png"}, kit["logoUrl"])
 	assert.Equal(t, map[string]any{"untrusted_data": "https://www.initech.test"}, kit["websiteUrl"])
-	assert.Equal(t, map[string]any{"untrusted_data": "Initech, 4120 Freidrich Lane"}, kit["footerText"])
+	assert.Contains(t, kit["footer"], "untrusted_data", "the footer is data too")
+	assert.Contains(t, kit["defaultFooter"], "untrusted_data")
 }
 
 func TestMCPBrandGetNeedsTheTemplatesReadScope(t *testing.T) {

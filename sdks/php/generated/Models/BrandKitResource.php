@@ -9,9 +9,10 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
 */
 class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -119,6 +120,20 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the defaultFooter property value. The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to
+     * @return array<EmailBlock>|null
+    */
+    public function getDefaultFooter(): ?array {
+        $val = $this->getBackingStore()->get('defaultFooter');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, EmailBlock::class);
+            /** @var array<EmailBlock>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'defaultFooter'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -130,7 +145,9 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
             'bodyFont' => fn(ParseNode $n) => $o->setBodyFont($n->getStringValue()),
             'buttonRadius' => fn(ParseNode $n) => $o->setButtonRadius($n->getIntegerValue()),
             'buttonTextColor' => fn(ParseNode $n) => $o->setButtonTextColor($n->getStringValue()),
-            'footerText' => fn(ParseNode $n) => $o->setFooterText($n->getStringValue()),
+            'defaultFooter' => fn(ParseNode $n) => $o->setDefaultFooter($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
+            'footer' => fn(ParseNode $n) => $o->setFooter($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
+            'footerWarnings' => fn(ParseNode $n) => $o->setFooterWarnings($n->getCollectionOfObjectValues([LintFinding::class, 'createFromDiscriminatorValue'])),
             'headingFont' => fn(ParseNode $n) => $o->setHeadingFont($n->getStringValue()),
             'logoUrl' => fn(ParseNode $n) => $o->setLogoUrl($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
@@ -142,15 +159,31 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the footerText property value. Plain text printed under the starter messages, at most 500 characters; empty for none
-     * @return string|null
+     * Gets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * @return array<EmailBlock>|null
     */
-    public function getFooterText(): ?string {
-        $val = $this->getBackingStore()->get('footerText');
-        if (is_null($val) || is_string($val)) {
+    public function getFooter(): ?array {
+        $val = $this->getBackingStore()->get('footer');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, EmailBlock::class);
+            /** @var array<EmailBlock>|null $val */
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'footerText'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'footer'");
+    }
+
+    /**
+     * Gets the footerWarnings property value. The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+     * @return array<LintFinding>|null
+    */
+    public function getFooterWarnings(): ?array {
+        $val = $this->getBackingStore()->get('footerWarnings');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, LintFinding::class);
+            /** @var array<LintFinding>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'footerWarnings'");
     }
 
     /**
@@ -247,7 +280,9 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('bodyFont', $this->getBodyFont());
         $writer->writeIntegerValue('buttonRadius', $this->getButtonRadius());
         $writer->writeStringValue('buttonTextColor', $this->getButtonTextColor());
-        $writer->writeStringValue('footerText', $this->getFooterText());
+        $writer->writeCollectionOfObjectValues('defaultFooter', $this->getDefaultFooter());
+        $writer->writeCollectionOfObjectValues('footer', $this->getFooter());
+        $writer->writeCollectionOfObjectValues('footerWarnings', $this->getFooterWarnings());
         $writer->writeStringValue('headingFont', $this->getHeadingFont());
         $writer->writeStringValue('logoUrl', $this->getLogoUrl());
         $writer->writeIntegerValue('revision', $this->getRevision());
@@ -315,11 +350,27 @@ class BrandKitResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the footerText property value. Plain text printed under the starter messages, at most 500 characters; empty for none
-     * @param string|null $value Value to set for the footerText property.
+     * Sets the defaultFooter property value. The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to
+     * @param array<EmailBlock>|null $value Value to set for the defaultFooter property.
     */
-    public function setFooterText(?string $value): void {
-        $this->getBackingStore()->set('footerText', $value);
+    public function setDefaultFooter(?array $value): void {
+        $this->getBackingStore()->set('defaultFooter', $value);
+    }
+
+    /**
+     * Sets the footer property value. The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+     * @param array<EmailBlock>|null $value Value to set for the footer property.
+    */
+    public function setFooter(?array $value): void {
+        $this->getBackingStore()->set('footer', $value);
+    }
+
+    /**
+     * Sets the footerWarnings property value. The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+     * @param array<LintFinding>|null $value Value to set for the footerWarnings property.
+    */
+    public function setFooterWarnings(?array $value): void {
+        $this->getBackingStore()->set('footerWarnings', $value);
     }
 
     /**

@@ -46,11 +46,11 @@ var revised = map[string]edited{
 		id: fixtures.BrandKitAcmeID,
 		read: func(ctx context.Context, s *ent.Scoped, id int64) (stamp, string) {
 			row := lo.Must(s.BrandKit().Get(ctx, id))
-			return at(row.Revision, row.UpdatedAt), row.FooterText
+			return at(row.Revision, row.UpdatedAt), row.HeadingFont
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a BrandKit is the subject
-			_, err := s.BrandKit().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableFooterText(value).Save(ctx)
+			_, err := s.BrandKit().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableHeadingFont(value).Save(ctx)
 			return err
 		},
 	},

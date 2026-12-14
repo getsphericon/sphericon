@@ -120,11 +120,6 @@ func ButtonRadius(v int) predicate.BrandKit {
 	return predicate.BrandKit(sql.FieldEQ(FieldButtonRadius, v))
 }
 
-// FooterText applies equality check predicate on the "footer_text" field. It's identical to FooterTextEQ.
-func FooterText(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldEQ(FieldFooterText, v))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.BrandKit {
 	return predicate.BrandKit(sql.FieldEQ(FieldCreatedAt, v))
@@ -825,69 +820,14 @@ func ButtonRadiusLTE(v int) predicate.BrandKit {
 	return predicate.BrandKit(sql.FieldLTE(FieldButtonRadius, v))
 }
 
-// FooterTextEQ applies the EQ predicate on the "footer_text" field.
-func FooterTextEQ(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldEQ(FieldFooterText, v))
+// FooterIsNil applies the IsNil predicate on the "footer" field.
+func FooterIsNil() predicate.BrandKit {
+	return predicate.BrandKit(sql.FieldIsNull(FieldFooter))
 }
 
-// FooterTextNEQ applies the NEQ predicate on the "footer_text" field.
-func FooterTextNEQ(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldNEQ(FieldFooterText, v))
-}
-
-// FooterTextIn applies the In predicate on the "footer_text" field.
-func FooterTextIn(vs ...string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldIn(FieldFooterText, vs...))
-}
-
-// FooterTextNotIn applies the NotIn predicate on the "footer_text" field.
-func FooterTextNotIn(vs ...string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldNotIn(FieldFooterText, vs...))
-}
-
-// FooterTextGT applies the GT predicate on the "footer_text" field.
-func FooterTextGT(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldGT(FieldFooterText, v))
-}
-
-// FooterTextGTE applies the GTE predicate on the "footer_text" field.
-func FooterTextGTE(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldGTE(FieldFooterText, v))
-}
-
-// FooterTextLT applies the LT predicate on the "footer_text" field.
-func FooterTextLT(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldLT(FieldFooterText, v))
-}
-
-// FooterTextLTE applies the LTE predicate on the "footer_text" field.
-func FooterTextLTE(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldLTE(FieldFooterText, v))
-}
-
-// FooterTextContains applies the Contains predicate on the "footer_text" field.
-func FooterTextContains(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldContains(FieldFooterText, v))
-}
-
-// FooterTextHasPrefix applies the HasPrefix predicate on the "footer_text" field.
-func FooterTextHasPrefix(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldHasPrefix(FieldFooterText, v))
-}
-
-// FooterTextHasSuffix applies the HasSuffix predicate on the "footer_text" field.
-func FooterTextHasSuffix(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldHasSuffix(FieldFooterText, v))
-}
-
-// FooterTextEqualFold applies the EqualFold predicate on the "footer_text" field.
-func FooterTextEqualFold(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldEqualFold(FieldFooterText, v))
-}
-
-// FooterTextContainsFold applies the ContainsFold predicate on the "footer_text" field.
-func FooterTextContainsFold(v string) predicate.BrandKit {
-	return predicate.BrandKit(sql.FieldContainsFold(FieldFooterText, v))
+// FooterNotNil applies the NotNil predicate on the "footer" field.
+func FooterNotNil() predicate.BrandKit {
+	return predicate.BrandKit(sql.FieldNotNull(FieldFooter))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

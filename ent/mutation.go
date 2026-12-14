@@ -5185,21 +5185,21 @@ func (m *BrandKitMutation) OldButtonRadius(ctx context.Context) (v int, err erro
 	return oldValue.ButtonRadius, nil
 }
 
-// OldFooterText returns the old "footer_text" field's value of the BrandKit entity.
+// OldFooter returns the old "footer" field's value of the BrandKit entity.
 // If the BrandKit object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BrandKitMutation) OldFooterText(ctx context.Context) (v string, err error) {
+func (m *BrandKitMutation) OldFooter(ctx context.Context) (v json.RawMessage, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldFooterText is only allowed on UpdateOne operations")
+		return v, errors.New("OldFooter is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldFooterText requires an ID field in the mutation")
+		return v, errors.New("OldFooter requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFooterText: %w", err)
+		return v, fmt.Errorf("querying old value for OldFooter: %w", err)
 	}
-	return oldValue.FooterText, nil
+	return oldValue.Footer, nil
 }
 
 // OldField returns the old value of the field from the database. An error is
@@ -5233,8 +5233,8 @@ func (m *BrandKitMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldButtonTextColor(ctx)
 	case brandkit.FieldButtonRadius:
 		return m.OldButtonRadius(ctx)
-	case brandkit.FieldFooterText:
-		return m.OldFooterText(ctx)
+	case brandkit.FieldFooter:
+		return m.OldFooter(ctx)
 	}
 	return nil, fmt.Errorf("unknown BrandKit field %s", name)
 }

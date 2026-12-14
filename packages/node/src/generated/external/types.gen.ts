@@ -2154,7 +2154,7 @@ export type BranchStepInput = {
 };
 
 /**
- * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).
  * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
  * its colors, fonts and button style.
  * Its values are copied into a message when the message is authored, so saving it never changes a
@@ -2202,9 +2202,17 @@ export type BrandKitResource = {
    */
   buttonRadius: number;
   /**
-   * Plain text printed under the starter messages, at most 500 characters; empty for none
+   * The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
    */
-  footerText: string;
+  footer: Array<EmailBlock>;
+  /**
+   * The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+   */
+  footerWarnings: Array<LintFinding>;
+  /**
+   * The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to
+   */
+  defaultFooter: Array<EmailBlock>;
   /**
    * When the Brand kit was last saved; null while it is not saved
    */

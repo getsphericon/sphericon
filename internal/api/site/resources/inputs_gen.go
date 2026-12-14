@@ -272,7 +272,7 @@ func (c *InputsImpl) BrandKitSave(source *site.SiteSaveBrandKitInput) brandkits.
 		brandkitsInput.WebsiteURL = (*source).WebsiteUrl
 		brandkitsInput.ButtonTextColor = c.siteapiHexColorToString((*source).ButtonTextColor)
 		brandkitsInput.ButtonRadius = int32ToInt((*source).ButtonRadius)
-		brandkitsInput.FooterText = (*source).FooterText
+		brandkitsInput.Footer = footerIn((*source).Footer)
 	}
 	return brandkitsInput
 }

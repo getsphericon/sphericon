@@ -120,8 +120,11 @@ func (m *BrandKitMutation) ifChanged() (func(context.Context) (Value, error), bo
 	if v, ok := m.AddedButtonRadius(); ok && v != 0 {
 		return nil, false
 	}
+	if v, ok := m.AppendedFooter(); ok && len(v) > 0 {
+		return nil, false
+	}
 	noise := []string{brandkit.FieldUpdatedAt, brandkit.FieldRevision}
-	differ, ok := differs(m, noise)
+	differ, ok := differs(m, noise, brandkit.FieldFooter)
 	if !ok {
 		return nil, false
 	}

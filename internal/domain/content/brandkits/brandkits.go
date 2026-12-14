@@ -3,10 +3,10 @@ package brandkits
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/url"
 	"slices"
 	"strings"
-	"unicode"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/brandkit"
@@ -51,7 +51,8 @@ type Input struct {
 	WebsiteURL      string
 	ButtonTextColor string
 	ButtonRadius    int
-	FooterText      string
+	// Footer is the footer's document of Email blocks; empty for none, which is the default footer.
+	Footer json.RawMessage
 }
 
 // Get returns the Workspace's Brand kit as it is now: the saved one, or the defaults with Saved
@@ -61,12 +62,26 @@ type Input struct {
 func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 	row, err := s.BrandKit().Query().Only(ctx)
 	if ent.IsNotFound(err) {
-		return Defaults(), nil
+		return withFooterWarnings(Defaults())
 	}
 	if err != nil {
 		return Kit{}, err
 	}
-	return kitOf(row), nil
+	return withFooterWarnings(kitOf(row))
+}
+
+// withFooterWarnings is the kit with the footer's findings: what the lint says of the two tags of the
+// footer a message would start with, none of its other checks, which are about a whole message.
+func withFooterWarnings(k Kit) (Kit, error) {
+	body, err := emailrender.Build(emailrender.Written{Style: k.Style(), Doc: k.FooterOrDefault()})
+	if err != nil {
+		return Kit{}, err
+	}
+	report := emailrender.Lint(emailrender.Message{Subject: "-", Body: body})
+	k.FooterWarnings = slices.DeleteFunc(report.Warnings, func(f emailrender.Finding) bool {
+		return f.Code != emailrender.CodeMissingUnsubscribeURL && f.Code != emailrender.CodeMissingPostalAddress
+	})
+	return k, nil
 }
 
 // StyleOr is the style a message is written with (ADR 0218): style when the write gives one, else
@@ -150,7 +165,7 @@ var _ = db.Declare(
 func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSave) (SaveResult, error) {
 	in := prepared.input
 	if in.Revision == nil || *in.Revision == Defaults().Revision {
-		id, err := ts.BrandKit().Create().
+		create := ts.BrandKit().Create().
 			SetAccentColor(in.AccentColor).
 			SetTextColor(in.TextColor).
 			SetBackgroundColor(in.BackgroundColor).
@@ -160,8 +175,11 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 			SetWebsiteURL(in.WebsiteURL).
 			SetButtonTextColor(in.ButtonTextColor).
 			SetButtonRadius(in.ButtonRadius).
-			SetFooterText(in.FooterText).
-			SetRevision(Defaults().Revision + 1).
+			SetRevision(Defaults().Revision + 1)
+		if len(in.Footer) > 0 {
+			create.SetFooter(in.Footer)
+		}
+		id, err := create.
 			OnConflictColumns(brandkit.FieldWorkspaceID).
 			DoNothing().
 			ID(ctx)
@@ -174,7 +192,8 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 			if err != nil {
 				return SaveResult{}, err
 			}
-			return SaveResult{Kit: kitOf(row), First: true}, nil
+			kit, err := withFooterWarnings(kitOf(row))
+			return SaveResult{Kit: kit, First: true}, err
 		}
 	}
 	// The Brand kit is there, or the save names a revision of a saved one.
@@ -184,7 +203,7 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 	}
 	// A Brand kit is never deleted but with its Workspace: one gone since it was read is a change
 	// too, as a first save the loser read as not saved is.
-	row, err = ts.BrandKit().EditAt(row.ID, in.Revision).Refusing(ErrRevisionChanged, ErrRevisionChanged).
+	update := ts.BrandKit().EditAt(row.ID, in.Revision).Refusing(ErrRevisionChanged, ErrRevisionChanged).
 		SetAccentColor(in.AccentColor).
 		SetTextColor(in.TextColor).
 		SetBackgroundColor(in.BackgroundColor).
@@ -193,13 +212,18 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 		SetLogoURL(in.LogoURL).
 		SetWebsiteURL(in.WebsiteURL).
 		SetButtonTextColor(in.ButtonTextColor).
-		SetButtonRadius(in.ButtonRadius).
-		SetFooterText(in.FooterText).
-		Save(ctx)
+		SetButtonRadius(in.ButtonRadius)
+	if len(in.Footer) > 0 {
+		update.SetFooter(in.Footer)
+	} else {
+		update.ClearFooter()
+	}
+	row, err = update.Save(ctx)
 	if err != nil {
 		return SaveResult{}, err
 	}
-	return SaveResult{Kit: kitOf(row)}, nil
+	kit, err := withFooterWarnings(kitOf(row))
+	return SaveResult{Kit: kit}, err
 }
 
 func kitOfInput(in Input) Kit {
@@ -214,7 +238,7 @@ func kitOfInput(in Input) Kit {
 		WebsiteURL:      in.WebsiteURL,
 		ButtonTextColor: in.ButtonTextColor,
 		ButtonRadius:    in.ButtonRadius,
-		FooterText:      in.FooterText,
+		Footer:          in.Footer,
 	}
 }
 
@@ -230,7 +254,7 @@ func kitOf(row *ent.BrandKit) Kit {
 		WebsiteURL:      row.WebsiteURL,
 		ButtonTextColor: row.ButtonTextColor,
 		ButtonRadius:    row.ButtonRadius,
-		FooterText:      row.FooterText,
+		Footer:          row.Footer,
 		UpdatedAt:       row.UpdatedAt,
 		Revision:        row.Revision,
 	}
@@ -264,11 +288,10 @@ func validate(in Input) (Input, error) {
 	if !validURL(in.WebsiteURL, "https") {
 		return in, ErrInvalidWebsite
 	}
-	if err := validation.MaxLength(fieldname.FooterText, in.FooterText, bounds.BrandKitFooterTextMaxLength); err != nil {
-		return in, err
-	}
-	if !validFooter(in.FooterText) {
-		return in, ErrInvalidFooter
+	if len(in.Footer) > 0 {
+		if err := checkFooter(in); err != nil {
+			return in, err
+		}
 	}
 	return in, nil
 }
@@ -277,7 +300,6 @@ func validate(in Input) (Input, error) {
 var (
 	ErrInvalidLogo    = validation.RefuseField(fieldname.LogoURL, "brandkits: invalid logo", i18n.ErrorsBrandkitLogo)
 	ErrInvalidWebsite = validation.RefuseField(fieldname.WebsiteURL, "brandkits: invalid website", i18n.ErrorsBrandkitWebsite)
-	ErrInvalidFooter  = validation.RefuseField(fieldname.FooterText, "brandkits: invalid footer", i18n.ErrorsBrandkitFooter)
 )
 
 // validURL accepts no URL, or an absolute URL of one of schemes that can be written into an
@@ -304,12 +326,23 @@ func attributeURL(raw string) (*url.URL, bool) {
 	return u, true
 }
 
-// validFooter accepts plain text: no control characters and no Liquid markup (the footer is
-// written into a document as a text node, which the renderer escapes, but Liquid runs over the
-// whole body), within the cap.
-func validFooter(text string) bool {
-	if strings.Contains(text, "{{") || strings.Contains(text, "{%") {
-		return false
+// checkFooter holds the footer to the check a message's body is (emailblocksrender.Check), under the
+// kit's own field: a refusal names footer[0].type, not the message's doc[0].type.
+func checkFooter(in Input) error {
+	err := emailblocksrender.Check(in.Footer, kitOfInput(in).Style())
+	refused, ok := errors.AsType[*validation.FieldsError](err)
+	if !ok {
+		return err
 	}
-	return !strings.ContainsFunc(text, unicode.IsControl)
+	// The style was checked under its own names already; only the document is the footer's.
+	footer := &validation.FieldsError{}
+	for _, f := range refused.Fields {
+		if f.Name == fieldname.Doc || strings.HasPrefix(f.Name, fieldname.Doc+"[") || strings.HasPrefix(f.Name, fieldname.Doc+".") {
+			footer.Add(fieldname.Footer+strings.TrimPrefix(f.Name, fieldname.Doc), f.Label, f.Messages...)
+		}
+	}
+	if len(footer.Fields) == 0 {
+		return nil
+	}
+	return footer
 }

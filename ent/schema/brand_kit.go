@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"encoding/json"
+
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -47,9 +49,11 @@ func (BrandKit) Fields() []ent.Field {
 		field.String("button_text_color"),
 		// The button's corner radius in pixels.
 		field.Int("button_radius"),
-		// Plain text printed under the starter messages; empty for none.
-		field.String("footer_text").
-			Default(""),
+		// The footer a new message and a new marketing Template start with (ADR 0255): Email blocks,
+		// the same document form as a message's (ADR 0218). Unset means the Workspace has set none and
+		// has the default footer.
+		field.JSON("footer", json.RawMessage{}).
+			Optional(),
 	}
 }
 

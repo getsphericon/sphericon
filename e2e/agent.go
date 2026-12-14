@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
+	"github.com/go-faster/jx"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 
@@ -34,7 +35,10 @@ func (w *Workspace) SaveBrandKit() {
 		BodyFont:        "Verdana, sans-serif",
 		ButtonTextColor: "#ffffff",
 		ButtonRadius:    8,
-		FooterText:      "E2E Inc, 1 Test Street",
+		Footer: []siteapi.EmailBlock{{
+			"type":    jx.Raw(`"paragraph"`),
+			"content": jx.Raw(`[{"type":"text","text":"E2E Inc, 1 Test Street","styles":{}}]`),
+		}},
 	}, siteapi.SiteBrandKitSaveParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "save the Brand kit")
 }

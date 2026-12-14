@@ -1190,7 +1190,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetWebsiteURL(src.WebsiteURL)
 				b.SetButtonTextColor(src.ButtonTextColor)
 				b.SetButtonRadius(src.ButtonRadius)
-				b.SetFooterText(src.FooterText)
+				if !reflect.ValueOf(src.Footer).IsZero() {
+					b.SetFooter(src.Footer)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.BrandKit().CreateBulk(b).Save(ctx)

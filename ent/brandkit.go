@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -44,8 +45,8 @@ type BrandKit struct {
 	ButtonTextColor string `json:"button_text_color,omitempty"`
 	// ButtonRadius holds the value of the "button_radius" field.
 	ButtonRadius int `json:"button_radius,omitempty"`
-	// FooterText holds the value of the "footer_text" field.
-	FooterText string `json:"footer_text,omitempty"`
+	// Footer holds the value of the "footer" field.
+	Footer json.RawMessage `json:"footer,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the BrandKitQuery when eager-loading is set.
 	Edges        BrandKitEdges `json:"edges"`
@@ -77,9 +78,11 @@ func (*BrandKit) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case brandkit.FieldFooter:
+			values[i] = new([]byte)
 		case brandkit.FieldID, brandkit.FieldWorkspaceID, brandkit.FieldRevision, brandkit.FieldButtonRadius:
 			values[i] = new(sql.NullInt64)
-		case brandkit.FieldAccentColor, brandkit.FieldTextColor, brandkit.FieldBackgroundColor, brandkit.FieldHeadingFont, brandkit.FieldBodyFont, brandkit.FieldLogoURL, brandkit.FieldWebsiteURL, brandkit.FieldButtonTextColor, brandkit.FieldFooterText:
+		case brandkit.FieldAccentColor, brandkit.FieldTextColor, brandkit.FieldBackgroundColor, brandkit.FieldHeadingFont, brandkit.FieldBodyFont, brandkit.FieldLogoURL, brandkit.FieldWebsiteURL, brandkit.FieldButtonTextColor:
 			values[i] = new(sql.NullString)
 		case brandkit.FieldCreatedAt, brandkit.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -182,11 +185,13 @@ func (_m *BrandKit) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ButtonRadius = int(value.Int64)
 			}
-		case brandkit.FieldFooterText:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field footer_text", values[i])
-			} else if value.Valid {
-				_m.FooterText = value.String
+		case brandkit.FieldFooter:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field footer", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Footer); err != nil {
+					return fmt.Errorf("unmarshal field footer: %w", err)
+				}
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -268,8 +273,8 @@ func (_m *BrandKit) String() string {
 	builder.WriteString("button_radius=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ButtonRadius))
 	builder.WriteString(", ")
-	builder.WriteString("footer_text=")
-	builder.WriteString(_m.FooterText)
+	builder.WriteString("footer=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Footer))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -4268,8 +4268,10 @@ export const zSiteSaveBrandKitInput = z.strictObject({
   websiteUrl: z.string().max(2048),
   buttonTextColor: zHexColor,
   buttonRadius: z.int().gte(0).lte(32),
-  footerText: z.string().max(500),
+  footer: z.array(zEmailBlock),
   saved: z.unknown().exactOptional(),
+  footerWarnings: z.unknown().exactOptional(),
+  defaultFooter: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -6350,7 +6352,7 @@ export const zAutomationDraftReview = z.object({
 });
 
 /**
- * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.
+ * The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).
  * It sets the style a message starts with (ADR 0218): a message written without a `style` takes
  * its colors, fonts and button style.
  * Its values are copied into a message when the message is authored, so saving it never changes a
@@ -6367,7 +6369,9 @@ export const zBrandKitResource = z.object({
   websiteUrl: z.string(),
   buttonTextColor: z.string(),
   buttonRadius: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  footerText: z.string(),
+  footer: z.array(zEmailBlock),
+  footerWarnings: z.array(zLintFinding),
+  defaultFooter: z.array(zEmailBlock),
   updatedAt: zTimestamp.nullable(),
   revision: zRevision
 });

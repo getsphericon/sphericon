@@ -7,10 +7,20 @@ import (
 	"golang.org/x/net/html/atom"
 )
 
+// footerMark stands for the two footer tags in the render the images-only check reads, so a
+// paragraph that holds one can be told from the rest: a tag renders empty in the lint's own render
+// (no recipient data), and the footer's link text alone would read as the message's text. Private-use
+// characters, which no author types.
+const footerMark = "\ue000footer\ue000"
+
 // imagesOnly warns about a message whose visible content has images and no text of its own once
 // the preheader and the footer are left out (ADR 0130, ADR 0188): it reads as nothing when images
 // are off. The image's alt text is not text of the message. The finding names the first image.
 func (l *linter) imagesOnly(root *html.Node, seen view) {
+	if marked, ok := l.markedRoot(); ok {
+		root = marked
+		seen = view{pre: l.preheader(root), shown: shownClasses(root)}
+	}
 	var image *html.Node
 	text := false
 	var visit func(*html.Node)
@@ -19,7 +29,7 @@ func (l *linter) imagesOnly(root *html.Node, seen view) {
 			switch {
 			case c.Type == html.TextNode:
 				text = n.Type == html.ElementNode && strings.IndexFunc(c.Data, isNotFiller) >= 0
-			case seen.skipped(c) || l.hiddenFromReader(c, seen.shown) || l.footer(c):
+			case seen.skipped(c) || l.hiddenFromReader(c, seen.shown) || footer(c):
 			case c.DataAtom == atom.Img:
 				if image == nil {
 					image = c
@@ -38,15 +48,50 @@ func (l *linter) imagesOnly(root *html.Node, seen view) {
 	}
 }
 
-// footer reports whether n is the message's footer, which is no content of its own: a <footer>
-// element, or the element that holds the Brand kit's footer text and nothing else, as the starter
-// Templates print it under the message (a paragraph of that text). Nothing else in a rendered
-// message marks its footer: the unsubscribe footer of a marketing send is added after the lint.
-func (l *linter) footer(n *html.Node) bool {
+// markedRoot is the message rendered again with footerMark in place of {{ unsubscribe_url }} and
+// {{ postal_address }}, parsed; false when the body names neither tag (or renders no better, which
+// the first render ruled out). The tags are told by the body's source, as the send tells them.
+func (l *linter) markedRoot() (*html.Node, bool) {
+	if !strings.Contains(l.msg.Body, "unsubscribe_url") && !strings.Contains(l.msg.Body, "postal_address") {
+		return nil, false
+	}
+	rendered, err := RenderEmail("", l.msg.Body, map[string]any{"unsubscribe_url": footerMark, "postal_address": footerMark})
+	if err != nil {
+		return nil, false
+	}
+	root, err := html.Parse(strings.NewReader(rendered.HTML))
+	if err != nil {
+		return nil, false
+	}
+	return root, true
+}
+
+// footer reports whether n is part of the message's footer, which is no content of its own: a
+// <footer> element, or a paragraph that holds one of the footer's tags (ADR 0255) and no image, as
+// the Brand kit's footer is copied into a message.
+func footer(n *html.Node) bool {
 	if n.DataAtom == atom.Footer {
 		return true
 	}
-	return l.brand != nil && l.brand.FooterText != "" && textOf(n) == l.brand.FooterText && !holdsImage(n)
+	return n.DataAtom == atom.P && holdsMark(n) && !holdsImage(n)
+}
+
+// holdsMark reports whether the footer mark is in the text or an attribute below n.
+func holdsMark(n *html.Node) bool {
+	if n.Type == html.TextNode && strings.Contains(n.Data, footerMark) {
+		return true
+	}
+	for _, a := range n.Attr {
+		if strings.Contains(a.Val, footerMark) {
+			return true
+		}
+	}
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if holdsMark(c) {
+			return true
+		}
+	}
+	return false
 }
 
 func holdsImage(n *html.Node) bool {

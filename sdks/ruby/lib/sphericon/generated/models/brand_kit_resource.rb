@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer.It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
+      # The Workspace's Brand kit (ADR 0040): its colors, fonts, logo, website, button style and footer (the paragraphs a new message starts with, ADR 0255).It sets the style a message starts with (ADR 0218): a message written without a `style` takesits colors, fonts and button style.Its values are copied into a message when the message is authored, so saving it never changes amessage already written. A Workspace that has not saved one has the defaults and `saved` false.
       class BrandKitResource
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -68,13 +68,31 @@ module Sphericon
           @backing_store.set("buttonTextColor", value)
         end
 
-        # Plain text printed under the starter messages, at most 500 characters; empty for none
-        def footer_text
-          @backing_store.get("footerText")
+        # The default footer, in the Instance's language: what `footer` is while none is set, and what a save restores it to
+        def default_footer
+          @backing_store.get("defaultFooter")
         end
 
-        def footer_text=(value)
-          @backing_store.set("footerText", value)
+        def default_footer=(value)
+          @backing_store.set("defaultFooter", value)
+        end
+
+        # The footer a new message and a new marketing Template start with (ADR 0255): paragraphs of Email blocks, as a message's `doc`, carrying `{{ unsubscribe_url }}` and `{{ postal_address }}` as variables. The default footer while the Workspace has set none
+        def footer
+          @backing_store.get("footer")
+        end
+
+        def footer=(value)
+          @backing_store.set("footer", value)
+        end
+
+        # The lint's warnings over the footer (ADR 0255): the tag it lacks, which the send would add to a message that starts from it. Never blocks a save
+        def footer_warnings
+          @backing_store.get("footerWarnings")
+        end
+
+        def footer_warnings=(value)
+          @backing_store.set("footerWarnings", value)
         end
 
         # Font of headings: a CSS font-family list of web-safe families
@@ -165,7 +183,9 @@ module Sphericon
             "bodyFont" => ->(n) { @backing_store.set("bodyFont", n.get_string_value) },
             "buttonRadius" => ->(n) { @backing_store.set("buttonRadius", n.get_number_value) },
             "buttonTextColor" => ->(n) { @backing_store.set("buttonTextColor", n.get_string_value) },
-            "footerText" => ->(n) { @backing_store.set("footerText", n.get_string_value) },
+            "defaultFooter" => ->(n) { @backing_store.set("defaultFooter", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EmailBlock.create_from_discriminator_value(pn) })) },
+            "footer" => ->(n) { @backing_store.set("footer", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EmailBlock.create_from_discriminator_value(pn) })) },
+            "footerWarnings" => ->(n) { @backing_store.set("footerWarnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::LintFinding.create_from_discriminator_value(pn) })) },
             "headingFont" => ->(n) { @backing_store.set("headingFont", n.get_string_value) },
             "logoUrl" => ->(n) { @backing_store.set("logoUrl", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
@@ -187,7 +207,9 @@ module Sphericon
           writer.write_string_value("bodyFont", @backing_store.get("bodyFont"))
           writer.write_number_value("buttonRadius", @backing_store.get("buttonRadius"))
           writer.write_string_value("buttonTextColor", @backing_store.get("buttonTextColor"))
-          writer.write_string_value("footerText", @backing_store.get("footerText"))
+          writer.write_collection_of_object_values("defaultFooter", @backing_store.get("defaultFooter"))
+          writer.write_collection_of_object_values("footer", @backing_store.get("footer"))
+          writer.write_collection_of_object_values("footerWarnings", @backing_store.get("footerWarnings"))
           writer.write_string_value("headingFont", @backing_store.get("headingFont"))
           writer.write_string_value("logoUrl", @backing_store.get("logoUrl"))
           writer.write_number_value("revision", @backing_store.get("revision"))
