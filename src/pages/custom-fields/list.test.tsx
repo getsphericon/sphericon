@@ -3,11 +3,13 @@ import { beforeEach, expect, test } from 'vitest'
 import {
   handleSiteCustomFieldsGet,
   handleSiteCustomFieldsList,
+  handleSiteCustomFieldsUnreadCount,
   handleSiteCustomFieldsUpdate,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   NO_CONDITION_TESTS,
@@ -94,6 +96,7 @@ test('changes a field name and type when the member may manage custom fields', a
     handleSiteCustomFieldsList({ body: page([PLAN]) }),
     // The edit modal opens on the field as stored.
     handleSiteCustomFieldsGet({ body: PLAN }),
+    handleSiteCustomFieldsUnreadCount({ body: { count: 0 } }),
     handleSiteCustomFieldsUpdate(
       recording(bodies, { ...PLAN, name: 'Renewal', type: 'datetime', revision: 2 }),
     ),
@@ -122,6 +125,7 @@ test('a type change the server refuses says why and keeps the edit', async () =>
     workspace(['custom_fields:manage']),
     handleSiteCustomFieldsList({ body: page([PLAN]) }),
     handleSiteCustomFieldsGet({ body: PLAN }),
+    handleSiteCustomFieldsUnreadCount({ body: { count: 0 } }),
     handleSiteCustomFieldsUpdate(() =>
       problem(409, { title: 'In use', detail: 'The segment Ends soon tests this field' }),
     ),
@@ -148,4 +152,37 @@ test('offers no edit without the permission to manage custom fields', async () =
 
   await expect.element(screen.getByText('Plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
+})
+
+// The retype screen says how many Contacts hold a value the selected type does not read, and asks
+// again when the type changes.
+test('the edit shows how many contacts the selected type does not read', async () => {
+  worker.use(
+    workspace(['custom_fields:manage']),
+    handleSiteCustomFieldsList({ body: page([PLAN]) }),
+    handleSiteCustomFieldsGet({ body: PLAN }),
+    handleSiteCustomFieldsUnreadCount(({ request }) => {
+      const counts = new Map([
+        ['string', 1],
+        ['number', 3],
+      ])
+      return Response.json({
+        count: answerOf(counts, new URL(request.url).searchParams.get('type')),
+      })
+    }),
+  )
+  const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Edit' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect
+    .element(dialog.getByText('1 contact has a stored value this type does not read'))
+    .toBeInTheDocument()
+
+  await dialog.getByRole('combobox', { name: 'Type' }).click()
+  await screen.getByRole('option', { name: 'Number' }).click()
+  await expect
+    .element(dialog.getByText('3 contacts have a stored value this type does not read'))
+    .toBeInTheDocument()
 })

@@ -2,6 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
+require_relative "./unread_count/unread_count_request_builder"
 
 module Sphericon
   module Generated
@@ -9,6 +10,11 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #custom-fields#{id}
         class CustomFieldsItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+          # The unreadCount property
+          def unread_count
+            Sphericon::Generated::CustomFields::Item::UnreadCount::UnreadCountRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
           # Instantiates a new CustomFieldsItemRequestBuilder and sets the default values.
           # @param path_parameters Path parameters for the request
           # @param request_adapter The request adapter to use to execute the requests.

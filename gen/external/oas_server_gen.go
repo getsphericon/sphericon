@@ -429,6 +429,13 @@ type Handler interface {
 	//
 	// GET /custom-fields
 	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldList, error)
+	// CustomFieldsUnreadCount implements CustomFields_unreadCount operation.
+	//
+	// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
+	// it leaves out of the field's tests. Reads only.
+	//
+	// GET /custom-fields/{id}/unread-count
+	CustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams) (*CustomFieldUnreadCount, error)
 	// CustomFieldsUpdate implements CustomFields_update operation.
 	//
 	// Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves

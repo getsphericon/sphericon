@@ -135,6 +135,18 @@ namespace CustomFields {
     ...IfMatch,
     ...MergePatchBody<UpdateCustomFieldInput>,
   ): ETagged<CustomFieldResource> | ApiProblem;
+
+  /** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+  @route("/{id}/unread-count")
+  @get
+  @requiresScopes(#[ApiTokenScope.customFieldsRead])
+  op unreadCount(
+    /** The id of the custom field */
+    @path id: EntityId,
+
+    /** The candidate type */
+    @query type: CustomFieldType,
+  ): RateLimited<CustomFieldUnreadCount> | ApiProblem;
 }
 
 @route("/sending-domains/rates")

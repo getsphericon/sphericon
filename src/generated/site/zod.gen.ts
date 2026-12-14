@@ -1046,6 +1046,13 @@ export const zCustomFieldType = z.enum([
 ]);
 
 /**
+ * How many Contacts a candidate type for a Custom field does not read
+ */
+export const zCustomFieldUnreadCount = z.object({
+  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field
  */
 export const zDateField = z.discriminatedUnion('kind', [
@@ -11950,6 +11957,20 @@ export const zSiteCustomFieldsUpdatePath = z.object({
  * The request has succeeded.
  */
 export const zSiteCustomFieldsUpdateResponse = zSiteCustomFieldResource;
+
+export const zSiteCustomFieldsUnreadCountPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+export const zSiteCustomFieldsUnreadCountQuery = z.object({
+  type: zCustomFieldType
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteCustomFieldsUnreadCountResponse = zCustomFieldUnreadCount;
 
 export const zSiteWorkspacesDeleteBody = zSiteDeleteWorkspaceInput;
 

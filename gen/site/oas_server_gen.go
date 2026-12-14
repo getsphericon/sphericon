@@ -719,6 +719,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/custom-fields
 	SiteCustomFieldsList(ctx context.Context, params SiteCustomFieldsListParams) (*SiteCustomFieldsListOK, error)
+	// SiteCustomFieldsUnreadCount implements SiteCustomFields_unreadCount operation.
+	//
+	// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
+	// it leaves out of the field's tests. Reads only.
+	//
+	// GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count
+	SiteCustomFieldsUnreadCount(ctx context.Context, params SiteCustomFieldsUnreadCountParams) (*CustomFieldUnreadCount, error)
 	// SiteCustomFieldsUpdate implements SiteCustomFields_update operation.
 	//
 	// Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled

@@ -80,6 +80,7 @@ export default interface Resources {
       "broadcastSendErrorTitle": "Failed to send broadcast",
       "contactLoadErrorTitle": "Failed to load contact",
       "customFieldLoadErrorTitle": "Failed to load custom fields",
+      "customFieldUnreadCountErrorTitle": "Failed to count the contacts this type does not read",
       "eraseErrorTitle": "Failed to erase contact",
       "exportErrorTitle": "Failed to export contact data",
       "firingsLoadErrorTitle": "Failed to load firings",
@@ -2062,6 +2063,7 @@ export default interface Resources {
         "number": "Number",
         "string": "Text"
       },
+      "unreadCount": "{{count, number}} contact has a stored value this type does not read" | "{{count, number}} contacts have a stored value this type does not read",
       "updateError": "Could not update the custom field"
     },
     "dnsRecord": {

@@ -1417,6 +1417,11 @@ func (c *ConverterImpl) CustomFieldTypeToResource(source customfield.Type) exter
 	}
 	return externalapiCustomFieldType
 }
+func (c *ConverterImpl) CustomFieldUnreadCountToResource(source contacts.UnreadCount) external.CustomFieldUnreadCount {
+	var externalapiCustomFieldUnreadCount external.CustomFieldUnreadCount
+	externalapiCustomFieldUnreadCount.Count = count(source.Count)
+	return externalapiCustomFieldUnreadCount
+}
 func (c *ConverterImpl) CustomFieldsToResources(source []*ent.CustomField) []external.CustomFieldResource {
 	var externalapiCustomFieldResourceList []external.CustomFieldResource
 	externalapiCustomFieldResourceList = make([]external.CustomFieldResource, len(source))

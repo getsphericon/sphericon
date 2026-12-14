@@ -466,6 +466,8 @@ type Converter interface {
 	// The lint's errors and warnings of a message that is not saved.
 	// goverter:map . Errors | lintErrors
 	LintReportToResult(source emailrender.Report) externalapi.LintEmailResult
+	// What a retype to a type leaves out: the Contacts whose stored value the type does not read.
+	CustomFieldUnreadCountToResource(source contacts.UnreadCount) externalapi.CustomFieldUnreadCount
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
 	ContactToResource(source *ent.Contact) externalapi.ContactResource

@@ -4081,6 +4081,16 @@ export const CustomFieldType = {
 export type CustomFieldType = typeof CustomFieldType[keyof typeof CustomFieldType];
 
 /**
+ * How many Contacts a candidate type for a Custom field does not read
+ */
+export type CustomFieldUnreadCount = {
+  /**
+   * The Workspace's Contacts whose stored value for the field the candidate type does not read: a number is read by a JSON number only, a boolean by a JSON boolean, text by a string, a datetime by a string in an ISO form. A missing key and a JSON null are no value and are not counted
+   */
+  count: number;
+};
+
+/**
  * A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field
  */
 export type DateField = ({
@@ -25749,6 +25759,51 @@ export type SiteCustomFieldsUpdateResponses = {
 };
 
 export type SiteCustomFieldsUpdateResponse = SiteCustomFieldsUpdateResponses[keyof SiteCustomFieldsUpdateResponses];
+
+export type SiteCustomFieldsUnreadCountData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query: {
+    /**
+     * The candidate type
+     */
+    type: CustomFieldType;
+  };
+  url: '/workspaces/{workspaceId}/custom-fields/{id}/unread-count';
+};
+
+export type SiteCustomFieldsUnreadCountErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteCustomFieldsUnreadCountError = SiteCustomFieldsUnreadCountErrors[keyof SiteCustomFieldsUnreadCountErrors];
+
+export type SiteCustomFieldsUnreadCountResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: CustomFieldUnreadCount;
+};
+
+export type SiteCustomFieldsUnreadCountResponse = SiteCustomFieldsUnreadCountResponses[keyof SiteCustomFieldsUnreadCountResponses];
 
 export type SiteWorkspacesDeleteData = {
   body: SiteDeleteWorkspaceInput;

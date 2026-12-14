@@ -18150,6 +18150,84 @@ func (s *CustomFieldType) UnmarshalText(data []byte) error {
 	}
 }
 
+// How many Contacts a candidate type for a Custom field does not read.
+// Ref: #/components/schemas/CustomFieldUnreadCount
+type CustomFieldUnreadCount struct {
+	// The Workspace's Contacts whose stored value for the field the candidate type does not read: a number
+	// is read by a JSON number only, a boolean by a JSON boolean, text by a string, a datetime by a string
+	// in an ISO form. A missing key and a JSON null are no value and are not counted.
+	Count int32 `json:"count"`
+}
+
+// GetCount returns the value of Count.
+func (s *CustomFieldUnreadCount) GetCount() int32 {
+	return s.Count
+}
+
+// SetCount sets the value of Count.
+func (s *CustomFieldUnreadCount) SetCount(val int32) {
+	s.Count = val
+}
+
+// CustomFieldUnreadCountHeaders wraps CustomFieldUnreadCount with response headers.
+type CustomFieldUnreadCountHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           CustomFieldUnreadCount
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CustomFieldUnreadCountHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CustomFieldUnreadCountHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CustomFieldUnreadCountHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *CustomFieldUnreadCountHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *CustomFieldUnreadCountHeaders) GetResponse() CustomFieldUnreadCount {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CustomFieldUnreadCountHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CustomFieldUnreadCountHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CustomFieldUnreadCountHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *CustomFieldUnreadCountHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CustomFieldUnreadCountHeaders) SetResponse(val CustomFieldUnreadCount) {
+	s.Response = val
+}
+
 // A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field.
 // Ref: #/components/schemas/DateField
 type DateField struct {

@@ -528,6 +528,7 @@ module Sphericon
       autoload :CustomFieldResource, ::File.expand_path("custom_field_resource", __dir__)
       autoload :CustomFieldTest, ::File.expand_path("custom_field_test", __dir__)
       autoload :CustomFieldTestInput, ::File.expand_path("custom_field_test_input", __dir__)
+      autoload :CustomFieldUnreadCount, ::File.expand_path("custom_field_unread_count", __dir__)
       autoload :DateField, ::File.expand_path("date_field", __dir__)
       autoload :DateFieldInput, ::File.expand_path("date_field_input", __dir__)
       autoload :DateTrigger, ::File.expand_path("date_trigger", __dir__)
