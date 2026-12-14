@@ -29,9 +29,9 @@ type inertClaims struct {
 
 func (t *Tracker) inertToken(audience string, workspaceID int64, dest string) (string, error) {
 	return t.sign(&inertClaims{
-		RegisteredClaims: jwt.RegisteredClaims{Audience: jwt.ClaimStrings{audience}},
-		WorkspaceID:      workspaceID,
-		Destination:      dest,
+		Audience:    jwt.ClaimStrings{audience},
+		WorkspaceID: workspaceID,
+		Destination: dest,
 	})
 }
 

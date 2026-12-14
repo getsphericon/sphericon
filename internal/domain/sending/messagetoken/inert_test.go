@@ -72,39 +72,40 @@ func TestInertTokensAreRefusedElsewhere(t *testing.T) {
 	unsub := tokenOf(t, mustString(t)(tr.InertUnsubscribeURL(fixtures.AcmeID)), "/e/u/")
 
 	_, err := tr.ReadClick(open)
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, err = tr.ReadUnsub(open)
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, err = tr.ReadOpen(click)
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, err = tr.ReadUnsub(click)
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, err = tr.ReadOpen(unsub)
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, err = tr.ReadClick(unsub)
-	assert.Error(t, err)
+	require.Error(t, err)
 
 	// The live readers refuse every inert token.
 	_, err = tr.Decode(open)
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, _, err = tr.DecodeClick(click)
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, err = tr.DecodeUnsub(unsub)
-	assert.Error(t, err)
+	require.Error(t, err)
 
 	// And a live token is no inert one: the inert readers do not take it for one.
 	live, err := tr.Token(msg7)
 	require.NoError(t, err)
 	_, err = tr.ReadUnsub(live)
-	assert.Error(t, err)
+	require.Error(t, err)
 
 	_, err = tr.ReadClick(click + "x")
-	assert.Error(t, err)
+	require.Error(t, err)
 	_, err = messagetoken.New("other", "https://app.test", time.Now).ReadClick(click)
-	assert.Error(t, err)
+	require.Error(t, err)
 }
 
 func mustString(t *testing.T) func(string, error) string {
+	t.Helper()
 	return func(s string, err error) string {
 		t.Helper()
 		require.NoError(t, err)

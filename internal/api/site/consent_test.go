@@ -121,7 +121,7 @@ func TestSitePublicUnsubscribesPerformOfAnInertLinkRecordsNothing(t *testing.T) 
 	ctx := t.Context()
 	url, err := env.Tracker.InertUnsubscribeURL(fixtures.AcmeID)
 	require.NoError(t, err)
-	unsubscribes := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
+	unsubscribed := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
 	suppressions := env.Unscoped.Suppression.Query().IDsX(ctx)
 	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 
@@ -129,7 +129,7 @@ func TestSitePublicUnsubscribesPerformOfAnInertLinkRecordsNothing(t *testing.T) 
 	require.NoError(t, err)
 	assert.True(t, res.Test)
 
-	assert.Equal(t, unsubscribes, env.Unscoped.Unsubscribe.Query().IDsX(ctx))
+	assert.Equal(t, unsubscribed, env.Unscoped.Unsubscribe.Query().IDsX(ctx))
 	assert.Equal(t, suppressions, env.Unscoped.Suppression.Query().IDsX(ctx))
 	assert.Equal(t, alice.UpdatedAt, env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).UpdatedAt)
 }
