@@ -4930,6 +4930,13 @@ export const zSiteUndoEmailChangeInput = z.strictObject({
 });
 
 /**
+ * What performing an unsubscribe came to
+ */
+export const zSiteUnsubscribeResult = z.object({
+  test: z.boolean()
+});
+
+/**
  * Set up the confirmation email
  */
 export const zSiteUpdateConfirmationEmailInput = z.strictObject({
@@ -10840,9 +10847,9 @@ export const zSitePublicUnsubscribesPerformPath = z.object({
 });
 
 /**
- * There is no content to send for this request, but the headers may be useful.
+ * The request has succeeded.
  */
-export const zSitePublicUnsubscribesPerformResponse = z.void();
+export const zSitePublicUnsubscribesPerformResponse = zSiteUnsubscribeResult;
 
 /**
  * The request has succeeded.

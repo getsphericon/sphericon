@@ -1351,7 +1351,8 @@ export const sitePublicUnsubscribesPerformMutationKey = (options?: Partial<Optio
 /**
  * Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the
  * mailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it
- * is a no-op.
+ * is a no-op. The link of a Test send or a Preview is a test link: it records nothing and the
+ * result says `test`.
  */
 export const sitePublicUnsubscribesPerformMutation = (options?: Partial<Options<SitePublicUnsubscribesPerformData>>): UseMutationOptions<SitePublicUnsubscribesPerformResponse, SitePublicUnsubscribesPerformError, Options<SitePublicUnsubscribesPerformData>> => {
   const mutationOptions: UseMutationOptions<SitePublicUnsubscribesPerformResponse, SitePublicUnsubscribesPerformError, Options<SitePublicUnsubscribesPerformData>> = {

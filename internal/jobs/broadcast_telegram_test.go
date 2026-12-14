@@ -307,7 +307,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	token := unsubscribeLink.FindStringSubmatch(text)[1]
 
 	// test writes: following the link in the sent text is the operation under test: it must opt the chat out of broadcasts on Telegram only
-	err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
+	_, err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 	require.NoError(t, err)
 
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(benChat)).OnlyX(ctx)

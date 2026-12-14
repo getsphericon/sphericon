@@ -12,5 +12,7 @@ export const Route = createFileRoute('/unsubscribe')({
     token: z.string(),
     all: httpUrlParam,
     channel: zIntegrationChannel.optional().catch(undefined),
+    // The link is a test link: the page says nothing was changed (ADR 0256).
+    test: z.boolean().optional().catch(undefined),
   }),
 })

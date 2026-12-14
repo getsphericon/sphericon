@@ -85,7 +85,7 @@ func (w *Workspace) PrefetchUnsubscribe(msg Message) {
 func (w *Workspace) UnsubscribeFromFooter(msg Message) {
 	w.t.Helper()
 	token := w.linkedPageToken(msg, "/e/u/", "/unsubscribe")
-	err := w.anonymousSite().SitePublicUnsubscribesPerform(w.t.Context(), siteapi.SitePublicUnsubscribesPerformParams{Token: token})
+	_, err := w.anonymousSite().SitePublicUnsubscribesPerform(w.t.Context(), siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 	require.NoError(w.t, err, "the confirmation page's Confirm")
 }
 

@@ -1214,7 +1214,8 @@ export const siteLegalDocumentsSignupItems = <ThrowOnError extends boolean = fal
 /**
  * Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the
  * mailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it
- * is a no-op.
+ * is a no-op. The link of a Test send or a Preview is a test link: it records nothing and the
+ * result says `test`.
  */
 export const sitePublicUnsubscribesPerform = <ThrowOnError extends boolean = false>(options: Options<SitePublicUnsubscribesPerformData, ThrowOnError>): RequestResult<SitePublicUnsubscribesPerformResponses, SitePublicUnsubscribesPerformErrors, ThrowOnError> => (options.client ?? client).post<SitePublicUnsubscribesPerformResponses, SitePublicUnsubscribesPerformErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

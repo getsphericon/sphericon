@@ -1,0 +1,113 @@
+package messagetoken_test
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+)
+
+func tokenOf(t *testing.T, link, after string) string {
+	t.Helper()
+	_, token, ok := strings.Cut(link, after)
+	require.True(t, ok, "%q lacks %q", link, after)
+	return token
+}
+
+// An inert token (ADR 0256) is read as inert, names its Workspace and, for a click, its signed
+// destination, and no message.
+func TestInertTokensSayTheyAreInert(t *testing.T) {
+	tr := newTracker()
+
+	open, err := tr.ReadOpen(tokenOf(t, mustString(t)(tr.InertOpenURL(fixtures.AcmeID)), "/e/o/"))
+	require.NoError(t, err)
+	assert.Equal(t, messagetoken.Open{Inert: true, Message: messagetoken.Message{WorkspaceID: fixtures.AcmeID}}, open)
+
+	click, err := tr.ReadClick(tokenOf(t, mustString(t)(tr.InertClickURL(fixtures.AcmeID, "https://dest.test/x")), "/e/c/"))
+	require.NoError(t, err)
+	assert.Equal(t, messagetoken.Click{Inert: true, Message: messagetoken.Message{WorkspaceID: fixtures.AcmeID}, Destination: "https://dest.test/x"}, click)
+
+	unsub, err := tr.ReadUnsub(tokenOf(t, mustString(t)(tr.InertUnsubscribeURL(fixtures.AcmeID)), "/e/u/"))
+	require.NoError(t, err)
+	assert.Equal(t, messagetoken.UnsubLink{Inert: true, WorkspaceID: fixtures.AcmeID}, unsub)
+}
+
+// A live token is read as live, so the same readers tell the two apart.
+func TestLiveTokensAreReadAsLive(t *testing.T) {
+	tr := newTracker()
+	open, err := tr.Token(msg7)
+	require.NoError(t, err)
+	got, err := tr.ReadOpen(open)
+	require.NoError(t, err)
+	assert.Equal(t, messagetoken.Open{Message: msg7}, got)
+
+	link, err := tr.ClickURL(msg7, "https://dest.test/x")
+	require.NoError(t, err)
+	click, err := tr.ReadClick(tokenOf(t, link, "/e/c/"))
+	require.NoError(t, err)
+	assert.False(t, click.Inert)
+
+	target := linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.test", WorkspaceID: fixtures.AcmeID, ContactID: 3}
+	u, err := tr.UnsubscribeURL(target)
+	require.NoError(t, err)
+	unsub, err := tr.ReadUnsub(tokenOf(t, u, "/e/u/"))
+	require.NoError(t, err)
+	assert.Equal(t, messagetoken.UnsubLink{Target: target, WorkspaceID: fixtures.AcmeID}, unsub)
+}
+
+// An inert token of one kind is refused where another kind is read, and where a live token is
+// required; a tampered one is refused.
+func TestInertTokensAreRefusedElsewhere(t *testing.T) {
+	tr := newTracker()
+	open := tokenOf(t, mustString(t)(tr.InertOpenURL(fixtures.AcmeID)), "/e/o/")
+	click := tokenOf(t, mustString(t)(tr.InertClickURL(fixtures.AcmeID, "https://dest.test/x")), "/e/c/")
+	unsub := tokenOf(t, mustString(t)(tr.InertUnsubscribeURL(fixtures.AcmeID)), "/e/u/")
+
+	_, err := tr.ReadClick(open)
+	assert.Error(t, err)
+	_, err = tr.ReadUnsub(open)
+	assert.Error(t, err)
+	_, err = tr.ReadOpen(click)
+	assert.Error(t, err)
+	_, err = tr.ReadUnsub(click)
+	assert.Error(t, err)
+	_, err = tr.ReadOpen(unsub)
+	assert.Error(t, err)
+	_, err = tr.ReadClick(unsub)
+	assert.Error(t, err)
+
+	// The live readers refuse every inert token.
+	_, err = tr.Decode(open)
+	assert.Error(t, err)
+	_, _, err = tr.DecodeClick(click)
+	assert.Error(t, err)
+	_, err = tr.DecodeUnsub(unsub)
+	assert.Error(t, err)
+
+	// And a live token is no inert one: the inert readers do not take it for one.
+	live, err := tr.Token(msg7)
+	require.NoError(t, err)
+	_, err = tr.ReadUnsub(live)
+	assert.Error(t, err)
+
+	_, err = tr.ReadClick(click + "x")
+	assert.Error(t, err)
+	_, err = messagetoken.New("other", "https://app.test", time.Now).ReadClick(click)
+	assert.Error(t, err)
+}
+
+func mustString(t *testing.T) func(string, error) string {
+	return func(s string, err error) string {
+		t.Helper()
+		require.NoError(t, err)
+		return s
+	}
+}

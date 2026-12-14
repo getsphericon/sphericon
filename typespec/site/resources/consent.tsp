@@ -82,14 +82,21 @@ model SiteConfirmationPage {
   brand: SitePublicBrand;
 }
 
+/** What performing an unsubscribe came to */
+model SiteUnsubscribeResult {
+  /** The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one was unsubscribed */
+  test: boolean;
+}
+
 @route("/unsubscribes")
 @tag("Site Consent")
 namespace SitePublicUnsubscribes {
   /** Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the
    * mailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it
-   * is a no-op. */
+   * is a no-op. The link of a Test send or a Preview is a test link: it records nothing and the
+   * result says `test`. */
   @useAuth(NoAuth)
   @post
   @route("/{token}")
-  op perform(@path token: string): NoContentResponse | Problem;
+  op perform(@path token: string): SiteUnsubscribeResult | Problem;
 }

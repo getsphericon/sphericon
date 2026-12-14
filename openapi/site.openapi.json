@@ -3935,7 +3935,7 @@
     "/unsubscribes/{token}": {
       "post": {
         "operationId": "SitePublicUnsubscribes_perform",
-        "description": "Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the\nmailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it\nis a no-op.",
+        "description": "Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the\nmailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it\nis a no-op. The link of a Test send or a Preview is a test link: it records nothing and the\nresult says `test`.",
         "parameters": [
           {
             "name": "token",
@@ -3947,8 +3947,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteUnsubscribeResult"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -41937,6 +41944,17 @@
         },
         "description": "Restore the login address using the recovery link mailed to the former address.",
         "additionalProperties": false
+      },
+      "SiteUnsubscribeResult": {
+        "type": "object",
+        "required": ["test"],
+        "properties": {
+          "test": {
+            "type": "boolean",
+            "description": "The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one was unsubscribed"
+          }
+        },
+        "description": "What performing an unsubscribe came to"
       },
       "SiteUpdateAutomationInput": {
         "type": "object",

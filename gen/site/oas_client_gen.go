@@ -1295,10 +1295,11 @@ type Invoker interface {
 	// SitePublicUnsubscribesPerform invokes SitePublicUnsubscribes_perform operation.
 	//
 	// Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-	// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op.
+	// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
+	// Preview is a test link: it records nothing and the result says `test`.
 	//
 	// POST /unsubscribes/{token}
-	SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) error
+	SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (*SiteUnsubscribeResult, error)
 	// SiteRuleFiringsList invokes SiteRuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first.
@@ -26617,15 +26618,16 @@ func (c *Client) sendSitePublicInvitationsLookup(ctx context.Context, params Sit
 // SitePublicUnsubscribesPerform invokes SitePublicUnsubscribes_perform operation.
 //
 // Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op.
+// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
+// Preview is a test link: it records nothing and the result says `test`.
 //
 // POST /unsubscribes/{token}
-func (c *Client) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) error {
-	_, err := c.sendSitePublicUnsubscribesPerform(ctx, params)
-	return err
+func (c *Client) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (*SiteUnsubscribeResult, error) {
+	res, err := c.sendSitePublicUnsubscribesPerform(ctx, params)
+	return res, err
 }
 
-func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (res *SitePublicUnsubscribesPerformNoContent, err error) {
+func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (res *SiteUnsubscribeResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePublicUnsubscribes_perform"),
 		semconv.HTTPRequestMethodKey.String("POST"),

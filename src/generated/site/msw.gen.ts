@@ -1602,8 +1602,8 @@ export function handleSiteLegalDocumentsSignupItems(response?: HandleSiteLegalDo
 }
 
 export type HandleSitePublicUnsubscribesPerformResponse = {
-  body: SitePublicUnsubscribesPerformResponses[204];
-  status?: 204;
+  body: SitePublicUnsubscribesPerformResponses[200];
+  status?: 200;
 };
 
 /**
@@ -1620,7 +1620,7 @@ export function handleSitePublicUnsubscribesPerform(response?: HandleSitePublicU
     }
     const body = response?.body;
     if (body !== undefined) {
-      return new HttpResponse(body, { status: response?.status ?? 204 });
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;
