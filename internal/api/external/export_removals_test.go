@@ -123,3 +123,31 @@ func TestExportRemovalsKeepAnOldRowAndNeverReadAnotherWorkspace(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.AcmeOldRemovalID, fixtures.AcmeRecentRemovalID}, acme.ids(), "a Removal is not deleted by age")
 	assert.Equal(t, []int64{fixtures.GlobexRemovalID}, globex.ids())
 }
+
+// A consumer that applies a Removal and then replays an older page of Events is left as it was:
+// the replay is read from the source, which no longer holds the removed Events, so it cannot bring
+// them back.
+func TestExportRemovalsAReplayOfAnOlderPageResurrectsNothing(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	c := exportClient(t, env, fixtures.ReaderMailID)
+	copyOfTheConsumer := map[int64]bool{}
+	firstRead := readExportEvents(t, c, "", 0)
+	for _, id := range firstRead.ids() {
+		copyOfTheConsumer[id] = true
+	}
+	removed := []int64{fixtures.EventReaderMailOpenedID, fixtures.EventReaderMailClickedID}
+	require.Subset(t, firstRead.ids(), removed, "the consumer holds the Events before the refusal")
+
+	refuseReaderTracking(t, env)
+	for _, id := range removedEvents(readExportRemovals(t, c, "")) {
+		delete(copyOfTheConsumer, id)
+	}
+	for _, id := range readExportEvents(t, c, "", 0).ids() {
+		// the replay of the page the consumer read first
+		copyOfTheConsumer[id] = true
+	}
+
+	for _, id := range removed {
+		assert.NotContains(t, copyOfTheConsumer, id, "the replay does not resurrect a removed Event")
+	}
+}
