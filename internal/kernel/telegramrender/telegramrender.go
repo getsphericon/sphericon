@@ -18,13 +18,9 @@ import (
 	"golang.org/x/net/html/atom"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
-	// easement:disable-next-line dependency -- leaves with #2663 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
