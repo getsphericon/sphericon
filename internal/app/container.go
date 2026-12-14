@@ -852,7 +852,9 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*orders.Module, error) {
 		return orders.New(do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
+	do.Lazy(func(i do.Injector) (*orders.Revenues, error) {
+		return orders.NewRevenues(do.MustInvoke[*events.Bus](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
 		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1126,7 +1128,7 @@ var orchestrationPackage = do.Package(
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
-		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i)), nil
+		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with the lint of an Automation's email steps, for the surfaces whose contract
 	// shows it; they lint through the Templates' lint of a message without a save.
@@ -1146,7 +1148,7 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i)), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*orders.Revenues](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1308,6 +1310,7 @@ var usecasePackage = do.Package(
 		return analyticsreport.New(analyticsreport.Modules{
 			Clicks: do.MustInvoke[*linkclick.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Split: do.MustInvoke[*mailboxproviders.Split](i),
 			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
+			Revenues: do.MustInvoke[*orders.Revenues](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 )

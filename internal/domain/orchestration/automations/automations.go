@@ -549,10 +549,11 @@ type Module struct {
 // Automation's email steps can send; clicks counts the Link clicks of its report; enrollers reads
 // the Rules that enroll Contacts in an Automation, which hold it against its Archive; people is the
 // contacts module, whose Custom field catalogue an Event filter names; hosts is the Known hosts a
-// Publish confirms and a review reads (ADR 0132); now is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, now func() time.Time) *Module {
+// Publish confirms and a review reads (ADR 0132); revenues reads what its Automations earned; now
+// is the Instance clock.
+func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, revenues *orders.Revenues, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, clicks: clicks, rules: enrollers, people: people, now: now,
-		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
+		revenues: revenues, tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: hosts}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,

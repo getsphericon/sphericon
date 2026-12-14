@@ -177,3 +177,12 @@ has no shop connection, only the Events, so the Events now carry it.
   replaces it. Revenue shows as soon as there is an Order.
 - **Nothing waits for a currency any more.** No Order Completed is held; only a change that arrives
   before its Order Completed is, so a held Event has no kind `completed` and no Contact.
+
+## Amendment: an Order is restated once per drained batch, and a report reads one snapshot
+
+- **Completing an Order restates it once.** The completion and every Event held for it are retained
+  as facts first, then the Order's Movements are restated once, from the earliest of them. The
+  Movements are those the same Events would make one at a time.
+- **The overview's revenue is read from one snapshot.** Its total, its credited part, its days and
+  the period before are read in one read-only repeatable-read transaction, so an Order that commits
+  during the read is in all of them or in none, and the credited part never exceeds the total.

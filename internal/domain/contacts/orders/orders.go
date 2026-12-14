@@ -37,9 +37,9 @@ func New(ws *workspaces.Module, bus *events.Bus, now func() time.Time) *Module {
 var _ = db.Declare(
 	db.Fault("order_workspace_id_order_id", "Record inserts the Order ON CONFLICT DO NOTHING"),
 	db.Fault("heldorderevent_workspace_id_event_id", "hold inserts the held Event ON CONFLICT DO NOTHING"),
-	db.Fault("orderfact_workspace_id_event_key", "recordFact inserts the Event ON CONFLICT DO NOTHING"),
-	db.Fault("orderfact_workspace_id_order_key", "recordFact inserts the completion ON CONFLICT DO NOTHING"),
-	db.Fault("orderfact_workspace_id_order_key_refund_key", "recordFact inserts the refund ON CONFLICT DO NOTHING"),
+	db.Fault("orderfact_workspace_id_event_key", "restatement.retain inserts the Event ON CONFLICT DO NOTHING"),
+	db.Fault("orderfact_workspace_id_order_key", "restatement.retain inserts the completion ON CONFLICT DO NOTHING"),
+	db.Fault("orderfact_workspace_id_order_key_refund_key", "restatement.retain inserts the refund ON CONFLICT DO NOTHING"),
 )
 
 // Prepare runs before the transaction of Record, on its own: the first Order Completed a
@@ -109,16 +109,21 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEve
 	if err != nil {
 		return fmt.Errorf("read the new order %q: %w", parsed.OrderID, err)
 	}
-	if err := recordFact(ctx, s, ord, orderfact.KindCompleted, parsed, in.EventID, in.OccurredAt); err != nil {
+	r := restatement{ord: ord}
+	if err := r.retain(ctx, s, orderfact.KindCompleted, parsed, in.EventID, in.OccurredAt); err != nil {
 		return err
 	}
-	return m.applyHeld(ctx, s, ord)
+	if err := m.drainHeld(ctx, s, &r); err != nil {
+		return err
+	}
+	return r.run(ctx, s)
 }
 
-// applyHeld applies the Events that arrived before the Order Completed, in their own time order
-// (the stable Event key breaks ties), and drops them. One that names no currency is in the
-// Order's; one that can no longer be read is dropped with a log line.
-func (m *Module) applyHeld(ctx context.Context, s *ent.Scoped, ord *ent.Order) error {
+// drainHeld retains the Events that arrived before the Order Completed into r and drops them; the
+// caller restates the Order once for all of them. One that names no currency is in the Order's;
+// one that can no longer be read is dropped with a log line.
+func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) error {
+	ord := r.ord
 	held, err := s.HeldOrderEvent().Query().Where(heldorderevent.OrderID(ord.OrderID)).
 		Order(ent.Asc(heldorderevent.FieldOccurredAt, heldorderevent.FieldSubmicroNanos, heldorderevent.FieldEventID)).All(ctx)
 	if err != nil {
@@ -136,7 +141,7 @@ func (m *Module) applyHeld(ctx context.Context, s *ent.Scoped, ord *ent.Order) e
 			slog.WarnContext(ctx, "held order event not read", "reason", err.Error(), "event_id", h.EventID)
 		} else if err != nil {
 			return err
-		} else if err := applyAdjustment(ctx, s, ord, orderfact.Kind(h.Kind), p, h.EventID, occurredAt); err != nil {
+		} else if err := r.adjust(ctx, s, orderfact.Kind(h.Kind), p, h.EventID, occurredAt); err != nil {
 			return err
 		}
 		if err := s.HeldOrderEvent().DeleteOneID(h.ID).Exec(ctx); err != nil {
@@ -159,14 +164,18 @@ func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in events.OrderEvent
 	if IsRefusal(err) {
 		// Ingest checked an Event without a currency only as a number while its Order was not
 		// known; the Order recorded since may have fewer places. It is not read, as a held one
-		// is not (applyHeld).
+		// is not (drainHeld).
 		slog.WarnContext(ctx, "order event not read", "reason", err.Error(), "event_id", in.EventID)
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	return applyAdjustment(ctx, s, found, kindOf(in.Action), parsed, in.EventID, in.OccurredAt)
+	r := restatement{ord: found}
+	if err := r.adjust(ctx, s, kindOf(in.Action), parsed, in.EventID, in.OccurredAt); err != nil {
+		return err
+	}
+	return r.run(ctx, s)
 }
 
 // hold keeps an Updated, Refunded or Cancelled as sent, to be read when its Order Completed
@@ -219,10 +228,11 @@ func kindOf(action string) orderfact.Kind {
 	}
 }
 
-func applyAdjustment(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
-	if p.Currency != ord.Currency {
+// adjust retains an Updated, Refunded or Cancelled, unless it is in another currency than its Order.
+func (r *restatement) adjust(ctx context.Context, s *ent.Scoped, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
+	if p.Currency != r.ord.Currency {
 		slog.WarnContext(ctx, "order event in another currency than its order not read", "event_key", eventKey)
 		return nil
 	}
-	return recordFact(ctx, s, ord, kind, p, eventKey, at)
+	return r.retain(ctx, s, kind, p, eventKey, at)
 }
