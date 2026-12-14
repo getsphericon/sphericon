@@ -9,10 +9,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
-// NewSchedule is localcalendar.NewSchedule read from input: an offset beyond the contract's
+// ParseSchedule is localcalendar.NewSchedule read from input: an offset beyond the contract's
 // DateOffsetDays is refused on offsetDays (ErrOutOfRange) and a local time not of its LocalTime on
 // localTime (ErrPatternMismatch), each with the code and message of the kernel's one form.
-func NewSchedule(recurrence localcalendar.Recurrence, offsetDays int, localTime string) (localcalendar.Schedule, error) {
+func ParseSchedule(recurrence localcalendar.Recurrence, offsetDays int, localTime string) (localcalendar.Schedule, error) {
 	schedule, err := localcalendar.NewSchedule(recurrence, offsetDays, localTime)
 	if err != nil {
 		return localcalendar.Schedule{}, refuseCalendar(err)
@@ -20,9 +20,9 @@ func NewSchedule(recurrence localcalendar.Recurrence, offsetDays int, localTime 
 	return schedule, nil
 }
 
-// NewTimeOfDay is localcalendar.NewTimeOfDay read from input: a local time not of the contract's
+// ParseTimeOfDay is localcalendar.NewTimeOfDay read from input: a local time not of the contract's
 // LocalTime is refused on localTime (ErrPatternMismatch).
-func NewTimeOfDay(localTime string, weekdays []localcalendar.Weekday) (localcalendar.TimeOfDay, error) {
+func ParseTimeOfDay(localTime string, weekdays []localcalendar.Weekday) (localcalendar.TimeOfDay, error) {
 	timeOfDay, err := localcalendar.NewTimeOfDay(localTime, weekdays)
 	if err != nil {
 		return localcalendar.TimeOfDay{}, refuseCalendar(err)
@@ -30,9 +30,9 @@ func NewTimeOfDay(localTime string, weekdays []localcalendar.Weekday) (localcale
 	return timeOfDay, nil
 }
 
-// Moment is localcalendar.Moment read from input: a value of another shape, or a date the calendar
+// ParseMoment is localcalendar.Moment read from input: a value of another shape, or a date the calendar
 // does not have, is refused on field (ErrPatternMismatch), as is any other error.
-func Moment(field, value string, loc *time.Location) (time.Time, error) {
+func ParseMoment(field, value string, loc *time.Location) (time.Time, error) {
 	at, err := localcalendar.Moment(value, loc)
 	if err != nil {
 		return time.Time{}, patternRefusal(field)

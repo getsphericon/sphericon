@@ -18,5 +18,5 @@ func onWorkspaceClock(local string, workspaceZone *string) (time.Time, error) {
 	if err != nil {
 		return time.Time{}, err
 	}
-	return validation.Moment(fieldname.ScheduledAt, local, zone)
+	return validation.ParseMoment(fieldname.ScheduledAt, local, zone)
 }
