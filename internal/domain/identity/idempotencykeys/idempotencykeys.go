@@ -7,7 +7,6 @@ package idempotencykeys
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"log/slog"
 	"time"
 
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
