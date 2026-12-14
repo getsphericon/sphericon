@@ -31,5 +31,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Failed,
         #pragma warning restore CS1591
+        [EnumMember(Value = "unconfirmed")]
+        #pragma warning disable CS1591
+        Unconfirmed,
+        #pragma warning restore CS1591
     }
 }

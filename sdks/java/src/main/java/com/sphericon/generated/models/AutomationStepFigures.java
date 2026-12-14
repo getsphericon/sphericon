@@ -65,13 +65,14 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
         deserializerMap.put("sent", (n) -> { this.setSent(n.getIntegerValue()); });
         deserializerMap.put("singleZone", (n) -> { this.setSingleZone(n.getIntegerValue()); });
         deserializerMap.put("skipped", (n) -> { this.setSkipped(n.getIntegerValue()); });
         deserializerMap.put("skippedByReason", (n) -> { this.setSkippedByReason(n.getCollectionOfObjectValues(SkippedReasonCount::createFromDiscriminatorValue)); });
         deserializerMap.put("stepId", (n) -> { this.setStepId(n.getUUIDValue()); });
+        deserializerMap.put("unconfirmed", (n) -> { this.setUnconfirmed(n.getIntegerValue()); });
         deserializerMap.put("waitingByCause", (n) -> { this.setWaitingByCause(n.getCollectionOfObjectValues(DeferralCauseCount::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -124,6 +125,14 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("stepId");
     }
     /**
+     * Gets the unconfirmed property value. Messages handed to the provider whose answer never came (ADR 0245): never sent again, and theenrollment moved on to the next step as after a sent one. Not in `sent`
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getUnconfirmed() {
+        return this.backingStore.get("unconfirmed");
+    }
+    /**
      * Gets the waitingByCause property value. The active enrollments standing on the Step whose send waits now, by the cause of its latestDeferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero
      * @return a {@link java.util.List<DeferralCauseCount>}
      */
@@ -143,6 +152,7 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
         writer.writeIntegerValue("skipped", this.getSkipped());
         writer.writeCollectionOfObjectValues("skippedByReason", this.getSkippedByReason());
         writer.writeUUIDValue("stepId", this.getStepId());
+        writer.writeIntegerValue("unconfirmed", this.getUnconfirmed());
         writer.writeCollectionOfObjectValues("waitingByCause", this.getWaitingByCause());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -202,6 +212,13 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
      */
     public void setStepId(@jakarta.annotation.Nullable final UUID value) {
         this.backingStore.set("stepId", value);
+    }
+    /**
+     * Sets the unconfirmed property value. Messages handed to the provider whose answer never came (ADR 0245): never sent again, and theenrollment moved on to the next step as after a sent one. Not in `sent`
+     * @param value Value to set for the unconfirmed property.
+     */
+    public void setUnconfirmed(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("unconfirmed", value);
     }
     /**
      * Sets the waitingByCause property value. The active enrollments standing on the Step whose send waits now, by the cause of its latestDeferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero

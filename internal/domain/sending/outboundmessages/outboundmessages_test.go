@@ -601,8 +601,8 @@ func (s *reentrantSender) Send(ctx context.Context, msg messaging.EmailMessage) 
 
 // A slow attempt that outlives its lease must not record over the attempt that took
 // the claim over: every write is fenced on the claim the attempt holds, so there is
-// exactly one sent record and one email.sent Event even though two provider calls
-// happened (a provider call cannot be un-made; the record can be kept consistent).
+// exactly one record and no email.sent Event of its own: the claim carried the hand-over mark, so
+// the takeover recorded Unconfirmed and made no provider call (ADR 0245).
 func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -624,10 +624,11 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress, "the slow attempt lost its claim and must not record")
 
 	require.NoError(t, secondErr)
-	assert.Equal(t, outboundmessages.Sent, second.Outcome)
+	assert.Equal(t, outboundmessages.Unconfirmed, second.Outcome, "the claim was handed to the provider: it is not sent again")
 	row := byKey(t, env, "tx:fence")
-	assert.Equal(t, outboundmessage.DeliveryStateSent, row.DeliveryState)
-	sentEvent(t, env, row.ID) // one email.sent Event, not two
+	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, row.DeliveryState)
+	events := sentEvents(t, env, row.ID)
+	assert.Empty(t, events, "the slow attempt recorded no email.sent Event")
 }
 
 // The claim row is written through the scoped client, so a Contact of another

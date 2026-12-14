@@ -329,6 +329,26 @@ func (_u *OutboundMessageUpdate) ClearLeaseEndsAt() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetHandedOverAt sets the "handed_over_at" field.
+func (_u *OutboundMessageUpdate) SetHandedOverAt(v time.Time) *OutboundMessageUpdate {
+	_u.mutation.SetHandedOverAt(v)
+	return _u
+}
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableHandedOverAt(v *time.Time) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetHandedOverAt(*v)
+	}
+	return _u
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (_u *OutboundMessageUpdate) ClearHandedOverAt() *OutboundMessageUpdate {
+	_u.mutation.ClearHandedOverAt()
+	return _u
+}
+
 // SetSentAt sets the "sent_at" field.
 func (_u *OutboundMessageUpdate) SetSentAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetSentAt(v)
@@ -989,6 +1009,12 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.LeaseEndsAtCleared() {
 		_spec.ClearField(outboundmessage.FieldLeaseEndsAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.HandedOverAt(); ok {
+		_spec.SetField(outboundmessage.FieldHandedOverAt, field.TypeTime, value)
+	}
+	if _u.mutation.HandedOverAtCleared() {
+		_spec.ClearField(outboundmessage.FieldHandedOverAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(outboundmessage.FieldSentAt, field.TypeTime, value)
 	}
@@ -1614,6 +1640,26 @@ func (_u *OutboundMessageUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *Outbou
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *OutboundMessageUpdateOne) ClearLeaseEndsAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearLeaseEndsAt()
+	return _u
+}
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (_u *OutboundMessageUpdateOne) SetHandedOverAt(v time.Time) *OutboundMessageUpdateOne {
+	_u.mutation.SetHandedOverAt(v)
+	return _u
+}
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableHandedOverAt(v *time.Time) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetHandedOverAt(*v)
+	}
+	return _u
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (_u *OutboundMessageUpdateOne) ClearHandedOverAt() *OutboundMessageUpdateOne {
+	_u.mutation.ClearHandedOverAt()
 	return _u
 }
 
@@ -2306,6 +2352,12 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.LeaseEndsAtCleared() {
 		_spec.ClearField(outboundmessage.FieldLeaseEndsAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.HandedOverAt(); ok {
+		_spec.SetField(outboundmessage.FieldHandedOverAt, field.TypeTime, value)
+	}
+	if _u.mutation.HandedOverAtCleared() {
+		_spec.ClearField(outboundmessage.FieldHandedOverAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(outboundmessage.FieldSentAt, field.TypeTime, value)

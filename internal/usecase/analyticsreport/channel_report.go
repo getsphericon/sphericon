@@ -44,13 +44,16 @@ type ClickCohort struct {
 type ChannelPeriod struct {
 	From, To string
 	Sent     int
-	Surfaces Surfaces
-	Cohort   ClickCohort
+	// Unconfirmed is the messages handed to the provider in the period whose answer never came
+	// (ADR 0245): in no other figure.
+	Unconfirmed int
+	Surfaces    Surfaces
+	Cohort      ClickCohort
 }
 
 // periodOfSends is the ChannelPeriod of w from the shared figures of its rows.
 func periodOfSends(w reportday.Window, shared sends) ChannelPeriod {
-	return ChannelPeriod{From: w.First(), To: w.Last(), Sent: shared.sent, Surfaces: shared.surfaces, Cohort: shared.cohort}
+	return ChannelPeriod{From: w.First(), To: w.Last(), Sent: shared.sent, Unconfirmed: shared.unconfirmed, Surfaces: shared.surfaces, Cohort: shared.cohort}
 }
 
 // ChannelRow is the shared columns of one kind of a Channel's messages sent in a period, or on one
@@ -65,6 +68,8 @@ type ChannelRow struct {
 	Tracked   int                  `sql:"tracked"`
 	Clicked   int                  `sql:"clicked"`
 	Untracked int                  `sql:"untracked"`
+	// Unconfirmed counts the messages handed to the provider whose answer never came (ADR 0245).
+	Unconfirmed int `sql:"unconfirmed"`
 }
 
 func (r ChannelRow) shared() ChannelRow { return r }
@@ -81,13 +86,14 @@ type ownCount struct {
 	ofCohort bool
 }
 
-// channelSentIn matches the messages of chs sent in w through a surface of the Workspace's: a
+// channelSentIn matches the messages of chs sent in w, and those handed to the provider whose answer
+// never came (Unconfirmed, ADR 0245), through a surface of the Workspace's: a
 // Broadcast, an Automation or a Transactional send. A confirmation email (ADR 0013) is no surface,
 // so it is in no Channel's figures but email's list hygiene (listHygieneIn).
 func channelSentIn(chs []channels.Channel, w reportday.Window) predicate.OutboundMessage {
 	return outboundmessage.And(
 		outboundmessage.ChannelIn(chs...),
-		sentIn(w.Since, w.Until),
+		handedOverIn(w.Since, w.Until),
 		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional),
 	)
 }
@@ -164,15 +170,20 @@ func splitByDay[R any](days reportday.Window, rows []R, dayOf func(R) string) pa
 // time, in one statement: the shared columns of ChannelRow and the Channel's own counts, each a
 // filtered count over the same rows.
 func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, chs []channels.Channel, w reportday.Window, own ...ownCount) ([]R, error) {
-	cohort := sendCohort(chs...)
+	// Only a message the provider accepted is of the send cohort: an Unconfirmed one is counted
+	// apart, and has no opens or clicks to count.
+	accepted := outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)
+	cohort := outboundmessage.And(sendCohort(chs...), accepted)
 	var rows []R
 	err := s.OutboundMessage().Query().
 		Where(channelSentIn(chs, w)).
 		Modify(func(sel *sql.Selector) {
-			sel.Select(sel.C(outboundmessage.FieldChannel), sel.C(outboundmessage.FieldKind), sql.As(sql.Count("*"), "sent"))
-			sel.AppendSelectExprAs(aggregates.CountMatching(sel, cohort), "tracked").
+			sel.Select(sel.C(outboundmessage.FieldChannel), sel.C(outboundmessage.FieldKind))
+			sel.AppendSelectExprAs(aggregates.CountMatching(sel, accepted), "sent").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateUnconfirmed)), "unconfirmed").
+				AppendSelectExprAs(aggregates.CountMatching(sel, cohort), "tracked").
 				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(cohort, outboundmessage.ClickedAtNotNil())), "clicked").
-				AppendSelectExprAs(aggregates.CountMatching(sel, untrackedOn(chs...)), "untracked")
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(untrackedOn(chs...), accepted)), "untracked")
 			for _, c := range own {
 				matching := c.matching
 				if c.ofCohort {
@@ -211,9 +222,10 @@ func channelReport[R sharedRow, P, T any](
 
 // sends is the shared figures of a Channel's rows: every message sent, by surface, and the cohort.
 type sends struct {
-	sent     int
-	surfaces Surfaces
-	cohort   ClickCohort
+	sent        int
+	unconfirmed int
+	surfaces    Surfaces
+	cohort      ClickCohort
 }
 
 // sendsOf sums a Channel's rows into its shared figures.
@@ -232,6 +244,7 @@ func sendsOf[R sharedRow](rows []R) sends {
 			// channelSentIn leaves the confirmation emails out of every Channel's rows.
 		}
 		out.sent += r.Sent
+		out.unconfirmed += r.Unconfirmed
 		out.cohort.Tracked += r.Tracked
 		out.cohort.Clicked += r.Clicked
 		out.cohort.Untracked += r.Untracked

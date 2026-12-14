@@ -13,13 +13,14 @@ import (
 )
 
 // newLifecycle is the Outbound message's transition table (ADR 0046): a trigger is the status it
-// moves to, and only pending leaves. sent, skipped and failed are final.
+// moves to, and only pending leaves. sent, skipped, failed and unconfirmed are final.
 func newLifecycle(storage lifecycle.Storage[outboundmessage.DeliveryState]) *stateless.StateMachine {
 	m := lifecycle.New(storage)
 	m.Configure(outboundmessage.DeliveryStatePending).
 		Permit(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateSent).
 		Permit(outboundmessage.DeliveryStateSkipped, outboundmessage.DeliveryStateSkipped).
-		Permit(outboundmessage.DeliveryStateFailed, outboundmessage.DeliveryStateFailed)
+		Permit(outboundmessage.DeliveryStateFailed, outboundmessage.DeliveryStateFailed).
+		Permit(outboundmessage.DeliveryStateUnconfirmed, outboundmessage.DeliveryStateUnconfirmed)
 	return m
 }
 

@@ -3485,6 +3485,9 @@ type AutomationStepFigures struct {
 	StepId StepId `json:"stepId"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
+	// Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
+	// enrollment moved on to the next step as after a sent one. Not in `sent`.
+	Unconfirmed int32 `json:"unconfirmed"`
 	// Messages skipped: the contact had no address on the step's Channel, had opted out of it, or was
 	// suppressed. The enrollment moved on to the next step.
 	Skipped int32 `json:"skipped"`
@@ -3511,6 +3514,11 @@ func (s *AutomationStepFigures) GetStepId() StepId {
 // GetSent returns the value of Sent.
 func (s *AutomationStepFigures) GetSent() int32 {
 	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AutomationStepFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
 }
 
 // GetSkipped returns the value of Skipped.
@@ -3546,6 +3554,11 @@ func (s *AutomationStepFigures) SetStepId(val StepId) {
 // SetSent sets the value of Sent.
 func (s *AutomationStepFigures) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AutomationStepFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
 }
 
 // SetSkipped sets the value of Skipped.
@@ -4579,6 +4592,8 @@ type AutomationVersionStepFigures struct {
 	StepId StepId `json:"stepId"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
+	// Messages handed to the provider whose answer never came, as in AutomationStepFigures.
+	Unconfirmed int32 `json:"unconfirmed"`
 	// Messages skipped, as in AutomationStepFigures.
 	Skipped int32 `json:"skipped"`
 	// The skipped messages by Skipped reason, as in AutomationStepFigures.
@@ -4606,6 +4621,11 @@ func (s *AutomationVersionStepFigures) GetStepId() StepId {
 // GetSent returns the value of Sent.
 func (s *AutomationVersionStepFigures) GetSent() int32 {
 	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AutomationVersionStepFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
 }
 
 // GetSkipped returns the value of Skipped.
@@ -4646,6 +4666,11 @@ func (s *AutomationVersionStepFigures) SetStepId(val StepId) {
 // SetSent sets the value of Sent.
 func (s *AutomationVersionStepFigures) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AutomationVersionStepFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
 }
 
 // SetSkipped sets the value of Skipped.
@@ -7371,6 +7396,9 @@ type BroadcastFigures struct {
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
 	// Messages that failed to send.
 	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
 	// over.
 	PendingCount int32 `json:"pendingCount"`
@@ -7420,6 +7448,11 @@ func (s *BroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
 // GetFailedCount returns the value of FailedCount.
 func (s *BroadcastFigures) GetFailedCount() int32 {
 	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *BroadcastFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
 }
 
 // GetPendingCount returns the value of PendingCount.
@@ -7490,6 +7523,11 @@ func (s *BroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
 // SetFailedCount sets the value of FailedCount.
 func (s *BroadcastFigures) SetFailedCount(val int32) {
 	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *BroadcastFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
 }
 
 // SetPendingCount sets the value of PendingCount.
@@ -40123,6 +40161,9 @@ type SiteAnalyticsEmailPeriod struct {
 	To string `json:"to"`
 	// Emails sent in the period, through every surface.
 	Sent int32 `json:"sent"`
+	// Messages handed to the provider in the period whose answer never came (ADR 0245): in no other
+	// figure, never sent again.
+	Unconfirmed int32 `json:"unconfirmed"`
 	// The emails sent, by surface.
 	Surfaces SiteAnalyticsSurfaces `json:"surfaces"`
 	// The tracked emails and their clicks.
@@ -40154,6 +40195,11 @@ func (s *SiteAnalyticsEmailPeriod) GetTo() string {
 // GetSent returns the value of Sent.
 func (s *SiteAnalyticsEmailPeriod) GetSent() int32 {
 	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *SiteAnalyticsEmailPeriod) GetUnconfirmed() int32 {
+	return s.Unconfirmed
 }
 
 // GetSurfaces returns the value of Surfaces.
@@ -40209,6 +40255,11 @@ func (s *SiteAnalyticsEmailPeriod) SetTo(val string) {
 // SetSent sets the value of Sent.
 func (s *SiteAnalyticsEmailPeriod) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *SiteAnalyticsEmailPeriod) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
 }
 
 // SetSurfaces sets the value of Surfaces.
@@ -41049,6 +41100,9 @@ type SiteAnalyticsSmsPeriod struct {
 	To string `json:"to"`
 	// Texts sent in the period, through every surface.
 	Sent int32 `json:"sent"`
+	// Messages handed to the provider in the period whose answer never came (ADR 0245): in no other
+	// figure, never sent again.
+	Unconfirmed int32 `json:"unconfirmed"`
 	// The texts sent, by surface.
 	Surfaces SiteAnalyticsSurfaces `json:"surfaces"`
 	// The tracked texts and their clicks.
@@ -41081,6 +41135,11 @@ func (s *SiteAnalyticsSmsPeriod) GetTo() string {
 // GetSent returns the value of Sent.
 func (s *SiteAnalyticsSmsPeriod) GetSent() int32 {
 	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *SiteAnalyticsSmsPeriod) GetUnconfirmed() int32 {
+	return s.Unconfirmed
 }
 
 // GetSurfaces returns the value of Surfaces.
@@ -41136,6 +41195,11 @@ func (s *SiteAnalyticsSmsPeriod) SetTo(val string) {
 // SetSent sets the value of Sent.
 func (s *SiteAnalyticsSmsPeriod) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *SiteAnalyticsSmsPeriod) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
 }
 
 // SetSurfaces sets the value of Surfaces.
@@ -41395,6 +41459,9 @@ type SiteAnalyticsTelegramPeriod struct {
 	To string `json:"to"`
 	// Telegram messages sent in the period, through every surface.
 	Sent int32 `json:"sent"`
+	// Messages handed to the provider in the period whose answer never came (ADR 0245): in no other
+	// figure, never sent again.
+	Unconfirmed int32 `json:"unconfirmed"`
 	// The messages sent, by surface.
 	Surfaces SiteAnalyticsSurfaces `json:"surfaces"`
 	// The tracked messages and their clicks.
@@ -41418,6 +41485,11 @@ func (s *SiteAnalyticsTelegramPeriod) GetTo() string {
 // GetSent returns the value of Sent.
 func (s *SiteAnalyticsTelegramPeriod) GetSent() int32 {
 	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *SiteAnalyticsTelegramPeriod) GetUnconfirmed() int32 {
+	return s.Unconfirmed
 }
 
 // GetSurfaces returns the value of Surfaces.
@@ -41453,6 +41525,11 @@ func (s *SiteAnalyticsTelegramPeriod) SetTo(val string) {
 // SetSent sets the value of Sent.
 func (s *SiteAnalyticsTelegramPeriod) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *SiteAnalyticsTelegramPeriod) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
 }
 
 // SetSurfaces sets the value of Surfaces.
@@ -47817,6 +47894,9 @@ type SiteEmailBroadcastFigures struct {
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
 	// Messages that failed to send.
 	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
 	// over.
 	PendingCount int32 `json:"pendingCount"`
@@ -47894,6 +47974,11 @@ func (s *SiteEmailBroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
 // GetFailedCount returns the value of FailedCount.
 func (s *SiteEmailBroadcastFigures) GetFailedCount() int32 {
 	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *SiteEmailBroadcastFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
 }
 
 // GetPendingCount returns the value of PendingCount.
@@ -48024,6 +48109,11 @@ func (s *SiteEmailBroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) 
 // SetFailedCount sets the value of FailedCount.
 func (s *SiteEmailBroadcastFigures) SetFailedCount(val int32) {
 	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *SiteEmailBroadcastFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
 }
 
 // SetPendingCount sets the value of PendingCount.
@@ -58407,6 +58497,9 @@ type SiteSmsBroadcastFigures struct {
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
 	// Messages that failed to send.
 	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
 	// over.
 	PendingCount int32 `json:"pendingCount"`
@@ -58470,6 +58563,11 @@ func (s *SiteSmsBroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
 // GetFailedCount returns the value of FailedCount.
 func (s *SiteSmsBroadcastFigures) GetFailedCount() int32 {
 	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *SiteSmsBroadcastFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
 }
 
 // GetPendingCount returns the value of PendingCount.
@@ -58570,6 +58668,11 @@ func (s *SiteSmsBroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
 // SetFailedCount sets the value of FailedCount.
 func (s *SiteSmsBroadcastFigures) SetFailedCount(val int32) {
 	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *SiteSmsBroadcastFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
 }
 
 // SetPendingCount sets the value of PendingCount.
@@ -59714,6 +59817,9 @@ type SiteTelegramBroadcastFigures struct {
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
 	// Messages that failed to send.
 	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
 	// over.
 	PendingCount int32 `json:"pendingCount"`
@@ -59768,6 +59874,11 @@ func (s *SiteTelegramBroadcastFigures) GetWaitingByCause() []DeferralCauseCount 
 // GetFailedCount returns the value of FailedCount.
 func (s *SiteTelegramBroadcastFigures) GetFailedCount() int32 {
 	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *SiteTelegramBroadcastFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
 }
 
 // GetPendingCount returns the value of PendingCount.
@@ -59848,6 +59959,11 @@ func (s *SiteTelegramBroadcastFigures) SetWaitingByCause(val []DeferralCauseCoun
 // SetFailedCount sets the value of FailedCount.
 func (s *SiteTelegramBroadcastFigures) SetFailedCount(val int32) {
 	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *SiteTelegramBroadcastFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
 }
 
 // SetPendingCount sets the value of PendingCount.
@@ -60664,10 +60780,11 @@ func (s *SiteTransactionalEmailChannel) UnmarshalText(data []byte) error {
 type SiteTransactionalEmailDeliveryState string
 
 const (
-	SiteTransactionalEmailDeliveryStatePending    SiteTransactionalEmailDeliveryState = "pending"
-	SiteTransactionalEmailDeliveryStateSent       SiteTransactionalEmailDeliveryState = "sent"
-	SiteTransactionalEmailDeliveryStateSuppressed SiteTransactionalEmailDeliveryState = "suppressed"
-	SiteTransactionalEmailDeliveryStateFailed     SiteTransactionalEmailDeliveryState = "failed"
+	SiteTransactionalEmailDeliveryStatePending     SiteTransactionalEmailDeliveryState = "pending"
+	SiteTransactionalEmailDeliveryStateSent        SiteTransactionalEmailDeliveryState = "sent"
+	SiteTransactionalEmailDeliveryStateSuppressed  SiteTransactionalEmailDeliveryState = "suppressed"
+	SiteTransactionalEmailDeliveryStateFailed      SiteTransactionalEmailDeliveryState = "failed"
+	SiteTransactionalEmailDeliveryStateUnconfirmed SiteTransactionalEmailDeliveryState = "unconfirmed"
 )
 
 // AllValues returns all SiteTransactionalEmailDeliveryState values.
@@ -60677,6 +60794,7 @@ func (SiteTransactionalEmailDeliveryState) AllValues() []SiteTransactionalEmailD
 		SiteTransactionalEmailDeliveryStateSent,
 		SiteTransactionalEmailDeliveryStateSuppressed,
 		SiteTransactionalEmailDeliveryStateFailed,
+		SiteTransactionalEmailDeliveryStateUnconfirmed,
 	}
 }
 
@@ -60690,6 +60808,8 @@ func (s SiteTransactionalEmailDeliveryState) MarshalText() ([]byte, error) {
 	case SiteTransactionalEmailDeliveryStateSuppressed:
 		return []byte(s), nil
 	case SiteTransactionalEmailDeliveryStateFailed:
+		return []byte(s), nil
+	case SiteTransactionalEmailDeliveryStateUnconfirmed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -60710,6 +60830,9 @@ func (s *SiteTransactionalEmailDeliveryState) UnmarshalText(data []byte) error {
 		return nil
 	case SiteTransactionalEmailDeliveryStateFailed:
 		*s = SiteTransactionalEmailDeliveryStateFailed
+		return nil
+	case SiteTransactionalEmailDeliveryStateUnconfirmed:
+		*s = SiteTransactionalEmailDeliveryStateUnconfirmed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

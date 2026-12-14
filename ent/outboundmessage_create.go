@@ -300,6 +300,20 @@ func (_c *OutboundMessageCreate) SetNillableLeaseEndsAt(v *time.Time) *OutboundM
 	return _c
 }
 
+// SetHandedOverAt sets the "handed_over_at" field.
+func (_c *OutboundMessageCreate) SetHandedOverAt(v time.Time) *OutboundMessageCreate {
+	_c.mutation.SetHandedOverAt(v)
+	return _c
+}
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableHandedOverAt(v *time.Time) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetHandedOverAt(*v)
+	}
+	return _c
+}
+
 // SetSentAt sets the "sent_at" field.
 func (_c *OutboundMessageCreate) SetSentAt(v time.Time) *OutboundMessageCreate {
 	_c.mutation.SetSentAt(v)
@@ -971,6 +985,10 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_spec.SetField(outboundmessage.FieldLeaseEndsAt, field.TypeTime, value)
 		_node.LeaseEndsAt = &value
 	}
+	if value, ok := _c.mutation.HandedOverAt(); ok {
+		_spec.SetField(outboundmessage.FieldHandedOverAt, field.TypeTime, value)
+		_node.HandedOverAt = &value
+	}
 	if value, ok := _c.mutation.SentAt(); ok {
 		_spec.SetField(outboundmessage.FieldSentAt, field.TypeTime, value)
 		_node.SentAt = &value
@@ -1533,6 +1551,24 @@ func (u *OutboundMessageUpsert) UpdateLeaseEndsAt() *OutboundMessageUpsert {
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (u *OutboundMessageUpsert) ClearLeaseEndsAt() *OutboundMessageUpsert {
 	u.SetNull(outboundmessage.FieldLeaseEndsAt)
+	return u
+}
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (u *OutboundMessageUpsert) SetHandedOverAt(v time.Time) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldHandedOverAt, v)
+	return u
+}
+
+// UpdateHandedOverAt sets the "handed_over_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateHandedOverAt() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldHandedOverAt)
+	return u
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (u *OutboundMessageUpsert) ClearHandedOverAt() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldHandedOverAt)
 	return u
 }
 
@@ -2231,6 +2267,27 @@ func (u *OutboundMessageUpsertOne) UpdateLeaseEndsAt() *OutboundMessageUpsertOne
 func (u *OutboundMessageUpsertOne) ClearLeaseEndsAt() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearLeaseEndsAt()
+	})
+}
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (u *OutboundMessageUpsertOne) SetHandedOverAt(v time.Time) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetHandedOverAt(v)
+	})
+}
+
+// UpdateHandedOverAt sets the "handed_over_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateHandedOverAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateHandedOverAt()
+	})
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (u *OutboundMessageUpsertOne) ClearHandedOverAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearHandedOverAt()
 	})
 }
 
@@ -3147,6 +3204,27 @@ func (u *OutboundMessageUpsertBulk) UpdateLeaseEndsAt() *OutboundMessageUpsertBu
 func (u *OutboundMessageUpsertBulk) ClearLeaseEndsAt() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearLeaseEndsAt()
+	})
+}
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (u *OutboundMessageUpsertBulk) SetHandedOverAt(v time.Time) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetHandedOverAt(v)
+	})
+}
+
+// UpdateHandedOverAt sets the "handed_over_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateHandedOverAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateHandedOverAt()
+	})
+}
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (u *OutboundMessageUpsertBulk) ClearHandedOverAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearHandedOverAt()
 	})
 }
 

@@ -39,6 +39,8 @@ class BroadcastFigures(AdditionalDataHolder, BackedModel, Parsable):
     skipped_by_reason: Optional[list[SkippedReasonCount]] = None
     # Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
     skipped_count: Optional[int] = None
+    # Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+    unconfirmed_count: Optional[int] = None
     # Unsubscribes ÷ messages sent (0–1)
     unsubscribe_rate: Optional[float] = None
     # Recipients that unsubscribed via this broadcast
@@ -81,6 +83,7 @@ class BroadcastFigures(AdditionalDataHolder, BackedModel, Parsable):
             "sentCount": lambda n : setattr(self, 'sent_count', n.get_int_value()),
             "skippedByReason": lambda n : setattr(self, 'skipped_by_reason', n.get_collection_of_object_values(SkippedReasonCount)),
             "skippedCount": lambda n : setattr(self, 'skipped_count', n.get_int_value()),
+            "unconfirmedCount": lambda n : setattr(self, 'unconfirmed_count', n.get_int_value()),
             "unsubscribeRate": lambda n : setattr(self, 'unsubscribe_rate', n.get_float_value()),
             "unsubscribedCount": lambda n : setattr(self, 'unsubscribed_count', n.get_int_value()),
             "untrackedCount": lambda n : setattr(self, 'untracked_count', n.get_int_value()),
@@ -106,6 +109,7 @@ class BroadcastFigures(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("sentCount", self.sent_count)
         writer.write_collection_of_object_values("skippedByReason", self.skipped_by_reason)
         writer.write_int_value("skippedCount", self.skipped_count)
+        writer.write_int_value("unconfirmedCount", self.unconfirmed_count)
         writer.write_float_value("unsubscribeRate", self.unsubscribe_rate)
         writer.write_int_value("unsubscribedCount", self.unsubscribed_count)
         writer.write_int_value("untrackedCount", self.untracked_count)

@@ -191,6 +191,9 @@ model BroadcastFigures {
   /** Messages that failed to send */
   failedCount: int32;
 
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: int32;
+
   /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
   pendingCount: int32;
 
@@ -286,6 +289,7 @@ const EXAMPLE_BROADCAST_FIGURES: BroadcastFigures = #{
   skippedByReason: EXAMPLE_SKIPPED_BY_REASON,
   waitingByCause: EXAMPLE_WAITING_BY_CAUSE,
   failedCount: 0,
+  unconfirmedCount: 0,
   pendingCount: 0,
   cancelledCount: 0,
   clickedCount: 140,

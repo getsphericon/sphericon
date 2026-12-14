@@ -23,3 +23,11 @@ var ErrSenderConfiguration = errors.New("invalid sender configuration")
 // ErrRecipientRejected identifies a definite recipient or message rejection for verification
 // Notice recovery. It does not change the retry policy of other sends.
 var ErrRecipientRejected = errors.New("recipient or message rejected")
+
+// ErrAmbiguous says the provider's answer to a send never came, so the message may or may not have
+// been taken: a timeout or a broken connection after the request was written (ADR 0245). Nothing
+// tells the two apart and no provider takes a deduplication token, so the Outbound send ends the
+// message Unconfirmed and never resends it. An adapter wraps it around the transport's own error
+// only when the request may have reached the provider; a refusal with an answer, or a failure
+// before the request was written, is not ambiguous.
+var ErrAmbiguous = errors.New("provider's answer to the send is unknown")

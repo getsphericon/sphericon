@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -367,8 +368,72 @@ func (m *Module) adopt(ctx context.Context, s *ent.Scoped, req Request, existing
 	if err != nil || withdrawn {
 		return nil, withdrawnResult(withdrawn), err
 	}
+	if existing.HandedOverAt != nil && !m.leaseLive(existing) {
+		// A lapsed claim that was handed to the provider is never taken over to be sent again.
+		res, err := m.takeUnconfirmed(ctx, s, existing)
+		return nil, &res, err
+	}
 	msg, err := m.takeOver(ctx, s, req, existing)
 	return msg, nil, err
+}
+
+// takeUnconfirmed ends a lapsed claim that was handed to the provider Unconfirmed (ADR 0245): the
+// attempt that held it is gone or too slow, and nothing tells whether the provider took the message.
+// It is final and sends nothing. Of several attempts that find the claim, one records it and the
+// others are told it is in progress, as a takeover's losers are.
+func (m *Module) takeUnconfirmed(ctx context.Context, s *ent.Scoped, claim *ent.OutboundMessage) (Result, error) {
+	err := m.unconfirmLapsed(ctx, s, claim)
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return Result{}, ErrInProgress
+	}
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{Outcome: Unconfirmed, MessageID: claim.ID}, nil
+}
+
+// unconfirmLapsed moves a claim whose lease ran out and that was handed to the provider to
+// Unconfirmed, fenced by its attempt and its lapsed lease. The message counts from when it was handed
+// over.
+func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.OutboundMessage) error {
+	return move(ctx, s, claim, []predicate.OutboundMessage{
+		outboundmessage.Attempt(claim.Attempt),
+		outboundmessage.HandedOverAtNotNil(),
+		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
+	}, outboundmessage.DeliveryStateUnconfirmed, func(u *ent.OutboundMessageScopedUpdate) {
+		u.SetSentAt(lo.FromPtr(claim.HandedOverAt))
+	})
+}
+
+// handOver records, in a write of its own that commits before the provider is called, that the
+// attempt hands the message over (ADR 0245). A lost fence means the claim was taken over meanwhile.
+func (m *Module) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) error {
+	n, err := s.OutboundMessage().Update().Where(ownsClaim(msg)...).SetHandedOverAt(m.claimTime()).Save(ctx)
+	if err != nil {
+		return fmt.Errorf("outbound: record the hand-over of message %d: %w", msg.ID, err)
+	}
+	if n == 0 {
+		return ErrInProgress
+	}
+	return nil
+}
+
+// unmark clears the hand-over mark of a claim whose provider call was refused for good: nothing
+// reached the provider, so the claim may be dropped or retried. Best effort, as release is: a mark
+// left behind ends the claim Unconfirmed when its lease runs out.
+func (m *Module) unmark(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
+	if _, err := s.OutboundMessage().Update().Where(ownsClaim(msg)...).ClearHandedOverAt().Save(ctx); err != nil {
+		slog.WarnContext(ctx, "outbound: clear the hand-over failed", "message_id", msg.ID, "err", err)
+	}
+}
+
+// unconfirm records the claimed message Unconfirmed: the provider's answer never came, at, the time
+// it was handed over, is when it counts from.
+func (m *Module) unconfirm(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, at time.Time) (Result, error) {
+	if err := moveOrStale(ctx, s, msg, outboundmessage.DeliveryStateUnconfirmed, func(u *ent.OutboundMessageScopedUpdate) { u.SetSentAt(at) }); err != nil {
+		return Result{}, err
+	}
+	return Result{Outcome: Unconfirmed, MessageID: msg.ID}, nil
 }
 
 // withdrawLeftBehind withdraws a pending claim whose lease has run out when it was written after
@@ -377,7 +442,9 @@ func (m *Module) adopt(ctx context.Context, s *ent.Scoped, req Request, existing
 // refused. A claim written before the stop goes on, as any claim does. A live claim is left to
 // takeOver, which reports it in progress.
 func (m *Module) withdrawLeftBehind(ctx context.Context, s *ent.Scoped, stopped SourceStop, claim *ent.OutboundMessage) (bool, error) {
-	if stopped == nil || m.leaseLive(claim) {
+	if stopped == nil || m.leaseLive(claim) || claim.HandedOverAt != nil {
+		// A marked claim was handed to the provider: nothing deletes it, and its lapse ends it
+		// Unconfirmed (takeOver).
 		return false, nil
 	}
 	at, err := stopped(ctx, s)
@@ -387,7 +454,7 @@ func (m *Module) withdrawLeftBehind(ctx context.Context, s *ent.Scoped, stopped 
 	if at == nil || claim.ClaimedAt.Before(*at) {
 		return false, nil
 	}
-	n, err := s.OutboundMessage().Delete().Where(ownsClaim(claim)...).Exec(ctx)
+	n, err := s.OutboundMessage().Delete().Where(append(ownsClaim(claim), outboundmessage.HandedOverAtIsNil())...).Exec(ctx)
 	if err != nil {
 		return false, fmt.Errorf("outbound: withdraw message %d: %w", claim.ID, err)
 	}
@@ -411,7 +478,7 @@ func withdrawIfStopped(ctx context.Context, s *ent.Scoped, stopped SourceStop, i
 	if err == nil && at == nil {
 		return false, nil
 	}
-	if _, derr := s.OutboundMessage().Delete().Where(append(fence, outboundmessage.ID(id))...).Exec(ctx); derr != nil {
+	if _, derr := s.OutboundMessage().Delete().Where(append(fence, outboundmessage.ID(id), outboundmessage.HandedOverAtIsNil())...).Exec(ctx); derr != nil {
 		return false, errors.Join(err, fmt.Errorf("outbound: withdraw message %d: %w", id, derr))
 	}
 	if err != nil {
@@ -476,21 +543,23 @@ func claimFence(msg *ent.OutboundMessage) []predicate.OutboundMessage {
 }
 
 // release hands the claim back after a definite provider failure (the call
-// returned), so the next attempt may retry immediately instead of waiting out the
+// returned), clearing the hand-over mark with the lease, so the next attempt may retry immediately instead of waiting out the
 // lease. Best effort: if it fails, the lease expires on its own.
 func (m *Module) release(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
 	if _, err := s.OutboundMessage().Update().
 		Where(ownsClaim(msg)...).
 		ClearLeaseEndsAt().
+		ClearHandedOverAt().
 		Save(ctx); err != nil {
 		slog.WarnContext(ctx, "outbound: release claim failed", "message_id", msg.ID, "err", err)
 	}
 }
 
-// dropClaim deletes the claimed message so the retry of a Held or Deferred send starts clean.
+// dropClaim deletes the claimed message so the retry of a Held or Deferred send starts clean. It never
+// deletes a claim with the hand-over mark (ADR 0245).
 // Best effort: if it fails, the claim's lease runs out and the retry takes over.
 func (m *Module) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
-	if _, err := s.OutboundMessage().Delete().Where(ownsClaim(msg)...).Exec(ctx); err != nil {
+	if _, err := s.OutboundMessage().Delete().Where(append(ownsClaim(msg), outboundmessage.HandedOverAtIsNil())...).Exec(ctx); err != nil {
 		slog.WarnContext(ctx, "outbound: drop claim failed", "message_id", msg.ID, "err", err)
 	}
 }

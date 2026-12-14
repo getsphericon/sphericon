@@ -1539,6 +1539,11 @@ export type AutomationStepFigures = {
    */
   sent: number;
   /**
+   * Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
+   * enrollment moved on to the next step as after a sent one. Not in `sent`
+   */
+  unconfirmed: number;
+  /**
    * Messages skipped: the contact had no address on the step's Channel, had opted out of it, or
    * was suppressed. The enrollment moved on to the next step.
    */
@@ -1675,6 +1680,10 @@ export type AutomationVersionStepFigures = {
    * Messages the provider accepted
    */
   sent: number;
+  /**
+   * Messages handed to the provider whose answer never came, as in AutomationStepFigures
+   */
+  unconfirmed: number;
   /**
    * Messages skipped, as in AutomationStepFigures
    */
@@ -2250,6 +2259,10 @@ export type BroadcastFigures = {
    */
   failedCount: number;
   /**
+   * Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+   */
+  unconfirmedCount: number;
+  /**
    * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
    */
   pendingCount: number;
@@ -2375,6 +2388,10 @@ export type BroadcastReport = {
    * Messages that failed to send
    */
   failedCount: number;
+  /**
+   * Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+   */
+  unconfirmedCount: number;
   /**
    * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
    */
@@ -8512,7 +8529,8 @@ export const MessageDeliveryState = {
   DELIVERED: 'delivered',
   BOUNCED: 'bounced',
   SKIPPED: 'skipped',
-  FAILED: 'failed'
+  FAILED: 'failed',
+  UNCONFIRMED: 'unconfirmed'
 } as const;
 
 /**

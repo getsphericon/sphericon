@@ -21065,6 +21065,23 @@ func (m *OutboundMessageMutation) OldLeaseEndsAt(ctx context.Context) (v *time.T
 	return oldValue.LeaseEndsAt, nil
 }
 
+// OldHandedOverAt returns the old "handed_over_at" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldHandedOverAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldHandedOverAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldHandedOverAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHandedOverAt: %w", err)
+	}
+	return oldValue.HandedOverAt, nil
+}
+
 // OldSentAt returns the old "sent_at" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -21503,6 +21520,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldAttempt(ctx)
 	case outboundmessage.FieldLeaseEndsAt:
 		return m.OldLeaseEndsAt(ctx)
+	case outboundmessage.FieldHandedOverAt:
+		return m.OldHandedOverAt(ctx)
 	case outboundmessage.FieldSentAt:
 		return m.OldSentAt(ctx)
 	case outboundmessage.FieldDeliveredAt:

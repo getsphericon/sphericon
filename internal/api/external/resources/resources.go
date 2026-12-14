@@ -494,6 +494,7 @@ type Converter interface {
 	// goverter:map Clicked ClickedCount
 	// goverter:map Unsubscribed UnsubscribedCount
 	// goverter:map Failed FailedCount
+	// goverter:map Unconfirmed UnconfirmedCount
 	// goverter:map Cancelled CancelledCount
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) externalapi.BroadcastFigures
@@ -639,6 +640,7 @@ type Converter interface {
 	// goverter:map Figures.Skipped SkippedCount
 	// goverter:map Figures.Pending PendingCount
 	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
 	// goverter:map Figures.Opened OpenedCount

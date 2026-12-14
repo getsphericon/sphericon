@@ -18,6 +18,9 @@ enum SiteTransactionalEmailDeliveryState {
 
   /** The provider call failed */
   failed,
+
+  /** Handed to the provider, whose answer never came: it may or may not have gone out, and is never sent again */
+  unconfirmed,
 }
 
 /** The channel a transactional send went out on (email today; sms reserved) */

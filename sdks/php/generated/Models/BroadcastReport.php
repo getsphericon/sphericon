@@ -184,6 +184,7 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
             'singleZoneCount' => fn(ParseNode $n) => $o->setSingleZoneCount($n->getObjectValue([BroadcastReport_singleZoneCount::class, 'createFromDiscriminatorValue'])),
             'skippedByReason' => fn(ParseNode $n) => $o->setSkippedByReason($n->getCollectionOfObjectValues([SkippedReasonCount::class, 'createFromDiscriminatorValue'])),
             'skippedCount' => fn(ParseNode $n) => $o->setSkippedCount($n->getIntegerValue()),
+            'unconfirmedCount' => fn(ParseNode $n) => $o->setUnconfirmedCount($n->getIntegerValue()),
             'undeliveredCount' => fn(ParseNode $n) => $o->setUndeliveredCount($n->getObjectValue([BroadcastReport_undeliveredCount::class, 'createFromDiscriminatorValue'])),
             'unsubscribedCount' => fn(ParseNode $n) => $o->setUnsubscribedCount($n->getIntegerValue()),
             'untrackedCount' => fn(ParseNode $n) => $o->setUntrackedCount($n->getIntegerValue()),
@@ -364,6 +365,18 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @return int|null
+    */
+    public function getUnconfirmedCount(): ?int {
+        $val = $this->getBackingStore()->get('unconfirmedCount');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'unconfirmedCount'");
+    }
+
+    /**
      * Gets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
      * @return BroadcastReport_undeliveredCount|null
     */
@@ -440,6 +453,7 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('singleZoneCount', $this->getSingleZoneCount());
         $writer->writeCollectionOfObjectValues('skippedByReason', $this->getSkippedByReason());
         $writer->writeIntegerValue('skippedCount', $this->getSkippedCount());
+        $writer->writeIntegerValue('unconfirmedCount', $this->getUnconfirmedCount());
         $writer->writeObjectValue('undeliveredCount', $this->getUndeliveredCount());
         $writer->writeIntegerValue('unsubscribedCount', $this->getUnsubscribedCount());
         $writer->writeIntegerValue('untrackedCount', $this->getUntrackedCount());
@@ -637,6 +651,14 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSkippedCount(?int $value): void {
         $this->getBackingStore()->set('skippedCount', $value);
+    }
+
+    /**
+     * Sets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @param int|null $value Value to set for the unconfirmedCount property.
+    */
+    public function setUnconfirmedCount(?int $value): void {
+        $this->getBackingStore()->set('unconfirmedCount', $value);
     }
 
     /**

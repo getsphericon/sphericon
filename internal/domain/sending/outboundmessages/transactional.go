@@ -44,6 +44,8 @@ const (
 	TransactionalSent TransactionalStatus = "sent"
 	// TransactionalSuppressed: Suppression, the global hard floor, forbids the destination.
 	TransactionalSuppressed TransactionalStatus = "suppressed"
+	// TransactionalUnconfirmed: handed to the provider, whose answer never came (ADR 0245).
+	TransactionalUnconfirmed TransactionalStatus = "unconfirmed"
 )
 
 // TransactionalResult is the answer to a TransactionalRequest.
@@ -125,6 +127,10 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	switch res.Outcome {
 	case Sent:
 		out.Status = TransactionalSent
+	case Unconfirmed:
+		// The message may or may not have gone out: the client sees its state and decides whether to
+		// send again under a new key.
+		out.Status = TransactionalUnconfirmed
 	case Skipped:
 		// Transactional skips only on Suppression (the global hard floor).
 		out.Status = TransactionalSuppressed

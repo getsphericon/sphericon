@@ -113,6 +113,15 @@ module Sphericon
           @backing_store.set("skippedCount", value)
         end
 
+        # Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+        def unconfirmed_count
+          @backing_store.get("unconfirmedCount")
+        end
+
+        def unconfirmed_count=(value)
+          @backing_store.set("unconfirmedCount", value)
+        end
+
         # Unsubscribes ÷ messages sent (0–1)
         def unsubscribe_rate
           @backing_store.get("unsubscribeRate")
@@ -179,6 +188,7 @@ module Sphericon
             "sentCount" => ->(n) { @backing_store.set("sentCount", n.get_number_value) },
             "skippedByReason" => ->(n) { @backing_store.set("skippedByReason", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SkippedReasonCount.create_from_discriminator_value(pn) })) },
             "skippedCount" => ->(n) { @backing_store.set("skippedCount", n.get_number_value) },
+            "unconfirmedCount" => ->(n) { @backing_store.set("unconfirmedCount", n.get_number_value) },
             "unsubscribeRate" => ->(n) { @backing_store.set("unsubscribeRate", n.get_float_value) },
             "unsubscribedCount" => ->(n) { @backing_store.set("unsubscribedCount", n.get_number_value) },
             "untrackedCount" => ->(n) { @backing_store.set("untrackedCount", n.get_number_value) },
@@ -202,6 +212,7 @@ module Sphericon
           writer.write_number_value("sentCount", @backing_store.get("sentCount"))
           writer.write_collection_of_object_values("skippedByReason", @backing_store.get("skippedByReason"))
           writer.write_number_value("skippedCount", @backing_store.get("skippedCount"))
+          writer.write_number_value("unconfirmedCount", @backing_store.get("unconfirmedCount"))
           writer.write_float_value("unsubscribeRate", @backing_store.get("unsubscribeRate"))
           writer.write_number_value("unsubscribedCount", @backing_store.get("unsubscribedCount"))
           writer.write_number_value("untrackedCount", @backing_store.get("untrackedCount"))

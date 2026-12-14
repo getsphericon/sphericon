@@ -551,6 +551,7 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	externalapiAutomationVersionStepFigures.Version = count(source.Version)
 	externalapiAutomationVersionStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepFigures.StepID)
 	externalapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
+	externalapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	externalapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
 	if source.StepFigures.SkippedByReason != nil {
 		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
@@ -734,6 +735,7 @@ func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) ex
 		}
 	}
 	externalapiBroadcastFigures.FailedCount = count(source.Failed)
+	externalapiBroadcastFigures.UnconfirmedCount = count(source.Unconfirmed)
 	externalapiBroadcastFigures.PendingCount = count(source.Pending)
 	externalapiBroadcastFigures.CancelledCount = count(source.Cancelled)
 	externalapiBroadcastFigures.ClickedCount = count(source.Clicked)
@@ -781,6 +783,7 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	}
 	externalapiBroadcastReport.SingleZoneCount = nilInt32(source.Figures.SingleZone)
 	externalapiBroadcastReport.FailedCount = count(source.Figures.Failed)
+	externalapiBroadcastReport.UnconfirmedCount = count(source.Figures.Unconfirmed)
 	externalapiBroadcastReport.PendingCount = count(source.Figures.Pending)
 	externalapiBroadcastReport.CancelledCount = count(source.Figures.Cancelled)
 	externalapiBroadcastReport.OpenedCount = nilOpenCount(source.Figures.Opened)
@@ -1482,6 +1485,8 @@ func (c *ConverterImpl) DeliveryStateToResource(source outboundmessages.Delivery
 		externalapiMessageDeliveryState = external.MessageDeliveryStateSent
 	case outboundmessages.DeliverySkipped:
 		externalapiMessageDeliveryState = external.MessageDeliveryStateSkipped
+	case outboundmessages.DeliveryUnconfirmed:
+		externalapiMessageDeliveryState = external.MessageDeliveryStateUnconfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4017,6 +4022,7 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	var externalapiAutomationStepFigures external.AutomationStepFigures
 	externalapiAutomationStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
 	externalapiAutomationStepFigures.Sent = count(source.Sent)
+	externalapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	externalapiAutomationStepFigures.Skipped = count(source.Skipped)
 	if source.SkippedByReason != nil {
 		externalapiAutomationStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))

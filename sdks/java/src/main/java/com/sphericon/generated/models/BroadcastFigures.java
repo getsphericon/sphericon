@@ -104,7 +104,7 @@ public class BroadcastFigures implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
         deserializerMap.put("cancelledCount", (n) -> { this.setCancelledCount(n.getIntegerValue()); });
         deserializerMap.put("clickedCount", (n) -> { this.setClickedCount(n.getIntegerValue()); });
         deserializerMap.put("clickRate", (n) -> { this.setClickRate(n.getFloatValue()); });
@@ -115,6 +115,7 @@ public class BroadcastFigures implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("sentCount", (n) -> { this.setSentCount(n.getIntegerValue()); });
         deserializerMap.put("skippedByReason", (n) -> { this.setSkippedByReason(n.getCollectionOfObjectValues(SkippedReasonCount::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedCount", (n) -> { this.setSkippedCount(n.getIntegerValue()); });
+        deserializerMap.put("unconfirmedCount", (n) -> { this.setUnconfirmedCount(n.getIntegerValue()); });
         deserializerMap.put("unsubscribedCount", (n) -> { this.setUnsubscribedCount(n.getIntegerValue()); });
         deserializerMap.put("unsubscribeRate", (n) -> { this.setUnsubscribeRate(n.getFloatValue()); });
         deserializerMap.put("untrackedCount", (n) -> { this.setUntrackedCount(n.getIntegerValue()); });
@@ -160,6 +161,14 @@ public class BroadcastFigures implements AdditionalDataHolder, BackedModel, Pars
     @jakarta.annotation.Nullable
     public Integer getSkippedCount() {
         return this.backingStore.get("skippedCount");
+    }
+    /**
+     * Gets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getUnconfirmedCount() {
+        return this.backingStore.get("unconfirmedCount");
     }
     /**
      * Gets the unsubscribedCount property value. Recipients that unsubscribed via this broadcast
@@ -209,6 +218,7 @@ public class BroadcastFigures implements AdditionalDataHolder, BackedModel, Pars
         writer.writeIntegerValue("sentCount", this.getSentCount());
         writer.writeCollectionOfObjectValues("skippedByReason", this.getSkippedByReason());
         writer.writeIntegerValue("skippedCount", this.getSkippedCount());
+        writer.writeIntegerValue("unconfirmedCount", this.getUnconfirmedCount());
         writer.writeIntegerValue("unsubscribedCount", this.getUnsubscribedCount());
         writer.writeFloatValue("unsubscribeRate", this.getUnsubscribeRate());
         writer.writeIntegerValue("untrackedCount", this.getUntrackedCount());
@@ -299,6 +309,13 @@ public class BroadcastFigures implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setSkippedCount(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("skippedCount", value);
+    }
+    /**
+     * Sets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @param value Value to set for the unconfirmedCount property.
+     */
+    public void setUnconfirmedCount(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("unconfirmedCount", value);
     }
     /**
      * Sets the unsubscribedCount property value. Recipients that unsubscribed via this broadcast

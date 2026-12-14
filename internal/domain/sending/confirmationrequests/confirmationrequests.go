@@ -314,7 +314,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 		return jobrun.Outcome{Wait: outboundmessages.HoldRetry().After}
 	case outboundmessages.Deferral:
 		return jobrun.Outcome{Wait: res.Wait}
-	case outboundmessages.Sent, outboundmessages.Skipped, outboundmessages.Failed,
+	case outboundmessages.Sent, outboundmessages.Unconfirmed, outboundmessages.Skipped, outboundmessages.Failed,
 		outboundmessages.Refused, outboundmessages.Withdrawn:
 	}
 	return jobrun.Outcome{}

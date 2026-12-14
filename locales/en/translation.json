@@ -1055,6 +1055,7 @@
       "singleZone": "Judged by one time zone",
       "skipped": "Skipped",
       "undelivered": "Undelivered",
+      "unconfirmed": "Unconfirmed",
       "unsubscribed": "Unsubscribed",
       "unsubscribeRate": "Unsubscribe rate",
       "untracked": "Untracked"
@@ -3972,7 +3973,8 @@
       "failed": "Failed",
       "pending": "Pending",
       "sent": "Sent",
-      "suppressed": "Suppressed"
+      "suppressed": "Suppressed",
+      "unconfirmed": "Unconfirmed"
     },
     "statusLabel": "Status",
     "title": "Transactional emails"

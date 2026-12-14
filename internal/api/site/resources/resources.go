@@ -497,6 +497,7 @@ type Converter interface {
 	// goverter:map Clicked ClickedCount
 	// goverter:map Unsubscribed UnsubscribedCount
 	// goverter:map Failed FailedCount
+	// goverter:map Unconfirmed UnconfirmedCount
 	// goverter:map Cancelled CancelledCount
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) siteapi.BroadcastFigures
@@ -530,6 +531,7 @@ type Converter interface {
 	// goverter:map Figures.Clicked ClickedCount
 	// goverter:map Figures.Unsubscribed UnsubscribedCount
 	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Delivered DeliveredCount
 	// goverter:map Figures.Undelivered UndeliveredCount
@@ -554,6 +556,7 @@ type Converter interface {
 	// goverter:map Figures.Clicked ClickedCount
 	// goverter:map Figures.Unsubscribed UnsubscribedCount
 	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Untracked UntrackedCount
 	// goverter:map Earned.Revenue Revenue
@@ -571,6 +574,7 @@ type Converter interface {
 	// goverter:map Figures.Clicked ClickedCount
 	// goverter:map Figures.Unsubscribed UnsubscribedCount
 	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Delivered DeliveredCount
 	// goverter:map Figures.Bounced BouncedCount
@@ -1608,6 +1612,8 @@ func transactionalDeliveryState(m *ent.OutboundMessage) siteapi.SiteTransactiona
 		return siteapi.SiteTransactionalEmailDeliveryStateSuppressed
 	case outboundmessage.DeliveryStateFailed:
 		return siteapi.SiteTransactionalEmailDeliveryStateFailed
+	case outboundmessage.DeliveryStateUnconfirmed:
+		return siteapi.SiteTransactionalEmailDeliveryStateUnconfirmed
 	case outboundmessage.DeliveryStatePending:
 		return siteapi.SiteTransactionalEmailDeliveryStatePending
 	}

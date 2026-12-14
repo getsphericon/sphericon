@@ -179,3 +179,23 @@ func TestAnEmailsSendWithoutAKeySendsEachTime(t *testing.T) {
 func sentTo(env *testhelper.TestEnv) []string {
 	return lo.Map(env.CustomerMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })
 }
+
+// A send whose provider never answered is answered with the state it is in, `unconfirmed`: the
+// message may or may not have gone out, and the app never sends it again (ADR 0245).
+func TestExternalEmailsSendReturnsUnconfirmedWhenTheProviderNeverAnswered(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+	env.CustomerMail.SetErr(fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous))
+
+	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
+		TemplateId: entityIDString(fixtures.TemplateWelcomeID), Destination: "unanswered@example.com",
+	}, externalapi.EmailsSendParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateUnconfirmed, res.DeliveryState)
+	rec := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("unanswered@example.com")).OnlyX(ctx)
+	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, rec.DeliveryState)
+	assert.Empty(t, env.CustomerMail.Messages())
+}

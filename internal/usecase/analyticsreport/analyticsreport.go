@@ -101,6 +101,16 @@ func sentIn(since, until time.Time) predicate.OutboundMessage {
 	)
 }
 
+// handedOverIn matches the Outbound messages handed to a provider in [since, until): the sent ones,
+// and the Unconfirmed ones, whose answer never came (ADR 0245) and which count from when they were
+// handed over.
+func handedOverIn(since, until time.Time) predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
+		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
+	)
+}
+
 // machineOpenedCount counts each message of email's send cohort once, however many machine opens
 // it has, for each period of days in one read over both. An open can arrive after the period in
 // which the message was sent.

@@ -221,6 +221,15 @@ module Sphericon
           @backing_store.set("skippedCount", value)
         end
 
+        # Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+        def unconfirmed_count
+          @backing_store.get("unconfirmedCount")
+        end
+
+        def unconfirmed_count=(value)
+          @backing_store.set("unconfirmedCount", value)
+        end
+
         # Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
         def undelivered_count
           @backing_store.get("undeliveredCount")
@@ -299,6 +308,7 @@ module Sphericon
             "singleZoneCount" => ->(n) { @backing_store.set("singleZoneCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportSingleZoneCount.create_from_discriminator_value(pn) })) },
             "skippedByReason" => ->(n) { @backing_store.set("skippedByReason", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SkippedReasonCount.create_from_discriminator_value(pn) })) },
             "skippedCount" => ->(n) { @backing_store.set("skippedCount", n.get_number_value) },
+            "unconfirmedCount" => ->(n) { @backing_store.set("unconfirmedCount", n.get_number_value) },
             "undeliveredCount" => ->(n) { @backing_store.set("undeliveredCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportUndeliveredCount.create_from_discriminator_value(pn) })) },
             "unsubscribedCount" => ->(n) { @backing_store.set("unsubscribedCount", n.get_number_value) },
             "untrackedCount" => ->(n) { @backing_store.set("untrackedCount", n.get_number_value) },
@@ -334,6 +344,7 @@ module Sphericon
           writer.write_object_value("singleZoneCount", @backing_store.get("singleZoneCount"))
           writer.write_collection_of_object_values("skippedByReason", @backing_store.get("skippedByReason"))
           writer.write_number_value("skippedCount", @backing_store.get("skippedCount"))
+          writer.write_number_value("unconfirmedCount", @backing_store.get("unconfirmedCount"))
           writer.write_object_value("undeliveredCount", @backing_store.get("undeliveredCount"))
           writer.write_number_value("unsubscribedCount", @backing_store.get("unsubscribedCount"))
           writer.write_number_value("untrackedCount", @backing_store.get("untrackedCount"))

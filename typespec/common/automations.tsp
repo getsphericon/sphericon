@@ -1308,6 +1308,10 @@ model AutomationStepFigures {
   /** Messages the provider accepted */
   sent: int32;
 
+  /** Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
+   * enrollment moved on to the next step as after a sent one. Not in `sent` */
+  unconfirmed: int32;
+
   /** Messages skipped: the contact had no address on the step's Channel, had opted out of it, or
    * was suppressed. The enrollment moved on to the next step. */
   skipped: int32;
@@ -1340,6 +1344,9 @@ model AutomationVersionStepFigures {
 
   /** Messages the provider accepted */
   sent: int32;
+
+  /** Messages handed to the provider whose answer never came, as in AutomationStepFigures */
+  unconfirmed: int32;
 
   /** Messages skipped, as in AutomationStepFigures */
   skipped: int32;

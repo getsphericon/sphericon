@@ -194,13 +194,13 @@ func standingOf(st Standing, rows []*ent.FrequencyCount, dest string, at time.Ti
 }
 
 // holdingPlaces is the condition of the count rows of ch that hold a place after since: counted
-// after it, of a message still pending or sent. A message that failed or was skipped frees its
+// after it, of a message still pending, sent or unconfirmed (ADR 0245). A message that failed or was skipped frees its
 // places.
 func holdingPlaces(ch channels.Channel, since time.Time) []predicate.FrequencyCount {
 	return []predicate.FrequencyCount{
 		frequencycount.ChannelEQ(ch),
 		frequencycount.CountedAtGT(since),
-		frequencycount.HasOutboundMessageWith(outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStatePending, outboundmessage.DeliveryStateSent)),
+		frequencycount.HasOutboundMessageWith(outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStatePending, outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed)),
 	}
 }
 

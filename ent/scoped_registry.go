@@ -4302,6 +4302,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LeaseEndsAt != nil {
 					b.SetLeaseEndsAt(*src.LeaseEndsAt)
 				}
+				if src.HandedOverAt != nil {
+					b.SetHandedOverAt(*src.HandedOverAt)
+				}
 				if src.SentAt != nil {
 					b.SetSentAt(*src.SentAt)
 				}

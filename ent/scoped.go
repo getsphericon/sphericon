@@ -65583,6 +65583,24 @@ func (x *OutboundMessageScopedCreate) SetNillableLeaseEndsAt(v *time.Time) *Outb
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableLeaseEndsAt = RoleStep
 
+// SetHandedOverAt sets the "handed_over_at" field.
+func (x *OutboundMessageScopedCreate) SetHandedOverAt(v time.Time) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetHandedOverAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetHandedOverAt = RoleStep
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableHandedOverAt(v *time.Time) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetHandedOverAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableHandedOverAt = RoleStep
+
 // SetSentAt sets the "sent_at" field.
 func (x *OutboundMessageScopedCreate) SetSentAt(v time.Time) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetSentAt(v) })
@@ -66546,6 +66564,30 @@ func (u *OutboundMessageScopedUpsert) ClearLeaseEndsAt() *OutboundMessageScopedU
 
 const RoleOf_OutboundMessageScopedUpsert_ClearLeaseEndsAt = RoleStep
 
+// SetHandedOverAt sets the "handed_over_at" field.
+func (u *OutboundMessageScopedUpsert) SetHandedOverAt(v time.Time) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldHandedOverAt, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetHandedOverAt = RoleStep
+
+// UpdateHandedOverAt sets the "handed_over_at" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateHandedOverAt() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldHandedOverAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateHandedOverAt = RoleStep
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (u *OutboundMessageScopedUpsert) ClearHandedOverAt() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldHandedOverAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearHandedOverAt = RoleStep
+
 // SetSentAt sets the "sent_at" field.
 func (u *OutboundMessageScopedUpsert) SetSentAt(v time.Time) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldSentAt, v)
@@ -67498,6 +67540,32 @@ func (x *OutboundMessageScopedUpdateOne) ClearLeaseEndsAt() *OutboundMessageScop
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearLeaseEndsAt = RoleStep
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (x *OutboundMessageScopedUpdateOne) SetHandedOverAt(v time.Time) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetHandedOverAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetHandedOverAt = RoleStep
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableHandedOverAt(v *time.Time) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetHandedOverAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableHandedOverAt = RoleStep
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (x *OutboundMessageScopedUpdateOne) ClearHandedOverAt() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearHandedOverAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearHandedOverAt = RoleStep
 
 // SetSentAt sets the "sent_at" field.
 func (x *OutboundMessageScopedUpdateOne) SetSentAt(v time.Time) *OutboundMessageScopedUpdateOne {
@@ -68586,6 +68654,32 @@ func (x *OutboundMessageScopedUpdate) ClearLeaseEndsAt() *OutboundMessageScopedU
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearLeaseEndsAt = RoleStep
+
+// SetHandedOverAt sets the "handed_over_at" field.
+func (x *OutboundMessageScopedUpdate) SetHandedOverAt(v time.Time) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetHandedOverAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetHandedOverAt = RoleStep
+
+// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableHandedOverAt(v *time.Time) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetHandedOverAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableHandedOverAt = RoleStep
+
+// ClearHandedOverAt clears the value of the "handed_over_at" field.
+func (x *OutboundMessageScopedUpdate) ClearHandedOverAt() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearHandedOverAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearHandedOverAt = RoleStep
 
 // SetSentAt sets the "sent_at" field.
 func (x *OutboundMessageScopedUpdate) SetSentAt(v time.Time) *OutboundMessageScopedUpdate {

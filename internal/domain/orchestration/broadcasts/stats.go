@@ -36,6 +36,9 @@ type Stats struct {
 	Recipients int
 	// Sent, Skipped and Failed count the recipients whose message ended that way.
 	Sent, Skipped, Failed int
+	// Unconfirmed counts the recipients whose message was handed to the provider and never
+	// answered (ADR 0245): final, never resent, in no other count.
+	Unconfirmed int
 	// SkippedBy counts the Skipped ones by their Skipped reason (ADR 0178): they add up to
 	// Skipped. A reason none was Skipped for has no entry.
 	SkippedBy map[skipreason.Reason]int
@@ -79,7 +82,7 @@ type Stats struct {
 // them, are nil on a Channel that does not report them, never zero. Only email has an open rate and
 // a delivery rate (sent over recipients); only SMS has a delivered rate (delivered over sent).
 type Figures struct {
-	Recipients, Sent, Skipped, Failed, Cancelled, Pending, Clicked, Unsubscribed, Untracked int
+	Recipients, Sent, Skipped, Failed, Unconfirmed, Cancelled, Pending, Clicked, Unsubscribed, Untracked int
 
 	// SkippedByReason and WaitingByCause name every reason and cause of the closed lists, in
 	// their order, one the Stats have none of at zero.
@@ -95,7 +98,7 @@ type Figures struct {
 // Figures reads the Stats as the Channel of the Broadcast reports them.
 func (st Stats) Figures() Figures {
 	f := Figures{
-		Recipients: st.Recipients, Sent: st.Sent, Skipped: st.Skipped, Failed: st.Failed,
+		Recipients: st.Recipients, Sent: st.Sent, Skipped: st.Skipped, Failed: st.Failed, Unconfirmed: st.Unconfirmed,
 		Cancelled: st.Cancelled, Pending: st.Pending,
 		SkippedByReason: closedset.Counts(skipreason.All(), st.SkippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), st.Waiting),
 		Clicked: st.Clicked, Unsubscribed: st.Unsubscribed, Untracked: st.Untracked,
@@ -302,6 +305,8 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 			st.Skipped = row.Count
 		case outboundmessage.DeliveryStateFailed:
 			st.Failed = row.Count
+		case outboundmessage.DeliveryStateUnconfirmed:
+			st.Unconfirmed = row.Count
 		case outboundmessage.DeliveryStatePending:
 			// still claimed: not ended, so it stays in Pending
 		}
@@ -335,7 +340,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		st.Cancelled = c.Count
 	}
 	for _, st := range out {
-		st.Pending = max(0, st.Recipients-st.Sent-st.Skipped-st.Failed-st.Cancelled)
+		st.Pending = max(0, st.Recipients-st.Sent-st.Skipped-st.Failed-st.Unconfirmed-st.Cancelled)
 	}
 	return lo.MapValues(out, func(st *Stats, _ int64) Stats { return *st }), nil
 }

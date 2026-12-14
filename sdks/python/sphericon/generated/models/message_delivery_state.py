@@ -7,4 +7,5 @@ class MessageDeliveryState(str, Enum):
     Bounced = "bounced",
     Skipped = "skipped",
     Failed = "failed",
+    Unconfirmed = "unconfirmed",
 

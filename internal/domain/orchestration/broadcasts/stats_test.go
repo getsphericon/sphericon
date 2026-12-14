@@ -1,6 +1,7 @@
 package broadcasts_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -9,8 +10,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -129,4 +132,20 @@ func TestEngagementOfAnUnknownMessageIsNothing(t *testing.T) {
 	recorded, err = d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, 424242, time.Now())
 	require.NoError(t, err)
 	assert.False(t, recorded, "a Contact that is not a recipient of the Broadcast matches nothing")
+}
+
+// A recipient whose message the provider never answered for is Unconfirmed (ADR 0245): its send has
+// ended, it is counted apart from Sent and Failed, and it is not pending, so the Broadcast does not
+// wait for it and nothing sends it again.
+func TestAnUnconfirmedMessageIsItsOwnFigureAndEndsTheRecipientsSend(t *testing.T) {
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchABID)
+	d.box.err = fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
+	d.recipient(fixtures.ContactDispatchBobID)
+
+	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
+
+	assert.Equal(t, broadcasts.Stats{Recipients: 2, Unconfirmed: 1, Pending: 1}, d.stats())
+	assert.False(t, d.pending(id))
+	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, d.messageOf(id).DeliveryState)
 }
