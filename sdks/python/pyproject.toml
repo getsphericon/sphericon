@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "sphericon"
 version = "0.1.0"
 description = "Python client for the Sphericon external API"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["microsoft-kiota-bundle>=1.18,<2"]
 license = "AGPL-3.0-only"

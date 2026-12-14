@@ -6,7 +6,7 @@ Gem::Specification.new do |spec|
   spec.homepage = "https://github.com/getsphericon/sphericon"
   spec.license = "AGPL-3.0-only"
   spec.required_ruby_version = ">= 3.3"
-  spec.files = Dir["lib/**/*.rb"]
+  spec.files = Dir["lib/**/*.rb", "README.md"]
   spec.require_paths = ["lib"]
 
   %w[abstractions faraday serialization_form serialization_json serialization_multipart serialization_text].each do |component|

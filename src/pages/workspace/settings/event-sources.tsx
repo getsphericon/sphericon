@@ -10,19 +10,18 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 // SendEvents links the SDKs that send events from the customer's own code, past the site tracker.
 function SendEvents() {
   const { t } = useTranslation()
-  const serverGuide = `${REPOSITORY_DOCS_URL}/sdks/README.md`
   const links = [
     { href: `${DOCS_URL}/sdk/analytics/`, label: t(($) => $.settings.browserSdkLink) },
     {
       href: `${REPOSITORY_DOCS_URL}/packages/node/README.md`,
       label: t(($) => $.settings.nodeSdkLink),
     },
-    { href: `${serverGuide}#go`, label: 'Go' },
-    { href: `${serverGuide}#java`, label: 'Java' },
-    { href: `${serverGuide}#c`, label: 'C#' },
-    { href: `${serverGuide}#python`, label: 'Python' },
-    { href: `${serverGuide}#php`, label: 'PHP' },
-    { href: `${serverGuide}#ruby`, label: 'Ruby' },
+    { href: `${REPOSITORY_DOCS_URL}/sdks/go/README.md`, label: 'Go' },
+    { href: `${REPOSITORY_DOCS_URL}/sdks/java/README.md`, label: 'Java' },
+    { href: `${REPOSITORY_DOCS_URL}/sdks/csharp/README.md`, label: 'C#' },
+    { href: `${REPOSITORY_DOCS_URL}/sdks/python/README.md`, label: 'Python' },
+    { href: `${REPOSITORY_DOCS_URL}/sdks/php/README.md`, label: 'PHP' },
+    { href: `${REPOSITORY_DOCS_URL}/sdks/ruby/README.md`, label: 'Ruby' },
   ]
 
   return (
