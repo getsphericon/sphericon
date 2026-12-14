@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next'
 // An action on the table, a plain labelled Mantine button in the table's toolbar: the filter reset,
 // an export of the rows, a delete of all of them (docs/standards/ui.md, "Lists and tables"). The
 // page's general actions are in its header. An action with nothing to act on (the reset of a clean
-// list) is `disabled`.
+// list) is `disabled`. It looks like the grid's own `DataGrid.ExportButton`: `variant="default"`,
+// `size="grid-toolbar"`.
 export function TableToolbarAction({
   label,
   loading = false,
@@ -22,7 +23,13 @@ export function TableToolbarAction({
   onClick: () => void
 }) {
   return (
-    <Button loading={loading} disabled={disabled} onClick={onClick}>
+    <Button
+      variant="default"
+      size="grid-toolbar"
+      loading={loading}
+      disabled={disabled}
+      onClick={onClick}
+    >
       {label}
     </Button>
   )
