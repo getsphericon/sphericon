@@ -1,9 +1,17 @@
 package twilio_test
 
 import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
@@ -76,4 +84,66 @@ func TestClassifySortsTwilioRefusalsByWhomTheyConcern(t *testing.T) {
 			assert.Equal(t, tc.want, got)
 		})
 	}
+}
+
+// A transport error after the request was written may mean Twilio took the message: it is
+// ambiguous. An answer, even a server error, and a failure before the request was written are not
+// (ADR 0245).
+func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T) {
+	cfg := twilio.Config{AccountSID: "AC" + strings.Repeat("a", 32), Secret: "secret", From: "+15017250604"}
+	msg := messaging.SMSMessage{To: "+15558675310", Body: "hi", StatusCallback: "https://example.com/hook"}
+	send := func(t *testing.T, ctx context.Context, url string) error {
+		t.Helper()
+		account, err := twilio.New(url, cfg)
+		require.NoError(t, err)
+		_, err = account.Send(ctx, msg)
+		return err
+	}
+
+	t.Run("a connection closed after the request was read is ambiguous", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.Copy(io.Discard, r.Body)
+			conn, _, err := w.(http.Hijacker).Hijack()
+			assert.NoError(t, err)
+			assert.NoError(t, conn.Close())
+		}))
+		t.Cleanup(srv.Close)
+		err := send(t, t.Context(), srv.URL)
+		require.ErrorIs(t, err, messaging.ErrAmbiguous)
+		assert.NotContains(t, err.Error(), cfg.Secret)
+	})
+
+	t.Run("an answer that never came is ambiguous", func(t *testing.T) {
+		release := make(chan struct{})
+		srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-release }))
+		t.Cleanup(srv.Close)
+		t.Cleanup(func() { close(release) })
+		ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+		t.Cleanup(cancel)
+		err := send(t, ctx, srv.URL)
+		require.ErrorIs(t, err, messaging.ErrAmbiguous)
+	})
+
+	t.Run("a refused connection is not ambiguous", func(t *testing.T) {
+		srv := httptest.NewServer(http.NotFoundHandler())
+		url := srv.URL
+		srv.Close()
+		err := send(t, t.Context(), url)
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+	})
+
+	t.Run("a server error is an answer, not ambiguous", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = io.WriteString(w, `{"code":20500,"message":"Internal Server Error","status":503}`)
+		}))
+		t.Cleanup(srv.Close)
+		err := send(t, t.Context(), srv.URL)
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+		_, isSMSError := errors.AsType[*messaging.SMSError](err)
+		assert.True(t, isSMSError)
+	})
 }

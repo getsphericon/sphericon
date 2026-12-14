@@ -2,6 +2,8 @@ package inbox_test
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/samber/lo"
@@ -91,4 +93,21 @@ func TestSendWithoutAPlaceToKeepTheMessageFails(t *testing.T) {
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{From: "a@example.com", To: "b@example.com", Subject: "x", Text: "x"})
 
 	require.ErrorIs(t, err, inbox.ErrNoCapturer)
+}
+
+type failingCapturer struct{ err error }
+
+func (f failingCapturer) Capture(context.Context, messaging.Captured) error { return f.err }
+
+// A capture that timed out or lost its connection may have kept the message: it is ambiguous. One
+// the store refused is not (ADR 0245).
+func TestSendClassifiesAFailedCaptureByWhetherItMayHaveBeenKept(t *testing.T) {
+	msg := messaging.EmailMessage{From: "a@example.com", To: "b@example.com", Subject: "x", Text: "x"}
+
+	_, err := build(t, failingCapturer{err: fmt.Errorf("commit: %w", context.DeadlineExceeded)}).Send(t.Context(), msg)
+	require.ErrorIs(t, err, messaging.ErrAmbiguous)
+
+	_, err = build(t, failingCapturer{err: errors.New("constraint failed")}).Send(t.Context(), msg)
+	require.Error(t, err)
+	assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 }

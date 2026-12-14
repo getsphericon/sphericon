@@ -181,7 +181,13 @@ func (b *Bot) SendMessage(ctx context.Context, msg messaging.TelegramMessage) (m
 		sent, err = b.bot.SendMessage(ctx, params)
 	}
 	if err != nil {
-		return messaging.TelegramSent{}, b.refusal(err)
+		refused := b.refusal(err)
+		if _, answered := errors.AsType[*messaging.TelegramError](refused); answered {
+			return messaging.TelegramSent{}, refused
+		}
+		// No answer of the Bot API's: a timeout or a connection broken after the request was
+		// written leaves it unknown whether Telegram took the message (ADR 0245).
+		return messaging.TelegramSent{}, messaging.Ambiguous(refused)
 	}
 	return messaging.TelegramSent{MessageID: int64(sent.MessageID)}, nil
 }
