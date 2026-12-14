@@ -331,12 +331,12 @@ func TestCompileRefusesAnOperandTheCustomFieldTypeDoesNotRead(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	for name, l := range map[string]leaf{
-		"text on a number":        customField(score, text("eq", "ten")),
-		"not a number on neq":     customField(score, text("neq", "NaN")),
-		"infinity on a number":    customField(score, text("eq", "Inf")),
-		"empty on a number":       customField(score, text("eq", "")),
-		"yes on a boolean":        customField(active, text("eq", "yes")),
-		"1 on a boolean":          customField(active, text("neq", "1")),
+		"text on a number":     customField(score, text("eq", "ten")),
+		"not a number on neq":  customField(score, text("neq", "NaN")),
+		"infinity on a number": customField(score, text("eq", "Inf")),
+		"empty on a number":    customField(score, text("eq", "")),
+		"yes on a boolean":     customField(active, text("eq", "yes")),
+		"1 on a boolean":       customField(active, text("neq", "1")),
 	} {
 		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(l))
 		require.ErrorIs(t, err, condition.ErrInvalid, name)
