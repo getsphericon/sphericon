@@ -32,7 +32,7 @@ namespace Sphericon.Generated.Models
 #endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency and any refund_id.An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.</summary>
+        /// <summary>Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.ClientEventId? ClientEventId

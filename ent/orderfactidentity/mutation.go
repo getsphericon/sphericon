@@ -20,6 +20,7 @@ type Mutation struct {
 	updated_at       *time.Time
 	identity_key     *string
 	fingerprint      *string
+	lines_digest     *string
 	currency         *string
 	occurrence_time  *string
 	clearedFields    map[string]struct{}
@@ -137,6 +138,38 @@ func (m *Mutation) ResetFingerprint() {
 	m.fingerprint = nil
 }
 
+// SetLinesDigest sets the "lines_digest" field.
+func (m *Mutation) SetLinesDigest(s string) {
+	m.lines_digest = &s
+}
+
+// LinesDigest returns the value of the "lines_digest" field in the mutation.
+func (m *Mutation) LinesDigest() (r string, exists bool) {
+	v := m.lines_digest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLinesDigest clears the value of the "lines_digest" field.
+func (m *Mutation) ClearLinesDigest() {
+	m.lines_digest = nil
+	m.clearedFields[FieldLinesDigest] = struct{}{}
+}
+
+// LinesDigestCleared returns if the "lines_digest" field was cleared in this mutation.
+func (m *Mutation) LinesDigestCleared() bool {
+	_, ok := m.clearedFields[FieldLinesDigest]
+	return ok
+}
+
+// ResetLinesDigest resets all changes to the "lines_digest" field.
+func (m *Mutation) ResetLinesDigest() {
+	m.lines_digest = nil
+	delete(m.clearedFields, FieldLinesDigest)
+}
+
 // SetCurrency sets the "currency" field.
 func (m *Mutation) SetCurrency(s string) {
 	m.currency = &s
@@ -249,7 +282,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -264,6 +297,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.fingerprint != nil {
 		fields = append(fields, FieldFingerprint)
+	}
+	if m.lines_digest != nil {
+		fields = append(fields, FieldLinesDigest)
 	}
 	if m.currency != nil {
 		fields = append(fields, FieldCurrency)
@@ -289,6 +325,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.IdentityKey()
 	case FieldFingerprint:
 		return m.Fingerprint()
+	case FieldLinesDigest:
+		return m.LinesDigest()
 	case FieldCurrency:
 		return m.Currency()
 	case FieldOccurrenceTime:
@@ -344,6 +382,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetFingerprint(v)
 		return nil
+	case FieldLinesDigest:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinesDigest(v)
+		return nil
 	case FieldCurrency:
 		v, ok := value.(string)
 		if !ok {
@@ -391,6 +436,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldLinesDigest) {
+		fields = append(fields, FieldLinesDigest)
+	}
 	if m.FieldCleared(FieldCurrency) {
 		fields = append(fields, FieldCurrency)
 	}
@@ -408,6 +456,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldLinesDigest:
+		m.ClearLinesDigest()
+		return nil
 	case FieldCurrency:
 		m.ClearCurrency()
 		return nil
@@ -433,6 +484,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldFingerprint:
 		m.ResetFingerprint()
+		return nil
+	case FieldLinesDigest:
+		m.ResetLinesDigest()
 		return nil
 	case FieldCurrency:
 		m.ResetCurrency()

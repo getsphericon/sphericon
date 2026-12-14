@@ -77,3 +77,21 @@ func TestTheTrackerRefusesAnUnknownCurrencyCode(t *testing.T) {
 	collected := env.QueuedEnvelopes(t, events.NameCollected)
 	assert.Empty(t, collected)
 }
+
+func TestTheTrackerRefusesARepeatedOrderWithOtherProductsAndSaysSo(t *testing.T) {
+	env := testhelper.Setup(t)
+	// fixture-order-lines is Acme's, accepted in USD for 10 with one product A.
+	in := collectapi.CollectEventInput{
+		VisitorId: "v-1",
+		Action:    "Order Completed",
+		Properties: collectapi.NewOptNilJsonObject(collectapi.JsonObject{
+			"order_id": jx.Raw(`"fixture-order-lines"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`),
+			"products": jx.Raw(`[{"sku":"B","quantity":1}]`),
+		}),
+	}
+
+	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{in}})
+
+	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refused.Detail.Or(""), "its lines differ")
+}

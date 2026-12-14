@@ -67,6 +67,20 @@ func (_c *OrderFactIdentityCreate) SetFingerprint(v string) *OrderFactIdentityCr
 	return _c
 }
 
+// SetLinesDigest sets the "lines_digest" field.
+func (_c *OrderFactIdentityCreate) SetLinesDigest(v string) *OrderFactIdentityCreate {
+	_c.mutation.SetLinesDigest(v)
+	return _c
+}
+
+// SetNillableLinesDigest sets the "lines_digest" field if the given value is not nil.
+func (_c *OrderFactIdentityCreate) SetNillableLinesDigest(v *string) *OrderFactIdentityCreate {
+	if v != nil {
+		_c.SetLinesDigest(*v)
+	}
+	return _c
+}
+
 // SetCurrency sets the "currency" field.
 func (_c *OrderFactIdentityCreate) SetCurrency(v string) *OrderFactIdentityCreate {
 	_c.mutation.SetCurrency(v)
@@ -228,6 +242,10 @@ func (_c *OrderFactIdentityCreate) createSpec() (*OrderFactIdentity, *sqlgraph.C
 	if value, ok := _c.mutation.Fingerprint(); ok {
 		_spec.SetField(orderfactidentity.FieldFingerprint, field.TypeString, value)
 		_node.Fingerprint = value
+	}
+	if value, ok := _c.mutation.LinesDigest(); ok {
+		_spec.SetField(orderfactidentity.FieldLinesDigest, field.TypeString, value)
+		_node.LinesDigest = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
 		_spec.SetField(orderfactidentity.FieldCurrency, field.TypeString, value)

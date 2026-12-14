@@ -3187,6 +3187,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "identity_key", Type: field.TypeString},
 		{Name: "fingerprint", Type: field.TypeString},
+		{Name: "lines_digest", Type: field.TypeString, Nullable: true},
 		{Name: "currency", Type: field.TypeString, Nullable: true},
 		{Name: "occurrence_time", Type: field.TypeString},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -3199,7 +3200,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "order_fact_identities_workspaces_order_fact_identities",
-				Columns:    []*schema.Column{OrderFactIdentitiesColumns[7]},
+				Columns:    []*schema.Column{OrderFactIdentitiesColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3208,7 +3209,7 @@ var (
 			{
 				Name:    "orderfactidentity_workspace_id_identity_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrderFactIdentitiesColumns[7], OrderFactIdentitiesColumns[3]},
+				Columns: []*schema.Column{OrderFactIdentitiesColumns[8], OrderFactIdentitiesColumns[3]},
 			},
 		},
 	}

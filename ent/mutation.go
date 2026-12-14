@@ -20365,6 +20365,23 @@ func (m *OrderFactIdentityMutation) OldFingerprint(ctx context.Context) (v strin
 	return oldValue.Fingerprint, nil
 }
 
+// OldLinesDigest returns the old "lines_digest" field's value of the OrderFactIdentity entity.
+// If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactIdentityMutation) OldLinesDigest(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLinesDigest is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLinesDigest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinesDigest: %w", err)
+	}
+	return oldValue.LinesDigest, nil
+}
+
 // OldCurrency returns the old "currency" field's value of the OrderFactIdentity entity.
 // If the OrderFactIdentity object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -20414,6 +20431,8 @@ func (m *OrderFactIdentityMutation) OldField(ctx context.Context, name string) (
 		return m.OldIdentityKey(ctx)
 	case orderfactidentity.FieldFingerprint:
 		return m.OldFingerprint(ctx)
+	case orderfactidentity.FieldLinesDigest:
+		return m.OldLinesDigest(ctx)
 	case orderfactidentity.FieldCurrency:
 		return m.OldCurrency(ctx)
 	case orderfactidentity.FieldOccurrenceTime:

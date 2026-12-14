@@ -58484,6 +58484,24 @@ func (x *OrderFactIdentityScopedCreate) SetFingerprint(v string) *OrderFactIdent
 
 const RoleOf_OrderFactIdentityScopedCreate_SetFingerprint = RoleStep
 
+// SetLinesDigest sets the "lines_digest" field.
+func (x *OrderFactIdentityScopedCreate) SetLinesDigest(v string) *OrderFactIdentityScopedCreate {
+	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetLinesDigest(v) })
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetLinesDigest = RoleStep
+
+// SetNillableLinesDigest sets the "lines_digest" field if the given value is not nil.
+func (x *OrderFactIdentityScopedCreate) SetNillableLinesDigest(v *string) *OrderFactIdentityScopedCreate {
+	if v != nil {
+		x.SetLinesDigest(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactIdentityScopedCreate_SetNillableLinesDigest = RoleStep
+
 // SetCurrency sets the "currency" field.
 func (x *OrderFactIdentityScopedCreate) SetCurrency(v string) *OrderFactIdentityScopedCreate {
 	x.set = append(x.set, func(b *OrderFactIdentityCreate) { b.SetCurrency(v) })

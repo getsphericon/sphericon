@@ -28,6 +28,8 @@ type OrderFactIdentity struct {
 	IdentityKey string `json:"identity_key,omitempty"`
 	// Fingerprint holds the value of the "fingerprint" field.
 	Fingerprint string `json:"fingerprint,omitempty"`
+	// LinesDigest holds the value of the "lines_digest" field.
+	LinesDigest string `json:"lines_digest,omitempty"`
 	// Currency holds the value of the "currency" field.
 	Currency string `json:"currency,omitempty"`
 	// OccurrenceTime holds the value of the "occurrence_time" field.
@@ -65,7 +67,7 @@ func (*OrderFactIdentity) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case orderfactidentity.FieldID, orderfactidentity.FieldWorkspaceID:
 			values[i] = new(sql.NullInt64)
-		case orderfactidentity.FieldIdentityKey, orderfactidentity.FieldFingerprint, orderfactidentity.FieldCurrency, orderfactidentity.FieldOccurrenceTime:
+		case orderfactidentity.FieldIdentityKey, orderfactidentity.FieldFingerprint, orderfactidentity.FieldLinesDigest, orderfactidentity.FieldCurrency, orderfactidentity.FieldOccurrenceTime:
 			values[i] = new(sql.NullString)
 		case orderfactidentity.FieldCreatedAt, orderfactidentity.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -119,6 +121,12 @@ func (_m *OrderFactIdentity) assignValues(columns []string, values []any) error 
 				return fmt.Errorf("unexpected type %T for field fingerprint", values[i])
 			} else if value.Valid {
 				_m.Fingerprint = value.String
+			}
+		case orderfactidentity.FieldLinesDigest:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field lines_digest", values[i])
+			} else if value.Valid {
+				_m.LinesDigest = value.String
 			}
 		case orderfactidentity.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -187,6 +195,9 @@ func (_m *OrderFactIdentity) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("fingerprint=")
 	builder.WriteString(_m.Fingerprint)
+	builder.WriteString(", ")
+	builder.WriteString("lines_digest=")
+	builder.WriteString(_m.LinesDigest)
 	builder.WriteString(", ")
 	builder.WriteString("currency=")
 	builder.WriteString(_m.Currency)

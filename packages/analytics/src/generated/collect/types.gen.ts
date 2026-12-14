@@ -25,7 +25,8 @@ export type CollectEventInput = {
    * Generate one ID per Event and reuse it on retries to this intake in the same Workspace.
    * A repeat of an Order Completed also matches by order_id, and an Order Refunded with a
    * refund_id matches by order_id and refund_id, even without a clientEventId. A repeated
-   * financial identity must agree on the Order, action, amount, currency and any refund_id.
+   * financial identity must agree on the Order, action, amount, currency, any refund_id and,
+   * when both send a products list, the products (a repeat without products agrees with any).
    * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.
    * Conflicting financial input is refused. Other Events without an ID are recorded individually.
    */

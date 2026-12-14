@@ -269,6 +269,23 @@
   fingerprint: 6bc28f717ca335b59b11bc8b7207588ed99c4472622f78cc147d049872cbcff2
   occurrence_time: '2026-03-10T10:00:00Z'
   currency: EUR
+# Acme's fixture-order-lines, as a shop that sends products repeats them (ADR 0249): its completion
+# kept the lines of one product A, quantity 1, and its Order Updated sent as lines-update (the Event
+# identity of the client ID of that name) kept those of one product B. Only identities: no Order or fact.
+- id: 46
+  workspace_id: 1
+  identity_key: 6800fb72399e721fb67439f3cae19bd9e154c7788ce65e5556b93fbedd9727c8
+  fingerprint: 6a78557e74775362f89d5719e07db1c993dcfc9f1a5d8c5eb3080dbb438638e9
+  lines_digest: 82d6cf2b73ea45b4a11ae251a2ad319707d948915525b4c8f7b51b4417e212e6
+  occurrence_time: '{{slice (daysAgo 200) 0 10}}T{{slice (daysAgo 200) 11 19}}Z'
+  currency: USD
+- id: 47
+  workspace_id: 1
+  identity_key: 20097a776c532b7440720e3ab714a8ef50b9b465718bb9d0907ad5a853c03aad
+  fingerprint: 7a6316c5d89c1c7f30f0177af343ece5c2b3f7f0e1d9abf73ae3e737c43f5b31
+  lines_digest: e1c794bdb2736aba823158ac95133473c31838bb3a44e919866ca4a9b3f931d4
+  occurrence_time: '{{slice (daysAgo 200) 0 10}}T{{slice (daysAgo 200) 11 19}}Z'
+  currency: USD
 # InRazedAll: its order fact identities rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{now}}'

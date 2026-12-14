@@ -80,6 +80,11 @@ func Fingerprint(v string) predicate.OrderFactIdentity {
 	return predicate.OrderFactIdentity(sql.FieldEQ(FieldFingerprint, v))
 }
 
+// LinesDigest applies equality check predicate on the "lines_digest" field. It's identical to LinesDigestEQ.
+func LinesDigest(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldEQ(FieldLinesDigest, v))
+}
+
 // Currency applies equality check predicate on the "currency" field. It's identical to CurrencyEQ.
 func Currency(v string) predicate.OrderFactIdentity {
 	return predicate.OrderFactIdentity(sql.FieldEQ(FieldCurrency, v))
@@ -318,6 +323,81 @@ func FingerprintEqualFold(v string) predicate.OrderFactIdentity {
 // FingerprintContainsFold applies the ContainsFold predicate on the "fingerprint" field.
 func FingerprintContainsFold(v string) predicate.OrderFactIdentity {
 	return predicate.OrderFactIdentity(sql.FieldContainsFold(FieldFingerprint, v))
+}
+
+// LinesDigestEQ applies the EQ predicate on the "lines_digest" field.
+func LinesDigestEQ(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldEQ(FieldLinesDigest, v))
+}
+
+// LinesDigestNEQ applies the NEQ predicate on the "lines_digest" field.
+func LinesDigestNEQ(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldNEQ(FieldLinesDigest, v))
+}
+
+// LinesDigestIn applies the In predicate on the "lines_digest" field.
+func LinesDigestIn(vs ...string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldIn(FieldLinesDigest, vs...))
+}
+
+// LinesDigestNotIn applies the NotIn predicate on the "lines_digest" field.
+func LinesDigestNotIn(vs ...string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldNotIn(FieldLinesDigest, vs...))
+}
+
+// LinesDigestGT applies the GT predicate on the "lines_digest" field.
+func LinesDigestGT(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldGT(FieldLinesDigest, v))
+}
+
+// LinesDigestGTE applies the GTE predicate on the "lines_digest" field.
+func LinesDigestGTE(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldGTE(FieldLinesDigest, v))
+}
+
+// LinesDigestLT applies the LT predicate on the "lines_digest" field.
+func LinesDigestLT(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldLT(FieldLinesDigest, v))
+}
+
+// LinesDigestLTE applies the LTE predicate on the "lines_digest" field.
+func LinesDigestLTE(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldLTE(FieldLinesDigest, v))
+}
+
+// LinesDigestContains applies the Contains predicate on the "lines_digest" field.
+func LinesDigestContains(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldContains(FieldLinesDigest, v))
+}
+
+// LinesDigestHasPrefix applies the HasPrefix predicate on the "lines_digest" field.
+func LinesDigestHasPrefix(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldHasPrefix(FieldLinesDigest, v))
+}
+
+// LinesDigestHasSuffix applies the HasSuffix predicate on the "lines_digest" field.
+func LinesDigestHasSuffix(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldHasSuffix(FieldLinesDigest, v))
+}
+
+// LinesDigestIsNil applies the IsNil predicate on the "lines_digest" field.
+func LinesDigestIsNil() predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldIsNull(FieldLinesDigest))
+}
+
+// LinesDigestNotNil applies the NotNil predicate on the "lines_digest" field.
+func LinesDigestNotNil() predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldNotNull(FieldLinesDigest))
+}
+
+// LinesDigestEqualFold applies the EqualFold predicate on the "lines_digest" field.
+func LinesDigestEqualFold(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldEqualFold(FieldLinesDigest, v))
+}
+
+// LinesDigestContainsFold applies the ContainsFold predicate on the "lines_digest" field.
+func LinesDigestContainsFold(v string) predicate.OrderFactIdentity {
+	return predicate.OrderFactIdentity(sql.FieldContainsFold(FieldLinesDigest, v))
 }
 
 // CurrencyEQ applies the EQ predicate on the "currency" field.
