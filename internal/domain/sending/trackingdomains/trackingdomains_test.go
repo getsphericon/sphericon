@@ -597,7 +597,10 @@ func TestARetiredHostWhoseCnameLeftGoes(t *testing.T) {
 func TestDueIsEveryVerifiedHostInAnyRole(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	due, err := module(t, env, nil, nil).Due(t.Context(), 100)
+	// The limit takes every domain the fixtures hold, so only the selection decides.
+	all, err := env.Unscoped.TrackingDomain.Query().Count(t.Context())
+	require.NoError(t, err)
+	due, err := module(t, env, nil, nil).Due(t.Context(), all)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.TrackingDomain, _ int) int64 { return d.ID })
 	assert.Contains(t, ids, int64(fixtures.TrackingDomainServingID))
