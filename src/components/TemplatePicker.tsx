@@ -20,8 +20,9 @@ interface TemplatePickerProps {
   onCopied: (template: SiteEmailTemplateResource) => void
 }
 
-// The menu a message on email starts from a Template with, for every place that writes one. It
-// reads the Workspace's Templates when it mounts (in a dialog, once the dialog opens) and shows
+// The menu a message on email starts from a Template with, for every place that writes one. A
+// message copies only marketing Templates (ADR 0255): a transactional one is never offered. It
+// reads the Workspace's marketing Templates when it mounts (in a dialog, once the dialog opens) and shows
 // nothing while there are none. A pick reads the Template as it is stored now and hands it to
 // `onCopied`: a copy, never a reference (ADR 0003), so editing the Template afterwards changes
 // nothing in the message. It replaces what is written, so a message that has content asks first.
@@ -35,7 +36,7 @@ export function TemplatePicker({ written, onCopied }: TemplatePickerProps) {
     useQuery(
       siteTemplatesListOptions({
         path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteTemplatesListQuery) },
+        query: { pageSize: maxPageSize(zSiteTemplatesListQuery), purpose: ['marketing'] },
       }),
     ).data?.items ?? []
 

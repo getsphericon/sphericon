@@ -140,7 +140,14 @@ function serve({
     handleSiteSegmentsList(() =>
       HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
-    handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
+    // The server lists the purposes the request names, every purpose when it names none.
+    handleSiteTemplatesList(({ request }) => {
+      const purposes = new URL(request.url).searchParams.getAll('purpose')
+      const listed = templates.filter(
+        (tpl) => purposes.length === 0 || purposes.includes(tpl.purpose),
+      )
+      return HttpResponse.json(page(listed))
+    }),
     // A Template is copied as it is stored when it is picked (ADR 0003).
     handleSiteTemplatesGet(({ params }) =>
       HttpResponse.json(templates.find((tpl) => tpl.id === params.id)),
@@ -203,6 +210,17 @@ test('a template replaces a written message once confirmed, and keeps a typed su
   await expect
     .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
     .toHaveValue('My subject')
+})
+
+// A Broadcast copies only marketing Templates (ADR 0255): a transactional one is not offered.
+test('the template picker offers the marketing templates and not the transactional ones', async () => {
+  const receipt = emailTemplate({ id: testId(4), name: 'Receipt', purpose: 'transactional' })
+  serve({ templates: [WELCOME, receipt] })
+  const screen = await openEditor()
+
+  await screen.getByRole('button', { name: 'Start from template' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Welcome' })).toBeVisible()
+  expect(screen.getByRole('menuitem', { name: 'Receipt' }).query()).toBeNull()
 })
 
 test('the template picker is hidden when the workspace has no templates', async () => {

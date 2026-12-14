@@ -6,7 +6,7 @@ import { EmailContentFields, PreviewTextField } from '../../components/EmailCont
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import type { BrandKitResource } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateTemplateInput } from '../../generated/site/zod.gen.ts'
+import { zSiteUpdateTemplateInput, zTemplatePurpose } from '../../generated/site/zod.gen.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE, brandStyle } from '../../utils/messageStyle.ts'
 
@@ -16,24 +16,36 @@ import { BLANK_STYLE, brandStyle } from '../../utils/messageStyle.ts'
 // authors, the warnings, the revision, the timestamps, the rendered body) and the server ignores
 // them. Each field the form edits is in every read, so the form holds all of them, where an update
 // may leave one out.
-export const templateUpdate = zSiteUpdateTemplateInput.required({
-  name: true,
-  subject: true,
-  previewText: true,
-  style: true,
-  doc: true,
-})
+export const templateUpdate = zSiteUpdateTemplateInput
+  .required({
+    name: true,
+    subject: true,
+    previewText: true,
+    style: true,
+    doc: true,
+  })
+  // The purpose is chosen when the Template is created and never changed (ADR 0255): the update
+  // takes it as read and ignores it.
+  .extend({ purpose: zTemplatePurpose })
 export type TemplateValues = z.input<typeof templateUpdate>
 
 // A new Template: a blank name, subject and preview text, the Brand kit's style (ADR 0218), copied
 // into it as it is authored, and no document yet, which the editor makes once the message is
 // written in it.
 export function blankTemplate(kit: BrandKitResource): TemplateValues {
-  return { name: '', subject: '', previewText: '', style: brandStyle(kit), doc: null }
+  return {
+    name: '',
+    purpose: 'marketing',
+    subject: '',
+    previewText: '',
+    style: brandStyle(kit),
+    doc: null,
+  }
 }
 
 const noValues: TemplateValues = {
   name: '',
+  purpose: 'marketing',
   subject: '',
   previewText: '',
   style: BLANK_STYLE,

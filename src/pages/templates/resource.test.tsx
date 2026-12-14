@@ -87,7 +87,16 @@ test('creating a template sends the form as it is, refreshes the list and opens 
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ name: 'Welcome', subject: 'Hi', previewText: '', style: DEFAULT_STYLE, doc: null }])
+    .toEqual([
+      {
+        name: 'Welcome',
+        purpose: 'marketing',
+        subject: 'Hi',
+        previewText: '',
+        style: DEFAULT_STYLE,
+        doc: null,
+      },
+    ])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
   await expectAccessible()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
@@ -96,6 +105,25 @@ test('creating a template sends the form as it is, refreshes the list and opens 
     .toBe(
       routeMount(templatesEditRoute, { workspaceId: '101', templateId: testId(42) }).initialPath,
     )
+})
+
+// The purpose is chosen when the Template is made (ADR 0255) and goes in the create as chosen.
+test('a template is created with the purpose chosen', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
+    handleSiteTemplatesCreate(recording(bodies, { id: testId(43), name: 'Receipt' }, 201)),
+    handleSiteTemplatesList({ body: page([]) }),
+  )
+
+  const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Receipt')
+  await screen.getByRole('radio', { name: 'Transactional' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([expect.objectContaining({ name: 'Receipt', purpose: 'transactional' })])
 })
 
 // A blank name is the server's to refuse (it trims a name first): its message shows under the field.
@@ -118,7 +146,14 @@ test('a blank name is refused under its field, and nothing is created', async ()
     .element(screen.getByLabelText('Name', { exact: false }))
     .toHaveAttribute('aria-invalid', 'true')
   expect(bodies).toEqual([
-    { name: '  ', subject: '', previewText: '', style: DEFAULT_STYLE, doc: null },
+    {
+      name: '  ',
+      purpose: 'marketing',
+      subject: '',
+      previewText: '',
+      style: DEFAULT_STYLE,
+      doc: null,
+    },
   ])
   expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)
 })

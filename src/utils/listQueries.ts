@@ -24,6 +24,7 @@ import type {
   SiteEventsListData,
   SiteLiveEventsListData,
   SiteRuleFiringsListData,
+  SiteTemplatesListData,
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
 import { zSiteTagsListQuery } from '../generated/site/zod.gen.ts'
@@ -226,10 +227,17 @@ export const tagSuggestionsQuery = (workspaceId: string) =>
     query: { pageSize: maxPageSize(zSiteTagsListQuery) },
   })
 
-export const templatesListQuery = (workspaceId: string, search: TextSearch) =>
+export const templatesListQuery = (
+  workspaceId: string,
+  search: TextSearch & Filters<Pick<Query<SiteTemplatesListData>, 'purpose'>>,
+) =>
   siteTemplatesListOptions({
     path: { workspaceId },
-    query: { ...paging(search), ...searched(search) },
+    query: {
+      ...paging(search),
+      ...searched(search),
+      ...(search.purpose && { purpose: search.purpose }),
+    },
   })
 
 export const transactionalEmailsListQuery = (

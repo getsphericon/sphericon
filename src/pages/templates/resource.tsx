@@ -1,4 +1,4 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Badge, Button, Group, Radio, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -21,6 +21,7 @@ import {
   siteTemplatesGetOptions,
   siteTemplatesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zTemplatePurpose } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -78,6 +79,26 @@ function TemplateCreate() {
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
+          {/* Chosen here once: a Template keeps its purpose (ADR 0255). */}
+          <form.AppField name="purpose">
+            {(field) => (
+              <field.RadioGroupField
+                label={t(($) => $.templates.purposeLabel)}
+                description={t(($) => $.templates.purposeDescription)}
+                withAsterisk
+              >
+                <Stack gap="xs">
+                  {zTemplatePurpose.options.map((purpose) => (
+                    <Radio
+                      key={purpose}
+                      value={purpose}
+                      label={t(($) => $.templates.purposes[purpose])}
+                    />
+                  ))}
+                </Stack>
+              </field.RadioGroupField>
+            )}
+          </form.AppField>
           <TemplateFields form={form} />
           <TemplateButtons workspaceId={workspaceId} pending={mutation.isPending} />
         </Stack>
@@ -136,7 +157,11 @@ function TemplateEdit() {
   return (
     <Stack>
       {/* The header names the Template and what it is (docs/standards/ui.md, "Page header"). */}
-      <PageHeader title={data.name} kind={kind} />
+      <PageHeader
+        title={data.name}
+        kind={kind}
+        rightSection={<Badge variant="light">{t(($) => $.templates.purposes[data.purpose])}</Badge>}
+      />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <TemplateFields form={form} />

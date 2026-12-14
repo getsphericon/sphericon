@@ -1,5 +1,5 @@
 import { Menu, Stack } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconPencil, IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { siteTemplatesDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
+import { zTemplatePurpose } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
@@ -44,6 +45,15 @@ export function TemplatesListPage() {
         collection={t(($) => $.nav.templates)}
         pageHeader={{
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchNameSubject)} />,
+          toolbar: (
+            <DataGrid.SelectFilter
+              column="purpose"
+              data={zTemplatePurpose.options.map((value) => ({
+                value,
+                label: t(($) => $.templates.purposes[value]),
+              }))}
+            />
+          ),
           add: (
             <AddButtonLink
               label={t(($) => $.templates.addTemplate)}
@@ -68,6 +78,12 @@ export function TemplatesListPage() {
             cell: ({ row: { original: record } }) => (
               <RowLink link={templateEditor(record)}>{record.name}</RowLink>
             ),
+          },
+          {
+            accessorKey: 'purpose',
+            header: t(($) => $.templates.purposeLabel),
+            filterFn: selectFilterFn,
+            cell: ({ row: { original: record } }) => t(($) => $.templates.purposes[record.purpose]),
           },
           {
             accessorKey: 'subject',

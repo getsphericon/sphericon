@@ -356,6 +356,7 @@ export function emailTemplate(
   return {
     id: testId(7),
     name: 'Welcome',
+    purpose: 'marketing',
     subject: 'Hi',
     previewText: '',
     style: DEFAULT_STYLE,

@@ -52,6 +52,7 @@ export default defineConfig({
       'setupChecklist.steps.*.action',
       'signin.errors.*',
       'suppressions.reasons.*',
+      'templates.purposes.*',
       'usedByKind.*',
     ],
   },

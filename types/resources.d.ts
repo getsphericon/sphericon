@@ -3893,6 +3893,12 @@ export default interface Resources {
       "editTitle": "Edit template",
       "nameLabel": "Name",
       "noRecords": "No templates yet",
+      "purposeDescription": "What the template is for. It cannot be changed afterwards.",
+      "purposeLabel": "Purpose",
+      "purposes": {
+        "marketing": "Marketing",
+        "transactional": "Transactional"
+      },
       "subjectLabel": "Subject"
     },
     "theme": {
