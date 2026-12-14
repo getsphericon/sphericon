@@ -27774,7 +27774,7 @@
           },
           "deliveryState": {
             "type": "string",
-            "description": "`pending` (claimed, provider not yet answered), `sent`, `skipped` or `failed`"
+            "description": "The message's Outcome, never `pending`: a claim the provider has not answered is not in the stream until it has one (`sent`, `delivered`, `bounced`, `skipped`, `failed` or `unconfirmed`)"
           },
           "skippedReason": {
             "anyOf": [
@@ -28051,7 +28051,7 @@
             "description": "Last change timestamp: the cursor column and the version of the row"
           }
         },
-        "description": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
+        "description": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it, once it has an Outcome. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
       },
       "ExportRemovalRow": {
         "type": "object",

@@ -67067,7 +67067,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
+						"text": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it, once it has an Outcome. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
 					}
 				]
 			},
@@ -67459,12 +67459,16 @@
 					"comment": {
 						"summary": [
 							{
+								"kind": "text",
+								"text": "The message's Outcome, never "
+							},
+							{
 								"kind": "code",
 								"text": "`pending`"
 							},
 							{
 								"kind": "text",
-								"text": " (claimed, provider not yet answered), "
+								"text": ": a claim the provider has not answered is not in the stream until it has one ("
 							},
 							{
 								"kind": "code",
@@ -67476,7 +67480,31 @@
 							},
 							{
 								"kind": "code",
+								"text": "`delivered`"
+							},
+							{
+								"kind": "text",
+								"text": ", "
+							},
+							{
+								"kind": "code",
+								"text": "`bounced`"
+							},
+							{
+								"kind": "text",
+								"text": ", "
+							},
+							{
+								"kind": "code",
 								"text": "`skipped`"
+							},
+							{
+								"kind": "text",
+								"text": ", "
+							},
+							{
+								"kind": "code",
+								"text": "`failed`"
 							},
 							{
 								"kind": "text",
@@ -67484,7 +67512,11 @@
 							},
 							{
 								"kind": "code",
-								"text": "`failed`"
+								"text": "`unconfirmed`"
+							},
+							{
+								"kind": "text",
+								"text": ")"
 							}
 						]
 					},

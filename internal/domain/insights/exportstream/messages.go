@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -110,14 +111,16 @@ func versionNumber(m *ent.OutboundMessage) *int {
 	return &m.Edges.AutomationVersion.Version
 }
 
-// Messages serves a page of the Workspace's Outbound messages stream.
+// Messages serves a page of the Workspace's Outbound messages stream: the messages that have an
+// Outcome. A pending claim is not exported (ADR 0246), so one a Deferral, a Hold or a stopped source
+// deletes was never seen.
 func (st *Streams) Messages(ctx context.Context, s *ent.Scoped, token string, limit int) (Page, error) {
 	if !st.offered() {
 		return Page{}, ErrNotOffered
 	}
 	return Read(token, limit, func(after Cursor, n int) ([]MessageRow, error) {
 		rows, err := s.OutboundMessage().Query().
-			Where(predicate.OutboundMessage(Seek(after))).
+			Where(predicate.OutboundMessage(Seek(after)), outboundmessage.DeliveryStateNEQ(outboundmessage.DeliveryStatePending)).
 			WithAutomationVersion(func(q *ent.AutomationVersionQuery) {
 				q.Select(automationversion.FieldVersion)
 			}).

@@ -46,11 +46,12 @@ func TestExportMessagesReadsDeliveryMetadataWithoutContent(t *testing.T) {
 	assert.Nil(t, stranger["contactId"])
 }
 
-func TestExportMessagesDeliversADeliveryStateChangeAgain(t *testing.T) {
+// A pending claim is not in the stream (ADR 0246) and appears once it has an Outcome.
+func TestExportMessagesCarriesAMessageOnceItHasAnOutcome(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := exportClient(t, env, fixtures.GlobexID)
 	before := readExportMessages(t, c, "")
-	require.Equal(t, "pending", before.row(fixtures.OutboundMessageGlobexID)["deliveryState"])
+	require.Nil(t, before.row(fixtures.OutboundMessageGlobexID), "a pending claim is not exported")
 
 	// test writes: a change to a row after the export cursor was taken is the concurrent writer the cursor is tested against
 	require.NoError(t, env.DB.Scoped(fixtures.GlobexID).OutboundMessage().
@@ -60,8 +61,24 @@ func TestExportMessagesDeliversADeliveryStateChangeAgain(t *testing.T) {
 
 	after := readExportMessages(t, c, before.cursor)
 	changed := after.row(fixtures.OutboundMessageGlobexID)
-	require.NotNil(t, changed, "the changed row comes again from the cursor taken before")
+	require.NotNil(t, changed, "the message comes once it is sent")
 	assert.Equal(t, "sent", changed["deliveryState"])
+}
+
+// A claim a Deferral, a Hold or a stopped source deletes was never exported.
+func TestExportMessagesNeverCarryADeletedPendingClaim(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := exportClient(t, env, fixtures.GlobexID)
+	// test writes: the deletion of a pending claim is what dropClaim does
+	require.NoError(t, env.DB.Scoped(fixtures.GlobexID).OutboundMessage().
+		DeleteOneID(fixtures.OutboundMessageGlobexID).Exec(t.Context()))
+
+	page := readExportMessages(t, c, "")
+
+	assert.Nil(t, page.row(fixtures.OutboundMessageGlobexID))
+	for _, row := range page.rows {
+		assert.NotEqual(t, "pending", row["deliveryState"])
+	}
 }
 
 func TestExportMessagesDeliversAnErasedDestinationAnonymized(t *testing.T) {
@@ -106,8 +123,8 @@ func TestExportMessagesNeverReadsAnotherWorkspace(t *testing.T) {
 	globex := readExportMessages(t, exportClient(t, env, fixtures.GlobexID), "")
 	initech := readExportMessages(t, exportClient(t, env, fixtures.InitechID), "")
 
-	require.NotNil(t, globex.row(fixtures.OutboundMessageGlobexID))
-	assert.Nil(t, initech.row(fixtures.OutboundMessageGlobexID))
+	require.NotNil(t, globex.row(fixtures.OutboundMessageGlobexUsageID))
+	assert.Nil(t, initech.row(fixtures.OutboundMessageGlobexUsageID))
 	assert.Nil(t, globex.row(fixtures.OutboundMessageErasableBroadcastID))
 }
 
@@ -169,21 +186,16 @@ func TestExportMessagesCarryWhetherAMessageIsTracked(t *testing.T) {
 }
 
 // A message no render decided is not tracked and says so (ADR 0120): one skipped before its render,
-// and one still pending, have no moment of decision and read `tracked` false.
+// has no moment of decision and reads `tracked` false.
 func TestExportMessagesReadAMessageNoRenderDecidedAsNeither(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	acme := readExportMessages(t, exportClient(t, env, fixtures.AcmeID), "")
-	globex := readExportMessages(t, exportClient(t, env, fixtures.GlobexID), "")
 
 	skipped := acme.row(fixtures.OutboundMessageSkippedID)
-	pending := globex.row(fixtures.OutboundMessageGlobexID)
 	require.NotNil(t, skipped)
-	require.NotNil(t, pending)
 	assert.Nil(t, skipped["trackingDecidedAt"])
 	assert.Equal(t, false, skipped["tracked"])
-	assert.Nil(t, pending["trackingDecidedAt"])
-	assert.Equal(t, false, pending["tracked"])
 }
 
 // A refusal's reach-back withdraws the tracking of the Destination's message (ADR 0120), and the

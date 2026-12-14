@@ -7340,7 +7340,7 @@ export type ExportEventRow = {
 
 /**
  * One row of the Outbound messages stream: the delivery record of one send, whichever
- * surface asked for it. It carries provenance and outcome only, never a subject or a body.
+ * surface asked for it, once it has an Outcome. It carries provenance and outcome only, never a subject or a body.
  * A row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the
  * destination and the Contact, a withdrawal of its tracking).
  */
@@ -7362,7 +7362,7 @@ export type ExportMessageRow = {
    */
   destination: string | null;
   /**
-   * `pending` (claimed, provider not yet answered), `sent`, `skipped` or `failed`
+   * The message's Outcome, never `pending`: a claim the provider has not answered is not in the stream until it has one (`sent`, `delivered`, `bounced`, `skipped`, `failed` or `unconfirmed`)
    */
   deliveryState: string;
   /**
