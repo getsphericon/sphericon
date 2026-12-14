@@ -15,10 +15,13 @@ type Pick struct {
 	Title     string
 	Spec      bool
 	Open      int   // a spec's open sub-issues; 1 for a ticket
-	Startable []int // a spec's sub-issues with no open blocker; the ticket itself when it has none
-	Outside   []int // open blockers outside the spec (the ticket's own blockers)
-	Unlocks   int   // open tickets outside it that one of its tickets blocks directly
-	Taken     []int // open pull requests that close it: someone is on it already
+	Startable []int // a spec's ready-for-agent sub-issues with no open blocker; the ticket itself when it has none
+	// NeedsTriage is a spec's sub-issues with no open blocker that lack ready-for-agent: free, but
+	// not to be started until triaged.
+	NeedsTriage []int
+	Outside     []int // open blockers outside the spec (the ticket's own blockers)
+	Unlocks     int   // open tickets outside it that one of its tickets blocks directly
+	Taken       []int // open pull requests that close it: someone is on it already
 }
 
 // Frontier answers "what can be taken next": every spec and every standalone ready-for-agent
@@ -48,7 +51,11 @@ func Frontier(nodes []Node) []Pick {
 		outside, unlocked := map[int]bool{}, map[int]bool{}
 		for _, m := range members {
 			if len(byNumber[m].BlockedBy) == 0 {
-				p.Startable = append(p.Startable, m)
+				if slices.Contains(byNumber[m].Labels, "ready-for-agent") {
+					p.Startable = append(p.Startable, m)
+				} else {
+					p.NeedsTriage = append(p.NeedsTriage, m)
+				}
 			}
 			for _, b := range byNumber[m].BlockedBy {
 				if !inside[b] {
@@ -64,6 +71,7 @@ func Frontier(nodes []Node) []Pick {
 		p.Outside = slices.Sorted(maps.Keys(outside))
 		p.Unlocks = len(unlocked)
 		slices.Sort(p.Startable)
+		slices.Sort(p.NeedsTriage)
 		return p
 	}
 	var picks []Pick
@@ -103,6 +111,9 @@ func (p Pick) String() string {
 	fmt.Fprintf(&b, ", unlocks %d: %s", p.Unlocks, p.Title)
 	if p.Spec && len(p.Startable) > 0 {
 		fmt.Fprintf(&b, "\n  start with %s", refs(p.Startable))
+	}
+	if len(p.NeedsTriage) > 0 {
+		fmt.Fprintf(&b, "\n  needs triage: %s", refs(p.NeedsTriage))
 	}
 	if len(p.Outside) > 0 {
 		fmt.Fprintf(&b, "\n  waits for %s", refs(p.Outside))

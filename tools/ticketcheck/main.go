@@ -91,8 +91,9 @@ func newRoot() *cli.Command {
 					if err != nil {
 						return err
 					}
-					for _, p := range ticketcheck.Frontier(nodes) {
-						fmt.Println(p)
+					picks := ticketcheck.Frontier(nodes)
+					for i := range picks {
+						fmt.Println(picks[i])
 					}
 					return nil
 				},
