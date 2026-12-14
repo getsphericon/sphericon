@@ -6889,6 +6889,12 @@ const (
 	CustomFieldTokyoTrialEndsKey = "trial_ends"
 	// CustomFieldTokyoTrialEndsName is from fixtures/custom_fields.
 	CustomFieldTokyoTrialEndsName = "trial_ends"
+	// CustomFieldWonkaActiveID is from fixtures/custom_fields.
+	CustomFieldWonkaActiveID = 5573
+	// CustomFieldWonkaActiveKey is from fixtures/custom_fields.
+	CustomFieldWonkaActiveKey = "active"
+	// CustomFieldWonkaActiveName is from fixtures/custom_fields.
+	CustomFieldWonkaActiveName = "Active"
 	// CustomFieldWonkaPlanID is from fixtures/custom_fields.
 	CustomFieldWonkaPlanID = 5572
 	// CustomFieldWonkaPlanKey is from fixtures/custom_fields.

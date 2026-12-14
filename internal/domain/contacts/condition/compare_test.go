@@ -3,6 +3,7 @@ package condition_test
 import (
 	"encoding/json"
 	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -19,6 +20,8 @@ import (
 const (
 	score  = fixtures.CustomFieldWonkaScoreKey
 	seenAt = fixtures.CustomFieldWonkaSeenAtKey
+	plan   = fixtures.CustomFieldWonkaPlanKey
+	active = fixtures.CustomFieldWonkaActiveKey
 )
 
 // Wonka's scores: Ten 10, NineAndAHalf 9.5, Zulu 1, Minus -2.5; Text holds "10", Flag true, Null
@@ -231,11 +234,12 @@ func TestEveryListedTestCompiles(t *testing.T) {
 	keys := map[customfield.Type]string{
 		customfield.TypeString:   fixtures.CustomFieldWonkaPlanKey,
 		customfield.TypeNumber:   score,
+		customfield.TypeBool:     active,
 		customfield.TypeDatetime: seenAt,
 	}
 
 	for typ, key := range keys {
-		for _, test := range listedTests(condition.CustomFieldTests(typ)) {
+		for _, test := range listedTests(typ, condition.CustomFieldTests(typ)) {
 			_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(key, test)))
 			require.NoError(t, err, "%v on %s", test, typ)
 		}
@@ -243,10 +247,14 @@ func TestEveryListedTestCompiles(t *testing.T) {
 }
 
 // listedTests is a test of every operator the listing names, and withinLast when it takes it.
-func listedTests(tests condition.Tests) []leaf {
+func listedTests(typ customfield.Type, tests condition.Tests) []leaf {
 	var out []leaf
+	operand := map[customfield.Type]string{customfield.TypeBool: "true"}[typ]
+	if operand == "" {
+		operand = "1"
+	}
 	for _, op := range tests.Text {
-		out = append(out, text(string(op), "x"))
+		out = append(out, text(string(op), operand))
 	}
 	for _, op := range tests.Number {
 		out = append(out, number(string(op), 1))
@@ -261,4 +269,78 @@ func listedTests(tests condition.Tests) []leaf {
 		out = append(out, withinLast(7))
 	}
 	return out
+}
+
+// Wonka's score is 10 (Ten), 9.5, -2.5, 1.0 (Zulu, a number written with a fraction), "10" (Text),
+// true (Flag), null, [10] (List) or missing (None, Offset); active is true (Ten), false (Nine),
+// "true" (Text), 1 (Flag), null, [true] (List) or missing; plan is "pro" (Ten), "free" (Nine),
+// "Pro" (Zulu), 10 (Text), true (Flag), null, ["pro","beta"] (List) or missing (ADR 0247).
+func TestCustomFieldTestsReadTheOperandAsTheFieldsType(t *testing.T) {
+	env := testhelper.Setup(t)
+	const ten, nine, minus, zulu = fixtures.WonkaTenEmail, fixtures.WonkaNineAndAHalfEmail, fixtures.WonkaMinusEmail, fixtures.WonkaZuluEmail
+	const textual, flag, null, list = fixtures.WonkaTextEmail, fixtures.WonkaFlagEmail, fixtures.WonkaNullEmail, fixtures.WonkaListEmail
+	const none, offset = fixtures.WonkaNoneEmail, fixtures.WonkaOffsetEmail
+	match := func(l leaf) []string { return emailsIn(t, env, fixtures.WonkaID, segmentOf(l)) }
+	not := func(l leaf) []string {
+		return emailsIn(t, env, fixtures.WonkaID, conditiontree.Segment{Group: groupOf(conditiontree.And, true, l)})
+	}
+	everyoneBut := func(out ...string) []string {
+		all := []string{ten, nine, minus, zulu, textual, flag, null, list, none, offset}
+		var rest []string
+		for _, e := range all {
+			if !slices.Contains(out, e) {
+				rest = append(rest, e)
+			}
+		}
+		slices.Sort(rest)
+		return rest
+	}
+
+	// A number is a number however it is written, and a string is not one.
+	assert.Equal(t, []string{ten}, match(customField(score, text("eq", "10"))))
+	assert.Equal(t, []string{ten}, match(customField(score, text("eq", "10.0"))))
+	assert.Equal(t, []string{zulu}, match(customField(score, text("eq", "1"))))
+	assert.Equal(t, []string{minus, nine, zulu}, match(customField(score, text("neq", "10"))), "neq needs a number that differs")
+	assert.Equal(t, everyoneBut(ten), not(customField(score, text("eq", "10"))), "a negated eq holds for every Contact without that number")
+	assert.Equal(t, everyoneBut(minus, nine, zulu), not(customField(score, text("neq", "10"))))
+	assert.Equal(t, []string{minus, nine, ten, zulu}, match(customField(score, presence("set"))))
+	assert.Equal(t, everyoneBut(minus, nine, ten, zulu), not(customField(score, presence("set"))))
+
+	// A boolean is a JSON boolean, not the string "true" or 1.
+	assert.Equal(t, []string{ten}, match(customField(active, text("eq", "true"))))
+	assert.Equal(t, []string{nine}, match(customField(active, text("eq", "false"))))
+	assert.Equal(t, []string{nine}, match(customField(active, text("neq", "true"))))
+	assert.Equal(t, everyoneBut(ten), not(customField(active, text("eq", "true"))))
+	assert.Equal(t, []string{nine, ten}, match(customField(active, presence("set"))))
+
+	// A string is a JSON string; contains keeps the membership of a list.
+	assert.Equal(t, []string{ten}, match(customField(plan, text("eq", "pro"))))
+	assert.Equal(t, []string{nine, zulu}, match(customField(plan, text("neq", "pro"))))
+	assert.Equal(t, everyoneBut(ten), not(customField(plan, text("eq", "pro"))))
+	assert.Equal(t, []string{list, ten}, match(customField(plan, text("contains", "pro"))))
+	assert.Equal(t, []string{list}, match(customField(plan, text("contains", "beta"))))
+	assert.Equal(t, []string{nine, ten, zulu}, match(customField(plan, presence("set"))))
+
+	// A datetime is set only as a string that reads as a moment, the same reading its moment tests
+	// have (Null's "2026-01-01 00:00:00" is a date-time without an offset to them).
+	assert.Equal(t, everyoneBut(textual, none), match(customField(seenAt, presence("set"))))
+}
+
+// An operand the field's type does not read is refused, naming the field.
+func TestCompileRefusesAnOperandTheCustomFieldTypeDoesNotRead(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	for name, l := range map[string]leaf{
+		"text on a number":        customField(score, text("eq", "ten")),
+		"not a number on neq":     customField(score, text("neq", "NaN")),
+		"infinity on a number":    customField(score, text("eq", "Inf")),
+		"empty on a number":       customField(score, text("eq", "")),
+		"yes on a boolean":        customField(active, text("eq", "yes")),
+		"1 on a boolean":          customField(active, text("neq", "1")),
+	} {
+		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(l))
+		require.ErrorIs(t, err, condition.ErrInvalid, name)
+	}
+	_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(score, text("eq", "ten"))))
+	assert.ErrorContains(t, err, `custom field "score"`)
 }
