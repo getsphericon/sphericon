@@ -85,14 +85,6 @@ func (_c *InstanceStateCreate) SetTelemetryEnabled(v bool) *InstanceStateCreate 
 	return _c
 }
 
-// SetNillableTelemetryEnabled sets the "telemetry_enabled" field if the given value is not nil.
-func (_c *InstanceStateCreate) SetNillableTelemetryEnabled(v *bool) *InstanceStateCreate {
-	if v != nil {
-		_c.SetTelemetryEnabled(*v)
-	}
-	return _c
-}
-
 // SetNoticeAcknowledgedAt sets the "notice_acknowledged_at" field.
 func (_c *InstanceStateCreate) SetNoticeAcknowledgedAt(v time.Time) *InstanceStateCreate {
 	_c.mutation.SetNoticeAcknowledgedAt(v)
@@ -206,10 +198,6 @@ func (_c *InstanceStateCreate) defaults() {
 	if _, ok := _c.mutation.InstanceID(); !ok {
 		v := instancestate.DefaultInstanceID()
 		_c.mutation.SetInstanceID(v)
-	}
-	if _, ok := _c.mutation.TelemetryEnabled(); !ok {
-		v := instancestate.DefaultTelemetryEnabled
-		_c.mutation.SetTelemetryEnabled(v)
 	}
 }
 

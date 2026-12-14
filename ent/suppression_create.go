@@ -65,14 +65,6 @@ func (_c *SuppressionCreate) SetChannel(v channels.Channel) *SuppressionCreate {
 	return _c
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_c *SuppressionCreate) SetNillableChannel(v *channels.Channel) *SuppressionCreate {
-	if v != nil {
-		_c.SetChannel(*v)
-	}
-	return _c
-}
-
 // SetDestination sets the "destination" field.
 func (_c *SuppressionCreate) SetDestination(v string) *SuppressionCreate {
 	_c.mutation.SetDestination(v)
@@ -82,14 +74,6 @@ func (_c *SuppressionCreate) SetDestination(v string) *SuppressionCreate {
 // SetReason sets the "reason" field.
 func (_c *SuppressionCreate) SetReason(v suppression.Reason) *SuppressionCreate {
 	_c.mutation.SetReason(v)
-	return _c
-}
-
-// SetNillableReason sets the "reason" field if the given value is not nil.
-func (_c *SuppressionCreate) SetNillableReason(v *suppression.Reason) *SuppressionCreate {
-	if v != nil {
-		_c.SetReason(*v)
-	}
 	return _c
 }
 
@@ -179,14 +163,6 @@ func (_c *SuppressionCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := suppression.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.Channel(); !ok {
-		v := suppression.DefaultChannel
-		_c.mutation.SetChannel(v)
-	}
-	if _, ok := _c.mutation.Reason(); !ok {
-		v := suppression.DefaultReason
-		_c.mutation.SetReason(v)
 	}
 }
 

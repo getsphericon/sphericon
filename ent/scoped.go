@@ -1122,16 +1122,6 @@ func (x *ApiTokenScopedCreate) SetAPIVersion(v apiversion.Version) *ApiTokenScop
 
 const RoleOf_ApiTokenScopedCreate_SetAPIVersion = RoleStep
 
-// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
-func (x *ApiTokenScopedCreate) SetNillableAPIVersion(v *apiversion.Version) *ApiTokenScopedCreate {
-	if v != nil {
-		x.SetAPIVersion(*v)
-	}
-	return x
-}
-
-const RoleOf_ApiTokenScopedCreate_SetNillableAPIVersion = RoleStep
-
 // SetExpiresAt sets the "expires_at" field.
 func (x *ApiTokenScopedCreate) SetExpiresAt(v time.Time) *ApiTokenScopedCreate {
 	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetExpiresAt(v) })
@@ -4621,16 +4611,6 @@ func (x *AutomationScopedCreate) SetActivityState(v automation.ActivityState) *A
 
 const RoleOf_AutomationScopedCreate_SetActivityState = RoleStep
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *AutomationScopedCreate) SetNillableActivityState(v *automation.ActivityState) *AutomationScopedCreate {
-	if v != nil {
-		x.SetActivityState(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationScopedCreate_SetNillableActivityState = RoleStep
-
 // SetActivatedAt sets the "activated_at" field.
 func (x *AutomationScopedCreate) SetActivatedAt(v time.Time) *AutomationScopedCreate {
 	x.set = append(x.set, func(b *AutomationCreate) { b.SetActivatedAt(v) })
@@ -8058,16 +8038,6 @@ func (x *AutomationRunScopedCreate) SetProgressState(v automationrun.ProgressSta
 }
 
 const RoleOf_AutomationRunScopedCreate_SetProgressState = RoleStep
-
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *AutomationRunScopedCreate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunScopedCreate {
-	if v != nil {
-		x.SetProgressState(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationRunScopedCreate_SetNillableProgressState = RoleStep
 
 // SetBeganAt sets the "began_at" field.
 func (x *AutomationRunScopedCreate) SetBeganAt(v time.Time) *AutomationRunScopedCreate {
@@ -12057,16 +12027,6 @@ func (x *AutomationVersionScopedCreate) SetPublicationState(v automationversion.
 
 const RoleOf_AutomationVersionScopedCreate_SetPublicationState = RoleStep
 
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *AutomationVersionScopedCreate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionScopedCreate {
-	if v != nil {
-		x.SetPublicationState(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationVersionScopedCreate_SetNillablePublicationState = RoleStep
-
 // SetSteps sets the "steps" field.
 func (x *AutomationVersionScopedCreate) SetSteps(v automationstep.Path) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetSteps(v) })
@@ -12123,16 +12083,6 @@ func (x *AutomationVersionScopedCreate) SetEntryPolicy(v automationversion.Entry
 
 const RoleOf_AutomationVersionScopedCreate_SetEntryPolicy = RoleStep
 
-// SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (x *AutomationVersionScopedCreate) SetNillableEntryPolicy(v *automationversion.EntryPolicy) *AutomationVersionScopedCreate {
-	if v != nil {
-		x.SetEntryPolicy(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationVersionScopedCreate_SetNillableEntryPolicy = RoleStep
-
 // SetCooldownSeconds sets the "cooldown_seconds" field.
 func (x *AutomationVersionScopedCreate) SetCooldownSeconds(v int) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetCooldownSeconds(v) })
@@ -12140,16 +12090,6 @@ func (x *AutomationVersionScopedCreate) SetCooldownSeconds(v int) *AutomationVer
 }
 
 const RoleOf_AutomationVersionScopedCreate_SetCooldownSeconds = RoleStep
-
-// SetNillableCooldownSeconds sets the "cooldown_seconds" field if the given value is not nil.
-func (x *AutomationVersionScopedCreate) SetNillableCooldownSeconds(v *int) *AutomationVersionScopedCreate {
-	if v != nil {
-		x.SetCooldownSeconds(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationVersionScopedCreate_SetNillableCooldownSeconds = RoleStep
 
 // SetEnrollmentKey sets the "enrollment_key" field.
 func (x *AutomationVersionScopedCreate) SetEnrollmentKey(v string) *AutomationVersionScopedCreate {
@@ -16093,16 +16033,6 @@ func (x *BroadcastScopedCreate) SetLinkPreview(v bool) *BroadcastScopedCreate {
 
 const RoleOf_BroadcastScopedCreate_SetLinkPreview = RoleStep
 
-// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
-func (x *BroadcastScopedCreate) SetNillableLinkPreview(v *bool) *BroadcastScopedCreate {
-	if v != nil {
-		x.SetLinkPreview(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastScopedCreate_SetNillableLinkPreview = RoleStep
-
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (x *BroadcastScopedCreate) SetUnsubscribeButton(v string) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetUnsubscribeButton(v) })
@@ -16128,16 +16058,6 @@ func (x *BroadcastScopedCreate) SetLinkTracking(v bool) *BroadcastScopedCreate {
 }
 
 const RoleOf_BroadcastScopedCreate_SetLinkTracking = RoleStep
-
-// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
-func (x *BroadcastScopedCreate) SetNillableLinkTracking(v *bool) *BroadcastScopedCreate {
-	if v != nil {
-		x.SetLinkTracking(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastScopedCreate_SetNillableLinkTracking = RoleStep
 
 // SetBody sets the "body" field.
 func (x *BroadcastScopedCreate) SetBody(v string) *BroadcastScopedCreate {
@@ -16216,16 +16136,6 @@ func (x *BroadcastScopedCreate) SetSendState(v broadcast.SendState) *BroadcastSc
 }
 
 const RoleOf_BroadcastScopedCreate_SetSendState = RoleStep
-
-// SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (x *BroadcastScopedCreate) SetNillableSendState(v *broadcast.SendState) *BroadcastScopedCreate {
-	if v != nil {
-		x.SetSendState(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastScopedCreate_SetNillableSendState = RoleStep
 
 // SetScheduledAt sets the "scheduled_at" field.
 func (x *BroadcastScopedCreate) SetScheduledAt(v time.Time) *BroadcastScopedCreate {
@@ -22526,16 +22436,6 @@ func (x *ConfirmationScopedCreate) SetChannel(v channels.Channel) *ConfirmationS
 
 const RoleOf_ConfirmationScopedCreate_SetChannel = RoleStep
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (x *ConfirmationScopedCreate) SetNillableChannel(v *channels.Channel) *ConfirmationScopedCreate {
-	if v != nil {
-		x.SetChannel(*v)
-	}
-	return x
-}
-
-const RoleOf_ConfirmationScopedCreate_SetNillableChannel = RoleStep
-
 // SetDestination sets the "destination" field.
 func (x *ConfirmationScopedCreate) SetDestination(v string) *ConfirmationScopedCreate {
 	x.set = append(x.set, func(b *ConfirmationCreate) { b.SetDestination(v) })
@@ -28310,16 +28210,6 @@ func (x *ContactImportScopedCreate) SetProgressState(v contactimport.ProgressSta
 
 const RoleOf_ContactImportScopedCreate_SetProgressState = RoleStep
 
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *ContactImportScopedCreate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportScopedCreate {
-	if v != nil {
-		x.SetProgressState(*v)
-	}
-	return x
-}
-
-const RoleOf_ContactImportScopedCreate_SetNillableProgressState = RoleStep
-
 // SetDelimiter sets the "delimiter" field.
 func (x *ContactImportScopedCreate) SetDelimiter(v contactimport.Delimiter) *ContactImportScopedCreate {
 	x.set = append(x.set, func(b *ContactImportCreate) { b.SetDelimiter(v) })
@@ -32665,16 +32555,6 @@ func (x *CustomFieldScopedCreate) SetType(v customfield.Type) *CustomFieldScoped
 }
 
 const RoleOf_CustomFieldScopedCreate_SetType = RoleStep
-
-// SetNillableType sets the "type" field if the given value is not nil.
-func (x *CustomFieldScopedCreate) SetNillableType(v *customfield.Type) *CustomFieldScopedCreate {
-	if v != nil {
-		x.SetType(*v)
-	}
-	return x
-}
-
-const RoleOf_CustomFieldScopedCreate_SetNillableType = RoleStep
 
 const (
 	TypeOf_CustomFieldScopedCreate                        = TypeScopedCreate
@@ -48188,16 +48068,6 @@ func (x *IntegrationScopedCreate) SetEnabled(v bool) *IntegrationScopedCreate {
 
 const RoleOf_IntegrationScopedCreate_SetEnabled = RoleStep
 
-// SetNillableEnabled sets the "enabled" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillableEnabled(v *bool) *IntegrationScopedCreate {
-	if v != nil {
-		x.SetEnabled(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillableEnabled = RoleStep
-
 // SetIsDefault sets the "is_default" field.
 func (x *IntegrationScopedCreate) SetIsDefault(v bool) *IntegrationScopedCreate {
 	x.set = append(x.set, func(b *IntegrationCreate) { b.SetIsDefault(v) })
@@ -59663,16 +59533,6 @@ func (x *OutboundMessageScopedCreate) SetDeliveryState(v outboundmessage.Deliver
 
 const RoleOf_OutboundMessageScopedCreate_SetDeliveryState = RoleStep
 
-// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (x *OutboundMessageScopedCreate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageScopedCreate {
-	if v != nil {
-		x.SetDeliveryState(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedCreate_SetNillableDeliveryState = RoleStep
-
 // SetSkippedReason sets the "skipped_reason" field.
 func (x *OutboundMessageScopedCreate) SetSkippedReason(v skipreason.Reason) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetSkippedReason(v) })
@@ -65679,16 +65539,6 @@ func (x *RuleScopedCreate) SetActivityState(v rule.ActivityState) *RuleScopedCre
 
 const RoleOf_RuleScopedCreate_SetActivityState = RoleStep
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *RuleScopedCreate) SetNillableActivityState(v *rule.ActivityState) *RuleScopedCreate {
-	if v != nil {
-		x.SetActivityState(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleScopedCreate_SetNillableActivityState = RoleStep
-
 // SetActivatedAt sets the "activated_at" field.
 func (x *RuleScopedCreate) SetActivatedAt(v time.Time) *RuleScopedCreate {
 	x.set = append(x.set, func(b *RuleCreate) { b.SetActivatedAt(v) })
@@ -69194,16 +69044,6 @@ func (x *RuleVersionScopedCreate) SetPublicationState(v ruleversion.PublicationS
 }
 
 const RoleOf_RuleVersionScopedCreate_SetPublicationState = RoleStep
-
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *RuleVersionScopedCreate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionScopedCreate {
-	if v != nil {
-		x.SetPublicationState(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleVersionScopedCreate_SetNillablePublicationState = RoleStep
 
 // SetCondition sets the "condition" field.
 func (x *RuleVersionScopedCreate) SetCondition(v conditiontree.Rule) *RuleVersionScopedCreate {
@@ -78979,16 +78819,6 @@ func (x *SuppressionScopedCreate) SetChannel(v channels.Channel) *SuppressionSco
 
 const RoleOf_SuppressionScopedCreate_SetChannel = RoleStep
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (x *SuppressionScopedCreate) SetNillableChannel(v *channels.Channel) *SuppressionScopedCreate {
-	if v != nil {
-		x.SetChannel(*v)
-	}
-	return x
-}
-
-const RoleOf_SuppressionScopedCreate_SetNillableChannel = RoleStep
-
 // SetDestination sets the "destination" field.
 func (x *SuppressionScopedCreate) SetDestination(v string) *SuppressionScopedCreate {
 	x.set = append(x.set, func(b *SuppressionCreate) { b.SetDestination(v) })
@@ -79004,16 +78834,6 @@ func (x *SuppressionScopedCreate) SetReason(v suppression.Reason) *SuppressionSc
 }
 
 const RoleOf_SuppressionScopedCreate_SetReason = RoleStep
-
-// SetNillableReason sets the "reason" field if the given value is not nil.
-func (x *SuppressionScopedCreate) SetNillableReason(v *suppression.Reason) *SuppressionScopedCreate {
-	if v != nil {
-		x.SetReason(*v)
-	}
-	return x
-}
-
-const RoleOf_SuppressionScopedCreate_SetNillableReason = RoleStep
 
 // SetContactID sets the "contact_id" field.
 func (x *SuppressionScopedCreate) SetContactID(v int64) *SuppressionScopedCreate {
@@ -83520,16 +83340,6 @@ func (x *TrackingDomainScopedCreate) SetServingState(v trackingdomain.ServingSta
 
 const RoleOf_TrackingDomainScopedCreate_SetServingState = RoleStep
 
-// SetNillableServingState sets the "serving_state" field if the given value is not nil.
-func (x *TrackingDomainScopedCreate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainScopedCreate {
-	if v != nil {
-		x.SetServingState(*v)
-	}
-	return x
-}
-
-const RoleOf_TrackingDomainScopedCreate_SetNillableServingState = RoleStep
-
 // SetServedAt sets the "served_at" field.
 func (x *TrackingDomainScopedCreate) SetServedAt(v time.Time) *TrackingDomainScopedCreate {
 	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetServedAt(v) })
@@ -84361,16 +84171,6 @@ func (x *UnsubscribeScopedCreate) SetChannel(v channels.Channel) *UnsubscribeSco
 }
 
 const RoleOf_UnsubscribeScopedCreate_SetChannel = RoleStep
-
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (x *UnsubscribeScopedCreate) SetNillableChannel(v *channels.Channel) *UnsubscribeScopedCreate {
-	if v != nil {
-		x.SetChannel(*v)
-	}
-	return x
-}
-
-const RoleOf_UnsubscribeScopedCreate_SetNillableChannel = RoleStep
 
 // SetDestination sets the "destination" field.
 func (x *UnsubscribeScopedCreate) SetDestination(v string) *UnsubscribeScopedCreate {
@@ -88220,16 +88020,6 @@ func (x *WebhookEndpointScopedCreate) SetAPIVersion(v apiversion.Version) *Webho
 }
 
 const RoleOf_WebhookEndpointScopedCreate_SetAPIVersion = RoleStep
-
-// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
-func (x *WebhookEndpointScopedCreate) SetNillableAPIVersion(v *apiversion.Version) *WebhookEndpointScopedCreate {
-	if v != nil {
-		x.SetAPIVersion(*v)
-	}
-	return x
-}
-
-const RoleOf_WebhookEndpointScopedCreate_SetNillableAPIVersion = RoleStep
 
 // SetEventTypes sets the "event_types" field.
 func (x *WebhookEndpointScopedCreate) SetEventTypes(v []string) *WebhookEndpointScopedCreate {

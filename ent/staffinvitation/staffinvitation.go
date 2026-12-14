@@ -85,9 +85,6 @@ var (
 // DeliveryState defines the type for the "delivery_state" enum field.
 type DeliveryState string
 
-// DeliveryStateCopy is the default value of the DeliveryState enum.
-const DefaultDeliveryState = DeliveryStateCopy
-
 // DeliveryState values.
 const (
 	DeliveryStateCopy   DeliveryState = "copy"

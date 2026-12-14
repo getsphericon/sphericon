@@ -10,6 +10,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 103 # fixture: ContractToken
   name: Contract fuzzing token
   prefix: contractfz01
@@ -18,6 +19,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 100 # fixture: ProductionToken
   name: Production API key
   prefix: cb_live_prod01
@@ -27,6 +29,7 @@
   last_used_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 - id: 101 # fixture: RevokedToken
   name: Old key (revoked)
   prefix: revokedtok01
@@ -37,6 +40,7 @@
   last_used_at: '{{daysAgo 30}}'
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 10}}'
+  api_version: "RAW='2026-12-10'"
 - id: 102 # fixture: ExpiredToken
   name: Temporary key (expired)
   prefix: expiredtok01
@@ -46,6 +50,7 @@
   expires_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+  api_version: "RAW='2026-12-10'"
 
 # Globex (workspace 2).
 - id: 900 # fixture: TokenGlobex
@@ -56,6 +61,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 
 # --- Brightpath (workspace 20): demo workspace behind the screenshots on getsphericon.com ---
 - id: 20001
@@ -67,6 +73,7 @@
   last_used_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 504}}'
   updated_at: '{{hoursAgo 24}}'
+  api_version: "RAW='2026-12-10'"
 - id: 20002
   name: 'Cursor (MCP)'
   prefix: 'bp_mcp_cursor01'
@@ -76,6 +83,7 @@
   last_used_at: '{{hoursAgo 96}}'
   created_at: '{{hoursAgo 336}}'
   updated_at: '{{hoursAgo 96}}'
+  api_version: "RAW='2026-12-10'"
 - id: 20003
   name: 'Production API key'
   prefix: 'bp_live_prod01'
@@ -85,6 +93,7 @@
   last_used_at: '{{hoursAgo 0}}'
   created_at: '{{hoursAgo 2280}}'
   updated_at: '{{hoursAgo 0}}'
+  api_version: "RAW='2026-12-10'"
 - id: 20004
   name: 'Zapier sync'
   prefix: 'bp_live_zap001'
@@ -94,6 +103,7 @@
   last_used_at: '{{hoursAgo 48}}'
   created_at: '{{hoursAgo 1440}}'
   updated_at: '{{hoursAgo 48}}'
+  api_version: "RAW='2026-12-10'"
 # The token the Brightpath site's server uses: it writes events and Contacts, nothing else.
 - id: 20005 # fixture: BrightpathDemoSiteToken
   name: 'Demo site'
@@ -103,6 +113,7 @@
   workspace_id: 20
   created_at: '{{hoursAgo 24}}'
   updated_at: '{{hoursAgo 24}}'
+  api_version: "RAW='2026-12-10'"
 
 # The token a contributor gives an MCP client (CONTRIBUTING.md, Dev accounts): it reads and
 # writes Contacts, Segments, Broadcasts and Templates, and has no mcp:send, so no send tool.
@@ -116,6 +127,7 @@
   workspace_id: 20
   created_at: '{{hoursAgo 24}}'
   updated_at: '{{hoursAgo 24}}'
+  api_version: "RAW='2026-12-10'"
 
 # Personal tokens (ADR 0061): an API token of a Membership, minted on /site, with no client. Mel's
 # and Ada's in Vehement (workspace 91), Rita's in Umbrella (workspace 4, the Two-factor
@@ -129,6 +141,7 @@
   membership_id: 7602
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 - id: 7601 # fixture: VehementAdminPersonalToken
   name: admin script
   prefix: vehadapers01
@@ -138,6 +151,7 @@
   membership_id: 7601
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 - id: 7602 # fixture: UmbrellaRitaPersonalToken
   name: import script
   prefix: umbritapers1
@@ -147,6 +161,7 @@
   membership_id: 10
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 
 # Agent connections (ADR 0061): an API token of a Membership that the fixture OAuth client (id 1) was
 # approved for, named after it and expiring like an issued access token. Its refresh tokens are in
@@ -162,6 +177,7 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 - id: 7611 # fixture: VehementAdminAgentConnection
   name: Fixture Connector
   prefix: vehadaconn01
@@ -173,6 +189,7 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 - id: 7612 # fixture: VehementMemberAgentConnection
   name: Fixture Connector
   prefix: vehmelconn01
@@ -184,6 +201,7 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 - id: 7613 # fixture: UmbrellaRitaAgentConnection
   name: Fixture Connector
   prefix: umbritaconn1
@@ -195,6 +213,7 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 # An Agent connection of the metadata document client (id 2), Lena's in Lacuna: its client has a host.
 - id: 7614 # fixture: LacunaOwnerAgentConnection
   name: Example Agent
@@ -207,6 +226,7 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 # Scoped tokens (ids from 905000, "scoped" in the name) that testhelper's ScopedBearerFor hands out,
 # one per Workspace and scope set.
 - id: 905000 # key: [1, "", 0, "", ["attention:read", "audit:read", "automations:publish", "automations:read", "automations:write", "broadcasts:read", "broadcasts:send", "broadcasts:write", "captured_messages:read", "captured_messages:write", "confirmations:send", "contacts:erase", "contacts:export", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "emails:send", "enrollments:read", "events:read", "events:write", "export:read", "integrations:read", "integrations:write", "mcp:send", "messages:read", "segments:read", "segments:write", "sending_domains:read", "sending_domains:write", "suppressions:write", "templates:read", "templates:write", "tokens:read", "tokens:write", "tracking_domains:read", "tracking_domains:write", "webhooks:read", "webhooks:regenerate", "webhooks:test", "webhooks:write"]]
@@ -217,6 +237,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905001 # key: [1, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'
   prefix: sc0000905001
@@ -225,6 +246,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905002 # key: [1, "", 0, "", ["audit:read", "automations:read", "captured_messages:read", "contacts:erase", "contacts:export", "contacts:read", "contacts:write", "enrollments:read", "sending_domains:read", "sending_domains:write", "tokens:write"]]
   name: 'scoped audit:read,automations:read,captured_messages:read,contacts:erase,contacts:export,contacts:read,contacts:write,enrollments:read,sending_domains:read,sending_domains:write,tokens:write'
   prefix: sc0000905002
@@ -233,6 +255,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905003 # key: [1, "", 0, "", ["audit:read", "contacts:read", "events:read"]]
   name: 'scoped audit:read,contacts:read,events:read'
   prefix: sc0000905003
@@ -241,6 +264,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905004 # key: [1, "", 0, "", ["audit:read"]]
   name: 'scoped audit:read'
   prefix: sc0000905004
@@ -249,6 +273,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905005 # key: [1, "", 0, "", ["automations:publish", "automations:read", "automations:write", "integrations:read", "integrations:write"]]
   name: 'scoped automations:publish,automations:read,automations:write,integrations:read,integrations:write'
   prefix: sc0000905005
@@ -257,6 +282,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905006 # key: [1, "", 0, "", ["automations:publish", "automations:read", "automations:write"]]
   name: 'scoped automations:publish,automations:read,automations:write'
   prefix: sc0000905006
@@ -265,6 +291,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905007 # key: [1, "", 0, "", ["automations:publish", "automations:read"]]
   name: 'scoped automations:publish,automations:read'
   prefix: sc0000905007
@@ -273,6 +300,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905008 # key: [1, "", 0, "", ["automations:publish", "mcp:send"]]
   name: 'scoped automations:publish,mcp:send'
   prefix: sc0000905008
@@ -281,6 +309,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905009 # key: [1, "", 0, "", ["automations:publish"]]
   name: 'scoped automations:publish'
   prefix: sc0000905009
@@ -289,6 +318,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905010 # key: [1, "", 0, "", ["automations:read", "automations:write", "contacts:read", "contacts:write", "integrations:read", "segments:read", "webhooks:read", "webhooks:test", "webhooks:write"]]
   name: 'scoped automations:read,automations:write,contacts:read,contacts:write,integrations:read,segments:read,webhooks:read,webhooks:test,webhooks:write'
   prefix: sc0000905010
@@ -297,6 +327,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905011 # key: [1, "", 0, "", ["automations:read", "automations:write", "enrollments:read"]]
   name: 'scoped automations:read,automations:write,enrollments:read'
   prefix: sc0000905011
@@ -305,6 +336,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905012 # key: [1, "", 0, "", ["automations:read", "automations:write", "segments:read", "segments:write"]]
   name: 'scoped automations:read,automations:write,segments:read,segments:write'
   prefix: sc0000905012
@@ -313,6 +345,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905013 # key: [1, "", 0, "", ["automations:read", "automations:write"]]
   name: 'scoped automations:read,automations:write'
   prefix: sc0000905013
@@ -321,6 +354,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905014 # key: [1, "", 0, "", ["automations:read", "broadcasts:read", "contacts:read", "custom_fields:read", "segments:read", "templates:read", "webhooks:read"]]
   name: 'scoped automations:read,broadcasts:read,contacts:read,custom_fields:read,segments:read,templates:read,webhooks:read'
   prefix: sc0000905014
@@ -329,6 +363,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905015 # key: [1, "", 0, "", ["automations:read", "broadcasts:read"]]
   name: 'scoped automations:read,broadcasts:read'
   prefix: sc0000905015
@@ -337,6 +372,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905016 # key: [1, "", 0, "", ["automations:read", "templates:read", "tokens:read", "webhooks:read"]]
   name: 'scoped automations:read,templates:read,tokens:read,webhooks:read'
   prefix: sc0000905016
@@ -345,6 +381,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905017 # key: [1, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
   prefix: sc0000905017
@@ -353,6 +390,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905018 # key: [1, "", 0, "", ["automations:write", "broadcasts:write", "integrations:write", "templates:read", "templates:write", "webhooks:write"]]
   name: 'scoped automations:write,broadcasts:write,integrations:write,templates:read,templates:write,webhooks:write'
   prefix: sc0000905018
@@ -361,6 +399,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905019 # key: [1, "", 0, "", ["automations:write", "contacts:read"]]
   name: 'scoped automations:write,contacts:read'
   prefix: sc0000905019
@@ -369,6 +408,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905020 # key: [1, "", 0, "", ["automations:write", "segments:write"]]
   name: 'scoped automations:write,segments:write'
   prefix: sc0000905020
@@ -377,6 +417,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905021 # key: [1, "", 0, "", ["automations:write"]]
   name: 'scoped automations:write'
   prefix: sc0000905021
@@ -385,6 +426,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905022 # key: [1, "", 0, "", ["broadcasts:read", "broadcasts:send", "broadcasts:write", "contacts:read", "contacts:write", "segments:read", "segments:write"]]
   name: 'scoped broadcasts:read,broadcasts:send,broadcasts:write,contacts:read,contacts:write,segments:read,segments:write'
   prefix: sc0000905022
@@ -393,6 +435,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905023 # key: [1, "", 0, "", ["broadcasts:read", "broadcasts:send", "broadcasts:write", "integrations:read", "integrations:write"]]
   name: 'scoped broadcasts:read,broadcasts:send,broadcasts:write,integrations:read,integrations:write'
   prefix: sc0000905023
@@ -401,6 +444,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905024 # key: [1, "", 0, "", ["broadcasts:read", "broadcasts:send", "broadcasts:write"]]
   name: 'scoped broadcasts:read,broadcasts:send,broadcasts:write'
   prefix: sc0000905024
@@ -409,6 +453,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905025 # key: [1, "", 0, "", ["broadcasts:read", "broadcasts:send"]]
   name: 'scoped broadcasts:read,broadcasts:send'
   prefix: sc0000905025
@@ -417,6 +462,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905026 # key: [1, "", 0, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'scoped broadcasts:read,broadcasts:write'
   prefix: sc0000905026
@@ -425,6 +471,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905027 # key: [1, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000905027
@@ -433,6 +480,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905028 # key: [1, "", 0, "", ["broadcasts:send", "emails:send"]]
   name: 'scoped broadcasts:send,emails:send'
   prefix: sc0000905028
@@ -441,6 +489,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905029 # key: [1, "", 0, "", ["broadcasts:send", "mcp:send"]]
   name: 'scoped broadcasts:send,mcp:send'
   prefix: sc0000905029
@@ -449,6 +498,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905030 # key: [1, "", 0, "", ["broadcasts:send", "segments:write"]]
   name: 'scoped broadcasts:send,segments:write'
   prefix: sc0000905030
@@ -457,6 +507,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905031 # key: [1, "", 0, "", ["broadcasts:send"]]
   name: 'scoped broadcasts:send'
   prefix: sc0000905031
@@ -465,6 +516,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905032 # key: [1, "", 0, "", ["broadcasts:write", "segments:write"]]
   name: 'scoped broadcasts:write,segments:write'
   prefix: sc0000905032
@@ -473,6 +525,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905033 # key: [1, "", 0, "", ["broadcasts:write", "templates:read", "templates:write"]]
   name: 'scoped broadcasts:write,templates:read,templates:write'
   prefix: sc0000905033
@@ -481,6 +534,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905034 # key: [1, "", 0, "", ["broadcasts:write", "templates:write"]]
   name: 'scoped broadcasts:write,templates:write'
   prefix: sc0000905034
@@ -489,6 +543,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905035 # key: [1, "", 0, "", ["broadcasts:write"]]
   name: 'scoped broadcasts:write'
   prefix: sc0000905035
@@ -497,6 +552,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905036 # key: [1, "", 0, "", ["captured_messages:read", "captured_messages:write"]]
   name: 'scoped captured_messages:read,captured_messages:write'
   prefix: sc0000905036
@@ -505,6 +561,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905037 # key: [1, "", 0, "", ["captured_messages:read"]]
   name: 'scoped captured_messages:read'
   prefix: sc0000905037
@@ -513,6 +570,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905038 # key: [1, "", 0, "", ["captured_messages:write"]]
   name: 'scoped captured_messages:write'
   prefix: sc0000905038
@@ -521,6 +579,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905039 # key: [1, "", 0, "", ["confirmations:send", "contacts:write"]]
   name: 'scoped confirmations:send,contacts:write'
   prefix: sc0000905039
@@ -529,6 +588,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905040 # key: [1, "", 0, "", ["contacts:erase", "contacts:read", "contacts:write"]]
   name: 'scoped contacts:erase,contacts:read,contacts:write'
   prefix: sc0000905040
@@ -537,6 +597,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905041 # key: [1, "", 0, "", ["contacts:erase", "contacts:write"]]
   name: 'scoped contacts:erase,contacts:write'
   prefix: sc0000905041
@@ -545,6 +606,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905042 # key: [1, "", 0, "", ["contacts:erase", "events:write"]]
   name: 'scoped contacts:erase,events:write'
   prefix: sc0000905042
@@ -553,6 +615,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905043 # key: [1, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
   prefix: sc0000905043
@@ -561,6 +624,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905044 # key: [1, "", 0, "", ["contacts:export"]]
   name: 'scoped contacts:export'
   prefix: sc0000905044
@@ -569,6 +633,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905045 # key: [1, "", 0, "", ["contacts:read", "contacts:write", "export:read"]]
   name: 'scoped contacts:read,contacts:write,export:read'
   prefix: sc0000905045
@@ -577,6 +642,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905046 # key: [1, "", 0, "", ["contacts:read", "contacts:write", "suppressions:write"]]
   name: 'scoped contacts:read,contacts:write,suppressions:write'
   prefix: sc0000905046
@@ -585,6 +651,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905047 # key: [1, "", 0, "", ["contacts:read", "contacts:write"]]
   name: 'scoped contacts:read,contacts:write'
   prefix: sc0000905047
@@ -593,6 +660,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905048 # key: [1, "", 0, "", ["contacts:read", "events:read", "tokens:read"]]
   name: 'scoped contacts:read,events:read,tokens:read'
   prefix: sc0000905048
@@ -601,6 +669,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905049 # key: [1, "", 0, "", ["contacts:read", "tokens:write"]]
   name: 'scoped contacts:read,tokens:write'
   prefix: sc0000905049
@@ -609,6 +678,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905050 # key: [1, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905050
@@ -617,6 +687,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905051 # key: [1, "", 0, "", ["contacts:write", "integrations:write", "sending_domains:write"]]
   name: 'scoped contacts:write,integrations:write,sending_domains:write'
   prefix: sc0000905051
@@ -625,6 +696,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905052 # key: [1, "", 0, "", ["contacts:write", "integrations:write"]]
   name: 'scoped contacts:write,integrations:write'
   prefix: sc0000905052
@@ -633,6 +705,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905053 # key: [1, "", 0, "", ["contacts:write", "segments:read", "segments:write"]]
   name: 'scoped contacts:write,segments:read,segments:write'
   prefix: sc0000905053
@@ -641,6 +714,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905054 # key: [1, "", 0, "", ["contacts:write", "segments:read"]]
   name: 'scoped contacts:write,segments:read'
   prefix: sc0000905054
@@ -649,6 +723,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905055 # key: [1, "", 0, "", ["contacts:write", "segments:write"]]
   name: 'scoped contacts:write,segments:write'
   prefix: sc0000905055
@@ -657,6 +732,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905056 # key: [1, "", 0, "", ["contacts:write", "suppressions:write"]]
   name: 'scoped contacts:write,suppressions:write'
   prefix: sc0000905056
@@ -665,6 +741,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905057 # key: [1, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905057
@@ -673,6 +750,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905058 # key: [1, "", 0, "", ["custom_fields:read", "custom_fields:write"]]
   name: 'scoped custom_fields:read,custom_fields:write'
   prefix: sc0000905058
@@ -681,6 +759,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905059 # key: [1, "", 0, "", ["custom_fields:read", "sending_domains:read"]]
   name: 'scoped custom_fields:read,sending_domains:read'
   prefix: sc0000905059
@@ -689,6 +768,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905060 # key: [1, "", 0, "", ["custom_fields:read"]]
   name: 'scoped custom_fields:read'
   prefix: sc0000905060
@@ -697,6 +777,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905061 # key: [1, "", 0, "", ["emails:send", "mcp:send"]]
   name: 'scoped emails:send,mcp:send'
   prefix: sc0000905061
@@ -705,6 +786,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905062 # key: [1, "", 0, "", ["emails:send", "messages:read"]]
   name: 'scoped emails:send,messages:read'
   prefix: sc0000905062
@@ -713,6 +795,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905063 # key: [1, "", 0, "", ["emails:send", "templates:write"]]
   name: 'scoped emails:send,templates:write'
   prefix: sc0000905063
@@ -721,6 +804,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905064 # key: [1, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
   prefix: sc0000905064
@@ -729,6 +813,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905065 # key: [1, "", 0, "", ["enrollments:read"]]
   name: 'scoped enrollments:read'
   prefix: sc0000905065
@@ -737,6 +822,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905066 # key: [1, "", 0, "", ["events:read", "events:write"]]
   name: 'scoped events:read,events:write'
   prefix: sc0000905066
@@ -745,6 +831,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905067 # key: [1, "", 0, "", ["events:read"]]
   name: 'scoped events:read'
   prefix: sc0000905067
@@ -753,6 +840,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905068 # key: [1, "", 0, "", ["events:write", "segments:read", "segments:write"]]
   name: 'scoped events:write,segments:read,segments:write'
   prefix: sc0000905068
@@ -761,6 +849,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905069 # key: [1, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: sc0000905069
@@ -769,6 +858,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905070 # key: [1, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905070
@@ -777,6 +867,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905071 # key: [1, "", 0, "", ["integrations:read", "integrations:write"]]
   name: 'scoped integrations:read,integrations:write'
   prefix: sc0000905071
@@ -785,6 +876,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905072 # key: [1, "", 0, "", ["integrations:read", "sending_domains:read"]]
   name: 'scoped integrations:read,sending_domains:read'
   prefix: sc0000905072
@@ -793,6 +885,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905073 # key: [1, "", 0, "", ["integrations:read"]]
   name: 'scoped integrations:read'
   prefix: sc0000905073
@@ -801,6 +894,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905074 # key: [1, "", 0, "", ["integrations:write"]]
   name: 'scoped integrations:write'
   prefix: sc0000905074
@@ -809,6 +903,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905075 # key: [1, "", 0, "", ["mcp:send"]]
   name: 'scoped mcp:send'
   prefix: sc0000905075
@@ -817,6 +912,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905076 # key: [1, "", 0, "", ["segments:read", "segments:write"]]
   name: 'scoped segments:read,segments:write'
   prefix: sc0000905076
@@ -825,6 +921,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905077 # key: [1, "", 0, "", ["segments:read"]]
   name: 'scoped segments:read'
   prefix: sc0000905077
@@ -833,6 +930,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905078 # key: [1, "", 0, "", ["segments:write"]]
   name: 'scoped segments:write'
   prefix: sc0000905078
@@ -841,6 +939,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905079 # key: [1, "", 0, "", ["sending_domains:read", "sending_domains:write"]]
   name: 'scoped sending_domains:read,sending_domains:write'
   prefix: sc0000905079
@@ -849,6 +948,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905080 # key: [1, "", 0, "", ["sending_domains:read"]]
   name: 'scoped sending_domains:read'
   prefix: sc0000905080
@@ -857,6 +957,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905081 # key: [1, "", 0, "", ["sending_domains:write"]]
   name: 'scoped sending_domains:write'
   prefix: sc0000905081
@@ -865,6 +966,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905082 # key: [1, "", 0, "", ["suppressions:write"]]
   name: 'scoped suppressions:write'
   prefix: sc0000905082
@@ -873,6 +975,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905083 # key: [1, "", 0, "", ["templates:read", "templates:write"]]
   name: 'scoped templates:read,templates:write'
   prefix: sc0000905083
@@ -881,6 +984,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905084 # key: [1, "", 0, "", ["templates:read"]]
   name: 'scoped templates:read'
   prefix: sc0000905084
@@ -889,6 +993,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905085 # key: [1, "", 0, "", ["templates:write"]]
   name: 'scoped templates:write'
   prefix: sc0000905085
@@ -897,6 +1002,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905086 # key: [1, "", 0, "", ["tokens:read"]]
   name: 'scoped tokens:read'
   prefix: sc0000905086
@@ -905,6 +1011,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905087 # key: [1, "", 0, "", ["tracking_domains:read", "tracking_domains:write"]]
   name: 'scoped tracking_domains:read,tracking_domains:write'
   prefix: sc0000905087
@@ -913,6 +1020,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905088 # key: [1, "", 0, "", ["tracking_domains:read"]]
   name: 'scoped tracking_domains:read'
   prefix: sc0000905088
@@ -921,6 +1029,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905089 # key: [1, "", 0, "", ["webhooks:read", "webhooks:write"]]
   name: 'scoped webhooks:read,webhooks:write'
   prefix: sc0000905089
@@ -929,6 +1038,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905090 # key: [1, "", 0, "", ["webhooks:read"]]
   name: 'scoped webhooks:read'
   prefix: sc0000905090
@@ -937,6 +1047,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905091 # key: [1, "", 0, "", ["webhooks:regenerate", "webhooks:test"]]
   name: 'scoped webhooks:regenerate,webhooks:test'
   prefix: sc0000905091
@@ -945,6 +1056,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905092 # key: [1, "", 0, "", ["webhooks:regenerate"]]
   name: 'scoped webhooks:regenerate'
   prefix: sc0000905092
@@ -953,6 +1065,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905093 # key: [1, "", 0, "", ["webhooks:write"]]
   name: 'scoped webhooks:write'
   prefix: sc0000905093
@@ -961,6 +1074,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905094 # key: [1, "", 0, "", []]
   name: 'scoped (no scopes)'
   prefix: sc0000905094
@@ -969,6 +1083,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905095 # key: [1, "info@getsphericon.com", 0, "", ["automations:publish", "automations:read"]]
   name: 'personal script'
   prefix: sc0000905095
@@ -978,6 +1093,7 @@
   membership_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905096 # key: [1, "info@getsphericon.com", 0, "", ["broadcasts:read", "broadcasts:send"]]
   name: 'personal script'
   prefix: sc0000905096
@@ -987,6 +1103,7 @@
   membership_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905097 # key: [1, "info@getsphericon.com", 0, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'personal script'
   prefix: sc0000905097
@@ -996,6 +1113,7 @@
   membership_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905098 # key: [1, "info@getsphericon.com", 0, "", ["templates:read", "templates:write"]]
   name: 'personal script'
   prefix: sc0000905098
@@ -1005,6 +1123,7 @@
   membership_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905099 # key: [1, "info@getsphericon.com", 1, "", ["automations:publish", "automations:read", "mcp:send"]]
   name: 'Fixture Connector'
   prefix: sc0000905099
@@ -1015,6 +1134,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905100 # key: [1, "info@getsphericon.com", 1, "", ["broadcasts:read", "broadcasts:send", "mcp:send"]]
   name: 'Fixture Connector'
   prefix: sc0000905100
@@ -1025,6 +1145,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905101 # key: [1, "info@getsphericon.com", 1, "", ["broadcasts:read", "broadcasts:write", "mcp:send"]]
   name: 'Fixture Connector'
   prefix: sc0000905101
@@ -1035,6 +1156,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905102 # key: [1, "info@getsphericon.com", 1, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'Fixture Connector'
   prefix: sc0000905102
@@ -1045,6 +1167,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905103 # key: [1, "info@getsphericon.com", 1, "", ["contacts:read", "contacts:write", "events:write", "mcp:send"]]
   name: 'Fixture Connector'
   prefix: sc0000905103
@@ -1055,6 +1178,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905104 # key: [1, "info@getsphericon.com", 1, "", ["contacts:read", "contacts:write", "events:write"]]
   name: 'Fixture Connector'
   prefix: sc0000905104
@@ -1065,6 +1189,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905105 # key: [1, "info@getsphericon.com", 1, "", ["contacts:read"]]
   name: 'Fixture Connector'
   prefix: sc0000905105
@@ -1075,6 +1200,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905106 # key: [1, "info@getsphericon.com", 1, "", ["mcp:send", "templates:read", "templates:write"]]
   name: 'Fixture Connector'
   prefix: sc0000905106
@@ -1085,6 +1211,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905107 # key: [1, "info@getsphericon.com", 1, "", ["mcp:send"]]
   name: 'Fixture Connector'
   prefix: sc0000905107
@@ -1095,6 +1222,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905108 # key: [1, "info@getsphericon.com", 1, "", ["templates:read", "templates:write"]]
   name: 'Fixture Connector'
   prefix: sc0000905108
@@ -1105,6 +1233,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # key: [1, "mary@acme.test", 0, "", ["broadcasts:read", "broadcasts:write"]]; the one Personal token Mary holds, which the Personal token
 # listing test of the site API reads beside the token it mints.
 - id: 905109 # fixture: AcmeMaryPersonalToken
@@ -1116,6 +1245,7 @@
   membership_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905110 # key: [1, "mary@acme.test", 1, "", ["automations:read"]]
   name: 'Fixture Connector'
   prefix: sc0000905110
@@ -1126,6 +1256,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905111 # key: [1, "mary@acme.test", 1, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'Fixture Connector'
   prefix: sc0000905111
@@ -1136,6 +1267,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905112 # key: [1, "mary@acme.test", 1, "", ["broadcasts:read"]]
   name: 'Fixture Connector'
   prefix: sc0000905112
@@ -1146,6 +1278,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905113 # key: [1, "mary@acme.test", 1, "", ["contacts:read"]]
   name: 'Fixture Connector'
   prefix: sc0000905113
@@ -1156,6 +1289,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905114 # key: [1, "mary@acme.test", 2, "", ["automations:read", "automations:write"]]
   name: 'Example Agent'
   prefix: sc0000905114
@@ -1166,6 +1300,7 @@
   oauth_client_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905115 # key: [1, "mary@acme.test", 2, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'Example Agent'
   prefix: sc0000905115
@@ -1176,6 +1311,7 @@
   oauth_client_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905116 # key: [1, "mary@acme.test", 2, "", ["segments:read", "segments:write"]]
   name: 'Example Agent'
   prefix: sc0000905116
@@ -1186,6 +1322,7 @@
   oauth_client_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905117 # key: [1, "mary@acme.test", 2, "", ["templates:read", "templates:write"]]
   name: 'Example Agent'
   prefix: sc0000905117
@@ -1196,6 +1333,7 @@
   oauth_client_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905118 # key: [1554, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905118
@@ -1204,6 +1342,7 @@
   workspace_id: 1554
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905119 # key: [1554, "", 0, "", []]
   name: 'scoped (no scopes)'
   prefix: sc0000905119
@@ -1212,6 +1351,7 @@
   workspace_id: 1554
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905120 # key: [2, "", 0, "", ["audit:read"]]
   name: 'scoped audit:read'
   prefix: sc0000905120
@@ -1220,6 +1360,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905121 # key: [2, "", 0, "", ["automations:publish", "automations:read", "automations:write"]]
   name: 'scoped automations:publish,automations:read,automations:write'
   prefix: sc0000905121
@@ -1228,6 +1369,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905122 # key: [2, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000905122
@@ -1236,6 +1378,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905123 # key: [2, "", 0, "", ["captured_messages:read", "captured_messages:write"]]
   name: 'scoped captured_messages:read,captured_messages:write'
   prefix: sc0000905123
@@ -1244,6 +1387,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905124 # key: [2, "", 0, "", ["captured_messages:read"]]
   name: 'scoped captured_messages:read'
   prefix: sc0000905124
@@ -1252,6 +1396,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905125 # key: [2, "", 0, "", ["captured_messages:write"]]
   name: 'scoped captured_messages:write'
   prefix: sc0000905125
@@ -1260,6 +1405,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905126 # key: [2, "", 0, "", ["contacts:read", "contacts:write"]]
   name: 'scoped contacts:read,contacts:write'
   prefix: sc0000905126
@@ -1268,6 +1414,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905127 # key: [2, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905127
@@ -1276,6 +1423,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905128 # key: [2, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905128
@@ -1284,6 +1432,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905129 # key: [2, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
   prefix: sc0000905129
@@ -1292,6 +1441,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905130 # key: [2, "", 0, "", ["events:read"]]
   name: 'scoped events:read'
   prefix: sc0000905130
@@ -1300,6 +1450,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905131 # key: [2, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: sc0000905131
@@ -1308,6 +1459,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905132 # key: [2, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905132
@@ -1316,6 +1468,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905133 # key: [2, "", 0, "", ["messages:read"]]
   name: 'scoped messages:read'
   prefix: sc0000905133
@@ -1324,6 +1477,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905134 # key: [2, "", 0, "", ["tokens:read"]]
   name: 'scoped tokens:read'
   prefix: sc0000905134
@@ -1332,6 +1486,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905135 # key: [2, "", 0, "", []]
   name: 'scoped (no scopes)'
   prefix: sc0000905135
@@ -1340,6 +1495,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905136 # key: [2232, "", 0, "", ["contacts:read", "contacts:write"]]
   name: 'scoped contacts:read,contacts:write'
   prefix: sc0000905136
@@ -1348,6 +1504,7 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905137 # key: [2232, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905137
@@ -1356,6 +1513,7 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905138 # key: [2232, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905138
@@ -1364,6 +1522,7 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905139 # key: [3, "", 0, "", ["audit:read", "contacts:read", "events:read"]]
   name: 'scoped audit:read,contacts:read,events:read'
   prefix: sc0000905139
@@ -1372,6 +1531,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905140 # key: [3, "", 0, "", ["audit:read"]]
   name: 'scoped audit:read'
   prefix: sc0000905140
@@ -1380,6 +1540,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905141 # key: [3, "", 0, "", ["contacts:erase", "sending_domains:read"]]
   name: 'scoped contacts:erase,sending_domains:read'
   prefix: sc0000905141
@@ -1388,6 +1549,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905142 # key: [3, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
   prefix: sc0000905142
@@ -1396,6 +1558,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905143 # key: [3, "", 0, "", ["contacts:read", "contacts:write", "export:read"]]
   name: 'scoped contacts:read,contacts:write,export:read'
   prefix: sc0000905143
@@ -1404,6 +1567,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905144 # key: [3, "", 0, "", ["contacts:read", "contacts:write"]]
   name: 'scoped contacts:read,contacts:write'
   prefix: sc0000905144
@@ -1412,6 +1576,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905145 # key: [3, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905145
@@ -1420,6 +1585,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905146 # key: [3, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905146
@@ -1428,6 +1594,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905147 # key: [3, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905147
@@ -1436,6 +1603,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905148 # key: [3, "", 0, "", ["templates:read", "templates:write"]]
   name: 'scoped templates:read,templates:write'
   prefix: sc0000905148
@@ -1444,6 +1612,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905149 # key: [3, "", 0, "", ["templates:read"]]
   name: 'scoped templates:read'
   prefix: sc0000905149
@@ -1452,6 +1621,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905150 # key: [3, "", 0, "", []]
   name: 'scoped (no scopes)'
   prefix: sc0000905150
@@ -1460,6 +1630,7 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905151 # key: [4, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000905151
@@ -1468,6 +1639,7 @@
   workspace_id: 4
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905152 # key: [4, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905152
@@ -1476,6 +1648,7 @@
   workspace_id: 4
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905153 # key: [60, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905153
@@ -1484,6 +1657,7 @@
   workspace_id: 60
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905154 # key: [61, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000905154
@@ -1492,6 +1666,7 @@
   workspace_id: 61
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905155 # key: [61, "", 0, "", ["contacts:export"]]
   name: 'scoped contacts:export'
   prefix: sc0000905155
@@ -1500,6 +1675,7 @@
   workspace_id: 61
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905156 # key: [7, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'
   prefix: sc0000905156
@@ -1508,6 +1684,7 @@
   workspace_id: 7
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905157 # key: [7, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
   prefix: sc0000905157
@@ -1516,6 +1693,7 @@
   workspace_id: 7
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905158 # key: [76, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
   prefix: sc0000905158
@@ -1524,6 +1702,7 @@
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905159 # key: [78, "", 0, "", ["contacts:erase", "events:write"]]
   name: 'scoped contacts:erase,events:write'
   prefix: sc0000905159
@@ -1532,6 +1711,7 @@
   workspace_id: 78
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905160 # key: [78, "", 0, "", ["contacts:write", "events:write"]]
   name: 'scoped contacts:write,events:write'
   prefix: sc0000905160
@@ -1540,6 +1720,7 @@
   workspace_id: 78
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905161 # key: [78, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: sc0000905161
@@ -1548,6 +1729,7 @@
   workspace_id: 78
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905162 # key: [83, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'
   prefix: sc0000905162
@@ -1556,6 +1738,7 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905163 # key: [83, "", 0, "", ["integrations:read", "integrations:write"]]
   name: 'scoped integrations:read,integrations:write'
   prefix: sc0000905163
@@ -1564,6 +1747,7 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905164 # key: [84, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
   prefix: sc0000905164
@@ -1572,6 +1756,7 @@
   workspace_id: 84
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905165 # key: [84, "", 0, "", ["contacts:export"]]
   name: 'scoped contacts:export'
   prefix: sc0000905165
@@ -1580,6 +1765,7 @@
   workspace_id: 84
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905166 # key: [84, "", 0, "", ["contacts:read", "contacts:write"]]
   name: 'scoped contacts:read,contacts:write'
   prefix: sc0000905166
@@ -1588,6 +1774,7 @@
   workspace_id: 84
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905167 # key: [84, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905167
@@ -1596,6 +1783,7 @@
   workspace_id: 84
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905168 # key: [87, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905168
@@ -1604,6 +1792,7 @@
   workspace_id: 87
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905169 # key: [900100, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'
   prefix: sc0000905169
@@ -1612,6 +1801,7 @@
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905170 # key: [900100, "", 0, "", ["broadcasts:send", "mcp:send"]]
   name: 'scoped broadcasts:send,mcp:send'
   prefix: sc0000905170
@@ -1620,6 +1810,7 @@
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905171 # key: [900100, "", 0, "", ["broadcasts:send"]]
   name: 'scoped broadcasts:send'
   prefix: sc0000905171
@@ -1628,6 +1819,7 @@
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905172 # key: [900100, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905172
@@ -1636,6 +1828,7 @@
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905173 # key: [900400, "", 0, "", ["automations:publish", "automations:read"]]
   name: 'scoped automations:publish,automations:read'
   prefix: sc0000905173
@@ -1644,6 +1837,7 @@
   workspace_id: 900400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905174 # key: [91, "", 0, "", ["audit:read"]]
   name: 'scoped audit:read'
   prefix: sc0000905174
@@ -1652,6 +1846,7 @@
   workspace_id: 91
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905175 # key: [95, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905175
@@ -1660,6 +1855,7 @@
   workspace_id: 95
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905176 # key: [95, "", 0, "2020-01-01", []]
   name: 'pinned 2020-01-01'
   prefix: sc0000905176
@@ -1686,6 +1882,7 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905179 # key: [96, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
   prefix: sc0000905179
@@ -1694,6 +1891,7 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905180 # key: [96, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000905180
@@ -1702,6 +1900,7 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905181 # key: [96, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
   prefix: sc0000905181
@@ -1710,6 +1909,7 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905182 # key: [96, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905182
@@ -1718,6 +1918,7 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905183 # key: [96, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: sc0000905183
@@ -1726,6 +1927,7 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905184 # key: [96, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905184
@@ -1734,6 +1936,7 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905185 # key: [99, "hal@halcyon.test", 1, "", ["contacts:read", "contacts:write", "events:write", "mcp:send"]]
   name: 'Fixture Connector'
   prefix: sc0000905185
@@ -1744,6 +1947,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905186 # key: [99, "hal@halcyon.test", 1, "", ["contacts:read", "contacts:write", "events:write"]]
   name: 'Fixture Connector'
   prefix: sc0000905186
@@ -1754,6 +1958,7 @@
   oauth_client_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905187 # key: [1, "", 0, "", ["custom_fields:write"]]
   name: 'scoped custom_fields:write'
   prefix: sc0000905187
@@ -1762,6 +1967,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905188 # key: [1, "", 0, "", ["tracking_domains:write"]]
   name: 'scoped tracking_domains:write'
   prefix: sc0000905188
@@ -1770,6 +1976,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905189 # key: [1, "", 0, "", ["webhooks:test"]]
   name: 'scoped webhooks:test'
   prefix: sc0000905189
@@ -1778,6 +1985,7 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905300 # key: [901000, "", 0, "", ["broadcasts:read", "broadcasts:send"]]
   name: 'scoped broadcasts:read,broadcasts:send'
   prefix: sc0000905300
@@ -1786,6 +1994,7 @@
   workspace_id: 901000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905301 # key: [901000, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905301
@@ -1794,6 +2003,7 @@
   workspace_id: 901000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905302 # key: [904000, "", 0, "", ["broadcasts:read", "broadcasts:send", "broadcasts:write", "contacts:read", "contacts:write", "segments:read", "segments:write"]]
   name: 'scoped broadcasts:read,broadcasts:send,broadcasts:write,contacts:read,contacts:write,segments:read,segments:write'
   prefix: sc0000905302
@@ -1802,6 +2012,7 @@
   workspace_id: 904000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905303 # key: [904000, "", 0, "", ["segments:read"]]
   name: 'scoped segments:read'
   prefix: sc0000905303
@@ -1810,6 +2021,7 @@
   workspace_id: 904000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905304 # key: [904200, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000905304
@@ -1818,6 +2030,7 @@
   workspace_id: 904200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905305 # key: [975000, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905305
@@ -1826,6 +2039,7 @@
   workspace_id: 975000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905306 # key: [975000, "", 0, "", ["integrations:read"]]
   name: 'scoped integrations:read'
   prefix: sc0000905306
@@ -1834,6 +2048,7 @@
   workspace_id: 975000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905307 # key: [975060, "", 0, "", ["contacts:erase", "events:write"]]
   name: 'scoped contacts:erase,events:write'
   prefix: sc0000905307
@@ -1842,6 +2057,7 @@
   workspace_id: 975060
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905308 # key: [975060, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: sc0000905308
@@ -1850,6 +2066,7 @@
   workspace_id: 975060
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905309 # key: [904200, "", 0, "", ["contacts:export"]]
   name: 'scoped contacts:export'
   prefix: sc0000905309
@@ -1858,6 +2075,7 @@
   workspace_id: 904200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905310 # key: [902000, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'
   prefix: sc0000905310
@@ -1866,6 +2084,7 @@
   workspace_id: 902000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905311 # key: [902000, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
   prefix: sc0000905311
@@ -1874,6 +2093,7 @@
   workspace_id: 902000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905312 # key: [902000, "", 0, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'scoped broadcasts:read,broadcasts:write'
   prefix: sc0000905312
@@ -1882,6 +2102,7 @@
   workspace_id: 902000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905313 # key: [902000, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905313
@@ -1890,6 +2111,7 @@
   workspace_id: 902000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905314 # key: [902100, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905314
@@ -1898,6 +2120,7 @@
   workspace_id: 902100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905315 # key: [902600, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000905315
@@ -1906,6 +2129,7 @@
   workspace_id: 902600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905316 # key: [903100, "", 0, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'scoped broadcasts:read,broadcasts:write'
   prefix: sc0000905316
@@ -1914,6 +2138,7 @@
   workspace_id: 903100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 905317 # key: [903200, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000905317
@@ -1922,6 +2147,7 @@
   workspace_id: 903200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908500 # key: [946000, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'
   prefix: sc0000908500
@@ -1930,6 +2156,7 @@
   workspace_id: 946000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908501 # key: [946000, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000908501
@@ -1938,6 +2165,7 @@
   workspace_id: 946000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908502 # key: [946100, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
   prefix: sc0000908502
@@ -1946,6 +2174,7 @@
   workspace_id: 946100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908503 # key: [946400, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000908503
@@ -1954,6 +2183,7 @@
   workspace_id: 946400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908504 # key: [946500, "", 0, "", ["integrations:read"]]
   name: 'scoped integrations:read'
   prefix: sc0000908504
@@ -1962,6 +2192,7 @@
   workspace_id: 946500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908505 # key: [946500, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000908505
@@ -1970,6 +2201,7 @@
   workspace_id: 946500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 946700 # fixture: ExpiredAgentConnection
   name: Fixture Connector
   prefix: expiredconn1
@@ -1981,6 +2213,7 @@
   expires_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+  api_version: "RAW='2026-12-10'"
 - id: 908506 # key: [947000, "", 0, "", ["messages:read"]]
   name: 'scoped messages:read'
   prefix: sc0000908506
@@ -1989,6 +2222,7 @@
   workspace_id: 947000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908507 # key: [947100, "", 0, "", ["broadcasts:read", "broadcasts:send", "broadcasts:write", "contacts:read", "contacts:write", "segments:read", "segments:write"]]
   name: 'scoped broadcasts:read,broadcasts:send,broadcasts:write,contacts:read,contacts:write,segments:read,segments:write'
   prefix: sc0000908507
@@ -1997,6 +2231,7 @@
   workspace_id: 947100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908508 # key: [947200, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
   prefix: sc0000908508
@@ -2005,6 +2240,7 @@
   workspace_id: 947200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908509 # key: [947300, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000908509
@@ -2013,6 +2249,7 @@
   workspace_id: 947300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908510 # key: [947300, "", 0, "", ["contacts:export"]]
   name: 'scoped contacts:export'
   prefix: sc0000908510
@@ -2021,6 +2258,7 @@
   workspace_id: 947300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908511 # key: [947400, "", 0, "", ["enrollments:read"]]
   name: 'scoped enrollments:read'
   prefix: sc0000908511
@@ -2029,6 +2267,7 @@
   workspace_id: 947400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908512 # key: [947500, "", 0, "", ["enrollments:read"]]
   name: 'scoped enrollments:read'
   prefix: sc0000908512
@@ -2037,6 +2276,7 @@
   workspace_id: 947500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908513 # key: [947800, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
   prefix: sc0000908513
@@ -2045,6 +2285,7 @@
   workspace_id: 947800
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # SxCursor: one API token for each scope its cursor tests read with (lists_cursor_test.go); the token list pages over exactly these thirteen.
 - id: 909451 # fixture: SxCursorTokenAutomations
   name: 'scoped automations:read'
@@ -2054,6 +2295,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909452 # fixture: SxCursorTokenEnrollments
   name: 'scoped enrollments:read'
   prefix: sc0000909452
@@ -2062,6 +2304,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909453 # fixture: SxCursorTokenBroadcasts
   name: 'scoped broadcasts:read'
   prefix: sc0000909453
@@ -2070,6 +2313,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909454 # fixture: SxCursorTokenCapturedMessages
   name: 'scoped captured_messages:read'
   prefix: sc0000909454
@@ -2078,6 +2322,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909455 # fixture: SxCursorTokenContacts
   name: 'scoped contacts:read'
   prefix: sc0000909455
@@ -2086,6 +2331,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909456 # fixture: SxCursorTokenIntegrations
   name: 'scoped integrations:read'
   prefix: sc0000909456
@@ -2094,6 +2340,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909457 # fixture: SxCursorTokenCustomFields
   name: 'scoped custom_fields:read'
   prefix: sc0000909457
@@ -2102,6 +2349,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909458 # fixture: SxCursorTokenSegments
   name: 'scoped segments:read'
   prefix: sc0000909458
@@ -2110,6 +2358,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909459 # fixture: SxCursorTokenSendingDomains
   name: 'scoped sending_domains:read'
   prefix: sc0000909459
@@ -2118,6 +2367,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909460 # fixture: SxCursorTokenTemplates
   name: 'scoped templates:read'
   prefix: sc0000909460
@@ -2126,6 +2376,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909461 # fixture: SxCursorTokenWebhooks
   name: 'scoped webhooks:read'
   prefix: sc0000909461
@@ -2134,6 +2385,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909462 # fixture: SxCursorTokenTokens
   name: 'scoped tokens:read'
   prefix: sc0000909462
@@ -2142,6 +2394,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909463 # fixture: SxCursorTokenAudit
   name: 'scoped audit:read'
   prefix: sc0000909463
@@ -2150,6 +2403,7 @@
   workspace_id: 944100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # SxTokens: the four API tokens of the Workspace of the token list tests: the one the external tests call with, a live one used a day ago,
 # a revoked one and an expired one (tokens_test.go of the site API, auth_tokens_test.go of the external API).
 - id: 909470 # fixture: SxTokensAnchor
@@ -2160,6 +2414,7 @@
   workspace_id: 944200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909471 # fixture: SxTokensProduction
   name: Sx production key
   prefix: sxtkprod0001
@@ -2169,6 +2424,7 @@
   last_used_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 - id: 909472 # fixture: SxTokensRevoked
   name: Sx old key (revoked)
   prefix: sxtkrevok001
@@ -2179,6 +2435,7 @@
   last_used_at: '{{daysAgo 30}}'
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 10}}'
+  api_version: "RAW='2026-12-10'"
 - id: 909473 # fixture: SxTokensExpired
   name: Sx temporary key (expired)
   prefix: sxtkexpir001
@@ -2188,6 +2445,7 @@
   expires_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+  api_version: "RAW='2026-12-10'"
 # InRazedAll: its api tokens rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 909750
   created_at: '{{daysAgo 100}}'
@@ -2198,7 +2456,7 @@
   scopes: '["contacts:read","contacts:write","events:read","events:write","emails:send"]'
   last_used_at: '{{daysAgo 1}}'
   workspace_id: 985000
-  api_version: '2026-12-10'
+  api_version: "RAW='2026-12-10'"
 - id: 909751
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2207,7 +2465,7 @@
   secret_hash: 'add78b52487dbd05d4d3cca2af39eb1768f3e37ab3717677ace4f7c4ab86de72'
   scopes: '["contacts:read","contacts:write","tokens:read","tokens:write","events:read","events:write"]'
   workspace_id: 985000
-  api_version: '2026-12-10'
+  api_version: "RAW='2026-12-10'"
 # JcSms: the token of its API client (contacts:write), which asserts the opt-outs and the imports the SMS tests start from.
 - id: 909150 # key: [928020, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
@@ -2217,6 +2475,7 @@
   workspace_id: 928020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # JcTrack: the token of its API client (contacts:erase), which erases a Contact through the External API.
 - id: 909151 # key: [928200, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
@@ -2226,6 +2485,7 @@
   workspace_id: 928200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # JcTrack: the token of its API client (automations:read), which reads the Automation report of its Branches and Waits.
 - id: 909152 # key: [928200, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
@@ -2235,6 +2495,7 @@
   workspace_id: 928200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Sq Workspaces: the scoped tokens of the revenue shops (events:write, contacts:erase), of SqConfirmer's requester (confirmations:send, contacts:write) and of its contacts:write-only client, and of SqExportSource (contacts:export).
 - id: 909880 # key: [974000, "", 0, "", ["contacts:erase", "events:write"]]
   name: 'scoped contacts:erase,events:write'
@@ -2244,6 +2505,7 @@
   workspace_id: 974000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909881 # key: [974001, "", 0, "", ["contacts:erase", "events:write"]]
   name: 'scoped contacts:erase,events:write'
   prefix: sc0000909881
@@ -2252,6 +2514,7 @@
   workspace_id: 974001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909882 # key: [974002, "", 0, "", ["contacts:erase", "events:write"]]
   name: 'scoped contacts:erase,events:write'
   prefix: sc0000909882
@@ -2260,6 +2523,7 @@
   workspace_id: 974002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909883 # key: [974030, "", 0, "", ["confirmations:send", "contacts:write"]]
   name: 'scoped confirmations:send,contacts:write'
   prefix: sc0000909883
@@ -2268,6 +2532,7 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909884 # key: [974030, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: sc0000909884
@@ -2276,6 +2541,7 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909885 # key: [974020, "", 0, "", ["contacts:export"]]
   name: 'scoped contacts:export'
   prefix: sc0000909885
@@ -2284,6 +2550,7 @@
   workspace_id: 974020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # JtTelegram: the token of its API client (integrations:write), which saves a bot's token again through the External API (automation_telegram_errors_test.go).
 - id: 909820 # key: [919400, "", 0, "", ["integrations:write"]]
   name: 'scoped integrations:write'
@@ -2293,6 +2560,7 @@
   workspace_id: 919400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # JeNewYork: the token of its API client (automations:read), which reads the report of its Wait until Step (automation_wait_until_report_test.go).
 - id: 909821 # key: [913030, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
@@ -2302,6 +2570,7 @@
   workspace_id: 913030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # JlWaitUntil: the token of its API client (contacts:erase), which erases Liam during the Wait until (automation_wait_until_test.go).
 - id: 909900 # key: [922000, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
@@ -2311,6 +2580,7 @@
   workspace_id: 922000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # JlWithdrawal: the token of its API client (contacts:erase), which erases Bob (automation_awaited_withdrawal_test.go).
 - id: 909901 # key: [922010, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
@@ -2320,6 +2590,7 @@
   workspace_id: 922010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # JlTgBob: the token of its API client (contacts:write), which records an opt-out by hand and issues the start link of a second bot (internal/jobs telegram_optout_test.go).
 - id: 909902 # key: [922101, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
@@ -2329,6 +2600,7 @@
   workspace_id: 922101
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # ActivityDestination: the token of the Workspace that receives the Instance activity (contacts:write),
 # which writes an ordinary Contact beside an Internal one and changes an Internal Contact's fields
 # (internal/api/site instance_activity_test.go).
@@ -2340,6 +2612,7 @@
   workspace_id: 922300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # VisitorNamespaces: the tokens that erase a Contact and that read the export.
 - id: 908940 # key: [993000, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
@@ -2349,6 +2622,7 @@
   workspace_id: 993000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 908941 # key: [993000, "", 0, "", ["export:read"]]
   name: 'scoped export:read'
   prefix: sc0000908941
@@ -2357,6 +2631,7 @@
   workspace_id: 993000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Globex: the token (integrations:write) that creates a second Test inbox, refused beside IntegrationGlobexInbox (internal/server refusal_surfaces_test.go).
 - id: 908960 # key: [2, "", 0, "", ["integrations:write"]]
   name: 'scoped integrations:write'
@@ -2366,6 +2641,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Pennant: the tokens that read its Broadcasts.
 - id: 909000 # key: [996000, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
@@ -2375,6 +2651,7 @@
   workspace_id: 996000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909001 # key: [996000, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: 'sc0000909001'
@@ -2383,6 +2660,7 @@
   workspace_id: 996000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909002 # key: [996000, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: 'sc0000909002'
@@ -2391,6 +2669,7 @@
   workspace_id: 996000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Cartwheel: the tokens that read its Automations' reports, report an Order and record a refusal of tracking.
 - id: 909010 # key: [996100, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
@@ -2400,6 +2679,7 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909011 # key: [996100, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: 'sc0000909011'
@@ -2408,6 +2688,7 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909012 # key: [996100, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: 'sc0000909012'
@@ -2416,6 +2697,7 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Lumen: the tokens that read its Broadcasts' reports, record a refusal of tracking, report an Order and erase a Contact.
 - id: 909020 # key: [996200, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
@@ -2425,6 +2707,7 @@
   workspace_id: 996200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909021 # key: [996200, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
   prefix: 'sc0000909021'
@@ -2433,6 +2716,7 @@
   workspace_id: 996200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909022 # key: [996200, "", 0, "", ["events:write"]]
   name: 'scoped events:write'
   prefix: 'sc0000909022'
@@ -2441,6 +2725,7 @@
   workspace_id: 996200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909023 # key: [996200, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
   prefix: 'sc0000909023'
@@ -2449,6 +2734,7 @@
   workspace_id: 996200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909050 # key: [998030, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
   prefix: sc0000909050
@@ -2457,6 +2743,7 @@
   workspace_id: 998030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909051 # key: [998030, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000909051
@@ -2465,6 +2752,7 @@
   workspace_id: 998030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 909052 # key: [998040, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
   prefix: sc0000909052
@@ -2473,6 +2761,7 @@
   workspace_id: 998040
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # TestInboxDraft's broadcast tokens (internal/api/external/broadcasts_test.go).
 - id: 909100 # key: [1000000, "", 0, "", ["broadcasts:read", "broadcasts:write"]]
   name: 'scoped broadcasts'
@@ -2482,6 +2771,7 @@
   workspace_id: 1000000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Max's Agent connection in ExportMember: it holds export and suppression scopes beyond his Role, as an admin's does once made a member (internal/api/oauth/agent_connection_test.go).
 - id: 909101 # fixture: ExportMemberMaxAgentConnection
   name: Fixture Connector
@@ -2494,6 +2784,7 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
 - id: 909102 # key: [1000400, "", 0, "", ["contacts:write"]]
@@ -2504,6 +2795,7 @@
   workspace_id: 1000400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 
 # ReaderMail's Removals: the tokens that read the stream after the reader's refusal (internal/api/external/export_removals_test.go).
 - id: 909104 # key: [1000400, "", 0, "", ["export:read"]]
@@ -2514,6 +2806,7 @@
   workspace_id: 1000400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 
 # MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
 - id: 909103 # key: [1000420, "", 0, "", ["broadcasts:read"]]
@@ -2524,6 +2817,7 @@
   workspace_id: 1000420
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Granting (see workspaces.yml)
 - id: 948000 # key: [1050000, "", 0, "", ["broadcasts:read"]]
   name: 'scoped broadcasts:read'
@@ -2533,6 +2827,7 @@
   workspace_id: 1050000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # SqIdn: the token that reads the lint of a From on its internationalized Sending domain (internal/api/external/idn_lint_test.go).
 - id: 949000 # key: [1060000, "", 0, "", ["templates:read"]]
   name: 'scoped templates:read'
@@ -2542,6 +2837,7 @@
   workspace_id: 1060000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # SqLinkId: the token that records an Engagement tracking observation (tracking/link_identity_test).
 - id: 949001 # key: [1060020, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
@@ -2551,6 +2847,7 @@
   workspace_id: 1060020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # SegLinesErasure: the token that erases the buyer (internal/api/site/segments_order_lines_test.go).
 - id: 949900 # key: [1110010, "", 0, "", ["contacts:erase"]]
   name: 'scoped contacts:erase'
@@ -2560,6 +2857,7 @@
   workspace_id: 1110010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Controlled: the token that adds a Contact beside the open Control group period (internal/domain/contacts/orders/controlgroup_test.go).
 - id: 949901 # key: [904100, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'
@@ -2569,6 +2867,7 @@
   workspace_id: 904100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # SegRevenue: the token that creates Segments over its buyer (internal/api/external/segments_order_test.go).
 - id: 949902 # key: [1110021, "", 0, "", ["segments:read", "segments:write"]]
   name: 'scoped segments:read,segments:write'
@@ -2578,6 +2877,7 @@
   workspace_id: 1110021
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # InboxFirst: the token that sends its transactional emails.
 - id: 949903 # key: [1110023, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
@@ -2587,6 +2887,7 @@
   workspace_id: 1110023
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Kanto: the token that sends its transactional emails.
 - id: 949904 # key: [1150000, "", 0, "", ["emails:send"]]
   name: 'scoped emails:send'
@@ -2596,3 +2897,4 @@
   workspace_id: 1150000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

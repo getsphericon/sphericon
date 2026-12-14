@@ -49,12 +49,10 @@ func (ApiToken) Fields() []ent.Field {
 		field.JSON("scopes", []string{}).
 			Default([]string{}),
 		// The version of the external API the credential pins (ADR 0222): the current one when it is
-		// made. A request without a Sphericon-Version header is answered at it. The migration's
-		// default gives it to the rows of earlier releases.
+		// made. A request without a Sphericon-Version header is answered at it.
 		field.String("api_version").
 			GoType(apiversion.Version("")).
 			NotEmpty().
-			Default(string(apiversion.Current)).
 			Immutable(),
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)).

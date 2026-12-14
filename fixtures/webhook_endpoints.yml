@@ -10,6 +10,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 70}}'
   updated_at: '{{daysAgo 70}}'
+  api_version: "RAW='2026-12-10'"
 - id: 101 # fixture: WebhookCodebasicsDisabled
   revision: 1
   url: https://hooks.codebasics.dev/disabled
@@ -19,6 +20,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 50}}'
   updated_at: '{{daysAgo 50}}'
+  api_version: "RAW='2026-12-10'"
 # A failing endpoint: seven failed deliveries in a row since yesterday, the last one a 503.
 - id: 102 # fixture: WebhookCodebasicsFailing
   revision: 1
@@ -28,6 +30,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{hoursAgo 2}}'
+  api_version: "RAW='2026-12-10'"
 # An endpoint that turned itself off after its receiver answered 410.
 - id: 103 # fixture: WebhookCodebasicsGone
   revision: 1
@@ -38,6 +41,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{hoursAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 
 # --- Globex (workspace 2) foreign row — DO NOT change ---
 - id: 900 # fixture: WebhookGlobex
@@ -47,6 +51,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 
 - id: 901 # fixture: WebhookGlobexAttention
   revision: 1
@@ -56,6 +61,7 @@
   workspace_id: 2
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+  api_version: "RAW='2026-12-10'"
 
 # --- Initech (workspace 3): the tenant of the erasure fixtures ---
 - id: 300 # fixture: WebhookInitech
@@ -65,6 +71,7 @@
   workspace_id: 3
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # Selects only Audit entries, which an endpoint with no filter never receives (ADR 0022).
 - id: 301 # fixture: WebhookInitechAudit
   revision: 1
@@ -74,6 +81,7 @@
   workspace_id: 3
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 
 # --- Brightpath (workspace 20): the demo's states beyond the first pass (ids 21001+) ---
 - id: 21001
@@ -84,6 +92,7 @@
   workspace_id: 20
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 90}}'
+  api_version: "RAW='2026-12-10'"
 - id: 21002
   revision: 1
   url: https://crm.brightpath.example/hooks/contacts
@@ -92,6 +101,7 @@
   workspace_id: 20
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+  api_version: "RAW='2026-12-10'"
 - id: 21003
   revision: 1
   url: https://old.brightpath.example/hooks/legacy
@@ -102,6 +112,7 @@
   workspace_id: 20
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 100}}'
+  api_version: "RAW='2026-12-10'"
 - id: 21004
   revision: 1
   url: https://slow.brightpath.example/hooks/events
@@ -111,6 +122,7 @@
   workspace_id: 20
   created_at: '{{daysAgo 80}}'
   updated_at: '{{daysAgo 80}}'
+  api_version: "RAW='2026-12-10'"
 # Halcyon (workspace 99): receives every Event.
 - id: 9900 # fixture: WebhookHalcyon
   revision: 1
@@ -119,6 +131,7 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # Postless: the webhook endpoints.
 - id: 900100 # fixture: WebhookPostless
   revision: 1
@@ -127,6 +140,7 @@
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Thawing: the webhook endpoints.
 - id: 902700 # fixture: WebhookThawing
   revision: 1
@@ -136,6 +150,7 @@
   workspace_id: 902700
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # Acme's endpoint subscribed to the Telegram bot's received messages alone: a message to the bot reaches
 # it (internal/infra/events TestAReceivedEventTriggersAutomationsAndReachesWebhooks).
 - id: 960000 # fixture: WebhookCodebasicsTelegram
@@ -146,6 +161,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # An endpoint pinned to the API version before the current one (ADR 0222): each delivery names that
 # version, not the current one. The tests send to it through a client that
 # redirects to their receiver.
@@ -166,6 +182,7 @@
   workspace_id: 930200
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # An endpoint whose URL is a loopback address, which the hardened client refuses to dial.
 - id: 930203 # fixture: WebhookHookedLoopback
   revision: 1
@@ -174,6 +191,7 @@
   workspace_id: 930200
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # Noticing's two Webhook endpoints that disabled: by its owner three days ago, and by itself, its receiver answering 410, five hours ago.
 - id: 980060 # fixture: WebhookNoticingDisabled
   revision: 1
@@ -184,6 +202,7 @@
   workspace_id: 980060
   created_at: '{{daysAgo 50}}'
   updated_at: '{{daysAgo 50}}'
+  api_version: "RAW='2026-12-10'"
 - id: 980061 # fixture: WebhookNoticingGone
   revision: 1
   url: https://hooks.noticing.example/gone
@@ -193,6 +212,7 @@
   workspace_id: 980060
   created_at: '{{daysAgo 40}}'
   updated_at: '{{hoursAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 # Acme's endpoint that selects only email.bounced: TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery
 # (internal/jobs) reads the one delivery a repeated provider bounce makes.
 - id: 910000 # fixture: WebhookAcmeBounces
@@ -203,6 +223,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # Paced's endpoint that selects only the Needs attention changes: TestAttentionChangesDeliverPublicDetailsAndStableIDs
 # (internal/jobs) reads what it receives; it is Paced's alone. TestAttentionTickQueuesOnlySubscribingWorkspaces reads Paced as a
 # subscriber beside Acme and Globex.
@@ -214,6 +235,7 @@
   workspace_id: 910100
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # Acme's endpoint that selects only sms.unsubscribed: TestAnSMSOptOutIsDeliveredToTheEndpointsThatSelectIt (internal/jobs).
 - id: 910002 # fixture: WebhookAcmeSmsStops
   revision: 1
@@ -223,6 +245,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # Acme's endpoint already failing, which no event reaches: TestDeliverWebhookRateLimitLeavesAFailingRunAsItWas (internal/jobs).
 - id: 910003 # fixture: WebhookAcmeFailing
   revision: 1
@@ -232,6 +255,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # Capped's endpoint subscribed to the Needs attention changes, which its Workspace has already observed (see attention_baselines.yml):
 # TestSendCapSpendingAndFailedBroadcastAgingAreSilentAtReceiver (internal/jobs).
 - id: 910004 # fixture: WebhookCappedAttention
@@ -242,6 +266,7 @@
   workspace_id: 910200
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 # Unsubscribing: the webhook endpoints.
 - id: 947701 # fixture: WebhookUnsubscribing
   revision: 1
@@ -251,6 +276,7 @@
   workspace_id: 947700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # SxCursor: two Webhook endpoints (lists_cursor_test.go).
 - id: 944101 # fixture: SxCursorWebhookA
   revision: 1
@@ -259,6 +285,7 @@
   workspace_id: 944100
   created_at: '{{daysAgo 25}}'
   updated_at: '{{daysAgo 25}}'
+  api_version: "RAW='2026-12-10'"
 - id: 944102 # fixture: SxCursorWebhookB
   revision: 1
   url: https://sxcursor.example/hook-b
@@ -266,6 +293,7 @@
   workspace_id: 944100
   created_at: '{{daysAgo 24}}'
   updated_at: '{{daysAgo 24}}'
+  api_version: "RAW='2026-12-10'"
 # InRazedAll: its webhook endpoints rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 70}}'
@@ -275,7 +303,7 @@
   secret_encrypted: 'AZnMUwYpYcGJwforhj1UBFQWs4v2h2W/As9bjzucElx85JRD3CS5FR+ayKTE7eUzPg7bUg4rPfuH3mDhgIHdg/lijIWkXYs='
   event_types: '["contact.created","email.opened","email.clicked","needs_attention.resolved"]'
   workspace_id: 985000
-  api_version: '2026-12-10'
+  api_version: "RAW='2026-12-10'"
 - id: 985001
   created_at: '{{daysAgo 50}}'
   updated_at: '{{daysAgo 50}}'
@@ -285,7 +313,7 @@
   disabled_at: '{{daysAgo 3}}'
   disabled_reason: 'owner'
   workspace_id: 985000
-  api_version: '2026-12-10'
+  api_version: "RAW='2026-12-10'"
 # JcPostlessObserved's endpoint, subscribed to the Needs attention changes before the test starts:
 # TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun (internal/jobs) reads what it receives.
 - id: 928000 # fixture: WebhookJcPostlessObserved
@@ -296,6 +324,7 @@
   workspace_id: 928000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # OrWebhooks: endpoints mid-run, each with the health the run left (the last failure a 503). DisableFailures is 20 and DisableWindow 2 hours
 # (webhookendpoints/delivery.go): the first has a short run, the second the count short of one inside the window, the third the count
 # short of two over a longer window, the fourth the count short of one at exactly the window.
@@ -306,6 +335,7 @@
   workspace_id: 938020
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 - id: 938022 # fixture: WebhookOrWebhooksInsideWindow
   revision: 1
   url: https://inside.orwebhooks.example.com/hook
@@ -313,6 +343,7 @@
   workspace_id: 938020
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 - id: 938023 # fixture: WebhookOrWebhooksNeedsTheCount
   revision: 1
   url: https://count.orwebhooks.example.com/hook
@@ -320,6 +351,7 @@
   workspace_id: 938020
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 - id: 938024 # fixture: WebhookOrWebhooksAtTheWindow
   revision: 1
   url: https://window.orwebhooks.example.com/hook
@@ -327,6 +359,7 @@
   workspace_id: 938020
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 # OrWebhookList: the two endpoints the list test pages through, the enabled one first by id.
 - id: 938031 # fixture: WebhookOrWebhookListEnabled
   revision: 1
@@ -335,6 +368,7 @@
   workspace_id: 938030
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 - id: 938032 # fixture: WebhookOrWebhookListDisabled
   revision: 1
   url: https://disabled.orwebhooklist.example.com/hook
@@ -344,6 +378,7 @@
   workspace_id: 938030
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  api_version: "RAW='2026-12-10'"
 # JcAttention: an endpoint subscribed to Needs attention opened and resolved.
 - id: 928220 # fixture: WebhookJcAttention
   revision: 1
@@ -353,6 +388,7 @@
   workspace_id: 928220
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # JtAttnHeld: an endpoint subscribed to Needs attention opened and resolved.
 - id: 919100 # fixture: WebhookJtAttnHeld
   revision: 1
@@ -362,6 +398,7 @@
   workspace_id: 919100
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 
 # JtNoDmarc: an endpoint subscribed to Needs attention opened and resolved.
 - id: 919200 # fixture: WebhookJtNoDmarc
@@ -372,6 +409,7 @@
   workspace_id: 919200
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # SqLists: three webhook endpoints, oldest first, each with its failure run (webhook_endpoint_health.yml).
 - id: 974040 # fixture: WebhookSqListsOne
   revision: 1
@@ -381,6 +419,7 @@
   workspace_id: 974040
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
 - id: 974041 # fixture: WebhookSqListsTwo
   revision: 1
   url: https://hooks.sqlists.test/two
@@ -389,6 +428,7 @@
   workspace_id: 974040
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
+  api_version: "RAW='2026-12-10'"
 - id: 974042 # fixture: WebhookSqListsThree
   revision: 1
   url: https://hooks.sqlists.test/three
@@ -397,6 +437,7 @@
   workspace_id: 974040
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  api_version: "RAW='2026-12-10'"
 # Renewal: its endpoint subscribed to the Needs attention changes, which the Workspace has already observed.
 - id: 1050100 # fixture: WebhookRenewal
   revision: 1
@@ -406,6 +447,7 @@
   workspace_id: 1050100
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 
 # JtAttnDomain: an endpoint subscribed to Needs attention opened and resolved.
 - id: 1080010 # fixture: WebhookJtAttnDomain
@@ -416,6 +458,7 @@
   workspace_id: 1080010
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  api_version: "RAW='2026-12-10'"
 # AttentionLoss: the endpoint subscribed to needs_attention.resolved, and one that is not.
 - id: 1130000 # fixture: WebhookAttentionLossSubscribed
   revision: 1
@@ -425,6 +468,7 @@
   workspace_id: 1130002
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  api_version: "RAW='2026-12-10'"
 - id: 1130001 # fixture: WebhookAttentionLossSecond
   revision: 1
   url: https://attentionloss.example.test/second
@@ -433,3 +477,4 @@
   workspace_id: 1130002
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  api_version: "RAW='2026-12-10'"

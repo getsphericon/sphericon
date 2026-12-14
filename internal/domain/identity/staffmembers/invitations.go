@@ -104,6 +104,7 @@ func (m *Module) IssueInvitation(ctx context.Context, session *AuthenticatedSess
 				SetEmail(email).
 				SetPermissions(permissions).
 				SetTokenHash(invitationTokenHash(token)).
+				SetDeliveryState(staffinvitation.DeliveryStateCopy).
 				SetExpiresAt(now.Add(invitationTTL)).
 				Save(ctx)
 			return err

@@ -91,14 +91,6 @@ func (_c *ApiTokenCreate) SetAPIVersion(v apiversion.Version) *ApiTokenCreate {
 	return _c
 }
 
-// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableAPIVersion(v *apiversion.Version) *ApiTokenCreate {
-	if v != nil {
-		_c.SetAPIVersion(*v)
-	}
-	return _c
-}
-
 // SetExpiresAt sets the "expires_at" field.
 func (_c *ApiTokenCreate) SetExpiresAt(v time.Time) *ApiTokenCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -251,10 +243,6 @@ func (_c *ApiTokenCreate) defaults() {
 	if _, ok := _c.mutation.Scopes(); !ok {
 		v := apitoken.DefaultScopes
 		_c.mutation.SetScopes(v)
-	}
-	if _, ok := _c.mutation.APIVersion(); !ok {
-		v := apitoken.DefaultAPIVersion
-		_c.mutation.SetAPIVersion(v)
 	}
 }
 

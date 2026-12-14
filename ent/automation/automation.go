@@ -112,9 +112,6 @@ var (
 // ActivityState defines the type for the "activity_state" enum field.
 type ActivityState string
 
-// ActivityStateInactive is the default value of the ActivityState enum.
-const DefaultActivityState = ActivityStateInactive
-
 // ActivityState values.
 const (
 	ActivityStateActive   ActivityState = "active"

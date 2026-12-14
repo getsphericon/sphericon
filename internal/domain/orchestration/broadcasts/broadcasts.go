@@ -488,6 +488,10 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		q := ts.Broadcast().Create().
 			SetChannel(channel).
 			SetName(name).
+			SetSendState(broadcast.SendStateDraft).
+			// Both link settings start on; the content of the one Channel that reads each sets it.
+			SetLinkPreview(true).
+			SetLinkTracking(true).
 			SetNillableSegmentID(f.SegmentID).
 			SetNillableIntegrationID(f.IntegrationID)
 		if err := f.Content.create(ctx, m, ts, q); err != nil {

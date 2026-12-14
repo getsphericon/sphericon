@@ -45,8 +45,7 @@ func (CustomField) Fields() []ent.Field {
 		// shape is stored as it came and never retypes the field; no change of type rewrites
 		// a stored value.
 		field.Enum("type").
-			Values("string", "number", "bool", "datetime").
-			Default("string"),
+			Values("string", "number", "bool", "datetime"),
 	}
 }
 

@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 // The unique constraints of the tables this package writes (ADR 0106).
@@ -127,6 +128,7 @@ func mint(ctx context.Context, s *ent.Scoped, name string, scopes []string, expi
 		SetPrefix(issued.Prefix).
 		SetSecretHash(credentials.HashSecret(issued.Secret)).
 		SetScopes(scopes).
+		SetAPIVersion(apiversion.Current).
 		SetNillableExpiresAt(expiresAt).
 		SetNillableMembershipID(owner)
 	token, err := create.Save(ctx)

@@ -114,9 +114,6 @@ var (
 // PublicationState defines the type for the "publication_state" enum field.
 type PublicationState string
 
-// PublicationStateDraft is the default value of the PublicationState enum.
-const DefaultPublicationState = PublicationStateDraft
-
 // PublicationState values.
 const (
 	PublicationStateDraft      PublicationState = "draft"

@@ -89,14 +89,6 @@ func (_c *AutomationRunCreate) SetProgressState(v automationrun.ProgressState) *
 	return _c
 }
 
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_c *AutomationRunCreate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunCreate {
-	if v != nil {
-		_c.SetProgressState(*v)
-	}
-	return _c
-}
-
 // SetBeganAt sets the "began_at" field.
 func (_c *AutomationRunCreate) SetBeganAt(v time.Time) *AutomationRunCreate {
 	_c.mutation.SetBeganAt(v)
@@ -399,10 +391,6 @@ func (_c *AutomationRunCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := automationrun.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.ProgressState(); !ok {
-		v := automationrun.DefaultProgressState
-		_c.mutation.SetProgressState(v)
 	}
 	if _, ok := _c.mutation.BeganAt(); !ok {
 		v := automationrun.DefaultBeganAt()

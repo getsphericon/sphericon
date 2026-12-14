@@ -945,14 +945,14 @@ const secondsPerHour = 3600
 // defaultEntry is the Entry settings a version stores with no Entry given: `once`, the default
 // cooldown and no Enrollment key. A date Trigger stores them.
 var defaultEntry = entrySettings{
-	policy: automationversion.DefaultEntryPolicy, cooldown: bounds.TriggerCooldownHoursDefault * secondsPerHour,
+	policy: automationversion.EntryPolicyOnce, cooldown: bounds.TriggerCooldownHoursDefault * secondsPerHour,
 }
 
 // normalizeEntry turns an Entry into its stored form, the defaults filled in, and refuses a
 // cooldown out of its bounds (bounds.EntryCooldownHours). The Enrollment key is trimmed, and a
 // blank one is none (ADR 0206): any other text is a property name, as a filter's keys are.
 func normalizeEntry(e Entry) (entrySettings, error) {
-	policy := cmp.Or(e.Policy, automationversion.DefaultEntryPolicy)
+	policy := cmp.Or(e.Policy, automationversion.EntryPolicyOnce)
 	if err := automationversion.EntryPolicyValidator(policy); err != nil {
 		return entrySettings{}, ErrInvalidTrigger.With(fmt.Sprintf("%q is not an entry policy", policy))
 	}
@@ -1068,7 +1068,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		}
 	}
 	owner := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
-		a, err := ts.Automation().Create().SetName(in.Name).Save(ctx)
+		a, err := ts.Automation().Create().SetName(in.Name).SetActivityState(automation.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -1354,6 +1354,7 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	create := l.AutomationVersion().Create().
 		SetAutomationID(id).
 		SetVersion(number).
+		SetPublicationState(automationversion.PublicationStateDraft).
 		SetTriggerAction(action).
 		SetEntryPolicy(def.entry.policy).
 		SetCooldownSeconds(def.entry.cooldown).

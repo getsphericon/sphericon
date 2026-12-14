@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 const (
@@ -194,6 +195,7 @@ func issueAgentConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCo
 		SetPrefix(issued.Prefix).
 		SetSecretHash(credentials.HashSecret(issued.Secret)).
 		SetScopes(grant.Scopes).
+		SetAPIVersion(apiversion.Current).
 		SetMembershipID(grant.MembershipID).
 		SetOauthClientID(grant.ClientID).
 		SetExpiresAt(expiresAt).

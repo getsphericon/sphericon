@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -223,6 +224,9 @@ func TestScopedUpsert(t *testing.T) {
 			return s.Broadcast().Create().
 				SetName("upsert").
 				SetChannel(channels.Email).
+				SetSendState(broadcast.SendStateDraft).
+				SetLinkPreview(true).
+				SetLinkTracking(true).
 				SetSegmentID(fixtures.SegmentGlobexID).
 				OnConflictColumns(broadcast.FieldID).
 				Ignore().
@@ -239,6 +243,7 @@ func TestScopedUpsert(t *testing.T) {
 			SetName("hijack").
 			SetPrefix(fixtures.TokenGlobexPrefix).
 			SetSecretHash("x").
+			SetAPIVersion(apiversion.Current).
 			OnConflictColumns(apitoken.FieldPrefix).
 			UpdateNewValues().
 			Exec(ctx)

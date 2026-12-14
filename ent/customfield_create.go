@@ -89,14 +89,6 @@ func (_c *CustomFieldCreate) SetType(v customfield.Type) *CustomFieldCreate {
 	return _c
 }
 
-// SetNillableType sets the "type" field if the given value is not nil.
-func (_c *CustomFieldCreate) SetNillableType(v *customfield.Type) *CustomFieldCreate {
-	if v != nil {
-		_c.SetType(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *CustomFieldCreate) SetID(v int64) *CustomFieldCreate {
 	_c.mutation.SetID(v)
@@ -154,10 +146,6 @@ func (_c *CustomFieldCreate) defaults() {
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := customfield.DefaultRevision()
 		_c.mutation.SetRevision(v)
-	}
-	if _, ok := _c.mutation.GetType(); !ok {
-		v := customfield.DefaultType
-		_c.mutation.SetType(v)
 	}
 }
 

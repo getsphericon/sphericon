@@ -67,14 +67,6 @@ func (_c *UnsubscribeCreate) SetChannel(v channels.Channel) *UnsubscribeCreate {
 	return _c
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_c *UnsubscribeCreate) SetNillableChannel(v *channels.Channel) *UnsubscribeCreate {
-	if v != nil {
-		_c.SetChannel(*v)
-	}
-	return _c
-}
-
 // SetDestination sets the "destination" field.
 func (_c *UnsubscribeCreate) SetDestination(v string) *UnsubscribeCreate {
 	_c.mutation.SetDestination(v)
@@ -192,10 +184,6 @@ func (_c *UnsubscribeCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := unsubscribe.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.Channel(); !ok {
-		v := unsubscribe.DefaultChannel
-		_c.mutation.SetChannel(v)
 	}
 }
 

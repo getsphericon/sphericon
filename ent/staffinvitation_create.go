@@ -88,14 +88,6 @@ func (_c *StaffInvitationCreate) SetDeliveryState(v staffinvitation.DeliveryStat
 	return _c
 }
 
-// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableDeliveryState(v *staffinvitation.DeliveryState) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetDeliveryState(*v)
-	}
-	return _c
-}
-
 // SetExpiresAt sets the "expires_at" field.
 func (_c *StaffInvitationCreate) SetExpiresAt(v time.Time) *StaffInvitationCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -206,10 +198,6 @@ func (_c *StaffInvitationCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := staffinvitation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.DeliveryState(); !ok {
-		v := staffinvitation.DefaultDeliveryState
-		_c.mutation.SetDeliveryState(v)
 	}
 }
 

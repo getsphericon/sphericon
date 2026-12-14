@@ -85,14 +85,6 @@ func (_c *ContactImportCreate) SetProgressState(v contactimport.ProgressState) *
 	return _c
 }
 
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportCreate {
-	if v != nil {
-		_c.SetProgressState(*v)
-	}
-	return _c
-}
-
 // SetDelimiter sets the "delimiter" field.
 func (_c *ContactImportCreate) SetDelimiter(v contactimport.Delimiter) *ContactImportCreate {
 	_c.mutation.SetDelimiter(v)
@@ -477,10 +469,6 @@ func (_c *ContactImportCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := contactimport.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.ProgressState(); !ok {
-		v := contactimport.DefaultProgressState
-		_c.mutation.SetProgressState(v)
 	}
 	if _, ok := _c.mutation.OnlyAddNew(); !ok {
 		v := contactimport.DefaultOnlyAddNew

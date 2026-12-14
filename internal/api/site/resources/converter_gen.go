@@ -687,7 +687,6 @@ func (c *ConverterImpl) AutomationActivityStateToResource(source automation.Acti
 		siteapiAutomationActivityState = site.AutomationActivityStateActive
 	case automation.ActivityStateInactive:
 		siteapiAutomationActivityState = site.AutomationActivityStateInactive
-	// Skipped DefaultActivityState(inactive) -> AutomationActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> AutomationActivityStateInactive(inactive)
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1111,11 +1110,10 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState) site.BroadcastSendState {
 	var siteapiBroadcastSendState site.BroadcastSendState
 	switch source {
-	case broadcast.DefaultSendState:
-		siteapiBroadcastSendState = site.BroadcastSendStateDraft
 	case broadcast.SendStateCancelled:
 		siteapiBroadcastSendState = site.BroadcastSendStateCancelled
-	// Skipped SendStateDraft(draft) -> BroadcastSendStateDraft(draft) because it duplicates DefaultSendState(draft) -> BroadcastSendStateDraft(draft)
+	case broadcast.SendStateDraft:
+		siteapiBroadcastSendState = site.BroadcastSendStateDraft
 	case broadcast.SendStateFailed:
 		siteapiBroadcastSendState = site.BroadcastSendStateFailed
 	case broadcast.SendStateScheduled:
@@ -1731,8 +1729,6 @@ func (c *ConverterImpl) ContactImportReportLink(source contactimports.ReportLink
 func (c *ConverterImpl) ContactImportState(source contactimport.ProgressState) site.ContactImportProgressState {
 	var siteapiContactImportProgressState site.ContactImportProgressState
 	switch source {
-	case contactimport.DefaultProgressState:
-		siteapiContactImportProgressState = site.ContactImportProgressStateUploaded
 	case contactimport.ProgressStateCancelled:
 		siteapiContactImportProgressState = site.ContactImportProgressStateCancelled
 	case contactimport.ProgressStateDone:
@@ -1743,7 +1739,8 @@ func (c *ConverterImpl) ContactImportState(source contactimport.ProgressState) s
 		siteapiContactImportProgressState = site.ContactImportProgressStateReady
 	case contactimport.ProgressStateRunning:
 		siteapiContactImportProgressState = site.ContactImportProgressStateRunning
-	// Skipped ProgressStateUploaded(uploaded) -> ContactImportProgressStateUploaded(uploaded) because it duplicates DefaultProgressState(uploaded) -> ContactImportProgressStateUploaded(uploaded)
+	case contactimport.ProgressStateUploaded:
+		siteapiContactImportProgressState = site.ContactImportProgressStateUploaded
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2101,15 +2098,14 @@ func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) site.Site
 func (c *ConverterImpl) CustomFieldTypeToResource(source customfield.Type) site.CustomFieldType {
 	var siteapiCustomFieldType site.CustomFieldType
 	switch source {
-	case customfield.DefaultType:
-		siteapiCustomFieldType = site.CustomFieldTypeString
 	case customfield.TypeBool:
 		siteapiCustomFieldType = site.CustomFieldTypeBool
 	case customfield.TypeDatetime:
 		siteapiCustomFieldType = site.CustomFieldTypeDatetime
 	case customfield.TypeNumber:
 		siteapiCustomFieldType = site.CustomFieldTypeNumber
-	// Skipped TypeString(string) -> CustomFieldTypeString(string) because it duplicates DefaultType(string) -> CustomFieldTypeString(string)
+	case customfield.TypeString:
+		siteapiCustomFieldType = site.CustomFieldTypeString
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2578,11 +2574,10 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) site.EngagementTrackingDecision {
 	var siteapiEngagementTrackingDecision site.EngagementTrackingDecision
 	switch source {
-	case workspace.DefaultEngagementTrackingDefault:
-		siteapiEngagementTrackingDecision = site.EngagementTrackingDecisionTrack
 	case workspace.EngagementTrackingDefaultDontTrack:
 		siteapiEngagementTrackingDecision = site.EngagementTrackingDecisionDontTrack
-	// Skipped EngagementTrackingDefaultTrack(track) -> EngagementTrackingDecisionTrack(track) because it duplicates DefaultEngagementTrackingDefault(track) -> EngagementTrackingDecisionTrack(track)
+	case workspace.EngagementTrackingDefaultTrack:
+		siteapiEngagementTrackingDecision = site.EngagementTrackingDecisionTrack
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2657,9 +2652,8 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.Fai
 func (c *ConverterImpl) EnrollmentProgressStateToResource(source automationrun.ProgressState) site.EnrollmentProgressState {
 	var siteapiEnrollmentProgressState site.EnrollmentProgressState
 	switch source {
-	case automationrun.DefaultProgressState:
+	case automationrun.ProgressStateActive:
 		siteapiEnrollmentProgressState = site.EnrollmentProgressStateActive
-	// Skipped ProgressStateActive(active) -> EnrollmentProgressStateActive(active) because it duplicates DefaultProgressState(active) -> EnrollmentProgressStateActive(active)
 	case automationrun.ProgressStateCompleted:
 		siteapiEnrollmentProgressState = site.EnrollmentProgressStateCompleted
 	case automationrun.ProgressStateExited:
@@ -2715,11 +2709,10 @@ func (c *ConverterImpl) EnrollmentsToResources(source []*ent.AutomationRun) []si
 func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPolicy) site.EntryPolicy {
 	var siteapiEntryPolicy site.EntryPolicy
 	switch source {
-	case automationversion.DefaultEntryPolicy:
-		siteapiEntryPolicy = site.EntryPolicyOnce
 	case automationversion.EntryPolicyAgain:
 		siteapiEntryPolicy = site.EntryPolicyAgain
-	// Skipped EntryPolicyOnce(once) -> EntryPolicyOnce(once) because it duplicates DefaultEntryPolicy(once) -> EntryPolicyOnce(once)
+	case automationversion.EntryPolicyOnce:
+		siteapiEntryPolicy = site.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4340,7 +4333,6 @@ func (c *ConverterImpl) RuleActivityStateToResource(source rule.ActivityState) s
 		siteapiRuleActivityState = site.RuleActivityStateActive
 	case rule.ActivityStateInactive:
 		siteapiRuleActivityState = site.RuleActivityStateInactive
-	// Skipped DefaultActivityState(inactive) -> RuleActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> RuleActivityStateInactive(inactive)
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5312,13 +5304,12 @@ func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) si
 func (c *ConverterImpl) SuppressionReasonToResource(source suppression.Reason) site.SuppressionReason {
 	var siteapiSuppressionReason site.SuppressionReason
 	switch source {
-	case suppression.DefaultReason:
-		siteapiSuppressionReason = site.SuppressionReasonManual
 	case suppression.ReasonBounce:
 		siteapiSuppressionReason = site.SuppressionReasonBounce
 	case suppression.ReasonComplaint:
 		siteapiSuppressionReason = site.SuppressionReasonComplaint
-	// Skipped ReasonManual(manual) -> SuppressionReasonManual(manual) because it duplicates DefaultReason(manual) -> SuppressionReasonManual(manual)
+	case suppression.ReasonManual:
+		siteapiSuppressionReason = site.SuppressionReasonManual
 	case suppression.ReasonSoftBounceRun:
 		siteapiSuppressionReason = site.SuppressionReasonSoftBounceRun
 	default:
@@ -5707,11 +5698,10 @@ func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackingdom
 func (c *ConverterImpl) TrackingDomainServingStateToResource(source trackingdomain.ServingState) site.TrackingDomainServingState {
 	var siteapiTrackingDomainServingState site.TrackingDomainServingState
 	switch source {
-	case trackingdomain.DefaultServingState:
-		siteapiTrackingDomainServingState = site.TrackingDomainServingStatePending
 	case trackingdomain.ServingStateDNSVerified:
 		siteapiTrackingDomainServingState = site.TrackingDomainServingStateDNSVerified
-	// Skipped ServingStatePending(pending) -> TrackingDomainServingStatePending(pending) because it duplicates DefaultServingState(pending) -> TrackingDomainServingStatePending(pending)
+	case trackingdomain.ServingStatePending:
+		siteapiTrackingDomainServingState = site.TrackingDomainServingStatePending
 	case trackingdomain.ServingStateServing:
 		siteapiTrackingDomainServingState = site.TrackingDomainServingStateServing
 	default:

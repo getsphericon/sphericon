@@ -242,9 +242,8 @@ func (c *ConverterImpl) SignupItemsToResources(source []signupitems.Item) []staf
 func (c *ConverterImpl) StaffInvitationDeliveryStateToResource(source staffinvitation.DeliveryState) staff.StaffInvitationDeliveryState {
 	var staffapiStaffInvitationDeliveryState staff.StaffInvitationDeliveryState
 	switch source {
-	case staffinvitation.DefaultDeliveryState:
+	case staffinvitation.DeliveryStateCopy:
 		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateCopy
-	// Skipped DeliveryStateCopy(copy) -> StaffInvitationDeliveryStateCopy(copy) because it duplicates DefaultDeliveryState(copy) -> StaffInvitationDeliveryStateCopy(copy)
 	case staffinvitation.DeliveryStateFailed:
 		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateFailed
 	case staffinvitation.DeliveryStateQueued:

@@ -77,14 +77,6 @@ func (_c *RuleCreate) SetActivityState(v rule.ActivityState) *RuleCreate {
 	return _c
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_c *RuleCreate) SetNillableActivityState(v *rule.ActivityState) *RuleCreate {
-	if v != nil {
-		_c.SetActivityState(*v)
-	}
-	return _c
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_c *RuleCreate) SetActivatedAt(v time.Time) *RuleCreate {
 	_c.mutation.SetActivatedAt(v)
@@ -202,10 +194,6 @@ func (_c *RuleCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := rule.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.ActivityState(); !ok {
-		v := rule.DefaultActivityState
-		_c.mutation.SetActivityState(v)
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := rule.DefaultRevision()

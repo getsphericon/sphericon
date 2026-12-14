@@ -359,7 +359,6 @@ func (c *ConverterImpl) AutomationActivityStateToResource(source automation.Acti
 		externalapiAutomationActivityState = external.AutomationActivityStateActive
 	case automation.ActivityStateInactive:
 		externalapiAutomationActivityState = external.AutomationActivityStateInactive
-	// Skipped DefaultActivityState(inactive) -> AutomationActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> AutomationActivityStateInactive(inactive)
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -827,11 +826,10 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState) external.BroadcastSendState {
 	var externalapiBroadcastSendState external.BroadcastSendState
 	switch source {
-	case broadcast.DefaultSendState:
-		externalapiBroadcastSendState = external.BroadcastSendStateDraft
 	case broadcast.SendStateCancelled:
 		externalapiBroadcastSendState = external.BroadcastSendStateCancelled
-	// Skipped SendStateDraft(draft) -> BroadcastSendStateDraft(draft) because it duplicates DefaultSendState(draft) -> BroadcastSendStateDraft(draft)
+	case broadcast.SendStateDraft:
+		externalapiBroadcastSendState = external.BroadcastSendStateDraft
 	case broadcast.SendStateFailed:
 		externalapiBroadcastSendState = external.BroadcastSendStateFailed
 	case broadcast.SendStateScheduled:
@@ -1408,15 +1406,14 @@ func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) external.
 func (c *ConverterImpl) CustomFieldTypeToResource(source customfield.Type) external.CustomFieldType {
 	var externalapiCustomFieldType external.CustomFieldType
 	switch source {
-	case customfield.DefaultType:
-		externalapiCustomFieldType = external.CustomFieldTypeString
 	case customfield.TypeBool:
 		externalapiCustomFieldType = external.CustomFieldTypeBool
 	case customfield.TypeDatetime:
 		externalapiCustomFieldType = external.CustomFieldTypeDatetime
 	case customfield.TypeNumber:
 		externalapiCustomFieldType = external.CustomFieldTypeNumber
-	// Skipped TypeString(string) -> CustomFieldTypeString(string) because it duplicates DefaultType(string) -> CustomFieldTypeString(string)
+	case customfield.TypeString:
+		externalapiCustomFieldType = external.CustomFieldTypeString
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1709,11 +1706,10 @@ func (c *ConverterImpl) EngagementTrackingCreated(source engagementtracking.Reco
 func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) external.EngagementTrackingDecision {
 	var externalapiEngagementTrackingDecision external.EngagementTrackingDecision
 	switch source {
-	case workspace.DefaultEngagementTrackingDefault:
-		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionTrack
 	case workspace.EngagementTrackingDefaultDontTrack:
 		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionDontTrack
-	// Skipped EngagementTrackingDefaultTrack(track) -> EngagementTrackingDecisionTrack(track) because it duplicates DefaultEngagementTrackingDefault(track) -> EngagementTrackingDecisionTrack(track)
+	case workspace.EngagementTrackingDefaultTrack:
+		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionTrack
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1807,9 +1803,8 @@ func (c *ConverterImpl) EnrollmentList(source pagination.NewestPage[*ent.Automat
 func (c *ConverterImpl) EnrollmentProgressStateToResource(source automationrun.ProgressState) external.EnrollmentProgressState {
 	var externalapiEnrollmentProgressState external.EnrollmentProgressState
 	switch source {
-	case automationrun.DefaultProgressState:
+	case automationrun.ProgressStateActive:
 		externalapiEnrollmentProgressState = external.EnrollmentProgressStateActive
-	// Skipped ProgressStateActive(active) -> EnrollmentProgressStateActive(active) because it duplicates DefaultProgressState(active) -> EnrollmentProgressStateActive(active)
 	case automationrun.ProgressStateCompleted:
 		externalapiEnrollmentProgressState = external.EnrollmentProgressStateCompleted
 	case automationrun.ProgressStateExited:
@@ -1856,11 +1851,10 @@ func (c *ConverterImpl) EnrollmentsToResources(source []*ent.AutomationRun) []ex
 func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPolicy) external.EntryPolicy {
 	var externalapiEntryPolicy external.EntryPolicy
 	switch source {
-	case automationversion.DefaultEntryPolicy:
-		externalapiEntryPolicy = external.EntryPolicyOnce
 	case automationversion.EntryPolicyAgain:
 		externalapiEntryPolicy = external.EntryPolicyAgain
-	// Skipped EntryPolicyOnce(once) -> EntryPolicyOnce(once) because it duplicates DefaultEntryPolicy(once) -> EntryPolicyOnce(once)
+	case automationversion.EntryPolicyOnce:
+		externalapiEntryPolicy = external.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2656,7 +2650,6 @@ func (c *ConverterImpl) RuleActivityStateToResource(source rule.ActivityState) e
 		externalapiRuleActivityState = external.RuleActivityStateActive
 	case rule.ActivityStateInactive:
 		externalapiRuleActivityState = external.RuleActivityStateInactive
-	// Skipped DefaultActivityState(inactive) -> RuleActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> RuleActivityStateInactive(inactive)
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3404,13 +3397,12 @@ func (c *ConverterImpl) SuppressionList(source pagination.NewestPage[*ent.Suppre
 func (c *ConverterImpl) SuppressionReasonToResource(source suppression.Reason) external.SuppressionReason {
 	var externalapiSuppressionReason external.SuppressionReason
 	switch source {
-	case suppression.DefaultReason:
-		externalapiSuppressionReason = external.SuppressionReasonManual
 	case suppression.ReasonBounce:
 		externalapiSuppressionReason = external.SuppressionReasonBounce
 	case suppression.ReasonComplaint:
 		externalapiSuppressionReason = external.SuppressionReasonComplaint
-	// Skipped ReasonManual(manual) -> SuppressionReasonManual(manual) because it duplicates DefaultReason(manual) -> SuppressionReasonManual(manual)
+	case suppression.ReasonManual:
+		externalapiSuppressionReason = external.SuppressionReasonManual
 	case suppression.ReasonSoftBounceRun:
 		externalapiSuppressionReason = external.SuppressionReasonSoftBounceRun
 	default:
@@ -3621,11 +3613,10 @@ func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackingdom
 func (c *ConverterImpl) TrackingDomainServingStateToResource(source trackingdomain.ServingState) external.TrackingDomainServingState {
 	var externalapiTrackingDomainServingState external.TrackingDomainServingState
 	switch source {
-	case trackingdomain.DefaultServingState:
-		externalapiTrackingDomainServingState = external.TrackingDomainServingStatePending
 	case trackingdomain.ServingStateDNSVerified:
 		externalapiTrackingDomainServingState = external.TrackingDomainServingStateDNSVerified
-	// Skipped ServingStatePending(pending) -> TrackingDomainServingStatePending(pending) because it duplicates DefaultServingState(pending) -> TrackingDomainServingStatePending(pending)
+	case trackingdomain.ServingStatePending:
+		externalapiTrackingDomainServingState = external.TrackingDomainServingStatePending
 	case trackingdomain.ServingStateServing:
 		externalapiTrackingDomainServingState = external.TrackingDomainServingStateServing
 	default:

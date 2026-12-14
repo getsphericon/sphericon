@@ -178,10 +178,6 @@ var (
 	RevisionValidator func(int64) error
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
-	// DefaultLinkPreview holds the default value on creation for the "link_preview" field.
-	DefaultLinkPreview bool
-	// DefaultLinkTracking holds the default value on creation for the "link_tracking" field.
-	DefaultLinkTracking bool
 )
 
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
@@ -196,9 +192,6 @@ func ChannelValidator(c channels.Channel) error {
 
 // SendState defines the type for the "send_state" enum field.
 type SendState string
-
-// SendStateDraft is the default value of the SendState enum.
-const DefaultSendState = SendStateDraft
 
 // SendState values.
 const (

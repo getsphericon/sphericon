@@ -42,8 +42,7 @@ func (Confirmation) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// The channel this confirmation applies to.
 		field.Enum("channel").
-			GoType(channels.Channel("")).
-			Default("email"),
+			GoType(channels.Channel("")),
 		// Normalized channel-specific destination: the lower-cased email address, or the phone
 		// number in E.164.
 		field.String("destination").

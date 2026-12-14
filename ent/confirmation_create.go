@@ -65,14 +65,6 @@ func (_c *ConfirmationCreate) SetChannel(v channels.Channel) *ConfirmationCreate
 	return _c
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_c *ConfirmationCreate) SetNillableChannel(v *channels.Channel) *ConfirmationCreate {
-	if v != nil {
-		_c.SetChannel(*v)
-	}
-	return _c
-}
-
 // SetDestination sets the "destination" field.
 func (_c *ConfirmationCreate) SetDestination(v string) *ConfirmationCreate {
 	_c.mutation.SetDestination(v)
@@ -199,10 +191,6 @@ func (_c *ConfirmationCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := confirmation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.Channel(); !ok {
-		v := confirmation.DefaultChannel
-		_c.mutation.SetChannel(v)
 	}
 }
 

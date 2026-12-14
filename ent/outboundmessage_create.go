@@ -178,14 +178,6 @@ func (_c *OutboundMessageCreate) SetDeliveryState(v outboundmessage.DeliveryStat
 	return _c
 }
 
-// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetDeliveryState(*v)
-	}
-	return _c
-}
-
 // SetSkippedReason sets the "skipped_reason" field.
 func (_c *OutboundMessageCreate) SetSkippedReason(v skipreason.Reason) *OutboundMessageCreate {
 	_c.mutation.SetSkippedReason(v)
@@ -757,10 +749,6 @@ func (_c *OutboundMessageCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := outboundmessage.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.DeliveryState(); !ok {
-		v := outboundmessage.DefaultDeliveryState
-		_c.mutation.SetDeliveryState(v)
 	}
 	if _, ok := _c.mutation.WindowZones(); !ok {
 		v := outboundmessage.DefaultWindowZones

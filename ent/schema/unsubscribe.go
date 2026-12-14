@@ -48,8 +48,7 @@ func (Unsubscribe) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// The channel this opt-out applies to.
 		field.Enum("channel").
-			GoType(channels.Channel("")).
-			Default("email"),
+			GoType(channels.Channel("")),
 		// Normalized channel-specific destination: the lower-cased email address, the Telegram
 		// user id, or the phone number in E.164, which becomes its hash (phone.Hash) when the
 		// Contact whose phone it was is erased (ADR 0021).

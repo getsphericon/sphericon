@@ -17,6 +17,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 101 # fixture: BroadcastScheduled
   channel: email
   revision: 1
@@ -34,6 +36,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 102 # fixture: BroadcastSending
   channel: email
   revision: 1
@@ -51,6 +55,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 103 # fixture: BroadcastFailed
   channel: email
   revision: 1
@@ -69,6 +75,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 7}}'
+  link_preview: true
+  link_tracking: true
 # Draft targeting segment 103 (matches no contact) — the empty-audience case:
 # sending it finalizes straight to "sent" with zero recipients.
 - id: 104 # fixture: BroadcastEmptyAudience
@@ -86,6 +94,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 # Draft targeting segment 100 ("plan = pro") — the rule-segment audience case:
 # only pro-plan contacts are recipients.
 - id: 105 # fixture: BroadcastProSegment
@@ -103,6 +113,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 
 # Drafts to the Contacts with no Telegram chat: a plain email, and one that invites them with a link
 # to start the Workspace's bot (the telegram_start_url tag).
@@ -121,6 +133,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 - id: 7411 # fixture: BroadcastTelegramInvite
   channel: email
   revision: 1
@@ -136,6 +150,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 
 # --- Sent campaigns (drive analytics) ---
 - id: 200 # fixture: BroadcastSent
@@ -156,6 +172,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 - id: 201 # fixture: BroadcastSentNineDaysAgo
   channel: email
   revision: 1
@@ -174,6 +192,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 9}}'
+  link_preview: true
+  link_tracking: true
 - id: 202
   channel: email
   revision: 1
@@ -192,6 +212,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 17}}'
   updated_at: '{{daysAgo 16}}'
+  link_preview: true
+  link_tracking: true
 - id: 203
   channel: email
   revision: 1
@@ -210,6 +232,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 25}}'
   updated_at: '{{daysAgo 24}}'
+  link_preview: true
+  link_tracking: true
 - id: 204
   channel: email
   revision: 1
@@ -228,6 +252,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 - id: 205
   channel: email
   revision: 1
@@ -246,6 +272,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 71}}'
   updated_at: '{{daysAgo 70}}'
+  link_preview: true
+  link_tracking: true
 # Written in the editor with a preview text: the body is the render of doc, style and preview_text,
 # committed because fixtures load without the save path; a golden test (internal/fixtures) asserts
 # they agree, and `mise run test -- ./internal/fixtures -run TestFixtureBroadcastBodies -update`
@@ -266,6 +294,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+  link_preview: true
+  link_tracking: true
 # Archived (ADR 0100): a sent broadcast put aside. It has no recipients, so it adds
 # nothing to the analytics figures.
 - id: 107 # fixture: BroadcastArchived
@@ -287,6 +317,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 5}}'
+  link_preview: true
+  link_tracking: true
 # Archived too, on Telegram through Acme's bot: the Broadcast of the Telegram messages Acme's contacts
 # received (OutboundMessageTelegramLiamStop and its neighbour in outbound_messages.yml). It has no
 # recipients, so it adds nothing to the analytics figures.
@@ -304,6 +336,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 5}}'
+  link_preview: true
+  link_tracking: true
 # Sent through an archived Integration (ADR 0049): its report keeps naming that Integration. It has
 # no recipients, so it adds nothing to the analytics figures.
 - id: 108 # fixture: BroadcastSentViaArchivedIntegration
@@ -325,6 +359,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 61}}'
   updated_at: '{{daysAgo 60}}'
+  link_preview: true
+  link_tracking: true
 
 # Scheduled to its own Segment, with the Condition it copied from it then (ADR 0065); the Segment was
 # edited since, so the copy alone names the Tag renewal-due, which stays in use while this is armed.
@@ -346,6 +382,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Scheduled from an address on its own Sending domain, so archiving that domain is refused while
 # this Broadcast is live.
 - id: 110 # fixture: BroadcastScheduledFromLaunchDomain
@@ -366,6 +404,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # A draft whose saved From domain lost its verification: still editable, its From marked "not verified".
 - id: 111 # fixture: BroadcastDraftFromLostDomain
@@ -383,6 +423,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # A Telegram draft that names no Integration: once scheduled it sends through the Telegram
 # default, never the email one (ADR 0099).
@@ -397,6 +439,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # Cancelled while sending (ADR 0150) before any of its two recipients was sent, so it reports two
 # cancelled and no message. Its recipients are in broadcast_recipients.yml; it has no message, so the
@@ -419,6 +463,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 
 # SMS drafts through Acme's Twilio account (integration 8): one with a text, one whose text is
 # blank, which a schedule refuses.
@@ -433,6 +479,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 7341 # fixture: BroadcastSmsBlankDraft
   revision: 1
   name: Flash sale (not written yet)
@@ -444,6 +492,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # A Telegram draft of Acme whose text is one character over what Telegram takes in a message (4,096):
 # its review, Schedule and Send refuse it at content.text (ADR 0203).
@@ -459,6 +509,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # Acme's sent SMS Broadcast: the one OutboundTexterSms (outbound_messages.yml) was sent for, which
 # the delivery report tests report on.
@@ -476,6 +528,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # Acme's recent email Broadcast, sent and then archived so no list shows it: the Broadcast of the
 # three unengaged messages of the last 30 hours in outbound_messages.yml (107, 109, 110), which count
@@ -498,6 +552,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 31}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # --- Globex (workspace 2) foreign row — DO NOT change ---
 - id: 900 # fixture: BroadcastGlobex
@@ -515,6 +571,8 @@
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # Globex's archived email Broadcast: the Broadcast of its one usage message (901 in
 # outbound_messages.yml), the marketing message in every analytics window's cohort.
@@ -536,6 +594,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # Archived sent email Broadcasts of Umbrella (workspace 4) and Pinewood (workspace 85), which no list
 # shows: the Broadcast a test's own Broadcast send in those Workspaces points at, since every
@@ -558,6 +618,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 400}}'
   updated_at: '{{daysAgo 400}}'
+  link_preview: true
+  link_tracking: true
 - id: 7346 # fixture: BroadcastPinewoodTestSends
   channel: email
   revision: 1
@@ -576,6 +638,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 400}}'
   updated_at: '{{daysAgo 400}}'
+  link_preview: true
+  link_tracking: true
 
 # Umbrella's sent email Broadcast whose three messages (outbound_messages.yml) are one tracked, one whose
 # tracking was withdrawn since and one sent untracked (ADR 0120): its figures and the Engagement rates
@@ -597,6 +661,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
+  link_preview: true
+  link_tracking: true
 
 # Hooli (workspace 5): a draft in a Workspace with no Integration.
 - id: 910 # fixture: BroadcastHooli
@@ -614,6 +680,8 @@
   segment_id: 60005
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # Initech (workspace 3).
 - id: 300 # fixture: BroadcastInitech
@@ -634,6 +702,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # Initech (workspace 3): two Broadcasts mid-send, for the Erasure of unsent recipients.
 # 301 still has ContactBystander pending after ContactErasable goes; 302 has only
@@ -655,6 +725,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-01-03 00:00:00'
   updated_at: '2026-01-03 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 302 # fixture: BroadcastInitechSendingSolo
   channel: email
   revision: 1
@@ -672,6 +744,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-01-03 00:00:00'
   updated_at: '2026-01-03 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # --- Brightpath (workspace 20): demo workspace behind the screenshots on getsphericon.com ---
 - id: 20001
@@ -692,6 +766,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 1920}}'
   updated_at: '{{hoursAgo 1872}}'
+  link_preview: true
+  link_tracking: true
 - id: 20002
   channel: email
   revision: 1
@@ -710,6 +786,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 1296}}'
   updated_at: '{{hoursAgo 1248}}'
+  link_preview: true
+  link_tracking: true
 - id: 20003
   channel: email
   revision: 1
@@ -728,6 +806,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 840}}'
   updated_at: '{{hoursAgo 792}}'
+  link_preview: true
+  link_tracking: true
 - id: 20004
   channel: email
   revision: 1
@@ -746,6 +826,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 504}}'
   updated_at: '{{hoursAgo 456}}'
+  link_preview: true
+  link_tracking: true
 - id: 20005
   channel: email
   revision: 1
@@ -764,6 +846,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 264}}'
   updated_at: '{{hoursAgo 216}}'
+  link_preview: true
+  link_tracking: true
 - id: 20006
   channel: email
   revision: 1
@@ -782,6 +866,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 120}}'
   updated_at: '{{hoursAgo 72}}'
+  link_preview: true
+  link_tracking: true
 - id: 20007
   channel: email
   revision: 1
@@ -799,6 +885,8 @@
   workspace_id: 20
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 20008
   channel: email
   revision: 1
@@ -815,6 +903,8 @@
   workspace_id: 20
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # Acme: a sent Broadcast whose one recipient (Alice) has not engaged yet, for the tracking
 # endpoint tests (open, click, unsubscribe), which record engagement on it.
@@ -836,6 +926,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # Gotham (workspace 61): the Broadcast whose eight sends fall on the edges of the two daylight-saving
 # days of 2026 (recipients and their messages in broadcast_recipients.yml and outbound_messages.yml).
@@ -857,6 +949,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-03-08 05:00:00+00'
+  link_preview: true
+  link_tracking: true
 
 # --- Brightpath (workspace 20): the demo's states beyond the first pass (ids 21001+) ---
 - id: 21001
@@ -878,6 +972,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 300}}'
   updated_at: '{{hoursAgo 299}}'
+  link_preview: true
+  link_tracking: true
 
 # Capton (workspace 63): two Broadcasts scheduled within the next day to the same three Contacts, with
 # the Condition they copied (ADR 0065). They draw from one Send cap bucket (#939).
@@ -896,6 +992,8 @@
   workspace_id: 63
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 21101 # fixture: BroadcastCaptonLater
   channel: email
   revision: 1
@@ -911,6 +1009,8 @@
   workspace_id: 63
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Sending to the same three Contacts, none sent yet, and held for a Workspace-level reason, which is
 # no item of Needs attention: it draws nothing from the Send cap bucket until a test lifts the hold.
 - id: 21102 # fixture: BroadcastCaptonSending
@@ -929,6 +1029,8 @@
   workspace_id: 63
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # Meridian (workspace 83): its live Broadcasts, each the user of one Integration or From domain. Three
 # keep the reason they were held for: the one from an unverified domain is held, the sending one is
@@ -949,6 +1051,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 7401 # fixture: BroadcastMeridianSending
   channel: email
   revision: 1
@@ -965,6 +1069,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 7402 # fixture: BroadcastMeridianNamed
   channel: email
   revision: 1
@@ -981,6 +1087,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # From an address of its own: the scheduled one uses news.meridian.test, the failed one nothing.
 - id: 7403 # fixture: BroadcastMeridianFromNews
   channel: email
@@ -1000,6 +1108,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 7404 # fixture: BroadcastMeridianFailedFromMail
   channel: email
   revision: 1
@@ -1019,6 +1129,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # No From of its own, through the Relay: it sends from the Relay's From.
 - id: 7405 # fixture: BroadcastMeridianViaRelay
   channel: email
@@ -1036,6 +1148,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Scheduled on Telegram with no Integration: it goes through the Telegram default only.
 - id: 7406 # fixture: BroadcastMeridianTelegram
   revision: 1
@@ -1050,6 +1164,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # The Broadcasts of the revenue tenants: Bazaar's and Mercado's earned the Orders of orders.yml,
 # Emporium's and Souk's are what the clicks of events.yml carry.
@@ -1071,6 +1187,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 7201 # fixture: BroadcastEmporium
   channel: email
   revision: 1
@@ -1089,6 +1207,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 - id: 7202 # fixture: BroadcastMercado
   channel: email
   revision: 1
@@ -1107,6 +1227,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 7203 # fixture: BroadcastSouk
   channel: email
   revision: 1
@@ -1125,6 +1247,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 6}}'
   updated_at: '{{daysAgo 5}}'
+  link_preview: true
+  link_tracking: true
 
 # Lacuna (workspace 96): drafts to every Contact or to one of its Segments, through its Twilio
 # account (7740) or its bot (7741), one per content its tests send.
@@ -1139,6 +1263,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7901 # fixture: BroadcastLacunaSmsGreeting
   revision: 1
   name: Lacuna SMS greeting
@@ -1150,6 +1276,8 @@
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7902 # fixture: BroadcastLacunaSmsLinks
   revision: 1
   name: Lacuna SMS links
@@ -1161,6 +1289,8 @@
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7903 # fixture: BroadcastLacunaSmsUntracked
   revision: 1
   name: Lacuna SMS untracked
@@ -1173,6 +1303,7 @@
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
 - id: 7904 # fixture: BroadcastLacunaSmsOffer
   revision: 1
   name: Lacuna SMS offer
@@ -1184,6 +1315,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7905 # fixture: BroadcastLacunaSmsStop
   revision: 1
   name: Lacuna SMS stop
@@ -1195,6 +1328,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7910 # fixture: BroadcastLacunaTelegramHello
   revision: 1
   name: Lacuna Telegram news
@@ -1207,6 +1342,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7911 # fixture: BroadcastLacunaTelegramChatham
   revision: 1
   name: Lacuna Telegram news to Chatham
@@ -1219,6 +1356,8 @@
   workspace_id: 96
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7912 # fixture: BroadcastLacunaTelegramRich
   revision: 1
   name: Lacuna Telegram rich
@@ -1233,6 +1372,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7913 # fixture: BroadcastLacunaTelegramNoPreview
   revision: 1
   name: Lacuna Telegram without a preview
@@ -1246,6 +1387,7 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_tracking: true
 # A caption of 950 zeros and the first name: over Telegram's 1024 once the name is long.
 - id: 7914 # fixture: BroadcastLacunaTelegramLongCaption
   revision: 1
@@ -1260,6 +1402,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7915 # fixture: BroadcastLacunaTelegramUnsubscribe
   revision: 1
   name: Lacuna Telegram unsubscribe
@@ -1273,6 +1417,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 7916 # fixture: BroadcastLacunaTelegramClicks
   revision: 1
   name: Lacuna Telegram clicks
@@ -1285,6 +1431,8 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # Dunder (workspace 60): the Broadcasts a Segment's event test names by what sent a click (#1446).
 - id: 7960 # fixture: BroadcastDunderNewsletter
@@ -1304,6 +1452,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 - id: 7961 # fixture: BroadcastDunderPromo
   channel: email
   revision: 1
@@ -1321,6 +1471,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 - id: 7962 # fixture: BroadcastDunderArchived
   channel: email
   revision: 1
@@ -1339,6 +1491,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 31}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 # Gotham's Broadcast split by Mailbox provider (ADR 0185): its four messages (outbound_messages.yml
 # 18530 up) go to hosted-by-google.test and hosted-by-yahoo.test, which Wayne's Events name
 # (events.yml 60100 up), and to not-looked-up.test, which only its message and its delivery of 20
@@ -1364,6 +1518,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # Brightpath (workspace 20): SMS workshops and the Telegram study club.
 - id: 22001
@@ -1380,6 +1536,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 96}}'
   updated_at: '{{hoursAgo 48}}'
+  link_preview: true
+  link_tracking: true
 - id: 22002
   revision: 1
   name: Git challenge for the study club
@@ -1396,6 +1554,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 96}}'
   updated_at: '{{hoursAgo 24}}'
+  link_preview: true
+  link_tracking: true
 - id: 22003
   revision: 1
   name: Python lab registration
@@ -1407,6 +1567,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 22004
   revision: 1
   name: Choose the next study session
@@ -1420,6 +1582,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 # Ledger (workspace 1555): the Broadcast its Events name.
 - id: 15560 # fixture: BroadcastLedger
   channel: email
@@ -1438,6 +1602,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 
 # Brightpath's archived email still names its original audience and relay.
 - id: 25001
@@ -1460,6 +1626,8 @@
   workspace_id: 20
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 14}}'
+  link_preview: true
+  link_tracking: true
 - id: 25002
   revision: 1
   name: Spring workshop reminder
@@ -1472,6 +1640,8 @@
   workspace_id: 20
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 4}}'
+  link_preview: true
+  link_tracking: true
 - id: 25003
   revision: 1
   name: Study club kickoff poll
@@ -1486,6 +1656,8 @@
   workspace_id: 20
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 4}}'
+  link_preview: true
+  link_tracking: true
 # Postless, PostlessBare, PostlessSms and Lapsed: the Broadcasts.
 - id: 900100 # fixture: BroadcastPostlessDraft
   channel: email
@@ -1502,6 +1674,8 @@
   segment_id: 900100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 900200 # fixture: BroadcastPostlessBareDraft
   channel: email
   revision: 1
@@ -1517,6 +1691,8 @@
   segment_id: 900200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 900300 # fixture: BroadcastPostlessSmsDraft
   revision: 1
   name: Postless SMS news
@@ -1528,6 +1704,8 @@
   segment_id: 900300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 900400 # fixture: BroadcastLapsedDraft
   channel: email
   revision: 1
@@ -1543,6 +1721,8 @@
   segment_id: 900400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 # The Broadcast each message and click of Mailroom, Quiet and Eventide names.
 - id: 970001 # fixture: BroadcastMailroom
   channel: email
@@ -1561,6 +1741,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 - id: 970002 # fixture: BroadcastQuiet
   channel: email
   revision: 1
@@ -1578,6 +1760,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 - id: 970003 # fixture: BroadcastEventide
   channel: email
   revision: 1
@@ -1595,6 +1779,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 # Reach and Controlled: the Broadcasts.
 - id: 904000 # fixture: BroadcastReachProDraft
   channel: email
@@ -1611,6 +1797,8 @@
   workspace_id: 904000
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 - id: 904100 # fixture: BroadcastControlledSending
   channel: email
   revision: 1
@@ -1628,6 +1816,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Nobot: the Broadcasts.
 - id: 901000 # fixture: BroadcastNobotDraft
   channel: email
@@ -1644,6 +1834,8 @@
   segment_id: 901000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 901001 # fixture: BroadcastNobotTelegramDraft
   revision: 1
   name: Nobot Telegram news
@@ -1655,6 +1847,8 @@
   segment_id: 901000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Frozen, Doomed and Razed: the Broadcasts.
 - id: 902000 # fixture: BroadcastFrozenDraft
   channel: email
@@ -1671,6 +1865,8 @@
   segment_id: 902000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 902001 # fixture: BroadcastFrozenSending
   channel: email
   revision: 1
@@ -1688,6 +1884,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 902002 # fixture: BroadcastFrozenScheduled
   channel: email
   revision: 1
@@ -1705,6 +1903,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 902003 # fixture: BroadcastFrozenSentHeld
   channel: email
   revision: 1
@@ -1724,6 +1924,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 - id: 902100 # fixture: BroadcastDoomedDraft
   channel: email
   revision: 1
@@ -1739,6 +1941,8 @@
   segment_id: 902100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 902200 # fixture: BroadcastRazedDraft
   channel: email
   revision: 1
@@ -1754,6 +1958,8 @@
   segment_id: 902200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 902201 # fixture: BroadcastRazedSent
   channel: email
   revision: 1
@@ -1772,6 +1978,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 44}}'
   updated_at: '{{daysAgo 43}}'
+  link_preview: true
+  link_tracking: true
 # Dispatch, Muted and Patient: the Broadcasts.
 - id: 903100 # fixture: BroadcastDispatchDraft
   channel: email
@@ -1788,6 +1996,8 @@
   segment_id: 903100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 903101 # fixture: BroadcastDispatchD
   channel: email
   revision: 1
@@ -1805,6 +2015,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903102 # fixture: BroadcastDispatchA
   channel: email
   revision: 1
@@ -1822,6 +2034,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903103 # fixture: BroadcastDispatchB
   channel: email
   revision: 1
@@ -1839,6 +2053,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903104 # fixture: BroadcastDispatchC
   channel: email
   revision: 1
@@ -1856,6 +2072,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903105 # fixture: BroadcastDispatchAB
   channel: email
   revision: 1
@@ -1873,6 +2091,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903106 # fixture: BroadcastDispatchAC
   channel: email
   revision: 1
@@ -1890,6 +2110,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903107 # fixture: BroadcastDispatchABC
   channel: email
   revision: 1
@@ -1907,6 +2129,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903108 # fixture: BroadcastDispatchBobSent
   channel: email
   revision: 1
@@ -1925,6 +2149,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903200 # fixture: BroadcastMutedDraft
   channel: email
   revision: 1
@@ -1940,6 +2166,8 @@
   segment_id: 903200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 903201 # fixture: BroadcastMutedA
   channel: email
   revision: 1
@@ -1957,6 +2185,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903202 # fixture: BroadcastMutedAC
   channel: email
   revision: 1
@@ -1974,6 +2204,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903203 # fixture: BroadcastMutedU
   channel: email
   revision: 1
@@ -1991,6 +2223,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 903400 # fixture: BroadcastPatientDraft
   channel: email
   revision: 1
@@ -2006,6 +2240,8 @@
   segment_id: 903400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 903401 # fixture: BroadcastPatientWaiting
   channel: email
   revision: 1
@@ -2023,6 +2259,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Postmaster: an email draft on a verified Sending domain, through its SMTP Integration, that its Owner can schedule or whose
 # postal address the Owner can clear (the Workspace lock race of workspaceview): nothing else of it is armed.
 - id: 980020 # fixture: BroadcastPostmaster
@@ -2041,6 +2279,8 @@
   integration_id: 980020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # Noticing's two failed Broadcasts: one that failed a day ago (a notice), one that failed eight days ago and was edited today (none).
 - id: 980060 # fixture: BroadcastNoticingFailed
   channel: email
@@ -2059,6 +2299,8 @@
   workspace_id: 980060
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 980061 # fixture: BroadcastNoticingFailedLongAgo
   channel: email
   revision: 1
@@ -2076,6 +2318,8 @@
   workspace_id: 980060
   created_at: '{{daysAgo 9}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Scheduled's two Broadcasts scheduled within the next hours to its three Contacts, which draw from one Send cap bucket.
 - id: 980070 # fixture: BroadcastScheduledSooner
   channel: email
@@ -2094,6 +2338,8 @@
   workspace_id: 980070
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 980071 # fixture: BroadcastScheduledLater
   channel: email
   revision: 1
@@ -2111,6 +2357,8 @@
   workspace_id: 980070
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcRelay's drafts, one for each state a plan or a pace test starts from, all to every Contact of the Workspace
 # (Alice, Carol and Liam can be mailed, Nomail has no address). A test mutates one only in its own database.
 - id: 920001 # fixture: BroadcastBcRelayDraft
@@ -2128,6 +2376,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920002 # fixture: BroadcastBcRelayDraftNews
   channel: email
   revision: 1
@@ -2143,6 +2393,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920003 # fixture: BroadcastBcRelayDraftBroken
   channel: email
   revision: 1
@@ -2158,6 +2410,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920004 # fixture: BroadcastBcRelayDraftSlow2
   channel: email
   revision: 1
@@ -2174,6 +2428,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920005 # fixture: BroadcastBcRelayDraftOff
   channel: email
   revision: 1
@@ -2190,6 +2446,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920006 # fixture: BroadcastBcRelayDraftFast
   channel: email
   revision: 1
@@ -2206,6 +2464,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920007 # fixture: BroadcastBcRelayDraftDaily
   channel: email
   revision: 1
@@ -2223,6 +2483,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920008 # fixture: BroadcastBcRelayDraftSlow1
   channel: email
   revision: 1
@@ -2239,6 +2501,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920009 # fixture: BroadcastBcRelayDraftSlow40
   channel: email
   revision: 1
@@ -2255,6 +2519,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920010 # fixture: BroadcastBcRelayDraftLint
   channel: email
   revision: 1
@@ -2270,6 +2536,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcRelay's queued plans: a scheduled Broadcast, one already sending that was scheduled (a retry of the job that
 # started its send), one sent at once (no schedule), a sending one whose Condition was never copied, and a
 # scheduled one whose From is on a domain that is not verified.
@@ -2290,6 +2558,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920012 # fixture: BroadcastBcRelayScheduled
   channel: email
   revision: 1
@@ -2307,6 +2577,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920013 # fixture: BroadcastBcRelayScheduledSending
   channel: email
   revision: 1
@@ -2325,6 +2597,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920014 # fixture: BroadcastBcRelaySendingNow
   channel: email
   revision: 1
@@ -2342,6 +2616,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920015 # fixture: BroadcastBcRelaySendingNoCondition
   channel: email
   revision: 1
@@ -2358,6 +2634,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcRelay's sending Broadcasts, their recipients placed: each is one the delivery of a recipient meets in a state of
 # its own: held for a Workspace-level reason, to a Contact with no address, whose template cannot render, through
 # Mailgun, a stopped Integration or a limited one (BroadcastBcRelaySlow1, 1 per second; BroadcastBcRelaySlow2, 2).
@@ -2379,6 +2657,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920102 # fixture: BroadcastBcRelayNoEmail
   channel: email
   revision: 1
@@ -2396,6 +2676,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920103 # fixture: BroadcastBcRelaySendingBroken
   channel: email
   revision: 1
@@ -2413,6 +2695,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920104 # fixture: BroadcastBcRelayMailgun
   channel: email
   revision: 1
@@ -2431,6 +2715,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920105 # fixture: BroadcastBcRelayOff
   channel: email
   revision: 1
@@ -2449,6 +2735,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920106 # fixture: BroadcastBcRelaySlow1
   channel: email
   revision: 1
@@ -2467,6 +2755,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920107 # fixture: BroadcastBcRelaySlow2
   channel: email
   revision: 1
@@ -2485,6 +2775,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcRelay's sending Broadcasts with three recipients pending, no job ahead: the ETA of the progress tests, with no
 # limit, under the manual limit alone (2 per second), the provider's ceiling alone (4) and both (10 against 1).
 - id: 920110 # fixture: BroadcastBcRelayPending3
@@ -2504,6 +2796,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920111 # fixture: BroadcastBcRelayCeilManual
   channel: email
   revision: 1
@@ -2522,6 +2816,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920112 # fixture: BroadcastBcRelayCeilProvider
   channel: email
   revision: 1
@@ -2540,6 +2836,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920113 # fixture: BroadcastBcRelayCeilBoth
   channel: email
   revision: 1
@@ -2558,6 +2856,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcThrottle's draft, planned to its three Contacts, and its sending Broadcast, whose one recipient (Alice) is placed.
 - id: 920201 # fixture: BroadcastBcThrottleDraft
   channel: email
@@ -2574,6 +2874,8 @@
   segment_id: 920200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920202 # fixture: BroadcastBcThrottleSending
   channel: email
   revision: 1
@@ -2591,6 +2893,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcPacer's draft, planned to its three Contacts, and its sending Broadcast, whose recipients (Alice, Carol) are placed.
 - id: 920301 # fixture: BroadcastBcPacerDraft
   channel: email
@@ -2607,6 +2911,8 @@
   segment_id: 920300
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920302 # fixture: BroadcastBcPacerSending
   channel: email
   revision: 1
@@ -2624,6 +2930,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcCap1's sending Broadcasts: three pending recipients each.
 - id: 920401 # fixture: BroadcastBcCap1Pending3
   channel: email
@@ -2641,6 +2949,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcCap2's sending Broadcasts: three pending recipients each.
 - id: 920421 # fixture: BroadcastBcCap2Plain
   channel: email
@@ -2658,6 +2968,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920422 # fixture: BroadcastBcCap2Slow1Past
   channel: email
   revision: 1
@@ -2676,6 +2988,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920423 # fixture: BroadcastBcCap2Future
   channel: email
   revision: 1
@@ -2693,6 +3007,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcCap2Spent's sending Broadcasts: three pending recipients each.
 - id: 920441 # fixture: BroadcastBcCap2SpentPending3
   channel: email
@@ -2710,6 +3026,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcCap3's sending Broadcasts: three pending recipients each.
 - id: 920461 # fixture: BroadcastBcCap3Future
   channel: email
@@ -2728,6 +3046,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcCap100's sending Broadcasts: three pending recipients each.
 - id: 920482 # fixture: BroadcastBcCap100Slow1Past
   channel: email
@@ -2747,6 +3067,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920501 # fixture: BroadcastBcSendcapOpenSooner
   channel: email
   revision: 1
@@ -2762,6 +3084,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920502 # fixture: BroadcastBcSendcapOpenLater
   channel: email
   revision: 1
@@ -2777,6 +3101,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920503 # fixture: BroadcastBcSendcapOpenSending
   channel: email
   revision: 1
@@ -2792,6 +3118,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Opentown"}}]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920521 # fixture: BroadcastBcSendcapHeldSooner
   channel: email
   revision: 1
@@ -2808,6 +3136,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Heldtown"}}]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 920522 # fixture: BroadcastBcSendcapHeldLater
   channel: email
   revision: 1
@@ -2823,6 +3153,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Heldtown"}}]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcRelay's sent Broadcast, whose report counts one of its three recipients as unsubscribed through it.
 - id: 920016 # fixture: BroadcastBcRelaySent
   channel: email
@@ -2842,6 +3174,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 # The Paced Broadcasts the planning tests read (pacing, ratelimit, workers; internal/jobs) are already sending, as a person's Send
 # leaves one: the Condition armed from its Segment, and no recipient planned yet, so a test plans it. BroadcastPacedEmpty stays a
 # draft, which its plan finalizes empty.
@@ -2863,6 +3197,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 910101 # fixture: BroadcastPacedOne
   channel: email
   revision: 1
@@ -2879,6 +3215,8 @@
   segment_id: 910100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 910102 # fixture: BroadcastPacedFast
   channel: email
   revision: 1
@@ -2897,6 +3235,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 910103 # fixture: BroadcastPacedPlain
   channel: email
   revision: 1
@@ -2914,6 +3254,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 910104 # fixture: BroadcastPacedEmpty
   channel: email
   revision: 1
@@ -2929,6 +3271,8 @@
   segment_id: 910101
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 910105 # fixture: BroadcastPacedSecond
   channel: email
   revision: 1
@@ -2946,6 +3290,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 910300 # fixture: BroadcastPacerSmsHello
   revision: 1
   name: Pacer SMS news
@@ -2959,6 +3305,8 @@
   segment_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 910301 # fixture: BroadcastPacerTelegramHello
   revision: 1
   name: Pacer Telegram news
@@ -2971,6 +3319,8 @@
   segment_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 910302 # fixture: BroadcastPacerTelegramChatham
   revision: 1
   name: Pacer Telegram news to Chatham
@@ -2983,6 +3333,8 @@
   workspace_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 910303 # fixture: BroadcastPacerTelegramLongCaption
   revision: 1
   name: Pacer Telegram long caption
@@ -2996,6 +3348,8 @@
   segment_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 910200 # fixture: BroadcastCappedHello
   channel: email
   revision: 1
@@ -3013,6 +3367,8 @@
   segment_id: 910200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 910304 # fixture: BroadcastPacerFreeLongCaption
   revision: 1
   name: Pacer free long caption
@@ -3026,6 +3382,8 @@
   segment_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # Capped: a Broadcast that failed a little under seven days ago, which the Needs attention list drops an hour later.
 - id: 910201 # fixture: BroadcastCappedFailed
   channel: email
@@ -3045,6 +3403,8 @@
   workspace_id: 910200
   created_at: '{{hoursAgo 168}}'
   updated_at: '{{hoursAgo 167}}'
+  link_preview: true
+  link_tracking: true
 - id: 910305 # fixture: BroadcastPacerSmsGreeting
   revision: 1
   name: Pacer SMS greeting
@@ -3056,6 +3416,8 @@
   workspace_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # DomOptIn and DomDeferred: the sending Broadcast each test names.
 - id: 950060 # fixture: BroadcastDomOptIn
   channel: email
@@ -3074,6 +3436,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950061 # fixture: BroadcastDomDeferred
   channel: email
   revision: 1
@@ -3091,6 +3455,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950062 # fixture: BroadcastDomCap1
   channel: email
   revision: 1
@@ -3108,6 +3474,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950063 # fixture: BroadcastDomCap2
   channel: email
   revision: 1
@@ -3125,6 +3493,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950064 # fixture: BroadcastDomCap1Day2
   channel: email
   revision: 1
@@ -3142,6 +3512,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950065 # fixture: BroadcastDomCap2Sec1
   channel: email
   revision: 1
@@ -3159,6 +3531,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950066 # fixture: BroadcastDomNoCap
   channel: email
   revision: 1
@@ -3176,6 +3550,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950067 # fixture: BroadcastDomInboxCap
   channel: email
   revision: 1
@@ -3193,6 +3569,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950068 # fixture: BroadcastDomInboxLimit
   channel: email
   revision: 1
@@ -3210,6 +3588,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950069 # fixture: BroadcastDomRoute
   channel: email
   revision: 1
@@ -3227,6 +3607,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950080 # fixture: BroadcastDomCap1Sms
   channel: sms
   revision: 1
@@ -3241,6 +3623,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 950091 # fixture: BroadcastDomWindow820
   channel: email
   revision: 1
@@ -3258,6 +3642,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950101 # fixture: BroadcastDomWindow820Sms
   revision: 1
   name: DomWindow820 SMS news
@@ -3272,6 +3658,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 950092 # fixture: BroadcastDomWindowLate
   channel: email
   revision: 1
@@ -3289,6 +3677,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950102 # fixture: BroadcastDomWindowLateSms
   revision: 1
   name: DomWindowLate SMS news
@@ -3303,6 +3693,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 950093 # fixture: BroadcastDomTelegram
   channel: email
   revision: 1
@@ -3320,6 +3712,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 950110 # fixture: BroadcastDomTelegramHello
   revision: 1
   name: DomTelegram news
@@ -3332,6 +3726,8 @@
   segment_id: 950093
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # Unrouted, Ceiling, Throttled and Overcap: the Broadcasts.
 - id: 946001 # fixture: BroadcastUnroutedNewsletter
   channel: email
@@ -3351,6 +3747,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 946002 # fixture: BroadcastUnroutedTelegram
   channel: telegram
   revision: 1
@@ -3365,6 +3763,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 946101 # fixture: BroadcastCeilingAC
   channel: email
   revision: 1
@@ -3382,6 +3782,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 946102 # fixture: BroadcastCeilingC
   channel: email
   revision: 1
@@ -3399,6 +3801,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 946201 # fixture: BroadcastThrottledBobSent
   channel: email
   revision: 1
@@ -3417,6 +3821,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 946202 # fixture: BroadcastThrottledHeld
   channel: email
   revision: 1
@@ -3436,6 +3842,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 946301 # fixture: BroadcastOvercapSooner
   channel: email
   revision: 1
@@ -3453,6 +3861,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 946302 # fixture: BroadcastOvercapLater
   channel: email
   revision: 1
@@ -3470,6 +3880,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Acme: draft Broadcasts bound to the SES (live) and the Postmark Integrations, whose Test send the hooks tests recognize the receipt of.
 - id: 946601 # fixture: BroadcastDraftOnSes
   channel: email
@@ -3487,6 +3899,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 946602 # fixture: BroadcastDraftOnPostmark
   channel: email
   revision: 1
@@ -3503,6 +3917,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 # Acme: a draft bound to the disabled SES Integration (its Send route is refused). Globex: a draft bound to its Test inbox Integration (its Test send is captured).
 - id: 946603 # fixture: BroadcastDraftOnDisabledSes
   channel: email
@@ -3520,6 +3936,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 946604 # fixture: BroadcastGlobexOnInbox
   channel: email
   revision: 1
@@ -3536,6 +3954,8 @@
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 946901 # fixture: BroadcastOddregionDraft
   channel: email
   revision: 1
@@ -3551,6 +3971,8 @@
   segment_id: 946900
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 947101 # fixture: BroadcastCrackedDraft
   channel: email
   revision: 1
@@ -3566,6 +3988,8 @@
   segment_id: 947101
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 947901 # fixture: BroadcastHistoricDigest
   channel: email
   revision: 1
@@ -3581,6 +4005,8 @@
   segment_id: 947900
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 947902 # fixture: BroadcastHistoricRelayed
   channel: email
   revision: 1
@@ -3597,6 +4023,8 @@
   segment_id: 947900
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 947951 # fixture: BroadcastArchivingDigest
   channel: email
   revision: 1
@@ -3612,6 +4040,8 @@
   segment_id: 947950
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Acme: draft Broadcasts (copies of BroadcastDraft) whose documents hold the host spellings the review tests are about: a port, an upper-case and a Unicode name, merge tags, the media origin. Bodies are the render of the documents (go test ./internal/fixtures -update).
 - id: 947961 # fixture: BroadcastReviewList
   channel: email
@@ -3628,6 +4058,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947962 # fixture: BroadcastReviewDomains
   channel: email
   revision: 1
@@ -3643,6 +4075,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947963 # fixture: BroadcastReviewSchedule
   channel: email
   revision: 1
@@ -3658,6 +4092,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947964 # fixture: BroadcastReviewNews
   channel: email
   revision: 1
@@ -3673,6 +4109,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947965 # fixture: BroadcastReviewMedia
   channel: email
   revision: 1
@@ -3688,6 +4126,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947966 # fixture: BroadcastReviewAgent
   channel: email
   revision: 1
@@ -3703,6 +4143,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947967 # fixture: BroadcastReviewNewsApi
   channel: email
   revision: 1
@@ -3718,6 +4160,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947968 # fixture: BroadcastReviewSlackApi
   channel: email
   revision: 1
@@ -3733,6 +4177,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 947969 # fixture: BroadcastReviewCrmShop
   channel: email
   revision: 1
@@ -3748,6 +4194,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 # DmTexter: the sent SMS Broadcast the texts of its tests belong to.
 - id: 955100 # fixture: BroadcastDmTexterSms
   channel: sms
@@ -3763,6 +4211,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # DmSuspended: the Broadcast its held send belongs to.
 - id: 955200 # fixture: BroadcastDmSuspended
   channel: email
@@ -3781,6 +4231,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # SxCursor: two draft Broadcasts (lists_cursor_test.go).
 - id: 944101 # fixture: SxCursorBroadcastA
   channel: email
@@ -3796,6 +4248,8 @@
   workspace_id: 944100
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
+  link_preview: true
+  link_tracking: true
 - id: 944102 # fixture: SxCursorBroadcastB
   channel: email
   revision: 1
@@ -3810,6 +4264,8 @@
   workspace_id: 944100
   created_at: '{{daysAgo 19}}'
   updated_at: '{{daysAgo 19}}'
+  link_preview: true
+  link_tracking: true
 # InRazedAll: its broadcasts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 10}}'
@@ -3922,6 +4378,8 @@
   workspace_id: 928020
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # JcWindow: the SMS Broadcasts to all its Contacts: the news, already sending with its four texters' recipients placed (the window tests deliver
 # them), and the draft greeting whose texts Bea is sent earlier.
 - id: 928030 # fixture: BroadcastJcWindowHello
@@ -3937,6 +4395,8 @@
   segment_id: 928030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 928031 # fixture: BroadcastJcWindowGreeting
   revision: 1
   name: Jc window SMS greeting
@@ -3948,6 +4408,8 @@
   segment_id: 928030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # OrRelayFrozen: the draft Broadcast to every Contact, whose plan the freeze holds.
 - id: 938060 # fixture: BroadcastOrRelayFrozenDraft
   channel: email
@@ -3964,6 +4426,8 @@
   segment_id: 938060
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcRelay: drafts the pacing property reads, at the rates above, and two of them scheduled for a moment after fixedNow of the test (2030-03-05 12:00 UTC),
 # which a plan starts at when it is later than now.
 - id: 938111 # fixture: BroadcastBcRelayDraftRate3
@@ -3982,6 +4446,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 938112 # fixture: BroadcastBcRelayDraftRate7
   channel: email
   revision: 1
@@ -3998,6 +4464,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 938113 # fixture: BroadcastBcRelayDraftRate1000
   channel: email
   revision: 1
@@ -4014,6 +4482,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 938114 # fixture: BroadcastBcRelayDraftScheduled3
   channel: email
   revision: 1
@@ -4031,6 +4501,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 938115 # fixture: BroadcastBcRelayDraftScheduled1000
   channel: email
   revision: 1
@@ -4048,6 +4520,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # JcCap: the Broadcast whose three texts to Tess the cap already counts, and whose newer texts the tests send.
 - id: 928230 # fixture: BroadcastJcCapNews
   revision: 1
@@ -4060,6 +4534,8 @@
   workspace_id: 928230
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # BcRelay: the drafts that name those Integrations, the ones the pacing property draws from (plan_test.go).
 - id: 933570 # fixture: BroadcastBcRelayDraftRate6
   channel: email
@@ -4077,6 +4553,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 933571 # fixture: BroadcastBcRelayDraftRate13
   channel: email
   revision: 1
@@ -4093,6 +4571,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 933572 # fixture: BroadcastBcRelayDraftRate99
   channel: email
   revision: 1
@@ -4109,6 +4589,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 933573 # fixture: BroadcastBcRelayDraftRate250
   channel: email
   revision: 1
@@ -4125,6 +4607,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 - id: 933574 # fixture: BroadcastBcRelayDraftRate999
   channel: email
   revision: 1
@@ -4141,6 +4625,8 @@
   segment_id: 920000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # JtAttnHeld: the sending Broadcast held for want of an email Integration.
 - id: 919100 # fixture: BroadcastJtAttnHeld
   channel: email
@@ -4160,6 +4646,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # JcCap: the draft SMS Broadcast to all its Contacts, whose Recipient for Tess is over the cap the three earlier texts spent
 # (TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap).
 - id: 919700 # fixture: BroadcastJcCapGreeting
@@ -4173,6 +4661,8 @@
   segment_id: 919700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # JtTelegram: a sent Telegram Broadcast on bot B whose unsubscribe link a test follows (unsubscriberecording/telegram_test.go).
 - id: 919800 # fixture: BroadcastJtTelegramSent
   revision: 1
@@ -4190,6 +4680,8 @@
   workspace_id: 919400
   created_at: '{{hoursAgo 96}}'
   updated_at: '{{hoursAgo 24}}'
+  link_preview: true
+  link_tracking: true
 # SqLists: six draft Broadcasts, oldest first: two email, one Telegram and three SMS, with no Integration (each Channel's default) and no Segment (all Contacts).
 - id: 974040 # fixture: BroadcastSqListsEmailOne
   channel: email
@@ -4205,6 +4697,8 @@
   workspace_id: 974040
   created_at: '{{daysAgo 6}}'
   updated_at: '{{daysAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 974041 # fixture: BroadcastSqListsEmailTwo
   channel: email
   revision: 1
@@ -4219,6 +4713,8 @@
   workspace_id: 974040
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  link_preview: true
+  link_tracking: true
 - id: 974042 # fixture: BroadcastSqListsTelegram
   revision: 1
   name: Sq telegram
@@ -4229,6 +4725,8 @@
   workspace_id: 974040
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+  link_preview: true
+  link_tracking: true
 - id: 974043 # fixture: BroadcastSqListsSmsOne
   revision: 1
   name: Sq sms one
@@ -4238,6 +4736,8 @@
   workspace_id: 974040
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  link_preview: true
+  link_tracking: true
 - id: 974044 # fixture: BroadcastSqListsSmsTwo
   revision: 1
   name: Sq sms two
@@ -4247,6 +4747,8 @@
   workspace_id: 974040
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 - id: 974045 # fixture: BroadcastSqListsSmsThree
   revision: 1
   name: Sq sms three
@@ -4256,6 +4758,8 @@
   workspace_id: 974040
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 
 # JlTgBob: a Telegram Broadcast sent through bot A and archived, whose message Bob stopped from (the stop tests of internal/jobs telegram_optout_test.go).
 - id: 922101 # fixture: BroadcastJlTgBobArchived
@@ -4272,6 +4776,8 @@
   workspace_id: 922101
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 5}}'
+  link_preview: true
+  link_tracking: true
 # TestSendFrozen: the draft Broadcast whose test send the suspension refuses.
 - id: 992010 # fixture: BroadcastTestSendFrozenDraft
   channel: email
@@ -4288,6 +4794,8 @@
   segment_id: 992010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # BcThrottle's sending Broadcast through its spent Integration, whose one recipient is Alice (delivery_test.go).
 - id: 995060 # fixture: BroadcastBcThrottleSpent
   channel: email
@@ -4307,6 +4815,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
 # internal/api/site (revenue_per_recipient_test.go), internal/api/external (broadcasts_revenue_test.go),
 # internal/mcpserver (broadcast_revenue_test.go) and internal/domain/contacts/orders (permessage_test.go).
@@ -4325,6 +4835,7 @@
   workspace_id: 996000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
 - id: 996001 # fixture: BroadcastPennantRefunded
   revision: 3
   name: 'Pennant offer, refunded'
@@ -4338,6 +4849,7 @@
   workspace_id: 996000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
 - id: 996002 # fixture: BroadcastPennantOneUntracked
   revision: 3
   name: 'Pennant offer, one untracked'
@@ -4351,6 +4863,7 @@
   workspace_id: 996000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
 - id: 996003 # fixture: BroadcastPennantUntracked
   revision: 3
   name: 'Pennant offer, untracked'
@@ -4364,6 +4877,7 @@
   workspace_id: 996000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
 - id: 996004 # fixture: BroadcastPennantTwoOrders
   revision: 3
   name: 'Pennant offer, two orders'
@@ -4377,6 +4891,7 @@
   workspace_id: 996000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
 - id: 996005 # fixture: BroadcastPennantBareOffer
   revision: 3
   name: 'Pennant bare offer'
@@ -4390,6 +4905,7 @@
   workspace_id: 996001
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
 # Lumen: its sent Broadcasts (texts 6 hours before the fixtures load, a click 5 hours before, an Order 4 hours before).
 - id: 996200 # fixture: BroadcastLumenSmsFollowed
   revision: 3
@@ -4403,6 +4919,8 @@
   workspace_id: 996200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 996201 # fixture: BroadcastLumenSmsFresh
   revision: 3
   name: 'Lumen SMS links'
@@ -4415,6 +4933,8 @@
   workspace_id: 996200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 996202 # fixture: BroadcastLumenTelegramBenFay
   revision: 3
   name: 'Lumen Telegram, Ben and Fay followed'
@@ -4428,6 +4948,8 @@
   workspace_id: 996200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 996203 # fixture: BroadcastLumenTelegramTia
   revision: 3
   name: 'Lumen Telegram, Tia followed'
@@ -4441,6 +4963,8 @@
   workspace_id: 996200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 996204 # fixture: BroadcastLumenTelegramFresh
   revision: 3
   name: 'Lumen Telegram'
@@ -4454,6 +4978,8 @@
   workspace_id: 996200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 # CapEmail1: the sending Broadcast its marketing emails belong to.
 - id: 998000 # fixture: BroadcastCapEmail1
   channel: email
@@ -4472,6 +4998,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # CapEmail3: the sending Broadcast its marketing emails belong to.
 - id: 998010 # fixture: BroadcastCapEmail3
   channel: email
@@ -4490,6 +5018,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # TestInboxDraft: the draft email Broadcast sent through the Workspace's Test inbox (internal/api/external/broadcasts_test.go).
 - id: 1000000 # fixture: BroadcastTestInboxDraft
   channel: email
@@ -4507,6 +5037,8 @@
   integration_id: 1000000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
 - id: 1000400 # fixture: BroadcastReaderMail
@@ -4527,6 +5059,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
+  link_preview: true
+  link_tracking: true
 
 # MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
 - id: 1000410 # fixture: BroadcastMailMix
@@ -4547,6 +5081,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
+  link_preview: true
+  link_tracking: true
 
 # MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
 - id: 1000420 # fixture: BroadcastMailUntracked
@@ -4567,6 +5103,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
+  link_preview: true
+  link_tracking: true
 
 # A Telegram draft of Acme whose text is exactly what Telegram takes in a message (4,096): the
 # twin of BroadcastTelegramTooLongDraft that its Schedule accepts (internal/api/external/broadcasts_telegram_test.go).
@@ -4582,6 +5120,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # Lacuna: the SMS Broadcast whose four texts (Ada, Bea, Cyd, Dot) Twilio accepted long ago and has reported
 # nothing on yet: the delivery report tests (internal/jobs/sms_delivery_test.go) report on them.
 - id: 1010000 # fixture: BroadcastLacunaSmsDelivery
@@ -4598,6 +5138,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 # Reachback: the Broadcast email whose click the reach-back deletes.
 - id: 1010001 # fixture: BroadcastReachback
   channel: email
@@ -4617,6 +5159,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 # TrackChannels: drafts to its Segments, one per content its tests send.
 - id: 1020000 # fixture: BroadcastTrackChannelsSmsLinks
   revision: 1
@@ -4629,6 +5173,8 @@
   segment_id: 1020000
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 1020001 # fixture: BroadcastTrackChannelsSmsUntracked
   revision: 1
   name: Track channels SmsUntracked
@@ -4641,6 +5187,7 @@
   segment_id: 1020001
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
 - id: 1020002 # fixture: BroadcastTrackChannelsTelegramClicks
   revision: 1
   name: Track channels TelegramClicks
@@ -4653,6 +5200,8 @@
   segment_id: 1020002
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 1020003 # fixture: BroadcastTrackChannelsTelegramRich
   revision: 1
   name: Track channels TelegramRich
@@ -4667,6 +5216,8 @@
   segment_id: 1020002
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # TextScheduled: an SMS to everyone, scheduled for three days ahead (internal/domain/orchestration/removalcheck).
 - id: 1020004 # fixture: BroadcastTextScheduledSms
   revision: 1
@@ -4680,6 +5231,8 @@
   segment_id: 1020003
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # ReviewScheduleAgain: the draft BroadcastReviewSchedule's twin, scheduled by a second User once the first Schedule made its hosts known
 # (internal/api/site/broadcast_review_hosts_test.go).
 - id: 1030000 # fixture: BroadcastReviewScheduleAgain
@@ -4697,6 +5250,8 @@
   segment_id: 60001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 # GlobexReaderLink: a Globex email Broadcast through its Test inbox whose one link goes to https://dest.test/a, sent to Globex's reader
 # (internal/api/tracking).
 - id: 1030001 # fixture: BroadcastGlobexReaderLink
@@ -4715,6 +5270,8 @@
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # EmporiumWithdrawn: the Broadcast whose email's tracking was withdrawn (orderrecording attribution_test.go).
 - id: 1040000 # fixture: BroadcastEmporiumWithdrawn
   channel: email
@@ -4734,6 +5291,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 40}}'
+  link_preview: true
+  link_tracking: true
 # SendRace: a draft Broadcast that sends through the Workspace's Integration (integrationdeletion and sendingdomaindeletion workspace_lock_test.go).
 - id: 1040002 # fixture: BroadcastSendRaceDraft
   channel: email
@@ -4751,6 +5310,8 @@
   segment_id: 1040002
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
 # Granting (see workspaces.yml)
 - id: 1050000 # fixture: BroadcastGrantingFayOnlySms
   revision: 3
@@ -4764,6 +5325,8 @@
   workspace_id: 1050000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 1050001 # fixture: BroadcastGrantingFayOnlyTelegram
   revision: 3
   name: 'Granting Telegram FayOnly'
@@ -4777,6 +5340,8 @@
   workspace_id: 1050000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 1050002 # fixture: BroadcastGrantingAllButTiaOtherTelegram
   revision: 3
   name: 'Granting Telegram AllButTiaOther'
@@ -4790,6 +5355,8 @@
   workspace_id: 1050000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 - id: 1050003 # fixture: BroadcastGrantingAllTelegram
   revision: 3
   name: 'Granting Telegram All'
@@ -4803,6 +5370,8 @@
   workspace_id: 1050000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+  link_preview: true
+  link_tracking: true
 # SqIdn: a draft email Broadcast, with no Segment (all Contacts), whose From the tests retype on the internationalized domain.
 - id: 1060000 # fixture: BroadcastSqIdnDraft
   channel: email
@@ -4819,6 +5388,8 @@
   workspace_id: 1060000
   created_at: '{{daysAgo 6}}'
   updated_at: '{{daysAgo 6}}'
+  link_preview: true
+  link_tracking: true
 # SqConsent*: the draft Broadcast of Globex's reader link, through each Workspace's Test inbox.
 - id: 1060030 # fixture: BroadcastSqConsentDeniedReaderLink
   channel: email
@@ -4836,6 +5407,8 @@
   segment_id: 1060030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 1060031 # fixture: BroadcastSqConsentDontTrackReaderLink
   channel: email
   revision: 1
@@ -4852,6 +5425,8 @@
   segment_id: 1060031
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 1060032 # fixture: BroadcastSqConsentGrantedReaderLink
   channel: email
   revision: 1
@@ -4868,6 +5443,8 @@
   segment_id: 1060032
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 
 # Krusty's sent SMS Broadcast, which the text after a START is sent for (callbackinterpretation sms_optout_test.go).
 - id: 1070003 # fixture: BroadcastKrustySmsSent
@@ -4884,6 +5461,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # SqWithdraw: the draft Broadcast of Globex's reader link through its Test inbox, and the archived sent Broadcast of its one usage message.
 - id: 1090000 # fixture: BroadcastSqWithdrawReaderLink
   channel: email
@@ -4901,6 +5480,8 @@
   segment_id: 1090000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 - id: 1090001 # fixture: BroadcastSqWithdrawUsage
   channel: email
   revision: 1
@@ -4919,6 +5500,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # CapProbe: the sending Broadcast its three counted emails belong to.
 - id: 1110022 # fixture: BroadcastCapProbe
   channel: email
@@ -4937,6 +5520,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # GlobexPinnedInbox: a copy of Globex's draft Broadcast pinned to its Test inbox, so a send reaches it without Globex naming a default
 # (internal/api/site/test_inbox_test.go).
 - id: 1110025 # fixture: BroadcastGlobexPinnedInbox
@@ -4955,6 +5540,8 @@
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # GlobexPinnedSmtp: a copy of Globex's draft Broadcast pinned to its SMTP Integration, so a send reaches it without Globex naming a default
 # (internal/api/site/test_inbox_test.go).
 - id: 1110026 # fixture: BroadcastGlobexPinnedSmtp
@@ -4973,6 +5560,8 @@
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
 # BcRelayLowered: BcRelay's sending Broadcast through the Integration limited to 1 per second, whose three recipients
 # (Alice, Carol, Liam) are pending and due (internal/domain/orchestration/broadcasts plan_test.go).
 - id: 1100000 # fixture: BroadcastBcRelayLowered
@@ -4993,6 +5582,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # LacunaTelegramLost: Lacuna's Telegram Broadcast already sending, whose one recipient, Cal, holds no Binding on its bot (his is on the
 # other one): the send finds no destination (internal/jobs broadcast_telegram_test.go).
 - id: 1100080 # fixture: BroadcastLacunaTelegramLost
@@ -5009,6 +5600,8 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
 # KantoInbox: Kanto's draft Broadcast pinned to its Test inbox, its footer in the country's own layout (internal/api/site/test_inbox_test.go).
 - id: 1150000 # fixture: BroadcastKantoInbox
   channel: email
@@ -5026,3 +5619,5 @@
   segment_id: 1150000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true

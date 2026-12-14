@@ -286,7 +286,8 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 		create := ts.WebhookEndpoint().Create().
 			SetURL(in.URL).
 			SetSecretEncrypted(sealed).
-			SetEventTypes(in.EventTypes)
+			SetEventTypes(in.EventTypes).
+			SetAPIVersion(apiversion.Current)
 		if in.Enabled != nil && !*in.Enabled {
 			create = create.SetDisabledAt(m.now()).SetDisabledReason(webhookendpoint.DisabledReasonOwner)
 		}

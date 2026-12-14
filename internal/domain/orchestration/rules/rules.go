@@ -194,7 +194,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 	}
 	in.Name = name
 	owner := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
-		r, err := ts.Rule().Create().SetName(in.Name).Save(ctx)
+		r, err := ts.Rule().Create().SetName(in.Name).SetActivityState(rule.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -292,6 +292,7 @@ func saveVersion(ctx context.Context, l *ent.WorkspaceLocked, ruleID int64, numb
 	v, err := l.RuleVersion().Create().
 		SetRuleID(ruleID).
 		SetVersion(number).
+		SetPublicationState(ruleversion.PublicationStateDraft).
 		SetCondition(def.condition).
 		SetActions(def.actions).
 		Save(ctx)

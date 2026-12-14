@@ -97,21 +97,19 @@ func (Broadcast) Fields() []ent.Field {
 		field.JSON("buttons", []telegram.Button{}).
 			Annotations(Authored{}).
 			Optional(),
-		// Only a Telegram Broadcast reads it; an email Broadcast keeps the default.
+		// Only a Telegram Broadcast reads it; any other stores it on.
 		field.Bool("link_preview").
 			Annotations(Authored{}).
-			Annotations(Attribute(reasonSetting)).
-			Default(true),
+			Annotations(Attribute(reasonSetting)),
 		field.String("unsubscribe_button").
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
 		// Whether the links of an SMS Broadcast's text go out as short tracked links (ADR 0083). Only
-		// an SMS Broadcast reads it; any other keeps the default.
+		// an SMS Broadcast reads it; any other stores it on.
 		field.Bool("link_tracking").
 			Annotations(Authored{}).
-			Annotations(Attribute(reasonSetting)).
-			Default(true),
+			Annotations(Attribute(reasonSetting)),
 		// Email-ready HTML with Liquid merge tags: the render of doc, style and preview_text, made in
 		// the save that writes them (ADR 0218); empty while doc is unset.
 		field.String("body").
@@ -143,8 +141,7 @@ func (Broadcast) Fields() []ent.Field {
 			Nillable(),
 		field.Enum("send_state").
 			Annotations(Machine()).
-			Values("draft", "scheduled", "sending", "sent", "failed", "cancelled").
-			Default("draft"),
+			Values("draft", "scheduled", "sending", "sent", "failed", "cancelled"),
 		field.Time("scheduled_at").
 			Annotations(Attribute("the planned send time, written with its send state by its machine")).
 			Optional().

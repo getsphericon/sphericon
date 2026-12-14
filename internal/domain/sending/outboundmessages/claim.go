@@ -307,6 +307,7 @@ func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResul
 		SetKind(req.Kind()).
 		SetIdempotencyKey(req.Key).
 		SetChannel(req.Channel()).
+		SetDeliveryState(outboundmessage.DeliveryStatePending).
 		SetClaimedAt(m.claimTime()).
 		SetLeaseEndsAt(m.leaseEnd())
 	if dest != "" {

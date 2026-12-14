@@ -79,14 +79,6 @@ func (_c *TrackingDomainCreate) SetServingState(v trackingdomain.ServingState) *
 	return _c
 }
 
-// SetNillableServingState sets the "serving_state" field if the given value is not nil.
-func (_c *TrackingDomainCreate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainCreate {
-	if v != nil {
-		_c.SetServingState(*v)
-	}
-	return _c
-}
-
 // SetServedAt sets the "served_at" field.
 func (_c *TrackingDomainCreate) SetServedAt(v time.Time) *TrackingDomainCreate {
 	_c.mutation.SetServedAt(v)
@@ -196,10 +188,6 @@ func (_c *TrackingDomainCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := trackingdomain.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.ServingState(); !ok {
-		v := trackingdomain.DefaultServingState
-		_c.mutation.SetServingState(v)
 	}
 }
 

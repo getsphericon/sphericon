@@ -925,8 +925,6 @@ var (
 	TimezoneValidator func(string) error
 	// ReportingCurrencyValidator is a validator for the "reporting_currency" field. It is called by the builders before save.
 	ReportingCurrencyValidator func(string) error
-	// DefaultAttributionWindowDays holds the default value on creation for the "attribution_window_days" field.
-	DefaultAttributionWindowDays int
 	// AttributionWindowDaysValidator is a validator for the "attribution_window_days" field. It is called by the builders before save.
 	AttributionWindowDaysValidator func(int) error
 	// SendCapValidator is a validator for the "send_cap" field. It is called by the builders before save.
@@ -943,9 +941,6 @@ var (
 
 // EngagementTrackingDefault defines the type for the "engagement_tracking_default" enum field.
 type EngagementTrackingDefault string
-
-// EngagementTrackingDefaultTrack is the default value of the EngagementTrackingDefault enum.
-const DefaultEngagementTrackingDefault = EngagementTrackingDefaultTrack
 
 // EngagementTrackingDefault values.
 const (

@@ -88,8 +88,6 @@ var (
 	DestinationValidator func(string) error
 )
 
-const DefaultChannel channels.Channel = "email"
-
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
 func ChannelValidator(c channels.Channel) error {
 	switch c {
@@ -102,9 +100,6 @@ func ChannelValidator(c channels.Channel) error {
 
 // Reason defines the type for the "reason" enum field.
 type Reason string
-
-// ReasonManual is the default value of the Reason enum.
-const DefaultReason = ReasonManual
 
 // Reason values.
 const (

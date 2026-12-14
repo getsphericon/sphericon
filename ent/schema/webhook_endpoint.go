@@ -42,12 +42,10 @@ func (WebhookEndpoint) Fields() []ent.Field {
 			Sensitive().
 			Annotations(Sensitive{}),
 		// The version of the external API the endpoint pins (ADR 0222): the current one when it is made.
-		// Each delivery names it in Sphericon-Version. The migration's default gives it to the rows of
-		// earlier releases.
+		// Each delivery names it in Sphericon-Version.
 		field.String("api_version").
 			GoType(apiversion.Version("")).
 			NotEmpty().
-			Default(string(apiversion.Current)).
 			Immutable(),
 		// Event names this endpoint subscribes to; empty/nil means all events.
 		field.Strings("event_types").

@@ -118,15 +118,10 @@ var (
 	VersionValidator func(int) error
 	// DefaultExits holds the default value on creation for the "exits" field.
 	DefaultExits []eventmatcher.Matcher
-	// DefaultCooldownSeconds holds the default value on creation for the "cooldown_seconds" field.
-	DefaultCooldownSeconds int
 )
 
 // PublicationState defines the type for the "publication_state" enum field.
 type PublicationState string
-
-// PublicationStateDraft is the default value of the PublicationState enum.
-const DefaultPublicationState = PublicationStateDraft
 
 // PublicationState values.
 const (
@@ -151,9 +146,6 @@ func PublicationStateValidator(ps PublicationState) error {
 
 // EntryPolicy defines the type for the "entry_policy" enum field.
 type EntryPolicy string
-
-// EntryPolicyOnce is the default value of the EntryPolicy enum.
-const DefaultEntryPolicy = EntryPolicyOnce
 
 // EntryPolicy values.
 const (

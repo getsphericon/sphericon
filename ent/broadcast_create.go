@@ -209,14 +209,6 @@ func (_c *BroadcastCreate) SetLinkPreview(v bool) *BroadcastCreate {
 	return _c
 }
 
-// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableLinkPreview(v *bool) *BroadcastCreate {
-	if v != nil {
-		_c.SetLinkPreview(*v)
-	}
-	return _c
-}
-
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (_c *BroadcastCreate) SetUnsubscribeButton(v string) *BroadcastCreate {
 	_c.mutation.SetUnsubscribeButton(v)
@@ -234,14 +226,6 @@ func (_c *BroadcastCreate) SetNillableUnsubscribeButton(v *string) *BroadcastCre
 // SetLinkTracking sets the "link_tracking" field.
 func (_c *BroadcastCreate) SetLinkTracking(v bool) *BroadcastCreate {
 	_c.mutation.SetLinkTracking(v)
-	return _c
-}
-
-// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableLinkTracking(v *bool) *BroadcastCreate {
-	if v != nil {
-		_c.SetLinkTracking(*v)
-	}
 	return _c
 }
 
@@ -302,14 +286,6 @@ func (_c *BroadcastCreate) SetNillableIntegrationID(v *int64) *BroadcastCreate {
 // SetSendState sets the "send_state" field.
 func (_c *BroadcastCreate) SetSendState(v broadcast.SendState) *BroadcastCreate {
 	_c.mutation.SetSendState(v)
-	return _c
-}
-
-// SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableSendState(v *broadcast.SendState) *BroadcastCreate {
-	if v != nil {
-		_c.SetSendState(*v)
-	}
 	return _c
 }
 
@@ -493,18 +469,6 @@ func (_c *BroadcastCreate) defaults() {
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := broadcast.DefaultRevision()
 		_c.mutation.SetRevision(v)
-	}
-	if _, ok := _c.mutation.LinkPreview(); !ok {
-		v := broadcast.DefaultLinkPreview
-		_c.mutation.SetLinkPreview(v)
-	}
-	if _, ok := _c.mutation.LinkTracking(); !ok {
-		v := broadcast.DefaultLinkTracking
-		_c.mutation.SetLinkTracking(v)
-	}
-	if _, ok := _c.mutation.SendState(); !ok {
-		v := broadcast.DefaultSendState
-		_c.mutation.SetSendState(v)
 	}
 }
 
