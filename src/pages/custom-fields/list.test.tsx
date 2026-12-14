@@ -166,9 +166,8 @@ test('the edit shows how many contacts the selected type does not read', async (
         ['string', 1],
         ['number', 3],
       ])
-      return Response.json({
-        count: answerOf(counts, new URL(request.url).searchParams.get('type')),
-      })
+      const candidate = new URL(request.url).searchParams.get('type')
+      return Response.json({ count: answerOf(counts, candidate) })
     }),
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
