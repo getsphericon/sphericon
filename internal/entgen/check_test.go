@@ -1,6 +1,7 @@
 package entgen_test
 
 import (
+	"fmt"
 	"path/filepath"
 	"testing"
 
@@ -199,4 +200,58 @@ func TestEveryEntityTakesTimeMixin(t *testing.T) {
 		})
 		assert.Subset(t, mixedIn, []string{schema.CreatedColumn, schema.UpdatedColumn}, "%s takes TimeMixin", n.Name)
 	}
+}
+
+// A pair of references where one names a child of the other has an owner key, or is listed here
+// with the reason it has none (ADR 0250). A new pair fails until it is one or the other.
+func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
+	const outside = "outside ADR 0250's list of keys (Where it applies): the one writer keeps the agreement in Go"
+	listed := map[string]string{
+		// The Event's and the Order's version references are history that a key would not make
+		// truer, and the events table is the largest: their single writers and a fixture test keep them.
+		"Event.automation+automation_version":           "history on the largest table; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
+		"Order.automation+credited_version":             "history, a copy set with the credit; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
+		"OutboundMessage.automation+automation_version": "an immutable copy of the Enrollment's version, written once with its Automation; a key adds a third whole-key index to the largest table for a value that never changes",
+		// References to a parent and to a child of it that ADR 0250 does not list.
+		"OutboundMessage.contact+automation_run":            outside,
+		"OutboundMessage.contact+broadcast_recipient":       outside,
+		"OutboundMessage.automation_version+automation_run": outside,
+		"OutboundMessage.integration+broadcast":             "the Broadcast names the Integration it sends through, the message copies it: " + outside,
+		"AutomationRun.contact+firing":                      outside,
+		"AutomationSkippedEntry.contact+firing":             outside,
+		"CapturedMessage.automation+outbound_message":       outside,
+		"CapturedMessage.integration+outbound_message":      outside,
+		"Binding.contact+visitor":                           "a Binding names a Contact and the Visitor that belongs to it: " + outside,
+		"StartToken.contact+visitor":                        "a token names a Contact and the Visitor that belongs to it: " + outside,
+		"OAuthRefreshToken.client+api_token":                outside,
+	}
+	graph, err := entc.LoadGraph(filepath.Join("..", "..", "ent", "schema"), entgen.Config())
+	require.NoError(t, err)
+
+	pairs := entgen.OwnerPairs(graph)
+	var undeclared, wronglyListed, found []string
+	for _, p := range pairs {
+		found = append(found, p.String())
+	}
+	undeclared = lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
+		_, isListed := listed[p.String()]
+		return p.String(), !p.Declared && !isListed
+	})
+	wronglyListed = lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
+		_, isListed := listed[p.String()]
+		return p.String(), p.Declared && isListed
+	})
+
+	assert.Empty(t, undeclared, "these name a parent and its child with no schema.OwnerKey: annotate the child's edge, or list the pair with its reason")
+	assert.Empty(t, wronglyListed, "these are listed and declared: drop them from the list")
+	assert.Subset(t, found, lo.Keys(listed), "a listed pair is no pair of the schema: drop it")
+}
+
+// Removing an owner key from an edge makes its pair undeclared.
+func TestAPairWithoutItsOwnerKeyIsUndeclared(t *testing.T) {
+	graph, err := entc.LoadGraph("./"+filepath.Join("testdata", "ownerpairs"), entgen.Config())
+	require.NoError(t, err)
+
+	got := lo.Map(entgen.OwnerPairs(graph), func(p entgen.OwnerPair, _ int) string { return fmt.Sprintf("%s %t", p, p.Declared) })
+	assert.ElementsMatch(t, []string{"Item.group+part true", "Item.group+spare_part false"}, got)
 }
