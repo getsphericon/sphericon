@@ -73,4 +73,16 @@ namespace SiteCustomFields {
     ...ResourceParameters<SiteCustomFieldResource>,
     @body body: SiteUpdateCustomFieldInput,
   ): SiteCustomFieldResource | Problem;
+
+  /** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+  @action("unread-count")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  op unreadCount(
+    ...ResourceParameters<SiteCustomFieldResource>,
+
+    /** The candidate type */
+    @query type: CustomFieldType,
+  ): CustomFieldUnreadCount | Problem;
 }

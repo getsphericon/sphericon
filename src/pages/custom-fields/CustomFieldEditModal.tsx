@@ -1,4 +1,4 @@
-import { Button, Modal, Stack, TextInput } from '@mantine/core'
+import { Button, Modal, Skeleton, Stack, Text, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -13,8 +13,10 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteCustomFieldsGetOptions,
+  siteCustomFieldsUnreadCountOptions,
   siteCustomFieldsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { CustomFieldType } from '../../generated/site/types.gen.ts'
 import { zCustomFieldType, zSiteUpdateCustomFieldInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -70,6 +72,7 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  const candidate = useSelector(form.store, (state) => state.values.type)
 
   return (
     <>
@@ -97,6 +100,14 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
               />
             )}
           </form.AppField>
+          {candidate !== undefined && (
+            <QueryBoundary
+              fallback={<Skeleton height={20} />}
+              errorTitle={t(($) => $.alerts.customFieldUnreadCountErrorTitle)}
+            >
+              <UnreadCount path={path} type={candidate} />
+            </QueryBoundary>
+          )}
           <TextInput label={t(($) => $.customFields.keyLabel)} value={data.key} readOnly />
           <Button type="submit" loading={mutation.isPending}>
             {t(($) => $.actions.save)}
@@ -107,4 +118,18 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
     </>
   )
+}
+
+// How many Contacts hold a stored value the selected type does not read (ADR 0247): what the
+// retype leaves out of the field's tests. It is read again when the type changes.
+function UnreadCount({
+  path,
+  type,
+}: {
+  path: { workspaceId: string; id: string }
+  type: CustomFieldType
+}) {
+  const { t } = useTranslation()
+  const { data } = useSuspenseQuery(siteCustomFieldsUnreadCountOptions({ path, query: { type } }))
+  return <Text size="sm">{t(($) => $.customFields.unreadCount, { count: data.count })}</Text>
 }
