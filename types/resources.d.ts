@@ -3937,6 +3937,7 @@ export default interface Resources {
       "confirm": "Unsubscribe",
       "errorBody": "Something went wrong. Please try again.",
       "errorTitle": "Unsubscribe failed",
+      "testLink": "This was a test link. Nothing was changed and no one was unsubscribed.",
       "title": "Unsubscribe"
     },
     "unsubscribed": {

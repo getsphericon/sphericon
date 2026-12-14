@@ -33910,7 +33910,8 @@ func (s *Server) handleSitePublicInvitationsLookupRequest(args [1]string, argsEs
 // handleSitePublicUnsubscribesPerformRequest handles SitePublicUnsubscribes_perform operation.
 //
 // Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op.
+// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
+// Preview is a test link: it records nothing and the result says `test`.
 //
 // POST /unsubscribes/{token}
 func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -34001,7 +34002,7 @@ func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, args
 
 	var rawBody []byte
 
-	var response *SitePublicUnsubscribesPerformNoContent
+	var response *SiteUnsubscribeResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -34023,7 +34024,7 @@ func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, args
 		type (
 			Request  = struct{}
 			Params   = SitePublicUnsubscribesPerformParams
-			Response = *SitePublicUnsubscribesPerformNoContent
+			Response = *SiteUnsubscribeResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -34034,12 +34035,12 @@ func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, args
 			mreq,
 			unpackSitePublicUnsubscribesPerformParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SitePublicUnsubscribesPerform(ctx, params)
+				response, err = s.h.SitePublicUnsubscribesPerform(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SitePublicUnsubscribesPerform(ctx, params)
+		response, err = s.h.SitePublicUnsubscribesPerform(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {

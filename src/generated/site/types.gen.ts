@@ -15833,6 +15833,16 @@ export type SiteUndoEmailChangeInput = {
 };
 
 /**
+ * What performing an unsubscribe came to
+ */
+export type SiteUnsubscribeResult = {
+  /**
+   * The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one was unsubscribed
+   */
+  test: boolean;
+};
+
+/**
  * Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export type SiteUpdateAutomationInput = {
@@ -21611,9 +21621,9 @@ export type SitePublicUnsubscribesPerformError = SitePublicUnsubscribesPerformEr
 
 export type SitePublicUnsubscribesPerformResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * The request has succeeded.
    */
-  204: void;
+  200: SiteUnsubscribeResult;
 };
 
 export type SitePublicUnsubscribesPerformResponse = SitePublicUnsubscribesPerformResponses[keyof SitePublicUnsubscribesPerformResponses];

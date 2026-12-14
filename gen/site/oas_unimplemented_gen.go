@@ -1771,11 +1771,12 @@ func (UnimplementedHandler) SitePublicInvitationsLookup(ctx context.Context, par
 // SitePublicUnsubscribesPerform implements SitePublicUnsubscribes_perform operation.
 //
 // Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op.
+// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
+// Preview is a test link: it records nothing and the result says `test`.
 //
 // POST /unsubscribes/{token}
-func (UnimplementedHandler) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) error {
-	return ht.ErrNotImplemented
+func (UnimplementedHandler) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (r *SiteUnsubscribeResult, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // SiteRuleFiringsList implements SiteRuleFirings_list operation.

@@ -74,10 +74,15 @@ func New(client *ent.Unscoped, bus *events.Bus, people *contacts.Module, consent
 // Open records an open of the message the token names. Every open is an Event of its own: a
 // repeated open is a real engagement, and the message's stamp counts it once.
 func (r *Recorder) Open(ctx context.Context, token string, hit Hit) error {
-	m, err := r.tracker.Decode(token)
+	open, err := r.tracker.ReadOpen(token)
 	if err != nil {
 		return ErrInvalidToken
 	}
+	if open.Inert {
+		// A Test send's or a Preview's pixel (ADR 0256) names no message: nothing to record.
+		return r.inertHost(open.Message.WorkspaceID, hit)
+	}
+	m := open.Message
 	_, _, err = r.record(ctx, m, hit, privaterelayranges.AnOpen, func(e engaged, machine bool, at time.Time) events.DomainEvent {
 		return e.engagement(systemevent.EmailOpened, "", machine, at)
 	})
@@ -87,11 +92,24 @@ func (r *Recorder) Open(ctx context.Context, token string, hit Hit) error {
 // Click records a click on the link the token signs and returns that link, with the recipient's
 // Link identity token when the click was recorded (withLinkIdentity).
 func (r *Recorder) Click(ctx context.Context, token string, hit Hit) (string, error) {
-	m, dest, err := r.tracker.DecodeClick(token)
+	click, err := r.tracker.ReadClick(token)
 	if err != nil {
 		return "", ErrInvalidToken
 	}
-	return r.click(ctx, m, dest, hit)
+	if click.Inert {
+		// A Test send's or a Preview's link (ADR 0256) names no message: it redirects, nothing recorded.
+		return click.Destination, r.inertHost(click.Message.WorkspaceID, hit)
+	}
+	return r.click(ctx, click.Message, click.Destination, hit)
+}
+
+// inertHost is ErrNotFound for an inert token's hit on a Tracking host of another Workspace (ADR
+// 0038), as a live token's is.
+func (r *Recorder) inertHost(workspaceID int64, hit Hit) error {
+	if hit.Host != 0 && hit.Host != workspaceID {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // ShortLink records a click on the short tracked link of a Telegram message or an SMS (ADR 0083)

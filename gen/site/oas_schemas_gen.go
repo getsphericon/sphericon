@@ -53679,9 +53679,6 @@ type SitePublicConfirmationsPerformNoContent struct{}
 // SitePublicInvitationsAcceptOK is response for SitePublicInvitationsAccept operation.
 type SitePublicInvitationsAcceptOK struct{}
 
-// SitePublicUnsubscribesPerformNoContent is response for SitePublicUnsubscribesPerform operation.
-type SitePublicUnsubscribesPerformNoContent struct{}
-
 // Ref: #/components/schemas/SiteRecentActivity
 type SiteRecentActivity struct {
 	Day   string                   `json:"day"`
@@ -61861,6 +61858,24 @@ func (s *SiteUndoEmailChangeInput) GetToken() string {
 // SetToken sets the value of Token.
 func (s *SiteUndoEmailChangeInput) SetToken(val string) {
 	s.Token = val
+}
+
+// What performing an unsubscribe came to.
+// Ref: #/components/schemas/SiteUnsubscribeResult
+type SiteUnsubscribeResult struct {
+	// The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one
+	// was unsubscribed.
+	Test bool `json:"test"`
+}
+
+// GetTest returns the value of Test.
+func (s *SiteUnsubscribeResult) GetTest() bool {
+	return s.Test
+}
+
+// SetTest sets the value of Test.
+func (s *SiteUnsubscribeResult) SetTest(val bool) {
+	s.Test = val
 }
 
 // Request body for updating a automation from the console: the /api body without its `revision`, which

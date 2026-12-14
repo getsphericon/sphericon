@@ -1,0 +1,98 @@
+package tracking_test
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+)
+
+// Following the inert tokens of a Test send or a Preview (ADR 0256) records nothing: no Event, no
+// open or click, no Unsubscribe. The click redirects, the pixel is served and the one-click POST
+// answers as for a live link. The control is the same follow-through of a live token.
+func TestInertTokensRecordNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	tr := env.Tracker
+
+	open, err := tr.InertOpenURL(fixtures.AcmeID)
+	require.NoError(t, err)
+	click, err := tr.InertClickURL(fixtures.AcmeID, "https://dest.test/x")
+	require.NoError(t, err)
+	unsub, err := tr.InertUnsubscribeURL(fixtures.AcmeID)
+	require.NoError(t, err)
+	pathOf := func(url, marker string) string {
+		_, token, ok := strings.Cut(url, marker)
+		require.True(t, ok)
+		return marker + token
+	}
+	serve := func(method, path string) *httptest.ResponseRecorder {
+		return env.Serve(httptest.NewRequestWithContext(ctx, method, path, nil))
+	}
+	unsubscribes := func() []int64 { return env.Unscoped.Unsubscribe.Query().IDsX(ctx) }
+	before := unsubscribes()
+
+	w := serve(http.MethodGet, pathOf(open, "/e/o/"))
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "image/gif", w.Header().Get("Content-Type"))
+
+	w = serve(http.MethodGet, pathOf(click, "/e/c/"))
+	assert.Equal(t, http.StatusFound, w.Code)
+	assert.Equal(t, "https://dest.test/x", w.Header().Get("Location"))
+
+	w = serve(http.MethodGet, pathOf(unsub, "/e/u/"))
+	assert.Equal(t, http.StatusSeeOther, w.Code)
+	location := w.Header().Get("Location")
+	assert.True(t, strings.HasPrefix(location, env.AppURL+"/unsubscribe?"), location)
+	assert.Contains(t, location, "test=true", "the page is told the link is a test link")
+
+	w = serve(http.MethodPost, pathOf(unsub, "/e/u/"))
+	assert.Equal(t, http.StatusNoContent, w.Code, "answered as for a live link")
+
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	recorded := env.QueuedMessages(t, systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailUnsubscribed)
+	assert.Empty(t, recorded)
+	assert.Equal(t, before, unsubscribes())
+
+	// Control: a live token of each kind records.
+	live := env.Tracked(t, fixtures.OutboundMessageTrackingSampleID)
+	token, err := tr.Token(live)
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, serve(http.MethodGet, "/e/o/"+token).Code)
+	liveClick, err := tr.ClickURL(live, "https://dest.test/x")
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusFound, serve(http.MethodGet, pathOf(liveClick, "/e/c/")).Code)
+	opened := env.QueuedMessages(t, systemevent.EmailOpened)
+	clicked := env.QueuedMessages(t, systemevent.EmailClicked)
+	assert.NotEmpty(t, opened)
+	assert.NotEmpty(t, clicked)
+}
+
+// An inert token of one kind is refused at an endpoint of another, and a tampered one is refused.
+func TestInertTokensAreRefusedAtAnotherKindsEndpoint(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	tr := env.Tracker
+	open, err := tr.InertOpenURL(fixtures.AcmeID)
+	require.NoError(t, err)
+	click, err := tr.InertClickURL(fixtures.AcmeID, "https://dest.test/x")
+	require.NoError(t, err)
+	_, openToken, _ := strings.Cut(open, "/e/o/")
+	_, clickToken, _ := strings.Cut(click, "/e/c/")
+	serve := func(method, path string) int {
+		return env.Serve(httptest.NewRequestWithContext(ctx, method, path, nil)).Code
+	}
+
+	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/c/"+openToken))
+	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/u/"+openToken))
+	assert.Equal(t, http.StatusBadRequest, serve(http.MethodPost, "/e/u/"+clickToken))
+	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/c/"+clickToken+"x"))
+}

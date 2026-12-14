@@ -26,15 +26,20 @@ func (h *Handlers) SitePublicConfirmationsPerform(ctx context.Context, params si
 
 // SitePublicUnsubscribesPerform is the unsubscribe page's button (ADR 0012), recorded `link`: the
 // same effect as POST /e/u/{token}, which stays for the mailbox one-click POST (`one_click`).
-func (h *Handlers) SitePublicUnsubscribesPerform(ctx context.Context, params siteapi.SitePublicUnsubscribesPerformParams) error {
-	target, err := h.Tracker.DecodeUnsub(params.Token)
+//
+// A test link (a Test send's or a Preview's, ADR 0256) records nothing and answers `test`.
+func (h *Handlers) SitePublicUnsubscribesPerform(ctx context.Context, params siteapi.SitePublicUnsubscribesPerformParams) (*siteapi.SiteUnsubscribeResult, error) {
+	link, err := h.Tracker.ReadUnsub(params.Token)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if err := h.Unsubscribe.RecordLink(ctx, h.Workspaces.LinkScope(target.WorkspaceID), target); err != nil {
-		return fmt.Errorf("record unsubscribe: %w", err)
+	if link.Inert {
+		return &siteapi.SiteUnsubscribeResult{Test: true}, nil
 	}
-	return nil
+	if err := h.Unsubscribe.RecordLink(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link.Target); err != nil {
+		return nil, fmt.Errorf("record unsubscribe: %w", err)
+	}
+	return &siteapi.SiteUnsubscribeResult{}, nil
 }
 
 // SitePublicConfirmationsRead is what the confirmation page of a link shows (ADR 0013): whether it
