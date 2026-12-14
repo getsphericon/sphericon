@@ -871,3 +871,22 @@
   workspace_id: 1110021
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# GuestOrders: the completion of each of its Orders.
+- id: 1120010 # fixture: OrderMovementGuestOrdersGuest
+  order_id: 1120010
+  currency: USD
+  kind: completed
+  amount: 2500
+  occurred_at: '2026-01-01 00:00:00'
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1120011 # fixture: OrderMovementGuestOrdersAva
+  order_id: 1120011
+  currency: USD
+  kind: completed
+  amount: 2500
+  occurred_at: '2026-01-01 00:00:00'
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

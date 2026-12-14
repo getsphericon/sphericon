@@ -4181,3 +4181,19 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# GuestOrders: a shop's Orders as its Visitors sent them (#2473), for what an Identify does to them
+# (internal/usecase/visitoridentification orders_test.go): a guest's Order of no Contact and Ava's,
+# each with its Order Completed. Its Identity secret signs a proven Identify.
+- id: 1120010 # fixture: GuestOrders
+  revision: 1
+  name: GuestOrders
+  collect_key: omck_test_guestorders_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -5339,6 +5339,14 @@ const (
 	ContactGoneBobID = 910401
 	// ContactGothamEventSourceID is from fixtures/contacts.
 	ContactGothamEventSourceID = 20106
+	// ContactGuestOrdersAvaEmail is from fixtures/contacts.
+	ContactGuestOrdersAvaEmail = "ava@guestorders.test"
+	// ContactGuestOrdersAvaID is from fixtures/contacts.
+	ContactGuestOrdersAvaID = 1120010
+	// ContactGuestOrdersBobEmail is from fixtures/contacts.
+	ContactGuestOrdersBobEmail = "bob@guestorders.test"
+	// ContactGuestOrdersBobID is from fixtures/contacts.
+	ContactGuestOrdersBobID = 1120011
 	// ContactHalcyonIdaEmail is from fixtures/contacts.
 	ContactHalcyonIdaEmail = "ida@halcyon.example"
 	// ContactHalcyonIdaID is from fixtures/contacts.
@@ -7775,6 +7783,20 @@ const (
 	EventGothamUnsubscribedOnThe8thEmail = "e@gotham.test"
 	// EventGothamUnsubscribedOnThe8thID is from fixtures/events.
 	EventGothamUnsubscribedOnThe8thID = 9304
+	// EventGuestOrdersAvaCompletedAction is from fixtures/events.
+	EventGuestOrdersAvaCompletedAction = "Order Completed"
+	// EventGuestOrdersAvaCompletedEmail is from fixtures/events.
+	EventGuestOrdersAvaCompletedEmail = "ava@guestorders.test"
+	// EventGuestOrdersAvaCompletedID is from fixtures/events.
+	EventGuestOrdersAvaCompletedID = 1120011
+	// EventGuestOrdersAvaCompletedVisitorID is from fixtures/events.
+	EventGuestOrdersAvaCompletedVisitorID = "vis-ava-laptop"
+	// EventGuestOrdersGuestCompletedAction is from fixtures/events.
+	EventGuestOrdersGuestCompletedAction = "Order Completed"
+	// EventGuestOrdersGuestCompletedID is from fixtures/events.
+	EventGuestOrdersGuestCompletedID = 1120010
+	// EventGuestOrdersGuestCompletedVisitorID is from fixtures/events.
+	EventGuestOrdersGuestCompletedVisitorID = "vis-guest-buyer"
 	// EventHTTPDemoAction is from fixtures/events.
 	EventHTTPDemoAction = "http_demo"
 	// EventHTTPDemoEmail is from fixtures/events.
@@ -8817,6 +8839,12 @@ const (
 	GringottsOlgaMembershipID = 7951
 	// GringottsReeseMembershipID is from fixtures/memberships.
 	GringottsReeseMembershipID = 7955
+	// GuestOrdersCollectKey is from fixtures/workspaces.
+	GuestOrdersCollectKey = "omck_test_guestorders_collect_key"
+	// GuestOrdersID is from fixtures/workspaces.
+	GuestOrdersID = 1120010
+	// GuestOrdersName is from fixtures/workspaces.
+	GuestOrdersName = "GuestOrders"
 	// HalcyonCollectKey is from fixtures/workspaces.
 	HalcyonCollectKey = "omck_test_halcyon_collect_key"
 	// HalcyonHalMembershipID is from fixtures/memberships.
@@ -9047,6 +9075,10 @@ const (
 	IdentitySecretGlobexID = 900
 	// IdentitySecretGlobexSecret is from fixtures/identity_secrets.
 	IdentitySecretGlobexSecret = "idsec_globex-fixture-identity-secret"
+	// IdentitySecretGuestOrdersID is from fixtures/identity_secrets.
+	IdentitySecretGuestOrdersID = 1120010
+	// IdentitySecretGuestOrdersSecret is from fixtures/identity_secrets.
+	IdentitySecretGuestOrdersSecret = "idsec_guestorders-fixture-identity-secret"
 	// ImageAcmeLogoID is from fixtures/images.
 	ImageAcmeLogoID = 3
 	// ImageAcmeLogoKey is from fixtures/images.
@@ -12399,10 +12431,18 @@ const (
 	OrderAcmeID = 1
 	// OrderGlobexID is from fixtures/orders.
 	OrderGlobexID = 900
+	// OrderGuestOrdersAvaID is from fixtures/orders.
+	OrderGuestOrdersAvaID = 1120011
+	// OrderGuestOrdersGuestID is from fixtures/orders.
+	OrderGuestOrdersGuestID = 1120010
 	// OrderMovementAcmeID is from fixtures/order_movements.
 	OrderMovementAcmeID = 1
 	// OrderMovementGlobexID is from fixtures/order_movements.
 	OrderMovementGlobexID = 900
+	// OrderMovementGuestOrdersAvaID is from fixtures/order_movements.
+	OrderMovementGuestOrdersAvaID = 1120011
+	// OrderMovementGuestOrdersGuestID is from fixtures/order_movements.
+	OrderMovementGuestOrdersGuestID = 1120010
 	// OrderSegLinesErasureID is from fixtures/orders.
 	OrderSegLinesErasureID = 1110010
 	// OrderSegRevenueID is from fixtures/orders.
@@ -17149,6 +17189,14 @@ const (
 	VisitorGlobexID = 900
 	// VisitorGlobexVisitorID is from fixtures/visitors.
 	VisitorGlobexVisitorID = "vis-globex-1"
+	// VisitorGuestOrdersAvaLaptopID is from fixtures/visitors.
+	VisitorGuestOrdersAvaLaptopID = 1120011
+	// VisitorGuestOrdersAvaLaptopVisitorID is from fixtures/visitors.
+	VisitorGuestOrdersAvaLaptopVisitorID = "vis-ava-laptop"
+	// VisitorGuestOrdersGuestID is from fixtures/visitors.
+	VisitorGuestOrdersGuestID = 1120010
+	// VisitorGuestOrdersGuestVisitorID is from fixtures/visitors.
+	VisitorGuestOrdersGuestVisitorID = "vis-guest-buyer"
 	// VisitorLiamID is from fixtures/visitors.
 	VisitorLiamID = 100
 	// VisitorLiamVisitorID is from fixtures/visitors.

@@ -6415,3 +6415,20 @@
   workspace_id: 938200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# GuestOrders: Ava, who bought from her laptop, and Bob, whom a proven Identify of that laptop names.
+- id: 1120010 # fixture: ContactGuestOrdersAva
+  source: manual
+  revision: 1
+  email: ava@guestorders.test
+  first_name: Ava
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1120011 # fixture: ContactGuestOrdersBob
+  source: manual
+  revision: 1
+  email: bob@guestorders.test
+  first_name: Bob
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

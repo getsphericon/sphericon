@@ -278,3 +278,16 @@
   currency: 'USD'
   occurrence_time: '2026-05-27 04:02:09 +0000 UTC'
   workspace_id: 985000
+# GuestOrders: the completion identity of each of its Orders, which a repeat of it matches.
+- id: 1120010
+  workspace_id: 1120010
+  identity_key: 041539fd37fe25f7e7a7d39050f6774670571ea16f03a5c1094bdf974f90990c
+  fingerprint: 523a6f85883a66071355cd18135523b2a967638cd1b99339438de54fe2aea72e
+  occurrence_time: '2026-01-01T00:00:00Z'
+  currency: USD
+- id: 1120011
+  workspace_id: 1120010
+  identity_key: 63665fa79c810a9488c808d77d207a30d7b1d292e3ce7a42e795953454aa1800
+  fingerprint: 9a5bc6d51fb15aaec5b45ef5fa0f487dea698f7f76322613380fed5a866b5de1
+  occurrence_time: '2026-01-01T00:00:00Z'
+  currency: USD

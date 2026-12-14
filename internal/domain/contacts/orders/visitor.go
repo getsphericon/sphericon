@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -14,7 +16,9 @@ import (
 // transaction s is bound to, once the Identify that binds the Visitor has stitched its Events onto
 // the Contact (events.StitchVisitor): a purchase made as a guest belongs to the person once they
 // are known. An Order is the Visitor's when its Order Completed is one of the Visitor's Events,
-// now the Contact's. An Order that has a Contact keeps it, and the move changes neither its
+// now the Contact's: the order_id names one Order Completed only, since the intake publishes no
+// second one of an order_id it took (AcceptIn), so another Visitor cannot claim the guest's Order
+// by repeating it. An Order that has a Contact keeps it, and the move changes neither its
 // Movements nor its credit: an Order sent with no Contact took none (CanAttribute).
 func (m *Module) AttachVisitorIn(ctx context.Context, s *ent.Scoped, visitor events.VisitorRef, contactID int64) error {
 	completions, err := s.Event().Query().
@@ -24,12 +28,10 @@ func (m *Module) AttachVisitorIn(ctx context.Context, s *ent.Scoped, visitor eve
 	if err != nil {
 		return fmt.Errorf("read the Visitor's completed orders: %w", err)
 	}
-	ids := make([]string, 0, len(completions))
-	for _, c := range completions {
-		if id, ok := c.Properties[propOrderID].(string); ok {
-			ids = append(ids, id)
-		}
-	}
+	ids := lo.FilterMap(completions, func(c *ent.Event, _ int) (string, bool) {
+		id, ok := c.Properties[propOrderID].(string)
+		return id, ok
+	})
 	if len(ids) == 0 {
 		return nil
 	}
