@@ -87,6 +87,10 @@ var Bounds = []Bound{
 		Spec: site, Schema: "AttributionWindowDays", Owners: []string{workspaceOwner},
 	},
 	{
+		Name: "NewAttributionWindowDays", Doc: "is the Attribution window in days of a new Workspace until it sets one (ADR 0064).",
+		Spec: site, Schema: "SiteRevenueSettingsResource", Property: "attributionWindowDays", Owners: []string{workspaceOwner},
+	},
+	{
 		Name: "ControlGroupShare", Doc: "is the percentage of a Workspace's Contacts its Control group holds back.",
 		Spec: site, Schema: "ControlGroupShare", Owners: []string{workspaceOwner},
 	},

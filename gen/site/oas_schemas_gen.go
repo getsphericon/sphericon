@@ -54366,8 +54366,8 @@ type SiteRevenueSettingsResource struct {
 	// The Reporting currency; the currency of the first Order Completed unless an Owner or Admin chooses
 	// one, and null with no figure shown before either.
 	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
-	// The Attribution window in whole days: 5 until set. A change affects only Orders that arrive
-	// afterwards.
+	// The Attribution window in whole days; its default is a new Workspace's, until set. A change affects
+	// only Orders that arrive afterwards.
 	AttributionWindowDays AttributionWindowDays `json:"attributionWindowDays"`
 	// The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry
 	// it, and it is ignored (ADR 0205).

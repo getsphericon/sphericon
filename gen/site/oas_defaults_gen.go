@@ -100,6 +100,14 @@ func (s *SiteCreateSuppressionInput) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SiteRevenueSettingsResource) setDefaults() {
+	{
+		val := int32(5)
+		s.AttributionWindowDays = AttributionWindowDays(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SiteRuleActionInput) setDefaults() {
 	{
 		val := string("")

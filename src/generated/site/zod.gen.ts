@@ -4164,7 +4164,7 @@ export const zSiteRevenuePoint = z.object({
  */
 export const zSiteRevenueSettingsResource = z.object({
   reportingCurrency: zCurrencyCode.nullable(),
-  attributionWindowDays: zAttributionWindowDays,
+  attributionWindowDays: zAttributionWindowDays.default(5),
   revision: zRevision
 });
 
