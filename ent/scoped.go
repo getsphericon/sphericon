@@ -82361,24 +82361,6 @@ func (x *TrackingAttemptScopedUpdateOne) ClearContactID() *TrackingAttemptScoped
 
 const RoleOf_TrackingAttemptScopedUpdateOne_ClearContactID = RoleStep
 
-// SetCall sets the "call" field.
-func (x *TrackingAttemptScopedUpdateOne) SetCall(v trackingattempt.Call) *TrackingAttemptScopedUpdateOne {
-	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetCall(v) })
-	return x
-}
-
-const RoleOf_TrackingAttemptScopedUpdateOne_SetCall = RoleStep
-
-// SetNillableCall sets the "call" field if the given value is not nil.
-func (x *TrackingAttemptScopedUpdateOne) SetNillableCall(v *trackingattempt.Call) *TrackingAttemptScopedUpdateOne {
-	if v != nil {
-		x.SetCall(*v)
-	}
-	return x
-}
-
-const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableCall = RoleStep
-
 // SetAction sets the "action" field.
 func (x *TrackingAttemptScopedUpdateOne) SetAction(v string) *TrackingAttemptScopedUpdateOne {
 	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetAction(v) })
@@ -82812,24 +82794,6 @@ func (x *TrackingAttemptScopedUpdate) ClearContactID() *TrackingAttemptScopedUpd
 }
 
 const RoleOf_TrackingAttemptScopedUpdate_ClearContactID = RoleStep
-
-// SetCall sets the "call" field.
-func (x *TrackingAttemptScopedUpdate) SetCall(v trackingattempt.Call) *TrackingAttemptScopedUpdate {
-	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetCall(v) })
-	return x
-}
-
-const RoleOf_TrackingAttemptScopedUpdate_SetCall = RoleStep
-
-// SetNillableCall sets the "call" field if the given value is not nil.
-func (x *TrackingAttemptScopedUpdate) SetNillableCall(v *trackingattempt.Call) *TrackingAttemptScopedUpdate {
-	if v != nil {
-		x.SetCall(*v)
-	}
-	return x
-}
-
-const RoleOf_TrackingAttemptScopedUpdate_SetNillableCall = RoleStep
 
 // SetAction sets the "action" field.
 func (x *TrackingAttemptScopedUpdate) SetAction(v string) *TrackingAttemptScopedUpdate {

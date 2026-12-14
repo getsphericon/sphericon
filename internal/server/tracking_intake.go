@@ -77,7 +77,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 // A syntactically valid batch can fail contract validation as a whole. Its items are
 // still attributable to the request. Malformed JSON yields one body-less request error.
 func (o intakeObserver) request(source, operation string, raw []byte, req *http.Request) (r events.TrackingRequest, items []map[string]any) {
-	r = events.TrackingRequest{Source: source, ID: ulid.Make().String(), Received: o.now(), Call: callOf(operation)}
+	r = events.TrackingRequest{Source: source, ID: ulid.Make().String(), Received: o.now(), Call: callOfOperation(operation)}
 	var body map[string]any
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
@@ -161,7 +161,8 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 	}
 }
 
-func callOf(operation string) trackingattempt.Call {
+// callOfOperation is the call an attempt records for a collect or external operation.
+func callOfOperation(operation string) trackingattempt.Call {
 	if operation == collectapi.CollectIdentifyCreateOperation {
 		return trackingattempt.CallIdentify
 	}

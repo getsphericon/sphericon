@@ -73,7 +73,9 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 		return
 	}
 	s := authed.Scoped
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: string(platform), Received: h.now(), EventSourceID: &authed.Source.ID}
+	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: string(platform), Received: h.now(), EventSourceID: &authed.Source.ID,
+		// A body that is no message names no call: it is recorded as an Event until it is read.
+		Call: trackingattempt.CallEvent}
 	attempt.OmitCredentials(auth.Bearer(authorization))
 
 	body, err := io.ReadAll(r.Body)
@@ -89,7 +91,7 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 		return
 	}
 
-	attempt.Call = callOf(message.Type)
+	attempt.Call = callOfMessage(message.Type)
 	rows := h.record(r, s, &attempt, item(message, body), outcomePending, "")
 	ctx, observation := trackingintake.Observe(ctx, 1)
 	result, err := h.intake.Receive(trackingintake.At(ctx, 0), s, eventsourceintake.Input{SourceID: authed.Source.ID, ServerOnly: authed.Source.ServerOnly, Message: message})
@@ -128,8 +130,8 @@ func (h *handler) record(r *http.Request, s *ent.Scoped, attempt *events.Trackin
 	return rows
 }
 
-// callOf is the call an attempt records for a message type: track, page and screen are Events.
-func callOf(messageType string) trackingattempt.Call {
+// callOfMessage is the call an attempt records for a message type: track, page and screen are Events.
+func callOfMessage(messageType string) trackingattempt.Call {
 	switch messageType {
 	case segmentspec.TypeIdentify:
 		return trackingattempt.CallIdentify

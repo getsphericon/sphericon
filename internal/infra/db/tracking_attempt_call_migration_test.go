@@ -37,6 +37,6 @@ func TestTheTrackingAttemptCallBackfillFillsTheCallAndEmptiesAnIdentifysAction(t
 	for id, w := range want {
 		row, err := s.TrackingAttempt().Get(ctx, id)
 		require.NoError(t, err)
-		assert.Equal(t, w, [2]string{string(row.Call), row.Action}, "attempt %d", id)
+		assert.Equal(t, [2]string{string(row.Call), row.Action}, w, "attempt %d", id)
 	}
 }

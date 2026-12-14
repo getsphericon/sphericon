@@ -6,9 +6,9 @@ ALTER TABLE "tracking_attempts" ADD COLUMN "call" character varying NOT NULL DEF
 -- "Identify" is an Event), and an Event source's group and alias are told by the payload's type.
 UPDATE "tracking_attempts" SET "call" = 'group' WHERE "payload" ->> 'type' = 'group';
 UPDATE "tracking_attempts" SET "call" = 'alias' WHERE "payload" ->> 'type' = 'alias';
-UPDATE "tracking_attempts" SET "call" = 'identify', "action" = NULL
+UPDATE "tracking_attempts" SET "call" = 'identify', "action" = ''
 WHERE "call" = 'event' AND "action" = 'Identify' AND coalesce("payload" ->> 'type', 'identify') = 'identify';
-UPDATE "tracking_attempts" SET "action" = NULL WHERE "call" IN ('group', 'alias');
+UPDATE "tracking_attempts" SET "action" = '' WHERE "call" IN ('group', 'alias');
 ALTER TABLE "tracking_attempts" ALTER COLUMN "call" DROP DEFAULT;
 
 -- +goose Down

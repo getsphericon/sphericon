@@ -95,7 +95,7 @@ func Parse(body []byte) (Message, error) {
 	}
 	contextTraits := object(object(raw["context"])["traits"])
 	m.Email, m.Phone = text(contextTraits["email"]), text(contextTraits["phone"])
-	if m.Type == "identify" && len(m.Traits) == 0 {
+	if m.Type == TypeIdentify && len(m.Traits) == 0 {
 		// ADR 0258: an Identify's traits are its `traits` when non-empty, else its `context.traits`,
 		// whole and never merged: RudderStack's SDKs send them only there.
 		m.Traits = contextTraits
@@ -136,4 +136,25 @@ func moment(raw map[string]any, key string) (time.Time, error) {
 		return time.Time{}, refuse(key + " is not an RFC 3339 time")
 	}
 	return t.UTC(), nil
+}
+
+// The actions of a page and a screen view. `page.view` is the one the tracker records for a page
+// (packages/analytics trackPageView); `screen.view` is its twin for an app screen.
+const (
+	ActionPageView   = "page.view"
+	ActionScreenView = "screen.view"
+)
+
+// Action is the action a message is recorded and shown with: a track's event, ActionPageView for a
+// page, ActionScreenView for a screen, and none for the other calls.
+func (m Message) Action() string {
+	switch m.Type {
+	case TypePage:
+		return ActionPageView
+	case TypeScreen:
+		return ActionScreenView
+	case TypeTrack:
+		return m.Event
+	}
+	return ""
 }

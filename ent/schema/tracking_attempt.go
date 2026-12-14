@@ -25,7 +25,7 @@ func (TrackingAttempt) Fields() []ent.Field {
 		// The call the attempt records (ADR 0236, 0171): an Event (the tracker's, and an Event source's
 		// track, page and screen), or an identify, group or alias. The action is the Event's and empty for
 		// any other call.
-		field.Enum("call").Values("event", "identify", "group", "alias"),
+		field.Enum("call").Values("event", "identify", "group", "alias").Immutable(),
 		field.String("action").Optional(),
 		field.String("outcome"),
 		field.String("reason").Optional(),

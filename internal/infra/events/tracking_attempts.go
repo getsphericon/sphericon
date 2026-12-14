@@ -47,7 +47,7 @@ func PruneAttempts(ctx context.Context, unscoped *ent.Unscoped, now time.Time, b
 type TrackingRequest struct {
 	ID, Source string
 	Received   time.Time
-	// Call is the call the request records; the zero value is an Event.
+	// Call is the call the request records; every request names its own.
 	Call trackingattempt.Call
 	// EventSourceID is the Event source the request came through (ADR 0236), nil for the others: with
 	// the visitorId of an attempt it names the Visitor, so that an anonymousId is never matched
@@ -70,18 +70,17 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 		present := read("identityToken") != ""
 		r.redactTracking(payload)
 		action := read("action")
-		call := r.Call
-		if call == "" {
-			call = trackingattempt.CallEvent
-		}
-		if call != trackingattempt.CallEvent {
+		// The action is the Event's: the other calls have none.
+		switch r.Call {
+		case trackingattempt.CallEvent:
+		case trackingattempt.CallIdentify, trackingattempt.CallGroup, trackingattempt.CallAlias:
 			action = ""
 		}
 		number := read("phone")
 		if normalized, err := phone.Normalize(number, ""); err == nil {
 			number = normalized
 		}
-		w := s.TrackingAttempt().Create().SetRequestID(r.ID).SetSource(r.Source).SetCall(call).SetCreatedAt(r.Received).
+		w := s.TrackingAttempt().Create().SetRequestID(r.ID).SetSource(r.Source).SetCall(r.Call).SetCreatedAt(r.Received).
 			SetAction(action).SetOutcome(status.Outcome).SetReason(r.clean(status.Reason)).
 			SetVisitorID(read("visitorId")).SetNillableEventSourceID(r.EventSourceID).SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
 			SetPhone(number).SetNillableEmail(parsedEmail(read("email")))

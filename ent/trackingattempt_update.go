@@ -58,20 +58,6 @@ func (_u *TrackingAttemptUpdate) ClearContactID() *TrackingAttemptUpdate {
 	return _u
 }
 
-// SetCall sets the "call" field.
-func (_u *TrackingAttemptUpdate) SetCall(v trackingattempt.Call) *TrackingAttemptUpdate {
-	_u.mutation.SetCall(v)
-	return _u
-}
-
-// SetNillableCall sets the "call" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableCall(v *trackingattempt.Call) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetCall(*v)
-	}
-	return _u
-}
-
 // SetAction sets the "action" field.
 func (_u *TrackingAttemptUpdate) SetAction(v string) *TrackingAttemptUpdate {
 	_u.mutation.SetAction(v)
@@ -357,11 +343,6 @@ func (_u *TrackingAttemptUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TrackingAttemptUpdate) check() error {
-	if v, ok := _u.mutation.Call(); ok {
-		if err := trackingattempt.CallValidator(v); err != nil {
-			return &ValidationError{Name: "call", err: fmt.Errorf(`ent: validator failed for field "TrackingAttempt.call": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "TrackingAttempt.workspace"`)
 	}
@@ -388,9 +369,6 @@ func (_u *TrackingAttemptUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(trackingattempt.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Call(); ok {
-		_spec.SetField(trackingattempt.FieldCall, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Action(); ok {
 		_spec.SetField(trackingattempt.FieldAction, field.TypeString, value)
@@ -555,20 +533,6 @@ func (_u *TrackingAttemptUpdateOne) SetNillableContactID(v *int64) *TrackingAtte
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *TrackingAttemptUpdateOne) ClearContactID() *TrackingAttemptUpdateOne {
 	_u.mutation.ClearContactID()
-	return _u
-}
-
-// SetCall sets the "call" field.
-func (_u *TrackingAttemptUpdateOne) SetCall(v trackingattempt.Call) *TrackingAttemptUpdateOne {
-	_u.mutation.SetCall(v)
-	return _u
-}
-
-// SetNillableCall sets the "call" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableCall(v *trackingattempt.Call) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetCall(*v)
-	}
 	return _u
 }
 
@@ -870,11 +834,6 @@ func (_u *TrackingAttemptUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TrackingAttemptUpdateOne) check() error {
-	if v, ok := _u.mutation.Call(); ok {
-		if err := trackingattempt.CallValidator(v); err != nil {
-			return &ValidationError{Name: "call", err: fmt.Errorf(`ent: validator failed for field "TrackingAttempt.call": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "TrackingAttempt.workspace"`)
 	}
@@ -918,9 +877,6 @@ func (_u *TrackingAttemptUpdateOne) sqlSave(ctx context.Context) (_node *Trackin
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(trackingattempt.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Call(); ok {
-		_spec.SetField(trackingattempt.FieldCall, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Action(); ok {
 		_spec.SetField(trackingattempt.FieldAction, field.TypeString, value)
