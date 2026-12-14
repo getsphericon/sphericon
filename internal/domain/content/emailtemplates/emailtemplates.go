@@ -38,6 +38,10 @@ var (
 	ErrRevisionChanged = validation.Conflict("templates: template changed since it was read", i18n.ErrorsTemplateRevisionChanged).Coded(validation.CodeRevisionChanged)
 )
 
+// ErrPurposeUnknown is a Template created with a purpose that is neither marketing nor
+// transactional (ADR 0255): the purpose has no default, so none is assumed for it.
+var ErrPurposeUnknown = validation.RefuseField(fieldname.Purpose, "templates: unknown purpose", i18n.ErrorsTemplatePurposeUnknown)
+
 // footerTagRefused is a footer tag a transactional Template holds in the field named (ADR 0255): it
 // has no Sending source and no footer.
 func footerTagRefused(field string) error {
@@ -52,7 +56,7 @@ func refuseFooterTags(purpose templatepurpose.Purpose, w emailrender.Written) er
 		return nil
 	}
 	uses := func(text string) bool {
-		return strings.Contains(text, emailrender.UnsubscribeURLTag) || strings.Contains(text, emailrender.PostalAddressTag)
+		return emailrender.UsedFooterTags(text).Any()
 	}
 	var refusals []error
 	if w.Subject != nil && uses(*w.Subject) {
@@ -216,6 +220,9 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTe
 // content (emailrender.Build), which refuses a document or style that does not fit the Email blocks
 // with every reason.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.EmailTemplate, error) {
+	if !in.Purpose.Valid() {
+		return nil, ErrPurposeUnknown
+	}
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err

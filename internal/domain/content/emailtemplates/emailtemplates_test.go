@@ -62,6 +62,18 @@ func TestGetIsWorkspaceScoped(t *testing.T) {
 	assert.ErrorIs(t, err, emailtemplates.ErrNotFound)
 }
 
+// A purpose that is neither marketing nor transactional is refused on the purpose field, whoever asks
+// (the API checks the contract's list first): there is no default to fall back on (ADR 0255).
+func TestCreateRefusesAPurposeThatIsNoneOfTheTwo(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*emailtemplates.Module](env)
+
+	// test writes: Create is the operation under test: it refuses the purpose and stores nothing
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "A newsletter", Purpose: templatepurpose.Purpose("newsletter")})
+
+	assert.ErrorIs(t, err, emailtemplates.ErrPurposeUnknown)
+}
+
 func TestCreateStoresTheTemplate(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*emailtemplates.Module](env)

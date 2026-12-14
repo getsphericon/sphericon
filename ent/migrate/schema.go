@@ -1773,7 +1773,7 @@ var (
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
-		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"marketing", "transactional"}, Default: "marketing"},
+		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"marketing", "transactional"}},
 		{Name: "subject", Type: field.TypeString, Default: ""},
 		{Name: "preview_text", Type: field.TypeString, Default: ""},
 		{Name: "style", Type: field.TypeJSON},

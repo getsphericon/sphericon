@@ -3689,6 +3689,12 @@ const (
 	BroadcastJtTelegramSentID = 919800
 	// BroadcastJtTelegramSentName is from fixtures/broadcasts.
 	BroadcastJtTelegramSentName = "Weekly tips"
+	// BroadcastKantoInboxID is from fixtures/broadcasts.
+	BroadcastKantoInboxID = 1150000
+	// BroadcastKantoInboxName is from fixtures/broadcasts.
+	BroadcastKantoInboxName = "Kanto only"
+	// BroadcastKantoInboxSubject is from fixtures/broadcasts.
+	BroadcastKantoInboxSubject = "Kanto only"
 	// BroadcastKrustySmsSentID is from fixtures/broadcasts.
 	BroadcastKrustySmsSentID = 1070003
 	// BroadcastKrustySmsSentName is from fixtures/broadcasts.
@@ -5767,6 +5773,10 @@ const (
 	ContactJtTelegramUserLinkedEmail = "userlinked@jttelegram.test"
 	// ContactJtTelegramUserLinkedID is from fixtures/contacts.
 	ContactJtTelegramUserLinkedID = 919801
+	// ContactKantoReaderEmail is from fixtures/contacts.
+	ContactKantoReaderEmail = "reader@kanto.test"
+	// ContactKantoReaderID is from fixtures/contacts.
+	ContactKantoReaderID = 1150000
 	// ContactKrustyBayConfirmedID is from fixtures/contacts.
 	ContactKrustyBayConfirmedID = 7723
 	// ContactKrustyBayConfirmedPhone is from fixtures/contacts.
@@ -10601,6 +10611,14 @@ const (
 	IntegrationJtTelegramMailName = "Relay"
 	// IntegrationJtTelegramMailProvider is from fixtures/integrations.
 	IntegrationJtTelegramMailProvider = "smtp"
+	// IntegrationKantoInboxID is from fixtures/integrations.
+	IntegrationKantoInboxID = 1150000
+	// IntegrationKantoInboxIngestKey is from fixtures/integrations.
+	IntegrationKantoInboxIngestKey = "omik_test_integrationkantoinbox"
+	// IntegrationKantoInboxName is from fixtures/integrations.
+	IntegrationKantoInboxName = "Test inbox"
+	// IntegrationKantoInboxProvider is from fixtures/integrations.
+	IntegrationKantoInboxProvider = "inbox"
 	// IntegrationKrustySmsID is from fixtures/integrations.
 	IntegrationKrustySmsID = 7720
 	// IntegrationKrustySmsIngestKey is from fixtures/integrations.
@@ -11853,6 +11871,22 @@ const (
 	JtTelegramOwnerName = "Jt telegram owner"
 	// JtTelegramOwnerPassword is from fixtures/users.
 	JtTelegramOwnerPassword = "password"
+	// KantoCollectKey is from fixtures/workspaces.
+	KantoCollectKey = "omck_test_kanto_collect_key"
+	// KantoID is from fixtures/workspaces.
+	KantoID = 1150000
+	// KantoName is from fixtures/workspaces.
+	KantoName = "Kanto"
+	// KantoOwnerEmail is from fixtures/users.
+	KantoOwnerEmail = "owner@kanto.test"
+	// KantoOwnerID is from fixtures/users.
+	KantoOwnerID = 1150000
+	// KantoOwnerMembershipID is from fixtures/memberships.
+	KantoOwnerMembershipID = 1150000
+	// KantoOwnerName is from fixtures/users.
+	KantoOwnerName = "Kenji"
+	// KantoOwnerPassword is from fixtures/users.
+	KantoOwnerPassword = "password"
 	// KeeperAuditEntryAction is from fixtures/audit_entries.
 	KeeperAuditEntryAction = "membership.update"
 	// KeeperAuditEntryID is from fixtures/audit_entries.
@@ -14283,6 +14317,10 @@ const (
 	SegmentAllContactsInitechID = 60003
 	// SegmentAllContactsInitechName is from fixtures/segments.
 	SegmentAllContactsInitechName = "All contacts"
+	// SegmentAllContactsKantoID is from fixtures/segments.
+	SegmentAllContactsKantoID = 1150000
+	// SegmentAllContactsKantoName is from fixtures/segments.
+	SegmentAllContactsKantoName = "All contacts"
 	// SegmentAllContactsLacunaID is from fixtures/segments.
 	SegmentAllContactsLacunaID = 60096
 	// SegmentAllContactsLacunaName is from fixtures/segments.
@@ -16473,6 +16511,12 @@ const (
 	TemplateInboxFirstName = "InboxFirst template"
 	// TemplateInboxFirstSubject is from fixtures/email_templates.
 	TemplateInboxFirstSubject = "InboxFirst"
+	// TemplateKantoID is from fixtures/email_templates.
+	TemplateKantoID = 1150000
+	// TemplateKantoName is from fixtures/email_templates.
+	TemplateKantoName = "Kanto receipt"
+	// TemplateKantoSubject is from fixtures/email_templates.
+	TemplateKantoSubject = "Kanto"
 	// TemplateReviewHostsID is from fixtures/email_templates.
 	TemplateReviewHostsID = 947970
 	// TemplateReviewHostsName is from fixtures/email_templates.

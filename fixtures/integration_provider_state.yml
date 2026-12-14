@@ -1382,3 +1382,11 @@
   workspace_id: 1020002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Kanto.
+- id: 1150000
+  integration_id: 1150000
+  provider_max_per_day: 200
+  provider_quota_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 1150000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

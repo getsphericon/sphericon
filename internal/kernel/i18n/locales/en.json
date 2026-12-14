@@ -287,6 +287,7 @@
   "errors.confirmation_from_not_verified": "the From address must be on a verified sending domain",
   "errors.template_not_found": "template not found",
   "errors.transactional_template_footer_tag": "a transactional template has no footer, so it cannot use {{ unsubscribe_url }} or {{ postal_address }}",
+  "errors.template_purpose_unknown": "the purpose must be marketing or transactional",
   "errors.transactional_template_marketing": "a transactional send uses only transactional templates; this template is for marketing",
   "errors.message_not_found": "message not found",
   "errors.automation_revision_changed": "the automation changed since it was opened",

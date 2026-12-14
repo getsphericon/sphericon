@@ -21,5 +21,8 @@ const (
 // order is every purpose, in the order of the closed list.
 var order = closedset.Order[Purpose]{Marketing: 0, Transactional: 1}
 
+// Valid says whether p is one of the purposes.
+func (p Purpose) Valid() bool { return order.Has(p) }
+
 // Values is every purpose as a string, for the ent enum column typed with it.
 func (Purpose) Values() []string { return order.Values() }

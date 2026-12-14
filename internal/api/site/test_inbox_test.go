@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -64,6 +65,36 @@ func sendInboxFirstTransactional(t *testing.T, env *testhelper.TestEnv, to strin
 		return nil, err
 	}
 	return res, nil
+}
+
+// sendKantoTransactional is sendInboxFirstTransactional through Kanto's Test inbox and Template.
+func sendKantoTransactional(t *testing.T, env *testhelper.TestEnv, to string) (*externalapi.MessageResource, error) {
+	t.Helper()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.KantoID, apitokens.ScopeEmailsSend))
+	// test writes: the transactional send through the Test inbox is the operation under test: the caller asserts what the inbox captures
+	return c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateId: testhelper.EID[externalapi.EntityId](fixtures.TemplateKantoID), Destination: externalapi.EmailAddress(to),
+	}, externalapi.EmailsSendParams{})
+}
+
+// assertOneClickHeaders holds the headers of a captured marketing email to RFC 8058 (ADR 0012): the
+// List-Unsubscribe header is the footer's own link in angle brackets, and List-Unsubscribe-Post is
+// exactly the one-click directive.
+func assertOneClickHeaders(t *testing.T, captured *siteapi.SiteCapturedMessageResource) {
+	t.Helper()
+	header := func(name string) []string {
+		var values []string
+		for _, h := range captured.Headers {
+			if strings.EqualFold(h.Name, name) {
+				values = append(values, h.Value)
+			}
+		}
+		return values
+	}
+	link := regexp.MustCompile(`href="([^"]*/e/u/[^"]*)"`).FindStringSubmatch(captured.HTML)
+	require.NotNil(t, link, "the footer's unsubscribe link")
+	assert.Equal(t, []string{"<" + link[1] + ">"}, header("List-Unsubscribe"))
+	assert.Equal(t, []string{"List-Unsubscribe=One-Click"}, header("List-Unsubscribe-Post"))
 }
 
 // newGlobexCaptures are the messages Globex's Test inbox captured besides its fixture ones, oldest first.
@@ -254,6 +285,7 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	require.NoError(t, err)
 	assert.Regexp(t, "(?s)unsubscribe</a>.*100 Market Street.*<br>.*Springfield.*IL.*62701.*<br>.*United States", captured.HTML)
 	assert.Contains(t, captured.Text, "100 Market Street\r\nSpringfield, IL 62701\r\nUnited States")
+	assertOneClickHeaders(t, captured)
 	assert.Equal(t, fixtures.ContactGlobexReaderEmail, captured.Recipient)
 	assert.Equal(t, siteapi.CapturedMessageSurfaceBroadcast, captured.Surface)
 	assert.False(t, captured.SendingSource.Null, "a marketing send carries its Sending source")
@@ -340,35 +372,24 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 	require.NoError(t, err, "what was captured stays readable")
 }
 
-// japanesePostalAddress is a Workspace address of a country whose layout runs in reverse, with the
-// region picked from the list.
-func japanesePostalAddress() *siteapi.PostalAddressInput {
-	return &siteapi.PostalAddressInput{
-		Country: siteapi.NewOptString("JP"), Line1: siteapi.NewOptString("1-1 Chiyoda"), Locality: siteapi.NewOptString("Chiyoda-ku"),
-		Region: siteapi.NewOptString("13"), PostalCode: siteapi.NewOptString("100-0001"),
-	}
-}
-
 // The Postal address of an email in the Test inbox reads as its country writes it (ADR 0255): the
 // country first, in its own language, the region in the country's script, in the HTML and the text.
+// Kanto's address is Japan's, its region picked from the list.
 func TestAMarketingEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *testing.T) {
 	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err := setPostalAddress(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), japanesePostalAddress())
-	require.NoError(t, err)
+	kenji := env.SiteActor(t, fixtures.KantoOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.KantoID)
 
-	_, err = jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
+	_, err := kenji.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastKantoInboxID))))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: workspace, ID: idStr(fixtures.BroadcastKantoInboxID),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
 
-	captures := newGlobexCaptures(t, env)
-	reader, found := lo.Find(captures, func(m *ent.CapturedMessage) bool { return m.Recipient == fixtures.ContactGlobexReaderEmail })
+	captures := newCapturesIn(t, env, fixtures.KantoID)
+	reader, found := lo.Find(captures, func(m *ent.CapturedMessage) bool { return m.Recipient == fixtures.ContactKantoReaderEmail })
 	require.True(t, found)
-	captured, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(reader.ID),
-	})
+	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(reader.ID)})
 	require.NoError(t, err)
 	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
 	assert.NotContains(t, captured.HTML, "Japan")
@@ -378,25 +399,18 @@ func TestAMarketingEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *te
 // The confirmation email in the Test inbox writes the address the same way.
 func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	inbox, err := createInbox(t, john, workspace)
-	require.NoError(t, err)
-	makeDefault(t, john, workspace, testhelper.Key(inbox.ID))
-	_, err = setPostalAddress(t, john, workspace, japanesePostalAddress())
-	require.NoError(t, err)
-	_, err = setUpConfirmationEmail(t, john, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
-	require.NoError(t, err)
+	kenji := env.SiteActor(t, fixtures.KantoOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.KantoID)
 
-	_, err = john.SiteConfirmationRequestsCreate(t.Context(), siteapi.SiteConfirmationRequestsCreateParams{
-		WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID),
+	_, err := kenji.SiteConfirmationRequestsCreate(t.Context(), siteapi.SiteConfirmationRequestsCreateParams{
+		WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactKantoReaderID),
 	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
-	captures := newCapturesIn(t, env, fixtures.AcmeID)
+	captures := newCapturesIn(t, env, fixtures.KantoID)
 	require.NotEmpty(t, captures)
-	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[len(captures)-1].ID)})
+	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[len(captures)-1].ID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CapturedMessageSurfaceConfirmation, captured.Surface)
 	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
@@ -408,15 +422,13 @@ func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t 
 // List-Unsubscribe header, in the HTML, the text and the headers.
 func TestATransactionalSendInTheTestInboxCarriesNoFooterNoHeaderAndNoTag(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID)
-	_, err := setPostalAddress(t, john, workspace, japanesePostalAddress())
+	john := env.SiteActor(t, fixtures.KantoOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.KantoID)
+
+	sent, err := sendKantoTransactional(t, env, "ada@example.com")
 	require.NoError(t, err)
 
-	sent, err := sendInboxFirstTransactional(t, env, "ada@example.com")
-	require.NoError(t, err)
-
-	captures := newInboxFirstCaptures(t, env)
+	captures := newCapturesIn(t, env, fixtures.KantoID)
 	require.NotEmpty(t, captures)
 	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[0].ID)})
 	require.NoError(t, err)

@@ -100,14 +100,6 @@ func (_c *EmailTemplateCreate) SetPurpose(v templatepurpose.Purpose) *EmailTempl
 	return _c
 }
 
-// SetNillablePurpose sets the "purpose" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillablePurpose(v *templatepurpose.Purpose) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetPurpose(*v)
-	}
-	return _c
-}
-
 // SetSubject sets the "subject" field.
 func (_c *EmailTemplateCreate) SetSubject(v string) *EmailTemplateCreate {
 	_c.mutation.SetSubject(v)
@@ -253,10 +245,6 @@ func (_c *EmailTemplateCreate) defaults() {
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := emailtemplate.DefaultRevision()
 		_c.mutation.SetRevision(v)
-	}
-	if _, ok := _c.mutation.Purpose(); !ok {
-		v := emailtemplate.DefaultPurpose
-		_c.mutation.SetPurpose(v)
 	}
 	if _, ok := _c.mutation.Subject(); !ok {
 		v := emailtemplate.DefaultSubject

@@ -2587,3 +2587,12 @@
   workspace_id: 1110023
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Kanto: the token that sends its transactional emails.
+- id: 949904 # key: [1150000, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: 'sc0000949904'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949904"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 1150000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

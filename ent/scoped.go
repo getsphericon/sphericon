@@ -34231,16 +34231,6 @@ func (x *EmailTemplateScopedCreate) SetPurpose(v templatepurpose.Purpose) *Email
 
 const RoleOf_EmailTemplateScopedCreate_SetPurpose = RoleStep
 
-// SetNillablePurpose sets the "purpose" field if the given value is not nil.
-func (x *EmailTemplateScopedCreate) SetNillablePurpose(v *templatepurpose.Purpose) *EmailTemplateScopedCreate {
-	if v != nil {
-		x.SetPurpose(*v)
-	}
-	return x
-}
-
-const RoleOf_EmailTemplateScopedCreate_SetNillablePurpose = RoleStep
-
 // SetSubject sets the "subject" field.
 func (x *EmailTemplateScopedCreate) SetSubject(v string) *EmailTemplateScopedCreate {
 	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetSubject(v) })

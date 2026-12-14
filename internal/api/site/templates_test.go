@@ -79,6 +79,19 @@ func TestSiteTemplatesCreateMapsABlankNameTo400(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
+// The purpose has no default: one that is neither marketing nor transactional is a 400 on the purpose
+// field, and nothing is made.
+func TestSiteTemplatesCreateRefusesAnUnknownPurposeOnItsField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurpose("newsletter"), Name: "A newsletter"},
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/purpose")
+}
+
 // A Template is made with a purpose, keeps it through an update, and the list filters by it (ADR 0255).
 func TestSiteTemplatesKeepTheirPurposeAndListByIt(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -156,19 +169,15 @@ func TestSiteTransactionalTemplateUpdateRefusesTheFootersTags(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	receipt, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Purpose: siteapi.TemplatePurposeTransactional, Name: "Receipt",
-		Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks")),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
-	require.NoError(t, err)
+	receipt := idStr(fixtures.TemplateWithVariablesID)
 
-	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks {{ postal_address }}")),
-	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: receipt.ID})
+	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: receipt})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")
-	stored, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: receipt.ID})
+	stored, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: receipt})
 	require.NoError(t, err)
 	assert.NotContains(t, stored.Body, "postal_address", "nothing was written")
 }

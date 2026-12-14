@@ -6441,3 +6441,12 @@
   workspace_id: 998000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Kanto's Contact that can be mailed: the one a Broadcast through its Test inbox reaches, and a confirmation request is made for.
+- id: 1150000 # fixture: ContactKantoReader
+  source: manual
+  revision: 1
+  email: reader@kanto.test
+  first_name: Rei
+  workspace_id: 1150000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -119,8 +119,6 @@ var (
 	DefaultBody string
 )
 
-const DefaultPurpose templatepurpose.Purpose = "marketing"
-
 // PurposeValidator is a validator for the "purpose" field enum values. It is called by the builders before save.
 func PurposeValidator(pu templatepurpose.Purpose) error {
 	switch pu {
