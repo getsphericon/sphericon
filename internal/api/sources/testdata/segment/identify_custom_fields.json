@@ -1,0 +1,8 @@
+{
+  "type": "identify",
+  "userId": "user-declares",
+  "traits": {
+    "lifetime_value": 42,
+    "plan": "pro"
+  }
+}

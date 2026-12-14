@@ -108,8 +108,7 @@ func (rd reading) row(cells []string) readRow {
 		refusal := issue(nil, csvimport.ReasonCellCount, rd.header)
 		return readRow{refusal: &refusal}
 	}
-	// An import's content is the customer's own: its unknown Custom fields are declared by use (ADR 0258).
-	state := &rowState{reading: rd, in: contacts.IntakeInput{UpsertInput: contacts.UpsertInput{ServerContent: true}}}
+	state := &rowState{reading: rd}
 	// A cell the app's own CSV writer guarded with a leading apostrophe (a phone in E.164, a
 	// negative number) is read as it was written, by every reader and by settle.
 	cells = lo.Map(cells, func(cell string, _ int) string { return csvfile.Unguarded(cell) })

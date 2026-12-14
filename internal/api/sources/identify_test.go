@@ -4,8 +4,8 @@ import (
 	"net"
 	"net/http"
 	"strconv"
-	"strings"
 	"testing"
+	"time"
 
 	"github.com/foxcpp/go-mockdns"
 	"github.com/samber/lo"
@@ -145,7 +145,6 @@ func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThrou
 }
 
 func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExistingContact(t *testing.T) {
-	body := `{"type":"identify","userId":"user-aliased","traits":{"email":"` + fixtures.ContactStarkAliasedEmail + `"}}`
 	for name, tc := range map[string]struct {
 		path, key string
 		subjectID *string
@@ -156,7 +155,7 @@ func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExisting
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
 
-			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: body})
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, "segment", "identify_aliased_email")})
 			c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkAliasedID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.subjectID, c.SubjectID, "a claim fills no alias key; a proven identify does")
@@ -175,31 +174,35 @@ func TestARudderStackIdentifyWithTraitsOnlyInContextTraitsCreatesItsContactAsASe
 	assert.Equal(t, "Lovelace", *c.LastName)
 	assert.Equal(t, "GB", *c.Country)
 	assert.Equal(t, "Europe/London", *c.TimeZone)
+	assert.Equal(t, "London", *c.City)
+	assert.Equal(t, "en-GB", *c.Locale)
+	assert.Equal(t, "1815-12-10", c.Birthday.Format(time.DateOnly))
+	assert.Equal(t, "https://example.com/ada.png", *c.Avatar)
 	assert.Equal(t, map[string]any{"plan": "pro"}, c.CustomFields)
 }
 
 func TestAnIdentifyWithANonEmptyTraitsTakesItWholeAndNoKeyOfContextTraitsReachesTheContact(t *testing.T) {
-	env := setup(t, mailAt(t, "example.com"))
-	body := `{"type":"identify","userId":"user-whole","traits":{"firstName":"Top"},` +
-		`"context":{"traits":{"email":"stale@example.com","phone":"+14155550199","lastName":"Stale","plan":"pro"}}}`
+	for _, d := range []struct {
+		platform, path, key string
+	}{{"segment", segmentPath, segmentKey}, {"rudderstack", rudderPath, rudderKey}} {
+		t.Run(d.platform, func(t *testing.T) {
+			env := setup(t, mailAt(t, "example.com"))
 
-	for _, d := range []delivery{{path: segmentPath, key: segmentKey}, {path: rudderPath, key: rudderKey}} {
-		d.body = strings.Replace(body, "user-whole", "user-whole-"+d.path[9:10], 1)
-		deliverOK(t, env, d)
-		c := starkContact(t, env, "user-whole-"+d.path[9:10])
-		assert.Equal(t, "Top", *c.FirstName)
-		assert.Nil(t, c.Email)
-		assert.Nil(t, c.Phone)
-		assert.Nil(t, c.LastName)
-		assert.Empty(t, c.CustomFields)
+			deliverOK(t, env, delivery{path: d.path, key: d.key, body: recorded(t, d.platform, "identify_traits_whole")})
+			c := starkContact(t, env, "user-whole-"+d.platform)
+			assert.Equal(t, "Top", *c.FirstName)
+			assert.Nil(t, c.Email)
+			assert.Nil(t, c.Phone)
+			assert.Nil(t, c.LastName)
+			assert.Empty(t, c.CustomFields)
+		})
 	}
 }
 
 func TestAnIdentifyWithAnEmptyTraitsObjectTakesContextTraits(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
-	body := `{"type":"identify","userId":"user-empty","traits":{},"context":{"traits":{"email":"empty@example.com","firstName":"Eve"}}}`
 
-	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_empty_traits")})
 	c := starkContact(t, env, "user-empty")
 	assert.Equal(t, "empty@example.com", c.Email.String())
 	assert.Equal(t, "Eve", *c.FirstName)
@@ -217,10 +220,9 @@ func TestAnIdentifyDeclaresACustomFieldByUseOnlyThroughAServerOnlyEventSource(t 
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
-			body := `{"type":"identify","userId":"user-declares","traits":{"lifetime_value":42,"plan":"pro"}}`
 
-			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: body})
-			defined, err := env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.StarkID), customfield.Key("lifetime_value")).Exist(t.Context())
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, "segment", "identify_custom_fields")})
+			defined, err := env.DB.Scoped(fixtures.StarkID).CustomField().Query().Where(customfield.Key("lifetime_value")).Exist(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, tc.declared, defined)
 			c := starkContact(t, env, "user-declares")

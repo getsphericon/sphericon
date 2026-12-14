@@ -35,13 +35,12 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		return Result{}, events.Reject("an identify needs a userId, an email or a phone")
 	}
 	asserted, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
-		SubjectID: lo.EmptyableToPtr(m.UserID),
-		Email:     email,
-		Phone:     phone,
-		Traits:    m.Traits,
-		Claimed:   !proven,
-		// A server-only Event source's content is the customer's servers' own (ADR 0258).
-		ServerContent: proven,
+		SubjectID:  lo.EmptyableToPtr(m.UserID),
+		Email:      email,
+		Phone:      phone,
+		Traits:     m.Traits,
+		Claimed:    !proven,
+		ServerOnly: in.ServerOnly,
 	})
 	if err != nil {
 		return Result{}, err

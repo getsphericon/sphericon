@@ -130,36 +130,33 @@ func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined
 	return out, nil
 }
 
-// withTraits is in with its Traits split into Core and CustomFields. A trait of a Custom field the
-// Workspace has not defined is kept only for ServerContent (ADR 0258): the rest of an Identify's
-// traits is dropped, as an invalid value of a core attribute is (ADR 0072).
-func (m *Module) withTraits(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+// withTraits is in with its Traits split into Core and CustomFields.
+func withTraits(in UpsertInput) UpsertInput {
 	if in.Traits == nil {
-		return in, nil
+		return in
 	}
 	core, fields := FromTraits(in.Traits)
 	in.Traits = nil
 	in.Core = core
-	if !in.ServerContent {
-		var err error
-		if fields, err = definedFields(ctx, s, fields); err != nil {
-			return in, err
-		}
-	}
 	in.CustomFields = lo.Assign(in.CustomFields, fields)
-	return in, nil
+	return in
 }
 
-// definedFields is the part of kv whose keys are defined Custom fields.
-func definedFields(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]any, error) {
-	if len(kv) == 0 {
-		return nil, nil
+// declaresByUse is whether a write from src may declare a Custom field the Workspace has not
+// defined (ADR 0006, ADR 0258): the customer's own content may (the external API, an import, a
+// Member, the instance, a server-only Event source) and the browser's tracker and an Event source
+// that is not server-only may not, as there the rest of the write is dropped as an invalid value of
+// a core attribute is (ADR 0072).
+func declaresByUse(src contact.Source, in UpsertInput) bool {
+	switch src {
+	case contact.SourceAPI, contact.SourceImport, contact.SourceManual, contact.SourceInstance:
+		return true
+	case contact.SourceEventSource:
+		return in.ServerOnly
+	case contact.SourceTracker:
+		return false
 	}
-	var defined []string
-	if err := s.CustomField().Query().Where(customfield.KeyIn(lo.Keys(kv)...)).Select(customfield.FieldKey).Scan(ctx, &defined); err != nil {
-		return nil, err
-	}
-	return lo.PickByKeys(kv, defined), nil
+	return false
 }
 
 // Domain errors of a Custom field's edit. Callers match with errors.Is.
