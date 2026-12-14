@@ -74,7 +74,7 @@ func (m *Module) AnonymizeDestinations(ctx context.Context, s *ent.Scoped, desti
 		return err
 	}
 	_, err := s.OutboundMessage().Update().Where(outboundmessage.DestinationIn(destinations...)).
-		ClearContactID().ClearDestination().ClearDestinations().ClearSubject().Save(ctx)
+		ClearContactID().ClearAutomationRunID().ClearDestination().ClearDestinations().ClearSubject().Save(ctx)
 	return err
 }
 

@@ -543,3 +543,19 @@ func TestAnErasureRemovesTheContactsSkippedEntries(t *testing.T) {
 	bystander := skipped(fixtures.ContactBystanderID)
 	assert.Equal(t, []int64{fixtures.SkippedEntryBystanderID}, bystander)
 }
+
+// A message found only by the subject's address (a transactional send that never had a Contact)
+// that names an Enrollment of the subject loses the Enrollment with the Contact, as a message found
+// by the Contact does: the Enrollment is deleted, and a key that refused that would leave the
+// Erasure failing, or the Export stream a link to a deleted run.
+func TestAnErasureClearsTheEnrollmentOfAMessageFoundByItsAddressOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	// test writes: the message found by address alone, which names the Enrollment of the Contact erased, is the case under test
+	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageErasableAnonymousID).SetAutomationRunID(fixtures.AutomationRunErasableID).ExecX(ctx)
+
+	eraseErasable(t, env)
+
+	m := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableAnonymousID)
+	assert.Nil(t, m.AutomationRunID)
+}
