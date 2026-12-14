@@ -34,7 +34,7 @@ func TestAHostThatFallsBackToPendingIsRemoved(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the hook fires on this write
+		// test writes: the host falling back to pending is the state change the hook must log as the host removed
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
 			SetServingState(trackingdomain.ServingStatePending).Exec(t.Context())
@@ -49,7 +49,7 @@ func TestDeletingAHostLogsItOnlyWhenItWasVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, id := range []int64{fixtures.TrackingDomainRetiredID, fixtures.TrackingDomainReplacementID} {
 		env.Feed(t, func(tx *ent.Client) error {
-			// test writes: the hook fires on this delete
+			// test writes: the delete of a verified or of a never verified host is the change the hook logs only for the verified one
 			return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().DeleteOneID(id).Exec(t.Context())
 		})
 	}
@@ -64,12 +64,12 @@ func TestACreatedHostIsLoggedOnlyWhenItIsAlreadyVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the hook fires on this write
+		// test writes: the create of a host not yet verified is the change the hook logs nothing for
 		return tx.Scoped(fixtures.KramericaID).TrackingDomain().Create().
 			SetHost("new-pending.kramerica.test").SetRotationState(trackingdomain.RotationStateCurrent).SetOwnershipToken("pending-token").Exec(t.Context())
 	})
 	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the hook fires on this write
+		// test writes: the create of a host already DNS verified is the change the hook logs as verified
 		return tx.Scoped(fixtures.KramericaID).TrackingDomain().Create().SetHost("new-dns.kramerica.test").
 			SetRotationState(trackingdomain.RotationStateRetired).SetServingState(trackingdomain.ServingStateDNSVerified).SetOwnershipToken("dns-token").Exec(t.Context())
 	})
@@ -85,7 +85,7 @@ func TestRetiringAServingHostLogsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the hook fires on this write
+		// test writes: the retirement of the serving host is the change the hook must log nothing for
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
 			SetRotationState(trackingdomain.RotationStateRetired).Exec(t.Context())

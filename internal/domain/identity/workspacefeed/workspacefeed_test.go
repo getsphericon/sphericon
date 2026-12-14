@@ -19,11 +19,11 @@ func TestPlainClientRefusesAChangeToTheFeed(t *testing.T) {
 	// env.DB is the plain client, as production builds it: it carries the Guards.
 	client := testhelper.Setup(t).DB
 
-	// test writes: the hook fires on this write
+	// test writes: the plain client's Workspace create is the write the feed hook refuses outside a transaction
 	_, err := client.Workspace.Create().SetName("Plain").Save(t.Context())
 	require.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
 
-	// test writes: the hook fires on this write
+	// test writes: the plain client's owner email change is the write the feed hook refuses outside a transaction
 	err = client.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@plain.test").Exec(t.Context())
 	require.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
 }

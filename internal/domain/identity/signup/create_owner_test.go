@@ -30,7 +30,7 @@ func TestCreateOwnerMakesTheUserAndReturnsItsOneTimePassword(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
 
-	// test writes: CreateOwner is the operation under test
+	// test writes: CreateOwner is the operation under test: it makes the User and returns its one-time password
 	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
 
 	require.NoError(t, err)

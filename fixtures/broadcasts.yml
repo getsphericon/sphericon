@@ -4845,3 +4845,19 @@
   segment_id: 1060032
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Krusty's sent SMS Broadcast, which the text after a START is sent for (callbackinterpretation sms_optout_test.go).
+- id: 1070003 # fixture: BroadcastKrustySmsSent
+  revision: 1
+  name: Welcome back
+  channel: sms
+  text: 'Welcome back'
+  integration_id: 7720
+  send_state: sent
+  sending_started_at: '2026-02-01 00:00:00'
+  sent_at: '2026-02-01 00:00:00'
+  workspace_id: 95
+  segment_id: 7720
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'

@@ -6,14 +6,12 @@ import (
 	"net/mail"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/net/idna"
 
-	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
@@ -48,16 +46,15 @@ func (s wireSender) Send(_ context.Context, msg messaging.EmailMessage) (messagi
 // message with no From of its own. The message carries the ASCII From and is signed by the ASCII
 // domain (ADR 0244, #2587).
 func TestAnSMTPIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *testing.T) {
-	const unicode, ascii = "bücher.de", "xn--bcher-kva.de"
+	const unicode = "café.fr"
+	ascii, err := idna.ToASCII(unicode)
+	require.NoError(t, err)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: the Sending domain is created through its module, the state the send needs.
-	created, err := testhelper.Module[*sendingdomains.Module](env).Create(ctx, s, sendingdomains.CreateInput{Domain: unicode})
+	s := env.DB.Scoped(fixtures.UmbrellaID)
+	stored, err := s.SendingDomain().Get(ctx, fixtures.SendingDomainUmbrellaIDNID)
 	require.NoError(t, err)
-	require.Equal(t, ascii, created.Domain.Domain)
-	// test writes: the Sending domain is verified here, the state the send needs.
-	env.Unscoped.SendingDomain.Update().Where(sendingdomain.Domain(ascii)).SetVerifiedAt(time.Now()).ExecX(ctx)
+	require.Equal(t, ascii, stored.Domain, "the Sending domain is stored in its ASCII form")
 	raw := fmt.Sprintf(`{"host":"smtp.acme.test","port":587,"from":%q,"fromName":"Acme"}`, "Info@"+unicode)
 	built, err := smtp.NewDescriptor(true).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)

@@ -19,7 +19,7 @@ import (
 // and reads the Integration back as the Ingest hook would.
 func (r *bounceRun) declare(t *testing.T, kinds string) {
 	t.Helper()
-	// test writes: declaring the report kinds is what each case varies: the complaint rate and the soft-bounce run count only the notices of the kinds the Integration declared, and one caller changes the declaration between two notices
+	// test writes: the declaration changing between two notices is the transition the Complaint rate's kept figure is checked against
 	_, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"reports": jx.Raw(kinds)}),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](r.integration.ID)})
@@ -41,18 +41,17 @@ func newGenericRun(t *testing.T, address string) *bounceRun {
 
 func TestGenericCountsInTheComplaintRateOnlyWhatItsIntegrationDeclared(t *testing.T) {
 	for name, tc := range map[string]struct {
-		declared string
-		want     rateCounts
+		integration int64
+		want        rateCounts
 	}{
-		"nothing declared":    {declared: `[]`},
-		"complaints only":     {declared: `["complaint"]`},
-		"deliveries only":     {declared: `["delivery"]`},
-		"both, in any order":  {declared: `["delivery","complaint"]`, want: rateCounts{Complaints: 1, Counted: 1}},
-		"both, complaint 1st": {declared: `["complaint","delivery"]`, want: rateCounts{Complaints: 1, Counted: 1}},
+		"nothing declared":    {integration: fixtures.IntegrationDeclaredNoneID},
+		"complaints only":     {integration: fixtures.IntegrationDeclaredComplaintsID},
+		"deliveries only":     {integration: fixtures.IntegrationDeclaredDeliveriesID},
+		"both, in any order":  {integration: fixtures.IntegrationDeclaredDeliveryThenComplaintID, want: rateCounts{Complaints: 1, Counted: 1}},
+		"both, complaint 1st": {integration: fixtures.IntegrationDeclaredComplaintThenDeliveryID, want: rateCounts{Complaints: 1, Counted: 1}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			r := newGenericRun(t, "someone@yahoo-hosted.test")
-			r.declare(t, tc.declared)
+			r := newDeclaredRun(t, "someone@yahoo-hosted.test", tc.integration)
 			r.reportMail(t, "declared")
 			got := r.complaintRate(t)
 			require.Equal(t, tc.want, got)
@@ -69,23 +68,21 @@ func TestGenericCountsNothingBeforeItsIntegrationDeclaresAnything(t *testing.T) 
 
 func TestGenericDeclaringDeliveriesLetsSoftBouncesFormARun(t *testing.T) {
 	for name, tc := range map[string]struct {
-		declared   string
-		suppressed bool
+		integration int64
+		suppressed  bool
 	}{
-		"no deliveries declared": {`["complaint"]`, false},
-		"deliveries declared":    {`["delivery"]`, true},
+		"no deliveries declared": {fixtures.IntegrationDeclaredComplaintsID, false},
+		"deliveries declared":    {fixtures.IntegrationDeclaredDeliveriesID, true},
 	} {
 		t.Run(name, func(t *testing.T) {
-			r := newGenericRun(t, "mailbox-run@example.com")
-			r.declare(t, tc.declared)
+			r := newDeclaredRun(t, "mailbox-run@example.com", tc.integration)
 			start := r.clock.Now()
 			for i := range 6 {
 				r.clock.Set(start.Add(time.Duration(i) * 2 * day))
 				bounced := r.report(t, strconv.Itoa(i), preset.Bounce, "4.2.2", "")
 				require.NoError(t, bounced)
 			}
-			entry := r.entry(t)
-			got := entry != nil
+			got := r.suppressed(t)
 			require.Equal(t, tc.suppressed, got)
 		})
 	}

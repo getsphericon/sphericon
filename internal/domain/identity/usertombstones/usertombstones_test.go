@@ -21,26 +21,26 @@ func TestPlainClientRefusesAChangeToTheUserFeed(t *testing.T) {
 	// transaction, which rolls back.
 	client := testhelper.Setup(t).DB
 
-	// test writes: the hook fires on this write
+	// test writes: the plain client's User create is the write the user feed hook refuses outside a transaction
 	_, err := client.User.Create().SetName("Plain").SetEmail("plain@plain.test").Save(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
-	// test writes: the hook fires on this write
+	// test writes: the plain client's User rename is the write the user feed hook refuses outside a transaction
 	err = client.User.UpdateOneID(fixtures.OutsiderOscarID).SetName("Renamed").Exec(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
-	// test writes: the hook fires on this delete
+	// test writes: the plain client's User delete is the write the user feed hook refuses outside a transaction
 	err = client.User.DeleteOneID(fixtures.OutsiderOscarID).Exec(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
-	// test writes: the hook fires on this write
+	// test writes: the plain client's consent record create is the write the user feed hook refuses outside a transaction
 	_, err = client.ConsentRecord.Create().
 		SetUserID(fixtures.OutsiderOscarID).SetVersionID(fixtures.ServiceTermsCurrentID).
 		SetDecision(consentrecord.DecisionAccepted).SetSource(consentrecord.SourceAccountSettings).
 		Save(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
-	// test writes: the hook fires on this write
+	// test writes: the plain client's change of a Sign-up item's mailings consent is the write the user feed hook refuses outside a transaction
 	err = client.SignupItem.UpdateOneID(fixtures.OperatorNewsID).SetMailingsConsent(true).Exec(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -29,6 +30,9 @@ type bounceRun struct {
 	module      *callbackinterpretation.Module
 	address     string
 	preset      string
+	// workspaceID and domain are the Workspace the run reports in and the Sending domain its notices name.
+	workspaceID int64
+	domain      string
 }
 
 func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *bounceRun {
@@ -39,7 +43,7 @@ func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *boun
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	row, err := scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeSesID)
 	require.NoError(t, err)
-	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, preset: preset.BuiltinSES}
+	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, preset: preset.BuiltinSES, workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
 }
 
 func (r *bounceRun) report(t *testing.T, id string, kind preset.Kind, code, providerID string) error {
@@ -209,4 +213,28 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	require.NoError(t, results["bounce"])
 	after := r.entry(t)
 	require.Nil(t, after)
+}
+
+// newDeclaredRun is a run of the Complaint rate's kind in Declared, over its generic-Preset Integration id,
+// whose source declares the report kinds the row holds.
+func newDeclaredRun(t *testing.T, address string, id int64) *bounceRun {
+	t.Helper()
+	r := newRateRun(t, address)
+	r.workspaceID = fixtures.DeclaredID
+	r.domain = fixtures.SendingDomainDeclaredDomain
+	r.scope = r.env.DB.Scoped(fixtures.DeclaredID)
+	r.preset = "generic"
+	row, err := r.scope.Integration().Get(t.Context(), id)
+	require.NoError(t, err)
+	r.integration = row
+	return r
+}
+
+// suppressed is whether the run's address is suppressed in its Workspace.
+func (r *bounceRun) suppressed(t *testing.T) bool {
+	t.Helper()
+	exists, err := r.env.Unscoped.Suppression.Query().
+		Where(entsuppression.WorkspaceID(r.workspaceID), entsuppression.Destination(r.address)).Exist(t.Context())
+	require.NoError(t, err)
+	return exists
 }
