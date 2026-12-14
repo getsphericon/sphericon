@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -56,7 +57,7 @@ func (st SendCapStatus) Spent() bool {
 func (m *Module) SentLast24h(ctx context.Context, s *ent.Scoped) (int, error) {
 	return s.OutboundMessage().Query().
 		Where(
-			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
+			outboundmessage.DeliveryStateIn(handedover.States()...),
 			outboundmessage.SentAtGT(m.now().Add(-window)),
 		).
 		Count(ctx)
@@ -76,7 +77,7 @@ func (m *Module) SentLast24hOf(ctx context.Context, workspaceIDs []int64) (map[i
 	err := m.unscoped.OutboundMessage.Query().
 		Where(
 			outboundmessage.WorkspaceIDIn(workspaceIDs...),
-			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
+			outboundmessage.DeliveryStateIn(handedover.States()...),
 			outboundmessage.SentAtGT(m.now().Add(-window)),
 		).
 		GroupBy(outboundmessage.FieldWorkspaceID).

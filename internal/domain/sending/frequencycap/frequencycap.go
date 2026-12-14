@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -200,7 +201,7 @@ func holdingPlaces(ch channels.Channel, since time.Time) []predicate.FrequencyCo
 	return []predicate.FrequencyCount{
 		frequencycount.ChannelEQ(ch),
 		frequencycount.CountedAtGT(since),
-		frequencycount.HasOutboundMessageWith(outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStatePending, outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed)),
+		frequencycount.HasOutboundMessageWith(outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStatePending)...)),
 	}
 }
 
