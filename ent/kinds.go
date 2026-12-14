@@ -150,5 +150,7 @@ const (
 // keys.
 var OwnerKeys = []OwnerKey{
 	{Table: "automation_runs", Field: "version_id", Owner: "automation_id", ChildOwner: "automation_id"},
+	{Table: "outbound_messages", Field: "broadcast_recipient_id", Owner: "broadcast_id", ChildOwner: "broadcast_id"},
+	{Table: "outbound_messages", Field: "automation_run_id", Owner: "automation_id", ChildOwner: "automation_id"},
 	{Table: "rule_firings", Field: "version_id", Owner: "rule_id", ChildOwner: "rule_id"},
 }

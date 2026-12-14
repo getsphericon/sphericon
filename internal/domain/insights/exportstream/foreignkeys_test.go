@@ -50,10 +50,11 @@ func exportedColumns(row any) []string {
 	return columns
 }
 
-// keysNaming is the keys of keys that have a column among columns.
+// keysNaming is the keys of keys that can change a column among columns: a SET NULL (column) key
+// changes its own column only (an owner key keeps the Broadcast of its message, ADR 0250).
 func keysNaming(keys []testhelper.ForeignKeyAction, columns ...string) []testhelper.ForeignKeyAction {
 	return lo.Filter(keys, func(k testhelper.ForeignKeyAction, _ int) bool {
-		return slices.ContainsFunc(k.Columns, func(c string) bool { return slices.Contains(columns, c) })
+		return slices.ContainsFunc(k.Changes, func(c string) bool { return slices.Contains(columns, c) })
 	})
 }
 

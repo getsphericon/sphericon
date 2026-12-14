@@ -103,6 +103,8 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 var ownerOfKeyedChildren = map[string]string{
 	"AutomationVersion.automation": "automation_runs_version_id_owner",
 	"RuleVersion.rule":             "rule_firings_version_id_owner",
+	"BroadcastRecipient.broadcast": "outbound_messages_broadcast_recipient_id_owner",
+	"AutomationRun.automation":     "outbound_messages_automation_run_id_owner",
 }
 
 // requireRefused holds err to be ErrNotInWorkspace naming the edge. A unique key over the reference
