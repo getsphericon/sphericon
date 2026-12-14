@@ -380,9 +380,11 @@ test('edits survive expanding and collapsing the editor', async () => {
 // The Preview is the message being edited as the server renders it (ADR 0218): its unsaved
 // document, style and preview text go to the render a save runs, and the body comes back in the
 // desktop and phone previews.
-test('the Preview shows the server render of the unsaved message at desktop and phone width', async () => {
+test('the Preview shows the server render of the unsaved message, footer included, at desktop and phone width', async () => {
   await browser.viewport(1280, 900)
-  const RENDERED = '<!doctype html><html><body><p>Rendered by the server</p></body></html>'
+  const RENDERED =
+    '<!doctype html><html><body><p>Rendered by the server</p>' +
+    '<p>Unsubscribe here. 100 Market Street</p></body></html>'
   const previews: unknown[] = []
   worker.use(handleSiteEmailPreviewRender(recording(previews, { body: RENDERED })))
   const { screen, bodies } = await openEditor()
@@ -396,6 +398,9 @@ test('the Preview shows the server render of the unsaved message at desktop and 
   await expect
     .element(desktop)
     .toHaveAttribute('srcdoc', expect.stringContaining('Rendered by the server'))
+  await expect
+    .element(desktop)
+    .toHaveAttribute('srcdoc', expect.stringContaining('Unsubscribe here. 100 Market Street'))
   await expectAccessible()
   await screen.getByRole('tab', { name: 'Phone' }).click()
   const phone = screen.getByTitle('Preview at phone width')
@@ -403,6 +408,9 @@ test('the Preview shows the server render of the unsaved message at desktop and 
   await expect
     .element(phone)
     .toHaveAttribute('srcdoc', expect.stringContaining('Rendered by the server'))
+  await expect
+    .element(phone)
+    .toHaveAttribute('srcdoc', expect.stringContaining('Unsubscribe here. 100 Market Street'))
 
   expect(previews).toMatchObject([
     {

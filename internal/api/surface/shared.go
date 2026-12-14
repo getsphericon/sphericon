@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
+	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -65,8 +66,10 @@ type Shared struct {
 	Segments       *segments.Module
 	SegmentSaving  *segmentsaving.UseCase
 	SegmentPreview *segmentpreview.UseCase
-	Tags           *tags.Module
-	TagDeletion    *tagdeletion.UseCase
+	// EmailPreview renders an email's editor Preview as a send shows it (ADR 0256).
+	EmailPreview *emailpreview.UseCase
+	Tags         *tags.Module
+	TagDeletion  *tagdeletion.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).
