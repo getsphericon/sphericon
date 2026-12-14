@@ -492,6 +492,11 @@ var (
 				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[23]},
 			},
 			{
+				Name:    "automationrun_workspace_id_automation_id_version_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[23]},
+			},
+			{
 				Name:    "automationrun_workspace_id_automation_id_began_at",
 				Unique:  false,
 				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[4]},
@@ -3418,14 +3423,35 @@ var (
 				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[12]},
 			},
 			{
+				Name:    "outbound_messages_workspace_id_broadcast_recipient_id_key",
+				Unique:  true,
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "broadcast_recipient_id IS NOT NULL",
+				},
+			},
+			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id",
 				Unique:  false,
 				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
 			},
 			{
-				Name:    "outbound_messages_workspace_id_automation_id",
+				Name:    "outbound_messages_workspace_id_automation_run_id_step_key",
+				Unique:  true,
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[43], OutboundMessagesColumns[35]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "automation_run_id IS NOT NULL AND automation_step_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "outbound_messages_workspace_id_broadcast_id_recipient",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[39]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[42]},
+			},
+			{
+				Name:    "outbound_messages_workspace_id_automation_id_run",
+				Unique:  false,
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[39], OutboundMessagesColumns[43]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id",
@@ -3857,6 +3883,11 @@ var (
 				Name:    "rulefiring_workspace_id_version_id",
 				Unique:  false,
 				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[10]},
+			},
+			{
+				Name:    "rulefiring_workspace_id_rule_id_version_id",
+				Unique:  false,
+				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[8], RuleFiringsColumns[10]},
 			},
 		},
 	}

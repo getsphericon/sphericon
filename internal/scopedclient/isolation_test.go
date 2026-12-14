@@ -97,6 +97,42 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 	}
 }
 
+// ownerRefsOfKeyedChildren are the references, "Entity.edge", that hold the owner of an owner key's
+// child (ent.OwnerKeys): an Automation Version's Automation, a recipient's Broadcast. A row that a
+// keyed row names cannot move to another owner, and Postgres checks that before the row's own
+// Workspace key (the keys that restrict the referenced columns of a row fire before those that
+// check its references), so the isolation test sets such a reference on a row nobody names.
+func ownerRefsOfKeyedChildren(t *testing.T, entities []*ent.ScopedEntity) map[string]bool {
+	t.Helper()
+	owners := map[string]bool{}
+	for _, k := range ent.OwnerKeys {
+		child, ok := lo.Find(entities, func(e *ent.ScopedEntity) bool { return e.Table == k.Child })
+		require.True(t, ok, "no scoped entity of table %s", k.Child)
+		for _, r := range lo.Filter(child.Refs, func(r ent.ScopedRef, _ int) bool { return r.Name+"_id" == k.ChildOwner }) {
+			owners[child.Name+"."+r.Name] = true
+		}
+	}
+	return owners
+}
+
+// subjectOf is the row of e whose reference ref the isolation test sets: the Workspace's first row,
+// or a new row of its own when ref holds the owner of a keyed child, which no keyed row names.
+func subjectOf(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*ent.ScopedEntity, e *ent.ScopedEntity, first, from int64, ownerOfKeyed bool) int64 {
+	t.Helper()
+	if !ownerOfKeyed {
+		return first
+	}
+	before, err := e.IDs(ctx, env.DB, acme)
+	require.NoError(t, err)
+	_, err = replantInAcme(ctx, t, env, entities, e, from)
+	require.NoError(t, err)
+	after, err := e.IDs(ctx, env.DB, acme)
+	require.NoError(t, err)
+	added, _ := lo.Difference(after, before)
+	require.NotEmpty(t, added, "the row replanted in Acme")
+	return added[0]
+}
+
 // requireRefused holds err to be ErrNotInWorkspace naming the edge. A unique key over the reference
 // itself (a row per endpoint) is checked before the foreign key, and Globex's row already holds its
 // target, so that refusal of a foreign row stands for it; a missing row has no such row.
@@ -255,23 +291,25 @@ func TestScopedClientIsolation(t *testing.T) {
 			})
 
 			t.Run("a foreign reference is refused", func(t *testing.T) {
+				ownerRefs := ownerRefsOfKeyedChildren(t, entities)
 				for _, ref := range e.Refs {
+					subject := subjectOf(ctx, t, env, entities, e, own[0], foreign[0], ownerRefs[e.Name+"."+ref.Name])
 					target := firstID(ctx, t, env.DB, entities, ref.Target, globex)
-					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], target) })
+					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, subject, target) })
 					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
 					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
 					// A row that does not exist answers as another Workspace's does.
-					err = inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], missingID) })
+					err = inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, subject, missingID) })
 					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "missing ref %s -> %s", ref.Name, ref.Target)
 					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
 					// Through the refusable-write savepoint the caller's transaction goes on.
 					require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 						scoped := tx.Scoped(acme)
-						refused := refusable.Write(ctx, scoped, func() error { return ref.Set(ctx, scoped, own[0], target) })
+						refused := refusable.Write(ctx, scoped, func() error { return ref.Set(ctx, scoped, subject, target) })
 						require.ErrorIs(t, refused, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
-						return e.Touch(ctx, scoped, own[0])
+						return e.Touch(ctx, scoped, subject)
 					}), "the transaction runs its next statement after the refusal of %s", ref.Name)
 				}
 				// The same reference to an own row is accepted.

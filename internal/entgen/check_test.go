@@ -1,6 +1,7 @@
 package entgen_test
 
 import (
+	"fmt"
 	"path/filepath"
 	"testing"
 
@@ -69,6 +70,7 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 			"Thing.code unique-not-partial", "Thing.token unique-not-partial", "Thing index things_name unique-not-partial",
 		}},
 		{"m2mthroughowned", []string{"Contact.tags m2m-through-owned"}},
+		{"ownerkeyfield", []string{"Item.part ownerkey-field", "Item.spare_part ownerkey-field"}},
 		{"workspaceoutsidemixin", []string{
 			"Journal.workspace_id workspace-outside-mixin", "Trace.workspace_id workspace-outside-mixin",
 			"Claim.workspace_id workspace-outside-mixin", "Claim marker-without-mixin",
@@ -101,6 +103,18 @@ func TestClassifyGivesEachEntityItsKind(t *testing.T) {
 		"Definition":        {WorkspaceOwned: true, Archivable: true, Versioned: true, Revised: true},
 		"DefinitionVersion": {WorkspaceOwned: true},
 	}, kinds)
+}
+
+// An edge's owner key names the owner column of its row and the owner column of the child it
+// references, once for a required edge and once for an optional one.
+func TestAnOwnerKeyNamesTheColumnsOfItsRowAndOfItsChild(t *testing.T) {
+	s, problems := load(t, "./"+filepath.Join("testdata", "ownerkeys"))
+	require.Empty(t, lo.Map(problems, func(p entgen.Problem, _ int) string { return p.String() }))
+
+	assert.Equal(t, []schema.OwnerKeyColumns{
+		{Table: "items", Field: "part_id", Owner: "group_id", Child: "parts", ChildOwner: "group_id"},
+		{Table: "items", Field: "spare_part_id", Owner: "group_id", Child: "parts", ChildOwner: "group_id"},
+	}, s.OwnerKeys())
 }
 
 // An entity authored through another records its authors on the object at the end of its edges: a
@@ -186,4 +200,55 @@ func TestEveryEntityTakesTimeMixin(t *testing.T) {
 		})
 		assert.Subset(t, mixedIn, []string{schema.CreatedColumn, schema.UpdatedColumn}, "%s takes TimeMixin", n.Name)
 	}
+}
+
+// A pair of references where one names a child of the other has an owner key, or is listed here
+// with the reason it has none (ADR 0250). A new pair fails until it is one or the other.
+func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
+	listed := map[string]string{
+		// The Event's and the Order's version references are history that a key would not make
+		// truer, and the events table is the largest: their single writers and a fixture test keep them.
+		"Event.automation+automation_version":           "history on the largest table; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
+		"Order.automation+credited_version":             "history, a copy set with the credit; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
+		"OutboundMessage.automation+automation_version": "an immutable copy of the Enrollment's version, written once with its Automation; a key adds a third whole-key index to the largest table for a value that never changes",
+		// Each reason names the writer that keeps the two ids in agreement, and whether anything but
+		// the writer's own code does.
+		"OutboundMessage.contact+automation_run":            "by construction: the send step reads the run's Contact (run.ContactID) and outboundmessages.AutomationStep writes it; the fixture test covers the fixtures",
+		"OutboundMessage.contact+broadcast_recipient":       "by construction: broadcasts.Delivery.deliver loads the recipient's Contact (rec.ContactID) and FailRecipient stamps rec.ContactID; the fixture test covers the fixtures",
+		"OutboundMessage.automation_version+automation_run": "AutomationStep writes run.VersionID itself, so the version is the run's by construction; the only writer, and the version number is given beside it",
+		"OutboundMessage.integration+broadcast":             "the Broadcast's Integration is edited only while it is a draft (editOfDraft) and BroadcastRecipient copies b.IntegrationID onto the Request at the send: by construction",
+		"AutomationRun.contact+firing":                      "automations.begin writes the Contact it holds and the Firing id of firingCause, both from the Rule's Firing the caller hands over; no check compares the Firing's Contact with it",
+		"AutomationSkippedEntry.contact+firing":             "automations.recordSkip writes the Contact and the Firing of the same entry; like the Enrollment's, nothing compares the Firing's Contact with it",
+		"CapturedMessage.automation+outbound_message":       "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
+		"CapturedMessage.integration+outbound_message":      "Capture writes its own Integration (the capturer's) beside the message the origin names; a capped Test inbox, and nothing compares the Integration with the message's",
+		"Binding.contact+visitor":                           "a Binding names a Contact or a Visitor, never both: StoreStartToken refuses both, createBinding and rebind write one, HandOver clears the Visitor when it sets the Contact; nothing in the database says exactly one, no CHECK being allowed",
+		"StartToken.contact+visitor":                        "StoreStartToken refuses a token that names both a Contact and a Visitor and writes the one it is given; a short-lived single-use token",
+		"OAuthRefreshToken.client+api_token":                "apitokens.newRefreshToken takes the client and the grant from its callers (the code exchange and the rotation); the fixture test covers the fixtures only",
+	}
+	graph, err := entc.LoadGraph(filepath.Join("..", "..", "ent", "schema"), entgen.Config())
+	require.NoError(t, err)
+
+	pairs := entgen.OwnerPairs(graph)
+	found := lo.Map(pairs, func(p entgen.OwnerPair, _ int) string { return p.String() })
+	undeclared := lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
+		_, isListed := listed[p.String()]
+		return p.String(), !p.Declared && !isListed
+	})
+	wronglyListed := lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
+		_, isListed := listed[p.String()]
+		return p.String(), p.Declared && isListed
+	})
+
+	assert.Empty(t, undeclared, "these name a parent and its child with no schema.OwnerKey: annotate the child's edge, or list the pair with its reason")
+	assert.Empty(t, wronglyListed, "these are listed and declared: drop them from the list")
+	assert.Subset(t, found, lo.Keys(listed), "a listed pair is no pair of the schema: drop it")
+}
+
+// Removing an owner key from an edge makes its pair undeclared.
+func TestAPairWithoutItsOwnerKeyIsUndeclared(t *testing.T) {
+	graph, err := entc.LoadGraph("./"+filepath.Join("testdata", "ownerpairs"), entgen.Config())
+	require.NoError(t, err)
+
+	got := lo.Map(entgen.OwnerPairs(graph), func(p entgen.OwnerPair, _ int) string { return fmt.Sprintf("%s %t", p, p.Declared) })
+	assert.ElementsMatch(t, []string{"Item.group+part true", "Item.group+spare_part false"}, got)
 }

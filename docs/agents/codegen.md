@@ -84,6 +84,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **The manifest of kinds** (`ent/kinds.go`, `ent.Kinds`): per entity, its table and whether it is
   Workspace-owned, archivable, discardable, Versioned, with a revision and a singleton. The
   migration generator reads the Workspace-owned tables from it (`internal/infra/devdb/tenantkeys.go`),
+  its owner keys (`ent.OwnerKeys`, from `schema.OwnerKey` on an edge, ADR 0250) too,
   the Revision hook the types with a revision (`internal/app/entclient`), and the scoped client's
   registry (`ent.ScopedEntities`) carries each entity's kind and wrapper type, which the tests of
   `internal/scopedclient` choose their entities by.

@@ -265,11 +265,11 @@ func (OutboundMessage) Edges() []ent.Edge {
 		edge.To("integration", Integration.Type).Field("integration_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("broadcast_recipient", BroadcastRecipient.Type).Field("broadcast_recipient_id").Unique().
-			Annotations(entsql.OnDelete(entsql.SetNull)),
+			Annotations(entsql.OnDelete(entsql.SetNull), OwnerKey{Field: "broadcast_id"}),
 		// RESTRICT (ADR 0246): both are exported columns, so the Erasure clears them through ent
 		// before it deletes the Contact and its Enrollments, and each message is written and delivered again.
 		edge.To("automation_run", AutomationRun.Type).Field("automation_run_id").Unique().
-			Annotations(entsql.OnDelete(entsql.Restrict)),
+			Annotations(entsql.OnDelete(entsql.Restrict), OwnerKey{Field: "automation_id"}),
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("template", EmailTemplate.Type).Field("template_id").Unique().
@@ -305,14 +305,29 @@ func (OutboundMessage) Indexes() []ent.Index {
 			StorageKey("outbound_messages_workspace_id_contact_id"),
 		// A Broadcast's delivery figures: its messages grouped by delivery state (ADR 0015).
 		index.Fields("workspace_id", "broadcast_id", "delivery_state"),
-		// A Broadcast recipient's message: one per recipient, so "is this recipient still
-		// pending" is an indexed lookup. Only Broadcast sends carry the column.
+		// A Broadcast recipient's message: one per recipient (ADR 0015), whatever its idempotency
+		// key, so "is this recipient still pending" is an indexed lookup. Only Broadcast sends
+		// carry the column. A claim that meets it is a fault, not a replay.
+		index.Fields("workspace_id", "broadcast_recipient_id").
+			Unique().
+			StorageKey("outbound_messages_workspace_id_broadcast_recipient_id_key").
+			Annotations(entsql.IndexWhere("broadcast_recipient_id IS NOT NULL")),
+		// The foreign key's own index, whole: a key's index cannot be partial.
 		index.Fields("workspace_id", "broadcast_recipient_id").
 			StorageKey("outbound_messages_workspace_id_broadcast_recipient_id"),
+		// An Enrollment's Step has one message (ADR 0015), whatever its idempotency key.
+		index.Fields("workspace_id", "automation_run_id", "automation_step_id").
+			Unique().
+			StorageKey("outbound_messages_workspace_id_automation_run_id_step_key").
+			Annotations(entsql.IndexWhere("automation_run_id IS NOT NULL AND automation_step_id IS NOT NULL")),
 		// The keys that need a lookup by the referenced row: its delete or its restriction check.
 		// The Broadcast's and the Integration's are served by the indexes above that lead with them.
-		index.Fields("workspace_id", "automation_id").
-			StorageKey("outbound_messages_workspace_id_automation_id"),
+		// The owner keys' own indexes (ADR 0250), whole: the Broadcast's and the Automation's reads
+		// lead with them too, so the Automation key needs no index of its own.
+		index.Fields("workspace_id", "broadcast_id", "broadcast_recipient_id").
+			StorageKey("outbound_messages_workspace_id_broadcast_id_recipient"),
+		index.Fields("workspace_id", "automation_id", "automation_run_id").
+			StorageKey("outbound_messages_workspace_id_automation_id_run"),
 		index.Fields("workspace_id", "automation_run_id").
 			StorageKey("outbound_messages_workspace_id_automation_run_id"),
 		index.Fields("workspace_id", "automation_version_id").

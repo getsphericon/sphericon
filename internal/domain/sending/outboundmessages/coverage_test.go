@@ -78,6 +78,14 @@ func TestSendRejectsIncompleteRequests(t *testing.T) {
 		"no key":         {func(r *outboundmessages.Request) { r.Key = "" }, "idempotency key required"},
 		"no destination": {func(r *outboundmessages.Request) { r.Destination = "   " }, "destination required"},
 		"no ref":         {func(r *outboundmessages.Request) { r.Ref = nil }, "ref required"},
+		// The owner keys cannot say a recipient implies its Broadcast, nor an Enrollment its
+		// Automation (ADR 0250): the operation refuses the message that names one without the other.
+		"recipient without its broadcast": {func(r *outboundmessages.Request) {
+			r.Ref = outboundmessages.BroadcastRef{RecipientID: 1}
+		}, "recipient needs its broadcast"},
+		"enrollment without its automation": {func(r *outboundmessages.Request) {
+			r.Ref = outboundmessages.AutomationRef{RunID: 1}
+		}, "enrollment needs its automation"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -318,11 +326,12 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 		check func(t *testing.T, row *ent.OutboundMessage)
 	}{
 		{
-			outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSentID, RecipientID: fixtures.BroadcastRecipientSentID},
+			// A recipient that has no message yet (ADR 0015 gives each one message).
+			outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastArchivedID, RecipientID: fixtures.BroadcastRecipientParkedAliceID},
 			func(t *testing.T, row *ent.OutboundMessage) {
 				t.Helper()
-				assert.Equal(t, int64(fixtures.BroadcastSentID), *row.BroadcastID)
-				assert.Equal(t, int64(fixtures.BroadcastRecipientSentID), *row.BroadcastRecipientID)
+				assert.Equal(t, int64(fixtures.BroadcastArchivedID), *row.BroadcastID)
+				assert.Equal(t, int64(fixtures.BroadcastRecipientParkedAliceID), *row.BroadcastRecipientID)
 				assert.Nil(t, row.AutomationID)
 				assert.Nil(t, row.TemplateID)
 			},
@@ -357,7 +366,6 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			req := transactional("refs:"+name, "refs@example.com")
 			req.ContactID = fixtures.ContactAliceID
 			req.Ref = tc.ref
-
 			res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 			require.NoError(t, err)
 

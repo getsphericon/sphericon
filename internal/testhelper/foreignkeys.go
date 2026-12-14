@@ -96,6 +96,9 @@ type ForeignKeyAction struct {
 	Name     string
 	Columns  []string
 	OnDelete string
+	// Changes is the child columns deleting the parent row can change: the columns a SET NULL (cols)
+	// names, else all of Columns.
+	Changes []string
 }
 
 // ForeignKeyActionsOf is the foreign keys of table (a table of the public schema), by name.
@@ -104,6 +107,8 @@ func ForeignKeyActionsOf(t *testing.T, sqlDB *sql.DB, table string) []ForeignKey
 	// raw sql: the keys, their columns and their actions are only in the catalog (pg_constraint).
 	rows, err := sqlDB.QueryContext(t.Context(), `SELECT con.conname,
 	  array_to_string(ARRAY(SELECT a.attname FROM unnest(con.conkey) WITH ORDINALITY AS k(num, ord)
+	    JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.num ORDER BY k.ord), ','),
+	  array_to_string(ARRAY(SELECT a.attname FROM unnest(con.confdelsetcols) WITH ORDINALITY AS k(num, ord)
 	    JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.num ORDER BY k.ord), ','),
 	  CASE con.confdeltype WHEN 'a' THEN 'NO ACTION' WHEN 'r' THEN 'RESTRICT' WHEN 'c' THEN 'CASCADE'
 	    WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' END
@@ -115,9 +120,13 @@ func ForeignKeyActionsOf(t *testing.T, sqlDB *sql.DB, table string) []ForeignKey
 	var keys []ForeignKeyAction
 	for rows.Next() {
 		var k ForeignKeyAction
-		var columns string
-		require.NoError(t, rows.Scan(&k.Name, &columns, &k.OnDelete))
+		var columns, setColumns string
+		require.NoError(t, rows.Scan(&k.Name, &columns, &setColumns, &k.OnDelete))
 		k.Columns = strings.Split(columns, ",")
+		k.Changes = k.Columns
+		if setColumns != "" {
+			k.Changes = strings.Split(setColumns, ",")
+		}
 		keys = append(keys, k)
 	}
 	require.NoError(t, rows.Err())

@@ -29,7 +29,7 @@
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
 
-- id: 101
+- id: 101 # fixture: AutomationCourseCompletionVersion
   automation_id: 101
   trigger_action: course_completed
   version: 1

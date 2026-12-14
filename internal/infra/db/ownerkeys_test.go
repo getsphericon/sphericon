@@ -1,0 +1,128 @@
+package db_test
+
+import (
+	"testing"
+
+	"github.com/jackc/pgerrcode"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// The database refuses an Enrollment whose version belongs to another Automation than the one it
+// names (ADR 0250), and takes the same Enrollment on a version of its own.
+func TestTheDatabaseRefusesAnEnrollmentWhoseVersionBelongsToAnotherAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	run, err := env.Unscoped.AutomationRun.Get(ctx, fixtures.AutomationRunWelcomeCompletedID)
+	require.NoError(t, err)
+	enroll := func(versionID int64, ordinal int) error {
+		// test writes: the Enrollment the database accepts or refuses is the operation under test.
+		return env.Unscoped.AutomationRun.Create().
+			SetWorkspaceID(run.WorkspaceID).SetAutomationID(run.AutomationID).SetContactID(run.ContactID).
+			SetVersionID(versionID).SetOrdinal(ordinal).SetProgressState(automationrun.ProgressStateCompleted).Exec(ctx)
+	}
+
+	// The refusal aborts the transaction the test runs in, so it comes last.
+	accepted := enroll(run.VersionID, run.Ordinal+1000)
+	refused := enroll(fixtures.AutomationCourseCompletionVersionID, run.Ordinal+2000)
+
+	testhelper.AssertPgViolation(t, refused, pgerrcode.ForeignKeyViolation, "automation_runs_version_id_owner")
+	require.NoError(t, accepted)
+}
+
+// The database refuses a Firing whose version belongs to another Rule than the one it names.
+func TestTheDatabaseRefusesAFiringWhoseVersionBelongsToAnotherRule(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	firing, err := env.Unscoped.RuleFiring.Get(ctx, fixtures.RuleFiringDoneID)
+	require.NoError(t, err)
+	fire := func(versionID int64, source string) error {
+		// test writes: the Firing the database accepts or refuses is the operation under test.
+		return env.Unscoped.RuleFiring.Create().
+			SetWorkspaceID(firing.WorkspaceID).SetRuleID(firing.RuleID).SetContactID(firing.ContactID).
+			SetAction(firing.Action).SetSourceID(source).SetVersionID(versionID).Exec(ctx)
+	}
+
+	// The refusal aborts the transaction the test runs in, so it comes last.
+	accepted := fire(firing.VersionID, "owner-key-accepted")
+	refused := fire(fixtures.RuleVipOnlyVersionID, "owner-key-refused")
+
+	testhelper.AssertPgViolation(t, refused, pgerrcode.ForeignKeyViolation, "rule_firings_version_id_owner")
+	require.NoError(t, accepted)
+}
+
+// The database refuses a message whose recipient belongs to another Broadcast than the one it names.
+func TestTheDatabaseRefusesAMessageWhoseRecipientBelongsToAnotherBroadcast(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	msg, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(fixtures.BroadcastRecipientSentID)).Only(ctx)
+	require.NoError(t, err)
+
+	// test writes: the reference the database refuses is the operation under test.
+	err = env.Unscoped.OutboundMessage.UpdateOneID(msg.ID).SetBroadcastRecipientID(fixtures.BroadcastRecipientParkedAliceID).Exec(ctx)
+
+	testhelper.AssertPgViolation(t, err, pgerrcode.ForeignKeyViolation, "outbound_messages_broadcast_recipient_id_owner")
+}
+
+// The database refuses a message whose Enrollment belongs to another Automation than the one it names.
+func TestTheDatabaseRefusesAMessageWhoseEnrollmentBelongsToAnotherAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	// test writes: the reference the database refuses is the operation under test.
+	err := env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageErasableAutomationID).
+		SetAutomationRunID(fixtures.AutomationRunBystanderHTTPFailedID).Exec(t.Context())
+
+	testhelper.AssertPgViolation(t, err, pgerrcode.ForeignKeyViolation, "outbound_messages_automation_run_id_owner")
+}
+
+// Deleting a Broadcast recipient clears the message's recipient column and nothing else: it keeps its
+// Broadcast, which the owner key does not clear with it.
+func TestDeletingARecipientKeepsTheBroadcastOfItsMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	before, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(fixtures.BroadcastRecipientSentID)).Only(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, before.BroadcastID)
+
+	// test writes: the delete of the parent is the operation under test.
+	require.NoError(t, env.Unscoped.BroadcastRecipient.DeleteOneID(fixtures.BroadcastRecipientSentID).Exec(ctx))
+
+	after, err := env.Unscoped.OutboundMessage.Get(ctx, before.ID)
+	require.NoError(t, err)
+	assert.Nil(t, after.BroadcastRecipientID)
+	assert.Equal(t, before.BroadcastID, after.BroadcastID)
+}
+
+// Deleting an Enrollment that a message names is refused (ADR 0246: its column is exported, so no key
+// clears it; the Workspace key and the owner key both restrict): the owner clears the message's column first. The refusal aborts the transaction the
+// test runs in, so it cannot read the message afterwards.
+func TestDeletingAnEnrollmentOfAMessageIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	// test writes: the delete of the parent is the operation under test.
+	err := env.Unscoped.AutomationRun.DeleteOneID(fixtures.AutomationRunErasableID).Exec(t.Context())
+
+	testhelper.AssertPgViolation(t, err, pgerrcode.RestrictViolation, "outbound_messages_automation_runs_automation_run")
+}
+
+// A version that an Enrollment names cannot move to another Automation: the Enrollment's owner key
+// refuses it, before the version's own Workspace key says whether the Automation is the Workspace's
+// (Postgres checks the keys that restrict a row's referenced columns before those that check its
+// references). The scoped client reads ErrNotInWorkspace for a version no Enrollment names.
+func TestAVersionAnEnrollmentNamesCannotMoveToAnotherAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	// The second version of the onboarding drip, which an Enrollment is on; the win-back has one version.
+	run, err := env.Unscoped.AutomationRun.Get(ctx, fixtures.AutomationRunOnboardingOnVersion2ID)
+	require.NoError(t, err)
+
+	// test writes: the change the database refuses is the operation under test.
+	err = env.Unscoped.AutomationVersion.UpdateOneID(run.VersionID).SetAutomationID(fixtures.AutomationWinBackID).Exec(ctx)
+
+	testhelper.AssertPgViolation(t, err, pgerrcode.ForeignKeyViolation, "automation_runs_version_id_owner")
+}

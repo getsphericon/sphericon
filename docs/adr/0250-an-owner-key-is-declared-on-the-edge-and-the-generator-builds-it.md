@@ -30,7 +30,9 @@ test says what the writers did, a key what any writer can store.
 - **Where it applies.** The Enrollment's and the Firing's version (`automation_runs`, `rule_firings`,
   both required), and on an Outbound message its Broadcast recipient against its Broadcast and its
   Enrollment against its Automation. A nullable key clears only its own column (`ON DELETE SET NULL
-  (x_id)`), so deleting a recipient or an Enrollment keeps the message's Broadcast or Automation.
+  (x_id)`), so deleting a recipient keeps the message's Broadcast. The message's Enrollment key keeps
+  `RESTRICT`: `automation_run_id` is an exported column (ADR 0246), so deleting an Enrollment a
+  message names is refused until its owner has cleared the column.
 - **What stays in Go.** That a message naming a recipient also names its Broadcast is a rule about
   values, not a key (review rules, 8); the owning operation checks it. An Event's and an Order's
   version references stay checked by their single writer and a fixture test: the events table is the

@@ -70,6 +70,50 @@ func TestGenerateMigrationFindsNothingToGenerateFromTheCommittedMigrations(t *te
 	}
 }
 
+// migrationsWithout copies the committed migrations into a directory, but those whose SQL contains
+// marker: the migrations are found by what they write, not by what they are called.
+func migrationsWithout(t *testing.T, marker string) (dir string, removed int) {
+	t.Helper()
+	dir = t.TempDir()
+	require.NoError(t, os.CopyFS(dir, os.DirFS(filepath.Join("..", "..", "..", "migrations"))))
+	files, err := filepath.Glob(filepath.Join(dir, "*.sql"))
+	require.NoError(t, err)
+	for _, f := range files {
+		body, err := os.ReadFile(f)
+		require.NoError(t, err)
+		if strings.Contains(string(body), marker) {
+			require.NoError(t, os.Remove(f))
+			removed++
+		}
+	}
+	return dir, removed
+}
+
+// An edge that declares an owner key (ADR 0250) gets one beside its Workspace key, and its child the
+// unique key it needs: from the migrations before the owner keys, the generator writes them for each
+// annotated edge. A required edge's key takes its action, an optional one's clears only its own
+// column. The migrations to take away are the ones that name an owner key, whatever they are called.
+func TestGenerateMigrationWritesTheOwnerKeysOfTheAnnotatedEdges(t *testing.T) {
+	dir, removed := migrationsWithout(t, `_owner"`)
+	require.NotZero(t, removed, "the migrations that add the owner keys")
+
+	err := devdb.GenerateMigration(t.Context(), dir, testhelper.EmptyDBURL(t), "again")
+
+	require.NoError(t, err)
+	written, err := filepath.Glob(filepath.Join(dir, "*_again.sql"))
+	require.NoError(t, err)
+	require.NotEmpty(t, written)
+	sql, err := os.ReadFile(written[0])
+	require.NoError(t, err)
+	up, _, _ := strings.Cut(string(sql), "-- +goose Down")
+	assert.Contains(t, up, `CREATE UNIQUE INDEX "automation_versions_workspace_id_automation_id_id" ON "automation_versions" ("workspace_id", "automation_id", "id")`)
+	assert.Contains(t, up, `ADD CONSTRAINT "automation_runs_version_id_owner" FOREIGN KEY ("workspace_id", "automation_id", "version_id") REFERENCES "automation_versions" ("workspace_id", "automation_id", "id")`)
+	assert.Contains(t, up, `ADD CONSTRAINT "rule_firings_version_id_owner" FOREIGN KEY ("workspace_id", "rule_id", "version_id") REFERENCES "rule_versions" ("workspace_id", "rule_id", "id")`)
+	// A required edge's key keeps the Workspace key's action; an optional edge's clears only its column.
+	assert.Contains(t, up, `ADD CONSTRAINT "outbound_messages_automation_run_id_owner" FOREIGN KEY ("workspace_id", "automation_id", "automation_run_id") REFERENCES "automation_runs" ("workspace_id", "automation_id", "id") ON UPDATE NO ACTION ON DELETE RESTRICT`)
+	assert.Contains(t, up, `ADD CONSTRAINT "outbound_messages_broadcast_recipient_id_owner" FOREIGN KEY ("workspace_id", "broadcast_id", "broadcast_recipient_id") REFERENCES "broadcast_recipients" ("workspace_id", "broadcast_id", "id") ON UPDATE NO ACTION ON DELETE SET NULL (broadcast_recipient_id)`)
+}
+
 func TestGenerateMigrationNeedsADiffDatabase(t *testing.T) {
 	err := devdb.GenerateMigration(t.Context(), t.TempDir(), "", "next")
 
