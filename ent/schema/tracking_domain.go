@@ -55,8 +55,7 @@ func (TrackingDomain) Fields() []ent.Field {
 		// succeeds (ADR 0038). A retired host keeps the serving state it had: only DNS ends it.
 		field.Enum("serving_state").
 			Annotations(Machine()).
-			Values("pending", "dns_verified", "serving").
-			Default("pending"),
+			Values("pending", "dns_verified", "serving"),
 		// When the host first reached serving (nil = never served): only a host that served is
 		// retired rather than deleted, since only it can have links in sent mail.
 		field.Time("served_at").

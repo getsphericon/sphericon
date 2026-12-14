@@ -4,11 +4,16 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
+
+// attributionWindowDays is the Attribution window of a new Workspace until it sets one: 5 days
+// (ADR 0064).
+const attributionWindowDays = 5
 
 // The unique constraints of the Workspaces (ADR 0106): no client can break them.
 var _ = db.Declare(
@@ -32,6 +37,8 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 	ws, err := tx.Workspace.Create().
 		SetName(name).
 		SetCollectKey(credentials.GenerateCollectKey()).
+		SetEngagementTrackingDefault(workspace.EngagementTrackingDefaultTrack).
+		SetAttributionWindowDays(attributionWindowDays).
 		SetNillableSendCap(sendCap).
 		Save(ctx)
 	if err != nil {

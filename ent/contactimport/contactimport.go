@@ -200,9 +200,6 @@ var (
 // ProgressState defines the type for the "progress_state" enum field.
 type ProgressState string
 
-// ProgressStateUploaded is the default value of the ProgressState enum.
-const DefaultProgressState = ProgressStateUploaded
-
 // ProgressState values.
 const (
 	ProgressStateUploaded  ProgressState = "uploaded"

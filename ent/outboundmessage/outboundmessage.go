@@ -344,9 +344,6 @@ func SendingSourceValidator(ss sendingsource.Kind) error {
 // DeliveryState defines the type for the "delivery_state" enum field.
 type DeliveryState string
 
-// DeliveryStatePending is the default value of the DeliveryState enum.
-const DefaultDeliveryState = DeliveryStatePending
-
 // DeliveryState values.
 const (
 	DeliveryStatePending     DeliveryState = "pending"

@@ -38,8 +38,7 @@ func (VersionedMixin) Fields() []ent.Field {
 		// is live: Deactivate keeps the live version live.
 		field.Enum(ActivityStateColumn).
 			Annotations(Machine()).
-			Values("active", "inactive").
-			Default("inactive"),
+			Values("active", "inactive"),
 		// When the object last moved from inactive to active by Publish; kept while it is
 		// inactive. A Rule acts only on Events recorded at or after it, so publishing never
 		// replays history.
@@ -86,8 +85,7 @@ func (m VersionMixin) Fields() []ent.Field {
 		// draft, since an edit always writes the draft.
 		field.Enum(PublicationStateColumn).
 			Annotations(Machine()).
-			Values("draft", "live", "superseded").
-			Default("draft"),
+			Values("draft", "live", "superseded"),
 	}
 }
 

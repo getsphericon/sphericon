@@ -116,9 +116,6 @@ func RotationStateValidator(rs RotationState) error {
 // ServingState defines the type for the "serving_state" enum field.
 type ServingState string
 
-// ServingStatePending is the default value of the ServingState enum.
-const DefaultServingState = ServingStatePending
-
 // ServingState values.
 const (
 	ServingStatePending     ServingState = "pending"

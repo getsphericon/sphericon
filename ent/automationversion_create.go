@@ -79,14 +79,6 @@ func (_c *AutomationVersionCreate) SetPublicationState(v automationversion.Publi
 	return _c
 }
 
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_c *AutomationVersionCreate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionCreate {
-	if v != nil {
-		_c.SetPublicationState(*v)
-	}
-	return _c
-}
-
 // SetSteps sets the "steps" field.
 func (_c *AutomationVersionCreate) SetSteps(v automationstep.Path) *AutomationVersionCreate {
 	_c.mutation.SetSteps(v)
@@ -129,25 +121,9 @@ func (_c *AutomationVersionCreate) SetEntryPolicy(v automationversion.EntryPolic
 	return _c
 }
 
-// SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (_c *AutomationVersionCreate) SetNillableEntryPolicy(v *automationversion.EntryPolicy) *AutomationVersionCreate {
-	if v != nil {
-		_c.SetEntryPolicy(*v)
-	}
-	return _c
-}
-
 // SetCooldownSeconds sets the "cooldown_seconds" field.
 func (_c *AutomationVersionCreate) SetCooldownSeconds(v int) *AutomationVersionCreate {
 	_c.mutation.SetCooldownSeconds(v)
-	return _c
-}
-
-// SetNillableCooldownSeconds sets the "cooldown_seconds" field if the given value is not nil.
-func (_c *AutomationVersionCreate) SetNillableCooldownSeconds(v *int) *AutomationVersionCreate {
-	if v != nil {
-		_c.SetCooldownSeconds(*v)
-	}
 	return _c
 }
 
@@ -239,21 +215,9 @@ func (_c *AutomationVersionCreate) defaults() {
 		v := automationversion.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.PublicationState(); !ok {
-		v := automationversion.DefaultPublicationState
-		_c.mutation.SetPublicationState(v)
-	}
 	if _, ok := _c.mutation.Exits(); !ok {
 		v := automationversion.DefaultExits
 		_c.mutation.SetExits(v)
-	}
-	if _, ok := _c.mutation.EntryPolicy(); !ok {
-		v := automationversion.DefaultEntryPolicy
-		_c.mutation.SetEntryPolicy(v)
-	}
-	if _, ok := _c.mutation.CooldownSeconds(); !ok {
-		v := automationversion.DefaultCooldownSeconds
-		_c.mutation.SetCooldownSeconds(v)
 	}
 }
 

@@ -173,8 +173,6 @@ var (
 	PresetValidator func(string) error
 	// IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	IngestKeyValidator func(string) error
-	// DefaultEnabled holds the default value on creation for the "enabled" field.
-	DefaultEnabled bool
 	// DefaultIsDefault holds the default value on creation for the "is_default" field.
 	DefaultIsDefault bool
 	// MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.

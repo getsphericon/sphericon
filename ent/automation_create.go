@@ -78,14 +78,6 @@ func (_c *AutomationCreate) SetActivityState(v automation.ActivityState) *Automa
 	return _c
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_c *AutomationCreate) SetNillableActivityState(v *automation.ActivityState) *AutomationCreate {
-	if v != nil {
-		_c.SetActivityState(*v)
-	}
-	return _c
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_c *AutomationCreate) SetActivatedAt(v time.Time) *AutomationCreate {
 	_c.mutation.SetActivatedAt(v)
@@ -222,10 +214,6 @@ func (_c *AutomationCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := automation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.ActivityState(); !ok {
-		v := automation.DefaultActivityState
-		_c.mutation.SetActivityState(v)
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := automation.DefaultRevision()

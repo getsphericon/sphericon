@@ -84,9 +84,6 @@ var (
 // Type defines the type for the "type" enum field.
 type Type string
 
-// TypeString is the default value of the Type enum.
-const DefaultType = TypeString
-
 // Type values.
 const (
 	TypeString   Type = "string"

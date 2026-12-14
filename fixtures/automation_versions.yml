@@ -16,6 +16,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 90}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # The Welcome series' draft (ADR 0065): edited since it was published, not published yet. It
 # reworded the first email; Enrollments still begin on version 1, the live one.
@@ -28,6 +30,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 101 # fixture: AutomationCourseCompletionVersion
   automation_id: 101
@@ -38,6 +42,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 75}}'
   updated_at: '{{daysAgo 75}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 102 # fixture: AutomationWinBackVersion
   automation_id: 102
@@ -48,6 +54,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 103 # fixture: AutomationHoldDemoVersion
   automation_id: 103
@@ -58,6 +66,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # The Birthday greeting's date Trigger (ADR 0126): no action, the date in trigger_date.
 - id: 1713 # fixture: AutomationBirthdayGreetingVersion
@@ -70,6 +80,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # The Renewal notice's once date Trigger (ADR 0126).
 - id: 1714 # fixture: AutomationRenewalNoticeVersion
@@ -82,6 +94,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 104 # fixture: AutomationTagOnEngagementVersion
   automation_id: 104
@@ -92,6 +106,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 105 # fixture: AutomationNotifySlackVersion
   automation_id: 105
@@ -102,6 +118,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 106 # fixture: AutomationOnboardingDripVersion1
   automation_id: 106
@@ -112,6 +130,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 1060 # fixture: AutomationOnboardingDripVersion2
   automation_id: 106
@@ -122,6 +142,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 6}}'
   updated_at: '{{daysAgo 6}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # The scoped-client tests copy the lowest-id row of another Workspace into Acme, where every
 # Automation already has a version 1: the lowest id here is version 2, so the copy is accepted.
@@ -134,6 +156,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 108 # fixture: AutomationPaymentRecoveryVersion
   automation_id: 108
@@ -146,6 +170,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 15540 # fixture: AutomationRepeatPurchaseVersion
   automation_id: 15540
@@ -171,6 +197,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 900
   automation_id: 900
@@ -181,6 +209,8 @@
   workspace_id: 2
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 901
   automation_id: 900
@@ -191,6 +221,8 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 300 # fixture: AutomationInitechVersion
   automation_id: 300
@@ -201,6 +233,8 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 301 # fixture: AutomationInitechHTTPVersion
   automation_id: 301
@@ -211,6 +245,8 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 302 # fixture: AutomationInitechArchivedVersion
   automation_id: 302
@@ -221,6 +257,8 @@
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # The steps of the job tests' automations (automation_versions rows of internal/jobs scenarios).
 
@@ -233,6 +271,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5561 # fixture: AutomationJobsSingleEmailVersion
   automation_id: 5561
@@ -243,6 +283,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5562 # fixture: AutomationJobsWaitFirstVersion
   automation_id: 5562
@@ -253,6 +295,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Jobs step outcomes: the newest version is the one a listing reads; the older ones are what
 # Enrollments began on.
@@ -265,6 +309,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 55633 # fixture: AutomationJobsEmptyVersion
   automation_id: 5563
@@ -275,6 +321,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 55634 # fixture: AutomationJobsBrokenTemplateVersion
   automation_id: 5563
@@ -285,6 +333,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5564 # fixture: AutomationJobsEditableVersion
   automation_id: 5564
@@ -295,6 +345,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5565 # fixture: AutomationJobsSystemTagVersion
   automation_id: 5565
@@ -305,6 +357,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5566
   automation_id: 5566
@@ -315,6 +369,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 7320 # fixture: AutomationRetiredGreetingVersion
   automation_id: 7320
@@ -325,6 +381,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5567 # fixture: AutomationJobsTagWithExitVersion
   automation_id: 5567
@@ -336,6 +394,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Two email steps through two Integrations (the default, then the Mailgun relay, id 21), then a tag
 # step: a Contact whose emails are skipped walks past them to the tag (ADR 0081).
@@ -348,6 +408,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # A tag, an End, then a tag the save would refuse after the End, stored as is: the End completes the
 # Enrollment at once, whatever its path holds after it (ADR 0124).
@@ -360,6 +422,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # A Wait until the next weekday at 09:00, then an email; an exit Event ends an Enrollment on the wait.
 - id: 5591 # fixture: AutomationJobsWaitUntilVersion
@@ -372,6 +436,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # A Wait until 3 days before trial_ends_at at 10:00, then an email.
 - id: 5592 # fixture: AutomationJobsWaitUntilDateVersion
@@ -383,6 +449,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # A Wait until the next birthday at 10:00, then an email.
 - id: 5593 # fixture: AutomationJobsWaitUntilBirthdayVersion
@@ -394,6 +462,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # --- Brightpath (workspace 20): demo workspace behind the screenshots on getsphericon.com ---
 - id: 20001
@@ -405,6 +475,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 2400}}'
   updated_at: '{{hoursAgo 2400}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 20002
   automation_id: 20002
   trigger_action: viewed_pricing
@@ -414,6 +486,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 1440}}'
   updated_at: '{{hoursAgo 1440}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 20003
   automation_id: 20003
   trigger_action: course_completed
@@ -423,6 +497,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 1800}}'
   updated_at: '{{hoursAgo 1800}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 20004
   automation_id: 20004
   trigger_action: subscription_cancelled
@@ -432,6 +508,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 960}}'
   updated_at: '{{hoursAgo 960}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 20005
   automation_id: 20005
   trigger_action: lesson_completed
@@ -441,6 +519,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 20006
   automation_id: 20006
   trigger_action: black_friday_optin
@@ -450,6 +530,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 120}}'
   updated_at: '{{hoursAgo 120}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5570 # fixture: AutomationOnOpenVersion
   automation_id: 5570
@@ -460,6 +542,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 6100 # fixture: AutomationGothamResultsVersion
   automation_id: 6100
@@ -471,6 +555,8 @@
   workspace_id: 61
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5580 # fixture: AutomationHTTPExecutionVersion
   automation_id: 5580
@@ -481,6 +567,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 5581 # fixture: AutomationHTTPBelowAWaitVersion
   automation_id: 5581
@@ -491,6 +579,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 7310 # fixture: AutomationSealedDraftVersion
   automation_id: 7310
@@ -501,6 +591,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7515 # fixture: AutomationJobsSMSHelloVersion
   automation_id: 7515
   trigger_action: job_sms_hello
@@ -510,6 +602,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7516 # fixture: AutomationJobsSMSHelloAgainVersion
   automation_id: 7516
   trigger_action: job_sms_hello_again
@@ -519,6 +613,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7517 # fixture: AutomationJobsSMSHelloThenTagVersion
   automation_id: 7517
   trigger_action: job_sms_hello_then_tag
@@ -528,6 +624,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7518 # fixture: AutomationJobsSMSRenderedVersion
   automation_id: 7518
   trigger_action: job_sms_rendered
@@ -537,6 +635,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7519 # fixture: AutomationJobsSMSHiThenTagVersion
   automation_id: 7519
   trigger_action: job_sms_hi_then_tag
@@ -546,6 +646,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7520 # fixture: AutomationJobsSMSBetweenEmailsVersion
   automation_id: 7520
   trigger_action: job_sms_between_emails
@@ -555,6 +657,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7521 # fixture: AutomationJobsSMSStopLinkVersion
   automation_id: 7521
   trigger_action: job_sms_stop_link
@@ -564,6 +668,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7522 # fixture: AutomationJobsSMSFirstSecondVersion
   automation_id: 7522
   trigger_action: job_sms_first_second
@@ -573,6 +679,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7523 # fixture: AutomationJobsSMSCartVersion
   automation_id: 7523
   trigger_action: job_sms_cart
@@ -582,6 +690,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7524 # fixture: AutomationJobsSMSCartUntrackedVersion
   automation_id: 7524
   trigger_action: job_sms_cart_untracked
@@ -591,6 +701,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Meridian (workspace 83): the versions of its Automations.
 - id: 7400 # fixture: AutomationMeridianWelcomeVersion
@@ -602,6 +714,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7401 # fixture: AutomationMeridianViaRelayVersion
   automation_id: 7401
   trigger_action: meridian_relay
@@ -611,6 +725,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7402 # fixture: AutomationMeridianDraftOnlyVersion
   automation_id: 7402
   trigger_action: meridian_draft_only
@@ -620,6 +736,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7403 # fixture: AutomationMeridianDraftOnlyDraftVersion
   automation_id: 7402
   trigger_action: meridian_draft_only
@@ -629,6 +747,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7404 # fixture: AutomationMeridianNoEmailVersion
   automation_id: 7403
   trigger_action: meridian_no_email
@@ -638,6 +758,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7405 # fixture: AutomationMeridianNoEmailDraftVersion
   automation_id: 7403
   trigger_action: meridian_no_email
@@ -647,6 +769,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7406 # fixture: AutomationMeridianInactiveVersion
   automation_id: 7404
   trigger_action: meridian_inactive
@@ -656,6 +780,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7407 # fixture: AutomationMeridianInactiveDraftVersion
   automation_id: 7404
   trigger_action: meridian_inactive
@@ -665,6 +791,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7408 # fixture: AutomationMeridianArchivedVersion
   automation_id: 7405
   trigger_action: meridian_archived
@@ -674,6 +802,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7409 # fixture: AutomationMeridianArchivedDraftVersion
   automation_id: 7405
   trigger_action: meridian_archived
@@ -683,6 +813,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7410 # fixture: AutomationMeridianEnrolledVersion
   automation_id: 7406
   trigger_action: meridian_enrolled
@@ -692,6 +824,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7411 # fixture: AutomationMeridianEmptyVersion
   automation_id: 7407
   trigger_action: meridian_empty
@@ -701,6 +835,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7412 # fixture: AutomationMeridianStoppedVersion
   automation_id: 7408
   trigger_action: meridian_stopped
@@ -710,6 +846,8 @@
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # The versions of the system-event Trigger automations: one wait step each.
 - id: 7420 # fixture: AutomationOnContactTaggedVersion
@@ -721,6 +859,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7421 # fixture: AutomationOnMarketingConfirmedVersion
   automation_id: 7421
   trigger_action: marketing.confirmed
@@ -730,6 +870,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7422 # fixture: AutomationOnSmsReceivedVersion
   automation_id: 7422
   trigger_action: sms.received
@@ -739,6 +881,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7423 # fixture: AutomationOnSmsClickedVersion
   automation_id: 7423
   trigger_action: sms.clicked
@@ -748,6 +892,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7424 # fixture: AutomationOnSmsUndeliveredVersion
   automation_id: 7424
   trigger_action: sms.undelivered
@@ -757,6 +903,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7425 # fixture: AutomationOnTelegramReceivedVersion
   automation_id: 7425
   trigger_action: telegram.received
@@ -766,6 +914,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7426 # fixture: AutomationOnTelegramClickedVersion
   automation_id: 7426
   trigger_action: telegram.clicked
@@ -775,6 +925,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 7200
   automation_id: 7200
@@ -785,6 +937,8 @@
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7201 # fixture: AutomationEmporiumClicksVersion
   automation_id: 7201
   trigger_action: emporium_clicks_trigger
@@ -794,6 +948,8 @@
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7700
   automation_id: 7700
   trigger_action: list_probe_alpha
@@ -803,6 +959,8 @@
   workspace_id: 94
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7701
   automation_id: 7701
   trigger_action: list_probe_beta
@@ -812,6 +970,8 @@
   workspace_id: 94
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7702
   automation_id: 7702
   trigger_action: list_probe_gamma
@@ -821,6 +981,8 @@
   workspace_id: 94
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Quahog (workspace 92): the versions of its HTTP Automations.
 - id: 7650 # fixture: AutomationQuahogHookSignedVersion
@@ -832,6 +994,8 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7651 # fixture: AutomationQuahogHookEventVersion
   automation_id: 7651
   trigger_action: quahog_hook_7651
@@ -841,6 +1005,8 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7652 # fixture: AutomationQuahogHookUnsignedVersion
   automation_id: 7652
   trigger_action: quahog_hook_7652
@@ -850,6 +1016,8 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7653 # fixture: AutomationQuahogHookVersion
   automation_id: 7653
   trigger_action: quahog_hook_7653
@@ -859,6 +1027,8 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7654 # fixture: AutomationQuahogHookNumberVersion
   automation_id: 7654
   trigger_action: quahog_hook_7654
@@ -868,6 +1038,8 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7740 # fixture: AutomationLacunaOnSmsUndeliveredVersion
   automation_id: 7740
   trigger_action: sms.undelivered
@@ -877,6 +1049,8 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7742 # fixture: AutomationLacunaSmsCartVersion
   automation_id: 7742
   trigger_action: cart_abandoned
@@ -886,6 +1060,8 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7743 # fixture: AutomationLacunaSmsCartUntrackedVersion
   automation_id: 7743
   trigger_action: cart_abandoned_untracked
@@ -895,6 +1071,8 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7744 # fixture: AutomationLacunaSmsCartRevisedVersion
   automation_id: 7744
   trigger_action: cart_abandoned_revised
@@ -904,6 +1082,8 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 7745 # fixture: AutomationLacunaSmsCartRevisedDraftVersion
   automation_id: 7744
   trigger_action: cart_abandoned_revised
@@ -913,6 +1093,8 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Halcyon (workspace 99): the versions of its Automations, one wait step each.
 - id: 9900 # fixture: AutomationHalcyonOnSignalVersion
@@ -924,6 +1106,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 9901 # fixture: AutomationHalcyonOnTaggedVersion
   automation_id: 9901
   trigger_action: contact.tagged
@@ -933,6 +1117,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 9902 # fixture: AutomationHalcyonOnFieldChangedVersion
   automation_id: 9902
   trigger_action: contact.field_changed
@@ -942,6 +1128,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 9903 # fixture: AutomationHalcyonOnCreatedVersion
   automation_id: 9903
   trigger_action: contact.created
@@ -951,6 +1139,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 9904 # fixture: AutomationHalcyonCourseVersion
   automation_id: 9904
   trigger_action: halcyon_course
@@ -962,6 +1152,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 9905 # fixture: AutomationHalcyonOnConfirmedVersion
   automation_id: 9905
   trigger_action: marketing.confirmed
@@ -971,6 +1163,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Ouroboros (workspace 1553): the versions of the cycle guard's Automations.
 - id: 15530 # fixture: AutomationOuroborosUntagRingVersion
@@ -982,6 +1176,8 @@
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15531 # fixture: AutomationOuroborosTagRingVersion
   automation_id: 15531
   trigger_action: contact.untagged
@@ -991,6 +1187,8 @@
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15532 # fixture: AutomationOuroborosWaitThenUntagRingVersion
   automation_id: 15532
   trigger_action: contact.tagged
@@ -1000,6 +1198,8 @@
   workspace_id: 928100
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15533 # fixture: AutomationOuroborosSelfTaggerVersion
   automation_id: 15533
   trigger_action: contact.tagged
@@ -1009,6 +1209,8 @@
   workspace_id: 928101
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15534 # fixture: AutomationOuroborosStarterVersion
   automation_id: 15534
   trigger_action: ouro_start
@@ -1018,6 +1220,8 @@
   workspace_id: 928102
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15535 # fixture: AutomationOuroborosOnCompletedVersion
   automation_id: 15535
   trigger_action: automation.completed
@@ -1027,6 +1231,8 @@
   workspace_id: 928102
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15536 # fixture: AutomationOuroborosOnClickVersion
   automation_id: 15536
   trigger_action: email.clicked
@@ -1036,6 +1242,8 @@
   workspace_id: 928104
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15537 # fixture: AutomationOuroborosGoalVersion
   automation_id: 15537
   trigger_action: ouro_go
@@ -1046,6 +1254,8 @@
   workspace_id: 928103
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Brightpath (workspace 20): SMS workshops and the Telegram study club.
 - id: 22001
@@ -1057,6 +1267,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 22002
   automation_id: 22002
   trigger_action: telegram.bound
@@ -1066,6 +1278,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 15560 # fixture: AutomationLedgerVersion
   automation_id: 15560
   trigger_action: ledger_welcome_trigger
@@ -1075,6 +1289,8 @@
   workspace_id: 1555
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 2232
   automation_id: 2232
   trigger_action: signed_up
@@ -1084,6 +1300,8 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 2233
   automation_id: 2233
   trigger_action: signed_up
@@ -1093,6 +1311,8 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 5550
   automation_id: 5550
   trigger_action: signed_up
@@ -1102,6 +1322,8 @@
   workspace_id: 55
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 5551
   automation_id: 5551
   trigger_action: signed_up
@@ -1111,6 +1333,8 @@
   workspace_id: 56
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 25001
   automation_id: 25001
@@ -1121,6 +1345,8 @@
   workspace_id: 20
   created_at: '{{daysAgo 8}}'
   updated_at: '{{daysAgo 8}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Postless, PostlessSms and Lapsed: the Automation versions.
 - id: 900100 # fixture: AutomationPostlessWinBackVersion
   automation_id: 900100
@@ -1131,6 +1357,8 @@
   workspace_id: 900100
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 900101 # fixture: AutomationPostlessActiveVersion
   automation_id: 900101
   trigger_action: active_postless
@@ -1140,6 +1368,8 @@
   workspace_id: 900100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 900300 # fixture: AutomationPostlessSmsOnlyVersion
   automation_id: 900300
   trigger_action: sms_only_postless
@@ -1149,6 +1379,8 @@
   workspace_id: 900300
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 900400 # fixture: AutomationLapsedWinBackVersion
   automation_id: 900400
   trigger_action: win_back_lapsed
@@ -1158,6 +1390,8 @@
   workspace_id: 900400
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 900401 # fixture: AutomationLapsedActiveVersion
   automation_id: 900401
   trigger_action: active_lapsed
@@ -1167,6 +1401,8 @@
   workspace_id: 900400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Mailroom, Quiet and Eventide: the Automation versions.
 - id: 970001 # fixture: AutomationMailroomWelcomeVersion
   automation_id: 970001
@@ -1177,6 +1413,8 @@
   workspace_id: 970001
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 970002 # fixture: AutomationQuietDraftVersion
   automation_id: 970002
   trigger_action: quiet_draft_trigger
@@ -1186,6 +1424,8 @@
   workspace_id: 970002
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 970003 # fixture: AutomationQuietActiveVersion
   automation_id: 970003
   trigger_action: quiet_active_trigger
@@ -1195,6 +1435,8 @@
   workspace_id: 970002
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 970004 # fixture: AutomationQuietInactiveVersion
   automation_id: 970004
   trigger_action: quiet_inactive_trigger
@@ -1204,6 +1446,8 @@
   workspace_id: 970002
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 970005 # fixture: AutomationEventideWinBackVersion
   automation_id: 970005
   trigger_action: eventide_winback_trigger
@@ -1213,6 +1457,8 @@
   workspace_id: 970003
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Optin: the Automation versions.
 - id: 975050 # fixture: AutomationOptinOnMarketingConfirmedVersion
   automation_id: 975050
@@ -1223,6 +1469,8 @@
   workspace_id: 975050
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Reach and Controlled: the Automation versions.
 - id: 904000 # fixture: AutomationReachWinBackVersion
   automation_id: 904000
@@ -1233,6 +1481,8 @@
   workspace_id: 904000
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 904001 # fixture: AutomationReachActiveVersion
   automation_id: 904001
   trigger_action: active_reach
@@ -1242,6 +1492,8 @@
   workspace_id: 904000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 904100 # fixture: AutomationControlledEmailsThenTagVersion
   automation_id: 904100
   trigger_action: controlled_emails_then_tag
@@ -1251,6 +1503,8 @@
   workspace_id: 904100
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Nobot: the Automation versions.
 - id: 901000 # fixture: AutomationNobotWinBackVersion
   automation_id: 901000
@@ -1261,6 +1515,8 @@
   workspace_id: 901000
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 901001 # fixture: AutomationNobotActiveVersion
   automation_id: 901001
   trigger_action: active_nobot
@@ -1270,6 +1526,8 @@
   workspace_id: 901000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 901002 # fixture: AutomationNobotTelegramJoinVersion
   automation_id: 901002
   trigger_action: telegram_join_nobot
@@ -1279,6 +1537,8 @@
   workspace_id: 901000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Frozen, Doomed and Razed: the Automation versions.
 - id: 902000 # fixture: AutomationFrozenWinBackVersion
   automation_id: 902000
@@ -1289,6 +1549,8 @@
   workspace_id: 902000
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 902001 # fixture: AutomationFrozenActiveVersion
   automation_id: 902001
   trigger_action: active_frozen
@@ -1298,6 +1560,8 @@
   workspace_id: 902000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 902100 # fixture: AutomationDoomedWinBackVersion
   automation_id: 902100
   trigger_action: win_back_doomed
@@ -1307,6 +1571,8 @@
   workspace_id: 902100
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 902101 # fixture: AutomationDoomedActiveVersion
   automation_id: 902101
   trigger_action: active_doomed
@@ -1316,6 +1582,8 @@
   workspace_id: 902100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 902200 # fixture: AutomationRazedWinBackVersion
   automation_id: 902200
   trigger_action: win_back_razed
@@ -1325,6 +1593,8 @@
   workspace_id: 902200
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 902201 # fixture: AutomationRazedActiveVersion
   automation_id: 902201
   trigger_action: active_razed
@@ -1334,6 +1604,8 @@
   workspace_id: 902200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Patient: the Automation versions.
 - id: 903400 # fixture: AutomationPatientWinBackVersion
   automation_id: 903400
@@ -1344,6 +1616,8 @@
   workspace_id: 903400
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 903401 # fixture: AutomationPatientActiveVersion
   automation_id: 903401
   trigger_action: active_patient
@@ -1353,6 +1627,8 @@
   workspace_id: 903400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Acme, Definitions, Silenced, Resting, GothamUtc and OrScenarios: the Automation versions.
 - id: 930001 # fixture: AutomationAwaitedThanksVersion
   automation_id: 930001
@@ -1363,6 +1639,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930002 # fixture: AutomationAwaitedTextVersion
   automation_id: 930002
   trigger_action: awaited_text_started
@@ -1372,6 +1650,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930003 # fixture: AutomationAwaitedTelegramVersion
   automation_id: 930003
   trigger_action: awaited_telegram_started
@@ -1381,6 +1661,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930004 # fixture: AutomationAwaitedHookVersion
   automation_id: 930004
   trigger_action: awaited_hook_started
@@ -1390,6 +1672,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930005 # fixture: AutomationAwaitedEndingVersion
   automation_id: 930005
   trigger_action: awaited_ending_started
@@ -1401,6 +1685,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930006 # fixture: AutomationAwaitedBareVersion
   automation_id: 930006
   trigger_action: awaited_bare_started
@@ -1410,6 +1696,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930007 # fixture: AutomationAwaitedHourAfterVersion
   automation_id: 930007
   trigger_action: awaited_hour_started
@@ -1419,6 +1707,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930008 # fixture: AutomationAwaitedJudgedVersion
   automation_id: 930008
   trigger_action: awaited_judged_started
@@ -1428,6 +1718,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930009 # fixture: AutomationAwaitedReviewedVersion
   automation_id: 930009
   trigger_action: awaited_reviewed_started
@@ -1437,6 +1729,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930011 # fixture: AutomationRespondedMailVersion
   automation_id: 930011
   trigger_action: responded_mail_started
@@ -1446,6 +1740,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930012 # fixture: AutomationRespondedMailAtOnceVersion
   automation_id: 930012
   trigger_action: responded_mail_now_started
@@ -1455,6 +1751,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930013 # fixture: AutomationRespondedBranchVersion
   automation_id: 930013
   trigger_action: responded_branch_started
@@ -1464,6 +1762,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930014 # fixture: AutomationRespondedWaitVersion
   automation_id: 930014
   trigger_action: responded_wait_started
@@ -1473,6 +1773,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930015 # fixture: AutomationRespondedBareVersion
   automation_id: 930015
   trigger_action: responded_bare_started
@@ -1482,6 +1784,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930021 # fixture: AutomationEndingTagGoalVersion
   automation_id: 930021
   trigger_action: contact.tagged
@@ -1493,6 +1797,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930022 # fixture: AutomationEndingSelfGoalVersion
   automation_id: 930022
   trigger_action: ending_self_done
@@ -1503,6 +1809,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930023 # fixture: AutomationEndingClosingVersion
   automation_id: 930023
   trigger_action: ending_closing_placed
@@ -1514,6 +1822,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930024 # fixture: AutomationEndingRuledVersion
   automation_id: 930024
   trigger_action: ending_ruled_placed
@@ -1524,6 +1834,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930031 # fixture: AutomationKeyedOnceVersion
   automation_id: 930031
   trigger_action: keyed_order_placed
@@ -1536,6 +1848,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930032 # fixture: AutomationKeyedAgainVersion
   automation_id: 930032
   trigger_action: keyed_again_placed
@@ -1572,6 +1886,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930042 # fixture: AutomationFilteredOnStatusVersion
   automation_id: 930042
   trigger_action: filtered_order_completed
@@ -1582,6 +1898,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930051 # fixture: AutomationWaitsForOrderVersion
   automation_id: 930051
   trigger_action: waits_plain_started
@@ -1591,6 +1909,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930052 # fixture: AutomationWaitsForEitherVersion
   automation_id: 930052
   trigger_action: waits_either_started
@@ -1600,6 +1920,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930053 # fixture: AutomationWaitsForOpenVersion
   automation_id: 930053
   trigger_action: waits_open_started
@@ -1609,6 +1931,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930054 # fixture: AutomationWaitsForItsOwnTriggerVersion
   automation_id: 930054
   trigger_action: waits_self_created
@@ -1618,6 +1942,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930055 # fixture: AutomationWaitsWithGoalVersion
   automation_id: 930055
   trigger_action: waits_goal_started
@@ -1628,6 +1954,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930056 # fixture: AutomationWaitsKeyedVersion
   automation_id: 930056
   trigger_action: waits_keyed_placed
@@ -1638,6 +1966,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930057 # fixture: AutomationWaitsAgainVersion
   automation_id: 930057
   trigger_action: waits_again_started
@@ -1660,6 +1990,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930059 # fixture: AutomationWaitsForBigOrderVersion
   automation_id: 930059
   trigger_action: waits_big_started
@@ -1669,6 +2001,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930060 # fixture: AutomationWaitsForBigOrderOrCallVersion
   automation_id: 930060
   trigger_action: waits_bigcall_started
@@ -1678,6 +2012,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930061 # fixture: AutomationWaitsWhileVipVersion
   automation_id: 930061
   trigger_action: waits_vip_started
@@ -1687,6 +2023,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930062 # fixture: AutomationWaitsUnlessVipVersion
   automation_id: 930062
   trigger_action: waits_unvip_started
@@ -1696,6 +2034,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930063 # fixture: AutomationWaitsOnProPlanVersion
   automation_id: 930063
   trigger_action: waits_pro_started
@@ -1705,6 +2045,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930064 # fixture: AutomationWaitsOnTeamPlanVersion
   automation_id: 930064
   trigger_action: waits_team_started
@@ -1714,6 +2056,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930065 # fixture: AutomationWaitsOnOpensVersion
   automation_id: 930065
   trigger_action: waits_opens_started
@@ -1723,6 +2067,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930066 # fixture: AutomationWaitsForBigOrderUnlessVipVersion
   automation_id: 930066
   trigger_action: waits_bigunvip_started
@@ -1732,6 +2078,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930067 # fixture: AutomationWaitsForBigOrderWhileVipVersion
   automation_id: 930067
   trigger_action: waits_bigvip_started
@@ -1741,6 +2089,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930075 # fixture: AutomationWaitsForOpenDraftVersion
   automation_id: 930075
   trigger_action: signed_up
@@ -1750,6 +2100,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930081 # fixture: AutomationHTTPInvalidBodyVersion
   automation_id: 930081
   trigger_action: http_invalid_body
@@ -1759,6 +2111,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930101 # fixture: AutomationDefinitionsBranchOnTagVersion
   automation_id: 930101
   trigger_action: signed_up
@@ -1768,6 +2122,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930102 # fixture: AutomationDefinitionsDraftBranchOnTagVersion
   automation_id: 930102
   trigger_action: signed_up
@@ -1777,6 +2133,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930103 # fixture: AutomationDefinitionsBranchOnPlanVersion
   automation_id: 930103
   trigger_action: signed_up
@@ -1786,6 +2144,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930104 # fixture: AutomationDefinitionsBranchOnTierChangeVersion
   automation_id: 930104
   trigger_action: signed_up
@@ -1795,6 +2155,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930105 # fixture: AutomationDefinitionsWaitsUntilTrialEndsVersion
   automation_id: 930105
   trigger_action: signed_up
@@ -1804,6 +2166,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930106 # fixture: AutomationDefinitionsTrialEndingVersion
   automation_id: 930106
   trigger_action: ''
@@ -1814,6 +2178,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930107 # fixture: AutomationDefinitionsOnTriggerTagVersion
   automation_id: 930107
   trigger_action: contact.tagged
@@ -1824,6 +2190,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930108 # fixture: AutomationDefinitionsDraftOffTriggerTagVersion
   automation_id: 930108
   trigger_action: contact.untagged
@@ -1834,6 +2202,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930109 # fixture: AutomationDefinitionsOnTriggerFlagVersion
   automation_id: 930109
   trigger_action: contact.field_changed
@@ -1844,6 +2214,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930110 # fixture: AutomationDefinitionsDraftOnTriggerFlagVersion
   automation_id: 930110
   trigger_action: contact.field_changed
@@ -1854,6 +2226,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930111 # fixture: AutomationDefinitionsExitsOnEndingTagVersion
   automation_id: 930111
   trigger_action: signed_up
@@ -1864,6 +2238,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930112 # fixture: AutomationDefinitionsDraftGoalOnEndingTagVersion
   automation_id: 930112
   trigger_action: signed_up
@@ -1874,6 +2250,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930113 # fixture: AutomationDefinitionsExitsOnEndingFlagVersion
   automation_id: 930113
   trigger_action: signed_up
@@ -1884,6 +2262,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930114 # fixture: AutomationDefinitionsDraftGoalOnEndingFlagVersion
   automation_id: 930114
   trigger_action: signed_up
@@ -1894,6 +2274,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930115 # fixture: AutomationDefinitionsWaitsUntilWaitDateVersion
   automation_id: 930115
   trigger_action: signed_up
@@ -1903,6 +2285,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930116 # fixture: AutomationDefinitionsDraftWaitsUntilWaitDateVersion
   automation_id: 930116
   trigger_action: signed_up
@@ -1912,6 +2296,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930117 # fixture: AutomationDefinitionsWaitsForWaitTagVersion
   automation_id: 930117
   trigger_action: signed_up
@@ -1921,6 +2307,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930118 # fixture: AutomationDefinitionsDraftWaitsOnWaitTagVersion
   automation_id: 930118
   trigger_action: signed_up
@@ -1930,6 +2318,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930119 # fixture: AutomationDefinitionsWaitsOnWaitPlanVersion
   automation_id: 930119
   trigger_action: signed_up
@@ -1939,6 +2329,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930120 # fixture: AutomationDefinitionsWaitsForWaitPlanChangeVersion
   automation_id: 930120
   trigger_action: signed_up
@@ -1948,6 +2340,8 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930301 # fixture: AutomationSilencedStoppedVersion
   automation_id: 930301
   trigger_action: silenced_stopped
@@ -1957,6 +2351,8 @@
   workspace_id: 930300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930501 # fixture: AutomationRestingHeldVersion
   automation_id: 930501
   trigger_action: resting_held
@@ -1966,6 +2362,8 @@
   workspace_id: 930500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930401 # fixture: AutomationGothamUtcResultsVersion
   automation_id: 930401
   trigger_action: gotham_utc_results_trigger
@@ -1976,6 +2374,8 @@
   workspace_id: 930400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Retired's Automation: one email step through its archived relay Integration.
 - id: 980030 # fixture: AutomationRetiredRelayVersion
   automation_id: 980030
@@ -1986,6 +2386,8 @@
   workspace_id: 980030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Acme, Paced, Capped and Gone: the Automation versions.
 - id: 910000 # fixture: AutomationOnSmsUnsubscribedVersion
   automation_id: 910000
@@ -1996,6 +2398,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 910100 # fixture: AutomationPacedLimitedStepVersion
   automation_id: 910100
   trigger_action: paced_limited
@@ -2005,6 +2409,8 @@
   workspace_id: 910100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 910101 # fixture: AutomationPacedPlainStepVersion
   automation_id: 910101
   trigger_action: paced_plain
@@ -2014,6 +2420,8 @@
   workspace_id: 910100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 910200 # fixture: AutomationCappedStepVersion
   automation_id: 910200
   trigger_action: capped_step
@@ -2023,6 +2431,8 @@
   workspace_id: 910200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 910400 # fixture: AutomationGoneRelayDisabledVersion
   automation_id: 910400
   trigger_action: gone_relaydisabled
@@ -2032,6 +2442,8 @@
   workspace_id: 910400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 910401 # fixture: AutomationGoneRelayArchivedVersion
   automation_id: 910401
   trigger_action: gone_relayarchived
@@ -2041,6 +2453,8 @@
   workspace_id: 910400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 910201 # fixture: AutomationCappedPaidOrdersVersion
   automation_id: 910201
   trigger_action: order.completed
@@ -2051,6 +2465,8 @@
   workspace_id: 910200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # DomBrokenOptOut and DomBrokenStamp: the Automation versions.
 - id: 950013
   automation_id: 950013
@@ -2061,6 +2477,8 @@
   workspace_id: 950013
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 950014
   automation_id: 950014
   trigger_action: signed_up
@@ -2070,6 +2488,8 @@
   workspace_id: 950014
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Stark: the version of the Renewals Automation.
 - id: 946980 # fixture: AutomationStarkRenewalsVersion
   automation_id: 946980
@@ -2080,6 +2500,8 @@
   workspace_id: 87
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947201 # fixture: AutomationForkingVersion
   automation_id: 947201
   trigger_action: fork.entered
@@ -2089,6 +2511,8 @@
   workspace_id: 947200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947401 # fixture: AutomationEnrollingCouponVersion
   automation_id: 947401
   trigger_action: coupon.requested
@@ -2099,6 +2523,8 @@
   workspace_id: 947400
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947402 # fixture: AutomationEnrollingPurchaseVersion
   automation_id: 947402
   trigger_action: purchase.requested
@@ -2109,6 +2535,8 @@
   workspace_id: 947400
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947601 # fixture: AutomationHalcyonPurchaseVersion
   automation_id: 947601
   trigger_action: halcyon_trial
@@ -2118,6 +2546,8 @@
   workspace_id: 99
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947501 # fixture: AutomationDeferringVersion
   automation_id: 947501
   trigger_action: deferring.started
@@ -2127,6 +2557,8 @@
   workspace_id: 947500
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947801 # fixture: AutomationHoldingVersion
   automation_id: 947801
   trigger_action: hold_demo
@@ -2136,6 +2568,8 @@
   workspace_id: 947800
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947901 # fixture: AutomationHistoricWelcomeVersion
   automation_id: 947901
   trigger_action: historic_welcome
@@ -2145,6 +2579,8 @@
   workspace_id: 947900
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947951 # fixture: AutomationArchivingWelcomeVersion
   automation_id: 947951
   trigger_action: archiving_welcome
@@ -2154,6 +2590,8 @@
   workspace_id: 947950
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947981 # fixture: AutomationReviewMessagesLiveVersion
   automation_id: 947981
   trigger_action: review_hosts_messages
@@ -2163,6 +2601,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947991 # fixture: AutomationReviewMessagesDraftVersion
   automation_id: 947981
   trigger_action: review_hosts_messages
@@ -2172,6 +2612,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947982 # fixture: AutomationReviewPublishingLiveVersion
   automation_id: 947982
   trigger_action: review_hosts_publishing
@@ -2181,6 +2623,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947992 # fixture: AutomationReviewPublishingDraftVersion
   automation_id: 947982
   trigger_action: review_hosts_publishing
@@ -2190,6 +2634,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # The Automation versions of the jobs tests (internal/jobs): Acme, JcFlow, JcTrack, JcSms and the Jc Workspaces that hold one scenario each.
 - id: 915000 # fixture: AutomationJbBranchFirstPathVersion
   automation_id: 915000
@@ -2200,6 +2646,8 @@
   workspace_id: 928110
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915001 # fixture: AutomationJbBranchBoughtDuringWaitVersion
   automation_id: 915001
   trigger_action: jb_branch_bought_during_wait
@@ -2209,6 +2657,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915002 # fixture: AutomationJbBranchNestedVersion
   automation_id: 915002
   trigger_action: jb_branch_nested
@@ -2218,6 +2668,8 @@
   workspace_id: 928110
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915003 # fixture: AutomationJbBranchEndsVersion
   automation_id: 915003
   trigger_action: jb_branch_ends
@@ -2227,6 +2679,8 @@
   workspace_id: 928110
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915004 # fixture: AutomationJbBranchRedeliveredVersion
   automation_id: 915004
   trigger_action: jb_branch_redelivered
@@ -2236,6 +2690,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915005 # fixture: AutomationJbBranchGoalVersion
   automation_id: 915005
   trigger_action: jb_branch_goal
@@ -2246,6 +2702,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915006 # fixture: AutomationJbSplitHoldoutVersion
   automation_id: 915006
   trigger_action: jb_split_holdout
@@ -2299,6 +2757,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915011 # fixture: AutomationJbOpenBranchNeverPassedVersion
   automation_id: 915011
   trigger_action: jb_open_branch_never_passed
@@ -2308,6 +2768,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915012 # fixture: AutomationJbWaitOpenVersion
   automation_id: 915012
   trigger_action: jb_wait_open
@@ -2317,6 +2779,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915013 # fixture: AutomationJbWaitOpenTaggedVersion
   automation_id: 915013
   trigger_action: jb_wait_open_tagged
@@ -2326,6 +2790,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915014 # fixture: AutomationJbWaitClickVersion
   automation_id: 915014
   trigger_action: jb_wait_click
@@ -2335,6 +2801,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915015 # fixture: AutomationJbWaitOpenNeverPassedVersion
   automation_id: 915015
   trigger_action: jb_wait_open_never_passed
@@ -2344,6 +2812,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915016 # fixture: AutomationJbAwaitClickThanksVersion
   automation_id: 915016
   trigger_action: jb_await_click_thanks
@@ -2353,6 +2823,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915017 # fixture: AutomationJbAwaitPurchaseVersion
   automation_id: 915017
   trigger_action: jb_await_purchase
@@ -2362,6 +2834,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915018 # fixture: AutomationJbAwaitClickVersion
   automation_id: 915018
   trigger_action: jb_await_click
@@ -2371,6 +2845,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915019 # fixture: AutomationJbEntryAgainVersion
   automation_id: 915019
   trigger_action: jb_entry_again
@@ -2391,6 +2867,8 @@
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915021 # fixture: AutomationJbSmsHelloSeeVersion
   automation_id: 915021
   trigger_action: jb_sms_hello_see
@@ -2400,6 +2878,8 @@
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915029 # fixture: AutomationJbMassiveBranchOnePathVersion
   automation_id: 915029
   trigger_action: jb_massive_branch_one_path
@@ -2409,6 +2889,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915030 # fixture: AutomationJbMassiveBranchLaterPathVersion
   automation_id: 915030
   trigger_action: jb_massive_branch_later_path
@@ -2418,6 +2900,8 @@
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915130 # fixture: AutomationJbExitProbeVersion
   automation_id: 915130
   trigger_action: jb_exit_probe_start
@@ -2428,6 +2912,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 915131 # fixture: AutomationJbAfterExitVersion
   automation_id: 915131
   trigger_action: automation.exited
@@ -2438,6 +2924,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JcClickAgain: the version of the on-a-click Automation again.
 - id: 915140 # fixture: AutomationJbOuroborosOnClickAgainVersion
   automation_id: 915140
@@ -2460,6 +2948,8 @@
   workspace_id: 928010
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JcSms: the versions of its two Automations.
 - id: 928020 # fixture: AutomationJcSmsHelloServiceVersion
   automation_id: 928020
@@ -2470,6 +2960,8 @@
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 928021 # fixture: AutomationJcSmsHiThenTagVersion
   automation_id: 928021
   trigger_action: jc_sms_hi_then_tag
@@ -2479,6 +2971,8 @@
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JcWindowAuto: the version of its Automation.
 - id: 928040 # fixture: AutomationJcWindowAutoHiThenTagVersion
   automation_id: 928040
@@ -2489,6 +2983,8 @@
   workspace_id: 928040
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 928100 # fixture: AutomationJcRingWaitTagRingVersion
   automation_id: 928100
   trigger_action: contact.untagged
@@ -2498,6 +2994,8 @@
   workspace_id: 928100
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # SxCursor: the live versions of its three Automations.
 - id: 944101
   automation_id: 944101
@@ -2508,6 +3006,8 @@
   workspace_id: 944100
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 944102
   automation_id: 944102
   trigger_action: sxcursor_trigger_b
@@ -2517,6 +3017,8 @@
   workspace_id: 944100
   created_at: '{{daysAgo 29}}'
   updated_at: '{{daysAgo 29}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 944103
   automation_id: 944103
   trigger_action: sxcursor_trigger_c
@@ -2526,6 +3028,8 @@
   workspace_id: 944100
   created_at: '{{daysAgo 28}}'
   updated_at: '{{daysAgo 28}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # SxCursor: the draft version of its archived Automation.
 - id: 944104
   automation_id: 944104
@@ -2536,6 +3040,8 @@
   workspace_id: 944100
   created_at: '{{daysAgo 31}}'
   updated_at: '{{daysAgo 8}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # InRazedAll: its automation versions rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 20}}'
@@ -2636,6 +3142,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 938002 # fixture: AutomationOrDatedEarlyVersion
   automation_id: 938002
   trigger_action: ''
@@ -2646,6 +3154,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 938003 # fixture: AutomationOrDatedBirthdayFebVersion
   automation_id: 938003
   trigger_action: ''
@@ -2656,6 +3166,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 938004 # fixture: AutomationOrDatedGapVersion
   automation_id: 938004
   trigger_action: ''
@@ -2666,6 +3178,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 938005 # fixture: AutomationOrDatedTrialEndsVersion
   automation_id: 938005
   trigger_action: ''
@@ -2676,6 +3190,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 938006 # fixture: AutomationOrDatedBirthdaySeptemberVersion
   automation_id: 938006
   trigger_action: ''
@@ -2686,6 +3202,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 938007 # fixture: AutomationOrDatedBirthdayDraftVersion
   automation_id: 938007
   trigger_action: ''
@@ -2696,6 +3214,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Resting: the draft version of AutomationRestingWaitOnlyDraft.
 - id: 938071 # fixture: AutomationRestingWaitOnlyDraftVersion
   automation_id: 938071
@@ -2706,6 +3226,8 @@
   workspace_id: 930500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # OrSms: the draft version of AutomationOrSmsDraft.
 - id: 938082 # fixture: AutomationOrSmsDraftVersion
   automation_id: 938082
@@ -2716,6 +3238,8 @@
   workspace_id: 938080
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Postless: the live version of AutomationPostlessInactive.
 - id: 938072 # fixture: AutomationPostlessInactiveVersion
   automation_id: 938072
@@ -2726,6 +3250,8 @@
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 928210 # fixture: AutomationJcNoTrackOpenBranchVersion
   automation_id: 928210
   trigger_action: jb_open_branch
@@ -2735,6 +3261,8 @@
   workspace_id: 928210
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 928211 # fixture: AutomationJcNoTrackWaitOpenVersion
   automation_id: 928211
   trigger_action: jb_wait_open
@@ -2744,6 +3272,8 @@
   workspace_id: 928210
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 928022 # fixture: AutomationJcSmsHelloAlphaVersion
   automation_id: 928022
   trigger_action: jc_sms_hello_alpha
@@ -2753,6 +3283,8 @@
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 928230 # fixture: AutomationJcCapHiThenTagVersion
   automation_id: 928230
   trigger_action: jc_cap_hi_then_tag
@@ -2762,6 +3294,8 @@
   workspace_id: 928230
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # OrScenarios: the two versions of AutomationWaitsToReportMoved: the Wait for event first, then a minute's wait ahead of it, its Step and path ids unchanged.
 - id: 933500 # fixture: AutomationWaitsToReportMovedVersionOne
   automation_id: 933500
@@ -2773,6 +3307,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 933501 # fixture: AutomationWaitsToReportMovedVersionTwo
   automation_id: 933500
   trigger_action: waits_moved_started
@@ -2783,6 +3319,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Lapsed: the version of AutomationLapsedActiveSecond: the email step of AutomationLapsedActive on a trigger of its own.
 - id: 933552 # fixture: AutomationLapsedActiveSecondVersion
   automation_id: 933552
@@ -2793,6 +3331,8 @@
   workspace_id: 900400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # OrScenarios: the live version of AutomationOrScenariosDisabledDraft, and its draft: an email through the default, a minute's wait and an email through the disabled Integration.
 - id: 933553 # fixture: AutomationOrScenariosDisabledDraftVersion
   automation_id: 933553
@@ -2803,6 +3343,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 933554 # fixture: AutomationOrScenariosDisabledDraftDraftVersion
   automation_id: 933553
   trigger_action: orscenarios_disabled_draft
@@ -2812,6 +3354,8 @@
   workspace_id: 938200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JtHeld: the version of its Automation.
 - id: 919000 # fixture: AutomationJtHeldVersion
   automation_id: 919000
@@ -2822,6 +3366,8 @@
   workspace_id: 919000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # JtAttnHeld: the version of its Automation.
 - id: 919100 # fixture: AutomationJtAttnHeldEmailVersion
@@ -2833,6 +3379,8 @@
   workspace_id: 919100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # JtTelegram: the versions of its Automations.
 - id: 919400 # fixture: AutomationJtTelegramOverLimitVersion
@@ -2844,6 +3392,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919401 # fixture: AutomationJtTelegramCaptionOverLimitVersion
   automation_id: 919401
   trigger_action: jt_telegram_caption_over_limit
@@ -2853,6 +3403,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919402 # fixture: AutomationJtTelegramErasureVersion
   automation_id: 919402
   trigger_action: jt_telegram_erasure
@@ -2862,6 +3414,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919403 # fixture: AutomationJtTelegramThenEmailVersion
   automation_id: 919403
   trigger_action: jt_telegram_then_email
@@ -2871,6 +3425,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919404 # fixture: AutomationJtTelegramFromBVersion
   automation_id: 919404
   trigger_action: jt_telegram_from_b
@@ -2880,6 +3436,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919405 # fixture: AutomationJtTelegramUnsubscribeButtonVersion
   automation_id: 919405
   trigger_action: jt_telegram_unsubscribe_button
@@ -2889,6 +3447,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919406 # fixture: AutomationJtTelegramHelloVersion
   automation_id: 919406
   trigger_action: jt_telegram_hello
@@ -2898,6 +3458,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919407 # fixture: AutomationJtTelegramEscapedVersion
   automation_id: 919407
   trigger_action: jt_telegram_escaped
@@ -2907,6 +3469,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JtTelegram: the versions of those Automations.
 - id: 919410 # fixture: AutomationJtTelegramJobsHelloVersion
   automation_id: 919410
@@ -2917,6 +3481,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919411 # fixture: AutomationJtTelegramJobsHelloAgainVersion
   automation_id: 919411
   trigger_action: jt_job_telegram_hello_again
@@ -2926,6 +3492,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919412 # fixture: AutomationJtTelegramJobsEscapedVersion
   automation_id: 919412
   trigger_action: jt_job_telegram_escaped
@@ -2935,6 +3503,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919413 # fixture: AutomationJtTelegramJobsBetweenEmailsVersion
   automation_id: 919413
   trigger_action: jt_job_telegram_between_emails
@@ -2944,6 +3514,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919414 # fixture: AutomationJtTelegramJobsPhotoVersion
   automation_id: 919414
   trigger_action: jt_job_telegram_photo
@@ -2953,6 +3525,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919415 # fixture: AutomationJtTelegramJobsPreviewOffVersion
   automation_id: 919415
   trigger_action: jt_job_telegram_preview_off
@@ -2962,6 +3536,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919416 # fixture: AutomationJtTelegramJobsUnsubscribeLinkVersion
   automation_id: 919416
   trigger_action: jt_job_telegram_unsubscribe_link
@@ -2971,6 +3547,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919417 # fixture: AutomationJtTelegramJobsWelcomeBackVersion
   automation_id: 919417
   trigger_action: jt_job_telegram_welcome_back
@@ -2980,6 +3558,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919418 # fixture: AutomationJtTelegramJobsStartTagVersion
   automation_id: 919418
   trigger_action: jt_job_telegram_start_tag
@@ -2989,6 +3569,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919419 # fixture: AutomationJtTelegramJobsStartTagJoinVersion
   automation_id: 919419
   trigger_action: jt_job_telegram_start_tag_join
@@ -2998,6 +3580,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919420 # fixture: AutomationJtTelegramJobsNoTagVersion
   automation_id: 919420
   trigger_action: jt_job_telegram_no_tag
@@ -3007,6 +3591,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919421 # fixture: AutomationJtTelegramJobsLinkAndButtonVersion
   automation_id: 919421
   trigger_action: jt_job_telegram_link_and_button
@@ -3016,6 +3602,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919422 # fixture: AutomationJtTelegramJobsSameURLVersion
   automation_id: 919422
   trigger_action: jt_job_telegram_same_url
@@ -3025,6 +3613,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919423 # fixture: AutomationJtTelegramJobsOfferAndStopVersion
   automation_id: 919423
   trigger_action: jt_job_telegram_offer_and_stop
@@ -3034,6 +3624,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 919424 # fixture: AutomationJtTelegramJobsOfferVersion
   automation_id: 919424
   trigger_action: jt_job_telegram_offer
@@ -3043,6 +3635,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Enrolling: the version of AutomationEnrollingPurchaseArrived, the Steps of AutomationEnrollingPurchase under ids of its own.
 - id: 974100 # fixture: AutomationEnrollingPurchaseArrivedVersion
   automation_id: 974100
@@ -3054,6 +3648,8 @@
   workspace_id: 947400
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 913000 # fixture: AutomationJeHeldHelloVersion
   automation_id: 913000
   trigger_action: je_held_hello
@@ -3063,6 +3659,8 @@
   workspace_id: 913000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 913010 # fixture: AutomationJeInboxHiVersion
   automation_id: 913010
   trigger_action: je_inbox_hi
@@ -3072,6 +3670,8 @@
   workspace_id: 913010
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 913020 # fixture: AutomationJeDatedEmptyVersion
   automation_id: 913020
   trigger_action: je_dated_empty
@@ -3081,6 +3681,8 @@
   workspace_id: 913020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 913030 # fixture: AutomationJeNewYorkWaitUntilDateVersion
   automation_id: 913030
   trigger_action: je_new_york_wait_until_date
@@ -3090,6 +3692,8 @@
   workspace_id: 913030
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 913031 # fixture: AutomationJeNewYorkWaitUntilBirthdayVersion
   automation_id: 913031
   trigger_action: je_new_york_wait_until_birthday
@@ -3099,6 +3703,8 @@
   workspace_id: 913030
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 913040 # fixture: AutomationJeBerlinWaitUntilVersion
   automation_id: 913040
   trigger_action: je_berlin_wait_until
@@ -3109,6 +3715,8 @@
   workspace_id: 913040
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JeDated: the version of the once Split Automation.
 - id: 913021 # fixture: AutomationJeDatedOnceSplitVersion
   automation_id: 913021
@@ -3120,6 +3728,8 @@
   workspace_id: 913020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JtTelegram: the live versions of the two Automations above.
 - id: 911000 # fixture: AutomationJtTelegramOnReceivedVersion
   automation_id: 911000
@@ -3130,6 +3740,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 911001 # fixture: AutomationJtTelegramOnClickedVersion
   automation_id: 911001
   trigger_action: telegram.clicked
@@ -3139,6 +3751,8 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 913050 # fixture: AutomationHoldDemoEnrolledVersion
   automation_id: 913050
   trigger_action: hold_demo_enrolled
@@ -3148,6 +3762,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # JlWaitUntil: the version of AutomationJlWaitUntil.
 - id: 922000 # fixture: AutomationJlWaitUntilVersion
@@ -3160,6 +3776,8 @@
   workspace_id: 922000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # JlWithdrawal: the version of AutomationJlAwaitClick.
 - id: 922010 # fixture: AutomationJlAwaitClickVersion
@@ -3171,6 +3789,8 @@
   workspace_id: 922010
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 922101 # fixture: AutomationJlTgBobThenEmailVersion
   automation_id: 922101
@@ -3181,6 +3801,8 @@
   workspace_id: 922101
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 922102 # fixture: AutomationJlTgBobUnsubscribeButtonVersion
   automation_id: 922102
   trigger_action: jl_tg_unsubscribe_button
@@ -3190,6 +3812,8 @@
   workspace_id: 922101
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 922103 # fixture: AutomationJlTgBobHelloVersion
   automation_id: 922103
   trigger_action: jl_tg_hello
@@ -3199,6 +3823,8 @@
   workspace_id: 922101
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 922110 # fixture: AutomationJlTgBothBotsFromBVersion
   automation_id: 922110
   trigger_action: jl_tg_from_b
@@ -3208,6 +3834,8 @@
   workspace_id: 922110
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 922130 # fixture: AutomationJlTgTwoChatsHelloVersion
   automation_id: 922130
   trigger_action: jl_tg_hello
@@ -3217,6 +3845,8 @@
   workspace_id: 922130
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 922140 # fixture: AutomationJlTgVisitorWelcomeBackVersion
   automation_id: 922140
   trigger_action: jl_tg_welcome_back
@@ -3226,6 +3856,8 @@
   workspace_id: 922140
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 922141 # fixture: AutomationJlTgVisitorHelloVersion
   automation_id: 922141
   trigger_action: jl_tg_hello
@@ -3235,6 +3867,8 @@
   workspace_id: 922140
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # TimedConsent: the draft of its Welcome Automation.
 - id: 995070
   automation_id: 995070
@@ -3245,6 +3879,8 @@
   workspace_id: 995030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
 # (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
 # hours before, unless said otherwise).
@@ -3257,6 +3893,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996101 # fixture: AutomationCartwheelCartOneUntrackedVersion
   automation_id: 996101
   trigger_action: 'cart_abandoned_one'
@@ -3266,6 +3904,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996102 # fixture: AutomationCartwheelCartUntrackedVersion
   automation_id: 996102
   trigger_action: 'cart_abandoned_untracked'
@@ -3275,6 +3915,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996103 # fixture: AutomationCartwheelCartTwoOrdersVersion
   automation_id: 996103
   trigger_action: 'cart_abandoned_two'
@@ -3284,6 +3926,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996104 # fixture: AutomationCartwheelCartRevisedVersion1
   automation_id: 996104
   trigger_action: 'cart_abandoned_revised'
@@ -3293,6 +3937,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996105 # fixture: AutomationCartwheelCartRevisedVersion2
   automation_id: 996104
   trigger_action: 'cart_abandoned_revised'
@@ -3302,6 +3948,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996106 # fixture: AutomationCartwheelCartLastWeekVersion
   automation_id: 996105
   trigger_action: 'cart_abandoned_last_week'
@@ -3311,6 +3959,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996107 # fixture: AutomationCartwheelCartTodayVersion
   automation_id: 996106
   trigger_action: 'cart_abandoned_today'
@@ -3320,6 +3970,8 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 996108 # fixture: AutomationCartwheelBareCartVersion
   automation_id: 996107
   trigger_action: 'cart_abandoned'
@@ -3329,6 +3981,8 @@
   workspace_id: 996101
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 998000 # fixture: AutomationCapEmail1WelcomeVersion
   automation_id: 998000
   trigger_action: signed_up
@@ -3338,6 +3992,8 @@
   workspace_id: 998000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 998010 # fixture: AutomationCapEmail3WelcomeVersion
   automation_id: 998010
   trigger_action: signed_up
@@ -3347,6 +4003,8 @@
   workspace_id: 998010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 998300
   automation_id: 998300
   trigger_action: quahog_hook_998300
@@ -3356,6 +4014,8 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Enrolling: the versions of AutomationEnrollingCoupon's twins, the same two Steps.
 - id: 1000100
   automation_id: 1000100
@@ -3367,6 +4027,8 @@
   workspace_id: 947400
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 1000101
   automation_id: 1000101
   trigger_action: coupon.injected
@@ -3377,6 +4039,8 @@
   workspace_id: 947400
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 # Copies of the Jobs greeting and single email Automations that no Event triggers and no test enrolls through, whose
 # Enrollments below stand on their first step, for the job tests that need a stepping Enrollment as a precondition.
@@ -3389,6 +4053,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 
 - id: 1010001 # fixture: AutomationJobsSingleEmailBobVersion
   automation_id: 1010001
@@ -3399,6 +4065,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # A copy of the pinned 50/50 Split Automation whose second version keeps the Split and its path ids at 97/3: version 1 began Alice's
 # Enrollment and version 2 Bob's, both down the variant path (TestASplitPathKeptAcrossVersionsKeepsItsFigures).
 - id: 1010002 # fixture: AutomationJbSplitKeptVersionOne
@@ -3432,6 +4100,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 90}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # AutomationTcSingleEmail's version.
 - id: 1020000 # fixture: AutomationTcSingleEmailVersion
   automation_id: 1020000
@@ -3442,6 +4112,8 @@
   workspace_id: 1020000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # AutomationPgRecovery's version: AutomationPaymentRecoveryVersion's definition in a Workspace of its own.
 - id: 1020001 # fixture: AutomationPgRecoveryVersion
   automation_id: 1020001
@@ -3454,6 +4126,8 @@
   workspace_id: 1020002
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # AutomationTcWaitFirst's version: AutomationJobsWaitFirstVersion's steps.
 - id: 1020002 # fixture: AutomationTcWaitFirstVersion
   automation_id: 1020002
@@ -3464,6 +4138,8 @@
   workspace_id: 1020000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # AutomationJobsHttpWait's version.
 - id: 1030000 # fixture: AutomationJobsHttpWaitVersion
   automation_id: 1030000
@@ -3474,6 +4150,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # EmporiumWithdrawn: the version of its Automation (orderrecording attribution_test.go).
 - id: 1040000 # fixture: AutomationEmporiumWithdrawnVersion
   automation_id: 1040000
@@ -3484,6 +4162,8 @@
   workspace_id: 1040000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JeNewYork: the Wait until of AutomationJeNewYorkWaitUntilDateVersion alone, for AutomationJeNewYorkWaitUntilReport.
 - id: 1080001 # fixture: AutomationJeNewYorkWaitUntilReportVersion
   automation_id: 1080001
@@ -3494,6 +4174,8 @@
   workspace_id: 913030
   created_at: '2027-01-05 17:00:00+00'
   updated_at: '2027-01-05 17:00:00+00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # OrDatedDecided: the live version of AutomationOrDatedDecided.
 - id: 1100010 # fixture: AutomationOrDatedDecidedVersion
   automation_id: 1100010
@@ -3505,6 +4187,8 @@
   workspace_id: 938001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # JeDated: the live version of AutomationJeDatedYearlySplit: the Steps of AutomationJbSplitFiftyFiftyVersion under a yearly birthday Trigger.
 - id: 1100060 # fixture: AutomationJeDatedYearlySplitVersion
   automation_id: 1100060
@@ -3516,6 +4200,8 @@
   workspace_id: 913020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 1101100 # fixture: AutomationJeGreetingDraftedVersion
   automation_id: 1101100
   trigger_action: job_greeting_drafted
@@ -3525,6 +4211,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 1101101 # fixture: AutomationJeGreetingDraftedDraftVersion
   automation_id: 1101100
   trigger_action: job_drafted_new
@@ -3534,6 +4222,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Reseal: the live version of AutomationReseal and the draft that followed it.
 - id: 1130000 # fixture: AutomationResealVersion
   automation_id: 1130000
@@ -3544,6 +4234,8 @@
   workspace_id: 1130000
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 1130001 # fixture: AutomationResealDraftVersion
   automation_id: 1130000
   trigger_action: reseal_two_versions
@@ -3553,3 +4245,5 @@
   workspace_id: 1130000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  entry_policy: once
+  cooldown_seconds: 3600

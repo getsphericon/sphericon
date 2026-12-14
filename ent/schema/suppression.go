@@ -42,8 +42,7 @@ func (Suppression) Fields() []ent.Field {
 		// The channel this suppression applies to: email, telegram, or sms (a number the provider
 		// reports reaches no handset, or a manual one).
 		field.Enum("channel").
-			GoType(channels.Channel("")).
-			Default("email"),
+			GoType(channels.Channel("")),
 		// Normalized (lower-cased) channel-specific destination address. On sms the number in
 		// E.164, which becomes its hash (phone.Hash) when the Contact whose phone it was is erased
 		// (ADR 0021).
@@ -52,8 +51,7 @@ func (Suppression) Fields() []ent.Field {
 		// Why the destination is suppressed. Unsubscribe is NOT a suppression
 		// reason — it lives in the separate, toggleable Unsubscribe entity.
 		field.Enum("reason").
-			Values("bounce", "soft_bounce_run", "complaint", "manual").
-			Default("manual"),
+			Values("bounce", "soft_bounce_run", "complaint", "manual"),
 		// The contact this destination belongs to, when known (a bounce/complaint
 		// may arrive for a destination with no contact). Display only. Nullable. An active
 		// Suppression outlives the Contact and keeps refusing the destination (ON DELETE SET

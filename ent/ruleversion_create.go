@@ -78,14 +78,6 @@ func (_c *RuleVersionCreate) SetPublicationState(v ruleversion.PublicationState)
 	return _c
 }
 
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_c *RuleVersionCreate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionCreate {
-	if v != nil {
-		_c.SetPublicationState(*v)
-	}
-	return _c
-}
-
 // SetCondition sets the "condition" field.
 func (_c *RuleVersionCreate) SetCondition(v conditiontree.Rule) *RuleVersionCreate {
 	_c.mutation.SetCondition(v)
@@ -194,10 +186,6 @@ func (_c *RuleVersionCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := ruleversion.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.PublicationState(); !ok {
-		v := ruleversion.DefaultPublicationState
-		_c.mutation.SetPublicationState(v)
 	}
 	if _, ok := _c.mutation.Condition(); !ok {
 		v := ruleversion.DefaultCondition

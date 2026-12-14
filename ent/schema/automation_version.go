@@ -8,7 +8,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -89,13 +88,11 @@ func (AutomationVersion) Fields() []ent.Field {
 		// an Enrollment would begin on decides, for every way in.
 		field.Enum("entry_policy").
 			Values("once", "again").
-			Default("once").
 			Annotations(Authored{}),
 		// The least time in seconds from the beginning of a Contact's previous Enrollment in the
-		// Automation to the next under `again`: at least an hour. Its default is the contract's
-		// default cooldown in hours (bounds.TriggerCooldownHours), in seconds.
+		// Automation to the next under `again`: at least an hour. A write that names none stores
+		// the contract's default cooldown (bounds.TriggerCooldownHoursDefault), in seconds.
 		field.Int("cooldown_seconds").
-			Default(bounds.TriggerCooldownHoursDefault * 3600).
 			Annotations(Authored{}),
 		// The Enrollment key of the Event Trigger (ADR 0165): the name of a property of the
 		// triggering Event (`order_id`) by whose value a Contact may have several active

@@ -37,7 +37,7 @@ func TestAMessageThatNamesNoChannelIsRefused(t *testing.T) {
 
 	// test writes: the creation without a Channel is the operation under test
 	err := env.Unscoped.OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
-		SetIdempotencyKey("tx:no-channel").SetDestination("a@example.com").Exec(t.Context())
+		SetDeliveryState(outboundmessage.DeliveryStatePending).SetIdempotencyKey("tx:no-channel").SetDestination("a@example.com").Exec(t.Context())
 
 	require.Error(t, err)
 	assert.False(t, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:no-channel")).ExistX(t.Context()))

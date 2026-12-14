@@ -423,7 +423,7 @@ func TestClaimErrors(t *testing.T) {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
 				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
-					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
+					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetDeliveryState(outboundmessage.DeliveryStatePending).SetClaimedAt(time.Now()).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
 			return next.Mutate(ctx, m)
@@ -441,7 +441,7 @@ func TestClaimErrors(t *testing.T) {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
 				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
-					SetIdempotencyKey("tx:race").SetDestination("a@example.com").
+					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetDeliveryState(outboundmessage.DeliveryStatePending).
 					SetClaimedAt(time.Now().Add(-time.Hour)).SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}

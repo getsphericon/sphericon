@@ -44,8 +44,7 @@ func (InstanceState) Fields() []ent.Field {
 		// TelemetryEnabled is the Owner's in-app choice, on until they switch it off
 		// (ADR 0032). The environment can override it (see internal/instancestates).
 		field.Bool("telemetry_enabled").
-			Annotations(Attribute(reasonSetting)).
-			Default(true),
+			Annotations(Attribute(reasonSetting)),
 		// NoticeAcknowledgedAt is when an Owner acknowledged the one-time notice.
 		field.Time("notice_acknowledged_at").
 			Annotations(Latch()).

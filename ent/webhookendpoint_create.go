@@ -90,14 +90,6 @@ func (_c *WebhookEndpointCreate) SetAPIVersion(v apiversion.Version) *WebhookEnd
 	return _c
 }
 
-// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
-func (_c *WebhookEndpointCreate) SetNillableAPIVersion(v *apiversion.Version) *WebhookEndpointCreate {
-	if v != nil {
-		_c.SetAPIVersion(*v)
-	}
-	return _c
-}
-
 // SetEventTypes sets the "event_types" field.
 func (_c *WebhookEndpointCreate) SetEventTypes(v []string) *WebhookEndpointCreate {
 	_c.mutation.SetEventTypes(v)
@@ -237,10 +229,6 @@ func (_c *WebhookEndpointCreate) defaults() {
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := webhookendpoint.DefaultRevision()
 		_c.mutation.SetRevision(v)
-	}
-	if _, ok := _c.mutation.APIVersion(); !ok {
-		v := webhookendpoint.DefaultAPIVersion
-		_c.mutation.SetAPIVersion(v)
 	}
 }
 

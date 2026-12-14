@@ -108,9 +108,10 @@ or `AGENTS.md`.
    that dies with it). A reference without a key is allowed only for a tombstone or a snapshot, with
    the reason written at the field.
    A column default (ent's `Default`, `entsql.Default`) is only a value every new row starts with
-   whoever writes it and why: a counter's `0`, an empty list or text, the moment of the insert. A
-   value that means something (an initial state, a channel, a version, a period, a flag that turns
-   behavior on) is set by the domain module's create in Go, never by a default.
+   whoever writes it and why: a counter's `0` (or `1` where it counts from one), an empty list or
+   text, the moment of the insert. A value that means something (an initial state, a channel, a
+   version, a period, a flag that turns behavior on) is set by the domain module's create in Go,
+   never by a default.
    A violation is read by its class (ADR 0106). The owner of a table declares each of its unique
    constraints, by exact name, beside the writes: a refusal (its exported `Conflict` sentinel) or a
    fault with the reason no client can break it (`db.Declare`, `db.Refusal`, `db.Fault`). A write

@@ -113,6 +113,8 @@ func TestTheDatabaseRefusesASecondLiveVersionOrDraft(t *testing.T) {
 				SetVersion(99).
 				SetSteps(live.Steps).
 				SetTriggerAction(live.TriggerAction).
+				SetEntryPolicy(live.EntryPolicy).
+				SetCooldownSeconds(live.CooldownSeconds).
 				SetPublicationState(tc.state).
 				Exec(ctx)
 
@@ -136,6 +138,8 @@ func TestTheDatabaseKeepsAnyNumberOfSupersededVersions(t *testing.T) {
 			SetVersion(number).
 			SetSteps(live.Steps).
 			SetTriggerAction(live.TriggerAction).
+			SetEntryPolicy(live.EntryPolicy).
+			SetCooldownSeconds(live.CooldownSeconds).
 			SetPublicationState(automationversion.PublicationStateSuperseded).
 			Exec(ctx))
 	}

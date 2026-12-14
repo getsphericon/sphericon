@@ -79,6 +79,8 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 		}
 		fromEmail = &from
 	}
+	// An email Broadcast reads neither link setting: both stay on, as a Telegram or SMS draft starts.
+	q.SetLinkPreview(true).SetLinkTracking(true)
 	q.SetSubject(lo.FromPtr(c.Subject)).
 		SetPreviewText(c.PreviewText).
 		SetStyle(&style).
@@ -197,7 +199,7 @@ func (c TelegramContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped
 		q.SetImageURL(image)
 	}
 	q.SetButtons(lo.FromPtr(c.Buttons))
-	q.SetLinkPreview(lo.FromPtrOr(c.LinkPreview, true))
+	q.SetLinkPreview(lo.FromPtrOr(c.LinkPreview, true)).SetLinkTracking(true) // a Telegram Broadcast reads no link tracking
 	if label := strings.TrimSpace(lo.FromPtr(c.UnsubscribeButton)); label != "" {
 		q.SetUnsubscribeButton(label)
 	}
@@ -258,7 +260,7 @@ func (c SMSContentInput) create(ctx context.Context, m *Module, s *ent.Scoped, q
 			return err
 		}
 	}
-	q.SetText(lo.FromPtr(c.Text)).SetLinkTracking(tracked)
+	q.SetText(lo.FromPtr(c.Text)).SetLinkTracking(tracked).SetLinkPreview(true) // an SMS Broadcast reads no link preview
 	return nil
 }
 

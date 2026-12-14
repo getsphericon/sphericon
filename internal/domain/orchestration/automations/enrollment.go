@@ -339,6 +339,7 @@ func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveSh
 		SetVersionID(a.row.LiveVersion().ID).
 		SetContactID(begun.ContactID).
 		SetOrdinal(ordinal).
+		SetProgressState(automationrun.ProgressStateActive).
 		SetBeganAt(o.OccurredAt).
 		SetChain(begun.Chain).
 		SetNillableKeyValue(o.KeyValue).

@@ -66,7 +66,7 @@ func TestACreatedHostIsLoggedOnlyWhenItIsAlreadyVerified(t *testing.T) {
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the create of a host not yet verified is the change the hook logs nothing for
 		return tx.Scoped(fixtures.KramericaID).TrackingDomain().Create().
-			SetHost("new-pending.kramerica.test").SetRotationState(trackingdomain.RotationStateCurrent).SetOwnershipToken("pending-token").Exec(t.Context())
+			SetHost("new-pending.kramerica.test").SetServingState(trackingdomain.ServingStatePending).SetRotationState(trackingdomain.RotationStateCurrent).SetOwnershipToken("pending-token").Exec(t.Context())
 	})
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the create of a host already DNS verified is the change the hook logs as verified

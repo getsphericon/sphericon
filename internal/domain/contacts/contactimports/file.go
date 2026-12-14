@@ -69,6 +69,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (Vie
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		imp, err = ts.ContactImport().Create().
 			SetMembershipID(in.MembershipID).
+			SetProgressState(contactimport.ProgressStateUploaded).
 			SetMemberName(ms.Edges.User.Name).
 			SetDelimiter(facts.Delimiter).
 			SetHeader(facts.Header).

@@ -596,8 +596,6 @@ type Inputs interface {
 	// goverter:enum:map SiteAnalyticsRange30d Window30Days
 	// goverter:enum:map SiteAnalyticsRange90d Window90Days
 	AnalyticsWindow(source siteapi.SiteAnalyticsRange) analyticsreport.Window
-	// ent's EntryPolicy has a Default constant of the same value as EntryPolicyOnce, so the
-	// members match by name, as the contract and ent name them alike.
 	EntryPolicy(source siteapi.EntryPolicy) automationversion.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrence(source siteapi.DateRecurrence) localcalendar.Recurrence
@@ -612,7 +610,7 @@ type Inputs interface {
 	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
 	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
 	AutomationReportPeriod(source siteapi.AutomationReportPeriod) automations.ReportPeriod
-	// ent's SendState has a Default constant beside SendStateDraft, so every member is mapped.
+	// The contract names a send state BroadcastSendState<Member>, ent SendState<Member>: each member is mapped.
 	// goverter:enum:map BroadcastSendStateDraft SendStateDraft
 	// goverter:enum:map BroadcastSendStateScheduled SendStateScheduled
 	// goverter:enum:map BroadcastSendStateSending SendStateSending

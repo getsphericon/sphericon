@@ -101,8 +101,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		// resent, counted by every cap as sent is.
 		field.Enum("delivery_state").
 			Annotations(Machine()).
-			Values("pending", "sent", "skipped", "failed", "unconfirmed").
-			Default("pending"),
+			Values("pending", "sent", "skipped", "failed", "unconfirmed"),
 		// Why a skipped message was skipped: set on every skipped message and on no other.
 		// The reasons are skipreason's, the one closed list
 		// (ADR 0178).

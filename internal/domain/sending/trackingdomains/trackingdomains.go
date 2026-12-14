@@ -368,7 +368,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 			if err := rotationMachine(ts, existing).FireCtx(ctx, rotation); err != nil {
 				return err
 			}
-		} else if err := ts.TrackingDomain().Create().SetHost(host).SetRotationState(rotation).SetOwnershipToken(newOwnershipToken()).Exec(ctx); err != nil {
+		} else if err := ts.TrackingDomain().Create().SetHost(host).SetServingState(trackingdomain.ServingStatePending).SetRotationState(rotation).SetOwnershipToken(newOwnershipToken()).Exec(ctx); err != nil {
 			return err
 		}
 		row, err = ts.TrackingDomain().Query().Where(trackingdomain.Host(host)).Only(ctx)

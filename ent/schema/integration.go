@@ -74,8 +74,7 @@ func (Integration) Fields() []ent.Field {
 				Reason: "a hook's address names one Integration for ever: a key a discarded Integration held is never served again",
 			}),
 		field.Bool("enabled").
-			Annotations(Attribute(reasonSetting)).
-			Default(true),
+			Annotations(Attribute(reasonSetting)),
 		field.Bool("is_default").
 			Annotations(Attribute(reasonSetting), GivenUpOnDiscard{}).
 			Default(false),

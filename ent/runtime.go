@@ -117,7 +117,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
-	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -160,8 +159,6 @@ func init() {
 	apitoken.DefaultScopes = apitokenDescScopes.Default.([]string)
 	// apitokenDescAPIVersion is the schema descriptor for api_version field.
 	apitokenDescAPIVersion := apitokenFields[5].Descriptor()
-	// apitoken.DefaultAPIVersion holds the default value on creation for the api_version field.
-	apitoken.DefaultAPIVersion = apiversion.Version(apitokenDescAPIVersion.Default.(string))
 	// apitoken.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	apitoken.APIVersionValidator = apitokenDescAPIVersion.Validators[0].(func(string) error)
 	attentionbaselineMixin := schema.AttentionBaseline{}.Mixin()
@@ -259,8 +256,6 @@ func init() {
 	automationMixin := schema.Automation{}.Mixin()
 	automationMixinFields0 := automationMixin[0].Fields()
 	_ = automationMixinFields0
-	automationMixinFields3 := automationMixin[3].Fields()
-	_ = automationMixinFields3
 	automationMixinFields4 := automationMixin[4].Fields()
 	_ = automationMixinFields4
 	automationFields := schema.Automation{}.Fields()
@@ -393,10 +388,6 @@ func init() {
 	automationversionDescExits := automationversionFields[5].Descriptor()
 	// automationversion.DefaultExits holds the default value on creation for the exits field.
 	automationversion.DefaultExits = automationversionDescExits.Default.([]eventmatcher.Matcher)
-	// automationversionDescCooldownSeconds is the schema descriptor for cooldown_seconds field.
-	automationversionDescCooldownSeconds := automationversionFields[8].Descriptor()
-	// automationversion.DefaultCooldownSeconds holds the default value on creation for the cooldown_seconds field.
-	automationversion.DefaultCooldownSeconds = automationversionDescCooldownSeconds.Default.(int)
 	bindingMixin := schema.Binding{}.Mixin()
 	bindingMixinFields0 := bindingMixin[0].Fields()
 	_ = bindingMixinFields0
@@ -478,14 +469,6 @@ func init() {
 	broadcastDescName := broadcastFields[1].Descriptor()
 	// broadcast.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	broadcast.NameValidator = broadcastDescName.Validators[0].(func(string) error)
-	// broadcastDescLinkPreview is the schema descriptor for link_preview field.
-	broadcastDescLinkPreview := broadcastFields[11].Descriptor()
-	// broadcast.DefaultLinkPreview holds the default value on creation for the link_preview field.
-	broadcast.DefaultLinkPreview = broadcastDescLinkPreview.Default.(bool)
-	// broadcastDescLinkTracking is the schema descriptor for link_tracking field.
-	broadcastDescLinkTracking := broadcastFields[13].Descriptor()
-	// broadcast.DefaultLinkTracking holds the default value on creation for the link_tracking field.
-	broadcast.DefaultLinkTracking = broadcastDescLinkTracking.Default.(bool)
 	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()
 	broadcastauthorMixinFields0 := broadcastauthorMixin[0].Fields()
 	_ = broadcastauthorMixinFields0
@@ -1262,10 +1245,6 @@ func init() {
 	instancestateDescInstanceID := instancestateFields[2].Descriptor()
 	// instancestate.DefaultInstanceID holds the default value on creation for the instance_id field.
 	instancestate.DefaultInstanceID = instancestateDescInstanceID.Default.(func() string)
-	// instancestateDescTelemetryEnabled is the schema descriptor for telemetry_enabled field.
-	instancestateDescTelemetryEnabled := instancestateFields[3].Descriptor()
-	// instancestate.DefaultTelemetryEnabled holds the default value on creation for the telemetry_enabled field.
-	instancestate.DefaultTelemetryEnabled = instancestateDescTelemetryEnabled.Default.(bool)
 	integrationMixin := schema.Integration{}.Mixin()
 	integrationMixinFields0 := integrationMixin[0].Fields()
 	_ = integrationMixinFields0
@@ -1301,10 +1280,6 @@ func init() {
 	integrationDescIngestKey := integrationFields[7].Descriptor()
 	// integration.IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	integration.IngestKeyValidator = integrationDescIngestKey.Validators[0].(func(string) error)
-	// integrationDescEnabled is the schema descriptor for enabled field.
-	integrationDescEnabled := integrationFields[8].Descriptor()
-	// integration.DefaultEnabled holds the default value on creation for the enabled field.
-	integration.DefaultEnabled = integrationDescEnabled.Default.(bool)
 	// integrationDescIsDefault is the schema descriptor for is_default field.
 	integrationDescIsDefault := integrationFields[9].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
@@ -1857,8 +1832,6 @@ func init() {
 	ruleMixin := schema.Rule{}.Mixin()
 	ruleMixinFields0 := ruleMixin[0].Fields()
 	_ = ruleMixinFields0
-	ruleMixinFields3 := ruleMixin[3].Fields()
-	_ = ruleMixinFields3
 	ruleMixinFields4 := ruleMixin[4].Fields()
 	_ = ruleMixinFields4
 	ruleFields := schema.Rule{}.Fields()
@@ -2671,8 +2644,6 @@ func init() {
 	webhookendpoint.URLValidator = webhookendpointDescURL.Validators[0].(func(string) error)
 	// webhookendpointDescAPIVersion is the schema descriptor for api_version field.
 	webhookendpointDescAPIVersion := webhookendpointFields[3].Descriptor()
-	// webhookendpoint.DefaultAPIVersion holds the default value on creation for the api_version field.
-	webhookendpoint.DefaultAPIVersion = apiversion.Version(webhookendpointDescAPIVersion.Default.(string))
 	// webhookendpoint.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	webhookendpoint.APIVersionValidator = webhookendpointDescAPIVersion.Validators[0].(func(string) error)
 	// webhookendpointDescHealthGeneration is the schema descriptor for health_generation field.
@@ -2787,8 +2758,6 @@ func init() {
 	workspace.ReportingCurrencyValidator = workspaceDescReportingCurrency.Validators[0].(func(string) error)
 	// workspaceDescAttributionWindowDays is the schema descriptor for attribution_window_days field.
 	workspaceDescAttributionWindowDays := workspaceFields[20].Descriptor()
-	// workspace.DefaultAttributionWindowDays holds the default value on creation for the attribution_window_days field.
-	workspace.DefaultAttributionWindowDays = workspaceDescAttributionWindowDays.Default.(int)
 	// workspace.AttributionWindowDaysValidator is a validator for the "attribution_window_days" field. It is called by the builders before save.
 	workspace.AttributionWindowDaysValidator = workspaceDescAttributionWindowDays.Validators[0].(func(int) error)
 	// workspaceDescSendCap is the schema descriptor for send_cap field.

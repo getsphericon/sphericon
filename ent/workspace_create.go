@@ -386,14 +386,6 @@ func (_c *WorkspaceCreate) SetEngagementTrackingDefault(v workspace.EngagementTr
 	return _c
 }
 
-// SetNillableEngagementTrackingDefault sets the "engagement_tracking_default" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableEngagementTrackingDefault(v *workspace.EngagementTrackingDefault) *WorkspaceCreate {
-	if v != nil {
-		_c.SetEngagementTrackingDefault(*v)
-	}
-	return _c
-}
-
 // SetReportingCurrency sets the "reporting_currency" field.
 func (_c *WorkspaceCreate) SetReportingCurrency(v string) *WorkspaceCreate {
 	_c.mutation.SetReportingCurrency(v)
@@ -411,14 +403,6 @@ func (_c *WorkspaceCreate) SetNillableReportingCurrency(v *string) *WorkspaceCre
 // SetAttributionWindowDays sets the "attribution_window_days" field.
 func (_c *WorkspaceCreate) SetAttributionWindowDays(v int) *WorkspaceCreate {
 	_c.mutation.SetAttributionWindowDays(v)
-	return _c
-}
-
-// SetNillableAttributionWindowDays sets the "attribution_window_days" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableAttributionWindowDays(v *int) *WorkspaceCreate {
-	if v != nil {
-		_c.SetAttributionWindowDays(*v)
-	}
 	return _c
 }
 
@@ -1857,14 +1841,6 @@ func (_c *WorkspaceCreate) defaults() {
 	if _, ok := _c.mutation.RequireConfirmedOptIn(); !ok {
 		v := workspace.DefaultRequireConfirmedOptIn
 		_c.mutation.SetRequireConfirmedOptIn(v)
-	}
-	if _, ok := _c.mutation.EngagementTrackingDefault(); !ok {
-		v := workspace.DefaultEngagementTrackingDefault
-		_c.mutation.SetEngagementTrackingDefault(v)
-	}
-	if _, ok := _c.mutation.AttributionWindowDays(); !ok {
-		v := workspace.DefaultAttributionWindowDays
-		_c.mutation.SetAttributionWindowDays(v)
 	}
 	if _, ok := _c.mutation.DomainJoinEnabled(); !ok {
 		v := workspace.DefaultDomainJoinEnabled

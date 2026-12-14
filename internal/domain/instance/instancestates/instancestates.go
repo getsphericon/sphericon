@@ -202,7 +202,7 @@ func (m *Module) Ensure(ctx context.Context) (*ent.InstanceState, error) {
 }
 
 func ensureRow(ctx context.Context, unscoped *ent.Unscoped) (*ent.InstanceState, error) {
-	err := unscoped.InstanceState.Create().SetID(stateID).OnConflictColumns(instancestate.FieldID).DoNothing().Exec(ctx)
+	err := unscoped.InstanceState.Create().SetID(stateID).SetTelemetryEnabled(true).OnConflictColumns(instancestate.FieldID).DoNothing().Exec(ctx)
 	_, err = db.Inserted(err)
 	if err != nil {
 		return nil, err

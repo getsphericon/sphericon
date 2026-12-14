@@ -55,8 +55,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// did what the Automation was for (its goal event) before the steps ran out.
 		field.Enum("progress_state").
 			Annotations(Machine()).
-			Values("active", "completed", "failed", "exited", "goal_reached").
-			Default("active"),
+			Values("active", "completed", "failed", "exited", "goal_reached"),
 		// When the Enrollment began (#751): the occurred_at of the Event that triggered it, or of
 		// the Event a Rule fired on when a Rule's Action enrolled. An exit or goal Event ends it
 		// only when it occurred at this moment or later, so loaded or late history does not.

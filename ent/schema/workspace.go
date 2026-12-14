@@ -105,7 +105,6 @@ func (Workspace) Fields() []ent.Field {
 		// A turn to `dont_track` queues the withdrawal by the default, in the edit's transaction.
 		field.Enum("engagement_tracking_default").
 			Values("track", "dont_track").
-			Default("track").
 			Annotations(Attribute("a setting its owner edits, on the Workspace's revision; the withdrawal a turn to dont_track " +
 				"queues in the same transaction is idempotent and bound to the moment of the turn, so a repeated or reverted turn needs no compare-and-swap")),
 		// The Reporting currency (ADR 0064): the ISO 4217 code every revenue figure is in. NULL until
@@ -116,7 +115,6 @@ func (Workspace) Fields() []ent.Field {
 			NotEmpty(),
 		// The Attribution window (ADR 0064) in whole days; its bounds are declared in the contract.
 		field.Int("attribution_window_days").
-			Default(5).
 			Positive(),
 		// The Send cap (ADR 0067): the most messages the Workspace may send per rolling 24 hours,
 		// across all its Integrations, as a Staff member set it. NULL: no Send cap. It applies only

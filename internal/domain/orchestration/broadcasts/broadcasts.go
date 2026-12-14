@@ -488,6 +488,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		q := ts.Broadcast().Create().
 			SetChannel(channel).
 			SetName(name).
+			SetSendState(broadcast.SendStateDraft).
 			SetNillableSegmentID(f.SegmentID).
 			SetNillableIntegrationID(f.IntegrationID)
 		if err := f.Content.create(ctx, m, ts, q); err != nil {

@@ -156,14 +156,6 @@ func (_c *IntegrationCreate) SetEnabled(v bool) *IntegrationCreate {
 	return _c
 }
 
-// SetNillableEnabled sets the "enabled" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableEnabled(v *bool) *IntegrationCreate {
-	if v != nil {
-		_c.SetEnabled(*v)
-	}
-	return _c
-}
-
 // SetIsDefault sets the "is_default" field.
 func (_c *IntegrationCreate) SetIsDefault(v bool) *IntegrationCreate {
 	_c.mutation.SetIsDefault(v)
@@ -376,10 +368,6 @@ func (_c *IntegrationCreate) defaults() {
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := integration.DefaultRevision()
 		_c.mutation.SetRevision(v)
-	}
-	if _, ok := _c.mutation.Enabled(); !ok {
-		v := integration.DefaultEnabled
-		_c.mutation.SetEnabled(v)
 	}
 	if _, ok := _c.mutation.IsDefault(); !ok {
 		v := integration.DefaultIsDefault
