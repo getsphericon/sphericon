@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -431,14 +432,14 @@ func consentIn(c Inputs, o externalapi.OptImportedConsentEvidence) *confirmation
 }
 
 // sendingSourceIn is the Sending source a request names, the zero Source when it names none (the
-// Channel's default), or sendingsource.ErrInvalid for an `automation` source without its
+// Channel's default), or validation.ErrSendingSourceInvalid for an `automation` source without its
 // Automation or another kind with one.
 func sendingSourceIn(c Inputs, o externalapi.OptSendingSourceInput) (sendingsource.Source, error) {
 	v, ok := o.Get()
 	if !ok {
 		return sendingsource.Source{}, nil
 	}
-	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
 }
 
 // engagementTrackingIn is the Engagement tracking consent a batch item carries, none when it
