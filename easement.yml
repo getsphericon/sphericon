@@ -168,6 +168,7 @@ forbid_symbol:
       - internal/infra/events/*.go
       - ee/domain/insights/auditentries/*.go
       - ee/domain/insights/erasures/*.go
+      - ee/domain/insights/removals/*.go
       - ee/domain/insights/usages/*.go
       - ee/domain/insights/workspaceoversight/*.go
       - ee/usecase/auditlogretention/*.go
