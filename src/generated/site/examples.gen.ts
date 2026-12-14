@@ -625,7 +625,8 @@ export function telegramStartLinkResourceExample() {
 export function testSendEmailBroadcastResultExample() {
   return {
     from: 'hello@example.com',
-    captured: false
+    captured: false,
+    sender: 'integration'
   };
 }
 

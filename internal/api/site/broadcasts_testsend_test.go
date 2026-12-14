@@ -55,6 +55,7 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 
 	got := res
 	assert.Equal(t, siteapi.EmailAddress(testhelper.SystemFrom), got.From, "the response names the From it used")
+	assert.Equal(t, siteapi.TestSendSenderSystem, got.Sender, "the System sender made it")
 
 	sent := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
@@ -186,6 +187,7 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 
 	got := res
 	assert.Equal(t, siteapi.EmailAddress("hello@codebasics.dev"), got.From, "the Workspace's own domain")
+	assert.Equal(t, siteapi.TestSendSenderIntegration, got.Sender, "the Workspace's Integration made it")
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{"anyone@example.com"}, recipients, "through the Workspace's Integration, to an address the author names")
@@ -202,6 +204,7 @@ func TestSiteTestSendOfABroadcastOnATestInboxIsCapturedEvenToAnotherAddress(t *t
 
 	got := res
 	assert.True(t, got.Captured, "the Broadcast's own Test inbox keeps it")
+	assert.Equal(t, siteapi.TestSendSenderIntegration, got.Sender, "the Test inbox's Integration took it, not the System sender")
 	assert.NotEmpty(t, got.From, "a captured preview still names the From it went out from")
 	assert.Empty(t, env.SystemMail.Messages(), "not the System sender")
 }

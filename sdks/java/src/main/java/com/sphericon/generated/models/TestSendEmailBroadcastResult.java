@@ -72,18 +72,27 @@ public class TestSendEmailBroadcastResult implements AdditionalDataHolder, Backe
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("captured", (n) -> { this.setCaptured(n.getBooleanValue()); });
         deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
+        deserializerMap.put("sender", (n) -> { this.setSender(n.getEnumValue(TestSendSender::forValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the from property value. The From address of the preview: the Workspace&apos;s own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041).
+     * Gets the from property value. The From address of the preview: the Workspace&apos;s own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041). It is the Systemsender&apos;s address exactly when `sender` is `system`.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
     public String getFrom() {
         return this.backingStore.get("from");
+    }
+    /**
+     * Gets the sender property value. The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)
+     * @return a {@link TestSendSender}
+     */
+    @jakarta.annotation.Nullable
+    public TestSendSender getSender() {
+        return this.backingStore.get("sender");
     }
     /**
      * Serializes information the current object
@@ -93,6 +102,7 @@ public class TestSendEmailBroadcastResult implements AdditionalDataHolder, Backe
         Objects.requireNonNull(writer);
         writer.writeBooleanValue("captured", this.getCaptured());
         writer.writeStringValue("from", this.getFrom());
+        writer.writeEnumValue("sender", this.getSender());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -118,10 +128,17 @@ public class TestSendEmailBroadcastResult implements AdditionalDataHolder, Backe
         this.backingStore.set("captured", value);
     }
     /**
-     * Sets the from property value. The From address of the preview: the Workspace&apos;s own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041).
+     * Sets the from property value. The From address of the preview: the Workspace&apos;s own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041). It is the Systemsender&apos;s address exactly when `sender` is `system`.
      * @param value Value to set for the from property.
      */
     public void setFrom(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("from", value);
+    }
+    /**
+     * Sets the sender property value. The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)
+     * @param value Value to set for the sender property.
+     */
+    public void setSender(@jakarta.annotation.Nullable final TestSendSender value) {
+        this.backingStore.set("sender", value);
     }
 }

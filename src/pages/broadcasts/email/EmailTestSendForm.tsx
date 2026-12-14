@@ -19,7 +19,8 @@ type EmailTestSendValues = z.input<typeof zSiteTestSendEmailBroadcastInput>
 // An email Broadcast's test send form (ADR 0203, ADR 0210): the address the preview goes to,
 // validated by its schema and refused by the server at its field. A test usually goes to its
 // author, so the address starts as the signed-in User's. The send answers the address it went out
-// from, or that a Test inbox captured it.
+// from, or that a Test inbox captured it; the System sender's hint shows only when the System
+// sender made the send (ADR 0256).
 export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: string } }) {
   const { t } = useTranslation()
   const me = useSuspenseQuery(siteUserGetMeOptions()).data
@@ -41,6 +42,12 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
   async function send(value: EmailTestSendValues) {
     await mutation.mutateAsync({ path, body: value })
   }
+  function sentFrom({ from, sender }: { from: string; sender: 'system' | 'integration' }) {
+    if (sender === 'system') {
+      return t(($) => $.broadcasts.testSendFromSystem, { from })
+    }
+    return t(($) => $.broadcasts.testSendFrom, { from })
+  }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack gap={4}>
@@ -56,7 +63,7 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
           <Text size="sm" c="dimmed">
             {mutation.data.captured
               ? t(($) => $.broadcasts.testSendCaptured)
-              : t(($) => $.broadcasts.testSendFrom, { from: mutation.data.from })}
+              : sentFrom(mutation.data)}
           </Text>
         )}
       </Stack>
