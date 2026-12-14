@@ -28,11 +28,11 @@ import (
 // readerLink is the link of the Globex Broadcast these tests send to Globex's reader.
 const readerLink = "https://dest.test/a"
 
-// globexTracking records an Engagement tracking observation of a Globex address through /api, as
-// the customer does.
-func globexTracking(t *testing.T, env *testhelper.TestEnv, address string, state externalapi.EngagementTrackingState) {
+// recordTracking records an Engagement tracking observation of an address of the Workspace through
+// /api, as the customer does.
+func recordTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string, state externalapi.EngagementTrackingState) {
 	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsWrite))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
 	// test writes: the recorded observation is the consent whose effect on the messages the test asserts
 	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address, State: state,
@@ -51,39 +51,57 @@ func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.Engagemen
 	require.NoError(t, err)
 }
 
-// sendToReader sends the Globex Broadcast with one link, which goes through Globex's Test inbox
-// (BroadcastGlobexReaderLink), and returns the HTML Globex's reader received.
-func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
+// consentShop is a Workspace of the consent scenarios: its reader, and the draft Broadcast with one
+// link that goes through its Test inbox to the reader.
+type consentShop struct {
+	owner     string
+	broadcast int64
+	workspace int64
+	reader    string
+}
+
+var (
+	// globexShop is Globex's reader and Broadcast, whose settings the tests change as they go.
+	globexShop = consentShop{fixtures.OwnerJaneEmail, fixtures.BroadcastGlobexReaderLinkID, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail}
+	// deniedShop's reader refused tracking.
+	deniedShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentDeniedReaderLinkID, fixtures.SqConsentDeniedID, fixtures.ContactSqConsentDeniedReaderEmail}
+	// dontTrackShop's default is dont_track and its reader has no consent recorded.
+	dontTrackShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentDontTrackReaderLinkID, fixtures.SqConsentDontTrackID, fixtures.ContactSqConsentDontTrackReaderEmail}
+	// grantedShop's default is dont_track and its reader granted its consent.
+	grantedShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentGrantedReaderLinkID, fixtures.SqConsentGrantedID, fixtures.ContactSqConsentGrantedReaderEmail}
+)
+
+// sendToReader sends the shop's Broadcast, as its Owner does, and returns the HTML its reader
+// received.
+func sendToReader(t *testing.T, env *testhelper.TestEnv, shop consentShop) string {
 	t.Helper()
 	ctx := t.Context()
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	owner := env.SiteActor(t, shop.owner)
 	// test writes: the send is the step whose tracked HTML the test asserts
-	_, err := jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastGlobexReaderLinkID))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexReaderLinkID),
+	_, err := owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, shop.broadcast))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](shop.workspace), ID: testhelper.EID[siteapi.EntityId](shop.broadcast),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-	kept := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexReaderEmail)).OnlyX(ctx)
+	kept := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.Recipient(shop.reader)).OnlyX(ctx)
 	return kept.HTML
 }
 
-// globexFigures is the Globex Broadcast's opened and clicked figures, once the stamps' projection
-// ran.
-func globexFigures(t *testing.T, env *testhelper.TestEnv) (opened, clicked int) {
+// figuresOf is the shop's Broadcast's opened and clicked figures, once the stamps' projection ran.
+func figuresOf(t *testing.T, env *testhelper.TestEnv, shop consentShop) (opened, clicked int) {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastGlobexReaderLinkID)
+	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(shop.workspace), shop.broadcast)
 	require.NoError(t, err)
-	return got[fixtures.BroadcastGlobexReaderLinkID].Opened, got[fixtures.BroadcastGlobexReaderLinkID].Clicked
+	return got[shop.broadcast].Opened, got[shop.broadcast].Clicked
 }
 
 // A Destination that refused tracking gets the next Broadcast email with no pixel and its link as
 // written, and keeps its unsubscribe footer.
 func TestABroadcastEmailToADestinationThatRefusedTrackingIsNotTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
 
-	html := sendToReader(t, env)
+	html := sendToReader(t, env, deniedShop)
 
 	assert.Empty(t, capturedPixel.FindString(html), "no open pixel")
 	assert.Empty(t, capturedClick.FindString(html), "no rewritten link")
@@ -99,7 +117,7 @@ func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 	pixel := openPath(t, env, sent)
 	click := clickPathTo(t, env, sent, readerLink)
 
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
+	recordTracking(t, env, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
 	opened := trackingGet(t, env, pixel)
 	followed := trackingGet(t, env, click)
 
@@ -119,9 +137,8 @@ func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 // Under a default of dont_track, a Destination with no consent gets an untracked email.
 func TestUnderDontTrackADestinationWithNoConsentIsNotTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 
-	html := sendToReader(t, env)
+	html := sendToReader(t, env, dontTrackShop)
 
 	assert.Empty(t, capturedPixel.FindString(html))
 	assert.Contains(t, html, `href="`+readerLink+`"`)
@@ -131,10 +148,8 @@ func TestUnderDontTrackADestinationWithNoConsentIsNotTracked(t *testing.T) {
 // its click are recorded and counted.
 func TestUnderDontTrackADestinationThatGrantedIsTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
 
-	html := sendToReader(t, env)
+	html := sendToReader(t, env, grantedShop)
 	pixel := capturedPixel.FindString(html)
 	click := capturedClick.FindString(html)
 	require.NotEmpty(t, pixel)
@@ -142,7 +157,7 @@ func TestUnderDontTrackADestinationThatGrantedIsTracked(t *testing.T) {
 	trackingGet(t, env, pixel)
 	trackingGet(t, env, click)
 
-	opened, clicked := globexFigures(t, env)
+	opened, clicked := figuresOf(t, env, grantedShop)
 	assert.Equal(t, 1, opened)
 	assert.Equal(t, 1, clicked)
 }

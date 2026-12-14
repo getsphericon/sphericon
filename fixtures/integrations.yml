@@ -3379,3 +3379,40 @@
   workspace_id: 1060000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqConsent*: the Test inbox each consent Workspace's Broadcast goes through.
+- id: 1060030
+  revision: 1
+  ingest_key: omik_test_integrationsqconsentdeniedinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1060030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031
+  revision: 1
+  ingest_key: omik_test_integrationsqconsentdonttrackinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1060031
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032
+  revision: 1
+  ingest_key: omik_test_integrationsqconsentgrantedinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1060032
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

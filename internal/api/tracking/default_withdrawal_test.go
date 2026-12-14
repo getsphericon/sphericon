@@ -45,8 +45,8 @@ func globexOpensOf(t *testing.T, env *testhelper.TestEnv, address string) []site
 // tracked, and the open recorded of the withdrawn message is still there.
 func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGrant(t *testing.T) {
 	env := testhelper.Setup(t)
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
-	html := sendToReader(t, env)
+	recordTracking(t, env, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
+	html := sendToReader(t, env, globexShop)
 	trackingGet(t, env, capturedPixel.FindString(html))
 	usagePixel := openPath(t, env, fixtures.OutboundMessageGlobexUsageID)
 	trackingGet(t, env, usagePixel)
@@ -89,7 +89,7 @@ func TestAMessageSentAfterTheDefaultTurnedBackToTrackIsTracked(t *testing.T) {
 	env := testhelper.Setup(t)
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
-	html := sendToReader(t, env)
+	html := sendToReader(t, env, globexShop)
 	require.NotEmpty(t, capturedPixel.FindString(html), "the new message went out tracked")
 
 	withdraw(t, env)
@@ -102,8 +102,8 @@ func TestAMessageSentAfterTheDefaultTurnedBackToTrackIsTracked(t *testing.T) {
 // Turning the default to dont_track again withdraws nothing more than the first turn did.
 func TestTurningTheDefaultToDontTrackAgainWithdrawsNothingMore(t *testing.T) {
 	env := testhelper.Setup(t)
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
-	sendToReader(t, env)
+	recordTracking(t, env, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
+	sendToReader(t, env, globexShop)
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 	withdraw(t, env)
 	once := globexEmail(t, env).Current

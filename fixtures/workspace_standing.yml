@@ -1367,3 +1367,20 @@
   workspace_id: 1060000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqLinkId, SqConsentDenied, SqConsentDontTrack, SqConsentGranted.
+- id: 1060020
+  workspace_id: 1060020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060030
+  workspace_id: 1060030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031
+  workspace_id: 1060031
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032
+  workspace_id: 1060032
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
