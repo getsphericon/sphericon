@@ -63,11 +63,23 @@ func sourceTime(at time.Time) (micro time.Time, nanos int16) {
 	return at.Truncate(time.Microsecond), int16(at.Nanosecond() % int(time.Microsecond))
 }
 
-func recordFact(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
-	orderKey := financialKey(s.WorkspaceID(), "order", ord.OrderID)
+// restatement gathers the facts one transaction retains for an Order, so the Order is restated
+// once, from the earliest of them, however many it drains (ADR 0064).
+type restatement struct {
+	ord *ent.Order
+	// since is the time of the earliest fact retained, when retained says one was.
+	since    time.Time
+	retained bool
+	// lines is whether a retained fact sent products (restate's newLines).
+	lines bool
+}
+
+// retain inserts one fact of the Order. A redelivery, under any of its Event, completion and
+// refund identities, inserts nothing and widens nothing.
+func (r *restatement) retain(ctx context.Context, s *ent.Scoped, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
 	micro, nanos := sourceTime(at)
-	create := s.OrderFact().Create().SetOrderKey(orderKey).SetKind(kind).
-		SetCurrency(ord.Currency).SetEventKey(eventKey).SetOccurredAt(micro).SetSubmicroNanos(nanos)
+	create := s.OrderFact().Create().SetOrderKey(orderKeyOf(s, r.ord)).SetKind(kind).
+		SetCurrency(r.ord.Currency).SetEventKey(eventKey).SetOccurredAt(micro).SetSubmicroNanos(nanos)
 	if p.Decimal != "" {
 		create.SetAmount(p.Total)
 	}
@@ -77,15 +89,31 @@ func recordFact(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfa
 	if p.Lines != nil {
 		create.SetLines(p.Lines)
 	}
-	// Any of the Event, completion and refund identities makes this a redelivery.
 	inserted, err := db.Inserted(create.OnConflictColumns().DoNothing().Exec(ctx))
 	if err != nil {
-		return fmt.Errorf("retain the %s fact of order %q: %w", kind, ord.OrderID, err)
+		return fmt.Errorf("retain the %s fact of order %q: %w", kind, r.ord.OrderID, err)
 	}
 	if !inserted {
 		return nil
 	}
-	return restate(ctx, s, ord, orderKey, micro, p.Lines != nil)
+	if !r.retained || micro.Before(r.since) {
+		r.since = micro
+	}
+	r.retained = true
+	r.lines = r.lines || p.Lines != nil
+	return nil
+}
+
+// run restates the Order from the earliest fact retained, once; it does nothing when none was.
+func (r *restatement) run(ctx context.Context, s *ent.Scoped) error {
+	if !r.retained {
+		return nil
+	}
+	return restate(ctx, s, r.ord, r.since, r.lines)
+}
+
+func orderKeyOf(s *ent.Scoped, ord *ent.Order) string {
+	return financialKey(s.WorkspaceID(), "order", ord.OrderID)
 }
 
 // restate runs inside the worker's Order transaction. Only movements at or after the new
@@ -94,8 +122,8 @@ func recordFact(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfa
 // The Order's lines are those of the last fact in that order that sent products (ADR 0162), so an
 // older Update that arrives later leaves the newer lines. Only a fact that sent them can change
 // the result (newLines); a refund, a cancellation and a fact without products leave them.
-func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, orderKey string, since time.Time, newLines bool) error {
-	facts, err := s.OrderFact().Query().Where(orderfact.OrderKey(orderKey)).
+func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time, newLines bool) error {
+	facts, err := s.OrderFact().Query().Where(orderfact.OrderKey(orderKeyOf(s, ord))).
 		Order(ent.Asc(orderfact.FieldOccurredAt, orderfact.FieldSubmicroNanos, orderfact.FieldEventKey)).All(ctx)
 	if err != nil {
 		return fmt.Errorf("read the financial history of order %q: %w", ord.OrderID, err)

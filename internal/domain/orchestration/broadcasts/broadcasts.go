@@ -121,9 +121,9 @@ type Module struct {
 // send, whose Send route Schedule asks whether the
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
 // reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
-// review lists new (ADR 0132).
-func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module) *Module {
-	return &Module{bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
+// review lists new (ADR 0132); revenues reads what its Broadcasts earned.
+func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues) *Module {
+	return &Module{bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues

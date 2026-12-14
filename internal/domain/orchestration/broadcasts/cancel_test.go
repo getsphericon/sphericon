@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -25,7 +26,7 @@ import (
 
 // module is the Broadcasts module over the delivery's Outbound send.
 func (d *delivery) module() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env))
+	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env))
 }
 
 // cancel cancels the Broadcast through the module.

@@ -16857,10 +16857,6 @@ const (
 	UnsubscribeRefuserSMSDestination = "+14155550302"
 	// UnsubscribeRefuserSMSID is from fixtures/unsubscribes.
 	UnsubscribeRefuserSMSID = 304
-	// UnsubscribeReturnedMovedDestination is from fixtures/unsubscribes.
-	UnsubscribeReturnedMovedDestination = "returned.moved@example.com"
-	// UnsubscribeReturnedMovedID is from fixtures/unsubscribes.
-	UnsubscribeReturnedMovedID = 1110000
 	// UnsubscribeSqConfirmerLeftDestination is from fixtures/unsubscribes.
 	UnsubscribeSqConfirmerLeftDestination = "left@sqconfirmer.test"
 	// UnsubscribeSqConfirmerLeftID is from fixtures/unsubscribes.

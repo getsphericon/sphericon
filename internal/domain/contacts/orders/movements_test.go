@@ -1,6 +1,7 @@
 package orders_test
 
 import (
+	"context"
 	"fmt"
 	"testing"
 	"time"
@@ -32,11 +33,11 @@ type soukShop struct {
 	ws, buyer int64
 }
 
-func newSoukShop(t *testing.T) *soukShop {
+func newSoukShop(t *testing.T, opts ...testhelper.Option) *soukShop {
 	t.Helper()
 	now := time.Now().UTC()
 	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, time.UTC)
-	return &soukShop{t: t, env: testhelper.Setup(t), noon: noon, ws: fixtures.SoukID, buyer: fixtures.ContactSoukBuyerID}
+	return &soukShop{t: t, env: testhelper.Setup(t, opts...), noon: noon, ws: fixtures.SoukID, buyer: fixtures.ContactSoukBuyerID}
 }
 
 // newSoukShopIn is newSoukShop over another Workspace and its buyer: a Souk of its own, whose
@@ -76,10 +77,16 @@ func (s *soukShop) redeliver() {
 // record hands an order Event over as the orders consumer does, with the credit found for it.
 func (s *soukShop) record(in events.OrderEvent, credit *orders.Credit) {
 	s.t.Helper()
+	s.recordWith(s.t.Context(), in, credit)
+}
+
+// recordWith is record under ctx.
+func (s *soukShop) recordWith(ctx context.Context, in events.OrderEvent, credit *orders.Credit) {
+	s.t.Helper()
 	m := testhelper.Module[*orders.Module](s.env)
 	scoped := s.env.DB.Scoped(s.ws)
-	require.NoError(s.t, m.Prepare(s.t.Context(), scoped, in))
-	require.NoError(s.t, m.Record(s.t.Context(), scoped, in, credit))
+	require.NoError(s.t, m.Prepare(ctx, scoped, in))
+	require.NoError(s.t, m.Record(ctx, scoped, in, credit))
 }
 
 // week is Souk's revenue over its last 7 Report days.
@@ -312,4 +319,41 @@ func TestTheAttributionWindowStartsItsDaysBeforeTheOrder(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, time.Date(2026, 3, 3, 15, 30, 0, 0, time.UTC), got)
+}
+
+// adjustments sends, for orderID, n (at most 5) Updates and Refunds in turn, one a day from 5 Report
+// days back, before or after its completion as the caller places them.
+func (s *soukShop) adjustments(orderID string, n int) {
+	s.t.Helper()
+	for i := range n {
+		if i%2 == 0 {
+			s.send(5-i, orders.ActionUpdated, usd(orderID, float64(100+10*i)))
+		} else {
+			s.send(5-i, orders.ActionRefunded, usd(orderID, float64(i)))
+		}
+	}
+}
+
+// Completing an Order drains what was held for it into one restatement. Sent one at a time after a
+// completion of 100 six days back, Updates to 100, 120 and 140 and Refunds of 1 and 3, a day apart,
+// move 0, -1, +20, -3 and +20 on their days; held until it, they move the same. Draining five costs
+// the queries draining two does.
+func TestDrainingHeldAdjustmentsRestatesOnceAndMovesWhatOneAtATimeDoes(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.adjustments("A-1", 5)
+	s.send(6, orders.ActionCompleted, usd("A-1", 100))
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 13600, total)
+	assert.Equal(t, map[string]int64{s.day(6): 10000, s.day(4): -100, s.day(3): 2000, s.day(2): -300, s.day(1): 2000}, days)
+
+	queries := testhelper.CountQueries(s.env)
+	drain := func(orderID string, n int) int64 {
+		s.adjustments(orderID, n)
+		before := queries.Load()
+		s.send(6, orders.ActionCompleted, usd(orderID, 100))
+		return queries.Load() - before
+	}
+	assert.Equal(t, drain("A-2", 2), drain("A-3", 5), "draining more held Events restates no more often")
 }
