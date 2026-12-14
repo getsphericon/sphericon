@@ -6,6 +6,14 @@ rules and render them with Mantine; its components are not used. How a screen is
 `CODING_STANDARDS.md` (no custom CSS, theming), where the code lives is in
 [Frontend](../architecture/frontend.md).
 
+When they disagree, the order is the library's default, then Cloudscape, then a rule of our own
+(ADR 0252). The libraries are Mantine (with `@mantine/data-grid`), TanStack Form, TanStack Router
+and TanStack Query. No code of ours is layered over them to meet Cloudscape: a screen never changes
+a component's default behavior or look, and the app adds no behavior a library lacks. The rule then
+keeps the library's default and says so.
+A rule of our own that contradicts Cloudscape stands only with its reason beside it ("A departure
+from Cloudscape, …"); one without a reason is removed.
+
 Each rule names its Cloudscape page and the component that already follows it. **Target** marks a
 rule the code does not follow yet: a new screen follows it, an existing one is brought in line by
 the ticket the marker names. A screen that departs from a rule says so in its pull request.
@@ -200,7 +208,8 @@ page writes nothing for it.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
-- A failed submit focuses nothing and scrolls nowhere: each error shows under its field.
+- A failed submit focuses nothing and scrolls nowhere: each error shows under its field. TanStack
+  Form's default, kept over Cloudscape, which focuses the top-most error (ADR 0252).
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
   when a prerequisite is missing, in a confirmation modal, or while its Save is pending ("Editors").
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
