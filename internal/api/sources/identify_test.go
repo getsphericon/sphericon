@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -202,4 +203,28 @@ func TestAnIdentifyWithAnEmptyTraitsObjectTakesContextTraits(t *testing.T) {
 	c := starkContact(t, env, "user-empty")
 	assert.Equal(t, "empty@example.com", c.Email.String())
 	assert.Equal(t, "Eve", *c.FirstName)
+}
+
+// Stark's Segment Event source is not declared server-only and its RudderStack one is (fixtures).
+func TestAnIdentifyDeclaresACustomFieldByUseOnlyThroughAServerOnlyEventSource(t *testing.T) {
+	for name, tc := range map[string]struct {
+		path, key string
+		declared  bool
+		stored    map[string]any
+	}{
+		"not declared": {segmentPath, segmentKey, false, map[string]any{"plan": "pro"}},
+		"declared":     {rudderPath, rudderKey, true, map[string]any{"plan": "pro", "lifetime_value": float64(42)}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+			body := `{"type":"identify","userId":"user-declares","traits":{"lifetime_value":42,"plan":"pro"}}`
+
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: body})
+			defined, err := env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.StarkID), customfield.Key("lifetime_value")).Exist(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, tc.declared, defined)
+			c := starkContact(t, env, "user-declares")
+			assert.Equal(t, tc.stored, c.CustomFields)
+		})
+	}
 }
