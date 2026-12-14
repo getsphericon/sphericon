@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -75,16 +76,16 @@ func TestMailFromADomainCarriesItsDefaultReplyTo(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, inbox := throughInbox(env)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	requests := map[string]outboundmessages.Request{
-		"transactional": transactional("tx:replyto", "a@example.com"),
-		"broadcast":     marketing(t, env, "bc:replyto", fixtures.ContactAliceID),
-		"automation":    automationRequest(t, env, "auto:replyto"),
+	requests := map[outboundmessage.Kind]outboundmessages.Request{
+		outboundmessage.KindTransactional: transactional("tx:replyto", "a@example.com"),
+		outboundmessage.KindBroadcast:     marketing(t, env, "bc:replyto", fixtures.ContactAliceID),
+		outboundmessage.KindAutomation:    automationRequest(t, env, "auto:replyto"),
 	}
 
-	for name, req := range requests {
+	for kind, req := range requests {
 		res, err := m.Send(t.Context(), s, fromAddress(t, req, withDefault))
-		require.NoError(t, err, name)
-		require.Equal(t, outboundmessages.Sent, res.Outcome, name)
+		require.NoError(t, err, kind)
+		require.Equal(t, outboundmessages.Sent, res.Outcome, kind)
 	}
 
 	assert.Equal(t, []string{"help@mail.acme.com", "help@mail.acme.com", "help@mail.acme.com"}, replyTos(inbox))
