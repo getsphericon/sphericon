@@ -157,7 +157,10 @@ CGO_ENABLED = "0"
 # the whole module again into the one shared cache (~2 GB and minutes a worktree). With it a second
 # checkout of the same code builds from the cache. A source path then reads as the import path
 # (github.com/getsphericon/sphericon/...), so code never locates files through runtime.Caller.
-GOFLAGS = "-trimpath"
+# The generated ent compiles without DWARF: its debug info is a third of its 516 MB archive, cached
+# anew on every schema change, and a debugger seldom steps through it. Stack traces and profiles read
+# the symbol table, not DWARF, so they keep ent's lines. A -gcflags on the command line replaces this one.
+GOFLAGS = "-trimpath -gcflags=github.com/getsphericon/sphericon/ent/...=-dwarf=false"
 # betterleaks loads the config of the repository it scans only when it is named; every scan (the
 # pre-commit hook, check:security) reads it from here.
 BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"
