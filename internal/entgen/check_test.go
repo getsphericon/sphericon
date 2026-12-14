@@ -205,25 +205,25 @@ func TestEveryEntityTakesTimeMixin(t *testing.T) {
 // A pair of references where one names a child of the other has an owner key, or is listed here
 // with the reason it has none (ADR 0250). A new pair fails until it is one or the other.
 func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
-	const outside = "outside ADR 0250's list of keys (Where it applies): the one writer keeps the agreement in Go"
 	listed := map[string]string{
 		// The Event's and the Order's version references are history that a key would not make
 		// truer, and the events table is the largest: their single writers and a fixture test keep them.
 		"Event.automation+automation_version":           "history on the largest table; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
 		"Order.automation+credited_version":             "history, a copy set with the credit; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
 		"OutboundMessage.automation+automation_version": "an immutable copy of the Enrollment's version, written once with its Automation; a key adds a third whole-key index to the largest table for a value that never changes",
-		// References to a parent and to a child of it that ADR 0250 does not list.
-		"OutboundMessage.contact+automation_run":            outside,
-		"OutboundMessage.contact+broadcast_recipient":       outside,
-		"OutboundMessage.automation_version+automation_run": outside,
-		"OutboundMessage.integration+broadcast":             "the Broadcast names the Integration it sends through, the message copies it: " + outside,
-		"AutomationRun.contact+firing":                      outside,
-		"AutomationSkippedEntry.contact+firing":             outside,
-		"CapturedMessage.automation+outbound_message":       outside,
-		"CapturedMessage.integration+outbound_message":      outside,
-		"Binding.contact+visitor":                           "a Binding names a Contact and the Visitor that belongs to it: " + outside,
-		"StartToken.contact+visitor":                        "a token names a Contact and the Visitor that belongs to it: " + outside,
-		"OAuthRefreshToken.client+api_token":                outside,
+		// Each reason names the writer that keeps the two ids in agreement, and whether anything but
+		// the writer's own code does.
+		"OutboundMessage.contact+automation_run":            "by construction: the send step reads the run's Contact (run.ContactID) and outboundmessages.AutomationStep writes it; the fixture test covers the fixtures",
+		"OutboundMessage.contact+broadcast_recipient":       "by construction: broadcasts.Delivery.deliver loads the recipient's Contact (rec.ContactID) and FailRecipient stamps rec.ContactID; the fixture test covers the fixtures",
+		"OutboundMessage.automation_version+automation_run": "AutomationStep writes run.VersionID itself, so the version is the run's by construction; the only writer, and the version number is given beside it",
+		"OutboundMessage.integration+broadcast":             "the Broadcast's Integration is edited only while it is a draft (editOfDraft) and BroadcastRecipient copies b.IntegrationID onto the Request at the send: by construction",
+		"AutomationRun.contact+firing":                      "automations.begin writes the Contact it holds and the Firing id of firingCause, both from the Rule's Firing the caller hands over; no check compares the Firing's Contact with it",
+		"AutomationSkippedEntry.contact+firing":             "automations.recordSkip writes the Contact and the Firing of the same entry; like the Enrollment's, nothing compares the Firing's Contact with it",
+		"CapturedMessage.automation+outbound_message":       "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
+		"CapturedMessage.integration+outbound_message":      "Capture writes its own Integration (the capturer's) beside the message the origin names; a capped Test inbox, and nothing compares the Integration with the message's",
+		"Binding.contact+visitor":                           "a Binding names a Contact or a Visitor, never both: StoreStartToken refuses both, createBinding and rebind write one, HandOver clears the Visitor when it sets the Contact; nothing in the database says exactly one, no CHECK being allowed",
+		"StartToken.contact+visitor":                        "StoreStartToken refuses a token that names both a Contact and a Visitor and writes the one it is given; a short-lived single-use token",
+		"OAuthRefreshToken.client+api_token":                "apitokens.newRefreshToken takes the client and the grant from its callers (the code exchange and the rotation); the fixture test covers the fixtures only",
 	}
 	graph, err := entc.LoadGraph(filepath.Join("..", "..", "ent", "schema"), entgen.Config())
 	require.NoError(t, err)
