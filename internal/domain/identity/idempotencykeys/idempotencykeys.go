@@ -113,17 +113,33 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(c
 			}
 		}
 	}()
-	answer, keep := run(ctx)
+	answer, keep := run(withOperation(ctx, row.id))
 	if !keep {
 		return Outcome{Answer: answer}, nil
 	}
 	if err := m.complete(settle, s, row, answer); err != nil {
-		// The request is done and answered; its key is freed below, and a retry runs it again.
+		// The request is done and answered, and its answer is lost. The row stays: it lapses, and the
+		// retry that takes it over keeps its id, so the operation finds what this attempt made
+		// instead of making it again (ADR 0245).
 		slog.WarnContext(ctx, "could not keep the answer of an idempotency key", "error", err)
+		kept = true
 		return Outcome{Answer: answer}, nil
 	}
 	kept = true
 	return Outcome{Answer: answer}, nil
+}
+
+type operationContext struct{}
+
+func withOperation(ctx context.Context, id int64) context.Context {
+	return context.WithValue(ctx, operationContext{}, id)
+}
+
+// OperationOf is the id of the key row the request runs under (ADR 0245), when run by Run: stable
+// for the key's life, whichever attempt holds it, so an effect keyed by it is made once.
+func OperationOf(ctx context.Context) (int64, bool) {
+	id, ok := ctx.Value(operationContext{}).(int64)
+	return id, ok
 }
 
 // attempt is the row an attempt holds and the generation it began with.

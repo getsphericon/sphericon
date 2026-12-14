@@ -30,6 +30,10 @@ var (
 	// ErrTransactionalInvariant: the Outbound send answered with something a Transactional request
 	// can never get. It is a bug, reported loudly, not a refusal the caller can act on.
 	ErrTransactionalInvariant = errors.New("transactional: invariant violated")
+	// ErrTransactionalInUse: the first attempt of the operation still holds a live claim on its
+	// message, so a retry waits (ADR 0245); it reads as a key still in use.
+	ErrTransactionalInUse = validation.Conflict("transactional: a request with this key is still running", i18n.ErrorsIdempotencyKeyInUse).
+				Coded(validation.CodeIdempotencyKeyInUse)
 )
 
 // TransactionalStatus is how a Transactional send that was not refused ended.
@@ -56,6 +60,9 @@ type TransactionalResult struct {
 // TransactionalRequest is one Transactional send (GLOSSARY, ADR 0005). Variables are raw JSON
 // values, decoded here to their natural Go types so merge tags like {{ amount }} render correctly.
 type TransactionalRequest struct {
+	// OperationID is the Idempotency-Key row the request runs under (zero: none); a retry of one
+	// operation finds the message its first attempt made.
+	OperationID int64
 	TemplateID  int64
 	Destination string
 	Variables   map[string]json.RawMessage
@@ -97,8 +104,9 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		return TransactionalResult{}, err
 	}
 
-	// Every call is its own send; a client's Idempotency-Key is kept by the external API (ADR 0222).
+	// A request of an operation is that operation's one message (ADR 0245); without one it is its own send.
 	res, err := m.Send(ctx, s, Transactional(TransactionalMessage{
+		OperationID: req.OperationID,
 		Destination: dest,
 		ContactID:   contactID,
 		TemplateID:  req.TemplateID,
@@ -106,6 +114,9 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		Variables:   vars,
 		Track:       req.Track,
 	}))
+	if errors.Is(err, ErrInProgress) {
+		return TransactionalResult{}, ErrTransactionalInUse
+	}
 	if err != nil {
 		return TransactionalResult{}, fmt.Errorf("transactional send: %w", err)
 	}
