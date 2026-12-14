@@ -35,8 +35,12 @@ check.
 - **A content check warns in the editor** (ADR 0188) that the system will add the line or the address.
   It never blocks.
 - **`List-Unsubscribe` and its one-click `POST` are unchanged** (ADR 0012).
-- **A Transactional message that uses either tag is refused by the content check.** It has no Sending
-  source and no footer; this replaces ADR 0121's page link with no source for an email.
+- **A Template has a purpose, marketing or transactional, chosen when it is created.** The Brand kit's
+  footer is copied into a marketing Template and into Broadcast and Automation messages, never into a
+  transactional Template. A Transactional send references only a transactional Template; a Broadcast
+  or an Automation step copies only a marketing one. A transactional Template that uses either tag is
+  refused when it is saved, the one case the footer blocks: it has no Sending source and no footer.
+  This replaces ADR 0121's page link with no source for an email.
 - **The Postal address is written in its country's local layout** in the footer, the fields as the
   person typed them (no transliteration of a region picked from a list), and the country named in its
   own language, for every country. This replaces ADR 0183's Latin script and English country name.
@@ -47,9 +51,12 @@ check.
 - **Block sending until the footer holds both tags**: compliance would rest on a check, and a
   forgotten tag would stop a send. The fallback makes the send correct regardless.
 - **A special footer block**: a second kind of content for what paragraphs and two tags express.
+- **One kind of Template for both surfaces**, the tags checked when a Transactional send renders: a
+  check at save cannot know how a Template will be used, so a password reset would fail at send.
+  Postmark and Customer.io keep transactional templates apart in the same way.
 
 ## Consequences
 
 - ADR 0218's note that the unsubscribe link of a marketing send is the footer's now means the
   author's footer, or the system's line when it is missing.
-- Glossary: **Brand kit**, **Postal address**.
+- Glossary: **Brand kit**, **Postal address**, **Template** (its purpose).

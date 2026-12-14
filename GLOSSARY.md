@@ -1220,6 +1220,11 @@ its current content with per-call variables at send time, so fixing a typo in a 
 template instantly corrects every future receipt — without the customer redeploying their
 app. Two deliberately different binding models, one per surface: marketing copies (sent
 content is immutable history), transactional references (the template is live).
+
+A Template's **purpose**, chosen when it is created, is marketing or transactional: a marketing
+Template is copied into Broadcasts and Automation steps and carries the Brand kit's footer; a
+transactional one is referenced by a Transactional send and holds no unsubscribe link or Postal
+address (ADR 0255).
 _Avoid_: Layout, theme, master, partial
 
 **Message content** (a value, not an entity):
