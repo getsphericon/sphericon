@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // DefaultSelector is the DKIM selector used when the caller supplies none.
@@ -89,12 +90,36 @@ func New(client *ent.Unscoped, bus *events.Bus, cipher *secrets.Cipher, lookup d
 type CreateInput struct {
 	Domain   string
 	Selector string
+	// DefaultReplyTo is the domain's default Reply-To (ADR 0257); nil sets none.
+	DefaultReplyTo *string
 }
 
 // UpdateInput is a patch of a Sending domain: a field that keeps leaves the stored value. The
 // domain name is immutable: the key is minted for it. The selector cannot be cleared.
 type UpdateInput struct {
 	Selector patch.Field[string]
+	// DefaultReplyTo sets, changes or clears the default Reply-To (ADR 0257). It never touches
+	// the verification.
+	DefaultReplyTo patch.Field[string]
+}
+
+// parseReplyTo puts a default Reply-To in its Email case, or refuses an address that is not one
+// bare address, on the field defaultReplyTo.
+func parseReplyTo(raw string) (emailaddress.Address, error) {
+	return validation.ParseEmail(fieldname.DefaultReplyTo, raw)
+}
+
+// parseReplyToPatch is the Field of the default Reply-To with its value parsed (see parseReplyTo).
+func parseReplyToPatch(f patch.Field[string]) (patch.Field[emailaddress.Address], error) {
+	given, sets := f.Get()
+	if !sets {
+		return patch.Of(emailaddress.Address(""), !f.IsKeep(), f.IsClear()), nil
+	}
+	address, err := parseReplyTo(given)
+	if err != nil {
+		return patch.Field[emailaddress.Address]{}, err
+	}
+	return patch.Set(address), nil
 }
 
 // Create validates the domain, mints its DKIM keypair and stores the row with the
@@ -112,6 +137,15 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 		}
 	}
 
+	var defaultReplyTo *emailaddress.Address
+	if in.DefaultReplyTo != nil {
+		address, err := parseReplyTo(*in.DefaultReplyTo)
+		if err != nil {
+			return View{}, err
+		}
+		defaultReplyTo = &address
+	}
+
 	privPEM, pubTXT, err := GenerateKeypair()
 	if err != nil {
 		return View{}, err
@@ -125,12 +159,15 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	var row *ent.SendingDomain
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return constraints.Write(ctx, ts, func() (err error) {
-			row, err = ts.SendingDomain().Create().
+			create := ts.SendingDomain().Create().
 				SetDomain(domain).
 				SetDkimSelector(selector).
 				SetDkimPrivateKeyEncrypted(sealed).
-				SetDkimPublicKey(pubTXT).
-				Save(ctx)
+				SetDkimPublicKey(pubTXT)
+			if defaultReplyTo != nil {
+				create.SetDefaultReplyTo(*defaultReplyTo)
+			}
+			row, err = create.Save(ctx)
 			return err
 		})
 	})
@@ -146,13 +183,32 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 // as read: one that a check moved meanwhile is lifecycle.ErrInvalidTransition (a lost race, 409),
 // never a selector change under a verification nobody checked.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (View, error) {
+	defaultReplyTo, err := parseReplyToPatch(in.DefaultReplyTo)
+	if err != nil {
+		return View{}, err
+	}
 	var row *ent.SendingDomain
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		cur, err := editable(ctx, ts, id)
 		if err != nil {
 			return err
 		}
 		row = cur
+		if defaultReplyTo.Changes() {
+			// A plain attribute: it moves no verification, so it needs no compare-and-swap.
+			upd := ts.SendingDomain().Update().Where(sendingdomain.ID(id), sendingdomain.DiscardedAtIsNil())
+			defaultReplyTo.Apply(upd.SetDefaultReplyTo, upd.ClearDefaultReplyTo)
+			n, err := upd.Save(ctx)
+			if err != nil {
+				return err
+			}
+			if n == 0 {
+				return ErrNotFound
+			}
+			if row, err = ts.SendingDomain().Get(ctx, id); err != nil {
+				return err
+			}
+		}
 		given, changes := in.Selector.Get()
 		if !changes {
 			return nil

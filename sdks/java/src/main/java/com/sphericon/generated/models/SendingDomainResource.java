@@ -68,6 +68,14 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("createdAt");
     }
     /**
+     * Gets the defaultReplyTo property value. The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+     * @return a {@link EmailAddress}
+     */
+    @jakarta.annotation.Nullable
+    public EmailAddress getDefaultReplyTo() {
+        return this.backingStore.get("defaultReplyTo");
+    }
+    /**
      * Gets the discardedAt property value. When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
      * @return a {@link Timestamp}
      */
@@ -137,8 +145,9 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(16);
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("defaultReplyTo", (n) -> { this.setDefaultReplyTo(n.getObjectValue(EmailAddress::createFromDiscriminatorValue)); });
         deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("dkimRecord", (n) -> { this.setDkimRecord(n.getObjectValue(DnsRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("dkimSelector", (n) -> { this.setDkimSelector(n.getStringValue()); });
@@ -210,6 +219,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
+        writer.writeObjectValue("defaultReplyTo", this.getDefaultReplyTo());
         writer.writeObjectValue("discardedAt", this.getDiscardedAt());
         writer.writeObjectValue("dkimRecord", this.getDkimRecord());
         writer.writeStringValue("dkimSelector", this.getDkimSelector());
@@ -247,6 +257,13 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
      */
     public void setCreatedAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("createdAt", value);
+    }
+    /**
+     * Sets the defaultReplyTo property value. The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+     * @param value Value to set for the defaultReplyTo property.
+     */
+    public void setDefaultReplyTo(@jakarta.annotation.Nullable final EmailAddress value) {
+        this.backingStore.set("defaultReplyTo", value);
     }
     /**
      * Sets the discardedAt property value. When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.

@@ -8,6 +8,13 @@ namespace Sphericon;
 // The resource is common/sending-domains.tsp's; /site addresses it under the Workspace.
 @@parentResource(SendingDomainResource, SiteWorkspaceResource);
 
+/** Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched. */
+@example(#{ defaultReplyTo: "help@example.com" })
+model UpdateSiteSendingDomainInput {
+  /** The default `Reply-To`: one bare address; `null` clears it */
+  defaultReplyTo?: EmailAddress | null;
+}
+
 @tag("Site Sending Domains")
 interface SiteSendingDomains {
   /** List sending domains for the site UI */
@@ -46,6 +53,16 @@ interface SiteSendingDomains {
   get(...ResourceParameters<SendingDomainResource>):
     | SendingDomainResource
     | Problem;
+
+  /** Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only. */
+  @updatesResource(SendingDomainResource)
+  @patch
+  @autoRoute
+  @requiresPermissions(#[Permission.sendingDomainsManage])
+  update(
+    ...ResourceParameters<SendingDomainResource>,
+    @body body: UpdateSiteSendingDomainInput,
+  ): SendingDomainResource | Problem;
 
   /**
    * Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.

@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // SendingDomain is a workspace-scoped, sphericon-authenticated sending identity
@@ -67,6 +68,13 @@ func (SendingDomain) Fields() []ent.Field {
 		// verified, or verified again since).
 		field.Time("verification_lost_at").
 			Annotations(Machine()).
+			Optional().
+			Nillable(),
+		// The default Reply-To of the domain's mail (ADR 0257), a bare address in Email case: every
+		// email from the domain carries it unless the message names its own (nil = none). It is no
+		// part of the verification moments.
+		field.String("default_reply_to").
+			GoType(emailaddress.Address("")).
 			Optional().
 			Nillable(),
 		// When a DMARC lookup most recently got an answer, the record found or not (nil = none has:

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Mutation represents an operation that mutates the SendingDomain nodes in the graph.
@@ -26,6 +27,7 @@ type Mutation struct {
 	last_checked_at            *time.Time
 	verified_at                *time.Time
 	verification_lost_at       *time.Time
+	default_reply_to           *emailaddress.Address
 	dmarc_checked_at           *time.Time
 	dmarc_found_at             *time.Time
 	clearedFields              map[string]struct{}
@@ -312,6 +314,38 @@ func (m *Mutation) ResetVerificationLostAt() {
 	delete(m.clearedFields, FieldVerificationLostAt)
 }
 
+// SetDefaultReplyTo sets the "default_reply_to" field.
+func (m *Mutation) SetDefaultReplyTo(e emailaddress.Address) {
+	m.default_reply_to = &e
+}
+
+// DefaultReplyTo returns the value of the "default_reply_to" field in the mutation.
+func (m *Mutation) DefaultReplyTo() (r emailaddress.Address, exists bool) {
+	v := m.default_reply_to
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDefaultReplyTo clears the value of the "default_reply_to" field.
+func (m *Mutation) ClearDefaultReplyTo() {
+	m.default_reply_to = nil
+	m.clearedFields[FieldDefaultReplyTo] = struct{}{}
+}
+
+// DefaultReplyToCleared returns if the "default_reply_to" field was cleared in this mutation.
+func (m *Mutation) DefaultReplyToCleared() bool {
+	_, ok := m.clearedFields[FieldDefaultReplyTo]
+	return ok
+}
+
+// ResetDefaultReplyTo resets all changes to the "default_reply_to" field.
+func (m *Mutation) ResetDefaultReplyTo() {
+	m.default_reply_to = nil
+	delete(m.clearedFields, FieldDefaultReplyTo)
+}
+
 // SetDmarcCheckedAt sets the "dmarc_checked_at" field.
 func (m *Mutation) SetDmarcCheckedAt(t time.Time) {
 	m.dmarc_checked_at = &t
@@ -491,7 +525,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -524,6 +558,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.verification_lost_at != nil {
 		fields = append(fields, FieldVerificationLostAt)
+	}
+	if m.default_reply_to != nil {
+		fields = append(fields, FieldDefaultReplyTo)
 	}
 	if m.dmarc_checked_at != nil {
 		fields = append(fields, FieldDmarcCheckedAt)
@@ -561,6 +598,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.VerifiedAt()
 	case FieldVerificationLostAt:
 		return m.VerificationLostAt()
+	case FieldDefaultReplyTo:
+		return m.DefaultReplyTo()
 	case FieldDmarcCheckedAt:
 		return m.DmarcCheckedAt()
 	case FieldDmarcFoundAt:
@@ -658,6 +697,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetVerificationLostAt(v)
 		return nil
+	case FieldDefaultReplyTo:
+		v, ok := value.(emailaddress.Address)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDefaultReplyTo(v)
+		return nil
 	case FieldDmarcCheckedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -717,6 +763,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldVerificationLostAt) {
 		fields = append(fields, FieldVerificationLostAt)
 	}
+	if m.FieldCleared(FieldDefaultReplyTo) {
+		fields = append(fields, FieldDefaultReplyTo)
+	}
 	if m.FieldCleared(FieldDmarcCheckedAt) {
 		fields = append(fields, FieldDmarcCheckedAt)
 	}
@@ -748,6 +797,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldVerificationLostAt:
 		m.ClearVerificationLostAt()
+		return nil
+	case FieldDefaultReplyTo:
+		m.ClearDefaultReplyTo()
 		return nil
 	case FieldDmarcCheckedAt:
 		m.ClearDmarcCheckedAt()
@@ -795,6 +847,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldVerificationLostAt:
 		m.ResetVerificationLostAt()
+		return nil
+	case FieldDefaultReplyTo:
+		m.ResetDefaultReplyTo()
 		return nil
 	case FieldDmarcCheckedAt:
 		m.ResetDmarcCheckedAt()

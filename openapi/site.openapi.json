@@ -16969,6 +16969,76 @@
         "tags": ["Site Sending Domains"],
         "x-required-permissions": []
       },
+      "patch": {
+        "operationId": "SiteSendingDomains_update",
+        "description": "Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SendingDomainResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SendingDomainResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingDomainResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Domains"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSiteSendingDomainInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["sending_domains:manage"]
+      },
       "delete": {
         "operationId": "SiteSendingDomains_delete",
         "description": "Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.\nRefused with 409 while a scheduled or sending broadcast or an active automation sends from it. Owners and admins only.",
@@ -25891,6 +25961,17 @@
           "dkimSelector": {
             "type": "string",
             "description": "DKIM selector; defaults to \"sphericon\" when omitted"
+          },
+          "defaultReplyTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none."
           }
         },
         "description": "Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.",
@@ -31112,6 +31193,7 @@
           "id",
           "domain",
           "dkimSelector",
+          "defaultReplyTo",
           "verified",
           "lastCheckedAt",
           "verifiedAt",
@@ -31137,6 +31219,17 @@
           "dkimSelector": {
             "type": "string",
             "description": "DKIM selector; the record host is \"<selector>._domainkey.<domain>\""
+          },
+          "defaultReplyTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification."
           },
           "verified": {
             "type": "boolean",
@@ -31238,6 +31331,7 @@
             "id": "6001",
             "domain": "mail.example.com",
             "dkimSelector": "sphericon",
+            "defaultReplyTo": "help@example.com",
             "verified": true,
             "dkimRecord": {
               "type": "TXT",
@@ -45155,6 +45249,29 @@
             "name": "Loyal customers"
           }
         ]
+      },
+      "UpdateSiteSendingDomainInput": {
+        "type": "object",
+        "properties": {
+          "defaultReplyTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The default `Reply-To`: one bare address; `null` clears it"
+          }
+        },
+        "description": "Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched.",
+        "examples": [
+          {
+            "defaultReplyTo": "help@example.com"
+          }
+        ],
+        "additionalProperties": false
       },
       "UpdateTemplateInput": {
         "type": "object",

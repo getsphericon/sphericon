@@ -244,8 +244,10 @@ type Inputs interface {
 	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector
+	// goverter:map DefaultReplyTo | nilEmailPtrIn
 	SendingDomainCreate(source *externalapi.CreateSendingDomainInput) sendingdomains.CreateInput
 	// goverter:map DkimSelector Selector
+	// goverter:map DefaultReplyTo | nilEmailPatch
 	SendingDomainUpdate(source *externalapi.UpdateSendingDomainInput) sendingdomains.UpdateInput
 
 	// /api tags a Contact through its own operations, so its bodies carry no tags.

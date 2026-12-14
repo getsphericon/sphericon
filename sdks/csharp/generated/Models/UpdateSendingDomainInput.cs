@@ -16,6 +16,22 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain (ADR 0257).</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EmailAddress? DefaultReplyTo
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress?>("defaultReplyTo"); }
+            set { BackingStore?.Set("defaultReplyTo", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EmailAddress DefaultReplyTo
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress>("defaultReplyTo"); }
+            set { BackingStore?.Set("defaultReplyTo", value); }
+        }
+#endif
         /// <summary>New DKIM selector</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -57,6 +73,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "defaultReplyTo", n => { DefaultReplyTo = n.GetObjectValue<global::Sphericon.Generated.Models.EmailAddress>(global::Sphericon.Generated.Models.EmailAddress.CreateFromDiscriminatorValue); } },
                 { "dkimSelector", n => { DkimSelector = n.GetStringValue(); } },
             };
         }
@@ -67,6 +84,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailAddress>("defaultReplyTo", DefaultReplyTo);
             writer.WriteStringValue("dkimSelector", DkimSelector);
         }
     }

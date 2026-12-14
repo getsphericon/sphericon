@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // ID filters vertices based on their ID field.
@@ -108,6 +109,12 @@ func VerifiedAt(v time.Time) predicate.SendingDomain {
 // VerificationLostAt applies equality check predicate on the "verification_lost_at" field. It's identical to VerificationLostAtEQ.
 func VerificationLostAt(v time.Time) predicate.SendingDomain {
 	return predicate.SendingDomain(sql.FieldEQ(FieldVerificationLostAt, v))
+}
+
+// DefaultReplyTo applies equality check predicate on the "default_reply_to" field. It's identical to DefaultReplyToEQ.
+func DefaultReplyTo(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldEQ(FieldDefaultReplyTo, vc))
 }
 
 // DmarcCheckedAt applies equality check predicate on the "dmarc_checked_at" field. It's identical to DmarcCheckedAtEQ.
@@ -678,6 +685,100 @@ func VerificationLostAtIsNil() predicate.SendingDomain {
 // VerificationLostAtNotNil applies the NotNil predicate on the "verification_lost_at" field.
 func VerificationLostAtNotNil() predicate.SendingDomain {
 	return predicate.SendingDomain(sql.FieldNotNull(FieldVerificationLostAt))
+}
+
+// DefaultReplyToEQ applies the EQ predicate on the "default_reply_to" field.
+func DefaultReplyToEQ(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldEQ(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToNEQ applies the NEQ predicate on the "default_reply_to" field.
+func DefaultReplyToNEQ(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldNEQ(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToIn applies the In predicate on the "default_reply_to" field.
+func DefaultReplyToIn(vs ...emailaddress.Address) predicate.SendingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.SendingDomain(sql.FieldIn(FieldDefaultReplyTo, v...))
+}
+
+// DefaultReplyToNotIn applies the NotIn predicate on the "default_reply_to" field.
+func DefaultReplyToNotIn(vs ...emailaddress.Address) predicate.SendingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.SendingDomain(sql.FieldNotIn(FieldDefaultReplyTo, v...))
+}
+
+// DefaultReplyToGT applies the GT predicate on the "default_reply_to" field.
+func DefaultReplyToGT(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldGT(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToGTE applies the GTE predicate on the "default_reply_to" field.
+func DefaultReplyToGTE(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldGTE(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToLT applies the LT predicate on the "default_reply_to" field.
+func DefaultReplyToLT(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldLT(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToLTE applies the LTE predicate on the "default_reply_to" field.
+func DefaultReplyToLTE(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldLTE(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToContains applies the Contains predicate on the "default_reply_to" field.
+func DefaultReplyToContains(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldContains(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToHasPrefix applies the HasPrefix predicate on the "default_reply_to" field.
+func DefaultReplyToHasPrefix(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldHasPrefix(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToHasSuffix applies the HasSuffix predicate on the "default_reply_to" field.
+func DefaultReplyToHasSuffix(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldHasSuffix(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToIsNil applies the IsNil predicate on the "default_reply_to" field.
+func DefaultReplyToIsNil() predicate.SendingDomain {
+	return predicate.SendingDomain(sql.FieldIsNull(FieldDefaultReplyTo))
+}
+
+// DefaultReplyToNotNil applies the NotNil predicate on the "default_reply_to" field.
+func DefaultReplyToNotNil() predicate.SendingDomain {
+	return predicate.SendingDomain(sql.FieldNotNull(FieldDefaultReplyTo))
+}
+
+// DefaultReplyToEqualFold applies the EqualFold predicate on the "default_reply_to" field.
+func DefaultReplyToEqualFold(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldEqualFold(FieldDefaultReplyTo, vc))
+}
+
+// DefaultReplyToContainsFold applies the ContainsFold predicate on the "default_reply_to" field.
+func DefaultReplyToContainsFold(v emailaddress.Address) predicate.SendingDomain {
+	vc := string(v)
+	return predicate.SendingDomain(sql.FieldContainsFold(FieldDefaultReplyTo, vc))
 }
 
 // DmarcCheckedAtEQ applies the EQ predicate on the "dmarc_checked_at" field.

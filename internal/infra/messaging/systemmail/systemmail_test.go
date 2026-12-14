@@ -128,3 +128,61 @@ func TestSenderMailsThroughSESFromTheSystemAddress(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "replies@example.test", replyTo.Address)
 }
+
+func TestSenderSetsNoReplyToWhenTheSettingIsEmpty(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	sender, err := systemmail.Sender(relayConfig(sink), registry.Default())
+	require.NoError(t, err)
+
+	got := sendOne(t, sender, sink)
+
+	assert.Empty(t, got.Header.Get("Reply-To"))
+}
+
+func TestSenderKeepsAReplyToTheMessageNamesItself(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	cfg := relayConfig(sink)
+	cfg.SystemEmailReplyTo = "replies@example.test"
+	sender, err := systemmail.Sender(cfg, registry.Default())
+	require.NoError(t, err)
+
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Subject: "Notice", Text: "hello", ReplyTo: "own@example.test"})
+	require.NoError(t, err)
+
+	assert.Contains(t, sink.Messages()[0].Header.Get("Reply-To"), "own@example.test")
+}
+
+func TestSenderRefusesAnInvalidReplyToAsAnInvalidSenderConfiguration(t *testing.T) {
+	cfg := &config.Config{SMTPHost: "127.0.0.1", SMTPPort: 25, SystemEmailFrom: "noreply@example.test", SystemEmailReplyTo: "Replies <replies@example.test>"}
+
+	_, err := systemmail.Sender(cfg, registry.Default())
+
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+}
+
+// sesConfig is a system mail configuration for the SES route with the given Reply-To setting.
+func sesConfig(replyTo string) *config.Config {
+	return &config.Config{
+		SystemEmailProvider: providers.SES, SystemEmailFrom: "noreply@example.test", SystemEmailReplyTo: replyTo,
+		SESRegion: "eu-west-1", SESAccessKeyID: "AKIA", SESSecretAccessKey: "shh",
+	}
+}
+
+func TestSenderSetsNoReplyToThroughSESWhenTheSettingIsEmpty(t *testing.T) {
+	api := &sesAPI{}
+	sender, err := systemmail.Sender(sesConfig(""), messaging.NewCatalog(ses.NewDescriptor(api)))
+	require.NoError(t, err)
+
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Subject: "Notice", Text: "hello"})
+	require.NoError(t, err)
+
+	msg, err := mail.ReadMessage(bytes.NewReader(api.mime))
+	require.NoError(t, err)
+	assert.Empty(t, msg.Header.Get("Reply-To"))
+}
+
+func TestSenderRefusesAnInvalidReplyToThroughSESAsAnInvalidSenderConfiguration(t *testing.T) {
+	_, err := systemmail.Sender(sesConfig("Replies <replies@example.test>"), messaging.NewCatalog(ses.NewDescriptor(&sesAPI{})))
+
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+}

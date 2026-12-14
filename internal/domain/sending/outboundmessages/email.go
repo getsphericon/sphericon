@@ -270,6 +270,15 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 	}
 	from, name := messaging.EffectiveFrom(a.sender, email.FromEmail, email.FromName)
 	as := sendAs{address: from, name: name, sendingDomain: from.Domain()}
+	// The Reply-To a message carries, in order (ADR 0257): its own, which send leaves be; Reply
+	// handling's token address (ADR 0131), when it is built and on for the domain: not yet, so
+	// nothing is read for it here; the Sending domain's default; none. The Test inbox reads the
+	// default too, so its capture shows what a real send carries.
+	replyTo, err := a.domains.DefaultReplyTo(ctx, s, from)
+	if err != nil {
+		return sendAs{}, "", fmt.Errorf("outbound: check sending domain: %w", err)
+	}
+	as.replyTo = replyTo
 	if a.DeliversOutside() {
 		key, err := a.domains.DKIMKey(ctx, s, from)
 		if err != nil {
@@ -292,6 +301,9 @@ func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, o
 	}
 	email.DKIMKey = as.key
 	email.From, email.FromName, email.To, email.Origin = as.address, as.name, to.dest, &origin
+	if email.ReplyTo == "" {
+		email.ReplyTo = as.replyTo.String()
+	}
 	return a.sender.Send(ctx, email)
 }
 

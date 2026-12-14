@@ -201,6 +201,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteSendingDomainsDeleteOperation:                   []string{},
 	SiteSendingDomainsGetOperation:                      []string{},
 	SiteSendingDomainsListOperation:                     []string{},
+	SiteSendingDomainsUpdateOperation:                   []string{},
 	SiteSendingDomainsVerifyOperation:                   []string{},
 	SiteSetupChecklistGetOperation:                      []string{},
 	SiteSignupSurveySubmitOperation:                     []string{},

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // SendingDomain is the model entity for the SendingDomain schema.
@@ -40,6 +41,8 @@ type SendingDomain struct {
 	VerifiedAt *time.Time `json:"verified_at,omitempty"`
 	// VerificationLostAt holds the value of the "verification_lost_at" field.
 	VerificationLostAt *time.Time `json:"verification_lost_at,omitempty"`
+	// DefaultReplyTo holds the value of the "default_reply_to" field.
+	DefaultReplyTo *emailaddress.Address `json:"default_reply_to,omitempty"`
 	// DmarcCheckedAt holds the value of the "dmarc_checked_at" field.
 	DmarcCheckedAt *time.Time `json:"dmarc_checked_at,omitempty"`
 	// DmarcFoundAt holds the value of the "dmarc_found_at" field.
@@ -88,7 +91,7 @@ func (*SendingDomain) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case sendingdomain.FieldID, sendingdomain.FieldWorkspaceID:
 			values[i] = new(sql.NullInt64)
-		case sendingdomain.FieldDomain, sendingdomain.FieldDkimSelector, sendingdomain.FieldDkimPrivateKeyEncrypted, sendingdomain.FieldDkimPublicKey:
+		case sendingdomain.FieldDomain, sendingdomain.FieldDkimSelector, sendingdomain.FieldDkimPrivateKeyEncrypted, sendingdomain.FieldDkimPublicKey, sendingdomain.FieldDefaultReplyTo:
 			values[i] = new(sql.NullString)
 		case sendingdomain.FieldCreatedAt, sendingdomain.FieldUpdatedAt, sendingdomain.FieldDiscardedAt, sendingdomain.FieldLastCheckedAt, sendingdomain.FieldVerifiedAt, sendingdomain.FieldVerificationLostAt, sendingdomain.FieldDmarcCheckedAt, sendingdomain.FieldDmarcFoundAt:
 			values[i] = new(sql.NullTime)
@@ -182,6 +185,13 @@ func (_m *SendingDomain) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.VerificationLostAt = new(time.Time)
 				*_m.VerificationLostAt = value.Time
+			}
+		case sendingdomain.FieldDefaultReplyTo:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field default_reply_to", values[i])
+			} else if value.Valid {
+				_m.DefaultReplyTo = new(emailaddress.Address)
+				*_m.DefaultReplyTo = emailaddress.Address(value.String)
 			}
 		case sendingdomain.FieldDmarcCheckedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -281,6 +291,11 @@ func (_m *SendingDomain) String() string {
 	if v := _m.VerificationLostAt; v != nil {
 		builder.WriteString("verification_lost_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.DefaultReplyTo; v != nil {
+		builder.WriteString("default_reply_to=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.DmarcCheckedAt; v != nil {

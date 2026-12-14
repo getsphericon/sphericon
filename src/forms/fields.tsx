@@ -67,6 +67,27 @@ export function TextField(props: Bound<TextInputProps>) {
   )
 }
 
+// An optional text the contract holds as null while none is given (an address that may be unset):
+// a blank input is null, never ''. This is the widget-shape exception to "no layer converts between
+// the API and a form": a text input can only hold a string, so it shows null as blank and gives
+// blank back as null, the one value the contract has for "none".
+export function NullableTextField(props: Bound<TextInputProps>) {
+  const { field, error } = useBoundField<string | null>()
+  return (
+    <TextInput
+      {...props}
+      name={field.name}
+      value={field.state.value ?? ''}
+      onChange={(event) => {
+        const text = event.currentTarget.value
+        field.handleChange(text === '' ? null : text)
+      }}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
 // A phone number as E.164 ("+12025551234"), with its country picked from a list or read from the
 // dial code; '' while the input is blank. The server refuses a number it cannot read at its field.
 export function PhoneField(props: Bound<PhoneInputProps>) {

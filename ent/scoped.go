@@ -74114,6 +74114,24 @@ func (x *SendingDomainScopedCreate) SetNillableVerificationLostAt(v *time.Time) 
 
 const RoleOf_SendingDomainScopedCreate_SetNillableVerificationLostAt = RoleStep
 
+// SetDefaultReplyTo sets the "default_reply_to" field.
+func (x *SendingDomainScopedCreate) SetDefaultReplyTo(v emailaddress.Address) *SendingDomainScopedCreate {
+	x.set = append(x.set, func(b *SendingDomainCreate) { b.SetDefaultReplyTo(v) })
+	return x
+}
+
+const RoleOf_SendingDomainScopedCreate_SetDefaultReplyTo = RoleStep
+
+// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
+func (x *SendingDomainScopedCreate) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainScopedCreate {
+	if v != nil {
+		x.SetDefaultReplyTo(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainScopedCreate_SetNillableDefaultReplyTo = RoleStep
+
 // SetDmarcCheckedAt sets the "dmarc_checked_at" field.
 func (x *SendingDomainScopedCreate) SetDmarcCheckedAt(v time.Time) *SendingDomainScopedCreate {
 	x.set = append(x.set, func(b *SendingDomainCreate) { b.SetDmarcCheckedAt(v) })
@@ -74485,6 +74503,32 @@ func (x *SendingDomainScopedUpdateOne) ClearVerificationLostAt() *SendingDomainS
 const RoleOf_SendingDomainScopedUpdateOne_ClearVerificationLostAt = RoleStep
 
 const ClearsState_SendingDomainScopedUpdateOne_ClearVerificationLostAt = "VerificationLostAt"
+
+// SetDefaultReplyTo sets the "default_reply_to" field.
+func (x *SendingDomainScopedUpdateOne) SetDefaultReplyTo(v emailaddress.Address) *SendingDomainScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainUpdateOne) { b.SetDefaultReplyTo(v) })
+	return x
+}
+
+const RoleOf_SendingDomainScopedUpdateOne_SetDefaultReplyTo = RoleStep
+
+// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
+func (x *SendingDomainScopedUpdateOne) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainScopedUpdateOne {
+	if v != nil {
+		x.SetDefaultReplyTo(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainScopedUpdateOne_SetNillableDefaultReplyTo = RoleStep
+
+// ClearDefaultReplyTo clears the value of the "default_reply_to" field.
+func (x *SendingDomainScopedUpdateOne) ClearDefaultReplyTo() *SendingDomainScopedUpdateOne {
+	x.set = append(x.set, func(b *SendingDomainUpdateOne) { b.ClearDefaultReplyTo() })
+	return x
+}
+
+const RoleOf_SendingDomainScopedUpdateOne_ClearDefaultReplyTo = RoleStep
 
 // SetDmarcCheckedAt sets the "dmarc_checked_at" field.
 func (x *SendingDomainScopedUpdateOne) SetDmarcCheckedAt(v time.Time) *SendingDomainScopedUpdateOne {
@@ -74861,6 +74905,32 @@ func (x *SendingDomainScopedUpdate) ClearVerificationLostAt() *SendingDomainScop
 const RoleOf_SendingDomainScopedUpdate_ClearVerificationLostAt = RoleStep
 
 const ClearsState_SendingDomainScopedUpdate_ClearVerificationLostAt = "VerificationLostAt"
+
+// SetDefaultReplyTo sets the "default_reply_to" field.
+func (x *SendingDomainScopedUpdate) SetDefaultReplyTo(v emailaddress.Address) *SendingDomainScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainUpdate) { b.SetDefaultReplyTo(v) })
+	return x
+}
+
+const RoleOf_SendingDomainScopedUpdate_SetDefaultReplyTo = RoleStep
+
+// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
+func (x *SendingDomainScopedUpdate) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainScopedUpdate {
+	if v != nil {
+		x.SetDefaultReplyTo(*v)
+	}
+	return x
+}
+
+const RoleOf_SendingDomainScopedUpdate_SetNillableDefaultReplyTo = RoleStep
+
+// ClearDefaultReplyTo clears the value of the "default_reply_to" field.
+func (x *SendingDomainScopedUpdate) ClearDefaultReplyTo() *SendingDomainScopedUpdate {
+	x.set = append(x.set, func(b *SendingDomainUpdate) { b.ClearDefaultReplyTo() })
+	return x
+}
+
+const RoleOf_SendingDomainScopedUpdate_ClearDefaultReplyTo = RoleStep
 
 // SetDmarcCheckedAt sets the "dmarc_checked_at" field.
 func (x *SendingDomainScopedUpdate) SetDmarcCheckedAt(v time.Time) *SendingDomainScopedUpdate {

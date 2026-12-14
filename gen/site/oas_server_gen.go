@@ -1479,6 +1479,14 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/sending-domains
 	SiteSendingDomainsList(ctx context.Context, params SiteSendingDomainsListParams) (*SiteSendingDomainsListOK, error)
+	// SiteSendingDomainsUpdate implements SiteSendingDomains_update operation.
+	//
+	// Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It
+	// takes only that field and never touches verification. A deleted domain answers 404. Owners and
+	// admins only.
+	//
+	// PATCH /workspaces/{workspaceId}/sending-domains/{id}
+	SiteSendingDomainsUpdate(ctx context.Context, req *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (*SendingDomainResource, error)
 	// SiteSendingDomainsVerify implements SiteSendingDomains_verify operation.
 	//
 	// Re-check the DNS now and answer once the check is done: `verified` and `lastCheckedAt` of the

@@ -200,6 +200,7 @@ const (
 	SiteSendingDomainsDeleteOperation                   OperationName = "SiteSendingDomainsDelete"
 	SiteSendingDomainsGetOperation                      OperationName = "SiteSendingDomainsGet"
 	SiteSendingDomainsListOperation                     OperationName = "SiteSendingDomainsList"
+	SiteSendingDomainsUpdateOperation                   OperationName = "SiteSendingDomainsUpdate"
 	SiteSendingDomainsVerifyOperation                   OperationName = "SiteSendingDomainsVerify"
 	SiteSetupChecklistGetOperation                      OperationName = "SiteSetupChecklistGet"
 	SiteSignupSurveySubmitOperation                     OperationName = "SiteSignupSurveySubmit"

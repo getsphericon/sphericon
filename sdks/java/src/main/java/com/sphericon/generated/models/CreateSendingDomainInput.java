@@ -44,6 +44,14 @@ public class CreateSendingDomainInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the defaultReplyTo property value. The default `Reply-To` of the domain&apos;s mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
+     * @return a {@link EmailAddress}
+     */
+    @jakarta.annotation.Nullable
+    public EmailAddress getDefaultReplyTo() {
+        return this.backingStore.get("defaultReplyTo");
+    }
+    /**
      * Gets the dkimSelector property value. DKIM selector; defaults to &quot;sphericon&quot; when omitted
      * @return a {@link String}
      */
@@ -65,7 +73,8 @@ public class CreateSendingDomainInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        deserializerMap.put("defaultReplyTo", (n) -> { this.setDefaultReplyTo(n.getObjectValue(EmailAddress::createFromDiscriminatorValue)); });
         deserializerMap.put("dkimSelector", (n) -> { this.setDkimSelector(n.getStringValue()); });
         deserializerMap.put("domain", (n) -> { this.setDomain(n.getStringValue()); });
         return deserializerMap;
@@ -76,6 +85,7 @@ public class CreateSendingDomainInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeObjectValue("defaultReplyTo", this.getDefaultReplyTo());
         writer.writeStringValue("dkimSelector", this.getDkimSelector());
         writer.writeStringValue("domain", this.getDomain());
     }
@@ -86,6 +96,13 @@ public class CreateSendingDomainInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the defaultReplyTo property value. The default `Reply-To` of the domain&apos;s mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
+     * @param value Value to set for the defaultReplyTo property.
+     */
+    public void setDefaultReplyTo(@jakarta.annotation.Nullable final EmailAddress value) {
+        this.backingStore.set("defaultReplyTo", value);
     }
     /**
      * Sets the dkimSelector property value. DKIM selector; defaults to &quot;sphericon&quot; when omitted

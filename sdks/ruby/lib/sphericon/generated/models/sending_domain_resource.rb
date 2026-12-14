@@ -33,6 +33,15 @@ module Sphericon
           @backing_store.set("createdAt", value)
         end
 
+        # The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+        def default_reply_to
+          @backing_store.get("defaultReplyTo")
+        end
+
+        def default_reply_to=(value)
+          @backing_store.set("defaultReplyTo", value)
+        end
+
         # When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
         def discarded_at
           @backing_store.get("discardedAt")
@@ -180,6 +189,7 @@ module Sphericon
         def get_field_deserializers
           {
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
+            "defaultReplyTo" => ->(n) { @backing_store.set("defaultReplyTo", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailAddress.create_from_discriminator_value(pn) })) },
             "discardedAt" => ->(n) { @backing_store.set("discardedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "dkimRecord" => ->(n) { @backing_store.set("dkimRecord", n.get_object_value(->(pn) { Sphericon::Generated::Models::DnsRecord.create_from_discriminator_value(pn) })) },
             "dkimSelector" => ->(n) { @backing_store.set("dkimSelector", n.get_string_value) },
@@ -204,6 +214,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
+          writer.write_object_value("defaultReplyTo", @backing_store.get("defaultReplyTo"))
           writer.write_object_value("discardedAt", @backing_store.get("discardedAt"))
           writer.write_object_value("dkimRecord", @backing_store.get("dkimRecord"))
           writer.write_string_value("dkimSelector", @backing_store.get("dkimSelector"))

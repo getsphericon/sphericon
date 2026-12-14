@@ -2066,6 +2066,17 @@ func (UnimplementedHandler) SiteSendingDomainsList(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSendingDomainsUpdate implements SiteSendingDomains_update operation.
+//
+// Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It
+// takes only that field and never touches verification. A deleted domain answers 404. Owners and
+// admins only.
+//
+// PATCH /workspaces/{workspaceId}/sending-domains/{id}
+func (UnimplementedHandler) SiteSendingDomainsUpdate(ctx context.Context, req *UpdateSiteSendingDomainInput, params SiteSendingDomainsUpdateParams) (r *SendingDomainResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteSendingDomainsVerify implements SiteSendingDomains_verify operation.
 //
 // Re-check the DNS now and answer once the check is done: `verified` and `lastCheckedAt` of the

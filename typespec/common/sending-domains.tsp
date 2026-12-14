@@ -13,6 +13,9 @@ model CreateSendingDomainInput {
 
   /** DKIM selector; defaults to "sphericon" when omitted */
   dkimSelector?: string;
+
+  /** The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none. */
+  defaultReplyTo?: EmailAddress | null;
 }
 
 /** The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it. */
@@ -143,6 +146,7 @@ const ExampleSendingDomain: SendingDomainResource = #{
   id: "6001",
   domain: "mail.example.com",
   dkimSelector: "sphericon",
+  defaultReplyTo: "help@example.com",
   verified: true,
   dkimRecord: #{
     type: "TXT",
@@ -185,6 +189,9 @@ model SendingDomainResource {
 
   /** DKIM selector; the record host is "<selector>._domainkey.<domain>" */
   dkimSelector: string;
+
+  /** The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification. */
+  defaultReplyTo: EmailAddress | null;
 
   ...DnsProof;
 

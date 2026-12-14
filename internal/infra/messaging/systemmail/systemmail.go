@@ -5,10 +5,13 @@ package systemmail
 
 import (
 	"cmp"
+	"context"
 	"encoding/json"
+	"fmt"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -27,6 +30,45 @@ func Sender(cfg *config.Config, catalog *messaging.Catalog) (messaging.EmailSend
 	}
 	from := cfg.SystemEmailFrom
 	fromName := cmp.Or(cfg.SystemEmailFromName, defaultFromName)
+	replyTo := cfg.SystemEmailReplyTo
+	if replyTo != "" {
+		address, err := emailaddress.Parse(replyTo)
+		if err != nil {
+			return nil, fmt.Errorf("systemmail: SPHERICON_SYSTEM_EMAIL_REPLY_TO must be one bare address: %w: %w", messaging.ErrSenderConfiguration, err)
+		}
+		replyTo = address.String()
+	}
+	inner, err := buildProvider(cfg, catalog, from, fromName)
+	if err != nil {
+		return nil, err
+	}
+	return replyToSender{EmailSender: inner, replyTo: replyTo}, nil
+}
+
+// replyToSender sets the System sender's own Reply-To on a message that names none. The System
+// sender is not an Integration, so the Reply-To is not in a provider config (ADR 0257).
+type replyToSender struct {
+	messaging.EmailSender
+
+	replyTo string
+}
+
+func (s replyToSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+	msg.ReplyTo = cmp.Or(msg.ReplyTo, s.replyTo)
+	return s.EmailSender.Send(ctx, msg)
+}
+
+// DefaultFrom forwards the provider's default From, which the embedding would hide.
+func (s replyToSender) DefaultFrom() (address emailaddress.Address, name string) {
+	if d, ok := s.EmailSender.(messaging.DefaultFromer); ok {
+		return d.DefaultFrom()
+	}
+	return "", ""
+}
+
+var _ messaging.DefaultFromer = replyToSender{}
+
+func buildProvider(cfg *config.Config, catalog *messaging.Catalog, from, fromName string) (messaging.EmailSender, error) {
 	if cfg.SystemEmailProvider == providers.SES {
 		blob, err := json.Marshal(map[string]any{
 			"region":          cfg.SESRegion,
@@ -34,7 +76,6 @@ func Sender(cfg *config.Config, catalog *messaging.Catalog) (messaging.EmailSend
 			"secretAccessKey": cfg.SESSecretAccessKey,
 			"from":            from,
 			"fromName":        fromName,
-			"replyTo":         cfg.SystemEmailReplyTo,
 		})
 		if err != nil {
 			return nil, err
@@ -48,7 +89,6 @@ func Sender(cfg *config.Config, catalog *messaging.Catalog) (messaging.EmailSend
 		"password": cfg.SMTPPass,
 		"from":     from,
 		"fromName": fromName,
-		"replyTo":  cfg.SystemEmailReplyTo,
 	})
 	if err != nil {
 		return nil, err

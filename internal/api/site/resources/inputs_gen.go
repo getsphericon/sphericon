@@ -1470,8 +1470,17 @@ func (c *InputsImpl) SendingDomainCreate(source *site.CreateSendingDomainInput) 
 	if source != nil {
 		sendingdomainsCreateInput.Domain = (*source).Domain
 		sendingdomainsCreateInput.Selector = stringIn((*source).DkimSelector)
+		sendingdomainsCreateInput.DefaultReplyTo = nilEmailPtrIn((*source).DefaultReplyTo)
 	}
 	return sendingdomainsCreateInput
+}
+func (c *InputsImpl) SendingDomainReplyToUpdate(source *site.UpdateSiteSendingDomainInput) sendingdomains.UpdateInput {
+	var sendingdomainsUpdateInput sendingdomains.UpdateInput
+	if source != nil {
+		// sendingdomainsUpdateInput.Selector: ignore
+		sendingdomainsUpdateInput.DefaultReplyTo = nilEmailPatch((*source).DefaultReplyTo)
+	}
+	return sendingdomainsUpdateInput
 }
 func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput {
 	var workspacesReplaceSendingRulesInput workspaces.ReplaceSendingRulesInput

@@ -36,6 +36,8 @@ const (
 	FieldVerifiedAt = "verified_at"
 	// FieldVerificationLostAt holds the string denoting the verification_lost_at field in the database.
 	FieldVerificationLostAt = "verification_lost_at"
+	// FieldDefaultReplyTo holds the string denoting the default_reply_to field in the database.
+	FieldDefaultReplyTo = "default_reply_to"
 	// FieldDmarcCheckedAt holds the string denoting the dmarc_checked_at field in the database.
 	FieldDmarcCheckedAt = "dmarc_checked_at"
 	// FieldDmarcFoundAt holds the string denoting the dmarc_found_at field in the database.
@@ -76,6 +78,7 @@ var Columns = []string{
 	FieldLastCheckedAt,
 	FieldVerifiedAt,
 	FieldVerificationLostAt,
+	FieldDefaultReplyTo,
 	FieldDmarcCheckedAt,
 	FieldDmarcFoundAt,
 }
@@ -166,6 +169,11 @@ func ByVerifiedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByVerificationLostAt orders the results by the verification_lost_at field.
 func ByVerificationLostAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVerificationLostAt, opts...).ToFunc()
+}
+
+// ByDefaultReplyTo orders the results by the default_reply_to field.
+func ByDefaultReplyTo(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDefaultReplyTo, opts...).ToFunc()
 }
 
 // ByDmarcCheckedAt orders the results by the dmarc_checked_at field.

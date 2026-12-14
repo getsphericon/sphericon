@@ -229,3 +229,43 @@ func TestExternalSendingDomainsStayInTheirWorkspace(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.SendingDomainGlobexID}, kept, "the foreign row survives")
 }
+
+// The default Reply-To (ADR 0257) is set and read back on create and update, cleared by a null, kept
+// by a body that leaves it out, refused when it is no bare address, and never moves the verification.
+func TestExternalSendingDomainsDefaultReplyTo(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
+
+	created := createDomain(t, c, externalapi.CreateSendingDomainInput{
+		Domain: "replies.example.com", DefaultReplyTo: externalapi.NewOptNilEmailAddress("Help@Example.com"),
+	})
+	assert.Equal(t, externalapi.NewNilEmailAddress("help@example.com"), created.DefaultReplyTo)
+
+	id := entityIDString(fixtures.SendingDomainVerifiedID)
+	params := externalapi.SendingDomainsUpdateParams{ID: id}
+	set, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{
+		DefaultReplyTo: externalapi.NewOptNilEmailAddress("team@example.com"),
+	}, params)
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewNilEmailAddress("team@example.com"), set.DefaultReplyTo)
+	assert.True(t, set.Verified, "a verified domain stays verified")
+	assert.True(t, set.VerificationLostAt.Null)
+
+	kept, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{}, params)
+	require.NoError(t, err)
+	assert.Equal(t, set.DefaultReplyTo, kept.DefaultReplyTo)
+
+	var nullReplyTo externalapi.OptNilEmailAddress
+	nullReplyTo.SetToNull()
+	cleared, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DefaultReplyTo: nullReplyTo}, params)
+	require.NoError(t, err)
+	assert.True(t, cleared.DefaultReplyTo.IsNull())
+
+	for _, bad := range []string{"not an address", "Help Desk <help@example.com>"} {
+		_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{
+			DefaultReplyTo: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(bad)),
+		}, params)
+		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "%q", bad)
+	}
+}

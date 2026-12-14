@@ -14402,6 +14402,9 @@ type CreateSendingDomainInput struct {
 	Domain string `json:"domain"`
 	// DKIM selector; defaults to "sphericon" when omitted.
 	DkimSelector OptString `json:"dkimSelector"`
+	// The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted
+	// or null, the domain has none.
+	DefaultReplyTo OptNilEmailAddress `json:"defaultReplyTo"`
 }
 
 // GetDomain returns the value of Domain.
@@ -14414,6 +14417,11 @@ func (s *CreateSendingDomainInput) GetDkimSelector() OptString {
 	return s.DkimSelector
 }
 
+// GetDefaultReplyTo returns the value of DefaultReplyTo.
+func (s *CreateSendingDomainInput) GetDefaultReplyTo() OptNilEmailAddress {
+	return s.DefaultReplyTo
+}
+
 // SetDomain sets the value of Domain.
 func (s *CreateSendingDomainInput) SetDomain(val string) {
 	s.Domain = val
@@ -14422,6 +14430,11 @@ func (s *CreateSendingDomainInput) SetDomain(val string) {
 // SetDkimSelector sets the value of DkimSelector.
 func (s *CreateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
+}
+
+// SetDefaultReplyTo sets the value of DefaultReplyTo.
+func (s *CreateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
+	s.DefaultReplyTo = val
 }
 
 // An SES-compatible service's credentials as a create writes them: its secrets are required.
@@ -41162,6 +41175,9 @@ type SendingDomainResource struct {
 	Domain string `json:"domain"`
 	// DKIM selector; the record host is "._domainkey.".
 	DkimSelector string `json:"dkimSelector"`
+	// The default `Reply-To` every email from the domain carries unless the message names its own; null =
+	// none (ADR 0257). Changing it does not touch verification.
+	DefaultReplyTo NilEmailAddress `json:"defaultReplyTo"`
 	// Whether the domain is verified now: its DNS record was found.
 	Verified bool `json:"verified"`
 	// When the DNS record was most recently checked (null = never).
@@ -41208,6 +41224,11 @@ func (s *SendingDomainResource) GetDomain() string {
 // GetDkimSelector returns the value of DkimSelector.
 func (s *SendingDomainResource) GetDkimSelector() string {
 	return s.DkimSelector
+}
+
+// GetDefaultReplyTo returns the value of DefaultReplyTo.
+func (s *SendingDomainResource) GetDefaultReplyTo() NilEmailAddress {
+	return s.DefaultReplyTo
 }
 
 // GetVerified returns the value of Verified.
@@ -41283,6 +41304,11 @@ func (s *SendingDomainResource) SetDomain(val string) {
 // SetDkimSelector sets the value of DkimSelector.
 func (s *SendingDomainResource) SetDkimSelector(val string) {
 	s.DkimSelector = val
+}
+
+// SetDefaultReplyTo sets the value of DefaultReplyTo.
+func (s *SendingDomainResource) SetDefaultReplyTo(val NilEmailAddress) {
+	s.DefaultReplyTo = val
 }
 
 // SetVerified sets the value of Verified.
@@ -48490,6 +48516,9 @@ func (s *UpdateSegmentInput) SetCondition(val OptSegmentConditionInput) {
 type UpdateSendingDomainInput struct {
 	// New DKIM selector.
 	DkimSelector OptString `json:"dkimSelector"`
+	// New default `Reply-To`: one bare address; `null` clears it. Changing it does not unverify the domain
+	// (ADR 0257).
+	DefaultReplyTo OptNilEmailAddress `json:"defaultReplyTo"`
 }
 
 // GetDkimSelector returns the value of DkimSelector.
@@ -48497,9 +48526,19 @@ func (s *UpdateSendingDomainInput) GetDkimSelector() OptString {
 	return s.DkimSelector
 }
 
+// GetDefaultReplyTo returns the value of DefaultReplyTo.
+func (s *UpdateSendingDomainInput) GetDefaultReplyTo() OptNilEmailAddress {
+	return s.DefaultReplyTo
+}
+
 // SetDkimSelector sets the value of DkimSelector.
 func (s *UpdateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
+}
+
+// SetDefaultReplyTo sets the value of DefaultReplyTo.
+func (s *UpdateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
+	s.DefaultReplyTo = val
 }
 
 // Request body for updating a draft SMS broadcast.

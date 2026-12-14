@@ -999,6 +999,7 @@ type Converter interface {
 	// goverter:map Records.DKIM DkimRecord
 	// goverter:map Records.DMARC DmarcRecord
 	// goverter:map Domain Verified | sendingDomainVerified
+	// goverter:map Domain.DefaultReplyTo DefaultReplyTo | nilAddress
 	SendingDomainToResource(source sendingdomains.View) externalapi.SendingDomainResource
 	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []externalapi.SendingDomainEnvelope

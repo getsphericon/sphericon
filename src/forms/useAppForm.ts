@@ -9,6 +9,7 @@ import {
   FileField,
   MultiSelectField,
   NativeSelectField,
+  NullableTextField,
   NumberField,
   OneTimeCodeField,
   PasswordField,
@@ -42,6 +43,7 @@ const {
   formContext,
   fieldComponents: {
     TextField,
+    NullableTextField,
     PhoneField,
     TextareaField,
     PasswordField,

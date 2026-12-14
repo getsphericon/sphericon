@@ -5197,6 +5197,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.VerificationLostAt != nil {
 					b.SetVerificationLostAt(*src.VerificationLostAt)
 				}
+				if src.DefaultReplyTo != nil {
+					b.SetDefaultReplyTo(*src.DefaultReplyTo)
+				}
 				if src.DmarcCheckedAt != nil {
 					b.SetDmarcCheckedAt(*src.DmarcCheckedAt)
 				}

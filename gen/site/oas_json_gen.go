@@ -24717,11 +24717,18 @@ func (s *CreateSendingDomainInput) encodeFields(e *jx.Encoder) {
 			s.DkimSelector.Encode(e)
 		}
 	}
+	{
+		if s.DefaultReplyTo.Set {
+			e.FieldStart("defaultReplyTo")
+			s.DefaultReplyTo.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfCreateSendingDomainInput = [2]string{
+var jsonFieldsNameOfCreateSendingDomainInput = [3]string{
 	0: "domain",
 	1: "dkimSelector",
+	2: "defaultReplyTo",
 }
 
 // Decode decodes CreateSendingDomainInput from json.
@@ -24754,6 +24761,16 @@ func (s *CreateSendingDomainInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"dkimSelector\"")
+			}
+		case "defaultReplyTo":
+			if err := func() error {
+				s.DefaultReplyTo.Reset()
+				if err := s.DefaultReplyTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"defaultReplyTo\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -40311,6 +40328,50 @@ func (s NilDestinationSuppression) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilDestinationSuppression) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EmailAddress as json.
+func (o NilEmailAddress) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes EmailAddress from json.
+func (o *NilEmailAddress) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilEmailAddress to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v EmailAddress
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilEmailAddress) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilEmailAddress) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -57066,6 +57127,10 @@ func (s *SendingDomainResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.DkimSelector)
 	}
 	{
+		e.FieldStart("defaultReplyTo")
+		s.DefaultReplyTo.Encode(e)
+	}
+	{
 		e.FieldStart("verified")
 		e.Bool(s.Verified)
 	}
@@ -57119,22 +57184,23 @@ func (s *SendingDomainResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSendingDomainResource = [15]string{
+var jsonFieldsNameOfSendingDomainResource = [16]string{
 	0:  "id",
 	1:  "domain",
 	2:  "dkimSelector",
-	3:  "verified",
-	4:  "lastCheckedAt",
-	5:  "verifiedAt",
-	6:  "dkimRecord",
-	7:  "envelopes",
-	8:  "dmarcRecord",
-	9:  "dmarcCheckedAt",
-	10: "dmarcFoundAt",
-	11: "verificationLostAt",
-	12: "discardedAt",
-	13: "createdAt",
-	14: "updatedAt",
+	3:  "defaultReplyTo",
+	4:  "verified",
+	5:  "lastCheckedAt",
+	6:  "verifiedAt",
+	7:  "dkimRecord",
+	8:  "envelopes",
+	9:  "dmarcRecord",
+	10: "dmarcCheckedAt",
+	11: "dmarcFoundAt",
+	12: "verificationLostAt",
+	13: "discardedAt",
+	14: "createdAt",
+	15: "updatedAt",
 }
 
 // Decode decodes SendingDomainResource from json.
@@ -57180,8 +57246,18 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"dkimSelector\"")
 			}
-		case "verified":
+		case "defaultReplyTo":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.DefaultReplyTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"defaultReplyTo\"")
+			}
+		case "verified":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Bool()
 				s.Verified = bool(v)
@@ -57193,7 +57269,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"verified\"")
 			}
 		case "lastCheckedAt":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.LastCheckedAt.Decode(d); err != nil {
 					return err
@@ -57203,7 +57279,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastCheckedAt\"")
 			}
 		case "verifiedAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.VerifiedAt.Decode(d); err != nil {
 					return err
@@ -57213,7 +57289,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"verifiedAt\"")
 			}
 		case "dkimRecord":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.DkimRecord.Decode(d); err != nil {
 					return err
@@ -57223,7 +57299,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dkimRecord\"")
 			}
 		case "envelopes":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.Envelopes = make([]SendingDomainEnvelope, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -57241,7 +57317,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"envelopes\"")
 			}
 		case "dmarcRecord":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.DmarcRecord.Decode(d); err != nil {
 					return err
@@ -57251,7 +57327,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dmarcRecord\"")
 			}
 		case "dmarcCheckedAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.DmarcCheckedAt.Decode(d); err != nil {
 					return err
@@ -57261,7 +57337,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dmarcCheckedAt\"")
 			}
 		case "dmarcFoundAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.DmarcFoundAt.Decode(d); err != nil {
 					return err
@@ -57271,7 +57347,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dmarcFoundAt\"")
 			}
 		case "verificationLostAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.VerificationLostAt.Decode(d); err != nil {
 					return err
@@ -57281,7 +57357,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"verificationLostAt\"")
 			}
 		case "discardedAt":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.DiscardedAt.Decode(d); err != nil {
 					return err
@@ -57291,7 +57367,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -57301,7 +57377,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -57321,7 +57397,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -122254,6 +122330,69 @@ func (s TriggerSourceKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *TriggerSourceKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *UpdateSiteSendingDomainInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *UpdateSiteSendingDomainInput) encodeFields(e *jx.Encoder) {
+	{
+		if s.DefaultReplyTo.Set {
+			e.FieldStart("defaultReplyTo")
+			s.DefaultReplyTo.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfUpdateSiteSendingDomainInput = [1]string{
+	0: "defaultReplyTo",
+}
+
+// Decode decodes UpdateSiteSendingDomainInput from json.
+func (s *UpdateSiteSendingDomainInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode UpdateSiteSendingDomainInput to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "defaultReplyTo":
+			if err := func() error {
+				s.DefaultReplyTo.Reset()
+				if err := s.DefaultReplyTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"defaultReplyTo\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode UpdateSiteSendingDomainInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *UpdateSiteSendingDomainInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *UpdateSiteSendingDomainInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

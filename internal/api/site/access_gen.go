@@ -206,6 +206,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteSendingDomainsDeleteOperation:                   {workspace: true, permissions: []memberships.Permission{memberships.PermSendingDomainsManage}},
 	siteapi.SiteSendingDomainsGetOperation:                      {workspace: true},
 	siteapi.SiteSendingDomainsListOperation:                     {workspace: true},
+	siteapi.SiteSendingDomainsUpdateOperation:                   {workspace: true, permissions: []memberships.Permission{memberships.PermSendingDomainsManage}},
 	siteapi.SiteSendingDomainsVerifyOperation:                   {workspace: true, permissions: []memberships.Permission{memberships.PermSendingDomainsManage}},
 	siteapi.SiteSetupChecklistGetOperation:                      {workspace: true},
 	siteapi.SiteSignupSurveySubmitOperation:                     {},

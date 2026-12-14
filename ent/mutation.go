@@ -26635,6 +26635,23 @@ func (m *SendingDomainMutation) OldVerificationLostAt(ctx context.Context) (v *t
 	return oldValue.VerificationLostAt, nil
 }
 
+// OldDefaultReplyTo returns the old "default_reply_to" field's value of the SendingDomain entity.
+// If the SendingDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SendingDomainMutation) OldDefaultReplyTo(ctx context.Context) (v *emailaddress.Address, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDefaultReplyTo is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDefaultReplyTo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDefaultReplyTo: %w", err)
+	}
+	return oldValue.DefaultReplyTo, nil
+}
+
 // OldDmarcCheckedAt returns the old "dmarc_checked_at" field's value of the SendingDomain entity.
 // If the SendingDomain object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -26696,6 +26713,8 @@ func (m *SendingDomainMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldVerifiedAt(ctx)
 	case sendingdomain.FieldVerificationLostAt:
 		return m.OldVerificationLostAt(ctx)
+	case sendingdomain.FieldDefaultReplyTo:
+		return m.OldDefaultReplyTo(ctx)
 	case sendingdomain.FieldDmarcCheckedAt:
 		return m.OldDmarcCheckedAt(ctx)
 	case sendingdomain.FieldDmarcFoundAt:

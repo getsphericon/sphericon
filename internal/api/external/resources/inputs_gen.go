@@ -900,6 +900,7 @@ func (c *InputsImpl) SendingDomainCreate(source *external.CreateSendingDomainInp
 	if source != nil {
 		sendingdomainsCreateInput.Domain = (*source).Domain
 		sendingdomainsCreateInput.Selector = stringIn((*source).DkimSelector)
+		sendingdomainsCreateInput.DefaultReplyTo = nilEmailPtrIn((*source).DefaultReplyTo)
 	}
 	return sendingdomainsCreateInput
 }
@@ -907,6 +908,7 @@ func (c *InputsImpl) SendingDomainUpdate(source *external.UpdateSendingDomainInp
 	var sendingdomainsUpdateInput sendingdomains.UpdateInput
 	if source != nil {
 		sendingdomainsUpdateInput.Selector = stringPatch((*source).DkimSelector)
+		sendingdomainsUpdateInput.DefaultReplyTo = nilEmailPatch((*source).DefaultReplyTo)
 	}
 	return sendingdomainsUpdateInput
 }

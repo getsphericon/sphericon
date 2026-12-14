@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // SendingDomainCreate is the builder for creating a SendingDomain entity.
@@ -132,6 +133,20 @@ func (_c *SendingDomainCreate) SetVerificationLostAt(v time.Time) *SendingDomain
 func (_c *SendingDomainCreate) SetNillableVerificationLostAt(v *time.Time) *SendingDomainCreate {
 	if v != nil {
 		_c.SetVerificationLostAt(*v)
+	}
+	return _c
+}
+
+// SetDefaultReplyTo sets the "default_reply_to" field.
+func (_c *SendingDomainCreate) SetDefaultReplyTo(v emailaddress.Address) *SendingDomainCreate {
+	_c.mutation.SetDefaultReplyTo(v)
+	return _c
+}
+
+// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
+func (_c *SendingDomainCreate) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainCreate {
+	if v != nil {
+		_c.SetDefaultReplyTo(*v)
 	}
 	return _c
 }
@@ -347,6 +362,10 @@ func (_c *SendingDomainCreate) createSpec() (*SendingDomain, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.VerificationLostAt(); ok {
 		_spec.SetField(sendingdomain.FieldVerificationLostAt, field.TypeTime, value)
 		_node.VerificationLostAt = &value
+	}
+	if value, ok := _c.mutation.DefaultReplyTo(); ok {
+		_spec.SetField(sendingdomain.FieldDefaultReplyTo, field.TypeString, value)
+		_node.DefaultReplyTo = &value
 	}
 	if value, ok := _c.mutation.DmarcCheckedAt(); ok {
 		_spec.SetField(sendingdomain.FieldDmarcCheckedAt, field.TypeTime, value)
