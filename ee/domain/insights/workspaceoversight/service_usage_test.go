@@ -83,6 +83,7 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 	first := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1)})
 	second := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1), Page: serviceapi.NewOptInt32(2)})
 
+	// weak assert: a precondition of the page walk, whose two pages are asserted by identity below; a total is not what is under test
 	require.Greater(t, first.TotalPages, int32(1))
 	// The Workspaces are listed by id.
 	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.InflightID)}, usageWorkspaceIDs(first.Items))

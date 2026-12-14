@@ -334,7 +334,7 @@ func TestSiteSegmentsPreviewCountsTheRecipientsOfATelegramBroadcast(t *testing.T
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.NewOptInt32(2), res.Recipients, "the two bound Contacts, whatever the chats each has")
-	assert.Greater(t, res.Count, int32(2), "the Segment matches more contacts than are bound")
+	assert.Equal(t, int32(13), res.Count, "every Contact of Duff matches, the two bound ones among them")
 }
 
 func TestSiteSegmentsPreviewLeavesRecipientsOutWithoutAChannel(t *testing.T) {

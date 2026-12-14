@@ -144,6 +144,7 @@ func TestListIsNewestFirstWithinTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
 	require.NoError(t, err)
+	// weak assert: Acme is shared, so its total is not pinned (rule 11); two items are what the order is checked over
 	require.Greater(t, page.TotalItems, 1)
 	for _, a := range page.Items {
 		assert.EqualValues(t, fixtures.AcmeID, a.WorkspaceID, "another tenant's automation leaked")

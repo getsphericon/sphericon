@@ -169,6 +169,7 @@ func assertValidFactsOrARefusal(t *testing.T, res preset.Result, err error) {
 		assert.NotEmpty(t, m.ID)
 		assert.NotEmpty(t, m.Destination)
 		assert.Equal(t, strings.TrimSpace(m.Destination), m.Destination)
+		// weak assert: a fuzz target has no expected entity; the bound on what any input produced is its property
 		assert.LessOrEqual(t, utf8.RuneCountInString(m.Text), preset.MaxTextChars)
 	}
 	for _, c := range res.ReachabilityChanges {
