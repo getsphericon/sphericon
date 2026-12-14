@@ -33,9 +33,7 @@ func TestAClaimAndAnEarlyFailureRecordTheSameSendingSource(t *testing.T) {
 
 	require.Equal(t, outboundmessages.Sent, claimed.Outcome)
 	require.Equal(t, outboundmessages.Failed, failed.Outcome)
-	for _, id := range []int64{claimed.MessageID, failed.MessageID} {
-		msg := env.Unscoped.OutboundMessage.GetX(ctx, id)
-		require.NotNil(t, msg.SendingSource, "message %d", id)
-		assert.Equal(t, sendingsource.KindBroadcasts, *msg.SendingSource, "message %d", id)
-	}
+	broadcasts := sendingsource.KindBroadcasts
+	assert.Equal(t, &broadcasts, env.Unscoped.OutboundMessage.GetX(ctx, claimed.MessageID).SendingSource, "the claimed message")
+	assert.Equal(t, &broadcasts, env.Unscoped.OutboundMessage.GetX(ctx, failed.MessageID).SendingSource, "the message failed before a claim")
 }

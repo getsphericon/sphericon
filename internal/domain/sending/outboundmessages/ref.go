@@ -23,8 +23,8 @@ type Ref interface {
 	// policy is whether the message counts and waits under the limits of its recipient, and
 	// whether the limits of its sender defer it.
 	policy() kindPolicy
-	// stamp writes the record's ids on a new Outbound message.
-	stamp(c *ent.OutboundMessageScopedCreate)
+	// stampIDs writes the record's ids on a new Outbound message; stampRef is its one caller.
+	stampIDs(c *ent.OutboundMessageScopedCreate)
 	// owners is the Broadcast and the Automation the message is stamped with on its Events, 0
 	// for none.
 	owners() (broadcastID, automationID int64)
@@ -43,7 +43,7 @@ func stampRef(c *ent.OutboundMessageScopedCreate, ref Ref) {
 	if src := ref.mode().Source(); !src.IsZero() {
 		c.SetSendingSource(src.Kind())
 	}
-	ref.stamp(c)
+	ref.stampIDs(c)
 }
 
 // BroadcastRef is a Broadcast recipient's message.
@@ -54,7 +54,7 @@ type BroadcastRef struct {
 
 func (BroadcastRef) Kind() outboundmessage.Kind { return outboundmessage.KindBroadcast }
 
-func (r BroadcastRef) stamp(c *ent.OutboundMessageScopedCreate) {
+func (r BroadcastRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetBroadcastID(r.BroadcastID)
 	if r.RecipientID != 0 {
 		c.SetBroadcastRecipientID(r.RecipientID)
@@ -91,7 +91,7 @@ type AutomationRef struct {
 
 func (AutomationRef) Kind() outboundmessage.Kind { return outboundmessage.KindAutomation }
 
-func (r AutomationRef) stamp(c *ent.OutboundMessageScopedCreate) {
+func (r AutomationRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetAutomationID(r.AutomationID).SetAutomationVersionID(r.Step.VersionID).
 		SetAutomationVersionNumber(r.Step.Version).SetAutomationStepID(r.Step.StepID)
 	if r.RunID != 0 {
@@ -141,7 +141,7 @@ type TransactionalRef struct {
 
 func (TransactionalRef) Kind() outboundmessage.Kind { return outboundmessage.KindTransactional }
 
-func (r TransactionalRef) stamp(c *ent.OutboundMessageScopedCreate) {
+func (r TransactionalRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	if r.TemplateID != 0 {
 		c.SetTemplateID(r.TemplateID)
 	}

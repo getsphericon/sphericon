@@ -102,17 +102,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 		messages, err := env.Unscoped.OutboundMessage.Query().All(ctx)
 		require.NoError(t, err)
 		require.NotEmpty(t, messages, "the fixtures hold an outbound message")
-		disagree := lo.FilterMap(messages, func(m *ent.OutboundMessage, _ int) (string, bool) {
-			source, known := want[m.Kind]
-			got := lo.FromPtr(m.SendingSource)
-			if got != "" {
-				// Read as the app reads it: an `automation` source names the message's own Automation.
-				if _, err := sendingsource.Of(got, outboundmessages.SourceAutomationID(m)); err != nil {
-					return fmt.Sprintf("outbound message %d has Sending source %q without its Automation", m.ID, got), true
-				}
-			}
-			return fmt.Sprintf("outbound message %d of kind %s has Sending source %q, its kind's is %q", m.ID, m.Kind, got, source), !known || got != source
-		})
+		disagree := lo.FlatMap(messages, func(m *ent.OutboundMessage, _ int) []string { return sourceDisagreements(m, want) })
 		assert.Empty(t, disagree)
 	})
 
@@ -160,6 +150,23 @@ func assertCopiesAgree[T any](t *testing.T, kind string, rows []T, sides func(T)
 		}
 	}
 	assert.Empty(t, disagree)
+}
+
+// sourceDisagreements is how the message m's Sending source disagrees with want, its kind's: another
+// source, a kind want does not name, or a source that cannot be read as the app reads it (an
+// `automation` source names the message's own Automation). None when they agree.
+func sourceDisagreements(m *ent.OutboundMessage, want map[outboundmessage.Kind]sendingsource.Kind) []string {
+	var disagree []string
+	got := lo.FromPtr(m.SendingSource)
+	if source, known := want[m.Kind]; !known || got != source {
+		disagree = append(disagree, fmt.Sprintf("outbound message %d of kind %s has Sending source %q, its kind's is %q", m.ID, m.Kind, got, source))
+	}
+	if got != "" {
+		if _, err := sendingsource.Of(got, outboundmessages.SourceAutomationID(m)); err != nil {
+			disagree = append(disagree, fmt.Sprintf("outbound message %d has Sending source %q without its Automation", m.ID, got))
+		}
+	}
+	return disagree
 }
 
 // versionAutomation is the Automation of a version, or 0 for a row that names none.
