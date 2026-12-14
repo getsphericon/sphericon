@@ -90,9 +90,12 @@ func Revision(next ent.Mutator) ent.Mutator {
 // WrittenXID is the hook that stamps the id of the transaction on every create and update of a type
 // an Export stream reads (ent.Kinds: Streamed, ADR 0251), bulk ones included, on every client of the
 // application, so no writer can forget it. The transaction reads its id once. The stamp overrides any
-// value the write set. It is the innermost hook of every client: a write outside a transaction (a
-// single statement, which commits by itself) is made in one the hook opens for it, so the row takes
-// the id of the transaction that wrote it, and a page cannot pass it.
+// value the write set. A write outside a transaction commits by itself, and the row must take the id
+// of the transaction that wrote it, or a page could pass it:
+//   - a create sets nothing: it is one INSERT statement (a bulk one too, whose builders run this
+//     hook each, on the context the bulk was saved with, so none could open a transaction the rest
+//     share), and the column's default is the id of the transaction that runs it;
+//   - an update is made in a transaction the hook opens for it, the context joined to it (db.WithTx).
 func WrittenXID(next ent.Mutator) ent.Mutator {
 	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 		if !ent.Kinds[m.Type()].Streamed || !m.Op().Is(ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne) {
@@ -100,6 +103,12 @@ func WrittenXID(next ent.Mutator) ent.Mutator {
 		}
 		if tx, ok := db.Of(m); ok {
 			return stamp(ctx, tx, m, next)
+		}
+		if tx, ok := db.Joined(ctx); ok {
+			return stamp(ctx, tx, m, next)
+		}
+		if m.Op().Is(ent.OpCreate) {
+			return next.Mutate(ctx, m)
 		}
 		cm, ok := m.(interface{ Client() *ent.Client })
 		if !ok {
@@ -113,10 +122,18 @@ func WrittenXID(next ent.Mutator) ent.Mutator {
 		if !ok {
 			return nil, errors.Join(fmt.Errorf("stamping the writing transaction of %s: the client runs on another driver", m.Type()), entTx.Rollback())
 		}
+		// a panic between the transaction and its commit rolls it back too
+		committed := false
+		defer func() {
+			if !committed {
+				_ = entTx.Rollback()
+			}
+		}()
 		v, err := stamp(db.WithTx(ctx, tx), tx, m, next)
 		if err != nil {
-			return nil, errors.Join(err, entTx.Rollback())
+			return nil, err
 		}
+		committed = true
 		return v, entTx.Commit()
 	})
 }

@@ -3,6 +3,7 @@ package entclient_test
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"testing"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -307,4 +309,38 @@ func seal(t *testing.T, plaintext string) string {
 	sealed, err := testhelper.Cipher(t).Encrypt([]byte(plaintext))
 	require.NoError(t, err)
 	return sealed
+}
+
+// A bulk create of a streamed type outside a transaction is one statement, so one transaction
+// writes every row, and each row's written_xid is that transaction's id (ADR 0251): a page that
+// passes the oldest running transaction cannot pass a row that has yet to commit. The id of a
+// transaction that wrote nothing on a row would let it.
+func TestABulkCreateOutsideATransactionStampsEveryRowWithTheOneWritingTransaction(t *testing.T) {
+	sqlDB := testhelper.RealDB(t)
+	client := entclient.Core.New(sqlDB)
+	ctx := t.Context()
+
+	// test writes: the bulk create stamping its rows is the subject
+	creates := make([]*ent.RemovalCreate, 5)
+	for i := range creates {
+		creates[i] = client.Removal.Create().SetWorkspaceID(fixtures.AcmeID).SetStream("events").SetRowID(int64(9000 + i)).SetRemovedAt(time.Now())
+	}
+	client.Removal.CreateBulk(creates...).ExecX(ctx)
+
+	// written_xid is xid8: the low 32 bits are the xid32 a row's xmin holds
+	rows, err := sqlDB.QueryContext(ctx, `SELECT written_xid::text::bigint, (written_xid::text::bigint & 4294967295) = xmin::text::bigint
+		FROM removals WHERE row_id >= 9000 ORDER BY row_id`)
+	require.NoError(t, err)
+	defer func() { require.NoError(t, rows.Close()) }()
+	var xids []int64
+	for rows.Next() {
+		var xid int64
+		var wrote bool
+		require.NoError(t, rows.Scan(&xid, &wrote))
+		assert.True(t, wrote, "the row's written_xid is its writing transaction's id")
+		xids = append(xids, xid)
+	}
+	require.NoError(t, rows.Err())
+	require.NotEmpty(t, xids)
+	assert.Equal(t, slices.Repeat(xids[:1], 5), xids, "one transaction wrote the five rows")
 }

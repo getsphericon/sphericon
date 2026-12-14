@@ -28,12 +28,9 @@ func NewDriver(pool *sql.DB) *Driver {
 }
 
 // Tx begins the application's transaction: what ent's Client.Tx calls. A write that runs on a
-// transaction of WithTx joins it: ent's own savepoints are not needed, as it commits or rolls back
-// as a whole.
+// transaction of WithTx joins it (BeginTx): ent's own savepoints are not needed, as it commits or
+// rolls back as a whole.
 func (d *Driver) Tx(ctx context.Context) (dialect.Tx, error) {
-	if t, ok := joined(ctx); ok {
-		return nested{t}, nil
-	}
 	return d.BeginTx(ctx, nil)
 }
 
@@ -63,6 +60,11 @@ func WithTx(ctx context.Context, t *Tx) context.Context {
 	return context.WithValue(ctx, joinedKey{}, t)
 }
 
+// Joined is the transaction ctx joins (WithTx); ok is false when it joins none.
+func Joined(ctx context.Context) (*Tx, bool) {
+	return joined(ctx)
+}
+
 func joined(ctx context.Context) (*Tx, bool) {
 	t, ok := ctx.Value(joinedKey{}).(*Tx)
 	return t, ok
@@ -75,8 +77,12 @@ type nested struct{ *Tx }
 func (nested) Commit() error   { return nil }
 func (nested) Rollback() error { return nil }
 
-// BeginTx begins the application's transaction with opts: what ent's Client.BeginTx calls.
+// BeginTx begins the application's transaction with opts: what ent's Client.BeginTx calls. Like Tx,
+// Exec and Query it joins the transaction ctx joins (WithTx), whose options stand.
 func (d *Driver) BeginTx(ctx context.Context, opts *sql.TxOptions) (dialect.Tx, error) {
+	if t, ok := joined(ctx); ok {
+		return nested{t}, nil
+	}
 	tx, err := d.Driver.BeginTx(ctx, opts)
 	if err != nil {
 		return nil, err
@@ -130,15 +136,20 @@ func entTx(m ent.Mutation) (_ *ent.Tx, ok bool) {
 	return tx, err == nil
 }
 
-// Of is the application's transaction m runs in; ok is false for a mutation outside a transaction,
-// or in one of a client over another driver.
+// Of is the application's transaction m runs in, also when its client joined one (WithTx); ok is
+// false for a mutation outside a transaction, or in one of a client over another driver.
 func Of(m ent.Mutation) (_ *Tx, ok bool) {
 	tx, ok := entTx(m)
 	if !ok {
 		return nil, false
 	}
-	t, ok := tx.Underlying().(*Tx)
-	return t, ok
+	switch u := tx.Underlying().(type) {
+	case *Tx:
+		return u, true
+	case nested:
+		return u.Tx, true
+	}
+	return nil, false
 }
 
 // RecordInTx is the hook of a change that moves a log in its own transaction (ADR 0241): changes
