@@ -705,17 +705,19 @@ export const destinationsLookup = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Send a transactional email and answer `202` with the Message it queued, which
- * `GET /messages/{id}` reads again as its delivery moves. The referenced Template's current
+ * Send a transactional email and answer `202` with the Message once the send is made, not
+ * queued: the answer holds the delivery the provider's answer gave, and `GET /messages/{id}`
+ * reads it again as it moves. The referenced Template's current
  * content is rendered with the supplied variables at send time. Respects the workspace
  * Suppression list (a suppressed destination answers a Message with status `skipped` and
  * `skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries no
  * sending source.
  *
- * Supply an `Idempotency-Key` to make retries safe: a repeated key replays the
- * original answer without sending a second email, a key whose first request
- * is still in flight returns 409, and a key repeated with a different body
- * returns 400.
+ * Supply an `Idempotency-Key` to make retries safe: a repeated key answers with the Message
+ * the first request made (its recorded answer, or its current state when the answer was lost
+ * after the send) and sends no second email, a key whose first request is still in flight
+ * returns `409`, and a key repeated with a different body returns `422`. A request without a
+ * key sends each time.
  */
 export const emailsSend = <ThrowOnError extends boolean = false>(options: Options<EmailsSendData, ThrowOnError>): RequestResult<EmailsSendResponses, EmailsSendErrors, ThrowOnError> => (options.client ?? client).post<EmailsSendResponses, EmailsSendErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
