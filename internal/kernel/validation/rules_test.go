@@ -20,7 +20,7 @@ func TestAccountEmail(t *testing.T) {
 		"grace.hopper+news@mail.example.co.uk":   true,
 		"o'brien@example.com":                    true,
 		"a_@example.com":                         true,
-		"user@xn--bcher-kva.de":             true,
+		"user@xn--bcher-kva.de":                  true,
 		"user@sub-domain.example.com":            true,
 		strings.Repeat("a", 64) + "@example.com": true,
 
