@@ -849,8 +849,8 @@ func init() {
 	emailtemplateMixin := schema.EmailTemplate{}.Mixin()
 	emailtemplateMixinFields0 := emailtemplateMixin[0].Fields()
 	_ = emailtemplateMixinFields0
-	emailtemplateMixinFields2 := emailtemplateMixin[2].Fields()
-	_ = emailtemplateMixinFields2
+	emailtemplateMixinFields3 := emailtemplateMixin[3].Fields()
+	_ = emailtemplateMixinFields3
 	emailtemplateFields := schema.EmailTemplate{}.Fields()
 	_ = emailtemplateFields
 	// emailtemplateDescCreatedAt is the schema descriptor for created_at field.
@@ -864,7 +864,7 @@ func init() {
 	// emailtemplate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	emailtemplate.UpdateDefaultUpdatedAt = emailtemplateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// emailtemplateDescRevision is the schema descriptor for revision field.
-	emailtemplateDescRevision := emailtemplateMixinFields2[0].Descriptor()
+	emailtemplateDescRevision := emailtemplateMixinFields3[0].Descriptor()
 	// emailtemplate.DefaultRevision holds the default value on creation for the revision field.
 	emailtemplate.DefaultRevision = emailtemplateDescRevision.Default.(func() int64)
 	// emailtemplate.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.

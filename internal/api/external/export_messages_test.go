@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -242,4 +243,25 @@ func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) 
 	require.NotNil(t, withdrawn, "the withdrawn row comes again from the cursor taken before")
 	assert.Equal(t, true, withdrawn["tracked"], "it went out tracked")
 	assert.NotNil(t, withdrawn["trackingWithdrawnAt"])
+}
+
+// Deleting a Template discards it (ADR 0246): the message rendered from it keeps its id, in the
+// stream, and the Template leaves the list.
+func TestExportMessagesKeepTheTemplateIDOfADeletedTemplate(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := exportClient(t, env, fixtures.AcmeID)
+	api := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
+	before := readExportMessages(t, c, "")
+	require.EqualValues(t, strconv.Itoa(fixtures.TemplateWelcomeID), before.row(fixtures.OutboundMessageWelcomeID)["templateId"])
+
+	require.NoError(t, api.TemplatesDelete(t.Context(), externalapi.TemplatesDeleteParams{ID: entityIDString(fixtures.TemplateWelcomeID)}))
+
+	list, err := api.TemplatesList(t.Context(), externalapi.TemplatesListParams{})
+	require.NoError(t, err)
+	for _, it := range list.Items {
+		assert.NotEqual(t, "Welcome", it.Name, "a deleted Template leaves the list")
+	}
+	after := readExportMessages(t, c, "")
+	assert.EqualValues(t, strconv.Itoa(fixtures.TemplateWelcomeID), after.row(fixtures.OutboundMessageWelcomeID)["templateId"],
+		"the message keeps the Template it was rendered from")
 }

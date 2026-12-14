@@ -353,3 +353,18 @@ func TestExternalMessagesGetOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
+
+// A Transactional send naming a deleted Template is refused as a missing one is (ADR 0246).
+func TestExternalEmailsSendDeletedTemplate(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeTemplatesWrite)
+	tmpl := variablesTemplate(env.Unscoped)
+	require.NoError(t, c.TemplatesDelete(t.Context(), externalapi.TemplatesDeleteParams{ID: templateID(tmpl)}))
+
+	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateId:  templateID(tmpl),
+		Destination: "x@example.com",
+	}, externalapi.EmailsSendParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	assert.Empty(t, env.CustomerMail.Messages())
+}

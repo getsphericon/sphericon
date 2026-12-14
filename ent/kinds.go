@@ -52,7 +52,7 @@ var Kinds = map[string]Kind{
 	"DefaultSendCap":                {Table: "default_send_cap", Kind: schema.Kind{}},
 	"DownloadLink":                  {Table: "download_links", Kind: schema.Kind{WorkspaceOwned: true}},
 	"EmailChangeRecovery":           {Table: "email_change_recoveries", Kind: schema.Kind{}},
-	"EmailTemplate":                 {Table: "email_templates", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},
+	"EmailTemplate":                 {Table: "email_templates", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true, Revised: true}},
 	"EmailTemplateAuthor":           {Table: "email_template_authors", Kind: schema.Kind{WorkspaceOwned: true}},
 	"EmailTemplateTransactionalUse": {Table: "email_template_transactional_uses", Kind: schema.Kind{WorkspaceOwned: true}},
 	"EngagementTrackingConsent":     {Table: "engagement_tracking_consents", Kind: schema.Kind{WorkspaceOwned: true}},

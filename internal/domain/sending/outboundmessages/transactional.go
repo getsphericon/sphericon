@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -85,7 +86,8 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 
 	// Workspace-scoped: another Workspace's Template id is not found, never sent. The Template is
 	// bound by reference (GLOSSARY "Transactional send"): its current content is what is sent.
-	tmpl, err := s.EmailTemplate().Get(ctx, req.TemplateID)
+	tmpl, err := s.EmailTemplate().Query().
+		Where(emailtemplate.ID(req.TemplateID), emailtemplate.DiscardedAtIsNil()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return TransactionalResult{}, ErrTransactionalTemplateNotFound
 	}

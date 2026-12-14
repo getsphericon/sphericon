@@ -1765,6 +1765,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "subject", Type: field.TypeString, Default: ""},
@@ -1782,7 +1783,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "email_templates_workspaces_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[10]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1791,7 +1792,7 @@ var (
 			{
 				Name:    "emailtemplate_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[10], EmailTemplatesColumns[1], EmailTemplatesColumns[0]},
+				Columns: []*schema.Column{EmailTemplatesColumns[11], EmailTemplatesColumns[1], EmailTemplatesColumns[0]},
 			},
 		},
 	}
@@ -3352,7 +3353,7 @@ var (
 				Symbol:     "outbound_messages_email_templates_template",
 				Columns:    []*schema.Column{OutboundMessagesColumns[45]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_workspaces_outbound_messages",

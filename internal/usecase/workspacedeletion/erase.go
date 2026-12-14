@@ -333,7 +333,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
 		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),
 		keptStepOf((*ent.Scoped).Segment, (*ent.SegmentScoped).QueryWithArchived, (*ent.SegmentScoped).Purge, segment.IDIn),
-		stepOf((*ent.Scoped).EmailTemplate, emailtemplate.IDIn),
+		keptStepOf((*ent.Scoped).EmailTemplate, (*ent.EmailTemplateScoped).QueryWithDiscarded, (*ent.EmailTemplateScoped).Purge, emailtemplate.IDIn),
 		stepOf((*ent.Scoped).BrandKit, brandkit.IDIn),
 		stepOf((*ent.Scoped).ContactDate, contactdate.IDIn),
 		stepOf((*ent.Scoped).Contact, contact.IDIn),

@@ -40,6 +40,26 @@ func (_u *EmailTemplateUpdate) SetUpdatedAt(v time.Time) *EmailTemplateUpdate {
 	return _u
 }
 
+// SetDiscardedAt sets the "discarded_at" field.
+func (_u *EmailTemplateUpdate) SetDiscardedAt(v time.Time) *EmailTemplateUpdate {
+	_u.mutation.SetDiscardedAt(v)
+	return _u
+}
+
+// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
+func (_u *EmailTemplateUpdate) SetNillableDiscardedAt(v *time.Time) *EmailTemplateUpdate {
+	if v != nil {
+		_u.SetDiscardedAt(*v)
+	}
+	return _u
+}
+
+// ClearDiscardedAt clears the value of the "discarded_at" field.
+func (_u *EmailTemplateUpdate) ClearDiscardedAt() *EmailTemplateUpdate {
+	_u.mutation.ClearDiscardedAt()
+	return _u
+}
+
 // SetRevision sets the "revision" field.
 func (_u *EmailTemplateUpdate) SetRevision(v int64) *EmailTemplateUpdate {
 	_u.mutation.ResetRevision()
@@ -290,6 +310,12 @@ func (_u *EmailTemplateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(emailtemplate.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.DiscardedAt(); ok {
+		_spec.SetField(emailtemplate.FieldDiscardedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DiscardedAtCleared() {
+		_spec.ClearField(emailtemplate.FieldDiscardedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(emailtemplate.FieldRevision, field.TypeInt64, value)
 	}
@@ -421,6 +447,26 @@ type EmailTemplateUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EmailTemplateUpdateOne) SetUpdatedAt(v time.Time) *EmailTemplateUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetDiscardedAt sets the "discarded_at" field.
+func (_u *EmailTemplateUpdateOne) SetDiscardedAt(v time.Time) *EmailTemplateUpdateOne {
+	_u.mutation.SetDiscardedAt(v)
+	return _u
+}
+
+// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
+func (_u *EmailTemplateUpdateOne) SetNillableDiscardedAt(v *time.Time) *EmailTemplateUpdateOne {
+	if v != nil {
+		_u.SetDiscardedAt(*v)
+	}
+	return _u
+}
+
+// ClearDiscardedAt clears the value of the "discarded_at" field.
+func (_u *EmailTemplateUpdateOne) ClearDiscardedAt() *EmailTemplateUpdateOne {
+	_u.mutation.ClearDiscardedAt()
 	return _u
 }
 
@@ -703,6 +749,12 @@ func (_u *EmailTemplateUpdateOne) sqlSave(ctx context.Context) (_node *EmailTemp
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(emailtemplate.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DiscardedAt(); ok {
+		_spec.SetField(emailtemplate.FieldDiscardedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DiscardedAtCleared() {
+		_spec.ClearField(emailtemplate.FieldDiscardedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(emailtemplate.FieldRevision, field.TypeInt64, value)

@@ -26,8 +26,8 @@ import (
 // only — never the rendered content (PII + volume); the one exception is the subject line,
 // kept for the feeds (see `subject`). It references the surface's
 // own records by foreign keys (review rule 8): RESTRICT for a Broadcast, an
-// Automation and an Integration, which are discarded and never deleted (ADR 0049), SET NULL
-// for a Contact, a Template, an Automation run and a Broadcast recipient, which a physical delete or an
+// Automation, an Integration and a Template, which are discarded and never deleted (ADR 0049, 0246), SET NULL
+// for a Contact, an Automation run and a Broadcast recipient, which a physical delete or an
 // Erasure removes while the message stays as a delivery record.
 type OutboundMessage struct {
 	ent.Schema
@@ -271,7 +271,7 @@ func (OutboundMessage) Edges() []ent.Edge {
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("template", EmailTemplate.Type).Field("template_id").Unique().
-			Annotations(entsql.OnDelete(entsql.SetNull)),
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }
 

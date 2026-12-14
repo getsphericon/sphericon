@@ -2377,7 +2377,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EmailTemplateScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EmailTemplateUpdate](), reflect.TypeFor[*EmailTemplateUpdateOne](), reflect.TypeFor[*EmailTemplateScopedUpdateOne]()},
-			AuditActions:   []string{"template.create", "template.update", "template.delete"},
+			AuditActions:   []string{"template.create", "template.update", "template.delete", "template.discard"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EmailTemplate.Query().Where(emailtemplate.WorkspaceID(ws)).Order(Asc(emailtemplate.FieldID)).IDs(ctx)
 			},
@@ -2391,10 +2391,10 @@ func ScopedEntities() []*ScopedEntity {
 				return s.EmailTemplate().Update().Where(emailtemplate.ID(id)).Save(ctx)
 			},
 			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.EmailTemplate().DeleteOneID(id).Exec(ctx)
+				return s.EmailTemplate().PurgeOneID(id).Exec(ctx)
 			},
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.EmailTemplate().Delete().Where(emailtemplate.ID(id)).Exec(ctx)
+				return s.EmailTemplate().Purge().Where(emailtemplate.ID(id)).Exec(ctx)
 			},
 			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
 				src, err := s.c.EmailTemplate.Get(ctx, id)
@@ -2402,6 +2402,9 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.EmailTemplate().Create()
+				if src.DiscardedAt != nil {
+					b.SetDiscardedAt(*src.DiscardedAt)
+				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
 				b.SetSubject(src.Subject)

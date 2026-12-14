@@ -33855,18 +33855,20 @@ type EmailTemplateScoped struct{ s *Scoped }
 func (s *Scoped) EmailTemplate() *EmailTemplateScoped { return &EmailTemplateScoped{s: s} }
 
 const (
-	TypeOf_EmailTemplateScoped             = TypeWrapper
-	EntityOf_EmailTemplateScoped           = "EmailTemplate"
-	RoleOf_Scoped_EmailTemplate            = RoleNone
-	RoleOf_EmailTemplateScoped_Query       = RoleRead
-	RoleOf_EmailTemplateScoped_Get         = RoleRead
-	RoleOf_EmailTemplateScoped_DeleteOneID = RoleStart
-	RoleOf_EmailTemplateScoped_UpdateOneID = RoleStart
-	RoleOf_EmailTemplateScoped_EditAt      = RoleStart
-	RoleOf_EmailTemplateScoped_Delete      = RoleStart
-	RoleOf_EmailTemplateScoped_Create      = RoleStart
-	RoleOf_EmailTemplateScoped_CreateBulk  = RoleStart
-	RoleOf_EmailTemplateScoped_Update      = RoleStart
+	TypeOf_EmailTemplateScoped                    = TypeWrapper
+	EntityOf_EmailTemplateScoped                  = "EmailTemplate"
+	RoleOf_Scoped_EmailTemplate                   = RoleNone
+	RoleOf_EmailTemplateScoped_Query              = RoleRead
+	RoleOf_EmailTemplateScoped_QueryWithDiscarded = RoleRead
+	RoleOf_EmailTemplateScoped_Discard            = RoleStart
+	RoleOf_EmailTemplateScoped_Get                = RoleRead
+	RoleOf_EmailTemplateScoped_PurgeOneID         = RoleStart
+	RoleOf_EmailTemplateScoped_UpdateOneID        = RoleStart
+	RoleOf_EmailTemplateScoped_EditAt             = RoleStart
+	RoleOf_EmailTemplateScoped_Purge              = RoleStart
+	RoleOf_EmailTemplateScoped_Create             = RoleStart
+	RoleOf_EmailTemplateScoped_CreateBulk         = RoleStart
+	RoleOf_EmailTemplateScoped_Update             = RoleStart
 )
 
 // inEmailTemplate confines predicates of EmailTemplate rows to the Workspace of s: every read and write of
@@ -33875,14 +33877,23 @@ func (s *Scoped) inEmailTemplate(ps ...predicate.EmailTemplate) []predicate.Emai
 	return append([]predicate.EmailTemplate{emailtemplate.WorkspaceID(s.ws)}, ps...)
 }
 
-// Query returns a EmailTemplate query already confined to the Workspace.
+// Query returns a EmailTemplate query already confined to the Workspace, hiding discarded rows
+// (a list query; QueryWithDiscarded sees them too).
 func (t *EmailTemplateScoped) Query() *EmailTemplateQuery {
+	return t.s.c.EmailTemplate.Query().Where(t.s.inEmailTemplate(emailtemplate.DiscardedAtIsNil())...)
+}
+
+// all returns a EmailTemplate query confined to the Workspace that also sees the rows put aside.
+func (t *EmailTemplateScoped) all() *EmailTemplateQuery {
 	return t.s.c.EmailTemplate.Query().Where(t.s.inEmailTemplate()...)
 }
 
-// Get returns the EmailTemplate with the id; a row of another Workspace is not found.
+// QueryWithDiscarded returns a EmailTemplate query confined to the Workspace that also sees discarded rows.
+func (t *EmailTemplateScoped) QueryWithDiscarded() *EmailTemplateQuery { return t.all() }
+
+// Get returns the EmailTemplate with the id, discarded or not; a row of another Workspace is not found.
 func (t *EmailTemplateScoped) Get(ctx context.Context, id int64) (*EmailTemplate, error) {
-	return t.Query().Where(emailtemplate.ID(id)).Only(ctx)
+	return t.all().Where(emailtemplate.ID(id)).Only(ctx)
 }
 
 // writeEmailTemplate runs a write of EmailTemplate rows: run builds it on the client of the scope it is
@@ -34010,6 +34021,17 @@ func (s *Scoped) unrefusedWriteEmailTemplate(ctx context.Context, verb string, w
 	return err
 }
 
+// Discard stamps discarded_at, at `at`, on the kept EmailTemplate with the id (ps fence it further); a row of
+// another Workspace, an already discarded row or one a predicate excludes is not found. A discarded
+// row is never brought back (ADR 0100): the generated client has no Undiscard.
+func (t *EmailTemplateScoped) Discard(ctx context.Context, id int64, at time.Time, ps ...predicate.EmailTemplate) error {
+	where := append(t.s.inEmailTemplate(emailtemplate.ID(id), emailtemplate.DiscardedAtIsNil()), ps...)
+	return t.s.writeEmailTemplate(ctx, "discard", where, skipUnchanged, func(s *Scoped) (wrote[EmailTemplate], error) {
+		row, err := s.c.EmailTemplate.UpdateOneID(id).Where(where...).SetDiscardedAt(at).Save(ctx)
+		return wrote[EmailTemplate]{rows: []*EmailTemplate{row}}, err
+	})
+}
+
 // EmailTemplateScopedDeleteOne deletes one EmailTemplate: it keeps the row's id and its fences, and builds the
 // ent delete on the client the delete runs on.
 type EmailTemplateScopedDeleteOne struct {
@@ -34018,8 +34040,8 @@ type EmailTemplateScopedDeleteOne struct {
 	where []predicate.EmailTemplate
 }
 
-// DeleteOneID deletes the EmailTemplate with the id; a row of another Workspace is not found.
-func (t *EmailTemplateScoped) DeleteOneID(id int64) *EmailTemplateScopedDeleteOne {
+// PurgeOneID physically removes the EmailTemplate with the id; a row of another Workspace is not found.
+func (t *EmailTemplateScoped) PurgeOneID(id int64) *EmailTemplateScopedDeleteOne {
 	return &EmailTemplateScopedDeleteOne{s: t.s, id: id}
 }
 
@@ -34051,8 +34073,8 @@ type EmailTemplateScopedDelete struct {
 	where []predicate.EmailTemplate
 }
 
-// Delete deletes the EmailTemplate entities of the Workspace that match the predicates.
-func (t *EmailTemplateScoped) Delete() *EmailTemplateScopedDelete {
+// Purge physically removes the EmailTemplate entities of the Workspace that match the predicates.
+func (t *EmailTemplateScoped) Purge() *EmailTemplateScopedDelete {
 	return &EmailTemplateScopedDelete{s: t.s}
 }
 
@@ -34145,6 +34167,24 @@ func (x *EmailTemplateScopedCreate) SetNillableUpdatedAt(v *time.Time) *EmailTem
 }
 
 const RoleOf_EmailTemplateScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetDiscardedAt sets the "discarded_at" field.
+func (x *EmailTemplateScopedCreate) SetDiscardedAt(v time.Time) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetDiscardedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetDiscardedAt = RoleStep
+
+// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
+func (x *EmailTemplateScopedCreate) SetNillableDiscardedAt(v *time.Time) *EmailTemplateScopedCreate {
+	if v != nil {
+		x.SetDiscardedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetNillableDiscardedAt = RoleStep
 
 // SetRevision sets the "revision" field.
 func (x *EmailTemplateScopedCreate) SetRevision(v int64) *EmailTemplateScopedCreate {
@@ -34430,7 +34470,7 @@ func (x *EmailTemplateScopedUpdateOne) atRevision(s *Scoped) *EmailTemplateQuery
 }
 
 // EmailTemplateMiss is an edit at a revision (EditAt) that matched no row. Row is the EmailTemplate as it is
-// now, read in the edit's transaction; nil when it is gone. It is not a
+// now, read in the edit's transaction, discarded or not; nil when it is gone. It is not a
 // NotFoundError: a miss is told at the write, never from what else a transaction failed to find.
 type EmailTemplateMiss struct {
 	Row *EmailTemplate
@@ -34512,6 +34552,38 @@ func (x *EmailTemplateScopedUpdateOne) SetUpdatedAt(v time.Time) *EmailTemplateS
 }
 
 const RoleOf_EmailTemplateScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetDiscardedAt sets the "discarded_at" field.
+func (x *EmailTemplateScopedUpdateOne) SetDiscardedAt(v time.Time) *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.SetDiscardedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetDiscardedAt = RoleStep
+
+const SetsState_EmailTemplateScopedUpdateOne_SetDiscardedAt = "DiscardedAt"
+
+// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
+func (x *EmailTemplateScopedUpdateOne) SetNillableDiscardedAt(v *time.Time) *EmailTemplateScopedUpdateOne {
+	if v != nil {
+		x.SetDiscardedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_SetNillableDiscardedAt = RoleStep
+
+const SetsState_EmailTemplateScopedUpdateOne_SetNillableDiscardedAt = "DiscardedAt"
+
+// ClearDiscardedAt clears the value of the "discarded_at" field.
+func (x *EmailTemplateScopedUpdateOne) ClearDiscardedAt() *EmailTemplateScopedUpdateOne {
+	x.set = append(x.set, func(b *EmailTemplateUpdateOne) { b.ClearDiscardedAt() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdateOne_ClearDiscardedAt = RoleStep
+
+const ClearsState_EmailTemplateScopedUpdateOne_ClearDiscardedAt = "DiscardedAt"
 
 // SetName sets the "name" field.
 func (x *EmailTemplateScopedUpdateOne) SetName(v string) *EmailTemplateScopedUpdateOne {
@@ -34799,6 +34871,38 @@ func (x *EmailTemplateScopedUpdate) SetUpdatedAt(v time.Time) *EmailTemplateScop
 }
 
 const RoleOf_EmailTemplateScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetDiscardedAt sets the "discarded_at" field.
+func (x *EmailTemplateScopedUpdate) SetDiscardedAt(v time.Time) *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.SetDiscardedAt(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetDiscardedAt = RoleStep
+
+const SetsState_EmailTemplateScopedUpdate_SetDiscardedAt = "DiscardedAt"
+
+// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
+func (x *EmailTemplateScopedUpdate) SetNillableDiscardedAt(v *time.Time) *EmailTemplateScopedUpdate {
+	if v != nil {
+		x.SetDiscardedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_SetNillableDiscardedAt = RoleStep
+
+const SetsState_EmailTemplateScopedUpdate_SetNillableDiscardedAt = "DiscardedAt"
+
+// ClearDiscardedAt clears the value of the "discarded_at" field.
+func (x *EmailTemplateScopedUpdate) ClearDiscardedAt() *EmailTemplateScopedUpdate {
+	x.set = append(x.set, func(b *EmailTemplateUpdate) { b.ClearDiscardedAt() })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedUpdate_ClearDiscardedAt = RoleStep
+
+const ClearsState_EmailTemplateScopedUpdate_ClearDiscardedAt = "DiscardedAt"
 
 // SetName sets the "name" field.
 func (x *EmailTemplateScopedUpdate) SetName(v string) *EmailTemplateScopedUpdate {
