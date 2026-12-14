@@ -51,6 +51,12 @@ func (_c *RemovalCreate) SetNillableUpdatedAt(v *time.Time) *RemovalCreate {
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *RemovalCreate) SetWrittenXid(v uint64) *RemovalCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *RemovalCreate) SetWorkspaceID(v int64) *RemovalCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -200,6 +206,10 @@ func (_c *RemovalCreate) createSpec() (*Removal, *sqlgraph.CreateSpec) {
 		_spec.SetField(removal.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(removal.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
+	}
 	if value, ok := _c.mutation.Stream(); ok {
 		_spec.SetField(removal.FieldStream, field.TypeString, value)
 		_node.Stream = value
@@ -293,6 +303,24 @@ func (u *RemovalUpsert) UpdateUpdatedAt() *RemovalUpsert {
 	return u
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (u *RemovalUpsert) SetWrittenXid(v uint64) *RemovalUpsert {
+	u.Set(removal.FieldWrittenXid, v)
+	return u
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *RemovalUpsert) UpdateWrittenXid() *RemovalUpsert {
+	u.SetExcluded(removal.FieldWrittenXid)
+	return u
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *RemovalUpsert) AddWrittenXid(v uint64) *RemovalUpsert {
+	u.Add(removal.FieldWrittenXid, v)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -367,6 +395,27 @@ func (u *RemovalUpsertOne) SetUpdatedAt(v time.Time) *RemovalUpsertOne {
 func (u *RemovalUpsertOne) UpdateUpdatedAt() *RemovalUpsertOne {
 	return u.Update(func(s *RemovalUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *RemovalUpsertOne) SetWrittenXid(v uint64) *RemovalUpsertOne {
+	return u.Update(func(s *RemovalUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *RemovalUpsertOne) AddWrittenXid(v uint64) *RemovalUpsertOne {
+	return u.Update(func(s *RemovalUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *RemovalUpsertOne) UpdateWrittenXid() *RemovalUpsertOne {
+	return u.Update(func(s *RemovalUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 
@@ -610,6 +659,27 @@ func (u *RemovalUpsertBulk) SetUpdatedAt(v time.Time) *RemovalUpsertBulk {
 func (u *RemovalUpsertBulk) UpdateUpdatedAt() *RemovalUpsertBulk {
 	return u.Update(func(s *RemovalUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *RemovalUpsertBulk) SetWrittenXid(v uint64) *RemovalUpsertBulk {
+	return u.Update(func(s *RemovalUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *RemovalUpsertBulk) AddWrittenXid(v uint64) *RemovalUpsertBulk {
+	return u.Update(func(s *RemovalUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *RemovalUpsertBulk) UpdateWrittenXid() *RemovalUpsertBulk {
+	return u.Update(func(s *RemovalUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 

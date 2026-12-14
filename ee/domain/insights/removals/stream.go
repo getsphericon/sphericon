@@ -21,12 +21,13 @@ func (m *Module) RemovalRows(ctx context.Context, s *ent.Scoped, after exportstr
 	out := make([]exportstream.RemovalRow, len(rows))
 	for i, r := range rows {
 		out[i] = exportstream.RemovalRow{
-			ID:        r.ID,
-			Stream:    r.Stream,
-			RowID:     r.RowID,
-			RemovedAt: r.RemovedAt.UTC(),
-			CreatedAt: r.CreatedAt.UTC(),
-			UpdatedAt: r.UpdatedAt.UTC(),
+			ID:         r.ID,
+			Stream:     r.Stream,
+			RowID:      r.RowID,
+			RemovedAt:  r.RemovedAt.UTC(),
+			CreatedAt:  r.CreatedAt.UTC(),
+			UpdatedAt:  r.UpdatedAt.UTC(),
+			WrittenXID: r.WrittenXid,
 		}
 	}
 	return out, nil

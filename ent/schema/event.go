@@ -35,7 +35,7 @@ func (Event) Annotations() []schema.Annotation {
 }
 
 func (Event) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "events"}}
+	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "events"}}
 }
 
 func (Event) Fields() []ent.Field {
@@ -234,9 +234,9 @@ func (Event) Indexes() []ent.Index {
 		// version. Partial, as the Automation's.
 		index.Fields("workspace_id", "automation_version_id", "automation_step_id").
 			Annotations(entsql.IndexWhere("automation_version_id IS NOT NULL")),
-		// Backs the Events Export stream (ADR 0045): the keyset page over
-		// (updated_at, id) inside one Workspace, so a deep back-fill never scans.
-		index.Fields("workspace_id", "updated_at", "id"),
+		// Backs the Events Export stream (ADR 0251): the keyset page over
+		// (written_xid, id) inside one Workspace, so a deep back-fill never scans.
+		index.Fields("workspace_id", "written_xid", "id"),
 		// Backs the hourly Mailbox provider lookup (mailboxproviders.Module.named): the delivery
 		// Events of every Workspace recorded in the last few hours, so it reads them, not the
 		// whole table that facts never leave by age (ADR 0215).

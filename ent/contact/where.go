@@ -66,6 +66,11 @@ func UpdatedAt(v time.Time) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
+// WrittenXid applies equality check predicate on the "written_xid" field. It's identical to WrittenXidEQ.
+func WrittenXid(v uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldWrittenXid, v))
+}
+
 // WorkspaceID applies equality check predicate on the "workspace_id" field. It's identical to WorkspaceIDEQ.
 func WorkspaceID(v int64) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldWorkspaceID, v))
@@ -215,6 +220,46 @@ func UpdatedAtLT(v time.Time) predicate.Contact {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.Contact {
 	return predicate.Contact(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// WrittenXidEQ applies the EQ predicate on the "written_xid" field.
+func WrittenXidEQ(v uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldWrittenXid, v))
+}
+
+// WrittenXidNEQ applies the NEQ predicate on the "written_xid" field.
+func WrittenXidNEQ(v uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldNEQ(FieldWrittenXid, v))
+}
+
+// WrittenXidIn applies the In predicate on the "written_xid" field.
+func WrittenXidIn(vs ...uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldIn(FieldWrittenXid, vs...))
+}
+
+// WrittenXidNotIn applies the NotIn predicate on the "written_xid" field.
+func WrittenXidNotIn(vs ...uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldNotIn(FieldWrittenXid, vs...))
+}
+
+// WrittenXidGT applies the GT predicate on the "written_xid" field.
+func WrittenXidGT(v uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldGT(FieldWrittenXid, v))
+}
+
+// WrittenXidGTE applies the GTE predicate on the "written_xid" field.
+func WrittenXidGTE(v uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldGTE(FieldWrittenXid, v))
+}
+
+// WrittenXidLT applies the LT predicate on the "written_xid" field.
+func WrittenXidLT(v uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldLT(FieldWrittenXid, v))
+}
+
+// WrittenXidLTE applies the LTE predicate on the "written_xid" field.
+func WrittenXidLTE(v uint64) predicate.Contact {
+	return predicate.Contact(sql.FieldLTE(FieldWrittenXid, v))
 }
 
 // WorkspaceIDEQ applies the EQ predicate on the "workspace_id" field.

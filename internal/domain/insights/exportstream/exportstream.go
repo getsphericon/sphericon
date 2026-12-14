@@ -1,5 +1,5 @@
-// Package exportstream is what every Export stream shares (ADR 0045, GLOSSARY: Export
-// stream): the opaque (updated_at, id) cursor, the keyset query predicates, the page
+// Package exportstream is what every Export stream shares (ADR 0045 and 0251, GLOSSARY: Export
+// stream): the opaque (written_xid, id) cursor, the keyset query predicates, the page
 // size, the NDJSON page encoder and the check of an encoded row against the TypeSpec
 // row schema. A stream adds only its row type (with Position), its fetch query and its
 // operation; see events.go for the smallest example.
@@ -17,7 +17,6 @@ import (
 	"io"
 	"strconv"
 	"strings"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 
@@ -54,23 +53,23 @@ func New(export License, audit AuditReader, erasures ErasureReader, removals Rem
 // offered reports whether the Instance offers the Export streams.
 func (st *Streams) offered() bool { return st != nil && st.export != nil && st.export.Licensed() }
 
-// Cursor is a position in a stream: every row at or after (At, ID) in (updated_at, id)
-// order. The zero Cursor is the beginning of the stream. It is inclusive, and the cursor a
-// page hands back is the position right after its last row (Following), so a row that
-// shares its updated_at with the last row of a page is never skipped and never repeated.
+// Cursor is a position in a stream: every row at or after (XID, ID) in (written_xid, id)
+// order, XID being the transaction that last wrote the row (ADR 0251). The zero Cursor is the
+// beginning of the stream. It is inclusive, and the cursor a page hands back is the position
+// right after its last row (Following), so a row that shares its transaction with the last row of
+// a page is never skipped and never repeated.
 type Cursor struct {
-	At time.Time
-	ID int64
+	XID uint64
+	ID  int64
 }
 
 // IsZero reports whether c is the beginning of the stream.
-func (c Cursor) IsZero() bool { return c.At.IsZero() && c.ID == 0 }
+func (c Cursor) IsZero() bool { return c.XID == 0 && c.ID == 0 }
 
 // Following is the position right after c: ids are integers, so the successor of
-// (updated_at, id) among the rows of one instant is (updated_at, id+1). The instant is cut
-// to microseconds, the precision Postgres stores.
+// (written_xid, id) among the rows of one transaction is (written_xid, id+1).
 func (c Cursor) Following() Cursor {
-	return Cursor{At: c.At.Truncate(time.Microsecond), ID: c.ID + 1}
+	return Cursor{XID: c.XID, ID: c.ID + 1}
 }
 
 // String is the opaque token of c, empty for the beginning of the stream.
@@ -78,8 +77,7 @@ func (c Cursor) String() string {
 	if c.IsZero() {
 		return ""
 	}
-	// The id is sealed as the APIs show one (publicid), so a token says nothing a row's id does not.
-	raw := strconv.FormatInt(c.At.UnixMicro(), 10) + ":" + strconv.FormatInt(c.ID, 10)
+	raw := strconv.FormatUint(c.XID, 10) + ":" + strconv.FormatInt(c.ID, 10)
 	return base64.RawURLEncoding.EncodeToString([]byte(raw))
 }
 
@@ -93,11 +91,11 @@ func ParseCursor(token string) (Cursor, error) {
 	if err != nil {
 		return Cursor{}, ErrBadCursor
 	}
-	micros, id, ok := strings.Cut(string(raw), ":")
+	xid, id, ok := strings.Cut(string(raw), ":")
 	if !ok {
 		return Cursor{}, ErrBadCursor
 	}
-	at, err := strconv.ParseInt(micros, 10, 64)
+	x, err := strconv.ParseUint(xid, 10, 63)
 	if err != nil {
 		return Cursor{}, ErrBadCursor
 	}
@@ -105,23 +103,29 @@ func ParseCursor(token string) (Cursor, error) {
 	if err != nil || n < 1 {
 		return Cursor{}, ErrBadCursor
 	}
-	return Cursor{At: time.UnixMicro(at), ID: n}, nil
+	return Cursor{XID: x, ID: n}, nil
 }
 
-// Seek is the keyset predicate of a stream's query: rows at or after the cursor. Pass it
-// to an ent query's Where as a predicate of that entity (`predicate.Event(exportstream.Seek(c))`);
-// it adds nothing for the beginning of the stream. It reads the entity's `updated_at`
-// and `id` columns, which the index on (workspace_id, updated_at, id) covers.
+// Seek is the keyset predicate of a stream's query: rows at or after the cursor and written by a
+// transaction below the oldest one still running, so a page never passes a row that has yet to
+// commit (ADR 0251). Pass it to an ent query's Where as a predicate of that entity
+// (`predicate.Event(exportstream.Seek(c))`). It reads the entity's `written_xid` and `id`
+// columns, which the index on (workspace_id, written_xid, id) covers.
 func Seek(after Cursor) func(*sql.Selector) {
 	return func(s *sql.Selector) {
+		// raw sql: the horizon is pg_snapshot_xmin(pg_current_snapshot()), and a keyset row-value
+		// comparison (written_xid, id) >= (...); ent's tuple comparisons (sql.CompositeGT,
+		// CompositeLT) have no inclusive form.
+		s.Where(sql.P(func(b *sql.Builder) {
+			b.WriteString(s.C(columnWrittenXID) + " < pg_snapshot_xmin(pg_current_snapshot())")
+		}))
 		if after.IsZero() {
 			return
 		}
-		// raw sql: a keyset row-value comparison (updated_at, id) >= (...); ent's tuple comparisons
-		// (sql.CompositeGT, CompositeLT) have no inclusive form.
 		s.Where(sql.P(func(b *sql.Builder) {
-			b.WriteString("(" + s.C(columnUpdatedAt) + ", " + s.C(columnID) + ") >= (")
-			b.Arg(after.At)
+			b.WriteString("(" + s.C(columnWrittenXID) + ", " + s.C(columnID) + ") >= (")
+			b.Arg(after.XID)
+			b.WriteString("::xid8")
 			b.Comma()
 			b.Arg(after.ID)
 			b.WriteByte(')')
@@ -129,22 +133,22 @@ func Seek(after Cursor) func(*sql.Selector) {
 	}
 }
 
-// columnUpdatedAt and columnID are the columns every streamed table keys its position by: the
-// change time and the id ent gives every entity.
+// columnWrittenXID and columnID are the columns every streamed table keys its position by: the
+// transaction that last wrote the row and the id ent gives every entity.
 const (
-	columnUpdatedAt = "updated_at"
-	columnID        = "id"
+	columnWrittenXID = "written_xid"
+	columnID         = "id"
 )
 
-// Order is the order of a stream's query: oldest change first, ties by id.
+// Order is the order of a stream's query: oldest writing transaction first, ties by id.
 func Order(s *sql.Selector) {
-	s.OrderBy(sql.Asc(s.C(columnUpdatedAt)), sql.Asc(s.C(columnID)))
+	s.OrderBy(sql.Asc(s.C(columnWrittenXID)), sql.Asc(s.C(columnID)))
 }
 
 // Row is one line of a stream: a flat struct whose JSON is the TypeSpec row schema, and
 // which knows its own position.
 type Row interface {
-	// Position is the row's own (updated_at, id).
+	// Position is the row's own (written_xid, id).
 	Position() Cursor
 }
 
@@ -156,7 +160,7 @@ type Page struct {
 }
 
 // Read serves one page of a stream. token is the request's cursor; fetch returns the rows
-// at or after a cursor in (updated_at, id) order, at most limit of them. The page's cursor
+// at or after a cursor in (written_xid, id) order, at most limit of them. The page's cursor
 // is the position after the last row, or token itself when the page is empty, so a poller
 // can loop on it without special cases. A malformed token is ErrBadCursor.
 func Read[R Row](token string, limit int, fetch func(after Cursor, limit int) ([]R, error)) (Page, error) {

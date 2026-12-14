@@ -397,6 +397,7 @@ func auditChangeBroadcast(verb string, before, after *Broadcast) (change AuditCh
 
 // auditSensitiveContact lists the Contact fields whose values never reach the Audit log (all of them: names only).
 var auditSensitiveContact = map[string]bool{
+	"written_xid":   true,
 	"subject_id":    true,
 	"user_id":       true,
 	"email":         true,
@@ -416,6 +417,7 @@ var auditSensitiveContact = map[string]bool{
 // auditFields maps every audited field of the Contact to its value.
 func (e *Contact) auditFields() map[string]any {
 	return map[string]any{
+		"written_xid":   e.WrittenXid,
 		"subject_id":    derefAudit(e.SubjectID),
 		"user_id":       derefAudit(e.UserID),
 		"email":         derefAudit(e.Email),

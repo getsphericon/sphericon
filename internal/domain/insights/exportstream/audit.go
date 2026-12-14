@@ -36,10 +36,12 @@ type AuditRow struct {
 	UserAgent            *string                    `json:"userAgent"`
 	CreatedAt            time.Time                  `json:"createdAt"`
 	UpdatedAt            time.Time                  `json:"updatedAt"`
+	// WrittenXID is the transaction that last wrote the row, the cursor\'s position (ADR 0251); never encoded.
+	WrittenXID uint64 `json:"-"`
 }
 
-// Position is the row's (updated_at, id).
-func (r AuditRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: r.ID} }
+// Position is the row's (written_xid, id).
+func (r AuditRow) Position() Cursor { return Cursor{XID: r.WrittenXID, ID: r.ID} }
 
 // AuditReader fetches the stream's rows from the Enterprise Edition.
 type AuditReader interface {

@@ -50,7 +50,7 @@ model ExportContactRow {
   /** Creation timestamp */
   createdAt: Timestamp;
 
-  /** Last change timestamp, a Tag change included: the cursor column and the version of the row */
+  /** Last change timestamp, a Tag change included: the version of the row */
   updatedAt: Timestamp;
 }
 

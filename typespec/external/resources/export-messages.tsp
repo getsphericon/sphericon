@@ -106,7 +106,7 @@ model ExportMessageRow {
   /** Creation timestamp */
   createdAt: Timestamp;
 
-  /** Last change timestamp: the cursor column and the version of the row */
+  /** Last change timestamp: the version of the row */
   updatedAt: Timestamp;
 }
 

@@ -35,6 +35,27 @@ func (_u *ErasureUpdate) SetUpdatedAt(v time.Time) *ErasureUpdate {
 	return _u
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_u *ErasureUpdate) SetWrittenXid(v uint64) *ErasureUpdate {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *ErasureUpdate) SetNillableWrittenXid(v *uint64) *ErasureUpdate {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *ErasureUpdate) AddWrittenXid(v int64) *ErasureUpdate {
+	_u.mutation.AddWrittenXid(v)
+	return _u
+}
+
 // SetEmailHashEncrypted sets the "email_hash_encrypted" field.
 func (_u *ErasureUpdate) SetEmailHashEncrypted(v string) *ErasureUpdate {
 	_u.mutation.SetEmailHashEncrypted(v)
@@ -145,6 +166,12 @@ func (_u *ErasureUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(erasure.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(erasure.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(erasure.FieldWrittenXid, field.TypeUint64, value)
+	}
 	if _u.mutation.ContactIDCleared() {
 		_spec.ClearField(erasure.FieldContactID, field.TypeInt64)
 	}
@@ -185,6 +212,27 @@ type ErasureUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ErasureUpdateOne) SetUpdatedAt(v time.Time) *ErasureUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (_u *ErasureUpdateOne) SetWrittenXid(v uint64) *ErasureUpdateOne {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *ErasureUpdateOne) SetNillableWrittenXid(v *uint64) *ErasureUpdateOne {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *ErasureUpdateOne) AddWrittenXid(v int64) *ErasureUpdateOne {
+	_u.mutation.AddWrittenXid(v)
 	return _u
 }
 
@@ -327,6 +375,12 @@ func (_u *ErasureUpdateOne) sqlSave(ctx context.Context) (_node *Erasure, err er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(erasure.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(erasure.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(erasure.FieldWrittenXid, field.TypeUint64, value)
 	}
 	if _u.mutation.ContactIDCleared() {
 		_spec.ClearField(erasure.FieldContactID, field.TypeInt64)

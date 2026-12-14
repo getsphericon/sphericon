@@ -603,8 +603,8 @@ func init() {
 	contactMixin := schema.Contact{}.Mixin()
 	contactMixinFields0 := contactMixin[0].Fields()
 	_ = contactMixinFields0
-	contactMixinFields2 := contactMixin[2].Fields()
-	_ = contactMixinFields2
+	contactMixinFields3 := contactMixin[3].Fields()
+	_ = contactMixinFields3
 	contactFields := schema.Contact{}.Fields()
 	_ = contactFields
 	// contactDescCreatedAt is the schema descriptor for created_at field.
@@ -618,7 +618,7 @@ func init() {
 	// contact.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	contact.UpdateDefaultUpdatedAt = contactDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// contactDescRevision is the schema descriptor for revision field.
-	contactDescRevision := contactMixinFields2[0].Descriptor()
+	contactDescRevision := contactMixinFields3[0].Descriptor()
 	// contact.DefaultRevision holds the default value on creation for the revision field.
 	contact.DefaultRevision = contactDescRevision.Default.(func() int64)
 	// contact.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.

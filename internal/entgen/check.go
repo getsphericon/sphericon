@@ -157,6 +157,7 @@ func (c *checker) checkMarkers(n *gen.Type, k schema.Kind) {
 		{k.Archivable, schema.Archivable{}.Name(), "ArchiveMixin", schema.ArchivedColumn},
 		{k.Discardable, schema.Discardable{}.Name(), "DiscardMixin", schema.DiscardedColumn},
 		{k.Revised, schema.Revised{}.Name(), "RevisionMixin", schema.RevisionColumn},
+		{k.Streamed, schema.Streamed{}.Name(), "WrittenXIDMixin", schema.WrittenXIDColumn},
 	} {
 		if m.marked && mixedInField(n, m.column) == nil {
 			c.add(Problem{Entity: n.Name, Rule: RuleMarkerWithoutMixin, Message: fmt.Sprintf(

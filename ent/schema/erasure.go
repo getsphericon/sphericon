@@ -28,7 +28,7 @@ func (Erasure) Annotations() []schema.Annotation {
 }
 
 func (Erasure) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "erasures"}}
+	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "erasures"}}
 }
 
 func (Erasure) Fields() []ent.Field {
@@ -75,7 +75,7 @@ func (Erasure) Fields() []ent.Field {
 func (Erasure) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "erasure_key").Unique().StorageKey("erasures_workspace_id_erasure_key"),
-		// Backs the Erasures stream (ADR 0045): the keyset page over (updated_at, id).
-		index.Fields("workspace_id", "updated_at", "id"),
+		// Backs the Erasures stream (ADR 0251): the keyset page over (written_xid, id).
+		index.Fields("workspace_id", "written_xid", "id"),
 	}
 }

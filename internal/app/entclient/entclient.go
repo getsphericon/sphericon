@@ -52,6 +52,7 @@ func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 	client.Use(Revision)
 	client.Use(c.logs...)
 	client.Use(unchanged)
+	client.Use(WrittenXID)
 	return client
 }
 
@@ -84,6 +85,52 @@ func Revision(next ent.Mutator) ent.Mutator {
 		}
 		return v, err
 	})
+}
+
+// WrittenXID is the hook that stamps the id of the transaction on every create and update of a type
+// an Export stream reads (ent.Kinds: Streamed, ADR 0251), bulk ones included, on every client of the
+// application, so no writer can forget it. The transaction reads its id once. The stamp overrides any
+// value the write set. It is the innermost hook of every client: a write outside a transaction (a
+// single statement, which commits by itself) is made in one the hook opens for it, so the row takes
+// the id of the transaction that wrote it, and a page cannot pass it.
+func WrittenXID(next ent.Mutator) ent.Mutator {
+	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+		if !ent.Kinds[m.Type()].Streamed || !m.Op().Is(ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne) {
+			return next.Mutate(ctx, m)
+		}
+		if tx, ok := db.Of(m); ok {
+			return stamp(ctx, tx, m, next)
+		}
+		cm, ok := m.(interface{ Client() *ent.Client })
+		if !ok {
+			return nil, fmt.Errorf("stamping the writing transaction of %s: the mutation has no client", m.Type())
+		}
+		entTx, err := cm.Client().Tx(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("opening the transaction of a %s write: %w", m.Type(), err)
+		}
+		tx, ok := entTx.Underlying().(*db.Tx)
+		if !ok {
+			return nil, errors.Join(fmt.Errorf("stamping the writing transaction of %s: the client runs on another driver", m.Type()), entTx.Rollback())
+		}
+		v, err := stamp(ctx, tx, m, entTx.Client())
+		if err != nil {
+			return nil, errors.Join(err, entTx.Rollback())
+		}
+		return v, entTx.Commit()
+	})
+}
+
+// stamp sets the transaction's id on m and runs it on next.
+func stamp(ctx context.Context, tx *db.Tx, m ent.Mutation, next ent.Mutator) (ent.Value, error) {
+	xid, err := tx.XID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := m.SetField(schema.WrittenXIDColumn, xid); err != nil {
+		return nil, fmt.Errorf("stamping the writing transaction of %s: %w", m.Type(), err)
+	}
+	return next.Mutate(ctx, m)
 }
 
 // conditionKey is the context key of the condition Revision put on an update (condition).

@@ -30,10 +30,12 @@ type EventRow struct {
 	OccurredAt       time.Time                   `json:"occurredAt"`
 	CreatedAt        time.Time                   `json:"createdAt"`
 	UpdatedAt        time.Time                   `json:"updatedAt"`
+	// WrittenXID is the transaction that last wrote the row, the cursor\'s position (ADR 0251); never encoded.
+	WrittenXID uint64 `json:"-"`
 }
 
-// Position is the row's (updated_at, id).
-func (r EventRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: r.ID} }
+// Position is the row's (written_xid, id).
+func (r EventRow) Position() Cursor { return Cursor{XID: r.WrittenXID, ID: r.ID} }
 
 func eventRow(e *ent.Event) EventRow {
 	return EventRow{
@@ -49,6 +51,7 @@ func eventRow(e *ent.Event) EventRow {
 		OccurredAt:       e.OccurredAt.UTC(),
 		CreatedAt:        e.CreatedAt.UTC(),
 		UpdatedAt:        e.UpdatedAt.UTC(),
+		WrittenXID:       e.WrittenXid,
 	}
 }
 

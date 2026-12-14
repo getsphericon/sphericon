@@ -35,6 +35,27 @@ func (_u *RemovalUpdate) SetUpdatedAt(v time.Time) *RemovalUpdate {
 	return _u
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_u *RemovalUpdate) SetWrittenXid(v uint64) *RemovalUpdate {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *RemovalUpdate) SetNillableWrittenXid(v *uint64) *RemovalUpdate {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *RemovalUpdate) AddWrittenXid(v int64) *RemovalUpdate {
+	_u.mutation.AddWrittenXid(v)
+	return _u
+}
+
 // Mutation returns the RemovalMutation object of the builder.
 func (_u *RemovalUpdate) Mutation() *RemovalMutation {
 	return _u.mutation
@@ -105,6 +126,12 @@ func (_u *RemovalUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(removal.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(removal.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(removal.FieldWrittenXid, field.TypeUint64, value)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -130,6 +157,27 @@ type RemovalUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *RemovalUpdateOne) SetUpdatedAt(v time.Time) *RemovalUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (_u *RemovalUpdateOne) SetWrittenXid(v uint64) *RemovalUpdateOne {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *RemovalUpdateOne) SetNillableWrittenXid(v *uint64) *RemovalUpdateOne {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *RemovalUpdateOne) AddWrittenXid(v int64) *RemovalUpdateOne {
+	_u.mutation.AddWrittenXid(v)
 	return _u
 }
 
@@ -232,6 +280,12 @@ func (_u *RemovalUpdateOne) sqlSave(ctx context.Context) (_node *Removal, err er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(removal.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(removal.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(removal.FieldWrittenXid, field.TypeUint64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Removal{config: _u.config}

@@ -58,6 +58,12 @@ func (_c *EventCreate) SetNillableUpdatedAt(v *time.Time) *EventCreate {
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *EventCreate) SetWrittenXid(v uint64) *EventCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *EventCreate) SetWorkspaceID(v int64) *EventCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -528,6 +534,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_spec.SetField(event.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(event.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
+	}
 	if value, ok := _c.mutation.SourceID(); ok {
 		_spec.SetField(event.FieldSourceID, field.TypeString, value)
 		_node.SourceID = &value
@@ -755,6 +765,24 @@ func (u *EventUpsert) SetUpdatedAt(v time.Time) *EventUpsert {
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *EventUpsert) UpdateUpdatedAt() *EventUpsert {
 	u.SetExcluded(event.FieldUpdatedAt)
+	return u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *EventUpsert) SetWrittenXid(v uint64) *EventUpsert {
+	u.Set(event.FieldWrittenXid, v)
+	return u
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *EventUpsert) UpdateWrittenXid() *EventUpsert {
+	u.SetExcluded(event.FieldWrittenXid)
+	return u
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *EventUpsert) AddWrittenXid(v uint64) *EventUpsert {
+	u.Add(event.FieldWrittenXid, v)
 	return u
 }
 
@@ -1081,6 +1109,27 @@ func (u *EventUpsertOne) SetUpdatedAt(v time.Time) *EventUpsertOne {
 func (u *EventUpsertOne) UpdateUpdatedAt() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *EventUpsertOne) SetWrittenXid(v uint64) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *EventUpsertOne) AddWrittenXid(v uint64) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateWrittenXid() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 
@@ -1612,6 +1661,27 @@ func (u *EventUpsertBulk) SetUpdatedAt(v time.Time) *EventUpsertBulk {
 func (u *EventUpsertBulk) UpdateUpdatedAt() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *EventUpsertBulk) SetWrittenXid(v uint64) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *EventUpsertBulk) AddWrittenXid(v uint64) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateWrittenXid() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 

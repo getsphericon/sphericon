@@ -191,7 +191,7 @@ func (m *ContactMutation) ifChanged() (func(context.Context) (Value, error), boo
 			return nil, false
 		}
 	}
-	noise := []string{contact.FieldUpdatedAt, contact.FieldRevision}
+	noise := []string{contact.FieldUpdatedAt, contact.FieldWrittenXid, contact.FieldRevision}
 	differ, ok := differs(m, noise, contact.FieldCustomFields)
 	if !ok {
 		return nil, false

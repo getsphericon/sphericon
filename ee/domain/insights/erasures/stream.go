@@ -40,15 +40,16 @@ func (m *Module) erasureRow(e *ent.Erasure) (exportstream.ErasureRow, error) {
 		return exportstream.ErasureRow{}, err
 	}
 	return exportstream.ErasureRow{
-		ID:        e.ID,
-		ContactID: e.ContactID,
-		SubjectID: e.SubjectID,
-		Visitors:  e.Visitors,
-		EmailHash: email,
-		PhoneHash: phone,
-		ErasedAt:  e.ErasedAt.UTC(),
-		CreatedAt: e.CreatedAt.UTC(),
-		UpdatedAt: e.UpdatedAt.UTC(),
+		ID:         e.ID,
+		ContactID:  e.ContactID,
+		SubjectID:  e.SubjectID,
+		Visitors:   e.Visitors,
+		EmailHash:  email,
+		PhoneHash:  phone,
+		ErasedAt:   e.ErasedAt.UTC(),
+		CreatedAt:  e.CreatedAt.UTC(),
+		UpdatedAt:  e.UpdatedAt.UTC(),
+		WrittenXID: e.WrittenXid,
 	}, nil
 }
 

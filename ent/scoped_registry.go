@@ -391,6 +391,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.AuditEntry().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetEntryKey(src.EntryKey)
 				b.SetOccurredAt(src.OccurredAt)
 				b.SetActorKind(src.ActorKind)
@@ -1825,6 +1826,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Contact().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetRevision(src.Revision)
 				if src.SubjectID != nil {
 					b.SetSubjectID(*src.SubjectID)
@@ -2667,6 +2669,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Erasure().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetErasureKey(src.ErasureKey)
 				if src.ContactID != nil {
 					b.SetContactID(*src.ContactID)
@@ -2733,6 +2736,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Event().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				if src.SourceID != nil {
 					b.SetSourceID(*src.SourceID)
 				}
@@ -4229,6 +4233,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.OutboundMessage().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetKind(src.Kind)
 				b.SetIdempotencyKey(src.IdempotencyKey)
 				b.SetChannel(src.Channel)
@@ -4542,6 +4547,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Removal().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetStream(src.Stream)
 				b.SetRowID(src.RowID)
 				b.SetRemovedAt(src.RemovedAt)

@@ -35,6 +35,8 @@ type ContactRow struct {
 	Tags         []string       `json:"tags"`
 	CreatedAt    time.Time      `json:"createdAt"`
 	UpdatedAt    time.Time      `json:"updatedAt"`
+	// WrittenXID is the transaction that last wrote the row, the cursor\'s position (ADR 0251); never encoded.
+	WrittenXID uint64 `json:"-"`
 }
 
 // dateOnly is a calendar date as the contract writes it (`2006-01-02`), nil for none.
@@ -45,8 +47,8 @@ func dateOnly(t *time.Time) *string {
 	return new(t.Format(time.DateOnly))
 }
 
-// Position is the row's (updated_at, id).
-func (r ContactRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: r.ID} }
+// Position is the row's (written_xid, id).
+func (r ContactRow) Position() Cursor { return Cursor{XID: r.WrittenXID, ID: r.ID} }
 
 func contactRow(c *ent.Contact) ContactRow {
 	names := lo.Map(c.Edges.Tags, func(t *ent.Tag, _ int) string { return t.Name })
@@ -68,6 +70,7 @@ func contactRow(c *ent.Contact) ContactRow {
 		Tags:         names,
 		CreatedAt:    c.CreatedAt.UTC(),
 		UpdatedAt:    c.UpdatedAt.UTC(),
+		WrittenXID:   c.WrittenXid,
 	}
 }
 

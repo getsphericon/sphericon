@@ -50,6 +50,7 @@ func auditRow(e *ent.AuditEntry) exportstream.AuditRow {
 		UserAgent:  v.UserAgent,
 		CreatedAt:  e.CreatedAt.UTC(),
 		UpdatedAt:  e.UpdatedAt.UTC(),
+		WrittenXID: e.WrittenXid,
 	}
 	if c := v.Credential; c != nil {
 		row.CredentialKind, row.CredentialTokenID, row.CredentialTokenName = &c.Kind, c.TokenID, c.TokenName

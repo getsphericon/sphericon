@@ -64,7 +64,7 @@ model ExportAuditRow {
   /** Creation timestamp */
   createdAt: Timestamp;
 
-  /** Last change timestamp: the cursor column */
+  /** Last change timestamp */
   updatedAt: Timestamp;
 }
 

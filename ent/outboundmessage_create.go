@@ -66,6 +66,12 @@ func (_c *OutboundMessageCreate) SetNillableUpdatedAt(v *time.Time) *OutboundMes
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *OutboundMessageCreate) SetWrittenXid(v uint64) *OutboundMessageCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *OutboundMessageCreate) SetWorkspaceID(v int64) *OutboundMessageCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -917,6 +923,10 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_spec.SetField(outboundmessage.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(outboundmessage.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
+	}
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(outboundmessage.FieldKind, field.TypeEnum, value)
 		_node.Kind = value
@@ -1299,6 +1309,24 @@ func (u *OutboundMessageUpsert) SetUpdatedAt(v time.Time) *OutboundMessageUpsert
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *OutboundMessageUpsert) UpdateUpdatedAt() *OutboundMessageUpsert {
 	u.SetExcluded(outboundmessage.FieldUpdatedAt)
+	return u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OutboundMessageUpsert) SetWrittenXid(v uint64) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldWrittenXid, v)
+	return u
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateWrittenXid() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldWrittenXid)
+	return u
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OutboundMessageUpsert) AddWrittenXid(v uint64) *OutboundMessageUpsert {
+	u.Add(outboundmessage.FieldWrittenXid, v)
 	return u
 }
 
@@ -1973,6 +2001,27 @@ func (u *OutboundMessageUpsertOne) SetUpdatedAt(v time.Time) *OutboundMessageUps
 func (u *OutboundMessageUpsertOne) UpdateUpdatedAt() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OutboundMessageUpsertOne) SetWrittenXid(v uint64) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OutboundMessageUpsertOne) AddWrittenXid(v uint64) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateWrittenXid() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 
@@ -2910,6 +2959,27 @@ func (u *OutboundMessageUpsertBulk) SetUpdatedAt(v time.Time) *OutboundMessageUp
 func (u *OutboundMessageUpsertBulk) UpdateUpdatedAt() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OutboundMessageUpsertBulk) SetWrittenXid(v uint64) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OutboundMessageUpsertBulk) AddWrittenXid(v uint64) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateWrittenXid() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 

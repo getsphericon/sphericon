@@ -64192,7 +64192,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
+								"text": "One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
 							},
 							{
 								"kind": "code",
@@ -64216,23 +64216,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so rows that share an\n"
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": " across a page edge are not lost. A page with no rows returns the cursor it\nwas given. A row that changes is delivered again with a newer "
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": ": keep the\nnewest version per "
+								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so nothing is lost across a page\nedge and nothing is read twice: resume from the cursor, with no overlap. A page stops before\na row whose transaction has yet to commit, so a row that commits late is never passed over; a\npage with no rows, which includes one that waits on a long transaction, returns the cursor it was\ngiven. A row that changes is delivered again: keep the latest version per "
 							},
 							{
 								"kind": "code",
@@ -64826,7 +64810,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Last change timestamp: the cursor column"
+								"text": "Last change timestamp"
 							}
 						]
 					},
@@ -65312,7 +65296,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Last change timestamp, a Tag change included: the cursor column and the version of the row"
+								"text": "Last change timestamp, a Tag change included: the version of the row"
 							}
 						]
 					},
@@ -65616,7 +65600,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
+								"text": "One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
 							},
 							{
 								"kind": "code",
@@ -65640,23 +65624,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so rows that share an\n"
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": " across a page edge are not lost. A page with no rows returns the cursor it\nwas given. A row that changes is delivered again with a newer "
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": ": keep the\nnewest version per "
+								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so nothing is lost across a page\nedge and nothing is read twice: resume from the cursor, with no overlap. A page stops before\na row whose transaction has yet to commit, so a row that commits late is never passed over; a\npage with no rows, which includes one that waits on a long transaction, returns the cursor it was\ngiven. A row that changes is delivered again: keep the latest version per "
 							},
 							{
 								"kind": "code",
@@ -65961,7 +65929,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Last change timestamp: the cursor column and the version of the row"
+								"text": "Last change timestamp: the version of the row"
 							}
 						]
 					},
@@ -66282,7 +66250,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
+								"text": "One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
 							},
 							{
 								"kind": "code",
@@ -66306,23 +66274,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so rows that share an\n"
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": " across a page edge are not lost. A page with no rows returns the cursor it\nwas given. A row that changes is delivered again with a newer "
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": ": keep the\nnewest version per "
+								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so nothing is lost across a page\nedge and nothing is read twice: resume from the cursor, with no overlap. A page stops before\na row whose transaction has yet to commit, so a row that commits late is never passed over; a\npage with no rows, which includes one that waits on a long transaction, returns the cursor it was\ngiven. A row that changes is delivered again: keep the latest version per "
 							},
 							{
 								"kind": "code",
@@ -66611,7 +66563,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Last change timestamp: the cursor column and the version of the row"
+								"text": "Last change timestamp: the version of the row"
 							}
 						]
 					},
@@ -66969,7 +66921,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
+								"text": "One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
 							},
 							{
 								"kind": "code",
@@ -66993,23 +66945,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so rows that share an\n"
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": " across a page edge are not lost. A page with no rows returns the cursor it\nwas given. A row that changes is delivered again with a newer "
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": ": keep the\nnewest version per "
+								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so nothing is lost across a page\nedge and nothing is read twice: resume from the cursor, with no overlap. A page stops before\na row whose transaction has yet to commit, so a row that commits late is never passed over; a\npage with no rows, which includes one that waits on a long transaction, returns the cursor it was\ngiven. A row that changes is delivered again: keep the latest version per "
 							},
 							{
 								"kind": "code",
@@ -68070,7 +68006,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Last change timestamp: the cursor column and the version of the row"
+								"text": "Last change timestamp: the version of the row"
 							}
 						]
 					},
@@ -68391,7 +68327,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
+								"text": "One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
 							},
 							{
 								"kind": "code",
@@ -68415,23 +68351,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so rows that share an\n"
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": " across a page edge are not lost. A page with no rows returns the cursor it\nwas given. A row that changes is delivered again with a newer "
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": ": keep the\nnewest version per "
+								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so nothing is lost across a page\nedge and nothing is read twice: resume from the cursor, with no overlap. A page stops before\na row whose transaction has yet to commit, so a row that commits late is never passed over; a\npage with no rows, which includes one that waits on a long transaction, returns the cursor it was\ngiven. A row that changes is delivered again: keep the latest version per "
 							},
 							{
 								"kind": "code",
@@ -68671,7 +68591,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Last change timestamp: the cursor column and the version of the row"
+								"text": "Last change timestamp: the version of the row"
 							}
 						]
 					},
@@ -68965,7 +68885,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
+								"text": "One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse "
 							},
 							{
 								"kind": "code",
@@ -68989,23 +68909,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so rows that share an\n"
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": " across a page edge are not lost. A page with no rows returns the cursor it\nwas given. A row that changes is delivered again with a newer "
-							},
-							{
-								"kind": "code",
-								"text": "`updatedAt`"
-							},
-							{
-								"kind": "text",
-								"text": ": keep the\nnewest version per "
+								"text": " for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so nothing is lost across a page\nedge and nothing is read twice: resume from the cursor, with no overlap. A page stops before\na row whose transaction has yet to commit, so a row that commits late is never passed over; a\npage with no rows, which includes one that waits on a long transaction, returns the cursor it was\ngiven. A row that changes is delivered again: keep the latest version per "
 							},
 							{
 								"kind": "code",

@@ -3,7 +3,6 @@ package exportstream_test
 import (
 	"errors"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,9 +14,9 @@ import (
 
 func cursorGen() *rapid.Generator[exportstream.Cursor] {
 	return rapid.Custom(func(t *rapid.T) exportstream.Cursor {
-		micros := rapid.Int64Range(0, 4_000_000_000_000_000).Draw(t, "micros")
+		xid := rapid.Uint64Range(1, 1<<62).Draw(t, "xid")
 		id := rapid.Int64Range(1, 1<<62).Draw(t, "id")
-		return exportstream.Cursor{At: time.UnixMicro(micros), ID: id}
+		return exportstream.Cursor{XID: xid, ID: id}
 	})
 }
 
@@ -29,20 +28,19 @@ func TestCursorRoundTrips(t *testing.T) {
 		got, err := exportstream.ParseCursor(c.String())
 
 		require.NoError(t, err)
-		assert.Truef(t, got.At.Equal(c.At), "%v came back at %v", c, got.At)
-		assert.Equal(t, c.ID, got.ID)
+		assert.Equal(t, c, got)
 	})
 }
 
 // The cursor after a row sorts strictly after it and before anything later, so a page
-// neither repeats its last row nor skips one that shares its instant.
-func TestFollowingIsTheNextPositionOfTheSameInstant(t *testing.T) {
+// neither repeats its last row nor skips one that shares its transaction.
+func TestFollowingIsTheNextPositionOfTheSameTransaction(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		c := cursorGen().Draw(t, "cursor")
 
 		next := c.Following()
 
-		assert.Truef(t, next.At.Equal(c.At), "%v is followed by %v", c, next)
+		assert.Equal(t, c.XID, next.XID, "%v is followed by %v", c, next)
 		assert.Equal(t, c.ID+1, next.ID)
 	})
 }
@@ -50,7 +48,7 @@ func TestFollowingIsTheNextPositionOfTheSameInstant(t *testing.T) {
 // Whatever arrives as a cursor is either a position or the one refusal, never a panic.
 func FuzzParseCursor(f *testing.F) {
 	f.Add("")
-	f.Add(exportstream.Cursor{At: time.UnixMicro(1_700_000_000_000_000), ID: 42}.String())
+	f.Add(exportstream.Cursor{XID: 1_700_000, ID: 42}.String())
 	f.Add("not-a-cursor")
 	f.Add("MTox")
 	f.Fuzz(func(t *testing.T, token string) {

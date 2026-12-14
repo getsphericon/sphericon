@@ -1213,6 +1213,23 @@ func (m *AuditEntryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the AuditEntry entity.
+// If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuditEntryMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the AuditEntry entity.
 // If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -1545,6 +1562,8 @@ func (m *AuditEntryMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldCreatedAt(ctx)
 	case auditentry.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case auditentry.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case auditentry.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case auditentry.FieldEntryKey:
@@ -8085,6 +8104,23 @@ func (m *ContactMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err er
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the Contact entity.
+// If the Contact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -8366,6 +8402,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCreatedAt(ctx)
 	case contact.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case contact.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case contact.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case contact.FieldRevision:
@@ -12343,6 +12381,23 @@ func (m *ErasureMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err er
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the Erasure entity.
+// If the Erasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ErasureMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the Erasure entity.
 // If the Erasure object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -12488,6 +12543,8 @@ func (m *ErasureMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCreatedAt(ctx)
 	case erasure.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case erasure.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case erasure.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case erasure.FieldErasureKey:
@@ -12651,6 +12708,23 @@ func (m *EventMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err erro
 		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
 	}
 	return oldValue.UpdatedAt, nil
+}
+
+// OldWrittenXid returns the old "written_xid" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
 }
 
 // OldWorkspaceID returns the old "workspace_id" field's value of the Event entity.
@@ -13036,6 +13110,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreatedAt(ctx)
 	case event.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case event.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case event.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case event.FieldSourceID:
@@ -20744,6 +20820,23 @@ func (m *OutboundMessageMutation) OldUpdatedAt(ctx context.Context) (v time.Time
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -21484,6 +21577,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldCreatedAt(ctx)
 	case outboundmessage.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case outboundmessage.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case outboundmessage.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case outboundmessage.FieldKind:
@@ -23395,6 +23490,23 @@ func (m *RemovalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err er
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the Removal entity.
+// If the Removal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemovalMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the Removal entity.
 // If the Removal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -23472,6 +23584,8 @@ func (m *RemovalMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCreatedAt(ctx)
 	case removal.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case removal.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case removal.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case removal.FieldStream:

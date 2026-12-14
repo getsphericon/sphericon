@@ -52,6 +52,12 @@ func (_c *ErasureCreate) SetNillableUpdatedAt(v *time.Time) *ErasureCreate {
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *ErasureCreate) SetWrittenXid(v uint64) *ErasureCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *ErasureCreate) SetWorkspaceID(v int64) *ErasureCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -264,6 +270,10 @@ func (_c *ErasureCreate) createSpec() (*Erasure, *sqlgraph.CreateSpec) {
 		_spec.SetField(erasure.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(erasure.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
+	}
 	if value, ok := _c.mutation.ErasureKey(); ok {
 		_spec.SetField(erasure.FieldErasureKey, field.TypeString, value)
 		_node.ErasureKey = value
@@ -370,6 +380,24 @@ func (u *ErasureUpsert) SetUpdatedAt(v time.Time) *ErasureUpsert {
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *ErasureUpsert) UpdateUpdatedAt() *ErasureUpsert {
 	u.SetExcluded(erasure.FieldUpdatedAt)
+	return u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *ErasureUpsert) SetWrittenXid(v uint64) *ErasureUpsert {
+	u.Set(erasure.FieldWrittenXid, v)
+	return u
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *ErasureUpsert) UpdateWrittenXid() *ErasureUpsert {
+	u.SetExcluded(erasure.FieldWrittenXid)
+	return u
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *ErasureUpsert) AddWrittenXid(v uint64) *ErasureUpsert {
+	u.Add(erasure.FieldWrittenXid, v)
 	return u
 }
 
@@ -489,6 +517,27 @@ func (u *ErasureUpsertOne) SetUpdatedAt(v time.Time) *ErasureUpsertOne {
 func (u *ErasureUpsertOne) UpdateUpdatedAt() *ErasureUpsertOne {
 	return u.Update(func(s *ErasureUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *ErasureUpsertOne) SetWrittenXid(v uint64) *ErasureUpsertOne {
+	return u.Update(func(s *ErasureUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *ErasureUpsertOne) AddWrittenXid(v uint64) *ErasureUpsertOne {
+	return u.Update(func(s *ErasureUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *ErasureUpsertOne) UpdateWrittenXid() *ErasureUpsertOne {
+	return u.Update(func(s *ErasureUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 
@@ -780,6 +829,27 @@ func (u *ErasureUpsertBulk) SetUpdatedAt(v time.Time) *ErasureUpsertBulk {
 func (u *ErasureUpsertBulk) UpdateUpdatedAt() *ErasureUpsertBulk {
 	return u.Update(func(s *ErasureUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *ErasureUpsertBulk) SetWrittenXid(v uint64) *ErasureUpsertBulk {
+	return u.Update(func(s *ErasureUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *ErasureUpsertBulk) AddWrittenXid(v uint64) *ErasureUpsertBulk {
+	return u.Update(func(s *ErasureUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *ErasureUpsertBulk) UpdateWrittenXid() *ErasureUpsertBulk {
+	return u.Update(func(s *ErasureUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 

@@ -27,7 +27,7 @@ func (Removal) Annotations() []schema.Annotation {
 }
 
 func (Removal) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "removals"}}
+	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "removals"}}
 }
 
 func (Removal) Fields() []ent.Field {
@@ -53,7 +53,7 @@ func (Removal) Fields() []ent.Field {
 func (Removal) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "stream", "row_id").Unique().StorageKey("removals_workspace_id_stream_row_id"),
-		// Backs the Removals stream (ADR 0045): the keyset page over (updated_at, id).
-		index.Fields("workspace_id", "updated_at", "id"),
+		// Backs the Removals stream (ADR 0251): the keyset page over (written_xid, id).
+		index.Fields("workspace_id", "written_xid", "id"),
 	}
 }

@@ -38,7 +38,7 @@ func (OutboundMessage) Annotations() []schema.Annotation {
 }
 
 func (OutboundMessage) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "outbound_messages"}}
+	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "outbound_messages"}}
 }
 
 func (OutboundMessage) Fields() []ent.Field {
@@ -289,8 +289,8 @@ func (OutboundMessage) Indexes() []ent.Index {
 		// A Delivery notice reaches its message by the provider's message id (ADR 0053).
 		index.Fields("workspace_id", "provider_message_id").
 			StorageKey("outbound_messages_workspace_id_provider_message_id"),
-		// The Outbound messages Export stream's cursor (ADR 0045).
-		index.Fields("workspace_id", "updated_at", "id"),
+		// The Outbound messages Export stream's cursor (ADR 0251).
+		index.Fields("workspace_id", "written_xid", "id"),
 		// A refusal of tracking reaches back to its Destination's messages, in id order, a batch at
 		// a time (ADR 0120).
 		index.Fields("workspace_id", "destination", "id"),

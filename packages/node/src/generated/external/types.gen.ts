@@ -7163,7 +7163,7 @@ export type ExportAuditRow = {
    */
   createdAt: Timestamp;
   /**
-   * Last change timestamp: the cursor column
+   * Last change timestamp
    */
   updatedAt: Timestamp;
 };
@@ -7233,7 +7233,7 @@ export type ExportContactRow = {
    */
   createdAt: Timestamp;
   /**
-   * Last change timestamp, a Tag change included: the cursor column and the version of the row
+   * Last change timestamp, a Tag change included: the version of the row
    */
   updatedAt: Timestamp;
 };
@@ -7279,7 +7279,7 @@ export type ExportErasureRow = {
    */
   createdAt: Timestamp;
   /**
-   * Last change timestamp: the cursor column and the version of the row
+   * Last change timestamp: the version of the row
    */
   updatedAt: Timestamp;
 };
@@ -7333,7 +7333,7 @@ export type ExportEventRow = {
    */
   createdAt: Timestamp;
   /**
-   * Last change timestamp: the cursor column and the version of the row
+   * Last change timestamp: the version of the row
    */
   updatedAt: Timestamp;
 };
@@ -7474,7 +7474,7 @@ export type ExportMessageRow = {
    */
   createdAt: Timestamp;
   /**
-   * Last change timestamp: the cursor column and the version of the row
+   * Last change timestamp: the version of the row
    */
   updatedAt: Timestamp;
 };
@@ -7508,7 +7508,7 @@ export type ExportRemovalRow = {
    */
   createdAt: Timestamp;
   /**
-   * Last change timestamp: the cursor column and the version of the row
+   * Last change timestamp: the version of the row
    */
   updatedAt: Timestamp;
 };
@@ -17188,14 +17188,15 @@ export type ExportAuditError = ExportAuditErrors[keyof ExportAuditErrors];
 
 export type ExportAuditResponses = {
   /**
-   * One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row
+   * One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row
    * per line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row
    * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
    * pass it as `cursor` for the next page. The cursor is the position after the last row of
-   * the page and the next page includes everything at or after it, so rows that share an
-   * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
-   * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
-   * newest version per `id`.
+   * the page and the next page includes everything at or after it, so nothing is lost across a page
+   * edge and nothing is read twice: resume from the cursor, with no overlap. A page stops before
+   * a row whose transaction has yet to commit, so a row that commits late is never passed over; a
+   * page with no rows, which includes one that waits on a long transaction, returns the cursor it was
+   * given. A row that changes is delivered again: keep the latest version per `id`.
    */
   200: Blob | File;
 };
@@ -17230,14 +17231,15 @@ export type ExportContactsError = ExportContactsErrors[keyof ExportContactsError
 
 export type ExportContactsResponses = {
   /**
-   * One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row
+   * One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row
    * per line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row
    * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
    * pass it as `cursor` for the next page. The cursor is the position after the last row of
-   * the page and the next page includes everything at or after it, so rows that share an
-   * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
-   * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
-   * newest version per `id`.
+   * the page and the next page includes everything at or after it, so nothing is lost across a page
+   * edge and nothing is read twice: resume from the cursor, with no overlap. A page stops before
+   * a row whose transaction has yet to commit, so a row that commits late is never passed over; a
+   * page with no rows, which includes one that waits on a long transaction, returns the cursor it was
+   * given. A row that changes is delivered again: keep the latest version per `id`.
    */
   200: Blob | File;
 };
@@ -17272,14 +17274,15 @@ export type ExportErasuresError = ExportErasuresErrors[keyof ExportErasuresError
 
 export type ExportErasuresResponses = {
   /**
-   * One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row
+   * One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row
    * per line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row
    * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
    * pass it as `cursor` for the next page. The cursor is the position after the last row of
-   * the page and the next page includes everything at or after it, so rows that share an
-   * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
-   * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
-   * newest version per `id`.
+   * the page and the next page includes everything at or after it, so nothing is lost across a page
+   * edge and nothing is read twice: resume from the cursor, with no overlap. A page stops before
+   * a row whose transaction has yet to commit, so a row that commits late is never passed over; a
+   * page with no rows, which includes one that waits on a long transaction, returns the cursor it was
+   * given. A row that changes is delivered again: keep the latest version per `id`.
    */
   200: Blob | File;
 };
@@ -17314,14 +17317,15 @@ export type ExportEventsError = ExportEventsErrors[keyof ExportEventsErrors];
 
 export type ExportEventsResponses = {
   /**
-   * One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row
+   * One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row
    * per line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row
    * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
    * pass it as `cursor` for the next page. The cursor is the position after the last row of
-   * the page and the next page includes everything at or after it, so rows that share an
-   * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
-   * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
-   * newest version per `id`.
+   * the page and the next page includes everything at or after it, so nothing is lost across a page
+   * edge and nothing is read twice: resume from the cursor, with no overlap. A page stops before
+   * a row whose transaction has yet to commit, so a row that commits late is never passed over; a
+   * page with no rows, which includes one that waits on a long transaction, returns the cursor it was
+   * given. A row that changes is delivered again: keep the latest version per `id`.
    */
   200: Blob | File;
 };
@@ -17356,14 +17360,15 @@ export type ExportMessagesError = ExportMessagesErrors[keyof ExportMessagesError
 
 export type ExportMessagesResponses = {
   /**
-   * One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row
+   * One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row
    * per line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row
    * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
    * pass it as `cursor` for the next page. The cursor is the position after the last row of
-   * the page and the next page includes everything at or after it, so rows that share an
-   * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
-   * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
-   * newest version per `id`.
+   * the page and the next page includes everything at or after it, so nothing is lost across a page
+   * edge and nothing is read twice: resume from the cursor, with no overlap. A page stops before
+   * a row whose transaction has yet to commit, so a row that commits late is never passed over; a
+   * page with no rows, which includes one that waits on a long transaction, returns the cursor it was
+   * given. A row that changes is delivered again: keep the latest version per `id`.
    */
   200: Blob | File;
 };
@@ -17398,14 +17403,15 @@ export type ExportRemovalsError = ExportRemovalsErrors[keyof ExportRemovalsError
 
 export type ExportRemovalsResponses = {
   /**
-   * One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row
+   * One page of an Export stream (Enterprise, ADR 0045, ADR 0251): newline-delimited JSON, one row
    * per line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row
    * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
    * pass it as `cursor` for the next page. The cursor is the position after the last row of
-   * the page and the next page includes everything at or after it, so rows that share an
-   * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
-   * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
-   * newest version per `id`.
+   * the page and the next page includes everything at or after it, so nothing is lost across a page
+   * edge and nothing is read twice: resume from the cursor, with no overlap. A page stops before
+   * a row whose transaction has yet to commit, so a row that commits late is never passed over; a
+   * page with no rows, which includes one that waits on a long transaction, returns the cursor it was
+   * given. A row that changes is delivered again: keep the latest version per `id`.
    */
   200: Blob | File;
 };

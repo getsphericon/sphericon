@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strconv"
 	"sync"
 
 	"entgo.io/ent/dialect"
@@ -71,6 +72,9 @@ type Tx struct {
 	work  []PreCommit
 	byKey map[any]PreCommit
 	bound map[any]any
+	// xid is the transaction's id (XID), read once.
+	xid    uint64
+	hasXID bool
 }
 
 // entTx is the ent.Tx m runs in; ok is false for a mutation outside a transaction.
@@ -133,6 +137,26 @@ func (t *Tx) BeforeCommit(key any, mk func() PreCommit) PreCommit {
 	t.byKey[key] = w
 	t.work = append(t.work, w)
 	return w
+}
+
+// XID is the id of the transaction, `pg_current_xact_id()` (`xid8`, which never wraps), read once
+// when first asked and kept: a transaction that writes many rows asks the database once (ADR 0251).
+func (t *Tx) XID(ctx context.Context) (uint64, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.hasXID {
+		return t.xid, nil
+	}
+	var id string
+	if err := t.sql.QueryRowContext(ctx, "SELECT pg_current_xact_id()::text").Scan(&id); err != nil {
+		return 0, fmt.Errorf("reading the transaction's id: %w", err)
+	}
+	xid, err := strconv.ParseUint(id, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("reading the transaction's id %q: %w", id, err)
+	}
+	t.xid, t.hasXID = xid, true
+	return xid, nil
 }
 
 // Bind binds v to the transaction under key.

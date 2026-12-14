@@ -51,6 +51,12 @@ func (_c *AuditEntryCreate) SetNillableUpdatedAt(v *time.Time) *AuditEntryCreate
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *AuditEntryCreate) SetWrittenXid(v uint64) *AuditEntryCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *AuditEntryCreate) SetWorkspaceID(v int64) *AuditEntryCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -412,6 +418,10 @@ func (_c *AuditEntryCreate) createSpec() (*AuditEntry, *sqlgraph.CreateSpec) {
 		_spec.SetField(auditentry.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(auditentry.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
+	}
 	if value, ok := _c.mutation.EntryKey(); ok {
 		_spec.SetField(auditentry.FieldEntryKey, field.TypeString, value)
 		_node.EntryKey = value
@@ -565,6 +575,24 @@ func (u *AuditEntryUpsert) UpdateUpdatedAt() *AuditEntryUpsert {
 	return u
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (u *AuditEntryUpsert) SetWrittenXid(v uint64) *AuditEntryUpsert {
+	u.Set(auditentry.FieldWrittenXid, v)
+	return u
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *AuditEntryUpsert) UpdateWrittenXid() *AuditEntryUpsert {
+	u.SetExcluded(auditentry.FieldWrittenXid)
+	return u
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *AuditEntryUpsert) AddWrittenXid(v uint64) *AuditEntryUpsert {
+	u.Add(auditentry.FieldWrittenXid, v)
+	return u
+}
+
 // SetIP sets the "ip" field.
 func (u *AuditEntryUpsert) SetIP(v string) *AuditEntryUpsert {
 	u.Set(auditentry.FieldIP, v)
@@ -714,6 +742,27 @@ func (u *AuditEntryUpsertOne) SetUpdatedAt(v time.Time) *AuditEntryUpsertOne {
 func (u *AuditEntryUpsertOne) UpdateUpdatedAt() *AuditEntryUpsertOne {
 	return u.Update(func(s *AuditEntryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *AuditEntryUpsertOne) SetWrittenXid(v uint64) *AuditEntryUpsertOne {
+	return u.Update(func(s *AuditEntryUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *AuditEntryUpsertOne) AddWrittenXid(v uint64) *AuditEntryUpsertOne {
+	return u.Update(func(s *AuditEntryUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *AuditEntryUpsertOne) UpdateWrittenXid() *AuditEntryUpsertOne {
+	return u.Update(func(s *AuditEntryUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 
@@ -1038,6 +1087,27 @@ func (u *AuditEntryUpsertBulk) SetUpdatedAt(v time.Time) *AuditEntryUpsertBulk {
 func (u *AuditEntryUpsertBulk) UpdateUpdatedAt() *AuditEntryUpsertBulk {
 	return u.Update(func(s *AuditEntryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *AuditEntryUpsertBulk) SetWrittenXid(v uint64) *AuditEntryUpsertBulk {
+	return u.Update(func(s *AuditEntryUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *AuditEntryUpsertBulk) AddWrittenXid(v uint64) *AuditEntryUpsertBulk {
+	return u.Update(func(s *AuditEntryUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *AuditEntryUpsertBulk) UpdateWrittenXid() *AuditEntryUpsertBulk {
+	return u.Update(func(s *AuditEntryUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 
