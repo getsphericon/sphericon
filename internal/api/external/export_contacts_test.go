@@ -46,7 +46,7 @@ func TestExportContactsRowCarriesColumnsCustomFieldsAndTags(t *testing.T) {
 }
 
 func TestExportContactsDeliversAContactAgainOnACustomFieldEdit(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	c := exportContactsClient(t, env, fixtures.AcmeID)
 	before := readExportContacts(t, c, "", 0)
 
@@ -62,7 +62,7 @@ func TestExportContactsDeliversAContactAgainOnACustomFieldEdit(t *testing.T) {
 }
 
 func TestExportContactsDeliversAContactAgainOnATagChange(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	c := exportContactsClient(t, env, fixtures.AcmeID)
 	before := readExportContacts(t, c, "", 0)
@@ -86,7 +86,7 @@ func TestExportContactsDeliversAContactAgainOnATagChange(t *testing.T) {
 }
 
 func TestExportContactsDeliversAContactAgainWhenItsTagIsDeletedFromTheCatalogue(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	c := exportContactsClient(t, env, fixtures.AcmeID)
 	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"},

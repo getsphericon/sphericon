@@ -27,10 +27,53 @@ func NewDriver(pool *sql.DB) *Driver {
 	return &Driver{Driver: entsql.OpenDB(dialect.Postgres, pool)}
 }
 
-// Tx begins the application's transaction: what ent's Client.Tx calls.
+// Tx begins the application's transaction: what ent's Client.Tx calls. A write that runs on a
+// transaction of WithTx joins it: ent's own savepoints are not needed, as it commits or rolls back
+// as a whole.
 func (d *Driver) Tx(ctx context.Context) (dialect.Tx, error) {
+	if t, ok := joined(ctx); ok {
+		return nested{t}, nil
+	}
 	return d.BeginTx(ctx, nil)
 }
+
+// Exec runs a statement, on the transaction the context joins (WithTx) or on the pool.
+func (d *Driver) Exec(ctx context.Context, query string, args, v any) error {
+	if t, ok := joined(ctx); ok {
+		return t.Exec(ctx, query, args, v)
+	}
+	return d.Driver.Exec(ctx, query, args, v)
+}
+
+// Query runs a query, on the transaction the context joins (WithTx) or on the pool.
+func (d *Driver) Query(ctx context.Context, query string, args, v any) error {
+	if t, ok := joined(ctx); ok {
+		return t.Query(ctx, query, args, v)
+	}
+	return d.Driver.Query(ctx, query, args, v)
+}
+
+// joinedKey is the context key of the transaction a write runs in (WithTx).
+type joinedKey struct{}
+
+// WithTx is ctx with t as the transaction every statement of a mutation of a client outside any
+// transaction runs in: the WrittenXID hook opens one for a write that has none, so the row takes the
+// id of the transaction that wrote it (ADR 0251). The driver reads it and nothing else does.
+func WithTx(ctx context.Context, t *Tx) context.Context {
+	return context.WithValue(ctx, joinedKey{}, t)
+}
+
+func joined(ctx context.Context) (*Tx, bool) {
+	t, ok := ctx.Value(joinedKey{}).(*Tx)
+	return t, ok
+}
+
+// nested is the transaction a write that joined one asks for: the joined transaction, which the
+// write neither commits nor rolls back.
+type nested struct{ *Tx }
+
+func (nested) Commit() error   { return nil }
+func (nested) Rollback() error { return nil }
 
 // BeginTx begins the application's transaction with opts: what ent's Client.BeginTx calls.
 func (d *Driver) BeginTx(ctx context.Context, opts *sql.TxOptions) (dialect.Tx, error) {

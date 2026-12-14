@@ -42,7 +42,7 @@ func rowWithEmailHash(p exportPage, address string) map[string]any {
 }
 
 func TestExportErasuresAnnouncesAnErasureByContact(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	eraseErasable(t, env)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
@@ -58,7 +58,7 @@ func TestExportErasuresAnnouncesAnErasureByContact(t *testing.T) {
 }
 
 func TestExportErasuresNeverCarryTheAddressOrThePhone(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	eraseErasable(t, env)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
@@ -72,7 +72,7 @@ func TestExportErasuresNeverCarryTheAddressOrThePhone(t *testing.T) {
 }
 
 func TestExportErasuresAnnouncesAnErasureByAddressAlone(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	// test writes: the erasure by address alone is the operation whose announcement the test asserts
 	err := olga.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{
@@ -93,7 +93,7 @@ func TestExportErasuresAnnouncesAnErasureByAddressAlone(t *testing.T) {
 }
 
 func TestExportErasuresRedeliveryWritesOneRow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	eraseErasable(t, env)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
@@ -159,7 +159,7 @@ func TestExportErasuresNeverReadAnotherWorkspace(t *testing.T) {
 // The same text in two namespaces is two Visitors: the row of an Erasure names the namespace of each
 // visitor id it erased, so a consumer deletes the rows of that namespace alone (ADR 0236).
 func TestExportErasuresNamesTheNamespaceOfAnErasedVisitor(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	const anonymousID = fixtures.EventVisitorNamespacesOtherPlatformSeenVisitorID
 

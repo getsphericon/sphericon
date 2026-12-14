@@ -113,7 +113,7 @@ func WrittenXID(next ent.Mutator) ent.Mutator {
 		if !ok {
 			return nil, errors.Join(fmt.Errorf("stamping the writing transaction of %s: the client runs on another driver", m.Type()), entTx.Rollback())
 		}
-		v, err := stamp(ctx, tx, m, entTx.Client())
+		v, err := stamp(db.WithTx(ctx, tx), tx, m, next)
 		if err != nil {
 			return nil, errors.Join(err, entTx.Rollback())
 		}
