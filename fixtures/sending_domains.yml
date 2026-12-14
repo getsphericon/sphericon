@@ -1332,7 +1332,7 @@
   updated_at: '2026-01-01 00:00:00'
 # Umbrella: a verified Sending domain whose name is Unicode, stored in its ASCII form (outboundmessages idn_default_from_test.go).
 - id: 1070001 # fixture: SendingDomainUmbrellaIDN
-  domain: xn--calf-dma.fr
+  domain: xn--caf-dma.fr
   dkim_selector: 'sphericon'
   dkim_private_key_encrypted: *sealedDKIMKey
   dkim_public_key: *publicDKIMKey
