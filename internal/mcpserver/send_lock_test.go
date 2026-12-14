@@ -17,9 +17,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // writerScopes are what an Agent connection that tidies Contacts and records history is granted: its

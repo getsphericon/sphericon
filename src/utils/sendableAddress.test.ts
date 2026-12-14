@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
 
-import addresses from '../../internal/kernel/emailblocks/testdata/addresses.json' with { type: 'json' }
+import addresses from '../../internal/vocabulary/emailblocks/testdata/addresses.json' with { type: 'json' }
 import { PICTURE_SCHEMES } from './pictures.ts'
 import { LINK_SCHEMES, sendable } from './sendableAddress.ts'
 
-// The table internal/kernel/emailblocks reads too: the editor takes an address as the server does.
+// The table internal/vocabulary/emailblocks reads too: the editor takes an address as the server does.
 function schemesOf(kind: string) {
   return kind === 'image' ? PICTURE_SCHEMES : LINK_SCHEMES
 }

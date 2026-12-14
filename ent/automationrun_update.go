@@ -15,8 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
 // AutomationRunUpdate is the builder for updating AutomationRun entities.

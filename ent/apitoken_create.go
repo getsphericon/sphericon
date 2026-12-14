@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 // ApiTokenCreate is the builder for creating a ApiToken entity.

@@ -26,13 +26,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
-	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // Fixtures: Acme workspace; alice (clean), bob (unsubscribed

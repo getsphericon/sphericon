@@ -7,7 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 const (

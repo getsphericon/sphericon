@@ -11,7 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
 // MailFromRecord describes a configured or recommended envelope record. Found is nil

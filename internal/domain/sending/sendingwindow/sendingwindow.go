@@ -16,9 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entwindow "github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // Module is the Sending window module. It is stateless.

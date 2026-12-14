@@ -10,10 +10,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // SMSReport is the SMS report (ADR 0211): what SMS can tell of the range and of the period just

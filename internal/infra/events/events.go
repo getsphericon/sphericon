@@ -25,12 +25,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // NameCollected is the bus type of a customer's own Event: its action is the customer's, inside

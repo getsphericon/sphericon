@@ -7,7 +7,7 @@ export const PICTURE_FILES = Object.values(ImageType)
   .join(',')
 
 // The schemes a picture's address may have: those the server render accepts for an image
-// (internal/kernel/emailblocks, Schema).
+// (internal/vocabulary/emailblocks, Schema).
 export const PICTURE_SCHEMES = ['http', 'https']
 
 // Whether address is one a picture is shown by: an http or https URL.

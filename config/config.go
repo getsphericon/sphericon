@@ -23,7 +23,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 //go:generate go tool envdoc -types Environment -output ../docs/configuration.md -edit

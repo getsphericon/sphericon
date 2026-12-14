@@ -7,7 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // A Wait for event's Condition (ADR 0124, ADR 0180) is of its own place: a Branch path's leaves

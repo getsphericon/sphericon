@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // SourceWorkspaceProperty names the Workspace a fact came from on its Event.

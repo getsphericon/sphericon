@@ -1,6 +1,6 @@
 package events
 
-import "github.com/getsphericon/sphericon/internal/kernel/systemevent"
+import "github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 
 // SmsReceived is a text a Contact sent from its phone to an SMS Integration's sender
 // (sms.received), recorded in the transaction of the Ingest request. Phone is the sender's number

@@ -60,7 +60,7 @@ import { LINK_SCHEMES, sendable } from '../utils/sendableAddress.ts'
 import { editor as editorClass } from './EmailBlocksEditor.module.css'
 
 // The Email blocks editor (ADR 0218): BlockNote with the schema of the Email blocks, the one the
-// server checks a document against (internal/kernel/emailblocks). It is its own chunk, loaded when
+// server checks a document against (internal/vocabulary/emailblocks). It is its own chunk, loaded when
 // a message is first edited.
 
 // A button's alignment, as a Mantine Group lays it out.
@@ -214,7 +214,7 @@ const TOP_LEVEL = 3
 // The named colors a block or a text may have: BlockNote's nine and its default.
 const COLORS = new Set(['default', ...Object.keys(COLORS_DEFAULT)])
 
-// The bounds of a numbered list's start, 1 to 2^30 (internal/kernel/emailblocks, Schema).
+// The bounds of a numbered list's start, 1 to 2^30 (internal/vocabulary/emailblocks, Schema).
 const START = { min: 1, max: 1_073_741_824 }
 // Paste goes around the schema (BlockNote keeps `<h4>` as a heading of level 4, a CSS color, a
 // link to `#top` and a picture held in the page as they are), and the server refuses what is

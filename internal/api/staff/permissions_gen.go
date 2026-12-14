@@ -4,7 +4,7 @@ package staff
 
 import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
 // permissions names the Staff permissions each operation needs, as the contract declares them:

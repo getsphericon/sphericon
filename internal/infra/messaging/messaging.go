@@ -15,8 +15,8 @@ import (
 	"context"
 	"crypto"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // EmailMessage is the channel-specific payload for email sends. HTML is used

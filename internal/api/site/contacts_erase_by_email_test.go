@@ -12,8 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func eraseByEmail(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, email string) error {

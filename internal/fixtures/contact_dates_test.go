@@ -10,9 +10,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // keyRow is a row of contact_dates as the fixtures must hold it; its month and day are checked

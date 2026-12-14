@@ -13,7 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // WebhookEndpointHealthUpdate is the builder for updating WebhookEndpointHealth entities.

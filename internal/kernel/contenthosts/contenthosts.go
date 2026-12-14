@@ -16,9 +16,9 @@ import (
 
 	"golang.org/x/net/idna"
 
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
-	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
 )
 
 // Use is what reaches a host: a link a recipient follows, an image their client loads, or an HTTP

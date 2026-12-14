@@ -8,9 +8,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publisher, observedAt time.Time, e *events.EmailDelivery) error {

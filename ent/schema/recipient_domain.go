@@ -6,7 +6,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 
-	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 )
 
 // RecipientDomain is the domain part of the addresses delivery Events name, with its Mailbox

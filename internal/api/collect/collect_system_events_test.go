@@ -11,8 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // An Identify records contact.field_changed for the defined Custom field whose stored value it

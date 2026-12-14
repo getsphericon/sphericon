@@ -3,7 +3,7 @@ package jobs_test
 import (
 	"context"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/http"
 	"strings"
 	"testing"
@@ -25,8 +25,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // recoverAfterFirstCall makes the receiver answer 503 to the first call and 200 to every one after.

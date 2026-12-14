@@ -1,10 +1,10 @@
 import { liquidEnd, splitLiquid } from './liquid.ts'
 
-// The schemes the email's links may use (internal/kernel/emailblocks, Schema); a picture's are
+// The schemes the email's links may use (internal/vocabulary/emailblocks, Schema); a picture's are
 // PICTURE_SCHEMES.
 export const LINK_SCHEMES = ['https', 'http', 'mailto', 'tel']
 
-// Liquid in an address, and the tags it begins with (internal/kernel/emailblocks, check.go).
+// Liquid in an address, and the tags it begins with (internal/vocabulary/emailblocks, check.go).
 const SCHEME = /^([a-zA-Z][a-zA-Z0-9+.-]*):/
 // oxlint-disable-next-line no-control-regex -- the control characters an address may not hold
 const UNSAFE_IN_URL = /[\x00-\x20\x7f"<>]/
@@ -26,7 +26,7 @@ function outputsLead(address: string): number {
 
 // Whether the server takes address as one of a link or a picture: an absolute URL of one of the
 // schemes, a web one with its host, or one that begins with Liquid, which is known only at send
-// (internal/kernel/emailblocks, check.go's url).
+// (internal/vocabulary/emailblocks, check.go's url).
 export function sendable(address: string, schemes: readonly string[]): boolean {
   const parts = splitLiquid(address)
   const plain = parts.map((part, i) => (i % 2 === 1 ? 'x' : part)).join('')

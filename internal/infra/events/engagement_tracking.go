@@ -3,8 +3,8 @@ package events
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // EngagementTracking is an observation of a Destination's Engagement tracking consent (ADR 0120)

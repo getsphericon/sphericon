@@ -5,8 +5,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
 var errPermission = validation.Denied("staff: permission required", i18n.ErrorsStaffPermissionRequired).Coded(validation.CodePermissionRequired)

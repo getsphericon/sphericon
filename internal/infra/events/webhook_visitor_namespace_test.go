@@ -9,8 +9,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // A visitor id in a Webhook payload comes with the namespace it is in (ADR 0236): the same text in two

@@ -151,7 +151,7 @@ func (c checker) mayRead(entity string) bool {
 	if tier.IsEdition(fullOwner) && !tier.IsEdition(c.path) {
 		return false
 	}
-	if tier.In(c.path, "internal/kernel", "internal/infra", "config", "ee/licensekey") {
+	if tier.In(c.path, "internal/vocabulary", "internal/kernel", "internal/infra", "config", "ee/licensekey") {
 		return false
 	}
 	if tier.IsDomain(c.path) && tier.IsDomain(fullOwner) {

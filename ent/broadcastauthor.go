@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 )
 
 // BroadcastAuthor is the model entity for the BroadcastAuthor schema.

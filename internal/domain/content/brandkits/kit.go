@@ -11,8 +11,8 @@ package brandkits
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 // Kit is a Workspace's Brand kit. A Workspace that has not saved one has the defaults and Saved

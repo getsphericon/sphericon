@@ -13,7 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // A number written with either separator reads back as the number it writes, whatever its sign

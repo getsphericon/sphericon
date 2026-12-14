@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
 // matching is the predicate that a stored Event matches m (ADR 0133): it is of m's action and its

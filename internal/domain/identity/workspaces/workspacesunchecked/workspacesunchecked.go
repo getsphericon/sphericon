@@ -11,9 +11,9 @@
 package workspacesunchecked
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	"context"
 	"errors"

@@ -6,10 +6,10 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // The refusals of the rules every owner shares. A module returns them as they are; a test matches

@@ -2,7 +2,7 @@ package webhookendpoints_test
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/http"
 	"testing"
 	"time"

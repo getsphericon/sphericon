@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
 // ErrChecksFailed is what Diagnose returns when a check failed: the report it printed already

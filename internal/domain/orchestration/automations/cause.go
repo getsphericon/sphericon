@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
 // cause is what caused an entry, which enrolls a Contact in an Automation once (ADR 0127): the

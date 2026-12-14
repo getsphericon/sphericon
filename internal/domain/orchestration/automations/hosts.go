@@ -3,8 +3,8 @@ package automations
 import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // hostsOf is what Publish of version approves of hosts (ADR 0132), as its review lists them: every

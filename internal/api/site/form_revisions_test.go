@@ -1,7 +1,7 @@
 package site_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/http"
 	"testing"
 	"time"

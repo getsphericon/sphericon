@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep/steptest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -19,11 +19,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
 // A step is stored with its id, its kind and its kind's fields, a tag name and a Telegram step's

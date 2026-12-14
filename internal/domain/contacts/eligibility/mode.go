@@ -3,7 +3,7 @@ package eligibility
 import (
 	"errors"
 
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // ModeKind names a mode of Send-eligibility: which layers a message is checked against, by what it

@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // ErasuresSchema is the TypeSpec row schema (openapi component) an ErasureRow encodes to.
