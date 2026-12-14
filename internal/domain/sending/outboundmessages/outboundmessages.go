@@ -638,7 +638,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	// The hand-over is recorded in a write of its own, committed before the provider is called and
 	// after every gate: a lease that runs out on a marked claim is never taken over and sent (ADR
 	// 0245).
-	if err := m.handOver(ctx, s, msg); err != nil {
+	if err := m.handOver(ctx, s, msg, g); err != nil {
 		return Result{}, err
 	}
 	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
@@ -670,6 +670,11 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *en
 		if ce, ok := errors.AsType[contentError](err); ok {
 			// The provider refused the message itself, as it will on every attempt.
 			return m.fail(ctx, s, msg, ce.Error())
+		}
+		if first != nil || unanswered {
+			// A target may have taken the message, and the claim stays handed over: releasing it would
+			// let a retry send the message again. Its lease running out ends it Unconfirmed.
+			return Result{}, err
 		}
 		m.release(ctx, s, msg)
 		return Result{}, err
@@ -1279,10 +1284,7 @@ func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
 // the Event DedupID make a retry safe.
 func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
 	now := m.now()
-	var integrationID int64
-	if g.route.Integration != nil {
-		integrationID = g.route.Integration.ID
-	}
+	integrationID := integrationIDOf(g)
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
