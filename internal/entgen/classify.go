@@ -35,19 +35,12 @@ type Schema struct {
 	graph    *gen.Graph
 	entities map[*gen.Type]*entity
 	fields   map[*gen.Field]*fieldAnnotations
-	owners   []OwnerKey
-}
-
-// OwnerKey is an owner key declared on an edge (schema.OwnerKey, ADR 0250): the table's foreign key
-// on Field, to the child it references, also names the owner in the column Owner of the same row,
-// and the child names its owner in the column ChildOwner of its own.
-type OwnerKey struct {
-	Table, Field, Owner, ChildOwner string
+	owners   []schema.OwnerKeyColumns
 }
 
 // OwnerKeys lists the owner keys the schema declares, in the graph's order: what the migration
 // generator writes beside the Workspace keys.
-func (s *Schema) OwnerKeys() []OwnerKey { return s.owners }
+func (s *Schema) OwnerKeys() []schema.OwnerKeyColumns { return s.owners }
 
 // entity is what the classification knows of one node.
 type entity struct {
@@ -456,8 +449,8 @@ func (c *checker) resolveOwnerKeys(n *gen.Type) {
 				edge.Type.Name, owner.Type.Name, key.Field, len(childOwners))
 			continue
 		}
-		c.s.owners = append(c.s.owners, OwnerKey{
-			Table: n.Table(), Field: fk.StorageKey(), Owner: owner.Field().StorageKey(), ChildOwner: childOwners[0].StorageKey(),
+		c.s.owners = append(c.s.owners, schema.OwnerKeyColumns{
+			Table: n.Table(), Field: fk.StorageKey(), Owner: owner.Field().StorageKey(), Child: edge.Type.Table(), ChildOwner: childOwners[0].StorageKey(),
 		})
 	}
 }

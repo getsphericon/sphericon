@@ -1,10 +1,24 @@
 package testhelper
 
 import (
+	"errors"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/assert"
 )
+
+// AssertPgViolation holds err to be the database's own refusal: a Postgres error of the SQLSTATE
+// code (a pgerrcode constant) that names the constraint, with no domain error in its place.
+func AssertPgViolation(tb testing.TB, err error, code, constraint string) {
+	tb.Helper()
+	pgErr, ok := errors.AsType[*pgconn.PgError](err)
+	if !assert.True(tb, ok, "the database's own error: %v", err) {
+		return
+	}
+	assert.Equal(tb, code, pgErr.Code)
+	assert.Equal(tb, constraint, pgErr.ConstraintName)
+}
 
 // ErrorContainsOrNone is the assertion of a table row whose expected error is a text: a row with
 // none expects no error, any other expects an error that contains it.

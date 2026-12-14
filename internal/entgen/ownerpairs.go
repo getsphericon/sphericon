@@ -55,12 +55,9 @@ func namesParent(child, parent *gen.Type) bool {
 	return false
 }
 
-// declares reports whether the edge carries a schema.OwnerKey naming the owner's field.
+// declares reports whether the edge carries a schema.OwnerKey naming the owner's field. A value that
+// cannot be read is a problem Classify reports, so it declares nothing here.
 func declares(e *gen.Edge, owner string) bool {
-	raw, ok := e.Annotations[schema.OwnerKey{}.Name()]
-	if !ok {
-		return false
-	}
-	m, ok := raw.(map[string]any)
-	return ok && m["Field"] == owner
+	key, ok := decode[schema.OwnerKey](&checker{}, e.Name, e.Annotations)
+	return ok && key.Field == owner
 }

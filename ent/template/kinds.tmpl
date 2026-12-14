@@ -37,23 +37,11 @@ var Kinds = map[string]Kind{
 {{- end }}
 }
 
-// OwnerKey is an owner key declared on an edge (schema.OwnerKey, ADR 0250): the foreign key of
-// Table on Field to its child also names the owner, in the column Owner of the same row; the child
-// names its owner in its column ChildOwner.
-type OwnerKey struct {
-	Table, Field, Owner, ChildOwner string
-}
-
-const (
-	TypeOf_OwnerKey   = TypeOther
-	EntityOf_OwnerKey = ""
-)
-
 // OwnerKeys are the owner keys of the schema: internal/infra/devdb writes them beside the Workspace
 // keys.
-var OwnerKeys = []OwnerKey{
+var OwnerKeys = []schema.OwnerKeyColumns{
 {{- range $k := ownerKeys }}
-	{Table: "{{ $k.Table }}", Field: "{{ $k.Field }}", Owner: "{{ $k.Owner }}", ChildOwner: "{{ $k.ChildOwner }}"},
+	{Table: "{{ $k.Table }}", Field: "{{ $k.Field }}", Owner: "{{ $k.Owner }}", Child: "{{ $k.Child }}", ChildOwner: "{{ $k.ChildOwner }}"},
 {{- end }}
 }
 {{ end }}
