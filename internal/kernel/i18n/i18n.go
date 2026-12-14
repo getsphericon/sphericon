@@ -33,6 +33,8 @@ var (
 	// keeps tests (which never set SPHERICON_APP_LOCALE) asserting the English strings, and makes
 	// T safe before boot.
 	configured atomic.Pointer[goi18n.Localizer]
+	// instanceLocale is the locale Configure set, "en" until it runs.
+	instanceLocale atomic.Pointer[string]
 )
 
 func newBundle() *goi18n.Bundle {
@@ -64,7 +66,16 @@ func Normalize(locale string) string {
 // catalog still renders — missing keys come through in English.
 func Configure(locale string) {
 	l := Normalize(locale)
+	instanceLocale.Store(&l)
 	configured.Store(goi18n.NewLocalizer(bundle, l, "en"))
+}
+
+// Locale is the Instance's language, the one Configure set ("en" before it runs).
+func Locale() string {
+	if l := instanceLocale.Load(); l != nil {
+		return *l
+	}
+	return "en"
 }
 
 // ID names a message of the catalog. Only the generated ids (ids_gen.go, from locales/en.json)

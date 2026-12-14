@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
+	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -336,4 +337,67 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID), ID: idStr(kept.ID),
 	})
 	require.NoError(t, err, "what was captured stays readable")
+}
+
+// japanesePostalAddress is a Workspace address of a country whose layout runs in reverse, with the
+// region picked from the list.
+func japanesePostalAddress() *siteapi.PostalAddressInput {
+	return &siteapi.PostalAddressInput{
+		Country: siteapi.NewOptString("JP"), Line1: siteapi.NewOptString("1-1 Chiyoda"), Locality: siteapi.NewOptString("Chiyoda-ku"),
+		Region: siteapi.NewOptString("13"), PostalCode: siteapi.NewOptString("100-0001"),
+	}
+}
+
+// The Postal address of an email in the Test inbox reads as its country writes it (ADR 0255): the
+// country first, in its own language, the region in the country's script, in the HTML and the text.
+func TestAMarketingEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	_, err := setPostalAddress(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), japanesePostalAddress())
+	require.NoError(t, err)
+
+	_, err = jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
+	})
+	require.NoError(t, err)
+	env.DeliverQueuedBroadcasts(t)
+
+	captures := newGlobexCaptures(t, env)
+	reader, found := lo.Find(captures, func(m *ent.CapturedMessage) bool { return m.Recipient == fixtures.ContactGlobexReaderEmail })
+	require.True(t, found)
+	captured, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(reader.ID),
+	})
+	require.NoError(t, err)
+	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML)
+	assert.NotContains(t, captured.HTML, "Japan")
+	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda")
+}
+
+// The confirmation email in the Test inbox writes the address the same way.
+func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	inbox, err := createInbox(t, john, workspace)
+	require.NoError(t, err)
+	makeDefault(t, john, workspace, testhelper.Key(inbox.ID))
+	_, err = setPostalAddress(t, john, workspace, japanesePostalAddress())
+	require.NoError(t, err)
+	_, err = setUpConfirmationEmail(t, john, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
+	require.NoError(t, err)
+
+	_, err = john.SiteConfirmationRequestsCreate(t.Context(), siteapi.SiteConfirmationRequestsCreateParams{
+		WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID),
+	})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+
+	captures := newCapturesIn(t, env, fixtures.AcmeID)
+	require.NotEmpty(t, captures)
+	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[len(captures)-1].ID)})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.CapturedMessageSurfaceConfirmation, captured.Surface)
+	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML)
+	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda")
 }

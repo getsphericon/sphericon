@@ -6,6 +6,8 @@ import (
 	"github.com/bojanz/address"
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
 // FooterHTML writes the address as its country writes it (ADR 0255): one line per line of the
@@ -35,7 +37,8 @@ func (a *Address) FooterHTML() string {
 }
 
 // ownCountryName is the region's name in its primary language. Where the language data has no name
-// the English one stands in (English is the only language of the Instance), so a name is never empty.
+// the region's name in the Instance's language stands in, so a name is never empty. The own-language
+// path does not read the Instance's locale.
 func ownCountryName(code string) string {
 	region, err := language.ParseRegion(code)
 	if err != nil {
@@ -48,8 +51,10 @@ func ownCountryName(code string) string {
 			}
 		}
 	}
-	if name := display.English.Regions().Name(region); name != "" {
-		return name
+	if namer := display.Regions(language.Make(i18n.Locale())); namer != nil {
+		if name := namer.Name(region); name != "" {
+			return name
+		}
 	}
 	return address.GetCountryNames()[code]
 }
