@@ -111,3 +111,19 @@ func TestAnotherCrawlerIsMachineOnAnOpenAndOnAClick(t *testing.T) {
 		assert.True(t, d.IsMachine(t.Context(), privaterelayranges.IsMachineInput{Kind: privaterelayranges.AClick, UserAgent: userAgent}), userAgent)
 	}
 }
+
+// Two refreshes at once take turns on the lock and both replace the table: a second backend, or a
+// refresh rescued after a restart, must not fail on the ranges the first one is writing.
+func TestRefreshesAtOnceTakeTurns(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	d := testhelper.Module[*privaterelayranges.Detector](env)
+	env.PrivateRelay.Publish("203.0.113.0/24,US,US-CA,Los Angeles,\n")
+	refresh := func(name string) testhelper.Writer {
+		return testhelper.Writer{Name: name, Run: func() error { return d.Refresh(t.Context()) }}
+	}
+
+	errs := env.QueueBehindKey(t, privaterelayranges.LockKey, refresh("first"), refresh("second"))
+
+	assert.NoError(t, errs["first"])
+	assert.NoError(t, errs["second"])
+}

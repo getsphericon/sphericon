@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
 // RangesURL is where Apple publishes the Private Relay egress ranges, one CSV row per range
@@ -47,6 +48,11 @@ const (
 	insertBatch = 5000
 	fetchLimit  = 64 << 20
 )
+
+// LockKey is the advisory lock a refresh holds while it replaces the table: two refreshes at once
+// (a second backend, or one river rescued after a restart) take turns, since the second would
+// otherwise insert the ranges the first has not committed yet and break the unique constraint.
+const LockKey = 7_204_005
 
 // ErrNoRanges is a published list that held no range: it never replaces the stored one.
 var ErrNoRanges = errors.New("machine: the published list holds no range")
@@ -237,7 +243,7 @@ func (d *Detector) Refresh(ctx context.Context) error {
 // The unique constraint of the Private relay ranges (ADR 0106): no client can break it.
 var _ = db.Declare(
 	db.Fault("private_relay_ranges_cidr_key",
-		"the published list is read without repeats (parseRanges) and replaces the whole table in one transaction"),
+		"the published list is read without repeats (parseRanges) and replaces the whole table in one transaction, under LockKey"),
 )
 
 func (d *Detector) replace(ctx context.Context, prefixes []netip.Prefix) error {
@@ -246,6 +252,9 @@ func (d *Detector) replace(ctx context.Context, prefixes []netip.Prefix) error {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
+	if err := postgres.LockTx(ctx, tx, LockKey); err != nil {
+		return fmt.Errorf("machine: lock the ranges: %w", err)
+	}
 	if _, err := tx.PrivateRelayRange.Delete().Exec(ctx); err != nil {
 		return err
 	}
