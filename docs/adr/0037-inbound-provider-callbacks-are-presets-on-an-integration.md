@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR 0254 (a provider's inbound callbacks are parsed by its Go adapter)
 ---
 
 # Inbound provider callbacks are Presets on an Integration

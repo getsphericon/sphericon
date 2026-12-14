@@ -1334,13 +1334,13 @@ the bot token, and it keeps the bot's id and @username as Telegram reported them
 connects the bot before the save commits: Telegram must accept the token, an edit may only give a
 new token of the same bot, and the bot's webhook is pointed at the Integration's Ingest hook with
 a secret sphericon generates (replacing any webhook the bot had), read with the built-in
-`telegram` Preset, which no other Integration takes. Its Provider limit is 30 a second, from
+`telegram` adapter, which no other Integration takes. Its Provider limit is 30 a second, from
 Telegram's side. While it is enabled and not deleted it holds the bot's webhook: regenerating
 its hook key moves the webhook, and disabling or deleting it removes the webhook.
 A **Twilio** Integration is the Workspace's own Twilio account on the `sms` Channel. Its send
 credential (an API key and its secret, or the Account SID and its Auth Token) and its sender (a
 number of the account, an alphanumeric sender ID or a Messaging Service) are its config; the Auth
-Token that signs Twilio's callbacks is the param of the built-in `twilio` Preset, which no other
+Token that signs Twilio's callbacks is the param of the `twilio` adapter, which no other
 Integration takes, so either is rotated alone. Saving it reads the sender with the credentials
 before the save commits (a wrong or revoked key, or a sender the account does not have, refuses
 the save) and points the sender's callbacks at the Ingest hook where Twilio's API allows it (a
@@ -1487,7 +1487,7 @@ stored status — a core, user-facing number computed live; the automated-suspen
 read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
 **undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends.
 Both sides are counted over the same mail: only mail through a source that reported both complaints
-and deliveries when its notice arrived (its Preset, or for `generic` what the source declared).
+and deliveries when its notice arrived (its adapter, or for `generic` what the source declared).
 _Avoid_: Spam score, sender score, reputation score (we expose honest ratios, not a black-box score)
 
 **Bounce rate**:
@@ -1734,33 +1734,32 @@ _Avoid_: Reply-To address, support inbox
 **Ingest hook** (inbound provider webhook):
 The inbound endpoint of one Integration that **receives** its provider's callbacks (delivery
 results, Inbound messages, Reachability changes), addressed by the Integration's ingest key and
-decoded by the Integration's Preset. The opposite direction from a Webhook endpoint; it feeds
+decoded by the Integration's **Inbound adapter**. The opposite direction from a Webhook endpoint; it feeds
 Suppression, Unsubscribes, Bindings and System events, and never creates a Contact.
 _Avoid_: Webhook (unqualified), inbound webhook
 
 **Callback interpretation**:
-What the core makes of the facts a **Preset** parsed from an Integration's callbacks: a delivery
+What the core makes of the facts an **Inbound adapter** parsed from an Integration's callbacks: a delivery
 result settles its **Outbound message** or adds a **Suppression** of the Destination, an **Inbound message** or a
 **Reachability change** is recorded, a stop is a **Channel stop**, all in one transaction before the
-**Ingest hook** answers. The Preset parses; the core interprets.
+**Ingest hook** answers. The adapter parses; the core interprets.
 _Avoid_: Webhook handling, callback processing
 
-**Preset**:
-A declarative description of one provider's callbacks — how its signature is verified and how its
-payload becomes the closed set of inbound facts: Delivery notices, Inbound messages and
-Reachability changes, each carrying the provider's event id. It only parses what the provider
+**Inbound adapter**:
+The Go code of one provider that verifies its callbacks and turns their payload into the closed set
+of inbound facts: Delivery notices, Inbound messages and Reachability changes, each carrying the
+provider's event id. It sits next to the provider's outbound side and only parses what the provider
 says; what a fact means is read by the core, by the Channel of the Integration the callback came
-to, the same for every provider (a `/start` token, a STOP keyword), never by the Preset. How a
-provider is sent through is built into the binary. Presets are built into the binary (ses,
-postmark, mailgun, generic) or supplied by the Self-hoster for the whole Instance, never by a
-Workspace. `generic` is the one for a source with no Preset of its own (a provider that only
+to, the same for every provider (a `/start` token, a STOP keyword), never by the adapter. Adapters
+are built into the binary (ses, postmark, mailgun, telegram, twilio, generic), never supplied by a
+Workspace. `generic` is the one for a source with no adapter of its own (a provider that only
 publishes its events to a stream, a mail server of one's own): it reads Delivery notices already in
-the app's shape, signed with Standard Webhooks, so whatever forwards them converts them first. An
-Integration may have no Preset; nothing of its mail then comes back.
-_Avoid_: Adapter, plugin, provider (alone)
+the app's shape, signed with Standard Webhooks, so a small forwarder the operator writes converts
+them first. An Integration may have none; nothing of its mail then comes back.
+_Avoid_: Preset, plugin, provider (alone)
 
 **Delivery notice**:
-The one normalized shape of a delivery result a Preset produces: a Destination, its kind
+The one normalized shape of a delivery result an Inbound adapter produces: a Destination, its kind
 (delivery, read or undelivered on any Channel; bounce, complaint, delayed or dropped on email), for
 a bounce whether it is hard or soft, and, when the provider
 returns it, the provider's message id, which links the notice to the Outbound message it is
@@ -1769,7 +1768,7 @@ at the level of the address.
 _Avoid_: Delivery failure (delivery and delay are not failures), Bounce event (it also covers complaints)
 
 **Inbound message**:
-What a person sent on a Channel, as one Preset parsed it (on email, through the provider's inbound
+What a person sent on a Channel, as one Inbound adapter parsed it (on email, through the provider's inbound
 route, under **Reply handling**): the Channel, the Destination it came from, the chat it came in where the Channel has one (a Telegram chat id), its text, the payload of
 a button they pressed, and the provider's ids of the message and of the event (the core
 deduplicates on the event id). sphericon reads it for what it means on
@@ -2082,7 +2081,7 @@ of its own, an active Automation whose email steps a send would hold now, a Work
 postal address); degraded, mail goes out later, in part or at risk (the abuse detector's warning
 tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
-sandbox, a Sending domain without DMARC, an email Integration without a Preset, so no bounce or
+sandbox, a Sending domain without DMARC, an email Integration with no Inbound adapter, so no bounce or
 complaint of its mail comes back); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;

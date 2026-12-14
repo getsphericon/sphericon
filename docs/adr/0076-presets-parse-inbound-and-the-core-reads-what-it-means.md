@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR 0254 (a provider's inbound callbacks are parsed by its Go adapter; the core's interpretation is restated there)
 ---
 
 # Presets parse what comes in, and the core reads what it means
