@@ -90,3 +90,30 @@ func TestNoCustomFieldTakesTheKeyOfACoreAttribute(t *testing.T) {
 		Email: new("reserved@example.com"), CustomFields: map[string]any{"country": "DE"}})
 	assert.ErrorIs(t, err, contacts.ErrReservedKey)
 }
+
+func TestAnUpsertOfTraitsDeclaresAnUnknownCustomFieldOnlyForServerContent(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*contacts.Module](env)
+	ctx := t.Context()
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	traits := map[string]any{"firstName": "Zed", "plan_tier": "gold"}
+
+	browser, err := m.Upsert(ctx, acme, contact.SourceTracker, contacts.UpsertInput{Email: new("traits-browser@example.com"), Traits: traits})
+	require.NoError(t, err)
+	assert.Equal(t, "Zed", lo.FromPtr(browser.Contact.FirstName), "a core attribute is written whoever sends it")
+	assert.NotContains(t, browser.Contact.CustomFields, "plan_tier", "a trait of an undefined Custom field is dropped")
+	has, err := m.HasCustomField(ctx, acme, "plan_tier")
+	require.NoError(t, err)
+	assert.False(t, has, "and declares nothing")
+
+	server, err := m.Upsert(ctx, acme, contact.SourceTracker, contacts.UpsertInput{Email: new("traits-server@example.com"), Traits: traits, ServerContent: true, Claimed: true})
+	require.NoError(t, err)
+	assert.Equal(t, "gold", server.Contact.CustomFields["plan_tier"], "server content declares it, claimed or not")
+	has, err = m.HasCustomField(ctx, acme, "plan_tier")
+	require.NoError(t, err)
+	assert.True(t, has)
+
+	again, err := m.Upsert(ctx, acme, contact.SourceTracker, contacts.UpsertInput{Email: new("traits-browser@example.com"), Traits: traits})
+	require.NoError(t, err)
+	assert.Equal(t, "gold", again.Contact.CustomFields["plan_tier"], "a defined Custom field is written by anyone")
+}

@@ -33,18 +33,12 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	if m.UserID == "" && email == nil && phone == nil {
 		return Result{}, events.Reject("an identify needs a userId, an email or a phone")
 	}
-	core, traits := contacts.FromTraits(m.Traits)
-	fields, err := u.contacts.KnownCustomFields(ctx, s, traits)
-	if err != nil {
-		return Result{}, err
-	}
 	asserted, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
-		SubjectID:    lo.EmptyableToPtr(m.UserID),
-		Email:        email,
-		Phone:        phone,
-		Core:         core,
-		CustomFields: fields,
-		Claimed:      !proven,
+		SubjectID: lo.EmptyableToPtr(m.UserID),
+		Email:     email,
+		Phone:     phone,
+		Traits:    m.Traits,
+		Claimed:   !proven,
 	})
 	if err != nil {
 		return Result{}, err
