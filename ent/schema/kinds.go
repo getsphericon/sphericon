@@ -107,7 +107,28 @@ type NotWorkspaceOwned struct {
 
 func (NotWorkspaceOwned) Name() string { return "NotWorkspaceOwned" }
 
+// OwnerKey is an annotation of an edge: the edge's row also names, in the column Field of the same
+// row, the owner of the child it references, and the database refuses a row whose child belongs to
+// another owner (ADR 0250). An Enrollment's version belongs to the Enrollment's Automation:
+//
+//	edge.From("version", AutomationVersion.Type).Ref("runs").Field("version_id").Required().Unique().
+//		Annotations(schema.OwnerKey{Field: "automation_id"})
+//
+// The migration generator (internal/infra/devdb/tenantkeys.go) writes the foreign key
+// (workspace_id, Field, <edge field>) to the child's (workspace_id, <the child's column that names
+// the same owner>, id), and the unique key on the child that it needs, beside the Workspace key,
+// which stays. The key takes the edge's delete action, so an optional edge keeps ON DELETE SET NULL
+// (<edge field>), which clears only its own column. Field is an edge field of the same entity, and
+// the child has one edge to the same owner entity; internal/entgen refuses the annotation otherwise.
+type OwnerKey struct {
+	// Field is the column of the row that names the owner (automation_id).
+	Field string
+}
+
+func (OwnerKey) Name() string { return "OwnerKey" }
+
 var (
+	_ schema.Annotation = OwnerKey{}
 	_ schema.Annotation = WorkspaceOwned{}
 	_ schema.Annotation = Archivable{}
 	_ schema.Annotation = Discardable{}

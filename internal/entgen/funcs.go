@@ -16,6 +16,8 @@ func (s *Schema) Funcs() template.FuncMap {
 	return template.FuncMap{
 		// entities lists every entity with its table and kind: the manifest of kinds.
 		"entities": s.Entities,
+		// ownerKeys lists the owner keys the schema declares (schema.OwnerKey).
+		"ownerKeys": s.OwnerKeys,
 		// scopedNodes lists the Workspace-owned entities.
 		"scopedNodes": func() []*gen.Type { return s.nodes(func(k schema.Kind) bool { return k.WorkspaceOwned }) },
 		// kindOf is the kind of n.

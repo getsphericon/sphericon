@@ -70,6 +70,33 @@ func TestGenerateMigrationFindsNothingToGenerateFromTheCommittedMigrations(t *te
 	}
 }
 
+// An edge that declares an owner key (ADR 0250) gets one beside its Workspace key, and its child the
+// unique key it needs: from the migrations before the owner keys, the generator writes them for the
+// Enrollment's and the Firing's version.
+func TestGenerateMigrationWritesTheOwnerKeysOfTheAnnotatedEdges(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.CopyFS(dir, os.DirFS(filepath.Join("..", "..", "..", "migrations"))))
+	owners, err := filepath.Glob(filepath.Join(dir, "*_owner_keys*.sql"))
+	require.NoError(t, err)
+	require.NotEmpty(t, owners, "the migrations that add the owner keys")
+	for _, f := range owners {
+		require.NoError(t, os.Remove(f))
+	}
+
+	err = devdb.GenerateMigration(t.Context(), dir, testhelper.EmptyDBURL(t), "again")
+
+	require.NoError(t, err)
+	written, err := filepath.Glob(filepath.Join(dir, "*_again.sql"))
+	require.NoError(t, err)
+	require.NotEmpty(t, written)
+	sql, err := os.ReadFile(written[0])
+	require.NoError(t, err)
+	up, _, _ := strings.Cut(string(sql), "-- +goose Down")
+	assert.Contains(t, up, `CREATE UNIQUE INDEX "automation_versions_workspace_id_automation_id_id" ON "automation_versions" ("workspace_id", "automation_id", "id")`)
+	assert.Contains(t, up, `ADD CONSTRAINT "automation_runs_version_id_owner" FOREIGN KEY ("workspace_id", "automation_id", "version_id") REFERENCES "automation_versions" ("workspace_id", "automation_id", "id")`)
+	assert.Contains(t, up, `ADD CONSTRAINT "rule_firings_version_id_owner" FOREIGN KEY ("workspace_id", "rule_id", "version_id") REFERENCES "rule_versions" ("workspace_id", "rule_id", "id")`)
+}
+
 func TestGenerateMigrationNeedsADiffDatabase(t *testing.T) {
 	err := devdb.GenerateMigration(t.Context(), t.TempDir(), "", "next")
 

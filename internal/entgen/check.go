@@ -76,6 +76,10 @@ const (
 	// RuleM2MThroughOwned: a many-to-many edge between two Workspace-owned entities goes through an
 	// edge table that is Workspace-owned too, whose rows carry workspace_id and composite keys.
 	RuleM2MThroughOwned Rule = "m2m-through-owned"
+	// RuleOwnerKeyField: schema.OwnerKey (ADR 0250) is on a unique edge with a field between
+	// Workspace-owned entities, names another edge field of the same entity as the owner, and the
+	// child has exactly one edge field to the owner's entity.
+	RuleOwnerKeyField Rule = "ownerkey-field"
 )
 
 // Problem is one rule the schema breaks: where, which rule and what to do.

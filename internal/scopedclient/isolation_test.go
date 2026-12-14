@@ -97,6 +97,14 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 	}
 }
 
+// ownerOfKeyedChildren are the references that are the owner column of an owner key's child
+// (ent.OwnerKeys), by entity and edge, with the key that refuses a change of them while a row names
+// the version: the fixtures hold such a row for each.
+var ownerOfKeyedChildren = map[string]string{
+	"AutomationVersion.automation": "automation_runs_version_id_owner",
+	"RuleVersion.rule":             "rule_firings_version_id_owner",
+}
+
 // requireRefused holds err to be ErrNotInWorkspace naming the edge. A unique key over the reference
 // itself (a row per endpoint) is checked before the foreign key, and Globex's row already holds its
 // target, so that refusal of a foreign row stands for it; a missing row has no such row.
@@ -255,7 +263,22 @@ func TestScopedClientIsolation(t *testing.T) {
 			})
 
 			t.Run("a foreign reference is refused", func(t *testing.T) {
-				for _, ref := range e.Refs {
+				keyed := lo.Filter(e.Refs, func(ref ent.ScopedRef, _ int) bool { return ownerOfKeyedChildren[e.Name+"."+ref.Name] != "" })
+				unkeyed := lo.Filter(e.Refs, func(ref ent.ScopedRef, _ int) bool { return ownerOfKeyedChildren[e.Name+"."+ref.Name] == "" })
+				// The owner of a version is the owner column of the owner keys of the rows that name the
+				// version (ADR 0250), which Postgres checks before the version's own Workspace key: the
+				// refusal is a fault of that key, and the row stays put.
+				for _, ref := range keyed {
+					target := firstID(ctx, t, env.DB, entities, ref.Target, globex)
+					for _, to := range []int64{target, missingID} {
+						err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], to) })
+						pgErr, isPg := errors.AsType[*pgconn.PgError](err)
+						require.True(t, isPg, "ref %s -> %s", ref.Name, ref.Target)
+						assert.Equal(t, pgerrcode.ForeignKeyViolation, pgErr.Code)
+						assert.Equal(t, ownerOfKeyedChildren[e.Name+"."+ref.Name], pgErr.ConstraintName)
+					}
+				}
+				for _, ref := range unkeyed {
 					target := firstID(ctx, t, env.DB, entities, ref.Target, globex)
 					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], target) })
 					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)

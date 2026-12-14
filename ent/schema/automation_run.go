@@ -196,7 +196,9 @@ func (AutomationRun) Edges() []ent.Edge {
 			Field("version_id").
 			Required().
 			Unique().
-			Immutable(),
+			Immutable().
+			// The version belongs to the Enrollment's Automation (ADR 0250).
+			Annotations(OwnerKey{Field: "automation_id"}),
 		edge.To("contact", Contact.Type).Field("contact_id").Required().Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("firing", RuleFiring.Type).Field("firing_id").Unique().Immutable().
@@ -241,6 +243,8 @@ func (AutomationRun) Indexes() []ent.Index {
 		index.Fields("workspace_id", "contact_id"),
 		// "Does an Enrollment stand on this version" decides rewrite or supersede.
 		index.Fields("workspace_id", "version_id"),
+		// The version's owner key's index (ADR 0250): deleting a version finds its Enrollments by it.
+		index.Fields("workspace_id", "automation_id", "version_id"),
 		// Back an Automation's Results: its Enrollments that began, and those that ended, in a
 		// window, so the report reads the window and not every Enrollment the Automation ever had.
 		// The leading workspace_id and automation_id also serve the Automation's composite foreign

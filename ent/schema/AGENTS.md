@@ -83,6 +83,11 @@
   it references), each foreign key added `NOT VALID` then `VALIDATE`d, and a dropped index last. The index that serves such an edge leads with `workspace_id`:
   `index.Fields("workspace_id", "x_id")`, and a unique key over the edge column starts with
   `workspace_id` too; `check:schema` names an edge without one (`fk-without-index`).
+  An edge to a child of another entity of the same row carries `schema.OwnerKey{Field: "owner_id"}`
+  (ADR 0250, `kinds.go`): the generator adds `(workspace_id, owner_id, x_id)` → the child's
+  `(workspace_id, owner_id, id)` beside the Workspace key, with the child's unique key, and an
+  optional edge's key clears only its own column (`ON DELETE SET NULL (x_id)`). The hand edit of the
+  migration is the same, and a violation is a fault, never caught (`internal/infra/db/ownerkeys_test.go`).
   An edge table (`Through`) between two Workspace-owned entities carries `WorkspaceMixin` too
   (`contact_tag.go`; the generation refuses a many-to-many edge without one, `m2m-through-owned`), and its rows are written through its scoped client: the many-to-many
   setters (`AddTagIDs`) cannot fill `workspace_id`.

@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/dialect/sql/schema"
 	"github.com/jackc/pgx/v5/stdlib"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/migrate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
@@ -95,13 +96,16 @@ func GenerateMigration(ctx context.Context, dir, diffURL, name string) (err erro
 // the schema as ent writes it differs from the same schema read back, and every such difference
 // would land in the migration.
 //
-// It also applies tenantKeys to the ent schema, and puts back the column a composite SET NULL key
+// It also applies TenantKeys to the ent schema, and puts back the column a composite SET NULL key
 // clears on both sides, which Atlas reads as a bare SET NULL: on the database's from stored, on the
-// ent schema's from tenantKeys.
+// ent schema's from TenantKeys.
 func normalized(ctx context.Context, n atlas.Normalizer, stored map[string]atlas.ReferenceOption) schema.DiffHook {
 	return func(next schema.Differ) schema.Differ {
 		return schema.DiffFunc(func(current, desired *atlas.Schema) ([]atlas.Change, error) {
-			actions := tenantKeys(desired)
+			actions, err := TenantKeys(desired, ent.OwnerKeys)
+			if err != nil {
+				return nil, fmt.Errorf("write the keys of the ent schema: %w", err)
+			}
 			normal, err := n.NormalizeSchema(ctx, desired)
 			if err != nil {
 				return nil, fmt.Errorf("normalize the ent schema: %w", err)
