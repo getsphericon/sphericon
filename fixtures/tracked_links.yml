@@ -715,3 +715,11 @@
   workspace_id: 1050000
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# SqLinkId: the short tracked link of its tracked message.
+- id: 1060020 # fixture: TrackedLinkSqLinkId
+  outbound_message_id: 1060020
+  token: 'fixturesqlnk1'
+  url: 'https://dest.test/short'
+  workspace_id: 1060020
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

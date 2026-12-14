@@ -178,7 +178,7 @@ func (env *TestEnv) PersonalBearer(t *testing.T, email string, scopes ...apitoke
 // scopedTokenSecret(id) and its prefix is stored on the row.
 const (
 	scopedTokenIDMin = 905000
-	scopedTokenIDMax = 948999
+	scopedTokenIDMax = 949999
 )
 
 func scopedTokenSecret(id int64) string { return fmt.Sprintf("scoped-token-secret-%020d", id) }

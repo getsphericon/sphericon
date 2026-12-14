@@ -125,7 +125,7 @@ func TestCanonicalHostAcceptsASubdomainOnly(t *testing.T) {
 	for raw, want := range map[string]string{
 		"T.Example.COM.":         "t.example.com",
 		"go.example.co.uk":       "go.example.co.uk",
-		"трек.пример.рф":         "xn--e1akqh.xn--e1afmkfd.xn--p1ai",
+		"fährte.bücher.de":       "xn--fhrte-gra.xn--bcher-kva.de",
 		"t.brightpath.localhost": "t.brightpath.localhost",
 	} {
 		got, ok := trackingdomains.CanonicalHost(raw)
@@ -597,7 +597,10 @@ func TestARetiredHostWhoseCnameLeftGoes(t *testing.T) {
 func TestDueIsEveryVerifiedHostInAnyRole(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	due, err := module(t, env, nil, nil).Due(t.Context(), 100)
+	// The limit takes every domain the fixtures hold, so only the selection decides.
+	all, err := env.Unscoped.TrackingDomain.Query().Count(t.Context())
+	require.NoError(t, err)
+	due, err := module(t, env, nil, nil).Due(t.Context(), all)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.TrackingDomain, _ int) int64 { return d.ID })
 	assert.Contains(t, ids, int64(fixtures.TrackingDomainServingID))

@@ -144,7 +144,10 @@ func TestJoinDomainsDueAreTheVerifiedOnes(t *testing.T) {
 	env := testhelper.Setup(t)
 	mod := joinModule(env, dnstest.NewZone(t))
 
-	due, err := mod.Due(t.Context(), 100)
+	// The limit takes every domain the fixtures hold, so only the selection decides.
+	all, err := env.Unscoped.JoinDomain.Query().Count(t.Context())
+	require.NoError(t, err)
+	due, err := mod.Due(t.Context(), all)
 
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.JoinDomain, _ int) int64 { return d.ID })

@@ -838,3 +838,29 @@
   workspace_id: 1040002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqIdn: its All contacts Segment, which its draft Broadcast goes to.
+- id: 1060000 # fixture: SegmentAllContactsSqIdn
+  revision: 1
+  name: All contacts
+  workspace_id: 1060000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConsent*: their All contacts Segments.
+- id: 1060030 # fixture: SegmentAllContactsSqConsentDenied
+  revision: 1
+  name: All contacts
+  workspace_id: 1060030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060031 # fixture: SegmentAllContactsSqConsentDontTrack
+  revision: 1
+  name: All contacts
+  workspace_id: 1060031
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060032 # fixture: SegmentAllContactsSqConsentGranted
+  revision: 1
+  name: All contacts
+  workspace_id: 1060032
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

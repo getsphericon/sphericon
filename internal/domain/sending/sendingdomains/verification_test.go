@@ -40,8 +40,11 @@ func TestDue_neverCheckedFirstAndArchivedSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// Fixtures: the verified domain has last_checked_at set; the unverified one is never
-	// checked (NULL). NULLS FIRST must surface it ahead.
-	due, err := sendingdomains.New(env.Unscoped, env.Bus, nil, nil, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now).Due(t.Context(), 100)
+	// checked (NULL). NULLS FIRST must surface it ahead. The limit takes every domain the
+	// fixtures hold, so the order alone decides where Acme's two land.
+	all, err := env.Unscoped.SendingDomain.Query().Count(t.Context())
+	require.NoError(t, err)
+	due, err := sendingdomains.New(env.Unscoped, env.Bus, nil, nil, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now).Due(t.Context(), all)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.SendingDomain, _ int) int64 { return d.ID })
 	require.Contains(t, ids, int64(fixtures.SendingDomainUnverifiedID))
