@@ -34,10 +34,10 @@ var exportedTables = []exportedTable{
 
 // exportedColumns is the columns a row type names: the snake_case of each json key.
 func exportedColumns(row any) []string {
-	var columns []string
 	rt := reflect.TypeOf(row)
-	for i := range rt.NumField() {
-		name, _, _ := strings.Cut(rt.Field(i).Tag.Get("json"), ",")
+	columns := make([]string, 0, rt.NumField())
+	for field := range rt.Fields() {
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
 		var snake strings.Builder
 		for j, r := range name {
 			if j > 0 && r >= 'A' && r <= 'Z' {
