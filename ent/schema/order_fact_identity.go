@@ -25,6 +25,9 @@ func (OrderFactIdentity) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		field.String("identity_key").NotEmpty().Immutable(),
 		field.String("fingerprint").NotEmpty().Immutable(),
+		// The digest of the normalized lines of the accepted fact, empty when it sent no `products`;
+		// an identity accepted before ADR 0249 has none and agrees with any repeat.
+		field.String("lines_digest").Optional().Immutable(),
 		// An adjustment before its completion may have no interpreted currency yet.
 		field.String("currency").Optional().Immutable(),
 		// RFC3339Nano preserves the sender's instant. A PostgreSQL timestamp loses submicrosecond differences.

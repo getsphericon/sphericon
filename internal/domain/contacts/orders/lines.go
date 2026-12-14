@@ -1,8 +1,13 @@
 package orders
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"math"
+	"math/big"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -59,4 +64,48 @@ func scalar(v any) bool {
 		return !math.IsNaN(v) && !math.IsInf(v, 0)
 	}
 	return false
+}
+
+// linesDigest is a digest of the normalized lines of an order Event's properties (ADR 0249), or ""
+// when the Event claims none: no list of products. A list is a claim, the empty one included. The
+// lines are LinesOf's, in order, with every number in canonical form, so 1 and 1.0 digest alike.
+func linesDigest(props map[string]any) string {
+	lines := LinesOf(props)
+	if lines == nil {
+		return ""
+	}
+	canonical := make([]map[string]string, len(lines))
+	for i, line := range lines {
+		canonical[i] = make(map[string]string, len(line))
+		for k, v := range line {
+			canonical[i][k] = canonicalScalar(v)
+		}
+	}
+	raw, err := json.Marshal(canonical)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:])
+}
+
+// canonicalScalar writes a line value with its type, a number as its exact rational value.
+func canonicalScalar(v any) string {
+	var text string
+	switch v := v.(type) {
+	case string:
+		return "s:" + v
+	case bool:
+		return "b:" + strconv.FormatBool(v)
+	case json.Number:
+		text = v.String()
+	case float64:
+		text = strconv.FormatFloat(v, 'g', -1, 64)
+	default:
+		text = fmt.Sprint(v)
+	}
+	if r, ok := new(big.Rat).SetString(text); ok {
+		return "n:" + r.RatString()
+	}
+	return "n:" + text
 }

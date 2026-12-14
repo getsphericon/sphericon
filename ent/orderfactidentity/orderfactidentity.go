@@ -24,6 +24,8 @@ const (
 	FieldIdentityKey = "identity_key"
 	// FieldFingerprint holds the string denoting the fingerprint field in the database.
 	FieldFingerprint = "fingerprint"
+	// FieldLinesDigest holds the string denoting the lines_digest field in the database.
+	FieldLinesDigest = "lines_digest"
 	// FieldCurrency holds the string denoting the currency field in the database.
 	FieldCurrency = "currency"
 	// FieldOccurrenceTime holds the string denoting the occurrence_time field in the database.
@@ -49,6 +51,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldIdentityKey,
 	FieldFingerprint,
+	FieldLinesDigest,
 	FieldCurrency,
 	FieldOccurrenceTime,
 }
@@ -109,6 +112,11 @@ func ByIdentityKey(opts ...sql.OrderTermOption) OrderOption {
 // ByFingerprint orders the results by the fingerprint field.
 func ByFingerprint(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFingerprint, opts...).ToFunc()
+}
+
+// ByLinesDigest orders the results by the lines_digest field.
+func ByLinesDigest(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLinesDigest, opts...).ToFunc()
 }
 
 // ByCurrency orders the results by the currency field.

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -72,7 +73,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		for _, key := range input.keys {
 			if !input.seen[key] {
 				bindings = append(bindings, s.OrderFactIdentity().Create().SetIdentityKey(key).SetFingerprint(input.fingerprint).
-					SetCurrency(input.currency).SetOccurrenceTime(at))
+					SetCurrency(input.currency).SetOccurrenceTime(at).SetNillableLinesDigest(lo.EmptyableToPtr(input.stored)))
 			}
 		}
 		if len(bindings) > 0 {

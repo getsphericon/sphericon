@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
@@ -192,4 +193,72 @@ func TestAnAcceptedLivePurchaseCanBeRetriedAfterTheLiveWindow(t *testing.T) {
 	require.NoError(t, submit(`"first"`))
 	refused := testhelper.ExternalRefusal(t, submit(`"new-purchase"`), http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "backfill")
+}
+
+// An accepted financial identity must be repeated with its lines (ADR 0249): a repeat that names
+// other products is a conflict, one that says nothing of products agrees with any.
+const linesA = `[{"sku":"A","quantity":1}]`
+
+// repeatOfCompletion accepts a completion with the products first, then sends it again with repeat
+// and answers what the repeat got. An empty products sends none.
+func repeatOfCompletion(t *testing.T, c *externalapi.Client, name, first, repeat string) error {
+	t.Helper()
+	send := func(products string) error {
+		props := map[string]string{"order_id": strconv.Quote("lines-" + name), "total": `10`, "currency": `"USD"`}
+		if products != "" {
+			props["products"] = products
+		}
+		// test writes: the repeat is accepted when its lines agree and refused when they differ
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{orderEvent("Order Completed", props)}})
+	}
+	require.NoError(t, send(first), name)
+	return send(repeat)
+}
+
+func TestARepeatThatAgreesOnItsLinesIsAccepted(t *testing.T) {
+	c := testhelper.Setup(t).ExternalScoped(t, apitokens.ScopeEventsWrite)
+	for name, tc := range map[string]struct{ first, repeat string }{
+		"identical":                 {linesA, linesA},
+		"no products on the repeat": {linesA, ""},
+		"a float for an integer":    {linesA, `[{"sku":"A","quantity":1.0}]`},
+		"keys that are not kept":    {linesA, `[{"sku":"A","quantity":1,"note":"gift"}]`},
+		"products after none":       {"", linesA},
+		"not a list is no claim":    {linesA, `"A"`},
+	} {
+		err := repeatOfCompletion(t, c, name, tc.first, tc.repeat)
+		require.NoError(t, err, name)
+	}
+}
+
+func TestARepeatWithOtherLinesIsRefusedAsAConflict(t *testing.T) {
+	c := testhelper.Setup(t).ExternalScoped(t, apitokens.ScopeEventsWrite)
+	for name, tc := range map[string]struct{ first, repeat string }{
+		"other products": {linesA, `[{"sku":"B","quantity":1}]`},
+		"an empty list":  {linesA, `[]`},
+	} {
+		err := repeatOfCompletion(t, c, name, tc.first, tc.repeat)
+		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
+		assert.Contains(t, refused.Detail.Or(""), "conflict", name)
+	}
+}
+
+func TestARepeatedUpdateRepeatsItsLinesAndACompletionIsComparedWithItsOwn(t *testing.T) {
+	const a, b = `[{"sku":"A"}]`, `[{"sku":"B"}]`
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	send := func(action, products, id string) error {
+		in := orderEvent(action, map[string]string{"order_id": `"lines-2"`, "total": `10`, "currency": `"USD"`, "products": products})
+		if id != "" {
+			in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(id))
+		}
+		// test writes: a repeat is compared with the lines of its own accepted fact
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+	}
+	require.NoError(t, send("Order Completed", a, ""))
+	require.NoError(t, send("Order Updated", b, "update-1"))
+
+	require.NoError(t, send("Order Updated", b, "update-1"), "the update repeated")
+	testhelper.ExternalRefusal(t, send("Order Updated", a, "update-1"), http.StatusBadRequest, "the update with other lines")
+	require.NoError(t, send("Order Completed", a, ""), "the completion repeated after an update")
+	testhelper.ExternalRefusal(t, send("Order Completed", b, ""), http.StatusBadRequest, "the completion with the update's lines")
 }

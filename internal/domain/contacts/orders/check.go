@@ -30,6 +30,8 @@ type financialInput struct {
 	keys        []string
 	eventKey    string
 	fingerprint string
+	lines       string // the digest of the lines the Event claims
+	stored      string // the digest a new binding keeps: the accepted fact's own when there is one
 	currency    string
 	occurred    string
 	seen        map[string]bool
@@ -83,13 +85,17 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	if !ev.OccurredAt.IsZero() {
 		input.occurred = ev.OccurredAt.UTC().Format(time.RFC3339Nano)
 	}
+	input.lines = linesDigest(ev.Properties)
+	input.stored = input.lines
 	input.seen = make(map[string]bool, len(known))
 	for _, binding := range known {
 		if binding.Fingerprint != input.fingerprint || cmp.Or(binding.Currency, fallback) != input.currency ||
-			(input.occurred != "" && input.occurred != binding.OccurrenceTime) {
+			(input.occurred != "" && input.occurred != binding.OccurrenceTime) ||
+			(input.lines != "" && binding.LinesDigest != "" && input.lines != binding.LinesDigest) {
 			input.conflict = true
 		}
 		input.occurred = binding.OccurrenceTime
+		input.stored = binding.LinesDigest
 		input.seen[binding.IdentityKey] = true
 	}
 	return input, nil

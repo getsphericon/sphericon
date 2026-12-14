@@ -1627,7 +1627,7 @@ func init() {
 	// orderfactidentity.FingerprintValidator is a validator for the "fingerprint" field. It is called by the builders before save.
 	orderfactidentity.FingerprintValidator = orderfactidentityDescFingerprint.Validators[0].(func(string) error)
 	// orderfactidentityDescOccurrenceTime is the schema descriptor for occurrence_time field.
-	orderfactidentityDescOccurrenceTime := orderfactidentityFields[4].Descriptor()
+	orderfactidentityDescOccurrenceTime := orderfactidentityFields[5].Descriptor()
 	// orderfactidentity.OccurrenceTimeValidator is a validator for the "occurrence_time" field. It is called by the builders before save.
 	orderfactidentity.OccurrenceTimeValidator = orderfactidentityDescOccurrenceTime.Validators[0].(func(string) error)
 	ordermovementMixin := schema.OrderMovement{}.Mixin()

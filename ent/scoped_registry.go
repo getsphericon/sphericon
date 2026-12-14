@@ -4129,6 +4129,9 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.OrderFactIdentity().Create()
 				b.SetIdentityKey(src.IdentityKey)
 				b.SetFingerprint(src.Fingerprint)
+				if !reflect.ValueOf(src.LinesDigest).IsZero() {
+					b.SetLinesDigest(src.LinesDigest)
+				}
 				if !reflect.ValueOf(src.Currency).IsZero() {
 					b.SetCurrency(src.Currency)
 				}
