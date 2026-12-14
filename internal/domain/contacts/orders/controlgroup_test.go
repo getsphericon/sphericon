@@ -116,20 +116,25 @@ func TestAResetDrawsAnotherGroupAndKeepsTheEarlierPeriod(t *testing.T) {
 }
 
 // A Contact created while the group runs falls on its side at once: no list is kept to add it to,
-// and the report counts it straight away.
+// and the report counts it straight away. Controlled's period runs from its fixtures.
 func TestANewContactFallsOnItsSideAtOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	setControlGroup(t, env, workspaces.SetControlGroupInput{Enabled: new(true), Share: new(20)})
-	before := report(t, env)[0]
+	controlled := env.Bus.Act(env.DB.Scoped(fixtures.ControlledID), events.Actor{Kind: events.ActorSystem})
+	periods := func() []orders.ControlGroupPeriod {
+		got, err := testhelper.Module[*orders.Revenues](env).ControlGroupReport(t.Context(), controlled)
+		require.NoError(t, err)
+		return got
+	}
+	before := periods()[0]
 
 	// test writes: the new Contact is the operation under test: it must fall on its side of the Control group at once
-	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldoutID, apitokens.ScopeContactsWrite)).
+	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ControlledID, apitokens.ScopeContactsWrite)).
 		ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
-			Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("newcomer@holdout.test")}},
+			Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("newcomer@controlled.example.com")}},
 		}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
-	after := report(t, env)[0]
+	after := periods()[0]
 	assert.Equal(t, before.ControlGroupContacts+before.RestContacts+1, after.ControlGroupContacts+after.RestContacts)
 }
 

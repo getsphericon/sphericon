@@ -72,7 +72,7 @@ func (s shop) completed(id, total, currency string) {
 
 func (s shop) send(in externalapi.EventInput) {
 	s.t.Helper()
-	// test writes: the event recorded over the external API is the order the revenue tests assert
+	// test writes: callers assert the figures the Event works into the revenue overview, or the refusal of its retry
 	err := testhelper.RecordEvents(s.t.Context(), s.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	require.NoError(s.t, err)
 }

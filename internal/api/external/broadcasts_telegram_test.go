@@ -24,7 +24,7 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	bot := env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 
-	// test writes: the create over /api is the operation under test: the Telegram Broadcast answers as asserted
+	// test writes: the Telegram Broadcast is created and keeps its text
 	made, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 		Name:          "News",
 		Content:       testhelper.ExternalTelegramContent("Hello <b>{{ first_name }}</b>"),
@@ -32,7 +32,7 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
-	// test writes: the update over /api is the operation under test: the Telegram Broadcast answers as asserted
+	// test writes: the edited text is read back
 	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
 		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), ID: made.Response.ID})
 	require.NoError(t, err)

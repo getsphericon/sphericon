@@ -160,7 +160,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t
 // a withdrawn text earns no credit: the figure reads as it did after the withdrawal.
 func TestAWithdrawnTextsClickCreditsNoLaterOrder(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the default turned off is the withdrawal after which the later Order must be credited to nothing
+	// test writes: the default turned off withdraws Bea's and Cyd's texts while their clicks stay: the withdrawal is part of what is asserted, since the figure read right after it is the baseline a click of a withdrawn text must leave unchanged once Bea orders again
 	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
 	withdrawn := pennantPerRecipient(t, env, fixtures.BroadcastPennantTwoOrdersID)
 	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")

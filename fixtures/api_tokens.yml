@@ -2541,3 +2541,21 @@
   workspace_id: 1060020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegLinesErasure: the token that erases the buyer (internal/api/site/segments_order_lines_test.go).
+- id: 949900 # key: [1110010, "", 0, "", ["contacts:erase"]]
+  name: 'scoped contacts:erase'
+  prefix: 'sc0000949900'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949900"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 1110010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Controlled: the token that adds a Contact beside the open Control group period (internal/domain/contacts/orders/controlgroup_test.go).
+- id: 949901 # key: [904100, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: 'sc0000949901'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949901"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

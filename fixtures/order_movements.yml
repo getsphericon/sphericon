@@ -851,3 +851,13 @@
   workspace_id: 1000760
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# SegLinesErasure: the completion of OrderSegLinesErasure.
+- id: 1110010
+  order_id: 1110010
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1110010
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

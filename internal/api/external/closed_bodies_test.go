@@ -99,7 +99,7 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 			CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"favourite_colour": []byte(`"teal"`)}),
 		}},
 	}, externalapi.ContactsBatchUpsertParams{})
-	// test writes: the call over /api is the operation under test: the closed body is refused
+	// test writes: the Event with an open key is accepted
 	eventErr := testhelper.RecordEvents(ctx, events, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
 			SubjectId:  "s-1",

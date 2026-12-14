@@ -86,7 +86,7 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv, shop consentShop) strin
 	t.Helper()
 	ctx := t.Context()
 	owner := env.SiteActor(t, shop.owner)
-	// test writes: the send is the step whose tracked HTML the test asserts
+	// test writes: the send is the step whose message the callers assert on: its tracked HTML, the open it takes, or its place in the report's tracked cohort
 	_, err := owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, shop.broadcast))}, siteapi.SiteBroadcastsSendParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](shop.workspace), ID: testhelper.EID[siteapi.EntityId](shop.broadcast),
 	})

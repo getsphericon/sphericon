@@ -259,7 +259,7 @@ func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 		env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: b.WorkspaceID, BroadcastID: b.ID})
 		return
 	}
-	// test writes: the helper is the Send that claims the Broadcast, the step of the send pipeline callers run jobs for
+	// test writes: the Send that claims the Broadcast: callers assert what it delivers and its send state
 	_, err := Module[*broadcasts.Module](env).Send(t.Context(), env.DB.Scoped(b.WorkspaceID), b.ID, b.Revision)
 	require.NoError(t, err)
 }

@@ -167,7 +167,7 @@ func TestExternalEventsScopes(t *testing.T) {
 
 	// events:read cannot write.
 	ro := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	// test writes: recording the Events is the operation under test: what is persisted is asserted
+	// test writes: an events:read token is refused with 403
 	err := testhelper.RecordEvents(ctx, ro, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "s", Action: "a"}},
 	})

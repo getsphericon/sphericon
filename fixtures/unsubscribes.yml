@@ -693,3 +693,13 @@
   workspace_id: 904200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Acme: the opt-out of every email of an address no Contact holds, which its return a day later lifted (contact_import_refusals_test.go).
+- id: 1110000 # fixture: UnsubscribeReturnedMoved
+  channel: email
+  destination: returned.moved@example.com
+  sending_source: everything
+  via: manual
+  lifted_at: '{{daysAgo 1}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

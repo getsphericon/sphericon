@@ -76,12 +76,11 @@ func TestACheckWithoutAnAnswerSavesWithoutAWarning(t *testing.T) {
 
 func TestAnEditWithoutTheSetClearsIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.SES.SetConfigurationSetMissing(true)
-	v := createSESWithSet(t, env, "marketing")
+	id := int64(fixtures.IntegrationSesSetMissingID)
 
-	require.NoError(t, editSES(env, v.Row.ID, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", From: "news@acme.test"}))
+	require.NoError(t, editSESIn(env, fixtures.SesSetMissingID, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", From: "news@acme.test"}))
 
-	got := stored[ses.Config](t, env, v.Row.ID)
+	got := storedIn[ses.Config](t, env, fixtures.SesSetMissingID, id)
 	assert.Empty(t, got.ConfigurationSet, "the account's default pool sends again")
 	assert.False(t, got.ConfigurationSetMissing)
 }

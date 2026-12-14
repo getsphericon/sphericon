@@ -96,8 +96,10 @@ func mcpRequest(t *testing.T, bearer string) *http.Request {
 
 func TestCodeExchangeIssuesAnExpiringTokenAndARefreshToken(t *testing.T) {
 	env := testhelper.Setup(t)
+	rec := exchange(t, env, tokenForm(fixtures.OAuthCodeFlow15Code))
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 
-	tok := connect(t, env, "contacts:read")
+	tok := decodeToken(t, rec)
 
 	assert.Equal(t, 3600, tok.ExpiresIn)
 	assert.NotEmpty(t, tok.RefreshToken)

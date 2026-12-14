@@ -145,7 +145,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	// An invalid document of a draft written in the editor is refused with every reason.
 	authored := externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), ID: entityIDString(fixtures.BroadcastAuthoredID)}
 	stored := *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
-	// test writes: the update over /api is the operation under test: the Broadcast document it returns
+	// test writes: 400 lists every reason and nothing is stored
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
 		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}),

@@ -4645,6 +4645,10 @@ const (
 	ConfirmationPacerDotDestination = "+18085557743"
 	// ConfirmationPacerDotID is from fixtures/confirmations.
 	ConfirmationPacerDotID = 910303
+	// ConfirmationReturnedMovedDestination is from fixtures/confirmations.
+	ConfirmationReturnedMovedDestination = "returned.moved@example.com"
+	// ConfirmationReturnedMovedID is from fixtures/confirmations.
+	ConfirmationReturnedMovedID = 1110000
 	// ConfirmationSmsGrandfatheredDestination is from fixtures/confirmations.
 	ConfirmationSmsGrandfatheredDestination = "+14155550821"
 	// ConfirmationSmsGrandfatheredID is from fixtures/confirmations.
@@ -4689,6 +4693,10 @@ const (
 	ConfirmingOwnerName = "Confirming owner"
 	// ConfirmingOwnerPassword is from fixtures/users.
 	ConfirmingOwnerPassword = "password"
+	// ContactActivityOrdinaryEmail is from fixtures/contacts.
+	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
+	// ContactActivityOrdinaryID is from fixtures/contacts.
+	ContactActivityOrdinaryID = 1110000
 	// ContactAliceEmail is from fixtures/contacts.
 	ContactAliceEmail = "alice@example.com"
 	// ContactAliceID is from fixtures/contacts.
@@ -5269,6 +5277,8 @@ const (
 	ContactInPeakAnaEmail = "ana@inpeak.test"
 	// ContactInPeakAnaID is from fixtures/contacts.
 	ContactInPeakAnaID = 987001
+	// ContactInPeakAnonymousID is from fixtures/contacts.
+	ContactInPeakAnonymousID = 1110011
 	// ContactInPeakBenEmail is from fixtures/contacts.
 	ContactInPeakBenEmail = "ben@inpeak.test"
 	// ContactInPeakBenID is from fixtures/contacts.
@@ -6275,6 +6285,10 @@ const (
 	ContactSegLinesAttrsAliceEmail = "alice@seglinesattrs.test"
 	// ContactSegLinesAttrsAliceID is from fixtures/contacts.
 	ContactSegLinesAttrsAliceID = 1000700
+	// ContactSegLinesErasureBuyerEmail is from fixtures/contacts.
+	ContactSegLinesErasureBuyerEmail = "buyer@seglineserasure.test"
+	// ContactSegLinesErasureBuyerID is from fixtures/contacts.
+	ContactSegLinesErasureBuyerID = 1110010
 	// ContactSegLinesLastAliceEmail is from fixtures/contacts.
 	ContactSegLinesLastAliceEmail = "alice@seglineslast.test"
 	// ContactSegLinesLastAliceID is from fixtures/contacts.
@@ -10767,6 +10781,14 @@ const (
 	IntegrationSabreTelegramName = "Sabre bot"
 	// IntegrationSabreTelegramProvider is from fixtures/integrations.
 	IntegrationSabreTelegramProvider = "telegram"
+	// IntegrationSesSetMissingID is from fixtures/integrations.
+	IntegrationSesSetMissingID = 1110020
+	// IntegrationSesSetMissingIngestKey is from fixtures/integrations.
+	IntegrationSesSetMissingIngestKey = "omik_test_integrationsessetmissing"
+	// IntegrationSesSetMissingName is from fixtures/integrations.
+	IntegrationSesSetMissingName = "Marketing"
+	// IntegrationSesSetMissingProvider is from fixtures/integrations.
+	IntegrationSesSetMissingProvider = "ses"
 	// IntegrationSilencedStoppedID is from fixtures/integrations.
 	IntegrationSilencedStoppedID = 930301
 	// IntegrationSilencedStoppedIngestKey is from fixtures/integrations.
@@ -11955,6 +11977,66 @@ const (
 	OAuthCodeExpiredCode = "expired-oauth-code"
 	// OAuthCodeExpiredID is from fixtures/oauth_codes.
 	OAuthCodeExpiredID = 946700
+	// OAuthCodeFlow01Code is from fixtures/oauth_codes.
+	OAuthCodeFlow01Code = "oauth-flow-code-01"
+	// OAuthCodeFlow01ID is from fixtures/oauth_codes.
+	OAuthCodeFlow01ID = 1110100
+	// OAuthCodeFlow02Code is from fixtures/oauth_codes.
+	OAuthCodeFlow02Code = "oauth-flow-code-02"
+	// OAuthCodeFlow02ID is from fixtures/oauth_codes.
+	OAuthCodeFlow02ID = 1110101
+	// OAuthCodeFlow03Code is from fixtures/oauth_codes.
+	OAuthCodeFlow03Code = "oauth-flow-code-03"
+	// OAuthCodeFlow03ID is from fixtures/oauth_codes.
+	OAuthCodeFlow03ID = 1110102
+	// OAuthCodeFlow04Code is from fixtures/oauth_codes.
+	OAuthCodeFlow04Code = "oauth-flow-code-04"
+	// OAuthCodeFlow04ID is from fixtures/oauth_codes.
+	OAuthCodeFlow04ID = 1110103
+	// OAuthCodeFlow05Code is from fixtures/oauth_codes.
+	OAuthCodeFlow05Code = "oauth-flow-code-05"
+	// OAuthCodeFlow05ID is from fixtures/oauth_codes.
+	OAuthCodeFlow05ID = 1110104
+	// OAuthCodeFlow06Code is from fixtures/oauth_codes.
+	OAuthCodeFlow06Code = "oauth-flow-code-06"
+	// OAuthCodeFlow06ID is from fixtures/oauth_codes.
+	OAuthCodeFlow06ID = 1110105
+	// OAuthCodeFlow07Code is from fixtures/oauth_codes.
+	OAuthCodeFlow07Code = "oauth-flow-code-07"
+	// OAuthCodeFlow07ID is from fixtures/oauth_codes.
+	OAuthCodeFlow07ID = 1110106
+	// OAuthCodeFlow08Code is from fixtures/oauth_codes.
+	OAuthCodeFlow08Code = "oauth-flow-code-08"
+	// OAuthCodeFlow08ID is from fixtures/oauth_codes.
+	OAuthCodeFlow08ID = 1110107
+	// OAuthCodeFlow09Code is from fixtures/oauth_codes.
+	OAuthCodeFlow09Code = "oauth-flow-code-09"
+	// OAuthCodeFlow09ID is from fixtures/oauth_codes.
+	OAuthCodeFlow09ID = 1110108
+	// OAuthCodeFlow10Code is from fixtures/oauth_codes.
+	OAuthCodeFlow10Code = "oauth-flow-code-10"
+	// OAuthCodeFlow10ID is from fixtures/oauth_codes.
+	OAuthCodeFlow10ID = 1110109
+	// OAuthCodeFlow11Code is from fixtures/oauth_codes.
+	OAuthCodeFlow11Code = "oauth-flow-code-11"
+	// OAuthCodeFlow11ID is from fixtures/oauth_codes.
+	OAuthCodeFlow11ID = 1110110
+	// OAuthCodeFlow12Code is from fixtures/oauth_codes.
+	OAuthCodeFlow12Code = "oauth-flow-code-12"
+	// OAuthCodeFlow12ID is from fixtures/oauth_codes.
+	OAuthCodeFlow12ID = 1110111
+	// OAuthCodeFlow13Code is from fixtures/oauth_codes.
+	OAuthCodeFlow13Code = "oauth-flow-code-13"
+	// OAuthCodeFlow13ID is from fixtures/oauth_codes.
+	OAuthCodeFlow13ID = 1110112
+	// OAuthCodeFlow14Code is from fixtures/oauth_codes.
+	OAuthCodeFlow14Code = "oauth-flow-code-14"
+	// OAuthCodeFlow14ID is from fixtures/oauth_codes.
+	OAuthCodeFlow14ID = 1110113
+	// OAuthCodeFlow15Code is from fixtures/oauth_codes.
+	OAuthCodeFlow15Code = "oauth-flow-code-15"
+	// OAuthCodeFlow15ID is from fixtures/oauth_codes.
+	OAuthCodeFlow15ID = 1110114
 	// OAuthCodeGlobexCode is from fixtures/oauth_codes.
 	OAuthCodeGlobexCode = "globex-oauth-code"
 	// OAuthCodeGlobexID is from fixtures/oauth_codes.
@@ -12075,6 +12157,8 @@ const (
 	OrderMovementAcmeID = 1
 	// OrderMovementGlobexID is from fixtures/order_movements.
 	OrderMovementGlobexID = 900
+	// OrderSegLinesErasureID is from fixtures/orders.
+	OrderSegLinesErasureID = 1110010
 	// OscorpAndyEmail is from fixtures/contacts.
 	OscorpAndyEmail = "andy@oscorp.test"
 	// OscorpAndyID is from fixtures/contacts.
@@ -13491,6 +13575,12 @@ const (
 	SegLinesAttrsMemberPassword = "password"
 	// SegLinesAttrsName is from fixtures/workspaces.
 	SegLinesAttrsName = "SegLinesAttrs"
+	// SegLinesErasureCollectKey is from fixtures/workspaces.
+	SegLinesErasureCollectKey = "omck_test_seglineserasure_collect_key"
+	// SegLinesErasureID is from fixtures/workspaces.
+	SegLinesErasureID = 1110010
+	// SegLinesErasureName is from fixtures/workspaces.
+	SegLinesErasureName = "SegLinesErasure"
 	// SegLinesLastCollectKey is from fixtures/workspaces.
 	SegLinesLastCollectKey = "omck_test_seglineslast_collect_key"
 	// SegLinesLastID is from fixtures/workspaces.
@@ -14707,6 +14797,12 @@ const (
 	ServiceTermsStaleID = 1
 	// ServiceTermsStaleLabel is from fixtures/legal_document_versions.
 	ServiceTermsStaleLabel = "2026-01"
+	// SesSetMissingCollectKey is from fixtures/workspaces.
+	SesSetMissingCollectKey = "omck_test_sessetmissing_collect_key"
+	// SesSetMissingID is from fixtures/workspaces.
+	SesSetMissingID = 1110020
+	// SesSetMissingName is from fixtures/workspaces.
+	SesSetMissingName = "SesSetMissing"
 	// ShopfrontCollectKey is from fixtures/workspaces.
 	ShopfrontCollectKey = "omck_test_shopfront_collect_key"
 	// ShopfrontID is from fixtures/workspaces.
@@ -16487,6 +16583,10 @@ const (
 	UnsubscribeRefuserSMSDestination = "+14155550302"
 	// UnsubscribeRefuserSMSID is from fixtures/unsubscribes.
 	UnsubscribeRefuserSMSID = 304
+	// UnsubscribeReturnedMovedDestination is from fixtures/unsubscribes.
+	UnsubscribeReturnedMovedDestination = "returned.moved@example.com"
+	// UnsubscribeReturnedMovedID is from fixtures/unsubscribes.
+	UnsubscribeReturnedMovedID = 1110000
 	// UnsubscribeSqConfirmerLeftDestination is from fixtures/unsubscribes.
 	UnsubscribeSqConfirmerLeftDestination = "left@sqconfirmer.test"
 	// UnsubscribeSqConfirmerLeftID is from fixtures/unsubscribes.

@@ -103,13 +103,13 @@ func TestReleaseCheckNeverStoresAnEqualOlderOrPrerelease(t *testing.T) {
 func TestReleaseCheckKeepsThePreviousResultWhenTheSourceIsDown(t *testing.T) {
 	src, url := newReleases(t, "v0.2.0")
 	env, now := releaseEnv(t, "0.1.0", url)
-	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
+	// test writes: the first check stores the result the failed check must keep: its checked-at is asserted unchanged
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 	first := *now
 
 	*now = now.Add(24 * time.Hour)
 	src.status.Store(http.StatusBadGateway)
-	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
+	// test writes: the check while the source is down keeps the stored result and its checked-at
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
 	row, err := env.DB.InstanceState.Get(t.Context(), 1)

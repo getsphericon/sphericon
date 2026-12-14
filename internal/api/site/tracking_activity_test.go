@@ -151,6 +151,7 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: the time zone sets the local day the stitched activity is read on
 	setTimezone(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Asia/Tokyo")
 	at := noonDaysAgo(6).Add(4 * time.Hour)
 	day := at.Add(9 * time.Hour).Format(time.DateOnly)

@@ -27,6 +27,7 @@ func templateOf(t *testing.T, env *testhelper.TestEnv, email string, workspace s
 // User with email.
 func retitleTemplateInApp(t *testing.T, env *testhelper.TestEnv, email string, workspace siteapi.EntityId, id int64, subject string) *siteapi.SiteEmailTemplateResource {
 	t.Helper()
+	// test writes: the edit whose author the Template lists
 	res, err := env.SiteActor(t, email).SiteTemplatesUpdate(t.Context(),
 		&siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString(subject)},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](id)})
@@ -46,6 +47,7 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("An agent's subject")},
 		externalapi.TemplatesUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TemplateAuthoredID), IfMatch: testhelper.ETag(int64(revision))})
 	require.NoError(t, err)
+	// test writes: the schedule of a Broadcast between the Agent connection's edit and the User's: the Template lists the authors of both, as nothing approves a Template
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})

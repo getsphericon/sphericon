@@ -19,7 +19,7 @@ import (
 // and reads the Integration back as the Ingest hook would.
 func (r *bounceRun) declare(t *testing.T, kinds string) {
 	t.Helper()
-	// test writes: the declaration changing between two notices is the transition the Complaint rate's kept figure is checked against
+	// test writes: the declaration the source makes on the Preset form is the state notices are read against, and its change between two notices is what the Complaint rate's kept figure is checked against; as Acme's Owner makes it, since the fixture Workspace Declared has no Owner to
 	_, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"reports": jx.Raw(kinds)}),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](r.integration.ID)})

@@ -748,3 +748,12 @@
   lines: [{ 'sku': 'Z' }]
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# SegLinesErasure: the live Order of ContactSegLinesErasureBuyer, holding the lines X and Y named Cap (segments_order_lines_test.go).
+- id: 1110010 # fixture: OrderSegLinesErasure
+  order_id: 'ER-1'
+  contact_id: 1110010
+  currency: 'USD'
+  workspace_id: 1110010
+  lines: [{ 'sku': 'X' }, { 'sku': 'Y', 'name': 'Cap' }]
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

@@ -26,7 +26,7 @@ func TestASegmentOnTheNumberOfOrdersListsTheRepeatBuyers(t *testing.T) {
 	const repeat = `{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}`
 	before := segmentMembers(t, env, c, "Repeat before", repeat)
 
-	// test writes: the shop's Orders recorded through /api are what the Segment on orders is asserted over
+	// test writes: the Order is what the repeat-buyer Segment is listed over: the before and after of the second Order
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId: "alice",
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
@@ -46,7 +46,7 @@ func TestASegmentOnTheNumberOfOrdersListsTheRepeatBuyers(t *testing.T) {
 // bobOrders sends an Order Completed of Bob.
 func bobOrders(t *testing.T, c *externalapi.Client, id string) {
 	t.Helper()
-	// test writes: the shop's Orders recorded through /api are what the Segment on orders is asserted over
+	// test writes: callers assert the Firings of the Rule and the Tag it applies after the Order that fired it; the revenue caller reads the Order as a Segment bound
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId: "bob",
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),

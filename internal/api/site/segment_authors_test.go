@@ -38,7 +38,7 @@ func segmentOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteSeg
 func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
 	revision := segmentOf(t, env, id).Revision
-	// test writes: the rename over the external API is the edit whose author the segment lists
+	// test writes: callers assert the authors the rename adds, or that the review names only the last writer of the Segment after it
 	_, err := env.ExternalWithToken(t, bearer).SegmentsUpdate(t.Context(),
 		&externalapi.UpdateSegmentInput{Name: externalapi.NewOptName(externalapi.Name(name))},
 		externalapi.SegmentsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(revision))})
@@ -48,6 +48,7 @@ func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, 
 // renameSegmentInApp renames the Acme Segment id in the app, as the User with email.
 func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, name string) *siteapi.SiteSegmentResource {
 	t.Helper()
+	// test writes: the edit whose author the Segment lists
 	res, err := env.SiteActor(t, email).SiteSegmentsUpdate(t.Context(),
 		&siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName(siteapi.Name(name))},
 		siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})

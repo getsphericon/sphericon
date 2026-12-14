@@ -17,7 +17,7 @@ import (
 // setAcmeDefault sets Acme's Engagement tracking default.
 func setAcmeDefault(t *testing.T, env *testhelper.TestEnv, d workspace.EngagementTrackingDefault) {
 	t.Helper()
-	// test writes: the Workspace default is the setting under test of the callers: the retry follows it
+	// test writes: the default turned dont_track then back to track is the setting the retry is asserted against: it keeps its untracked render rather than following the default
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), d)
 	require.NoError(t, err)

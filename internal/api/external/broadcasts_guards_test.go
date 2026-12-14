@@ -56,7 +56,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 
-	// test writes: the test send over /api is the operation under test: the guards refuse the request
+	// test writes: 500 naming no cause, nothing sent, and the draft stays a draft
 	_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
 		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
