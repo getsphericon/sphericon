@@ -1,5 +1,52 @@
 # Changelog
 
+## [0.13.0](https://github.com/getsphericon/sphericon/compare/v0.12.0...v0.13.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sending:** the delivery state of a Message in the external and site contracts gains `unconfirmed`, and the Broadcast, Automation, analytics and mailbox-provider reports gain an `unconfirmed` count. Upgrade: Make clients of `/api` and `/site` accept the delivery state `unconfirmed`; run `sphericon migrate`, which adds the claim's attempt, lease end and hand-over columns and the key row's generation.
+* **db:** The database schema now starts at Major 6. Upgrade: Back up the previous database and install on a new database. For a disposable development database, run `mise run db:reset`.
+
+### Features
+
+* a Rule's Publish review refuses what Publish would, at the field (ADR 0203) ([#2600](https://github.com/getsphericon/sphericon/issues/2600)) ([fb04f89](https://github.com/getsphericon/sphericon/commit/fb04f897d5230b9bf87a9b8144bf21b6c08f23d0)), closes [#2090](https://github.com/getsphericon/sphericon/issues/2090)
+* an email address is a typed value in its Email case, its domain in ASCII (ADR 0244) ([#2592](https://github.com/getsphericon/sphericon/issues/2592)) ([4b5b652](https://github.com/getsphericon/sphericon/commit/4b5b652df1f8032c96c5039e7a8137e05a0a6ba1))
+* **console:** split the tracking settings into Site tracker, Identity and Event sources ([#2643](https://github.com/getsphericon/sphericon/issues/2643)) ([f22be6a](https://github.com/getsphericon/sphericon/commit/f22be6a483f80c5a5c88d87125511fcc9f255658))
+* **contacts:** a Custom field test is two-valued and typed by the field ([#2670](https://github.com/getsphericon/sphericon/issues/2670)) ([961b5ee](https://github.com/getsphericon/sphericon/commit/961b5eefb4e9e3658c04a839069af779d78a0e18))
+* inputs outside a form become small schema forms (ADR 0203) ([#2601](https://github.com/getsphericon/sphericon/issues/2601)) ([0c7e1e5](https://github.com/getsphericon/sphericon/commit/0c7e1e5e42795e2cec2eb4ee643f2f839dd1db85))
+* message editors take their error from the form (ADR 0203) ([#2589](https://github.com/getsphericon/sphericon/issues/2589)) ([83b84e9](https://github.com/getsphericon/sphericon/commit/83b84e9e8d6264b430158455b398a0dff74266f6))
+* **sdks:** generate the Node SDK's TypeDoc reference ([d7a91ee](https://github.com/getsphericon/sphericon/commit/d7a91ee9c48413fa497aa1e04833dca6e9a933ee))
+* **sending:** a send goes out at most once, and Usage counts what a provider accepted ([#2639](https://github.com/getsphericon/sphericon/issues/2639)) ([2f6c0da](https://github.com/getsphericon/sphericon/commit/2f6c0da036ca3a9c7ac8b98088085824ac095f37))
+* **settings:** link each platform's webhook guide and quiet the Connect button ([de4f62f](https://github.com/getsphericon/sphericon/commit/de4f62fccfdf94ca13b8ce61e8fbac3c057ba2fb))
+* **ticketcheck:** check a spec or a ticket from its draft, before it is published ([#2602](https://github.com/getsphericon/sphericon/issues/2602)) ([904d613](https://github.com/getsphericon/sphericon/commit/904d61355b62ee051a4cfb99e09b7575e4ed9b36)), closes [#1767](https://github.com/getsphericon/sphericon/issues/1767)
+
+
+### Bug Fixes
+
+* a CSV import starts with the mapping it read in its start transaction ([#2641](https://github.com/getsphericon/sphericon/issues/2641)) ([2213c19](https://github.com/getsphericon/sphericon/commit/2213c19b230ee02cb44be64c9929c4112fa580f5)), closes [#2632](https://github.com/getsphericon/sphericon/issues/2632)
+* **account:** give every account page the same width ([#2642](https://github.com/getsphericon/sphericon/issues/2642)) ([12601e0](https://github.com/getsphericon/sphericon/commit/12601e06586dd315f5d69492e3d273bcbdc34591))
+* **app:** the app's Close keeps to its budget, a failed New frees its listener ([#2605](https://github.com/getsphericon/sphericon/issues/2605)) ([a5d31a7](https://github.com/getsphericon/sphericon/commit/a5d31a77593b96d3b1cdbbdf1ad8f251152d02eb))
+* **app:** the app's Close keeps to its budget, a failed New frees its listener, and an unread migration status is logged ([a5d31a7](https://github.com/getsphericon/sphericon/commit/a5d31a77593b96d3b1cdbbdf1ad8f251152d02eb))
+* **bounds:** the email address bound is checked by internal/kernel/emailaddress ([#2651](https://github.com/getsphericon/sphericon/issues/2651)) ([b7561bd](https://github.com/getsphericon/sphericon/commit/b7561bd099df58602d49e69b52b1239d56e99d03))
+* **console:** link the SDKs to their pages on the documentation site ([e4d1771](https://github.com/getsphericon/sphericon/commit/e4d1771014887f3a17b0281bf970f012e33a6b0a))
+* **jobs:** refresh the Private Relay ranges one at a time ([#2649](https://github.com/getsphericon/sphericon/issues/2649)) ([f01de20](https://github.com/getsphericon/sphericon/commit/f01de2054faabf89dfc07012dd74fee9055d9a00))
+* **mise:** each build of custom-gcl lints on a cache of its own ([#2597](https://github.com/getsphericon/sphericon/issues/2597)) ([662a3b7](https://github.com/getsphericon/sphericon/commit/662a3b770eb6cf699f8fae88a9f13e8dfb345284))
+* **orders:** restate an Order once per drained batch and read revenue from one snapshot ([#2668](https://github.com/getsphericon/sphericon/issues/2668)) ([c4700db](https://github.com/getsphericon/sphericon/commit/c4700db48464cb4f7bc55a2022add0269bdddc3e)), closes [#2636](https://github.com/getsphericon/sphericon/issues/2636)
+* the stored email address bound is owned by emailaddress ([#2646](https://github.com/getsphericon/sphericon/issues/2646)) ([c2c180c](https://github.com/getsphericon/sphericon/commit/c2c180c5ab653e2c105f1e290947fef8f50cb6cd))
+* **ui:** destructive actions are not red, as in Cloudscape ([35d3f47](https://github.com/getsphericon/sphericon/commit/35d3f4739459dd91672b3f845a313525184add8f))
+
+
+### Performance Improvements
+
+* **mise:** run generate's Go generators and the rest side by side ([#2590](https://github.com/getsphericon/sphericon/issues/2590)) ([2e940c1](https://github.com/getsphericon/sphericon/commit/2e940c1439e2051d728897c458d368cc587973ee))
+* **mise:** run moq with goverter's GOEXPERIMENT so it reuses goverter's compile ([#2579](https://github.com/getsphericon/sphericon/issues/2579)) ([f3ea40f](https://github.com/getsphericon/sphericon/commit/f3ea40fedb0bf42b49913fca3e0422718033a97f))
+
+
+### Miscellaneous Chores
+
+* **db:** collapse the application migrations into one baseline again ([#2582](https://github.com/getsphericon/sphericon/issues/2582)) ([378b929](https://github.com/getsphericon/sphericon/commit/378b929d61c3f7869a18c82c8f7dd4e4ec009d66))
+
 ## [0.12.0](https://github.com/getsphericon/sphericon/compare/v0.11.0...v0.12.0) (2026-12-13)
 
 
