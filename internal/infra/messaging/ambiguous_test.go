@@ -15,11 +15,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
-type timeoutErr struct{}
+type timeoutError struct{}
 
-func (timeoutErr) Error() string   { return "i/o timeout" }
-func (timeoutErr) Timeout() bool   { return true }
-func (timeoutErr) Temporary() bool { return true }
+func (timeoutError) Error() string   { return "i/o timeout" }
+func (timeoutError) Timeout() bool   { return true }
+func (timeoutError) Temporary() bool { return true }
 
 // A transport error is ambiguous when the request may have reached the provider, and not when it
 // failed before it was written (ADR 0245).
@@ -28,14 +28,14 @@ func TestAmbiguousMarksATransportErrorAfterTheRequestWasWritten(t *testing.T) {
 		err       error
 		ambiguous bool
 	}{
-		"a timeout reading the answer": {&net.OpError{Op: "read", Err: timeoutErr{}}, true},
+		"a timeout reading the answer": {&net.OpError{Op: "read", Err: timeoutError{}}, true},
 		"a deadline":                   {fmt.Errorf("send: %w", context.DeadlineExceeded), true},
 		"a connection reset":           {&net.OpError{Op: "read", Err: syscall.ECONNRESET}, true},
 		"a broken pipe":                {&net.OpError{Op: "write", Err: syscall.EPIPE}, true},
 		"the connection closed":        {&url.Error{Op: "Post", URL: "https://x", Err: io.EOF}, true},
 		"an answer cut short":          {io.ErrUnexpectedEOF, true},
 		"a refused connection":         {&net.OpError{Op: "dial", Err: syscall.ECONNREFUSED}, false},
-		"a dial timeout":               {&net.OpError{Op: "dial", Err: timeoutErr{}}, false},
+		"a dial timeout":               {&net.OpError{Op: "dial", Err: timeoutError{}}, false},
 		"a name that does not resolve": {&net.DNSError{Err: "no such host", Name: "x"}, false},
 		"a TLS handshake timeout":      {errors.New("net/http: TLS handshake timeout"), false},
 		"an error of the app's own":    {errors.New("invalid to address"), false},

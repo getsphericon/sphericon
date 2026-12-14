@@ -298,7 +298,8 @@ func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T
 		hits := 0
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			hits++
-			_, _ = io.Copy(io.Discard, r.Body)
+			_, copyErr := io.Copy(io.Discard, r.Body)
+			assert.NoError(t, copyErr)
 			conn, _, err := w.(http.Hijacker).Hijack()
 			assert.NoError(t, err)
 			assert.NoError(t, conn.Close())
@@ -320,9 +321,9 @@ func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T
 
 	t.Run("a refused connection is not ambiguous", func(t *testing.T) {
 		srv := httptest.NewServer(http.NotFoundHandler())
-		url := srv.URL
+		srvURL := srv.URL
 		srv.Close()
-		_, err := build(t, url).Send(t.Context(), msg)
+		_, err := build(t, srvURL).Send(t.Context(), msg)
 		require.Error(t, err)
 		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 	})

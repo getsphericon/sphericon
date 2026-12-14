@@ -79,7 +79,8 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 
 	t.Run("a connection closed after the request was read is ambiguous", func(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			_, _ = io.Copy(io.Discard, r.Body)
+			_, copyErr := io.Copy(io.Discard, r.Body)
+			assert.NoError(t, copyErr)
 			conn, _, err := w.(http.Hijacker).Hijack()
 			assert.NoError(t, err)
 			assert.NoError(t, conn.Close())
@@ -115,7 +116,8 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
-			_, _ = io.WriteString(w, `{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}`)
+			_, writeErr := io.WriteString(w, `{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}`)
+			assert.NoError(t, writeErr)
 		}))
 		t.Cleanup(srv.Close)
 		bot, err := telegram.New(srv.URL, token)

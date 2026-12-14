@@ -102,7 +102,8 @@ func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T
 
 	t.Run("a connection closed after the request was read is ambiguous", func(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			_, _ = io.Copy(io.Discard, r.Body)
+			_, copyErr := io.Copy(io.Discard, r.Body)
+			assert.NoError(t, copyErr)
 			conn, _, err := w.(http.Hijacker).Hijack()
 			assert.NoError(t, err)
 			assert.NoError(t, conn.Close())
@@ -137,12 +138,13 @@ func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusServiceUnavailable)
-			_, _ = io.WriteString(w, `{"code":20500,"message":"Internal Server Error","status":503}`)
+			_, writeErr := io.WriteString(w, `{"code":20500,"message":"Internal Server Error","status":503}`)
+			assert.NoError(t, writeErr)
 		}))
 		t.Cleanup(srv.Close)
 		err := send(t, t.Context(), srv.URL)
 		require.Error(t, err)
-		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+		require.NotErrorIs(t, err, messaging.ErrAmbiguous)
 		_, isSMSError := errors.AsType[*messaging.SMSError](err)
 		assert.True(t, isSMSError)
 	})
