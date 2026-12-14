@@ -15,10 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // IntakeInput is one row of a Contact intake (GLOSSARY, ADR 0022): the Contact it asserts, the Tags

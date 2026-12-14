@@ -3,7 +3,7 @@ package contacts
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/kernel/tagname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"github.com/samber/lo"
 
@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A Contact's Tags are its own (GLOSSARY: a Tag is an attribute of a Contact): applying and

@@ -23,9 +23,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The hook over HTTP for an Integration on the `ses` Preset (ADR 0037): Amazon SNS posts

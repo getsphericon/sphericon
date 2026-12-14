@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // InvitationCreate is the builder for creating a Invitation entity.

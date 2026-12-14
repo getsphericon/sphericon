@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Order is the read model of a shop's order Events (ADR 0064): one per (Workspace, order_id).

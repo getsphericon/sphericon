@@ -7,7 +7,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // Erasure is one row of a Workspace's Erasures Export stream (ADR 0045, GLOSSARY: Export

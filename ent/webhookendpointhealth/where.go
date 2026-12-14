@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // ID filters vertices based on their ID field.

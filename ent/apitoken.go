@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 // ApiToken is the model entity for the ApiToken schema.

@@ -636,6 +636,12 @@ components:
   # (Channels, providers, Hold reasons, the token scopes, job kinds) and the helpers that know no
   # domain module (i18n, validation, pagination, the renderers, the secrets, the credentials).
   kernel: { in: internal/kernel }
+  # The vocabulary (ADR 0253): the types a table stores and the packages they are built from, below
+  # the kernel so that ent, which stores them, does not import the catalogues the kernel generates.
+  vocabulary: { in: internal/vocabulary }
+  # The bounds of what a client sends, generated from the contract: the one kernel package the
+  # vocabulary and ent may import, since a stored value's length is part of its rule (ADR 0253).
+  kernel-bounds: { in: internal/kernel/bounds }
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
@@ -694,7 +700,8 @@ components:
 # down to identity: the unchecked operations of a context on top of it, which only a use case
 # imports (ADR 0110), the Enterprise modules of a context above the core's, and the readers of the
 # Removal check above their owners. Then the unchecked operations of the infrastructure, the
-# infrastructure, and the kernel with the License key's gate, which import nothing of ours. `common`
+# infrastructure, the kernel with the License key's gate, and below them the vocabulary and the
+# bounds (ADR 0253), which import nothing of ours. `common`
 # opens the infrastructure and the kernel to every component whatever the order, and the kernel's
 # own `must_not_depend_on` keeps it below them. `allow_importers` closes a component the order would
 # open (the Enterprise Edition, the fences, the security handlers, MCP and the runners). Outside the
@@ -758,10 +765,12 @@ layers:
   - infra-unchecked
   - infra
   - [kernel, ee-licensekey]
+  - vocabulary
+  - kernel-bounds
 
-# Every component may use the infrastructure (publish through the bus, among others) and the kernel,
-# and import the generated ent client.
-common: [infra, kernel, ent]
+# Every component may use the infrastructure (publish through the bus, among others), the kernel and
+# the vocabulary below it, and import the generated ent client.
+common: [infra, kernel, vocabulary, kernel-bounds, ent]
 
 # Tests drive whole programs. The sdks directory contains independent consumer packages, each
 # compiled against the external HTTP contract by test:sdks, outside the app's component graph.
@@ -846,6 +855,18 @@ rules:
     because: an unchecked operation belongs to its owner (ADR 0110), so it imports its owner and what its owner's context may import, never a use case
   infra:
     because: infrastructure imports only the kernel and never a domain module (ADR 0102); a domain module, a use case, a driver or the wiring reaches it. The bus's consumers are registered by the wiring, and the ent client's hooks are installed there (internal/app/entclient)
+  vocabulary:
+    must_not_depend_on:
+      - name: kernel
+        because: the vocabulary sits below the kernel and imports only the bounds (ADR 0253); a type refuses with its own error, and the wrapper in internal/kernel/validation that reads it from input gives the refusal its code and message
+      - name: infra
+        because: the vocabulary sits below the infrastructure (ADR 0253)
+      - name: ent
+        because: ent stores the vocabulary's types, so the vocabulary knows no table (ADR 0253)
+    because: the vocabulary holds the types a table stores and what they are built from (ADR 0253); it imports nothing of ours but itself and the bounds
+  kernel-bounds:
+    may_depend_on: []
+    because: the bounds are generated from the contract and import nothing of ours, so the vocabulary and ent can read them (ADR 0253)
   kernel:
     must_not_depend_on:
       - name: infra
@@ -854,10 +875,13 @@ rules:
         because: the kernel knows no table; a package that queries through ent is infrastructure or a domain module (ADR 0102)
     # internal/kernel/cleanup reads the container for its shutdown report, the one exception the
     # doc names, suppressed at its line.
-    because: the kernel is the bottom tier (ADR 0102); it imports nothing of ours outside internal/kernel, so every tier can use it
+    because: the kernel sits above only the vocabulary (ADR 0102, ADR 0253); it imports nothing of ours outside internal/kernel and internal/vocabulary, so every tier can use it
   ent:
     may_depend_on: []
-    because: the ent schema reads its Go types from the kernel, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module
+    must_not_depend_on:
+      - name: kernel
+        because: ent stores the vocabulary's types and reads the bounds; a kernel package would rebuild it, and the 186 packages above it, with every new message, field name or error code (ADR 0253)
+    because: the ent schema reads its Go types from the vocabulary and its bounds from internal/kernel/bounds, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module
   tools:
     may_depend_on: []
     because: a tool package reads files and contracts, never the application's modules; what it needs from the application is the kernel

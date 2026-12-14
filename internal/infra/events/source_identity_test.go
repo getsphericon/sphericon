@@ -7,7 +7,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func TestSourceIdentitySeparatesSemanticFactsAndIsStableAcrossRedelivery(t *testing.T) {

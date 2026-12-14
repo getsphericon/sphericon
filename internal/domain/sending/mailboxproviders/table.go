@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 )
 
 // Provider is a Mailbox provider (GLOSSARY): who runs a recipient domain's mail, a closed enum

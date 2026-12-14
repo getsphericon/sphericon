@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Resolver is the DNS an address's domain is read from. *net.Resolver satisfies it.

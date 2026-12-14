@@ -7,7 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // A Step whose view has no arm of the union fails the response: it is never shown as an empty

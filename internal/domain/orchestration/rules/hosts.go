@@ -3,7 +3,7 @@ package rules
 import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
-	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // hostsOf is what Publish of version approves of hosts (ADR 0132), as its review lists them: the

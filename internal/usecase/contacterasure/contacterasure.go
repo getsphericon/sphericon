@@ -65,10 +65,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // The refusals of an Erasure, one per meaning.

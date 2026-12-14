@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // week is how far ahead the window is looked for: a window open at no moment of a week in every

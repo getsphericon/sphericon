@@ -7,9 +7,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
-	"github.com/getsphericon/sphericon/internal/kernel/tagname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 )
 
 // Preview is what an import would do (ADR 0138): its first rows as it would write them, and counts

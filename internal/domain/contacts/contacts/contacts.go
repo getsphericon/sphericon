@@ -26,7 +26,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
-	"github.com/getsphericon/sphericon/internal/kernel/tagname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"github.com/samber/lo"
 
@@ -42,12 +42,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Alias key fields, as the conflict of each names it.

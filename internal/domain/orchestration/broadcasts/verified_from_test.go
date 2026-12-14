@@ -9,7 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 // A Broadcast already scheduled whose From leaves the verified domains is still held when it sends

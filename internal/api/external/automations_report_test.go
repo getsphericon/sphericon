@@ -1,7 +1,7 @@
 package external_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"net/http"
 	"testing"
 	"time"
@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // acmeLocation is the time zone of Acme, whose dates the report's series counts in.

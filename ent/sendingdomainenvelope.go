@@ -13,8 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // SendingDomainEnvelope is the model entity for the SendingDomainEnvelope schema.

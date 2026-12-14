@@ -3,7 +3,7 @@ package messaging
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // MailFrom is what an email provider says of the envelope domain (MAIL FROM, Return-Path) it sends

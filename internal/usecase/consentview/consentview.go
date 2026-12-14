@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // UseCase reads a Contact's consent with the names of what it names.

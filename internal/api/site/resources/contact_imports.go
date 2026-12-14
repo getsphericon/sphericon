@@ -9,8 +9,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // contactImportReportURL is the path the browser follows to download an import's refused rows'

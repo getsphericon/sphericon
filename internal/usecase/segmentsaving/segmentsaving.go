@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments/segmentsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // UseCase saves a Segment. Every call receives the Workspace-scoped client (ADR 0017) built by the

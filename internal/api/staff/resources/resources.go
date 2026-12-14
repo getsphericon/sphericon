@@ -18,8 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
 // Converter maps ent rows and module values to the core Staff API resources.

@@ -35,14 +35,14 @@ import (
 // enums are the closed enums the rule holds, by package path and type name. A new one is added
 // here, with every switch and map literal on it brought to the rule in the same change.
 var enums = []struct{ path, name string }{
-	{path: tier.Module + "internal/kernel/channels", name: "Channel"},
-	{path: tier.Module + "internal/kernel/deferralcause", name: "Cause"},
-	{path: tier.Module + "internal/kernel/holdreason", name: "Reason"},
-	{path: tier.Module + "internal/kernel/mailboxprovider", name: "Provider"},
-	{path: tier.Module + "internal/kernel/providers", name: "Provider"},
-	{path: tier.Module + "internal/kernel/skipreason", name: "Reason"},
-	{path: tier.Module + "internal/kernel/authorkind", name: "Kind"},
-	{path: tier.Module + "internal/kernel/sendingsource", name: "Kind"},
+	{path: tier.Module + "internal/vocabulary/channels", name: "Channel"},
+	{path: tier.Module + "internal/vocabulary/deferralcause", name: "Cause"},
+	{path: tier.Module + "internal/vocabulary/holdreason", name: "Reason"},
+	{path: tier.Module + "internal/vocabulary/mailboxprovider", name: "Provider"},
+	{path: tier.Module + "internal/vocabulary/providers", name: "Provider"},
+	{path: tier.Module + "internal/vocabulary/skipreason", name: "Reason"},
+	{path: tier.Module + "internal/vocabulary/authorkind", name: "Kind"},
+	{path: tier.Module + "internal/vocabulary/sendingsource", name: "Kind"},
 	{path: tier.Module + "ent/outboundmessage", name: "DeliveryState"},
 	{path: tier.Module + "internal/domain/sending/outboundmessages", name: "DeliveryState"},
 }

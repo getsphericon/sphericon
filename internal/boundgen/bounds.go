@@ -16,7 +16,7 @@ const (
 	city                 = "city"
 	contactOwner         = "Contact"
 	brandKitOwner        = "BrandKit"
-	styleOwner           = "internal/kernel/emailblocks"
+	styleOwner           = "internal/vocabulary/emailblocks"
 	limit                = "limit"
 	telemetryReport      = "TelemetryReport"
 	httpcallOwner        = "internal/infra/httpcall"
@@ -52,7 +52,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: emailAddress, Doc: "is a stored email address.",
-		Spec: site, Schema: emailAddress, Owners: []string{"internal/kernel/emailaddress"},
+		Spec: site, Schema: emailAddress, Owners: []string{"internal/vocabulary/emailaddress"},
 	},
 	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
 	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: email},
@@ -237,14 +237,14 @@ var Bounds = []Bound{
 	{
 		Name: "TelegramButtons", Doc: "are the buttons of a Telegram message.",
 		Spec: site, Schema: "TelegramBroadcastContentInput", Property: "buttons",
-		Owners: []string{"internal/kernel/telegramrender"},
+		Owners: []string{"internal/vocabulary/telegramrender"},
 	},
 	{Name: "TelegramButtons", Spec: site, Schema: "TelegramStepInput", Property: "buttons"},
 	{Name: "TelegramButtons", Spec: site, Schema: "SiteTelegramBroadcastContentInput", Property: "buttons"},
 	{
 		Name: "TelegramUnsubscribeButton", Doc: "is the label of a Telegram message's unsubscribe button.",
 		Spec: site, Schema: "TelegramBroadcastContentInput", Property: "unsubscribeButton",
-		Owners: []string{"internal/kernel/telegramrender"},
+		Owners: []string{"internal/vocabulary/telegramrender"},
 	},
 	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "TelegramStepInput", Property: "unsubscribeButton"},
 	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "SiteTelegramBroadcastContentInput", Property: "unsubscribeButton"},
@@ -375,11 +375,11 @@ var Bounds = []Bound{
 	{Name: "BranchPaths", Spec: site, Schema: "BranchUnknownPathInput", Property: "conditions"},
 	{
 		Name: "DateOffsetDays", Doc: "is how many whole days before (negative) or after a Contact's date its occurrence comes (ADR 0126).",
-		Spec: site, Schema: "DateOffsetDays", Owners: []string{"internal/kernel/localcalendar"},
+		Spec: site, Schema: "DateOffsetDays", Owners: []string{"internal/vocabulary/localcalendar"},
 	},
 	{
 		Name: "LocalTime", Doc: "is a local time of day, HH:MM in whole minutes (ADR 0126).",
-		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar", sendingWindowOwner},
+		Spec: site, Schema: "LocalTime", Owners: []string{"internal/vocabulary/localcalendar", sendingWindowOwner},
 	},
 	{
 		Name: "SendingWindowOpens", Doc: "is the local time a new Sending window opens at on each day, a new Workspace's too (ADR 0134).",
@@ -391,7 +391,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "LocalDateTime", Doc: "is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).",
-		Spec: site, Schema: "LocalDateTime", Owners: []string{"internal/kernel/localcalendar"},
+		Spec: site, Schema: "LocalDateTime", Owners: []string{"internal/vocabulary/localcalendar"},
 	},
 	{
 		Name: "SplitPaths", Doc: "are the paths of a Split (ADR 0124).",

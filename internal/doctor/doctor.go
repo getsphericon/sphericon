@@ -24,7 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
 // Postgres majors the Instance supports: the oldest it runs on (postgres.MinMajor), and the newest

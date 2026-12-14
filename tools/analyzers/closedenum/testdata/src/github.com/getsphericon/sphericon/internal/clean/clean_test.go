@@ -1,6 +1,6 @@
 package clean
 
-import "github.com/getsphericon/sphericon/internal/kernel/channels"
+import "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 var partialInTest = map[channels.Channel]bool{channels.Email: true}
 

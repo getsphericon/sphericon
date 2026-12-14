@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // Revenue per recipient (ADR 0191) is a set of messages' attributed revenue in the Reporting

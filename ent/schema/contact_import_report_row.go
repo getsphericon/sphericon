@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // ContactImportReportRow is a row of a CSV import's file that was not written whole (ADR 0138): a

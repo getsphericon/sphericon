@@ -10,9 +10,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // TrackingWithdrawalArgs is a refusal's reach-back (ADR 0120): a Destination refused tracking, and

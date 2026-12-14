@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // google is Google's OpenID Connect sign-in. The id_token carries the profile, so the

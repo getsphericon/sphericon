@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
-	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 )
 
 // Author is who wrote a change to an authored object (ADR 0132): a User in the app, an API token

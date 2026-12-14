@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	"github.com/samber/lo"
 

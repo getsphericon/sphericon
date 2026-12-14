@@ -4,7 +4,7 @@ import (
 	"math/rand/v2"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
 // Retry says whether an Outbound Outcome wants another attempt and after how long. It is

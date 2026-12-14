@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 // UnverifiedFromError is the refusal to arm an email send whose From is on no verified Sending

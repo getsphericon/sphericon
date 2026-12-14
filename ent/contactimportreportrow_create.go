@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // ContactImportReportRowCreate is the builder for creating a ContactImportReportRow entity.

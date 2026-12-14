@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 // Starter is one starter Template as it is created: an ordinary Template's name, subject, style and

@@ -13,7 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
-	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 )
 
 // RecipientDomainUpdate is the builder for updating RecipientDomain entities.

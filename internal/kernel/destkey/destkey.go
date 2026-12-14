@@ -8,8 +8,8 @@ package destkey
 import (
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Keys are the stored forms a row keyed by destination on channel may hold it in: on sms the

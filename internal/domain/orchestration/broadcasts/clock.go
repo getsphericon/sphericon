@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // onWorkspaceClock is the moment a local date and time (YYYY-MM-DDTHH:MM) names on the clock of a

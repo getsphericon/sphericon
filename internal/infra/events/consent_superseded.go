@@ -3,8 +3,8 @@ package events
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The ways a Consent observation went (ConsentSuperseded.Observation).

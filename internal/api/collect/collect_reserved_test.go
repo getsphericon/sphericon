@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A tracked event never claims one of the system's actions, and the whole batch is refused.

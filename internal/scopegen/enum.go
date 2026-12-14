@@ -93,7 +93,7 @@ var OperationEffects = Table{
 // be a customer's own.
 var SystemEventActions = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/systemevent/actions_gen.go",
+	Out:     "internal/vocabulary/systemevent/actions_gen.go",
 	Package: "systemevent",
 	Decls: Enum{
 		Schema: "SystemEventAction",
@@ -109,7 +109,7 @@ var SystemEventActions = Table{
 // InstanceActivityActions is the actions of the Events the Instance records about its own Users and Workspaces.
 var InstanceActivityActions = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/systemevent/instance_activity_gen.go",
+	Out:     "internal/vocabulary/systemevent/instance_activity_gen.go",
 	Package: "systemevent",
 	Decls: Enum{
 		Schema: "InstanceActivityAction",
@@ -144,7 +144,7 @@ var ProblemCodes = Table{
 // enum, so the local calendar reads them from the contract (ADR 0126).
 var Weekdays = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/localcalendar/weekday_gen.go",
+	Out:     "internal/vocabulary/localcalendar/weekday_gen.go",
 	Package: "localcalendar",
 	Decls: Enum{
 		Schema:  "Weekday",
@@ -159,7 +159,7 @@ var Weekdays = Table{
 // calendar reads its recurrences from the contract (ADR 0126).
 var DateRecurrences = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/localcalendar/recurrence_gen.go",
+	Out:     "internal/vocabulary/localcalendar/recurrence_gen.go",
 	Package: "localcalendar",
 	Decls: Enum{
 		Schema: "DateRecurrence",
@@ -177,7 +177,7 @@ var DateRecurrences = Table{
 // DateField union, so a date Trigger and a Wait until store the contract's kinds (ADR 0126).
 var DateFieldKinds = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/datetrigger/fieldkind_gen.go",
+	Out:     "internal/vocabulary/datetrigger/fieldkind_gen.go",
 	Package: "datetrigger",
 	Decls: Discriminators{
 		Doc: []string{
@@ -195,7 +195,7 @@ var DateFieldKinds = Table{
 // WaitUntilMoment union, which a stored Wait until keeps its moment under (ADR 0126).
 var WaitUntilForms = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/automationstep/form_gen.go",
+	Out:     "internal/vocabulary/automationstep/form_gen.go",
 	Package: "automationstep",
 	Decls: Discriminators{
 		Doc:    []string{"Form is the form of a Wait until's moment: the `form` it is stored and shown under."},
@@ -211,7 +211,7 @@ var WaitUntilForms = Table{
 // contract's WaitForEventAwaits union, which a stored Wait for event keeps under `kind` (ADR 0124).
 var AwaitsKinds = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/automationstep/awaits_gen.go",
+	Out:     "internal/vocabulary/automationstep/awaits_gen.go",
 	Package: "automationstep",
 	Decls: Discriminators{
 		Doc:    []string{"AwaitsKind is what a Wait for event waits for: the `kind` it is stored and shown under."},
@@ -227,7 +227,7 @@ var AwaitsKinds = Table{
 // contract's ConditionCombinator enum.
 var ConditionCombinators = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/conditiontree/combinator_gen.go",
+	Out:     "internal/vocabulary/conditiontree/combinator_gen.go",
 	Package: conditionTreePackage,
 	Decls: Enum{
 		Schema:  "ConditionCombinator",
@@ -245,7 +245,7 @@ const conditionTreePackage = "conditiontree"
 // from the contract's ContactAttribute enum.
 var ConditionAttributes = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/conditiontree/attribute_gen.go",
+	Out:     "internal/vocabulary/conditiontree/attribute_gen.go",
 	Package: conditionTreePackage,
 	Decls: Enum{
 		Schema:  "ContactAttribute",
@@ -261,7 +261,7 @@ var ConditionAttributes = Table{
 // LineKey enum, so the Orders module keeps the keys the filter admits (ADR 0162).
 var ConditionLineKeys = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/conditiontree/line_key_gen.go",
+	Out:     "internal/vocabulary/conditiontree/line_key_gen.go",
 	Package: conditionTreePackage,
 	Decls: Enum{
 		Schema:  "LineKey",
@@ -278,7 +278,7 @@ var ConditionLineKeys = Table{
 // reads them from the contract.
 var ConditionOperators = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/conditiontree/operators_gen.go",
+	Out:     "internal/vocabulary/conditiontree/operators_gen.go",
 	Package: conditionTreePackage,
 	Decls: Enums(
 		operatorEnum("TextOperator", "Text", "how a text test compares the value with its own"),
@@ -349,7 +349,7 @@ func operatorEnum(schema, prefix, what string) Enum {
 // union of the entries of a place, of the tests of a leaf, of the sources of a property test.
 var ConditionKinds = Table{
 	Spec:    siteSpec,
-	Out:     "internal/kernel/conditiontree/kinds_gen.go",
+	Out:     "internal/vocabulary/conditiontree/kinds_gen.go",
 	Package: conditionTreePackage,
 	Decls: Discriminated(
 		Discriminators{
@@ -539,7 +539,7 @@ var Permissions = Table{
 // StaffPermissions is the vocabulary of grants to Instance Staff (ADR 0226).
 var StaffPermissions = Table{
 	Spec:    "openapi/staff.openapi.json",
-	Out:     "internal/kernel/staffpermission/permissions_gen.go",
+	Out:     "internal/vocabulary/staffpermission/permissions_gen.go",
 	Package: "staffpermission",
 	Decls: Enum{
 		Schema:  "StaffPermission",
@@ -725,7 +725,7 @@ func statusRows(doc Document) ([]string, error) {
 // version, the latest, which a new credential pins.
 var APIVersions = Table{
 	Spec:    externalSpec,
-	Out:     "internal/kernel/apiversion/versions_gen.go",
+	Out:     "internal/vocabulary/apiversion/versions_gen.go",
 	Package: "apiversion",
 	Decls: func(doc Document) (string, error) {
 		schemas, err := enumSchemas(doc)

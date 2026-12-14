@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 // A link or an image on plain http loads insecurely (ADR 0130, ADR 0188).
@@ -208,7 +208,7 @@ var testStyle = emailblocks.Style{
 // every block and style, with a preview text.
 func goldenBody(t *testing.T) string {
 	t.Helper()
-	doc, err := os.ReadFile(filepath.Join("..", "emailblocks", "testdata", "golden.json"))
+	doc, err := os.ReadFile(filepath.Join("..", "..", "vocabulary", "emailblocks", "testdata", "golden.json"))
 	require.NoError(t, err)
 	body, err := emailrender.Build(emailrender.Written{PreviewText: "Our spring sale starts today", Style: testStyle, Doc: doc})
 	require.NoError(t, err)

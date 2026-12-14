@@ -23,7 +23,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	kernelchannels "github.com/getsphericon/sphericon/internal/kernel/channels"
+	kernelchannels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Limits on what one request may make the engine do.
