@@ -21,22 +21,22 @@ func listTemplates(ctx context.Context, t *testing.T, c *siteapi.Client, workspa
 	return page.Items
 }
 
-// The Preview of a message being edited is the body a save of the same content stores (ADR 0218):
-// its document, style and preview text through the same render, the Brand kit's style when it names
-// none. The preview itself stores nothing.
-func TestSiteEmailPreviewIsTheBodyASaveStores(t *testing.T) {
+// The Preview of a message being edited is its document, style and preview text through the render a
+// save runs, the Brand kit's style when it names none, shown with the sample data of a Test send
+// (ADR 0218, ADR 0256). The preview itself stores nothing.
+func TestSiteEmailPreviewRendersTheContentInItsStyleWithSampleData(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
 	for _, tc := range []struct {
-		name, email string
-		workspaceID siteapi.EntityId
-		style       siteapi.OptMessageStyleInput
+		name, email, accent string
+		workspaceID         siteapi.EntityId
+		style               siteapi.OptMessageStyleInput
 	}{
-		{"with its own style", fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))},
-		{"in the Brand kit's style", fixtures.InitechCoOwnerOwenEmail, testhelper.EID[siteapi.EntityId](fixtures.InitechID), siteapi.OptMessageStyleInput{}},
+		{"with its own style", fixtures.MemberMaryEmail, string(springStyle.AccentColor), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))},
+		{"in the Brand kit's style", fixtures.InitechCoOwnerOwenEmail, "", testhelper.EID[siteapi.EntityId](fixtures.InitechID), siteapi.OptMessageStyleInput{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := env.SiteActor(t, tc.email)
@@ -51,16 +51,8 @@ func TestSiteEmailPreviewIsTheBodyASaveStores(t *testing.T) {
 
 			after := listTemplates(ctx, t, c, tc.workspaceID)
 			assert.Equal(t, before, after, "a preview stores nothing")
-			saved, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-				Purpose:     siteapi.TemplatePurposeMarketing,
-				Name:        "Previewed",
-				PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
-				Style:       tc.style,
-				Doc:         testhelper.SiteBlocks(t, doc),
-			}, siteapi.SiteTemplatesCreateParams{WorkspaceId: tc.workspaceID})
-			require.NoError(t, err)
-			assert.Equal(t, saved.Body, preview.Body)
-			assert.Contains(t, preview.Body, "Hello {{ first_name }}</h2>")
+			assert.Contains(t, preview.Body, "Hello Alex</h2>", "with the sample data of a Test send")
+			assert.Contains(t, preview.Body, tc.accent, "in the style it applies")
 		})
 	}
 }
@@ -103,4 +95,30 @@ func TestSiteEmailPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+// The Preview shows what the send renders (ADR 0256): the footer with the Postal address a send
+// would add, the wrapped links and the pixel, and it records nothing.
+func TestSiteEmailPreviewShowsTheFooterAndTheTokensASendRenders(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	messagesBefore := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
+	eventsBefore := env.Unscoped.Event.Query().IDsX(ctx)
+	templatesBefore := listTemplates(ctx, t, c, workspaceID)
+
+	preview, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
+		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, `[{"type":"button","props":{"text":"Shop","url":"https://shop.example/sale"}}]`),
+	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: workspaceID})
+
+	require.NoError(t, err)
+	assert.Contains(t, preview.Body, "nsubscribe", "the footer's unsubscribe line")
+	assert.Contains(t, preview.Body, "100 Market Street", "the Postal address")
+	assert.Regexp(t, `/e/o/[A-Za-z0-9_.-]+`, preview.Body, "the pixel")
+	assert.Regexp(t, `/e/c/[A-Za-z0-9_.-]+`, preview.Body, "the wrapped link")
+	templatesAfter := listTemplates(ctx, t, c, workspaceID)
+	assert.Equal(t, templatesBefore, templatesAfter)
+	assert.ElementsMatch(t, messagesBefore, env.Unscoped.OutboundMessage.Query().IDsX(ctx))
+	assert.ElementsMatch(t, eventsBefore, env.Unscoped.Event.Query().IDsX(ctx))
 }
