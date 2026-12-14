@@ -213,6 +213,7 @@ func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
 	savedCodes := lo.Map(saved.Warnings, func(f siteapi.LintFinding, _ int) string { return string(f.Code) })
 
 	assert.Empty(t, linted.Errors)
-	assert.ElementsMatch(t, []string{"hidden_characters", "reserved_host", "missing_unsubscribe_url", "missing_postal_address"}, codes(linted.Warnings))
+	want := []emailrender.Code{emailrender.CodeHiddenCharacters, emailrender.CodeReservedHost, emailrender.CodeMissingUnsubscribeURL, emailrender.CodeMissingPostalAddress}
+	assert.ElementsMatch(t, lo.Map(want, func(c emailrender.Code, _ int) string { return string(c) }), codes(linted.Warnings))
 	assert.Equal(t, savedCodes, codes(linted.Warnings))
 }

@@ -40,14 +40,14 @@ var footerSentence = func() string {
 // footerLinkText is the text of the fallback's link in the same catalog.
 var footerLinkText = i18n.T(i18n.EmailFooterUnsubscribeLink, nil)
 
-// sendFooter sends body as a marketing email of the surface ("broadcast" or "automation") and returns
-// what reached the provider.
-func sendFooter(t *testing.T, surface string, track bool, body string) messaging.EmailMessage {
+// sendFooter sends body as a marketing email of the source (the Broadcasts or the hold demo
+// Automation) and returns what reached the provider.
+func sendFooter(t *testing.T, source sendingsource.Source, track bool, body string) messaging.EmailMessage {
 	t.Helper()
 	env := testhelper.Setup(t)
-	key := fmt.Sprintf("footer:%s:%v", surface, track)
+	key := fmt.Sprintf("footer:%s:%v", source.Kind(), track)
 	req := marketing(t, env, key, fixtures.ContactAliceID)
-	if surface == "automation" {
+	if source.Kind() == sendingsource.KindAutomation {
 		req = automationRequest(t, env, key)
 	}
 	req.Track = track
@@ -63,10 +63,10 @@ func sendFooter(t *testing.T, surface string, track bool, body string) messaging
 // eachSend runs check for a Broadcast and an Automation email, tracked and untracked.
 func eachSend(t *testing.T, body string, check func(t *testing.T, msg messaging.EmailMessage)) {
 	t.Helper()
-	for _, surface := range []string{"broadcast", "automation"} {
+	for _, source := range []sendingsource.Source{sendingsource.Broadcasts(), sendingsource.Automation(fixtures.AutomationHoldDemoID)} {
 		for _, track := range []bool{true, false} {
-			t.Run(fmt.Sprintf("%s tracked=%v", surface, track), func(t *testing.T) {
-				check(t, sendFooter(t, surface, track, body))
+			t.Run(fmt.Sprintf("%s tracked=%v", source.Kind(), track), func(t *testing.T) {
+				check(t, sendFooter(t, source, track, body))
 			})
 		}
 	}
@@ -127,7 +127,7 @@ func TestATagInsideAConditionCountsAsUsed(t *testing.T) {
 
 // The author's footer link is not wrapped by click tracking and opts out of the message's source.
 func TestTheFootersLinkIsNotClickWrapped(t *testing.T) {
-	msg := sendFooter(t, "broadcast", true, `<p><a href="https://example.com/x">Offer</a> <a href="{{ unsubscribe_url }}">Leave</a></p>{{ postal_address }}`)
+	msg := sendFooter(t, sendingsource.Broadcasts(), true, `<p><a href="https://example.com/x">Offer</a> <a href="{{ unsubscribe_url }}">Leave</a></p>{{ postal_address }}`)
 
 	assert.Equal(t, 1, strings.Count(msg.HTML, "/e/c/"), "only the offer is click-wrapped")
 	assert.Equal(t, 1, strings.Count(msg.HTML, `href="`+msg.ListUnsubscribeURL+`"`), "the footer link is the one List-Unsubscribe names")
@@ -163,19 +163,13 @@ func TestTheFooterLinkOptsOutOfTheMessagesSendingSource(t *testing.T) {
 		"the author's link": `<p><a href="{{ unsubscribe_url }}">Leave</a></p>{{ postal_address }}`,
 		"the appended line": `<p>Hi</p>`,
 	} {
-		for _, tc := range []struct {
-			surface string
-			source  sendingsource.Source
-		}{
-			{"broadcast", sendingsource.Broadcasts()},
-			{"automation", sendingsource.Automation(fixtures.AutomationHoldDemoID)},
-		} {
-			t.Run(name+" of an "+tc.surface, func(t *testing.T) {
-				msg := sendFooter(t, tc.surface, false, body)
+		for _, source := range []sendingsource.Source{sendingsource.Broadcasts(), sendingsource.Automation(fixtures.AutomationHoldDemoID)} {
+			t.Run(fmt.Sprintf("%s of %s", name, source.Kind()), func(t *testing.T) {
+				msg := sendFooter(t, source, false, body)
 
 				link, target := unsubscribeTarget(t, msg)
 
-				assert.Equal(t, tc.source, target.Source, "the link opts out of the message's own source")
+				assert.Equal(t, source, target.Source, "the link opts out of the message's own source")
 				assert.Equal(t, channels.Email, target.Channel)
 				assert.EqualValues(t, fixtures.AcmeID, target.WorkspaceID)
 				assert.Equal(t, fixtures.ContactAliceEmail, target.Destination)
