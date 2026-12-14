@@ -32,7 +32,7 @@ export type TemplateValues = z.input<typeof templateUpdate>
 
 // The document a new Template of the purpose starts with: the Brand kit's footer, copied into it as it
 // is authored, for a marketing Template (ADR 0255); a transactional Template has none.
-export function startingDoc(kit: BrandKitResource, purpose: TemplatePurpose): EmailBlock[] | null {
+function startingDoc(kit: BrandKitResource, purpose: TemplatePurpose): EmailBlock[] | null {
   return purpose === 'marketing' ? kit.footer : null
 }
 
