@@ -144,13 +144,13 @@ func TestRenderForShowIsWhatATestSendSendsAndSendsNothing(t *testing.T) {
 	content := outboundmessages.EmailContent{Subject: "Hi", Body: "<p>Hello <a href=\"https://dest.test/a\">there</a></p>"}
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	shown, err := m.RenderForShow(t.Context(), s, content, fixtures.OwnerJaneEmail)
+	shown, err := m.RenderForShow(t.Context(), s, content)
 	require.NoError(t, err)
-	_, err = m.SendTest(t.Context(), s, outboundmessages.TestRequest{To: fixtures.OwnerJaneEmail, Content: content})
+	_, err = m.SendTest(t.Context(), s, outboundmessages.TestRequest{To: "alex@example.com", Content: content})
 	require.NoError(t, err)
 
 	sent := env.CustomerMail.Messages()
-	require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(sent))
+	require.Equal(t, []string{"alex@example.com"}, testhelper.MailRecipients(sent))
 	assert.Equal(t, "Hi", shown.Subject)
 	assert.Contains(t, shown.ListUnsubscribeURL, "/e/u/")
 	assert.Contains(t, shown.HTML, "/e/o/", "the pixel")

@@ -171,8 +171,8 @@ func (m *Module) sendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *e
 }
 
 // SendTest sends one message for an author to preview. The author names the
-// address, so it skips Send-eligibility and carries no unsubscribe or tracking, and
-// it records no Outbound message and no email.sent Event — but it still passes the
+// address, so it skips Send-eligibility; it is the mail a marketing send of a Broadcast makes (ADR
+// 0256), its unsubscribe footer, links and pixel inert, and it records no Outbound message and no email.sent Event — but it still passes the
 // Workspace freeze and the Sending-domain gate and is DKIM-signed like any send: a
 // suspended Workspace sends nothing, test or not (ADR 0015). Outcomes are Sent,
 // Failed (the content did not render) or Held; there is no replay.
@@ -220,7 +220,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 		return Result{Outcome: Held, Hold: g.hold}, nil
 	}
 	to := destination(req.To)
-	msg, err := m.renderTest(ctx, s, ws, req, to)
+	msg, err := m.renderForShow(ctx, s, ws, req.Content, req.Variables, to)
 	if err != nil {
 		return failedContent(err)
 	}
@@ -229,7 +229,9 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	}
 	res, err := m.sendTestMessage(ctx, s, route, route.Sender, g.as, msg, to)
 	res.Captured = res.Outcome == Sent && g.captured()
-	res.Sender = SenderIntegration
+	if res.Outcome == Sent {
+		res.Sender = SenderIntegration
+	}
 	return res, err
 }
 
@@ -262,34 +264,26 @@ func failedContent(err error) (Result, error) {
 	return Result{}, err
 }
 
-// renderTest renders a Test send's content for to as a rendering for show (renderForShow).
-func (m *Module) renderTest(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, req TestRequest, to string) (messaging.EmailMessage, error) {
-	return m.renderForShow(ctx, s, ws, req.Content, req.Variables, to)
-}
-
 // renderForShow is the one path from an email's content to the mail a marketing send of a Broadcast
 // makes, for a message that is no send (ADR 0256): the Broadcast Sending source's footer with its
 // fallback lines, the one-click List-Unsubscribe, the wrapped links and the open pixel, every token
 // inert, and the text part made from the final HTML. It adds no Link identity token, which names a
 // Contact it has not. The Test send and the Preview share it with the send's own render.
 func (m *Module) renderForShow(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, content EmailContent, variables map[string]any, to string) (messaging.EmailMessage, error) {
-	return m.renderEmail(ctx, s, Request{Content: content, Variables: variables, Ref: BroadcastRef{}}, 0, to, ws, true, true)
+	return m.renderEmail(ctx, s, Request{Content: content, Variables: variables, Ref: BroadcastRef{}}, 0, to, ws, true, inertLinks{ws: ws})
 }
 
 // RenderForShow renders content as the mail a marketing send of a Broadcast makes, for the Preview
-// to show (ADR 0256): the same mail a Test send of that content sends, with the sample merge data of
-// a Test send, to the sample address when to is empty. The subject is content's as written (a Test
-// send adds its prefix). It writes nothing, issues no live token and sends nothing. Content that does
-// not render is emailrender.ErrInvalidContent with its reason, as a Test send's is.
-func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content EmailContent, to string) (messaging.EmailMessage, error) {
+// to show (ADR 0256): the same mail a Test send of that content sends, with the sample merge data and
+// address of a Test send. The subject is content's as written (a Test send adds its prefix). It
+// writes nothing, issues no live token and sends nothing. Content that does not render is
+// emailrender.ErrInvalidContent with its reason, as a Test send's is.
+func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content EmailContent) (messaging.EmailMessage, error) {
 	ws, err := m.workspace(ctx, s)
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
-	if to == "" {
-		to = testSampleEmail
-	}
-	msg, err := m.renderForShow(ctx, s, ws, content, testVariables(to), destination(to))
+	msg, err := m.renderForShow(ctx, s, ws, content, testVariables(testSampleEmail), destination(testSampleEmail))
 	if isContentError(err) {
 		return messaging.EmailMessage{}, emailrender.InvalidContent("", err.Error())
 	}
@@ -352,7 +346,7 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 		return Result{Outcome: Refused, Refusal: RefuseNoSystemSender}, nil
 	}
 	// Render before taking a slot: content that cannot render never costs the budget.
-	msg, err := m.renderTest(ctx, s, ws, req, to)
+	msg, err := m.renderForShow(ctx, s, ws, req.Content, req.Variables, to)
 	if err != nil {
 		return failedContent(err)
 	}
@@ -372,6 +366,8 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 	}
 	msg.Unsigned = true
 	res, err := m.sendTestMessage(ctx, s, Route{}, emailAdapter{sender: m.system}, sendAs{address: from, name: name}, msg, to)
-	res.Sender = SenderSystem
+	if res.Outcome == Sent {
+		res.Sender = SenderSystem
+	}
 	return res, err
 }

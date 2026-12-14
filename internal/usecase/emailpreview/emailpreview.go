@@ -30,7 +30,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, in brandkits.PreviewIn
 	if err != nil {
 		return "", err
 	}
-	shown, err := u.outbound.RenderForShow(ctx, s, outboundmessages.EmailContent{Body: body}, "")
+	shown, err := u.outbound.RenderForShow(ctx, s, outboundmessages.EmailContent{Body: body})
 	if err != nil {
 		return "", err
 	}
