@@ -126,7 +126,7 @@ func TestATestOfTheAwaitedEventNamingNoWaitForEventBeforeItIsRefused(t *testing.
 // orderOf records the Contact's order.created of the total, occurred now.
 func (f awaitedFlow) orderOf(t *testing.T, c *ent.Contact, total float64) {
 	t.Helper()
-	// test writes: the order's arrival is the operation under test: it wakes the Enrollment standing on the Wait for event
+	// test writes: the order's arrival is the operation under test of every caller: it wakes the Enrollment standing on the Wait for event, and the caller asserts what its Branch or later Wait for event reads of the order it kept
 	handStored(t, f.env, c.ID, awaitedAction, collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"total": total}))
 }
 

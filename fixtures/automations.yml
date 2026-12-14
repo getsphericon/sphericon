@@ -2796,3 +2796,24 @@
   workspace_id: 913030
   created_at: '2027-01-05 17:00:00+00'
   updated_at: '2027-01-05 17:00:00+00'
+# OrDatedDecided: a copy of the birthday Automation whose 2028 occurrence of ContactOrDatedLocal was skipped as active_enrollment while
+# the 2027 Enrollment ran, and that Enrollment has ended since: the scheduler's cursor stands at the tick that skipped it
+# (internal/domain/orchestration/automations occurrences_test.go).
+- id: 1100010 # fixture: AutomationOrDatedDecided
+  revision: 1
+  name: Birthday at ten, 2028 decided
+  activity_state: active
+  activated_at: '2027-03-13 12:00:00+00'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeDated: a yearly birthday Trigger at 10:00, active since the moment the Split test begins (2030-03-01 12:00 UTC), whose one Step is the pinned
+# fifty-fifty Split (TestASplitInADateTriggeredAutomationDrawsAgainEachYear, internal/jobs).
+- id: 1100060 # fixture: AutomationJeDatedYearlySplit
+  revision: 1
+  name: Je dated yearly split
+  activity_state: active
+  activated_at: '2030-03-01 12:00:00+00'
+  workspace_id: 913020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

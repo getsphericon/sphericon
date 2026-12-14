@@ -185,3 +185,12 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Acme: the time the person erased above stopped, kept by the hash of +14155559160 (internal/jobs sms_erasure_test.go).
+- id: 1100110
+  channel: sms
+  destination: 44342ee2bb9ed24047e1d45447a2482ba113f3fa5384d311c7bc842b1335161e
+  sending_source: everything
+  opt_out_occurred_at: '2026-11-01 10:00:00'
+  workspace_id: 1
+  created_at: '2026-11-01 10:00:00'
+  updated_at: '2026-11-01 10:00:00'

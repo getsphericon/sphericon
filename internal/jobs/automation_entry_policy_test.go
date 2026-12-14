@@ -127,15 +127,10 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 			Email: fixtures.ContactJcClickAgainUmaEmail, AutomationID: onClick, ObservedAt: at,
 		}
 	}
-	publishIn(t.Context(), t, env, click(time.Now().Add(-3*time.Hour)))
-	env.PerformEnqueuedJobs(t)
-	// test writes: ending Uma's first Enrollment is the transition the second click is checked against, and the returned `exited` is asserted: under `again` the click re-enrolls her only because that Enrollment ended, which no earlier state of a fixture could give since her first Enrollment is made by the first click
-	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
-	require.NoError(t, err)
-
+	// Uma's first Enrollment, begun three hours ago, has ended in the fixtures.
 	publishIn(t.Context(), t, env, click(time.Now()))
 	env.PerformEnqueuedJobs(t)
-	// test writes: ending the second Enrollment, whose `exitedAgain` is asserted, is what makes the third click's `cooldown` skip meaningful: it falls within the cooldown of that Enrollment's beginning though the Enrollment ended; the Enrollment exists only once the second click makes it
+	// test writes: ending the second Enrollment, whose `exitedAgain` is asserted, is what makes the third click's `cooldown` skip meaningful: it falls within the cooldown of that Enrollment's beginning though the Enrollment ended; the second click, which the test asserts re-enrolls her, makes that Enrollment
 	exitedAgain, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))
@@ -144,7 +139,6 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 	runs := byOrdinalOf(t, env, onClick, fixtures.ContactJcClickAgainUmaID)
 	ordinals := lo.Map(runs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
 	skips := skipsOf(t, env, fixtures.JcClickAgainID, onClick, fixtures.ContactJcClickAgainUmaID)
-	assert.True(t, exited)
 	assert.True(t, exitedAgain)
 	assert.Equal(t, []int{1, 2}, ordinals, "the click after the end enrolled her once more")
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCooldown}, skips)

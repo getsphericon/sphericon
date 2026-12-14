@@ -6293,3 +6293,43 @@
   workspace_id: 1110021
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcThrottleSuppressed: a Contact of BcThrottle whose address holds a Suppression, a recipient of its sending Broadcast
+# (internal/domain/orchestration/broadcasts plan_test.go). The Suppression keeps her out of every plan of the Workspace.
+- id: 1100000 # fixture: ContactBcThrottleSuppressed
+  source: manual
+  revision: 1
+  email: dina@bcthrottle.example.com
+  first_name: Dina
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenariosKeyedHolder: the Contact holding two active keyed Enrollments (orders A and B) in AutomationKeyedOnce, which the goal and
+# exit tests of enrollment_key_test.go act on.
+- id: 1100020 # fixture: ContactOrScenariosKeyedHolder
+  source: manual
+  revision: 1
+  email: keyed-holder@orscenarios.example.com
+  first_name: KeyedHolder
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenariosRespondedKept: the Contact whose Enrollment passed the HTTP step of AutomationRespondedWait and stands on its wait,
+# keeping the hook's answer (internal/domain/orchestration/automations http_response_test.go).
+- id: 1100030 # fixture: ContactOrScenariosRespondedKept
+  source: manual
+  revision: 1
+  email: respondedkept@orscenarios.example.com
+  first_name: RespondedKept
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcTrackWithdrawn: the Contact of JcTrack whose Enrollment stands on the open Branch after her tracked, opened email whose tracking was
+# withdrawn since (internal/jobs automation_step_message_test.go).
+- id: 1100050 # fixture: ContactJcTrackWithdrawn
+  source: manual
+  revision: 1
+  email: withdrawn@jctrack.example
+  first_name: Wanda
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

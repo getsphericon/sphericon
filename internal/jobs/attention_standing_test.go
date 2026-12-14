@@ -76,14 +76,14 @@ func attentionObserver(t *testing.T, env *testhelper.TestEnv, endpointID int64) 
 // suspended fixture Workspace (Thawing, DmSuspended, OrRelayFrozen, JtHeld) instead.
 func suspendWorkspace(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
-	// test writes: the system suspension is the transition each caller asserts: the Workspace's attention items open when it lands and close with Unsuspend
+	// test writes: the system suspension is the transition each caller asserts the effect of: the Workspace's attention episode opens when it lands (the standing tests), or the send it meets is held (the Broadcast test)
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), id, suspension.SuspendInput{By: suspension.System, Reason: "test"})
 	require.NoError(t, err)
 }
 
 func unsuspendWorkspace(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
-	// test writes: lifting the suspension is the transition the caller asserts: the episode and its attention item close with it
+	// test writes: lifting the suspension is the transition each caller asserts the effect of: the episode and its attention item close with it (the standing tests), or the held send goes through (the Broadcast and Automation tests)
 	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), id, suspension.System)
 	require.NoError(t, err)
 }

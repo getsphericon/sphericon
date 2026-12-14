@@ -33,7 +33,7 @@ func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T)
 		}))),
 	})
 	require.NoError(t, err)
-	// test writes: publishing the saved email step is the operation under test: its rendered body, with the preheader, is what the job later sends
+	// test writes: the publish arms the Automation the test's own Create made, so the signup Event enrolls it; the test asserts the body that Create rendered, not the Publish
 	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
 	require.NoError(t, err)
 	in := automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "preheaded.signup", OccurredAt: time.Now()}}

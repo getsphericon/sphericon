@@ -81,7 +81,7 @@ func awaitFlowOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock,
 // order records the Contact's order of product, occurred now.
 func (f awaitedFlow) order(t *testing.T, c *ent.Contact, product string) {
 	t.Helper()
-	// test writes: the order's arrival is the operation under test: it wakes the Enrollment standing on the Wait for event
+	// test writes: the order's arrival is the operation under test of every caller: the Wait for event keeps the order it arrived on, and the caller asserts what the Step after the wait prints or sends of it
 	handStored(t, f.env, c.ID, awaitedAction, collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"product": product}))
 }
 

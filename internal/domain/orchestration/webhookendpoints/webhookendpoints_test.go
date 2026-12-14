@@ -182,7 +182,7 @@ func TestAuditEntryNeedsALicenseOnCreateAndUpdate(t *testing.T) {
 	}
 
 	m := module(env, license(true))
-	// test writes: the Create under test: an Audit entry type needs a license
+	// test writes: the Create under test: with a license it accepts an Audit entry type
 	_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit})
 	require.NoError(t, err)
 	_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit)})

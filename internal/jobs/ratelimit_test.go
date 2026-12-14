@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -310,10 +311,9 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 		require.Equal(t, automationrun.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "the first send takes the only token and the Enrollment moves on")
 		require.Equal(t, []string{fixtures.ContactCappedDanEmail}, e.sender.recipients())
 
-		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastCappedHelloID)
-		require.NoError(t, err)
+		ids := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCappedHelloID)).IDsX(ctx) // Eli's pending recipient
 		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
-		err = w.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID}))
+		err := w.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID}))
 		var snooze *river.JobSnoozeError
 		require.ErrorAs(t, err, &snooze, "the Broadcast recipient finds the Automation's spend")
 	})

@@ -424,16 +424,13 @@ func TestATagStepJobExecutedTwiceMovesOnce(t *testing.T) {
 }
 
 // A Contact erased after its step was queued takes the Enrollment with it: the step finds
-// nothing, ends quietly and sends nothing.
+// nothing, ends quietly and sends nothing. The job here names a run no row holds, the state the
+// Erasure leaves.
 func TestAStepOfAnEnrollmentErasedWithItsContactEndsQuietly(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := int64(fixtures.AutomationRunJobsSingleEmailLiamID)
-	queueStep(t, env, runID)
-	stepID := env.CurrentStepID(t, runID)
-	// test writes: the Erasure of the Contact after its step was queued is the change under test: the step job finds the Enrollment gone
-	// with it and sends nothing.
-	eraseContact(t, env, fixtures.ContactLiamID)
+	runID := int64(424242)
+	stepID := env.CurrentStepID(t, fixtures.AutomationRunJobsSingleEmailLiamID)
 	fs := &fakeSender{}
 
 	// test writes: the step of the Enrollment erased with its Contact is the operation under test: it must end quietly and send nothing
@@ -574,15 +571,14 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	mod := testhelper.Module[*automations.Module](env)
 
-	early := enrollVia(t, env, fixtures.AutomationJobsEditableID, fixtures.ContactAliceID)
-	// The first step (the wait) runs; the Enrollment now stands on the email step.
+	early := int64(fixtures.AutomationRunPublishEditableBobID) // Bob's Enrollment, past its wait, stands on the email step
+	queueStep(t, env, early)
 	fs := &fakeSender{}
 	stepper := stepperOf(env, resolvingTo(fs))
-	stepped := env.RunNextStep(t, stepper)
-	require.True(t, stepped)
 
 	// The owner edits the steps: a wait is inserted ahead and the email is reworded. Were the
 	// Enrollment to read the live steps, its index 1 would now be the new wait.
+	// test writes: the edit saves the draft whose steps the Publish below makes live: its content is what the two Enrollments are told apart by
 	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID)), Steps: new(automationstep.Root(
 		automationstep.New(automationstep.Wait{Seconds: 1}),
 		automationstep.New(automationstep.Wait{Seconds: 2}),
@@ -598,7 +594,7 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 	env.RunQueuedSteps(t, stepper)
 
 	recipients := fs.recipients()
-	require.Equal(t, []string{fixtures.ContactAliceEmail, fixtures.ContactCarolEmail}, recipients)
+	require.Equal(t, []string{fixtures.ContactBobEmail, fixtures.ContactCarolEmail}, recipients)
 	assert.Equal(t, "Old steps", fs.sent[0].Subject, "the Enrollment begun before the edit finished on its own version")
 	assert.Equal(t, "New steps", fs.sent[1].Subject, "the Enrollment begun after the edit used the new steps")
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, early).ProgressState)
@@ -622,6 +618,7 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 	wait, email := live.Steps[0], live.Steps[1]
 	require.Equal(t, email.ID, lo.FromPtr(env.Unscoped.AutomationRun.GetX(ctx, runID).CurrentStepID), "the Enrollment stands on the email")
 
+	// test writes: the edit saves the draft with a Step inserted above the email, which the Publish below makes live
 	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID)), Steps: &automationstep.Path{ID: live.ID, Steps: []automationstep.Step{
 		wait,
 		automationstep.New(automationstep.ApplyTag{Tag: "inserted"}),

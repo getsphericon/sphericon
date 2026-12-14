@@ -36,7 +36,7 @@ func editGreeting(t *testing.T, c *externalapi.Client) {
 	t.Helper()
 	read, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID)})
 	require.NoError(t, err)
-	// test writes: the draft edit through /api is the operation under test: it changes the trigger, steps and Integration, and the test asserts Enrollments keep running the live version
+	// test writes: the draft edit through /api is what each caller needs above the live version: the first asserts an edit without the publish scope changes nothing that sends, the second publishes it; a fixture draft on this Automation would reach the other tests that read it
 	_, err = c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("job_hijacked")),
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{

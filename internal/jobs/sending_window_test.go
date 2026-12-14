@@ -71,8 +71,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	env.JcWindowTwilio(t)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 	id := int64(fixtures.BroadcastJcWindowHelloID)
-	ids, err := planAudience(ctx, env, mod, id)
-	require.NoError(t, err)
+	ids := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDsX(ctx) // the four texters' recipients, pending
 	dot := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactJcWindowDotID)).OnlyX(ctx)
 	errs := lo.Map(ids, func(rid int64, _ int) error { return deliverRecipient(ctx, env, mod, rid) })
 
@@ -160,8 +159,6 @@ func TestABroadcastTextHeldByTheWindowKeepsItsWaitOnItsMessage(t *testing.T) {
 	env.JcWindowTwilio(t)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 	id := int64(fixtures.BroadcastJcWindowHelloID)
-	_, err := planAudience(ctx, env, mod, id)
-	require.NoError(t, err)
 	ada := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactJcWindowAdaID)).OnlyX(ctx)
 	atSix := deliverRecipient(ctx, env, mod, ada.ID)
 	require.Error(t, atSix, "6:00 is outside the window")

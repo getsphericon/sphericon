@@ -66,11 +66,8 @@ func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	c := contactIn(t, s, fixtures.ContactDanielSqlID)
-
-	_, err := enrollNow(t, env, s, fixtures.AutomationWelcomeSeriesID, c.ID)
-	require.NoError(t, err)
-	runID := runOf(t, env, fixtures.AutomationWelcomeSeriesID, c.ID)
+	runID := int64(fixtures.AutomationRunWelcomeWaitingID) // active, waiting in the Welcome series
+	c := contactIn(t, s, env.Unscoped.AutomationRun.GetX(ctx, runID).ContactID)
 
 	// test writes: the exit is the operation under test: it ends only an active enrollment
 	exited, err := env.ExitEnrollment(ctx, s, fixtures.AutomationWelcomeSeriesID, c.ID)

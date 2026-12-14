@@ -147,20 +147,18 @@ func TestAClickOnTheAutomationsOwnEmailIsBoundedByTheEntryChecks(t *testing.T) {
 			Email: fixtures.ContactJcClickUmaEmail, AutomationID: onClick, ObservedAt: at,
 		}
 	}
-	publishIn(t.Context(), t, env, click(time.Now().Add(-2*time.Hour)))
-	env.PerformEnqueuedJobs(t)
-
+	// Uma's Enrollment, begun by an earlier click, is active in the fixtures.
 	publishIn(t.Context(), t, env, click(time.Now().Add(-time.Hour)))
 	env.PerformEnqueuedJobs(t)
 	whileActive := skipsOf(t, env, fixtures.JcClickID, onClick, fixtures.ContactJcClickUmaID)
-	// test writes: exiting Uma's Enrollment, whose `exited` result is asserted, is the transition between the clicks: the click before it skips as active_enrollment and the one after it as once, and the Enrollment it ends is made by the first click, so no fixture can hold it
+	// test writes: exiting Uma's Enrollment, whose `exited` result is asserted, is the transition between the clicks: the click before it skips as active_enrollment and the one after it as once
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickID), onClick, fixtures.ContactJcClickUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))
 	env.PerformEnqueuedJobs(t)
 
 	afterEnd := skipsOf(t, env, fixtures.JcClickID, onClick, fixtures.ContactJcClickUmaID)
-	enrollmentOf(t, env, onClick, fixtures.ContactJcClickUmaID, "the first click enrolled her")
+	enrollmentOf(t, env, onClick, fixtures.ContactJcClickUmaID, "Uma has her one Enrollment")
 	assert.True(t, exited)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, whileActive)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonOnce, automationskippedentry.ReasonActiveEnrollment}, afterEnd)

@@ -111,7 +111,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.FrequencyCap: 1}}, figures)
 }
 
-// Pacer's four confirmed phones are paced.
+// Pacer's four confirmed phones are paced: their recipients are pending in the sending Broadcast.
 func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -119,9 +119,7 @@ func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.PacerID)
 
-	// test writes: planning is the operation under test: it must freeze Pacer's four confirmed phones as the recipients
-	ids, err := del.Plan(ctx, s, id)
-	require.NoError(t, err)
+	ids := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDsX(ctx)
 	// test writes: pacing the planned recipients is the operation under test: the test asserts the times it assigns at the provider limit
 	times, err := del.Pace(ctx, s, id, ids)
 	require.NoError(t, err)

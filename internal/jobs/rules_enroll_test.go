@@ -52,22 +52,19 @@ func TestRuleActionSkipsAnAutomationThatIsNotActive(t *testing.T) {
 
 // The Rule job reads the Automation before the Enrollment's lock: one deactivated since enrolls
 // nobody, because the Enrollment checks it again under that lock, as an Enrollment from a Trigger
-// does (ADR 0099).
+// does (ADR 0099). The inactive fixture Automation is the state a Deactivate since the job's check leaves.
 func TestAnAutomationDeactivatedAfterTheRuleJobsCheckEnrollsNobody(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	_, err := testhelper.Module[*automations.Module](env).
-		Deactivate(ctx, s, fixtures.AutomationJobsGreetingID)
-	require.NoError(t, err)
 
 	// test writes: enrolling on the Rule's firing is the operation under test: the Automation deactivated since the job's check must enroll nobody under the lock
-	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(ctx, s, automations.EnrollOnRuleInput{AutomationID: fixtures.AutomationJobsGreetingID, ContactID: fixtures.ContactBobID, SourceID: "evt-deactivated"})
+	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(ctx, s, automations.EnrollOnRuleInput{AutomationID: fixtures.AutomationJobsGreetingInactiveID, ContactID: fixtures.ContactBobID, SourceID: "evt-deactivated"})
 
 	require.ErrorIs(t, err, automations.ErrInactive)
 	assert.False(t, made.Enrolled)
 	enrolled := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactBobID)).
+		Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingInactiveID), automationrun.ContactID(fixtures.ContactBobID)).
 		ExistX(ctx)
 	assert.False(t, enrolled)
 }

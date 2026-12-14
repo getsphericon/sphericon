@@ -913,6 +913,12 @@ const (
 	AutomationJeDatedOnceSplitName = "Je dated once split"
 	// AutomationJeDatedOnceSplitVersionID is from fixtures/automation_versions.
 	AutomationJeDatedOnceSplitVersionID = 913021
+	// AutomationJeDatedYearlySplitID is from fixtures/automations.
+	AutomationJeDatedYearlySplitID = 1100060
+	// AutomationJeDatedYearlySplitName is from fixtures/automations.
+	AutomationJeDatedYearlySplitName = "Je dated yearly split"
+	// AutomationJeDatedYearlySplitVersionID is from fixtures/automation_versions.
+	AutomationJeDatedYearlySplitVersionID = 1100060
 	// AutomationJeHeldHelloID is from fixtures/automations.
 	AutomationJeHeldHelloID = 913000
 	// AutomationJeHeldHelloName is from fixtures/automations.
@@ -1571,6 +1577,12 @@ const (
 	AutomationOrDatedBirthdaySeptemberVersionID = 938006
 	// AutomationOrDatedBirthdayVersionID is from fixtures/automation_versions.
 	AutomationOrDatedBirthdayVersionID = 938001
+	// AutomationOrDatedDecidedID is from fixtures/automations.
+	AutomationOrDatedDecidedID = 1100010
+	// AutomationOrDatedDecidedName is from fixtures/automations.
+	AutomationOrDatedDecidedName = "Birthday at ten, 2028 decided"
+	// AutomationOrDatedDecidedVersionID is from fixtures/automation_versions.
+	AutomationOrDatedDecidedVersionID = 1100010
 	// AutomationOrDatedEarlyID is from fixtures/automations.
 	AutomationOrDatedEarlyID = 938002
 	// AutomationOrDatedEarlyName is from fixtures/automations.
@@ -1959,6 +1971,12 @@ const (
 	AutomationRunHoldingEthanID = 974110
 	// AutomationRunHoldingHalID is from fixtures/automation_runs.
 	AutomationRunHoldingHalID = 974111
+	// AutomationRunJbExitProbeBobID is from fixtures/automation_runs.
+	AutomationRunJbExitProbeBobID = 1100070
+	// AutomationRunJbOpenBranchWithdrawnID is from fixtures/automation_runs.
+	AutomationRunJbOpenBranchWithdrawnID = 1100050
+	// AutomationRunJbOuroborosOnClickAgainUmaFirstID is from fixtures/automation_runs.
+	AutomationRunJbOuroborosOnClickAgainUmaFirstID = 1100041
 	// AutomationRunJbSplitKeptAliceID is from fixtures/automation_runs.
 	AutomationRunJbSplitKeptAliceID = 1010004
 	// AutomationRunJbSplitKeptBobID is from fixtures/automation_runs.
@@ -2103,6 +2121,10 @@ const (
 	AutomationRunJtTelegramJobsWelcomeBackBobID = 919417
 	// AutomationRunJtTelegramOverLimitLongNameID is from fixtures/automation_runs.
 	AutomationRunJtTelegramOverLimitLongNameID = 911102
+	// AutomationRunKeyedOnceHolderAID is from fixtures/automation_runs.
+	AutomationRunKeyedOnceHolderAID = 1100020
+	// AutomationRunKeyedOnceHolderBID is from fixtures/automation_runs.
+	AutomationRunKeyedOnceHolderBID = 1100021
 	// AutomationRunLacunaSmsCartMovedID is from fixtures/automation_runs.
 	AutomationRunLacunaSmsCartMovedID = 1080000
 	// AutomationRunMeridianArchivedFailedID is from fixtures/automation_runs.
@@ -2121,10 +2143,14 @@ const (
 	AutomationRunOnboardingOnVersion1ID = 1200
 	// AutomationRunOnboardingOnVersion2ID is from fixtures/automation_runs.
 	AutomationRunOnboardingOnVersion2ID = 1202
+	// AutomationRunOrDatedDecidedLocalID is from fixtures/automation_runs.
+	AutomationRunOrDatedDecidedLocalID = 1100010
 	// AutomationRunOrderSeriesAID is from fixtures/automation_runs.
 	AutomationRunOrderSeriesAID = 15550
 	// AutomationRunOrderSeriesBID is from fixtures/automation_runs.
 	AutomationRunOrderSeriesBID = 15551
+	// AutomationRunOuroborosOnClickUmaID is from fixtures/automation_runs.
+	AutomationRunOuroborosOnClickUmaID = 1100040
 	// AutomationRunPatientWaitingID is from fixtures/automation_runs.
 	AutomationRunPatientWaitingID = 903401
 	// AutomationRunPgRecoveryEventDanaID is from fixtures/automation_runs.
@@ -2161,6 +2187,8 @@ const (
 	AutomationRunRespondedBareID = 933537
 	// AutomationRunRespondedBranchID is from fixtures/automation_runs.
 	AutomationRunRespondedBranchID = 933535
+	// AutomationRunRespondedKeptID is from fixtures/automation_runs.
+	AutomationRunRespondedKeptID = 1100030
 	// AutomationRunRespondedMailAtOnceID is from fixtures/automation_runs.
 	AutomationRunRespondedMailAtOnceID = 933534
 	// AutomationRunRespondedMailID is from fixtures/automation_runs.
@@ -2973,6 +3001,12 @@ const (
 	BroadcastBcRelayHeldName = "BcRelay held"
 	// BroadcastBcRelayHeldSubject is from fixtures/broadcasts.
 	BroadcastBcRelayHeldSubject = "Hello from BcRelay"
+	// BroadcastBcRelayLoweredID is from fixtures/broadcasts.
+	BroadcastBcRelayLoweredID = 1100000
+	// BroadcastBcRelayLoweredName is from fixtures/broadcasts.
+	BroadcastBcRelayLoweredName = "BcRelay lowered"
+	// BroadcastBcRelayLoweredSubject is from fixtures/broadcasts.
+	BroadcastBcRelayLoweredSubject = "Hello from BcRelay"
 	// BroadcastBcRelayMailgunID is from fixtures/broadcasts.
 	BroadcastBcRelayMailgunID = 920104
 	// BroadcastBcRelayMailgunName is from fixtures/broadcasts.
@@ -3631,6 +3665,10 @@ const (
 	BroadcastLacunaTelegramLongCaptionID = 7914
 	// BroadcastLacunaTelegramLongCaptionName is from fixtures/broadcasts.
 	BroadcastLacunaTelegramLongCaptionName = "Lacuna Telegram long caption"
+	// BroadcastLacunaTelegramLostID is from fixtures/broadcasts.
+	BroadcastLacunaTelegramLostID = 1100080
+	// BroadcastLacunaTelegramLostName is from fixtures/broadcasts.
+	BroadcastLacunaTelegramLostName = "Lacuna Telegram lost Binding"
 	// BroadcastLacunaTelegramNoPreviewID is from fixtures/broadcasts.
 	BroadcastLacunaTelegramNoPreviewID = 7913
 	// BroadcastLacunaTelegramNoPreviewName is from fixtures/broadcasts.
@@ -4853,6 +4891,10 @@ const (
 	ContactBcThrottleLiamEmail = "liam@bcthrottle.example.com"
 	// ContactBcThrottleLiamID is from fixtures/contacts.
 	ContactBcThrottleLiamID = 920203
+	// ContactBcThrottleSuppressedEmail is from fixtures/contacts.
+	ContactBcThrottleSuppressedEmail = "dina@bcthrottle.example.com"
+	// ContactBcThrottleSuppressedID is from fixtures/contacts.
+	ContactBcThrottleSuppressedID = 1100000
 	// ContactBcWindowBkkAdaID is from fixtures/contacts.
 	ContactBcWindowBkkAdaID = 920621
 	// ContactBcWindowBkkAdaPhone is from fixtures/contacts.
@@ -5451,6 +5493,10 @@ const (
 	ContactJcTrackVipDeniedEmail = "vic@jctrack.example"
 	// ContactJcTrackVipDeniedID is from fixtures/contacts.
 	ContactJcTrackVipDeniedID = 928206
+	// ContactJcTrackWithdrawnEmail is from fixtures/contacts.
+	ContactJcTrackWithdrawnEmail = "withdrawn@jctrack.example"
+	// ContactJcTrackWithdrawnID is from fixtures/contacts.
+	ContactJcTrackWithdrawnID = 1100050
 	// ContactJcWindowAdaEmail is from fixtures/contacts.
 	ContactJcWindowAdaEmail = "ada@jcwindow.example.com"
 	// ContactJcWindowAdaID is from fixtures/contacts.
@@ -5941,6 +5987,10 @@ const (
 	ContactOrScenariosJonEmail = "jon@orscenarios.example.com"
 	// ContactOrScenariosJonID is from fixtures/contacts.
 	ContactOrScenariosJonID = 938219
+	// ContactOrScenariosKeyedHolderEmail is from fixtures/contacts.
+	ContactOrScenariosKeyedHolderEmail = "keyed-holder@orscenarios.example.com"
+	// ContactOrScenariosKeyedHolderID is from fixtures/contacts.
+	ContactOrScenariosKeyedHolderID = 1100020
 	// ContactOrScenariosLiamEmail is from fixtures/contacts.
 	ContactOrScenariosLiamEmail = "liam@orscenarios.example.com"
 	// ContactOrScenariosLiamID is from fixtures/contacts.
@@ -5953,6 +6003,10 @@ const (
 	ContactOrScenariosRespondedBranchEmail = "respondedbranch@orscenarios.example.com"
 	// ContactOrScenariosRespondedBranchID is from fixtures/contacts.
 	ContactOrScenariosRespondedBranchID = 933530
+	// ContactOrScenariosRespondedKeptEmail is from fixtures/contacts.
+	ContactOrScenariosRespondedKeptEmail = "respondedkept@orscenarios.example.com"
+	// ContactOrScenariosRespondedKeptID is from fixtures/contacts.
+	ContactOrScenariosRespondedKeptID = 1100030
 	// ContactOrScenariosRespondedMailAtOnceEmail is from fixtures/contacts.
 	ContactOrScenariosRespondedMailAtOnceEmail = "respondedmailatonce@orscenarios.example.com"
 	// ContactOrScenariosRespondedMailAtOnceID is from fixtures/contacts.
@@ -9413,6 +9467,14 @@ const (
 	IntegrationBcRelayFastName = "BcRelay 100 per second, 4 by the provider"
 	// IntegrationBcRelayFastProvider is from fixtures/integrations.
 	IntegrationBcRelayFastProvider = "smtp"
+	// IntegrationBcRelayLoweredID is from fixtures/integrations.
+	IntegrationBcRelayLoweredID = 1100000
+	// IntegrationBcRelayLoweredIngestKey is from fixtures/integrations.
+	IntegrationBcRelayLoweredIngestKey = "omik_test_integrationbcrelaylowered"
+	// IntegrationBcRelayLoweredName is from fixtures/integrations.
+	IntegrationBcRelayLoweredName = "BcRelay lowered to 1 per second"
+	// IntegrationBcRelayLoweredProvider is from fixtures/integrations.
+	IntegrationBcRelayLoweredProvider = "smtp"
 	// IntegrationBcRelayMailgunID is from fixtures/integrations.
 	IntegrationBcRelayMailgunID = 920001
 	// IntegrationBcRelayMailgunIngestKey is from fixtures/integrations.
@@ -12505,6 +12567,10 @@ const (
 	OutboundMessageJcCapTess3Destination = "+14155550930"
 	// OutboundMessageJcCapTess3ID is from fixtures/outbound_messages.
 	OutboundMessageJcCapTess3ID = 928232
+	// OutboundMessageJcTrackWithdrawnDestination is from fixtures/outbound_messages.
+	OutboundMessageJcTrackWithdrawnDestination = "withdrawn@jctrack.example"
+	// OutboundMessageJcTrackWithdrawnID is from fixtures/outbound_messages.
+	OutboundMessageJcTrackWithdrawnID = 1100050
 	// OutboundMessageJcWindowBea1Destination is from fixtures/outbound_messages.
 	OutboundMessageJcWindowBea1Destination = "+16175559831"
 	// OutboundMessageJcWindowBea1ID is from fixtures/outbound_messages.
@@ -14999,6 +15065,8 @@ const (
 	SkippedEntryGlobexID = 900
 	// SkippedEntryOldID is from fixtures/automation_skipped_entries.
 	SkippedEntryOldID = 3
+	// SkippedEntryOrDatedDecidedLocalID is from fixtures/automation_skipped_entries.
+	SkippedEntryOrDatedDecidedLocalID = 1100010
 	// SkippedEntryWelcomeEmmaID is from fixtures/automation_skipped_entries.
 	SkippedEntryWelcomeEmmaID = 2
 	// SkippedEntryWelcomeLiamID is from fixtures/automation_skipped_entries.
@@ -15433,6 +15501,10 @@ const (
 	StuckID = 910610
 	// StuckName is from fixtures/workspaces.
 	StuckName = "Stuck"
+	// SuppressionBcThrottleSuppressedDestination is from fixtures/suppressions.
+	SuppressionBcThrottleSuppressedDestination = "dina@bcthrottle.example.com"
+	// SuppressionBcThrottleSuppressedID is from fixtures/suppressions.
+	SuppressionBcThrottleSuppressedID = 1100000
 	// SuppressionCeilingAliceDestination is from fixtures/suppressions.
 	SuppressionCeilingAliceDestination = "alice@capped.example.com"
 	// SuppressionCeilingAliceID is from fixtures/suppressions.
@@ -16623,6 +16695,10 @@ const (
 	UnroutedOwnerName = "Unrouted owner"
 	// UnroutedOwnerPassword is from fixtures/users.
 	UnroutedOwnerPassword = "password"
+	// UnsubscribeAcmeErasedStopperDestination is from fixtures/unsubscribes.
+	UnsubscribeAcmeErasedStopperDestination = "44342ee2bb9ed24047e1d45447a2482ba113f3fa5384d311c7bc842b1335161e"
+	// UnsubscribeAcmeErasedStopperID is from fixtures/unsubscribes.
+	UnsubscribeAcmeErasedStopperID = 1100110
 	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.

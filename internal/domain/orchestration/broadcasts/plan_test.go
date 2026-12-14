@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -454,42 +453,34 @@ func TestStalePlanLeavesTheHoldReasonAlone(t *testing.T) {
 }
 
 // Pacing only decides when a send runs: an unsubscribe or Suppression that lands after
-// planning is honoured when the send runs, and the recipient is skipped, never mailed.
+// planning is honoured when the send runs, and the recipient is skipped, never mailed. Dina's
+// recipient is planned and pending in BcThrottle's sending Broadcast, with a Suppression standing.
 func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
-	d := newDeliveryOf(t, time.Now, fixtures.BcThrottleID, fixtures.BroadcastBcThrottleDraftID) // Throttle's default is limited to 1 per second
-	_, err := d.run(fixtures.BroadcastBcThrottleDraftID)
-	require.NoError(t, err)
-
-	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactBcThrottleAliceID)
-	// test writes: the Suppression lands after the plan wrote Alice's Recipient and before her send, the race this test
-	// checks; a fixture Suppression would keep her out of the plan altogether.
-	err = d.s.Suppression().Create().SetChannel(channels.Email).SetDestination(alice.Email.String()).SetReason(suppression.ReasonManual).Exec(d.t.Context())
-	require.NoError(t, err)
+	d := newDeliveryOf(t, time.Now, fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSendingID) // Throttle's default is limited to 1 per second
+	dina := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactBcThrottleSuppressedID)
 	rec := d.env.Unscoped.BroadcastRecipient.Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastBcThrottleDraftID), broadcastrecipient.ContactID(alice.ID)).OnlyX(d.t.Context())
+		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastBcThrottleSendingID), broadcastrecipient.ContactID(dina.ID)).OnlyX(d.t.Context())
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, rec.ID))
 
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(rec.ID).DeliveryState)
 	for _, m := range d.box.sent {
-		assert.NotEqual(t, alice.Email.String(), m.To)
+		assert.NotEqual(t, dina.Email.String(), m.To)
 	}
 }
 
 // Lowering the limit after a Broadcast was planned takes effect through Deferral: the sends
 // already planned are deferred instead of exceeding the new ceiling. The token bucket reads
-// Outbound send's clock, which stands still between the sends.
+// Outbound send's clock, which stands still between the sends. Lowered's Integration is
+// limited to 1 per second, and its three recipients are pending and due.
 func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
-	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftID)
-	sched, err := d.run(fixtures.BroadcastBcRelayDraftID) // planned unlimited: every send due now
-	require.NoError(t, err)
-	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
-	// test writes: the limit is lowered after the plan, before the sends, the change this test checks.
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationBcRelayDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayLoweredID)
+	ids := slices.Sorted(slices.Values(d.recipientIDs(fixtures.BroadcastBcRelayLoweredID)))
+	require.Equal(t, []int64{1100001, 1100002, 1100003}, ids, "the fixture's three recipients")
 
-	results := make([]error, len(sched.sends))
-	for i, send := range sched.sends {
-		results[i] = d.del.SendRecipient(d.t.Context(), d.s, send.RecipientID)
+	results := make([]error, len(ids))
+	for i, id := range ids {
+		results[i] = d.del.SendRecipient(d.t.Context(), d.s, id)
 	}
 
 	require.NoError(t, results[0], "the first takes the second's one token")
@@ -497,10 +488,10 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 		var de *broadcasts.DeferredError
 		require.ErrorAs(t, err, &de)
 	}
-	first := d.env.Unscoped.Contact.GetX(d.t.Context(), d.recipientRow(sched.sends[0].RecipientID).ContactID)
+	first := d.env.Unscoped.Contact.GetX(d.t.Context(), d.recipientRow(ids[0]).ContactID)
 	sentTo := d.box.recipients()
 	assert.Equal(t, []string{first.Email.String()}, sentTo, "one second's worth went out")
-	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).HoldReason
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayLoweredID).HoldReason
 	assert.Nil(t, hold, "busy is not a hold")
 }
 

@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -101,7 +100,7 @@ func TestATelegramBroadcastFreezesOnlyBoundContactsAndSendsOncePerBinding(t *tes
 	assert.Zero(t, figures.Pending)
 }
 
-func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipped(t *testing.T) {
+func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozen(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	env.LacunaTelegram(t)
@@ -110,10 +109,6 @@ func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipp
 
 	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
-	// Ben's only Binding is gone between the freeze and the send.
-	// test writes: the Binding going between the freeze and the send is the change under test: the recipient was frozen with it, and the
-	// send finds it gone and skips the Contact. No fixture holds a frozen recipient whose Binding is missing, since the freeze reads the Bindings.
-	env.Unscoped.Binding.Delete().Where(binding.Destination(benChat)).ExecX(ctx)
 	for _, rid := range ids {
 		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 	}
@@ -121,12 +116,29 @@ func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipp
 	frozen := recipientContacts(t, env, ids)
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
 		frozen, "Sid stopped, so he is not a recipient; Tia, Ben, Eve and Fay are")
-	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, eveChat, fayChat}, chatsSentTo(env))
+	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, chatsSentTo(env))
+	figures := figuresOf(t, env, id)
+	assert.Equal(t, broadcasts.Stats{Recipients: 4, Sent: 4}, figures)
+}
+
+// A recipient whose Binding on the Broadcast's bot is gone by the send is skipped: Cal, on the other
+// bot, is a pending recipient of Lost with no Binding on its bot.
+func TestATelegramBroadcastRecipientWithALostBindingIsSkipped(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	env.LacunaTelegram(t)
+	id := int64(fixtures.BroadcastLacunaTelegramLostID)
+	mod := testhelper.Module[*outboundmessages.Module](env)
+	rid := env.RecipientOf(ctx, id, fixtures.ContactLacunaOtherBotID)
+
+	require.NoError(t, deliverRecipient(ctx, env, mod, rid))
+
+	assert.Empty(t, chatsSentTo(env))
 	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(ctx)
-	assert.Equal(t, int64(fixtures.ContactLacunaBenID), lo.FromPtr(skipped.ContactID))
+	assert.Equal(t, int64(fixtures.ContactLacunaOtherBotID), lo.FromPtr(skipped.ContactID))
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	figures := figuresOf(t, env, id)
-	assert.Equal(t, broadcasts.Stats{Recipients: 4, Sent: 3, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.NoDestination: 1}}, figures)
+	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.NoDestination: 1}}, figures)
 }
 
 // Lacuna's Segment Chatham holds Ben, Eve and Fay, each in one chat of the bot.

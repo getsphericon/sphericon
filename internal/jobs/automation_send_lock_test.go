@@ -16,7 +16,7 @@ import (
 
 // An Event a write through an Agent connection without mcp:send published ends an Enrollment, and the
 // automation.exited that ending publishes carries the mark: it enrolls no one in an Automation
-// triggered by it, which an unmarked exit does (ADR 0132). Fixtures: the exit probe, which
+// triggered by it, which an unmarked exit does (ADR 0132). Fixtures: the exit probe, Bob's Enrollment in which
 // jb_exit_probe_end exits, and the Automation that starts on its exit alone.
 func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) {
 	for name, c := range map[string]struct {
@@ -38,7 +38,7 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 				require.NoError(t, steps.OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: ev}))
 			}
 
-			on(triggerOf(t, env, fixtures.AutomationJbExitProbeID), false)
+			// Bob's Enrollment in the probe is active in the fixtures.
 			on("jb_exit_probe_end", c.sendLocked)
 			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 			exited, err := env.Unscoped.AutomationRun.Query().

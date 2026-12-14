@@ -158,3 +158,15 @@
   automation_id: 985000
   contact_id: 985000
   workspace_id: 985000
+# OrDatedDecided: the 2028 occurrence of ContactOrDatedLocal, skipped while the 2027 Enrollment ran (occurrences_test.go).
+- {
+    id: 1100010, # fixture: SkippedEntryOrDatedDecidedLocal
+    automation_id: 1100010,
+    contact_id: 938002,
+    workspace_id: 938001,
+    occurrence: 2028,
+    reason: active_enrollment,
+    occurred_at: '2028-03-14 10:00:00+00',
+    created_at: '2028-03-14 10:05:00+00',
+    updated_at: '2028-03-14 10:05:00+00',
+  }

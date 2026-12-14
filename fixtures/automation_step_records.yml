@@ -1968,3 +1968,56 @@
   reached_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# OrScenariosRespondedKept: the HTTP step's record keeping the answer (202, a code) and the wait's open one
+# (internal/domain/orchestration/automations http_response_test.go).
+- id: 1100030
+  run_id: 1100030
+  workspace_id: 938200
+  step_id: 'd21309fc-794d-4250-af37-1a463148ac73'
+  reached_at: '{{hoursAgo 2}}'
+  left_at: '{{hoursAgo 2}}'
+  outcome: done
+  http_status: 202
+  http_body: '{"code":"X1"}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 1100031
+  run_id: 1100030
+  workspace_id: 938200
+  step_id: '746c9722-037f-44cd-acf8-fa2318d5e9ed'
+  reached_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# JcClick: the open record of the wait Uma's Enrollment in AutomationOuroborosOnClick stands on (internal/jobs automation_cycle_test.go).
+- id: 1100040
+  run_id: 1100040
+  workspace_id: 928104
+  step_id: 'ff98b46d-d5c6-433b-bd2c-7fbbddbbcf11'
+  reached_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+# JcTrackWithdrawn: Wanda's record of the email, done, and the open one of the Branch she stands on (internal/jobs automation_step_message_test.go).
+- id: 1100050
+  run_id: 1100050
+  workspace_id: 928200
+  step_id: '70f6c9f6-dac5-439d-a0ec-e3b496b51357'
+  reached_at: '{{hoursAgo 5}}'
+  left_at: '{{hoursAgo 3}}'
+  outcome: done
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 1100051
+  run_id: 1100050
+  workspace_id: 928200
+  step_id: '20292699-c83e-41f5-a92c-58fadaefb19f'
+  reached_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+# Bob's open record of the wait his Enrollment in AutomationJbExitProbe stands on (internal/jobs automation_send_lock_test.go).
+- id: 1100070
+  run_id: 1100070
+  workspace_id: 1
+  step_id: '7f1c2d3e-4a5b-5c6d-8e7f-915130000002'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

@@ -45,5 +45,6 @@ func standingOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, 
 func queueTimeout(t *testing.T, env *testhelper.TestEnv, run *ent.AutomationRun, record *ent.AutomationStepRecord) {
 	t.Helper()
 	require.NotNil(t, record.DueAt, "the Wait for event's record holds its deadline")
+	// test writes: the queued job is the timeout the Enrollment's arrival at the Wait would have queued: no fixture holds a job in the queue
 	env.EnqueueScheduledJob(t, automations.RunStepArgs{WorkspaceID: run.WorkspaceID, RunID: run.ID, StepID: record.StepID}, *record.DueAt)
 }

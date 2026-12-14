@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/dnstest"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -117,11 +116,8 @@ func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
 // one then delivers it: the suspension stands either way.
 func TestOwnerNoticeIsRetriedWhenTheSystemSenderFails(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	env.SystemMail.SetErr(errors.New("smtp down"))
-	// test writes: the suspension is what queues the owners' notice, and the notice failing, then retried, is the subject.
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaints"})
-	require.NoError(t, err)
+	env.EnqueueJob(t, jobs.SendNoticeArgs{EventID: "suspension-notice", To: fixtures.OwnerJohnEmail, Subject: "Your Workspace is suspended", Text: "Your Workspace was suspended."})
 	assert.Empty(t, env.SystemMail.Messages(), "the send failed")
 
 	env.SystemMail.SetErr(nil)

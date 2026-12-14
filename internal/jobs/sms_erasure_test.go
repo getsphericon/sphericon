@@ -118,9 +118,9 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	require.Equal(t, http.StatusFound, clicked.Code)
 	textIn(t, env, account, "SM0301", number, "Thanks, my card is 4111")
 	textIn(t, env, account, "SM0302", number, "STOP")
-	// test writes: the manual Suppression of the number is the state the Erasure must keep by the hash, and the person's texts, clicks
-	// and STOP above are played through the production paths first: a Suppression standing before them would refuse every send of
-	// the story, so no fixture can hold it beside the history the Erasure erases.
+	// test writes: the manual Suppression of the number is the state the Erasure must keep by the hash. It lands after the person's texts,
+	// clicks and STOP above, which are played through the production paths this test erases (events, messages, tracked links, short
+	// links); one standing before them would refuse every send of that story.
 	err := s.Suppression().Create().SetChannel(channels.SMS).SetDestination(number).SetReason(entsuppression.ReasonManual).Exec(ctx)
 	require.NoError(t, err)
 	kinds := []string{systemevent.SmsClicked, systemevent.SmsDelivered, systemevent.SmsSent, systemevent.SmsUnsubscribed}
@@ -203,18 +203,14 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 }
 
 // The time an erased person stopped is kept by the number's hash, as their opt-out is (ADR 0154):
-// a START that occurred before that stop, delivered after the Erasure, lifts nothing.
+// a START that occurred before that stop, delivered after the Erasure, lifts nothing. The fixtures
+// hold what the Erasure leaves of a person who only stopped (UnsubscribeAcmeErasedStopper and its stamp).
 func TestAStartOlderThanAnErasedPersonsStopLiftsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	number := fixtures.ContactTexterPhone
+	const number = "+14155559160" // the number the fixtures hold by its hash
 	stopped := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStopObserved{
-		WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
-	}))
-
-	eraseContact(t, env, fixtures.ContactTexterID)
 
 	assertNothingNames(t, env, number)
 	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStartObserved{

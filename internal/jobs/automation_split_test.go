@@ -154,8 +154,8 @@ func (c *datedSplit) publish(d datetrigger.Date, steps ...automationstep.Step) i
 	dated := c.env.DB.Scoped(fixtures.JeDatedID)
 	m := testhelper.Module[*automations.Module](c.env)
 	root := automationstep.Root(steps...)
-	// test writes: the moment a date-triggered Automation is published decides which occurrences it enrolls for (ADR 0126), and the tests
-	// publish at the clock's now, one of them a twin after the first Enrollments: the publication is the operation under test.
+	// test writes: the moment a date-triggered Automation is published decides which occurrences it enrolls for (ADR 0126), and the one test
+	// that calls this publishes a twin after the first Enrollments: the publication is the operation under test.
 	created, err := m.Create(ctx, dated, automations.CreateInput{Name: "Birthday split", Trigger: automations.DateTrigger{Date: d}, Steps: &root})
 	require.NoError(c.t, err)
 	// test writes: publishing a date-triggered Automation at the clock's now is the operation under test: its moment decides which occurrences it enrolls for (ADR 0126)
@@ -195,7 +195,7 @@ func yearlyBirthday() datetrigger.Date {
 // ordinal 1, and its draw for the same year lands on the same path.
 func TestASplitInADateTriggeredAutomationDrawsAgainEachYear(t *testing.T) {
 	c := newDatedSplit(t, time.Date(2030, time.March, 1, 12, 0, 0, 0, time.UTC))
-	auto := c.publish(yearlyBirthday(), fiftyFifty())
+	auto := int64(fixtures.AutomationJeDatedYearlySplitID) // live since 1 March 2030
 	c.tickAt(time.Date(2030, time.March, 14, 10, 1, 0, 0, time.UTC))
 	c.clock.Set(time.Date(2030, time.June, 1, 12, 0, 0, 0, time.UTC))
 	twin := c.publish(yearlyBirthday(), fiftyFifty())
