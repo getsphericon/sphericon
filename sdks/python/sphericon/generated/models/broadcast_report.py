@@ -76,6 +76,8 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
     skipped_by_reason: Optional[list[SkippedReasonCount]] = None
     # Recipients skipped at send time (no destination any more, unsubscribed or suppressed after planning)
     skipped_count: Optional[int] = None
+    # Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+    unconfirmed_count: Optional[int] = None
     # Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
     undelivered_count: Optional[BroadcastReport_undeliveredCount] = None
     # Recipients that unsubscribed via this broadcast
@@ -156,6 +158,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
             "singleZoneCount": lambda n : setattr(self, 'single_zone_count', n.get_object_value(BroadcastReport_singleZoneCount)),
             "skippedByReason": lambda n : setattr(self, 'skipped_by_reason', n.get_collection_of_object_values(SkippedReasonCount)),
             "skippedCount": lambda n : setattr(self, 'skipped_count', n.get_int_value()),
+            "unconfirmedCount": lambda n : setattr(self, 'unconfirmed_count', n.get_int_value()),
             "undeliveredCount": lambda n : setattr(self, 'undelivered_count', n.get_object_value(BroadcastReport_undeliveredCount)),
             "unsubscribedCount": lambda n : setattr(self, 'unsubscribed_count', n.get_int_value()),
             "untrackedCount": lambda n : setattr(self, 'untracked_count', n.get_int_value()),
@@ -193,6 +196,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("singleZoneCount", self.single_zone_count)
         writer.write_collection_of_object_values("skippedByReason", self.skipped_by_reason)
         writer.write_int_value("skippedCount", self.skipped_count)
+        writer.write_int_value("unconfirmedCount", self.unconfirmed_count)
         writer.write_object_value("undeliveredCount", self.undelivered_count)
         writer.write_int_value("unsubscribedCount", self.unsubscribed_count)
         writer.write_int_value("untrackedCount", self.untracked_count)

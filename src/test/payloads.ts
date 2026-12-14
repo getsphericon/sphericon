@@ -508,6 +508,7 @@ export const SUMMARY_FIGURES: BroadcastFigures = {
   skippedByReason: [],
   waitingByCause: [],
   failedCount: 0,
+  unconfirmedCount: 0,
   pendingCount: 0,
   cancelledCount: 0,
   clickedCount: 0,

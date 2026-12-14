@@ -528,9 +528,10 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 		return m.requeue(ctx, s, run.ID, at.step, now.Add(retry.After))
 	}
 	switch res.Outcome {
-	case outboundmessages.Sent:
+	case outboundmessages.Sent, outboundmessages.Unconfirmed:
 		// A crash between the send and this move replays the recorded Sent on retry, so the
-		// step never sends twice.
+		// step never sends twice. An Unconfirmed message (ADR 0245) is final and never resent: the
+		// sequence goes on to its next step as after a sent one.
 		return m.advance(ctx, s, run.ID, at, stepMove{})
 	case outboundmessages.Skipped:
 		// No Destination on the step's Channel, an opt-out from the Channel or from this

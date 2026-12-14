@@ -136,6 +136,7 @@ class BroadcastFigures implements AdditionalDataHolder, BackedModel, Parsable
             'sentCount' => fn(ParseNode $n) => $o->setSentCount($n->getIntegerValue()),
             'skippedByReason' => fn(ParseNode $n) => $o->setSkippedByReason($n->getCollectionOfObjectValues([SkippedReasonCount::class, 'createFromDiscriminatorValue'])),
             'skippedCount' => fn(ParseNode $n) => $o->setSkippedCount($n->getIntegerValue()),
+            'unconfirmedCount' => fn(ParseNode $n) => $o->setUnconfirmedCount($n->getIntegerValue()),
             'unsubscribedCount' => fn(ParseNode $n) => $o->setUnsubscribedCount($n->getIntegerValue()),
             'unsubscribeRate' => fn(ParseNode $n) => $o->setUnsubscribeRate($n->getFloatValue()),
             'untrackedCount' => fn(ParseNode $n) => $o->setUntrackedCount($n->getIntegerValue()),
@@ -206,6 +207,18 @@ class BroadcastFigures implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @return int|null
+    */
+    public function getUnconfirmedCount(): ?int {
+        $val = $this->getBackingStore()->get('unconfirmedCount');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'unconfirmedCount'");
+    }
+
+    /**
      * Gets the unsubscribedCount property value. Recipients that unsubscribed via this broadcast
      * @return int|null
     */
@@ -270,6 +283,7 @@ class BroadcastFigures implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('sentCount', $this->getSentCount());
         $writer->writeCollectionOfObjectValues('skippedByReason', $this->getSkippedByReason());
         $writer->writeIntegerValue('skippedCount', $this->getSkippedCount());
+        $writer->writeIntegerValue('unconfirmedCount', $this->getUnconfirmedCount());
         $writer->writeIntegerValue('unsubscribedCount', $this->getUnsubscribedCount());
         $writer->writeFloatValue('unsubscribeRate', $this->getUnsubscribeRate());
         $writer->writeIntegerValue('untrackedCount', $this->getUntrackedCount());
@@ -371,6 +385,14 @@ class BroadcastFigures implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSkippedCount(?int $value): void {
         $this->getBackingStore()->set('skippedCount', $value);
+    }
+
+    /**
+     * Sets the unconfirmedCount property value. Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+     * @param int|null $value Value to set for the unconfirmedCount property.
+    */
+    public function setUnconfirmedCount(?int $value): void {
+        $this->getBackingStore()->set('unconfirmedCount', $value);
     }
 
     /**

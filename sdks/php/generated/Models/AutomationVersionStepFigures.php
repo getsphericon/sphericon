@@ -72,6 +72,7 @@ class AutomationVersionStepFigures implements AdditionalDataHolder, BackedModel,
             'skipped' => fn(ParseNode $n) => $o->setSkipped($n->getIntegerValue()),
             'skippedByReason' => fn(ParseNode $n) => $o->setSkippedByReason($n->getCollectionOfObjectValues([SkippedReasonCount::class, 'createFromDiscriminatorValue'])),
             'stepId' => fn(ParseNode $n) => $o->setStepId($n->getStringValue()),
+            'unconfirmed' => fn(ParseNode $n) => $o->setUnconfirmed($n->getIntegerValue()),
             'version' => fn(ParseNode $n) => $o->setVersion($n->getIntegerValue()),
             'waitingByCause' => fn(ParseNode $n) => $o->setWaitingByCause($n->getCollectionOfObjectValues([DeferralCauseCount::class, 'createFromDiscriminatorValue'])),
         ];
@@ -152,6 +153,18 @@ class AutomationVersionStepFigures implements AdditionalDataHolder, BackedModel,
     }
 
     /**
+     * Gets the unconfirmed property value. Messages handed to the provider whose answer never came, as in AutomationStepFigures
+     * @return int|null
+    */
+    public function getUnconfirmed(): ?int {
+        $val = $this->getBackingStore()->get('unconfirmed');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'unconfirmed'");
+    }
+
+    /**
      * Gets the version property value. The version's number
      * @return int|null
     */
@@ -188,6 +201,7 @@ class AutomationVersionStepFigures implements AdditionalDataHolder, BackedModel,
         $writer->writeIntegerValue('skipped', $this->getSkipped());
         $writer->writeCollectionOfObjectValues('skippedByReason', $this->getSkippedByReason());
         $writer->writeStringValue('stepId', $this->getStepId());
+        $writer->writeIntegerValue('unconfirmed', $this->getUnconfirmed());
         $writer->writeIntegerValue('version', $this->getVersion());
         $writer->writeCollectionOfObjectValues('waitingByCause', $this->getWaitingByCause());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -255,6 +269,14 @@ class AutomationVersionStepFigures implements AdditionalDataHolder, BackedModel,
     */
     public function setStepId(?string $value): void {
         $this->getBackingStore()->set('stepId', $value);
+    }
+
+    /**
+     * Sets the unconfirmed property value. Messages handed to the provider whose answer never came, as in AutomationStepFigures
+     * @param int|null $value Value to set for the unconfirmed property.
+    */
+    public function setUnconfirmed(?int $value): void {
+        $this->getBackingStore()->set('unconfirmed', $value);
     }
 
     /**

@@ -1022,6 +1022,11 @@ export type AutomationStepFigures = {
    */
   sent: number;
   /**
+   * Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
+   * enrollment moved on to the next step as after a sent one. Not in `sent`
+   */
+  unconfirmed: number;
+  /**
    * Messages skipped: the contact had no address on the step's Channel, had opted out of it, or
    * was suppressed. The enrollment moved on to the next step.
    */
@@ -1172,6 +1177,10 @@ export type AutomationVersionStepFigures = {
    * Messages the provider accepted
    */
   sent: number;
+  /**
+   * Messages handed to the provider whose answer never came, as in AutomationStepFigures
+   */
+  unconfirmed: number;
   /**
    * Messages skipped, as in AutomationStepFigures
    */
@@ -1768,6 +1777,10 @@ export type BroadcastFigures = {
    * Messages that failed to send
    */
   failedCount: number;
+  /**
+   * Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+   */
+  unconfirmedCount: number;
   /**
    * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
    */
@@ -8820,6 +8833,10 @@ export type SiteAnalyticsEmailPeriod = {
    */
   sent: number;
   /**
+   * Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again
+   */
+  unconfirmed: number;
+  /**
    * The emails sent, by surface
    */
   surfaces: SiteAnalyticsSurfaces;
@@ -9168,6 +9185,10 @@ export type SiteAnalyticsSmsPeriod = {
    */
   sent: number;
   /**
+   * Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again
+   */
+  unconfirmed: number;
+  /**
    * The texts sent, by surface
    */
   surfaces: SiteAnalyticsSurfaces;
@@ -9311,6 +9332,10 @@ export type SiteAnalyticsTelegramPeriod = {
    * Telegram messages sent in the period, through every surface
    */
   sent: number;
+  /**
+   * Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again
+   */
+  unconfirmed: number;
   /**
    * The messages sent, by surface
    */
@@ -9797,6 +9822,10 @@ export type SiteBroadcastFigures = {
    * Messages that failed to send
    */
   failedCount: number;
+  /**
+   * Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+   */
+  unconfirmedCount: number;
   /**
    * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
    */
@@ -11527,6 +11556,10 @@ export type SiteEmailBroadcastFigures = {
    * Messages that failed to send
    */
   failedCount: number;
+  /**
+   * Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+   */
+  unconfirmedCount: number;
   /**
    * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
    */
@@ -14987,6 +15020,10 @@ export type SiteSmsBroadcastFigures = {
    */
   failedCount: number;
   /**
+   * Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+   */
+  unconfirmedCount: number;
+  /**
    * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
    */
   pendingCount: number;
@@ -15340,6 +15377,10 @@ export type SiteTelegramBroadcastFigures = {
    */
   failedCount: number;
   /**
+   * Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`
+   */
+  unconfirmedCount: number;
+  /**
    * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
    */
   pendingCount: number;
@@ -15560,7 +15601,8 @@ export const SiteTransactionalEmailDeliveryState = {
   PENDING: 'pending',
   SENT: 'sent',
   SUPPRESSED: 'suppressed',
-  FAILED: 'failed'
+  FAILED: 'failed',
+  UNCONFIRMED: 'unconfirmed'
 } as const;
 
 /**

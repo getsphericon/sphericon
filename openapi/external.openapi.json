@@ -17539,6 +17539,7 @@
         "required": [
           "stepId",
           "sent",
+          "unconfirmed",
           "skipped",
           "skippedByReason",
           "waitingByCause",
@@ -17554,6 +17555,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the\nenrollment moved on to the next step as after a sent one. Not in `sent`"
           },
           "skipped": {
             "type": "integer",
@@ -17749,6 +17755,7 @@
           "version",
           "stepId",
           "sent",
+          "unconfirmed",
           "skipped",
           "skippedByReason",
           "waitingByCause",
@@ -17769,6 +17776,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came, as in AutomationStepFigures"
           },
           "skipped": {
             "type": "integer",
@@ -18516,6 +18528,7 @@
           "skippedByReason",
           "waitingByCause",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "clickedCount",
@@ -18559,6 +18572,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -18784,6 +18802,7 @@
                     }
                   ],
                   "failedCount": 0,
+                  "unconfirmedCount": 0,
                   "pendingCount": 0,
                   "cancelledCount": 0,
                   "clickedCount": 140,
@@ -18811,6 +18830,7 @@
           "waitingByCause",
           "singleZoneCount",
           "failedCount",
+          "unconfirmedCount",
           "pendingCount",
           "cancelledCount",
           "openedCount",
@@ -18890,6 +18910,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
           },
           "pendingCount": {
             "type": "integer",
@@ -19107,6 +19132,7 @@
             ],
             "singleZoneCount": null,
             "failedCount": 0,
+            "unconfirmedCount": 0,
             "pendingCount": 0,
             "cancelledCount": 0,
             "openedCount": {
@@ -19465,6 +19491,7 @@
                 }
               ],
               "failedCount": 0,
+              "unconfirmedCount": 0,
               "pendingCount": 0,
               "cancelledCount": 0,
               "clickedCount": 140,
@@ -29303,7 +29330,7 @@
       },
       "MessageDeliveryState": {
         "type": "string",
-        "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed"],
+        "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed", "unconfirmed"],
         "description": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
       },
       "MessageEngagement": {

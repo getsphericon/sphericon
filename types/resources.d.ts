@@ -3891,7 +3891,8 @@ export default interface Resources {
         "failed": "Failed",
         "pending": "Pending",
         "sent": "Sent",
-        "suppressed": "Suppressed"
+        "suppressed": "Suppressed",
+        "unconfirmed": "transactionalEmails.status.unconfirmed"
       },
       "statusLabel": "Status",
       "title": "Transactional emails"

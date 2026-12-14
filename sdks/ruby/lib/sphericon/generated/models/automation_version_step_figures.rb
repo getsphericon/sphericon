@@ -77,6 +77,15 @@ module Sphericon
           @backing_store.set("stepId", value)
         end
 
+        # Messages handed to the provider whose answer never came, as in AutomationStepFigures
+        def unconfirmed
+          @backing_store.get("unconfirmed")
+        end
+
+        def unconfirmed=(value)
+          @backing_store.set("unconfirmed", value)
+        end
+
         # The version's number
         def version
           @backing_store.get("version")
@@ -121,6 +130,7 @@ module Sphericon
             "skipped" => ->(n) { @backing_store.set("skipped", n.get_number_value) },
             "skippedByReason" => ->(n) { @backing_store.set("skippedByReason", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SkippedReasonCount.create_from_discriminator_value(pn) })) },
             "stepId" => ->(n) { @backing_store.set("stepId", n.get_guid_value) },
+            "unconfirmed" => ->(n) { @backing_store.set("unconfirmed", n.get_number_value) },
             "version" => ->(n) { @backing_store.set("version", n.get_number_value) },
             "waitingByCause" => ->(n) { @backing_store.set("waitingByCause", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::DeferralCauseCount.create_from_discriminator_value(pn) })) }
           }
@@ -138,6 +148,7 @@ module Sphericon
           writer.write_number_value("skipped", @backing_store.get("skipped"))
           writer.write_collection_of_object_values("skippedByReason", @backing_store.get("skippedByReason"))
           writer.write_guid_value("stepId", @backing_store.get("stepId"))
+          writer.write_number_value("unconfirmed", @backing_store.get("unconfirmed"))
           writer.write_number_value("version", @backing_store.get("version"))
           writer.write_collection_of_object_values("waitingByCause", @backing_store.get("waitingByCause"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

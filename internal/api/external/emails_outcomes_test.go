@@ -1,17 +1,19 @@
 package external_test
 
 import (
-	"github.com/getsphericon/sphericon/ent/idempotencykey"
+	"fmt"
 	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -76,4 +78,24 @@ func TestAHeldSendsAnswerIsNotKeptUnderItsIdempotencyKey(t *testing.T) {
 	kept, err := env.Unscoped.IdempotencyKey.Query().Where(idempotencykey.Key("held-key-1")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, kept, "a Held answer frees the key")
+}
+
+// A send whose provider never answered is answered with the state it is in, `unconfirmed`: the
+// message may or may not have gone out, and the app never sends it again (ADR 0245).
+func TestExternalEmailsSendReturnsUnconfirmedWhenTheProviderNeverAnswered(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+	env.CustomerMail.SetErr(fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous))
+
+	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
+		TemplateId: entityIDString(fixtures.TemplateWelcomeID), Destination: "unanswered@example.com",
+	}, externalapi.EmailsSendParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateUnconfirmed, res.DeliveryState)
+	rec := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("unanswered@example.com")).OnlyX(ctx)
+	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, rec.DeliveryState)
+	assert.Empty(t, env.CustomerMail.Messages())
 }

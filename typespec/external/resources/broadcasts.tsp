@@ -322,6 +322,7 @@ union TestSendBroadcastInput {
   waitingByCause: EXAMPLE_WAITING_BY_CAUSE,
   singleZoneCount: null,
   failedCount: 0,
+  unconfirmedCount: 0,
   pendingCount: 0,
   cancelledCount: 0,
   openedCount: #{ value: 560, confidence: FigureConfidence.low },
@@ -382,6 +383,9 @@ model BroadcastReport {
 
   /** Messages that failed to send */
   failedCount: int32;
+
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: int32;
 
   /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
   pendingCount: int32;

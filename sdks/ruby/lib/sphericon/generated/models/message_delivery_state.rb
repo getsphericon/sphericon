@@ -10,7 +10,8 @@ module Sphericon
         Delivered: "delivered",
         Bounced: "bounced",
         Skipped: "skipped",
-        Failed: "failed"
+        Failed: "failed",
+        Unconfirmed: "unconfirmed"
       }.freeze
     end
   end

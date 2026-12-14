@@ -78,6 +78,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<Guid?>("stepId"); }
             set { BackingStore?.Set("stepId", value); }
         }
+        /// <summary>Messages handed to the provider whose answer never came (ADR 0245): never sent again, and theenrollment moved on to the next step as after a sent one. Not in `sent`</summary>
+        public int? Unconfirmed
+        {
+            get { return BackingStore?.Get<int?>("unconfirmed"); }
+            set { BackingStore?.Set("unconfirmed", value); }
+        }
         /// <summary>The active enrollments standing on the Step whose send waits now, by the cause of its latestDeferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -126,6 +132,7 @@ namespace Sphericon.Generated.Models
                 { "skipped", n => { Skipped = n.GetIntValue(); } },
                 { "skippedByReason", n => { SkippedByReason = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>(global::Sphericon.Generated.Models.SkippedReasonCount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "stepId", n => { StepId = n.GetGuidValue(); } },
+                { "unconfirmed", n => { Unconfirmed = n.GetIntValue(); } },
                 { "waitingByCause", n => { WaitingByCause = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.DeferralCauseCount>(global::Sphericon.Generated.Models.DeferralCauseCount.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -142,6 +149,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("skipped", Skipped);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>("skippedByReason", SkippedByReason);
             writer.WriteGuidValue("stepId", StepId);
+            writer.WriteIntValue("unconfirmed", Unconfirmed);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.DeferralCauseCount>("waitingByCause", WaitingByCause);
             writer.WriteAdditionalData(AdditionalData);
         }

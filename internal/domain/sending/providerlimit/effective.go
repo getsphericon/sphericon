@@ -174,8 +174,8 @@ func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
 
 // Usage counts the messages each of the Workspace's Integrations sent over the 24
 // hours before the clock, keyed by Integration id (an Integration that sent nothing is
-// absent). It counts every Outbound message the provider accepted, Transactional
-// included, because that is what the provider's own quota sees.
+// absent). It counts every Outbound message the provider accepted or may have accepted
+// (Unconfirmed, ADR 0245), Transactional included, because that is what the provider's own quota sees.
 func (m *Module) Usage(ctx context.Context, s *ent.Scoped) (map[int64]int, error) {
 	now := m.now()
 	var rows []struct {
@@ -184,7 +184,7 @@ func (m *Module) Usage(ctx context.Context, s *ent.Scoped) (map[int64]int, error
 	}
 	err := s.OutboundMessage().Query().
 		Where(
-			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
 			outboundmessage.SentAtGT(now.Add(-window)),
 			outboundmessage.IntegrationIDNotNil(),
 		).

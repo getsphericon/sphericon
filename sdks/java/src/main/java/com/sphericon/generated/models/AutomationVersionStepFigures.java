@@ -65,13 +65,14 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
         deserializerMap.put("sent", (n) -> { this.setSent(n.getIntegerValue()); });
         deserializerMap.put("singleZone", (n) -> { this.setSingleZone(n.getIntegerValue()); });
         deserializerMap.put("skipped", (n) -> { this.setSkipped(n.getIntegerValue()); });
         deserializerMap.put("skippedByReason", (n) -> { this.setSkippedByReason(n.getCollectionOfObjectValues(SkippedReasonCount::createFromDiscriminatorValue)); });
         deserializerMap.put("stepId", (n) -> { this.setStepId(n.getUUIDValue()); });
+        deserializerMap.put("unconfirmed", (n) -> { this.setUnconfirmed(n.getIntegerValue()); });
         deserializerMap.put("version", (n) -> { this.setVersion(n.getIntegerValue()); });
         deserializerMap.put("waitingByCause", (n) -> { this.setWaitingByCause(n.getCollectionOfObjectValues(DeferralCauseCount::createFromDiscriminatorValue)); });
         return deserializerMap;
@@ -125,6 +126,14 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
         return this.backingStore.get("stepId");
     }
     /**
+     * Gets the unconfirmed property value. Messages handed to the provider whose answer never came, as in AutomationStepFigures
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getUnconfirmed() {
+        return this.backingStore.get("unconfirmed");
+    }
+    /**
      * Gets the version property value. The version&apos;s number
      * @return a {@link Integer}
      */
@@ -152,6 +161,7 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
         writer.writeIntegerValue("skipped", this.getSkipped());
         writer.writeCollectionOfObjectValues("skippedByReason", this.getSkippedByReason());
         writer.writeUUIDValue("stepId", this.getStepId());
+        writer.writeIntegerValue("unconfirmed", this.getUnconfirmed());
         writer.writeIntegerValue("version", this.getVersion());
         writer.writeCollectionOfObjectValues("waitingByCause", this.getWaitingByCause());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -212,6 +222,13 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
      */
     public void setStepId(@jakarta.annotation.Nullable final UUID value) {
         this.backingStore.set("stepId", value);
+    }
+    /**
+     * Sets the unconfirmed property value. Messages handed to the provider whose answer never came, as in AutomationStepFigures
+     * @param value Value to set for the unconfirmed property.
+     */
+    public void setUnconfirmed(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("unconfirmed", value);
     }
     /**
      * Sets the version property value. The version&apos;s number

@@ -88,6 +88,7 @@ type PathFigures struct {
 type StepFigures struct {
 	StepID              automationstep.ID
 	Sent, Skipped       int
+	Unconfirmed         int
 	SkippedByReason     []closedset.Count[skipreason.Reason]
 	WaitingByCause      []closedset.Count[deferralcause.Cause]
 	SingleZone          int
@@ -289,15 +290,16 @@ func wentOnByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wind
 // whose send waits there now by cause, and the sent messages a Sending window judged by a single
 // zone.
 type sentSkipped struct {
-	sent, skipped, singleZone int
-	skippedBy                 map[skipreason.Reason]int
-	waiting                   map[deferralcause.Cause]int
+	sent, skipped, unconfirmed, singleZone int
+	skippedBy                              map[skipreason.Reason]int
+	waiting                                map[deferralcause.Cause]int
 }
 
 // add adds o's counts to c's.
 func (c *sentSkipped) add(o *sentSkipped) {
 	c.sent += o.sent
 	c.skipped += o.skipped
+	c.unconfirmed += o.unconfirmed
 	c.singleZone += o.singleZone
 	for r, n := range o.skippedBy {
 		c.skip(r, n)
@@ -310,7 +312,7 @@ func (c *sentSkipped) add(o *sentSkipped) {
 // figures is c as the figures of the send Step stepID, naming every reason and cause.
 func (c *sentSkipped) figures(stepID automationstep.ID) StepFigures {
 	return StepFigures{
-		StepID: stepID, Sent: c.sent, Skipped: c.skipped, SingleZone: c.singleZone,
+		StepID: stepID, Sent: c.sent, Unconfirmed: c.unconfirmed, Skipped: c.skipped, SingleZone: c.singleZone,
 		SkippedByReason: closedset.Counts(skipreason.All(), c.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), c.waiting),
 	}
 }
@@ -355,7 +357,7 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 	err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.AutomationID(id),
-			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateSkipped),
+			outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed, outboundmessage.DeliveryStateSkipped),
 		).
 		GroupBy(outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
 		Aggregate(ent.Count(), aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone")).
@@ -366,14 +368,19 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 	sent := map[automationstep.VersionStep]*sentSkipped{}
 	for _, r := range rows {
 		c := countsOf(sent, automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID})
-		if r.DeliveryState == outboundmessage.DeliveryStateSent {
+		switch r.DeliveryState {
+		case outboundmessage.DeliveryStateSent:
 			c.sent += r.Count
 			c.singleZone += r.Single
-			continue
+		case outboundmessage.DeliveryStateUnconfirmed:
+			c.unconfirmed += r.Count
+		case outboundmessage.DeliveryStateSkipped:
+			c.skipped += r.Count
+			// The outcome check sets a reason on every skipped message.
+			c.skip(lo.FromPtr(r.Reason), r.Count)
+		case outboundmessage.DeliveryStatePending, outboundmessage.DeliveryStateFailed:
+			// The read matches neither.
 		}
-		c.skipped += r.Count
-		// The outcome check sets a reason on every skipped message.
-		c.skip(lo.FromPtr(r.Reason), r.Count)
 	}
 	return sent, nil
 }

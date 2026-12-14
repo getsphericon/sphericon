@@ -274,6 +274,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("skippedCount"); }
             set { BackingStore?.Set("skippedCount", value); }
         }
+        /// <summary>Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`</summary>
+        public int? UnconfirmedCount
+        {
+            get { return BackingStore?.Get<int?>("unconfirmedCount"); }
+            set { BackingStore?.Set("unconfirmedCount", value); }
+        }
         /// <summary>Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -366,6 +372,7 @@ namespace Sphericon.Generated.Models
                 { "singleZoneCount", n => { SingleZoneCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount.CreateFromDiscriminatorValue); } },
                 { "skippedByReason", n => { SkippedByReason = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>(global::Sphericon.Generated.Models.SkippedReasonCount.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "skippedCount", n => { SkippedCount = n.GetIntValue(); } },
+                { "unconfirmedCount", n => { UnconfirmedCount = n.GetIntValue(); } },
                 { "undeliveredCount", n => { UndeliveredCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount.CreateFromDiscriminatorValue); } },
                 { "unsubscribedCount", n => { UnsubscribedCount = n.GetIntValue(); } },
                 { "untrackedCount", n => { UntrackedCount = n.GetIntValue(); } },
@@ -401,6 +408,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_singleZoneCount>("singleZoneCount", SingleZoneCount);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SkippedReasonCount>("skippedByReason", SkippedByReason);
             writer.WriteIntValue("skippedCount", SkippedCount);
+            writer.WriteIntValue("unconfirmedCount", UnconfirmedCount);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_undeliveredCount>("undeliveredCount", UndeliveredCount);
             writer.WriteIntValue("unsubscribedCount", UnsubscribedCount);
             writer.WriteIntValue("untrackedCount", UntrackedCount);

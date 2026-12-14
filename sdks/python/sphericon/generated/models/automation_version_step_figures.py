@@ -33,6 +33,8 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
     skipped_by_reason: Optional[list[SkippedReasonCount]] = None
     # The Step's id
     step_id: Optional[UUID] = None
+    # Messages handed to the provider whose answer never came, as in AutomationStepFigures
+    unconfirmed: Optional[int] = None
     # The version's number
     version: Optional[int] = None
     # The active enrollments of the version standing on the Step whose send waits now, by cause, asin AutomationStepFigures
@@ -69,6 +71,7 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
             "skipped": lambda n : setattr(self, 'skipped', n.get_int_value()),
             "skippedByReason": lambda n : setattr(self, 'skipped_by_reason', n.get_collection_of_object_values(SkippedReasonCount)),
             "stepId": lambda n : setattr(self, 'step_id', n.get_uuid_value()),
+            "unconfirmed": lambda n : setattr(self, 'unconfirmed', n.get_int_value()),
             "version": lambda n : setattr(self, 'version', n.get_int_value()),
             "waitingByCause": lambda n : setattr(self, 'waiting_by_cause', n.get_collection_of_object_values(DeferralCauseCount)),
         }
@@ -88,6 +91,7 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("skipped", self.skipped)
         writer.write_collection_of_object_values("skippedByReason", self.skipped_by_reason)
         writer.write_uuid_value("stepId", self.step_id)
+        writer.write_int_value("unconfirmed", self.unconfirmed)
         writer.write_int_value("version", self.version)
         writer.write_collection_of_object_values("waitingByCause", self.waiting_by_cause)
         writer.write_additional_data_value(self.additional_data)
