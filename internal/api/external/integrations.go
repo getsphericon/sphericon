@@ -2,8 +2,9 @@ package external
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"sync"
+
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"

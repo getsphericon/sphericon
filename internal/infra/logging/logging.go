@@ -17,11 +17,12 @@ import (
 	"os"
 	"time"
 
-	"github.com/getsphericon/sphericon/config"
 	"github.com/lmittmann/tint"
 	"github.com/riverqueue/river/riverlog"
 	slogctx "github.com/veqryn/slog-context"
 	"go.opentelemetry.io/otel/trace"
+
+	"github.com/getsphericon/sphericon/config"
 )
 
 // New builds a logger from config, writing to w: a coloured, human-readable handler for

@@ -189,7 +189,14 @@ if (plan.go) {
         `land: check:be on importers (${importersLeftToCi} packages) left to CI\n`,
       )
     }
-    run('mise', ['run', 'check:be', '--', ...goPackages])
+    // golangci-lint reads an import path as a directory: it is given ./relative ones.
+    const modulePath = output('go', ['list', '-m']).trim()
+    run('mise', [
+      'run',
+      'check:be',
+      '--',
+      ...goPackages.map((path) => path.replace(modulePath, '.')),
+    ])
   }
 }
 if (plan.copies) {

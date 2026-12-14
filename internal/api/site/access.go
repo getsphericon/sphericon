@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	"github.com/ogen-go/ogen/middleware"

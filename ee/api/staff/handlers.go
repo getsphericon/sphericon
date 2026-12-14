@@ -9,8 +9,9 @@ package staff
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 	"net/http"
+
+	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"

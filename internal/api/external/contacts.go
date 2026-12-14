@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	"github.com/getsphericon/sphericon/ent/contact"

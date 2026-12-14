@@ -3,9 +3,10 @@ package emailrender_test
 import (
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 )
 
 // A representative email body: tables, an inline style, a merge tag and a link.

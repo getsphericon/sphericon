@@ -6,6 +6,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -13,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
-	"github.com/samber/lo"
 )
 
 type Handlers struct {

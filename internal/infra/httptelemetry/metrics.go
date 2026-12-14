@@ -5,7 +5,7 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
-	"go.opentelemetry.io/otel/semconv/v1.45.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 )
 
 // Filter at measurement time so an operator's custom views and exemplars can

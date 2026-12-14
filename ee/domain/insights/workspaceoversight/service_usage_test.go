@@ -1,11 +1,12 @@
 package workspaceoversight_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/testhelper"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/testhelper"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

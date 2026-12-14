@@ -9,8 +9,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"

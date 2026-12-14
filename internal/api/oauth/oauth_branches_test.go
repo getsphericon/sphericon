@@ -2,13 +2,14 @@ package oauth_test
 
 import (
 	"encoding/json"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/fixtures"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

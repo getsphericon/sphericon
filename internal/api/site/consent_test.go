@@ -1,11 +1,12 @@
 package site_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

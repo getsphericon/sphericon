@@ -1,8 +1,9 @@
 package tagdeletion_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

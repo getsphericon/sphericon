@@ -7,10 +7,11 @@ import (
 	"io/fs"
 	"math"
 
-	sphericon "github.com/getsphericon/sphericon"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
+
+	sphericon "github.com/getsphericon/sphericon"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
 // SchemaStatus is what `sphericon migrate --status` prints: the newest migration the

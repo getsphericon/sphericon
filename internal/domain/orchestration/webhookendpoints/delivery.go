@@ -3,9 +3,10 @@ package webhookendpoints
 import (
 	"context"
 	"errors"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/url"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"

@@ -23,13 +23,17 @@ function isDirectory(path: string): boolean {
   }
 }
 
-export function changedPackages(): string[] {
+export function changedGoFiles(): string[] {
   const base = output('git', ['merge-base', 'origin/main', 'HEAD']).trim()
   // NUL-separated: a quote, a space or a non-ASCII byte in a path comes through as it is.
-  const files = [
+  return [
     ...output('git', ['diff', '-z', '--no-renames', '--name-only', base]).split('\0'),
     ...output('git', ['ls-files', '-z', '--others', '--exclude-standard']).split('\0'),
   ].filter((file) => file.endsWith('.go'))
+}
+
+export function changedPackages(): string[] {
+  const files = changedGoFiles()
   const dirs = [...new Set(files.map((file) => `./${dirname(file)}`))].filter((dir) =>
     isDirectory(dir),
   )
@@ -53,4 +57,18 @@ export function importers(packages: Set<string>): string[] {
     const [path, ...imports] = line.split(' ')
     return path !== undefined && imports.some((imported) => packages.has(imported)) ? [path] : []
   })
+}
+
+// The end-to-end suite (./e2e, behind the e2e build tag) does not build without the tag, so
+// changedPackages and importers never see it. It is vetted when a file of it changed or when it
+// imports a changed package.
+export function e2eNeedsVet(changedFiles: string[], changed: Set<string>): boolean {
+  if (changedFiles.some((file) => file.startsWith('e2e/'))) {
+    return true
+  }
+  const [line] = goList(
+    '{{join .Imports " "}} {{join .TestImports " "}} {{join .XTestImports " "}}',
+    ['-tags', 'e2e', './e2e'],
+  )
+  return (line ?? '').split(' ').some((imported) => changed.has(imported))
 }

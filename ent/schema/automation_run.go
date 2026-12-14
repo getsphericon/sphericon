@@ -1,8 +1,9 @@
 package schema
 
 import (
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"

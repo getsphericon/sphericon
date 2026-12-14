@@ -877,9 +877,17 @@ depends = [
 ]
 
 ["check:fe"]
-description = "tsc, oxlint, oxfmt --check, no custom CSS"
+description = "tsc, oxlint, oxfmt --check, i18next-cli lint, no custom CSS"
 depends = ["check:css"]
-run = ["heavy -- pnpm exec tsc --noEmit", "pnpm exec oxlint", "pnpm exec oxfmt --check"]
+# i18next-cli lint (also run by check:i18n, which land runs) is the strict judge of hardcoded text:
+# oxlint's jsx-no-literals accepts `{'Visible'}`, and its noStrings option, which would reject it,
+# also flags the `{' '}` and `{' · '}` separators and template literals that i18next-cli accepts.
+run = [
+  "heavy -- pnpm exec tsc --noEmit",
+  "pnpm exec oxlint",
+  "pnpm exec oxfmt --check",
+  "pnpm exec i18next-cli lint",
+]
 
 ["check:css"]
 description = "The project has no custom CSS: no stylesheet may be tracked but a CSS module of a component (library CSS comes from node_modules)"
@@ -1205,6 +1213,14 @@ run = ["pnpm exec oxlint --fix", "pnpm exec tsp format typespec", "pnpm exec oxf
 
 ["fix:be"]
 run = "go fmt ./..."
+
+["fix:imports"]
+description = "golangci-lint fmt (gofmt and goimports, .golangci.yml) over the packages after `--`: fixes and regroups the imports of Go files, e.g. after moving a type between packages. A bare run covers the whole module and takes minutes"
+usage = 'arg "[packages]" var=#true default="./..." help="packages or files to format"'
+run = '''
+eval "set -- $usage_packages"
+golangci-lint fmt "$@"
+'''
 
 # --- build -----------------------------------------------------------------------
 

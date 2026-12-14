@@ -4,13 +4,14 @@ package e2e
 
 import (
 	"encoding/json"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"net/http"
 	"reflect"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"

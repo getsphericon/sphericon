@@ -10,10 +10,11 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/jackc/pgerrcode"
 	"golang.org/x/mod/semver"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 )
 
 // UpgradeGuideURL is where every refusal sends the reader.

@@ -3,13 +3,14 @@ package tracking_test
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

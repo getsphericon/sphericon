@@ -1,10 +1,11 @@
 package external_test
 
 import (
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"net/http"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

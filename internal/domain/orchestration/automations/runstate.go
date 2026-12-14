@@ -3,8 +3,9 @@ package automations
 import (
 	"context"
 	"errors"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/qmuntal/stateless"
 	"github.com/samber/lo"

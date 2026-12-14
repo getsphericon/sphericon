@@ -2,6 +2,7 @@ package staff
 
 import (
 	"context"
+
 	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"

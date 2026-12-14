@@ -14,13 +14,14 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net/http"
 	"net/url"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
