@@ -74,6 +74,17 @@ func (t *Tracker) InertUnsubscribeURL(workspaceID int64) (string, error) {
 	return paths.UnsubscribeEndpoint.Link(token).On(t.base), nil
 }
 
+// InertInstrument is Instrument for a Test send or a Preview in workspaceID: the links of body,
+// except those in keep, go through inert click URLs and the pixel is the inert open one, so nothing
+// they are followed to records anything (ADR 0256).
+func (t *Tracker) InertInstrument(body string, workspaceID int64, keep ...string) (string, error) {
+	open, err := t.InertOpenURL(workspaceID)
+	if err != nil {
+		return body, err
+	}
+	return t.instrument(body, open, func(dest string) (string, error) { return t.InertClickURL(workspaceID, dest) }, keep), nil
+}
+
 // Open is what an open token names: a live one the Outbound message, an inert one only its
 // Workspace (Message.ID is 0).
 type Open struct {

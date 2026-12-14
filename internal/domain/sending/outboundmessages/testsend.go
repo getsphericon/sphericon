@@ -262,10 +262,38 @@ func failedContent(err error) (Result, error) {
 	return Result{}, err
 }
 
-// renderTest renders a Test send's content for to with email's renderer as it renders an untracked
-// Transactional message: no unsubscribe, no tracking.
+// renderTest renders a Test send's content for to as a rendering for show (renderForShow).
 func (m *Module) renderTest(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, req TestRequest, to string) (messaging.EmailMessage, error) {
-	return m.renderEmail(ctx, s, Request{Content: req.Content, Variables: req.Variables, Ref: TransactionalRef{}}, 0, to, ws, false)
+	return m.renderForShow(ctx, s, ws, req.Content, req.Variables, to)
+}
+
+// renderForShow is the one path from an email's content to the mail a marketing send of a Broadcast
+// makes, for a message that is no send (ADR 0256): the Broadcast Sending source's footer with its
+// fallback lines, the one-click List-Unsubscribe, the wrapped links and the open pixel, every token
+// inert, and the text part made from the final HTML. It adds no Link identity token, which names a
+// Contact it has not. The Test send and the Preview share it with the send's own render.
+func (m *Module) renderForShow(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, content EmailContent, variables map[string]any, to string) (messaging.EmailMessage, error) {
+	return m.renderEmail(ctx, s, Request{Content: content, Variables: variables, Ref: BroadcastRef{}}, 0, to, ws, true, true)
+}
+
+// RenderForShow renders content as the mail a marketing send of a Broadcast makes, for the Preview
+// to show (ADR 0256): the same mail a Test send of that content sends, with the sample merge data of
+// a Test send, to the sample address when to is empty. The subject is content's as written (a Test
+// send adds its prefix). It writes nothing, issues no live token and sends nothing. Content that does
+// not render is emailrender.ErrInvalidContent with its reason, as a Test send's is.
+func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content EmailContent, to string) (messaging.EmailMessage, error) {
+	ws, err := m.workspace(ctx, s)
+	if err != nil {
+		return messaging.EmailMessage{}, err
+	}
+	if to == "" {
+		to = testSampleEmail
+	}
+	msg, err := m.renderForShow(ctx, s, ws, content, testVariables(to), destination(to))
+	if isContentError(err) {
+		return messaging.EmailMessage{}, emailrender.InvalidContent("", err.Error())
+	}
+	return msg, err
 }
 
 // sendTestMessage sends a rendered Test message through the email adapter sender, as as, to the

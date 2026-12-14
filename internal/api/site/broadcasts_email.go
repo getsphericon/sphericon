@@ -47,7 +47,8 @@ func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.S
 }
 
 // SiteEmailBroadcastsTestSend sends an email Broadcast's rendered preview to the address the author
-// types: no recipient rows, no tracking, never the audience.
+// types, as the marketing send renders it with inert tokens (ADR 0256): no Outbound message, never
+// the audience.
 func (h *Handlers) SiteEmailBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendEmailBroadcastInput, params siteapi.SiteEmailBroadcastsTestSendParams) (*siteapi.TestSendEmailBroadcastResult, error) {
 	res, err := h.Broadcasts.SendEmailTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.EmailTestAddress(req))
 	if err != nil {

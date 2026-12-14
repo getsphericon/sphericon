@@ -423,19 +423,24 @@ func (t *Tracker) Instrument(body string, m Message, keep ...string) (string, er
 	if err != nil {
 		return body, err
 	}
-	rewritten, err := t.rewriteLinks(body, m, keep)
+	return t.instrument(body, t.OpenURL(token), func(dest string) (string, error) { return t.ClickURL(m, dest) }, keep), nil
+}
+
+// instrument wraps the links of body with wrap, except those in keep, and appends the pixel at
+// openURL. A body whose markup cannot be tokenized keeps its links as written.
+func (t *Tracker) instrument(body, openURL string, wrap func(dest string) (string, error), keep []string) string {
+	rewritten, err := t.rewriteLinks(body, wrap, keep)
 	if err != nil {
 		rewritten = body
 	}
-	pixel := fmt.Sprintf(`<img src="%s" width="1" height="1" alt="" style="display:none">`, t.OpenURL(token))
-	return rewritten + pixel, nil
+	return rewritten + fmt.Sprintf(`<img src="%s" width="1" height="1" alt="" style="display:none">`, openURL)
 }
 
 // rewriteLinks routes the href of every <a> start tag through the click tracker. Only a tag whose
 // href it changes is serialized again; every other token goes out as its raw bytes, so the body
 // stays as it was written (ADR 0118): a token serialized again would escape the raw text of
 // <style> and <script> ('Arial' to &#39;Arial&#39;) and turn entities into characters.
-func (t *Tracker) rewriteLinks(body string, m Message, keep []string) (string, error) {
+func (t *Tracker) rewriteLinks(body string, wrap func(dest string) (string, error), keep []string) (string, error) {
 	z := html.NewTokenizer(strings.NewReader(body))
 	var sb strings.Builder
 	for {
@@ -456,7 +461,7 @@ func (t *Tracker) rewriteLinks(body string, m Message, keep []string) (string, e
 		if tok.DataAtom == atom.A {
 			for i, a := range tok.Attr {
 				if a.Key == "href" && Trackable(a.Val) && !slices.Contains(keep, a.Val) {
-					link, err := t.ClickURL(m, a.Val)
+					link, err := wrap(a.Val)
 					if err != nil {
 						return "", err
 					}

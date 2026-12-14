@@ -72,7 +72,7 @@ func (h *Handlers) BroadcastsUpdate(ctx context.Context, req *externalapi.Update
 }
 
 // BroadcastsTestSend renders a Broadcast with sample merge data and sends it to one address or
-// number: no recipient rows, no tracking, never the audience. A token is no User, so an email Test
+// number: no recipient rows, never the audience, rendered as the marketing send with inert tokens. A token is no User, so an email Test
 // send never goes from the System sender. An Agent connection without mcp:send sends it only to its
 // User's address and texts none (ADR 0132): the test is for the author to see the message, not a way
 // past the send lock. Email answers the address the preview went out from and whether a Test inbox
