@@ -12,7 +12,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // emptyConditionSQL is the empty Condition (conditiontree.Empty) as the default a column gives a

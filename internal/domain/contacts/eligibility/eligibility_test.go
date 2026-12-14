@@ -11,11 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
-	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // The scenarios live in two fixture Workspaces: Tyrell keeps the default policy (confirmed

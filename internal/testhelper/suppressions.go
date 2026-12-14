@@ -3,7 +3,7 @@ package testhelper
 import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // SendingSourceIn is src as a request to the external API names it: its kind, and an Automation's

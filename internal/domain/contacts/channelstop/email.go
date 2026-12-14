@@ -13,10 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // EmailStop is an opt-out of an email address from a sending source, with the ids of the link it

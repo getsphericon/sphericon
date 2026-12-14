@@ -39,15 +39,23 @@ Enterprise runner's jobs to the core's job client as a `jobextension.Extension`;
 and may queue a job (its args, river's insert), but declares no worker and no periodic job: a
 runner calls the function, and easement forbids river's `WorkerDefaults`,
 `AddWorker` and `NewPeriodicJob` below them. A new wiring package is added to the `wiring` component, never to a
-baseline. The kernel (`internal/kernel`, component `kernel`, ADR 0102) is the bottom tier: the
-packages that import none of ours, such as the vocabulary every tier shares (`channels`,
-`providers`, `mailboxprovider`, `holdreason`, `skipreason`, `deferralcause`, `tokenscope`, `systemevent`, `jobkind`, `jobrun`, and the stored definition
-documents the ent schema types its `jsonb` columns with, ADR 0169: `conditiontree`, `automationstep`,
-`ruleaction`, `httpspec`) and the helpers that know no domain module
-(`i18n`, `validation`, `pagination`, `patch`, `secrets`, `credentials`, `timezone`, `closedset`,
-`ratio`, `editorlength`, the bounded Liquid engine `liquid` and the renderers `emailblocks`
-(the Email blocks' check and render, ADR 0218), `emailrender`, `smsrender` and `telegramrender`). Every component may import it, and easement fails its import of
-any package of ours outside `internal/kernel`, the generated `ent` and `gen` trees
+baseline. The vocabulary (`internal/vocabulary`, component `vocabulary`, ADR 0253) is the bottom
+tier: the types a table stores and the packages they are built from, such as `channels`,
+`providers`, `mailboxprovider`, `holdreason`, `skipreason`, `deferralcause`, `systemevent`,
+`emailaddress`, `apiversion`, `timezone`, `closedset`, and the stored definition documents the ent
+schema types its `jsonb` columns with (ADR 0169: `conditiontree`, `automationstep`, `ruleaction`,
+`httpspec`). It imports nothing of ours but itself and the bounds (`internal/kernel/bounds`, component
+`kernel-bounds`), and the generated `ent` imports no other kernel package, so a new message, field
+name or error code does not rebuild it. A vocabulary type refuses with its own error; the wrapper in
+`validation` that reads it from input gives the refusal its code and message. Until their tickets
+split them, `emailblocks`, `telegramrender`, `localcalendar`, `automationstep`, `sendingsource` and
+`apiversion` still import the kernel, each import suppressed at its line. The kernel
+(`internal/kernel`, component `kernel`, ADR 0102) sits above it: the packages that import none of
+ours but the kernel and the vocabulary, such as `tokenscope`, `jobkind`, `jobrun` and the helpers that
+know no domain module (`i18n`, `validation`, `pagination`, `patch`, `secrets`, `credentials`,
+`ratio`, `editorlength`, the bounded Liquid engine `liquid` and the renderers `emailrender` and
+`smsrender`). Every component may import both, and easement fails their import of any other package
+of ours, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component
 `infra`, ADR 0102) sits above it: the bus (`events`), the database connection and
 migrations (`db`, `devdb`, `postgres`), the message providers (`messaging` and its providers, which sign
@@ -124,7 +132,7 @@ Contacts, above it, is one component (`domain-contacts`, the glob of
 import of Contacts, its file and its report, ADR 0138), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which
 `unsubscribes` and `confirmations` ask before they change a consent state; the Email case of every stored address is the kernel's
-(`internal/kernel/emailaddress`, `Address`), which each owner of an address holds. The Instance-wide Start token prune in
+(`internal/vocabulary/emailaddress`, `Address`), which each owner of an address holds. The Instance-wide Start token prune in
 `bindings` and the expiry in `contactimports` take the raw client. A contacts module imports no module of a
 context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.

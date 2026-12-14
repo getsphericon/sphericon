@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // User is the model entity for the User schema.

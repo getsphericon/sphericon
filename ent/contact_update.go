@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/visitor"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // ContactUpdate is the builder for updating Contact entities.

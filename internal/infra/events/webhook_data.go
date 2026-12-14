@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
-	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // The `data` of each webhook event, as the contract's <Type>WebhookData models describe it

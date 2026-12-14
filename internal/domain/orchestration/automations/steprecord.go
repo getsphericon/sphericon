@@ -16,11 +16,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
-	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // A Step record is what an Enrollment keeps of one Step it reached (ADR 0124). The move that puts

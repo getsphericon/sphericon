@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // EnvelopeState is where an email Integration's envelope domain (MAIL FROM, Return-Path) is set

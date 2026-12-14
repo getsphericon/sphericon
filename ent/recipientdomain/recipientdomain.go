@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 )
 
 const (

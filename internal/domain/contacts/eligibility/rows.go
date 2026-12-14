@@ -16,9 +16,9 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // RowsInput names the Destinations whose consent rows ConsentRows reads, by the keys their rows are

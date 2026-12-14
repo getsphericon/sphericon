@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
 // BroadcastRecipient is the per-recipient delivery log for a Broadcast. It is

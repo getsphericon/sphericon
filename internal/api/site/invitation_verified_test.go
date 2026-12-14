@@ -11,8 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 func acceptInvitation(t *testing.T, c *siteapi.Client, token string, in *siteapi.SiteAcceptInvitationInput) error {

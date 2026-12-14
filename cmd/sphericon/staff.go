@@ -8,7 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // staffCommand bootstraps Staff access and recovers Staff credentials on every Instance (ADR 0226).

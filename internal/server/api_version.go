@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 // APIVersionHeader answers every request of the external API with the Sphericon-Version header,

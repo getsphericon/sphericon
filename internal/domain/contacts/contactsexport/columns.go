@@ -12,8 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Column is a choice of columns of the export, the contract's ContactCsvColumn: a key or a core

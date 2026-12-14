@@ -18,9 +18,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
+	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
 // The date scheduler (ADR 0126): the occurrences of an Automation's date Trigger are decided by

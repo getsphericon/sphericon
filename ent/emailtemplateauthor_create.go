@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 )
 
 // EmailTemplateAuthorCreate is the builder for creating a EmailTemplateAuthor entity.

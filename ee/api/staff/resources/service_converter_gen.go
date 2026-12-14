@@ -11,8 +11,8 @@ import (
 	trackinghostchange "github.com/getsphericon/sphericon/ent/trackinghostchange"
 	service "github.com/getsphericon/sphericon/gen/service"
 	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
-	emailaddress "github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"time"
 )
 

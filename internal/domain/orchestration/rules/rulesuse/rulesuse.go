@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
-	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // Module is the rules module's reader of the Definition use of a row

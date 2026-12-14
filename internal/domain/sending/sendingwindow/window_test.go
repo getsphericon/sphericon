@@ -11,7 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // testingT is a *testing.T or a *rapid.T.

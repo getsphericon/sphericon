@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
 // BroadcastRecipientUpdate is the builder for updating BroadcastRecipient entities.

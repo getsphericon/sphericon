@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // The builders of a stored tree (ADR 0181), so a test reads as the Condition it compiles. A leaf or

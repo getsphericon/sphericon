@@ -3,7 +3,7 @@ package webhook
 import (
 	"errors"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"net"
 	"net/http"
 	"strconv"

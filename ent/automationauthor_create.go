@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 )
 
 // AutomationAuthorCreate is the builder for creating a AutomationAuthor entity.

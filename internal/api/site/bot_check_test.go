@@ -14,9 +14,9 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // guardedEnv is an Instance with the operator's Turnstile keys set, pointed at a fake siteverify.

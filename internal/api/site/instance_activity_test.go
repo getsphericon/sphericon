@@ -28,9 +28,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func activityStaff(t *testing.T, env *testhelper.TestEnv) *staffapi.Client {

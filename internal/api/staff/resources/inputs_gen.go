@@ -11,7 +11,7 @@ import (
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	jobqueue "github.com/getsphericon/sphericon/internal/infra/jobqueue"
-	staffpermission "github.com/getsphericon/sphericon/internal/kernel/staffpermission"
+	staffpermission "github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
 type InputsImpl struct{}

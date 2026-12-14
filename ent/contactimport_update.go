@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // ContactImportUpdate is the builder for updating ContactImport entities.

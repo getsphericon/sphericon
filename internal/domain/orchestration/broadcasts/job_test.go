@@ -3,8 +3,8 @@ package broadcasts_test
 import (
 	"context"
 	"errors"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"testing"
 	"time"
 
@@ -18,8 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 // runQueued runs the plan job queued for a Broadcast (at the schedule given, nil for a send now)

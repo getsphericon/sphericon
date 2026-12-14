@@ -10,8 +10,8 @@ import (
 	"github.com/mazznoer/csscolorparser"
 	"golang.org/x/net/html"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Code is what a lint finding is about.

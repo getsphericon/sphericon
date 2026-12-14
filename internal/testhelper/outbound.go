@@ -9,7 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // Tracked is what an open or a click token names for the Outbound message id: the message and its

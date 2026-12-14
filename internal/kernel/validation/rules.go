@@ -6,7 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // The length of a password, in characters (NIST SP 800-63B counts characters, not bytes). Every

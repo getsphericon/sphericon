@@ -13,7 +13,7 @@ import (
 	"entgo.io/ent/schema/index"
 	"entgo.io/ent/schema/mixin"
 
-	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 )
 
 // Authored marks a content field of an entity (ADR 0132, GLOSSARY: Author): a write that changes it

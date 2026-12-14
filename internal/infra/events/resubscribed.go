@@ -3,8 +3,8 @@ package events
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // ResubscribedViaConfirmation is how an email address returned to everything: by confirming a fresh

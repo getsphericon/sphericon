@@ -2,7 +2,7 @@
 
 package clean
 
-import "github.com/getsphericon/sphericon/internal/kernel/channels"
+import "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 func generated(c channels.Channel) string {
 	switch c {

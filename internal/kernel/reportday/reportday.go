@@ -1,5 +1,5 @@
 // Package reportday is the Report day of ADR 0057: a calendar day in the Workspace time zone.
-// It cuts a trailing window of whole local days in a zone internal/kernel/timezone loaded, so every
+// It cuts a trailing window of whole local days in a zone internal/vocabulary/timezone loaded, so every
 // report counts days the same way and a 23- or 25-hour day at a daylight-saving change is one
 // bucket.
 package reportday
@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // Format is the layout of a Report day's label.

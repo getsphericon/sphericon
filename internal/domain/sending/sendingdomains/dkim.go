@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
 // The Sending domain's authentication primitives (ADR 0010): per-domain DKIM keypair generation,

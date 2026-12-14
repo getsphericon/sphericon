@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 // WebhookEndpointCreate is the builder for creating a WebhookEndpoint entity.

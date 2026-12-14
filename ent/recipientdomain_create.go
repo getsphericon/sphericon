@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
-	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 )
 
 // RecipientDomainCreate is the builder for creating a RecipientDomain entity.

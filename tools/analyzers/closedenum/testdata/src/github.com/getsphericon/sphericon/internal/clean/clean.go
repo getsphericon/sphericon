@@ -1,8 +1,8 @@
 package clean
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/medium"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 func complete(c channels.Channel) string {

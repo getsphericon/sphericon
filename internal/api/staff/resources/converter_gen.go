@@ -13,10 +13,10 @@ import (
 	signupswitch "github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	emailaddress "github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
-	staffpermission "github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	totp "github.com/getsphericon/sphericon/internal/kernel/totp"
+	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	staffpermission "github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 	rivertype "github.com/riverqueue/river/rivertype"
 )
 

@@ -26,7 +26,7 @@
 // and an opt-out of everything when the Workspace asked for it. Whether the workspace requires
 // confirmed opt-in is read inside the rule, so no caller can forget the confirmation gate.
 //
-// Stored destinations and contact.email are both in their Email case (internal/kernel/emailaddress),
+// Stored destinations and contact.email are both in their Email case (internal/vocabulary/emailaddress),
 // so the Contact-side comparison is a plain equality,
 // while Check puts its input in its Email case too.
 package eligibility
@@ -47,11 +47,11 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
-	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // Decision is the outcome of a single eligibility Check.

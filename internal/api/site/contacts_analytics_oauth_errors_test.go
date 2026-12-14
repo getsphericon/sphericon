@@ -15,8 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 func TestSiteContactsErrorBranches(t *testing.T) {

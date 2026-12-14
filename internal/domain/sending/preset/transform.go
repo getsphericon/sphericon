@@ -17,12 +17,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	"github.com/itchyny/gojq"
 	"github.com/samber/lo"
 
-	kernelchannels "github.com/getsphericon/sphericon/internal/kernel/channels"
+	kernelchannels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 const (

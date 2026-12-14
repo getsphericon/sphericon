@@ -11,7 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 // Mutation represents an operation that mutates the EmailTemplate nodes in the graph.

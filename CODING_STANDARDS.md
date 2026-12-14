@@ -69,9 +69,9 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   to decide who owns the operation.
 - **Before extracting a helper, ask what must change together (rule 6).** A change to Email case
   applies to every stored address, so they all go through
-  [`emailaddress.Parse`](internal/kernel/emailaddress/emailaddress.go). Two functions that convert
+  [`emailaddress.Parse`](internal/vocabulary/emailaddress/emailaddress.go). Two functions that convert
   domains to ASCII can have independent rules. `Parse` uses `idna.Lookup` for the domain in an
-  address. [`domainname.Normalize`](internal/kernel/domainname/domainname.go) uses
+  address. [`domainname.Normalize`](internal/vocabulary/domainname/domainname.go) uses
   `idna.Registration` to check a domain for registration (ADR 0244).
 - **Review the exports from the caller's side.** After moving an operation, run `go doc -all` on
   each affected package, for example `go doc -all ./internal/usecase/brandkitsaving`. Check which
@@ -350,7 +350,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `mailboxprovider.Provider`, `providers.Provider` and `skipreason.Reason`. A `switch` whose tag is of such a type has no `default` clause and names
   every member (a constant of the type its package declares) in its cases; a map literal keyed by it
   lists every member (an empty literal is a map to fill, not a table), a literal of a named map type
-  keyed by it too. Such an enum keeps its members in one `closedset.Order` (`internal/kernel/closedset`),
+  keyed by it too. Such an enum keeps its members in one `closedset.Order` (`internal/vocabulary/closedset`),
   a map literal of each member's place, from which its `Values` (the ent enum column), its full list
   and a report's `closedset.Counts` are read; it never keeps a hand-written slice the lint cannot
   check. A type declared from the enum

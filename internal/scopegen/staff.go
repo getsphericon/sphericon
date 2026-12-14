@@ -26,7 +26,7 @@ func staffPermissionTable(spec, out, alias, gen string) Table {
 		Package: "staff",
 		Imports: []string{
 			alias + ` "github.com/getsphericon/sphericon/` + gen + `"`,
-			`"github.com/getsphericon/sphericon/internal/kernel/staffpermission"`,
+			`"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"`,
 		},
 		Doc: []string{
 			"permissions names the Staff permissions each operation needs, as the contract declares them:",

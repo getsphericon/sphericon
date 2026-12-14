@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // Every zone the Sending window may judge a number by loads (ADR 0134): a zone that fails to load

@@ -11,8 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A click Event names what sent the message it is about (ADR 0191): an Automation's text names the
