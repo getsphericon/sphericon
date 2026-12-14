@@ -33,13 +33,10 @@ func (h *Handlers) SitePublicUnsubscribesPerform(ctx context.Context, params sit
 	if err != nil {
 		return nil, err
 	}
-	if link.Inert {
-		return &siteapi.SiteUnsubscribeResult{Test: true}, nil
-	}
-	if err := h.Unsubscribe.RecordLink(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link.Target); err != nil {
+	if err := h.Unsubscribe.RecordUnsubLink(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link); err != nil {
 		return nil, fmt.Errorf("record unsubscribe: %w", err)
 	}
-	return &siteapi.SiteUnsubscribeResult{}, nil
+	return &siteapi.SiteUnsubscribeResult{Test: link.Inert}, nil
 }
 
 // SitePublicConfirmationsRead is what the confirmation page of a link shows (ADR 0013): whether it

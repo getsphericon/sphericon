@@ -151,17 +151,12 @@ func New(d Deps) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		if link.Inert {
-			// A Test send's or a Preview's link (ADR 0256): answered as a live one, nothing recorded.
-			w.WriteHeader(http.StatusNoContent)
-			return
-		}
-		target := link.Target
 		// Performs the opt-out — the target of the mailbox provider's one-click POST
-		// (List-Unsubscribe=One-Click body), recorded `one_click`. The confirm page's button
+		// (List-Unsubscribe=One-Click body), recorded `one_click`; a test link, a Test send's or a
+		// Preview's (ADR 0256), is answered as a live one and records nothing. The confirm page's button
 		// performs it through the site API instead, recorded `link`. No page is returned.
-		if err := d.Unsubscribe.RecordOneClick(r.Context(), d.Workspaces.LinkScope(target.WorkspaceID), target); err != nil {
-			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", target.WorkspaceID, "contact_id", target.ContactID, "source", target.Source.String(), "err", err)
+		if err := d.Unsubscribe.RecordUnsubOneClick(r.Context(), d.Workspaces.LinkScope(link.WorkspaceID), link); err != nil {
+			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", link.WorkspaceID, "contact_id", link.Target.ContactID, "source", link.Target.Source.String(), "err", err)
 			// Not a 204: a mailbox provider must see the failure and retry, and a
 			// person must not be told they are unsubscribed when nothing was recorded.
 			http.Error(w, "unsubscribe failed", http.StatusInternalServerError)
