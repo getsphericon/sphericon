@@ -58,7 +58,7 @@ func (s replyToSender) Send(ctx context.Context, msg messaging.EmailMessage) (me
 }
 
 // DefaultFrom forwards the provider's default From, which the embedding would hide.
-func (s replyToSender) DefaultFrom() (emailaddress.Address, string) {
+func (s replyToSender) DefaultFrom() (address emailaddress.Address, name string) {
 	if d, ok := s.EmailSender.(messaging.DefaultFromer); ok {
 		return d.DefaultFrom()
 	}
