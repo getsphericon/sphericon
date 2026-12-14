@@ -1,0 +1,17 @@
+{
+  // The reference of the client's functions and types, which the documentation site renders
+  // (getsphericon.github.io, starlight-typedoc), as it does @sphericon/analytics'.
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/index.ts"],
+  "tsconfig": "tsconfig.json",
+  "name": "@sphericon/node",
+  "readme": "none",
+  "disableSources": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  // The fetch client's own types, which the generated functions name but the package does not export.
+  "intentionallyNotExported": ["Options", "TDataShape", "RequestResult", "Client", "ClientMeta"],
+  "skipErrorChecking": true,
+  "json": "api.typedoc.json",
+  "treatWarningsAsErrors": true
+}

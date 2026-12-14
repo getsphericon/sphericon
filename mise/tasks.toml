@@ -770,9 +770,11 @@ gem build sphericon.gemspec --output ../../.cache/sphericon.gem
 '''
 
 ["generate:sdkdoc"]
-description = "packages/analytics/src/index.ts (its doc comments) -> packages/analytics/api.typedoc.json, the TypeDoc reference of the browser SDK that the documentation site renders"
-dir = "packages/analytics"
-run = "pnpm exec typedoc"
+description = "packages/{analytics,node}/src/index.ts (their doc comments) -> packages/{analytics,node}/api.typedoc.json, the TypeDoc references of the browser and Node SDKs that the documentation site renders"
+run = [
+  "cd packages/analytics && pnpm exec typedoc",
+  "cd packages/node && pnpm exec typedoc",
+]
 
 ["generate:addresslists"]
 description = "github.com/AfterShip/email-verifier at the version go.mod pins (its disposable domains and role accounts) -> Go (internal/kernel/addresscheck/lists_gen.go, so the binary does not link the library's init)"

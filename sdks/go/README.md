@@ -28,7 +28,9 @@ if err != nil {
 token, err := client.AuthMeGet(ctx)
 ```
 
-Operations accept a context. Request and response types live in the module's `generated` package.
+Operations accept a context. Request and response types live in the module's `generated` package;
+every method and type, with its doc comment, is in the module's reference on
+[pkg.go.dev](https://pkg.go.dev/github.com/getsphericon/sphericon/sdks/go/generated).
 
 Every request carries `Sphericon-Version`, the API version the client was generated against, so an
 instance that upgrades does not change what your server is answered. The client sends it through

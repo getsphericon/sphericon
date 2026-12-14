@@ -61,6 +61,8 @@ every operation are exported too, such as `ContactsBatchUpsertData` and `EventsC
 
 ## Reference
 
+- [Node SDK reference](https://getsphericon.com/docs/sdk/node/reference/): every function and
+  type of this package, generated from its doc comments.
 - [API guide](https://getsphericon.com/docs/guide/api): tokens and scopes, ids, pagination,
   batches, errors.
 - [API reference](https://getsphericon.com/docs/api/): every operation, its parameters and its
