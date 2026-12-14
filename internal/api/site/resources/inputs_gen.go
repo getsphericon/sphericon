@@ -7,6 +7,7 @@ import (
 	"fmt"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
+	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
@@ -703,6 +704,22 @@ func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) w
 		workspacesSetControlGroupInput.Reset = boolIn((*source).Reset)
 	}
 	return workspacesSetControlGroupInput
+}
+func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfield.Type {
+	var customfieldType customfield.Type
+	switch source {
+	case site.CustomFieldTypeBool:
+		customfieldType = customfield.TypeBool
+	case site.CustomFieldTypeDatetime:
+		customfieldType = customfield.TypeDatetime
+	case site.CustomFieldTypeNumber:
+		customfieldType = customfield.TypeNumber
+	case site.CustomFieldTypeString:
+		customfieldType = customfield.TypeString
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return customfieldType
 }
 func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput

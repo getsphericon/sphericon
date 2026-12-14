@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -260,6 +261,11 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput, ifMatch string) (contacts.CustomFieldUpdateInput, error)
+	// goverter:enum:map CustomFieldTypeString TypeString
+	// goverter:enum:map CustomFieldTypeNumber TypeNumber
+	// goverter:enum:map CustomFieldTypeBool TypeBool
+	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
+	CustomFieldType(source externalapi.CustomFieldType) customfield.Type
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171).
 	// goverter:map . Core

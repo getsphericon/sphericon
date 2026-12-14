@@ -5,7 +5,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -46,7 +45,7 @@ func (h *Handlers) SiteCustomFieldsUpdate(ctx context.Context, req *siteapi.Site
 // SiteCustomFieldsUnreadCount counts the Contacts whose stored value for a Custom field a candidate
 // type does not read: what the retype screen shows under the type select (ADR 0247).
 func (h *Handlers) SiteCustomFieldsUnreadCount(ctx context.Context, params siteapi.SiteCustomFieldsUnreadCountParams) (*siteapi.CustomFieldUnreadCount, error) {
-	count, err := h.Contacts.UnreadCount(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), customfield.Type(params.Type))
+	count, err := h.Contacts.UnreadCount(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.CustomFieldType(params.Type))
 	if err != nil {
 		return nil, err
 	}

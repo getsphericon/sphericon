@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -441,6 +442,11 @@ type Inputs interface {
 	ContactCore(source siteapi.SiteUpdateContactInput) contacts.Core
 
 	CustomFieldUpdate(source *siteapi.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput
+	// goverter:enum:map CustomFieldTypeString TypeString
+	// goverter:enum:map CustomFieldTypeNumber TypeNumber
+	// goverter:enum:map CustomFieldTypeBool TypeBool
+	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
+	CustomFieldType(source siteapi.CustomFieldType) customfield.Type
 
 	IntegrationCreate(source *siteapi.SiteCreateIntegrationInput) (integrations.CreateInput, error)
 	// The credentials are saved apart (IntegrationCredentials): an update keeps them.

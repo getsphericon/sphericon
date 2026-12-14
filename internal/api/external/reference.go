@@ -5,7 +5,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -48,7 +47,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 // CustomFieldsUnreadCount counts the Contacts whose stored value for a Custom field a candidate type
 // does not read, to check a retype before it is made (ADR 0247).
 func (h *Handlers) CustomFieldsUnreadCount(ctx context.Context, params externalapi.CustomFieldsUnreadCountParams) (*externalapi.CustomFieldUnreadCount, error) {
-	count, err := h.Contacts.UnreadCount(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), customfield.Type(params.Type))
+	count, err := h.Contacts.UnreadCount(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), inputs.CustomFieldType(params.Type))
 	if err != nil {
 		return nil, err
 	}
