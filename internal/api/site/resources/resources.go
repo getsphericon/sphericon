@@ -1342,6 +1342,8 @@ type Converter interface {
 	// goverter:map Contacts Items
 	// goverter:map Next NextCursor | omitEmpty
 	SegmentContactPageToResource(source segments.ContactPage) siteapi.SiteSegmentContactList
+	// What a retype to a type leaves out: the Contacts whose stored value the type does not read.
+	CustomFieldUnreadCountToResource(source contacts.UnreadCount) siteapi.CustomFieldUnreadCount
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) siteapi.SitePreviewSegmentResult
 	// What a test send answered: the status and the failure kind are left out when there are none.

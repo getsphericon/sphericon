@@ -6,6 +6,7 @@ package resources
 import (
 	"fmt"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
+	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	external "github.com/getsphericon/sphericon/gen/external"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -407,6 +408,22 @@ func (c *InputsImpl) CreateTwilioAuthTokenConfigIn(source external.CreateTwilioA
 	integrationsTwilioConfig.Secret = c.externalapiNewSecretToString(source.Secret)
 	integrationsTwilioConfig.From = source.From
 	return &integrationsTwilioConfig
+}
+func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfield.Type {
+	var customfieldType customfield.Type
+	switch source {
+	case external.CustomFieldTypeBool:
+		customfieldType = customfield.TypeBool
+	case external.CustomFieldTypeDatetime:
+		customfieldType = customfield.TypeDatetime
+	case external.CustomFieldTypeNumber:
+		customfieldType = customfield.TypeNumber
+	case external.CustomFieldTypeString:
+		customfieldType = customfield.TypeString
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return customfieldType
 }
 func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput, context string) (contacts.CustomFieldUpdateInput, error) {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput

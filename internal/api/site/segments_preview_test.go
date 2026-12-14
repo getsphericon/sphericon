@@ -135,6 +135,29 @@ func TestSiteSegmentsPreviewRefusesATestThatDoesNotFit(t *testing.T) {
 	testhelper.SiteRefusal(t, noDays, http.StatusBadRequest)
 }
 
+// A Custom field test reads its operand as the field's type: in Dunder, seats is a number, and
+// DunderPreviewTarget's is 12. The preview counts by the rule a send uses (ADR 0247), and an
+// operand the type does not read is refused (400), naming the leaf's field.
+func TestSiteSegmentsPreviewReadsACustomFieldTestAsTheFieldsType(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	seats := func(op, value string) string {
+		return `{"kind":"customField","key":"seats","test":{"kind":"text","operator":"` + op + `","value":"` + value + `"}}`
+	}
+
+	plain := previewOne(t, c, seats("eq", "12"))
+	fraction := previewOne(t, c, seats("eq", "12.0"))
+	other := previewOne(t, c, seats("eq", "13"))
+	negated := previewOne(t, c, `{"kind":"group","combinator":"and","not":true,"entries":[`+seats("eq", "12")+`]}`)
+	_, wrong := tryPreviewOne(t, c, seats("eq", "twelve"))
+
+	assert.Equal(t, int32(1), plain.Count)
+	assert.Equal(t, plain.Count, fraction.Count, "12 and 12.0 are one number")
+	assert.Equal(t, int32(0), other.Count)
+	assert.Equal(t, int32(8), negated.Count, "a negated group is the nine Contacts of Dunder but the one the test holds for")
+	testhelper.SiteRefusal(t, wrong, http.StatusBadRequest)
+}
+
 // refusedWith reports whether err is a refusal of the site answered with status.
 func refusedWith(err error, status int) bool {
 	refused, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err)

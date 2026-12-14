@@ -2111,6 +2111,11 @@ func (c *ConverterImpl) CustomFieldTypeToResource(source customfield.Type) site.
 	}
 	return siteapiCustomFieldType
 }
+func (c *ConverterImpl) CustomFieldUnreadCountToResource(source contacts.UnreadCount) site.CustomFieldUnreadCount {
+	var siteapiCustomFieldUnreadCount site.CustomFieldUnreadCount
+	siteapiCustomFieldUnreadCount.Count = count(source.Count)
+	return siteapiCustomFieldUnreadCount
+}
 func (c *ConverterImpl) CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *site.SiteCustomFieldsListOK {
 	var siteapiSiteCustomFieldsListOK site.SiteCustomFieldsListOK
 	siteapiSiteCustomFieldsListOK.Items = c.CustomFieldsToResources(source.Items)

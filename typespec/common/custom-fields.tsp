@@ -19,3 +19,10 @@ model UpdateCustomFieldInput {
   /** Value type. Stored values are not rewritten: the leaves of the new type read them as they are */
   type?: CustomFieldType;
 }
+
+/** How many Contacts a candidate type for a Custom field does not read */
+@example(#{ count: 12 })
+model CustomFieldUnreadCount {
+  /** The Workspace's Contacts whose stored value for the field the candidate type does not read: a number is read by a JSON number only, a boolean by a JSON boolean, text by a string, a datetime by a string in an ISO form. A missing key and a JSON null are no value and are not counted */
+  count: int32;
+}

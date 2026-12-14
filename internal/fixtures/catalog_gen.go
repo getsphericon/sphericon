@@ -6889,6 +6889,12 @@ const (
 	CustomFieldTokyoTrialEndsKey = "trial_ends"
 	// CustomFieldTokyoTrialEndsName is from fixtures/custom_fields.
 	CustomFieldTokyoTrialEndsName = "trial_ends"
+	// CustomFieldWonkaActiveID is from fixtures/custom_fields.
+	CustomFieldWonkaActiveID = 5573
+	// CustomFieldWonkaActiveKey is from fixtures/custom_fields.
+	CustomFieldWonkaActiveKey = "active"
+	// CustomFieldWonkaActiveName is from fixtures/custom_fields.
+	CustomFieldWonkaActiveName = "Active"
 	// CustomFieldWonkaPlanID is from fixtures/custom_fields.
 	CustomFieldWonkaPlanID = 5572
 	// CustomFieldWonkaPlanKey is from fixtures/custom_fields.
@@ -17375,6 +17381,16 @@ const (
 	WonkaOffsetEmail = "offset@wonka.test"
 	// WonkaOffsetID is from fixtures/contacts.
 	WonkaOffsetID = 5579
+	// WonkaOwnerMembershipID is from fixtures/memberships.
+	WonkaOwnerMembershipID = 5570
+	// WonkaOwnerWillyEmail is from fixtures/users.
+	WonkaOwnerWillyEmail = "willy@wonka.test"
+	// WonkaOwnerWillyID is from fixtures/users.
+	WonkaOwnerWillyID = 5570
+	// WonkaOwnerWillyName is from fixtures/users.
+	WonkaOwnerWillyName = "Willy"
+	// WonkaOwnerWillyPassword is from fixtures/users.
+	WonkaOwnerWillyPassword = "password"
 	// WonkaTenEmail is from fixtures/contacts.
 	WonkaTenEmail = "ten@wonka.test"
 	// WonkaTenID is from fixtures/contacts.

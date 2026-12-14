@@ -69,6 +69,7 @@ var operationRolesBearerAuth = map[string][]string{
 	ContactsUpdateOperation:              []string{},
 	CustomFieldsGetOperation:             []string{},
 	CustomFieldsListOperation:            []string{},
+	CustomFieldsUnreadCountOperation:     []string{},
 	CustomFieldsUpdateOperation:          []string{},
 	DestinationsLookupOperation:          []string{},
 	EmailLintLintOperation:               []string{},

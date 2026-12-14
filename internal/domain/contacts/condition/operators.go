@@ -194,7 +194,7 @@ type Tests struct {
 // customFieldTests is what a Custom field leaf may ask of a field, by its type: the one table of
 // what fits, which the API lists as each Custom field's conditionTests. A text test's contains is
 // the membership of a JSON array, read from a string field; a number or boolean field's eq and neq
-// compare the text of its value. No type takes notSet: a field not set is no test of its type.
+// take an operand written as text and read as the field's type (ADR 0247). No type takes notSet: a field not set is no test of its type.
 var customFieldTests = map[customfield.Type]Tests{
 	customfield.TypeString: {
 		Text:     []conditiontree.TextOperator{conditiontree.TextEq, conditiontree.TextNeq, conditiontree.TextContains},

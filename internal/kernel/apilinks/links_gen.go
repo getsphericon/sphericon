@@ -122,6 +122,11 @@ func CustomFieldsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/custom-fields").Link()
 }
 
+// CustomFieldsUnreadCount is the link of GET /api/custom-fields/{id}/unread-count (CustomFields_unreadCount).
+func CustomFieldsUnreadCount(id string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/custom-fields/{id}/unread-count").Link(id)
+}
+
 // EmailSchemaGet is the link of GET /api/emails/schema (EmailSchema_get).
 func EmailSchemaGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/emails/schema").Link()

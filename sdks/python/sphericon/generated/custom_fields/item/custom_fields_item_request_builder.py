@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ...models.custom_field_resource import CustomFieldResource
     from ...models.problem_details import ProblemDetails
     from ...models.update_custom_field_input import UpdateCustomFieldInput
+    from .unread_count.unread_count_request_builder import UnreadCountRequestBuilder
 
 class CustomFieldsItemRequestBuilder(BaseRequestBuilder):
     """
@@ -109,6 +110,15 @@ class CustomFieldsItemRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return CustomFieldsItemRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def unread_count(self) -> UnreadCountRequestBuilder:
+        """
+        The unreadCount property
+        """
+        from .unread_count.unread_count_request_builder import UnreadCountRequestBuilder
+
+        return UnreadCountRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class CustomFieldsItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):

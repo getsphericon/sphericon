@@ -994,6 +994,16 @@ func (UnimplementedHandler) SiteCustomFieldsList(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteCustomFieldsUnreadCount implements SiteCustomFields_unreadCount operation.
+//
+// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
+// it leaves out of the field's tests. Reads only.
+//
+// GET /workspaces/{workspaceId}/custom-fields/{id}/unread-count
+func (UnimplementedHandler) SiteCustomFieldsUnreadCount(ctx context.Context, params SiteCustomFieldsUnreadCountParams) (r *CustomFieldUnreadCount, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteCustomFieldsUpdate implements SiteCustomFields_update operation.
 //
 // Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled

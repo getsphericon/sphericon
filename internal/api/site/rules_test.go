@@ -163,6 +163,28 @@ func TestSiteRulesAreRefusedWhenInvalid(t *testing.T) {
 	testhelper.SiteRefusal(t, typoUpdate, http.StatusBadRequest)
 }
 
+// A Rule's Condition reads a text test of a Custom field's operand as the field's type, as a Segment
+// does (ADR 0247): in Acme, courses_completed is a number, and "ten" is none, on save and on edit.
+func TestSiteRulesRefuseAnOperandTheCustomFieldTypeDoesNotRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	wrongOperand := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"eq","value":"ten"}}]}`
+
+	_, created := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptName("Wrong operand"), TriggerEvents: []string{"a"},
+		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
+		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, wrongOperand)),
+	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+	testhelper.SiteRefusal(t, created, http.StatusBadRequest)
+
+	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID))
+	edit.Condition = testhelper.ConditionInput[siteapi.RuleConditionInput](t, wrongOperand)
+	_, updated := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)})
+	testhelper.SiteRefusal(t, updated, http.StatusBadRequest)
+}
+
 // A Rule compares a number property of its Event.
 func TestSiteRuleConditionComparesATriggerNumber(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -16209,6 +16209,25 @@ func (s *CustomFieldType) UnmarshalText(data []byte) error {
 	}
 }
 
+// How many Contacts a candidate type for a Custom field does not read.
+// Ref: #/components/schemas/CustomFieldUnreadCount
+type CustomFieldUnreadCount struct {
+	// The Workspace's Contacts whose stored value for the field the candidate type does not read: a number
+	// is read by a JSON number only, a boolean by a JSON boolean, text by a string, a datetime by a string
+	// in an ISO form. A missing key and a JSON null are no value and are not counted.
+	Count int32 `json:"count"`
+}
+
+// GetCount returns the value of Count.
+func (s *CustomFieldUnreadCount) GetCount() int32 {
+	return s.Count
+}
+
+// SetCount sets the value of Count.
+func (s *CustomFieldUnreadCount) SetCount(val int32) {
+	s.Count = val
+}
+
 // A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field.
 // Ref: #/components/schemas/DateField
 type DateField struct {

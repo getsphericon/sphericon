@@ -41,11 +41,19 @@ func TemplateFuncs(cipher *secrets.Cipher, now time.Time) template.FuncMap {
 	at := func(d time.Duration) string { return base.Add(d).Format(timeLayout) }
 	day := 24 * time.Hour
 	return template.FuncMap{
-		"now":        func() string { return base.Format(timeLayout) },
-		"daysAgo":    func(n int) string { return at(-time.Duration(n) * day) },
-		"daysAhead":  func(n int) string { return at(time.Duration(n) * day) },
-		"hoursAgo":   func(n int) string { return at(-time.Duration(n) * time.Hour) },
-		"hoursAhead": func(n int) string { return at(time.Duration(n) * time.Hour) },
+		"now":       func() string { return base.Format(timeLayout) },
+		"daysAgo":   func(n int) string { return at(-time.Duration(n) * day) },
+		"daysAhead": func(n int) string { return at(time.Duration(n) * day) },
+		// isoDaysAgo and isoDaysAhead write the moment in the ISO form a JSON value of a datetime Custom
+		// field takes (RFC 3339), where daysAgo writes the form of a column.
+		"isoDaysAgo":   func(n int) string { return base.Add(-time.Duration(n) * day).Format(time.RFC3339) },
+		"isoDaysAhead": func(n int) string { return base.Add(time.Duration(n) * day).Format(time.RFC3339) },
+		// dateOffset and monthDayOffset write the date n days from now (negative: ago) as a day
+		// (2006-01-02) and as the month-day key (month*100+day) of a Contact date row.
+		"dateOffset":     func(n int) string { return base.Add(time.Duration(n) * day).Format(time.DateOnly) },
+		"monthDayOffset": func(n int) int { d := base.Add(time.Duration(n) * day); return int(d.Month())*100 + d.Day() },
+		"hoursAgo":       func(n int) string { return at(-time.Duration(n) * time.Hour) },
+		"hoursAhead":     func(n int) string { return at(time.Duration(n) * time.Hour) },
 		// seq repeats a row: {{range $i := seq 100 199}} runs for 100 through 199, both included.
 		// The loop renders inside one file, so one Load inserts it with the rest (a second Load of
 		// the same table would wipe the first). The generator names a loop body's rows once.
