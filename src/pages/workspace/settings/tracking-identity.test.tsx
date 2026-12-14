@@ -1,0 +1,128 @@
+import { HttpResponse } from 'msw'
+import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
+
+import {
+  handleSiteIdentitySecretGet,
+  handleSiteIdentitySecretRegenerate,
+  handleSiteWorkspacesGet,
+  handleSiteWorkspacesList,
+  handleSiteWorkspacesSetLinkIdentity,
+} from '../../../generated/site/msw.gen.ts'
+import type { Permission, SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/identity.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
+import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { routeMount } from '../../../test/routeMount.ts'
+import { settingOf } from '../../../test/settings.ts'
+import { worker } from '../../../test/worker.ts'
+import { TrackingIdentityPage } from './tracking-identity.tsx'
+
+const IDENTITY_ROUTE = routeMount(identityRoute, { workspaceId: '101' })
+
+const workspace: SiteWorkspaceResource = workspacePayload({
+  postalAddress: null,
+})
+
+function serveWorkspace(served: SiteWorkspaceResource = workspace) {
+  worker.use(
+    handleSiteWorkspacesList({ body: [served] }),
+    handleSiteWorkspacesGet({ body: served }),
+  )
+}
+
+// The Identity secret (ADR 0171) is for those who hold tokens:manage: generating the first needs no
+// confirmation, and the secret is then shown to copy.
+test('generates the identity secret for an owner and shows it', async () => {
+  let stored: { secret?: string } = {}
+  worker.use(
+    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['tokens:manage'] }] }),
+    handleSiteIdentitySecretGet(() => HttpResponse.json(stored)),
+    handleSiteIdentitySecretRegenerate(() => {
+      stored = { secret: 'idsec_generated' }
+      return HttpResponse.json(stored)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+
+  await expect.element(screen.getByText(/No identity secret yet/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Generate secret' }))
+
+  await expect.element(screen.getByText('idsec_generated')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Regenerate secret' }))
+    .toBeInTheDocument()
+})
+
+test('shows no identity secret to a member without tokens:manage', async () => {
+  serveWorkspace()
+
+  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Link identity tokens' }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Identity verification' }))
+    .not.toBeInTheDocument()
+})
+
+test('an owner turns link identity tokens on for their sites', async () => {
+  const owner = { ...workspace, permissions: ['workspace:update'] satisfies Permission[] }
+  let stored: SiteWorkspaceResource = owner
+  const bodies: unknown[] = []
+  serveWorkspace(owner)
+  worker.use(
+    handleSiteWorkspacesList(() => HttpResponse.json([stored])),
+    handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
+    handleSiteWorkspacesSetLinkIdentity(async ({ request }) => {
+      const body = await request.json()
+      bodies.push(body)
+      stored = {
+        ...stored,
+        linkIdentityEnabled: body.linkIdentityEnabled,
+        linkIdentityHosts: body.linkIdentityHosts,
+        revision: stored.revision + 1,
+      }
+      return HttpResponse.json(stored)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+  const setting = settingOf(screen, 'Tokens on tracked links')
+  await expect
+    .element(setting.getByText('Off: tracked links carry no link identity token'))
+    .toBeInTheDocument()
+  const pencil = screen.getByRole('button', { name: 'Edit link identity tokens' })
+  await pencil.click()
+  const dialog = screen.getByRole('dialog', { name: 'Tokens on tracked links' })
+  await expectAccessible()
+  await dialog.getByRole('switch', { name: 'Add link identity tokens to tracked links' }).click()
+  await dialog.getByRole('combobox', { name: 'Your sites' }).fill('shop.acme.test')
+  await userEvent.keyboard('{Enter}')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(pencil).toHaveFocus()
+  await expect.element(setting.getByText('On for shop.acme.test')).toBeInTheDocument()
+  expect(bodies).toEqual([
+    expect.objectContaining({
+      revision: owner.revision,
+      linkIdentityEnabled: true,
+      linkIdentityHosts: ['shop.acme.test'],
+    }),
+  ])
+})
+
+test('a member sees the link identity tokens and cannot change them', async () => {
+  serveWorkspace({ ...workspace, linkIdentityEnabled: true, linkIdentityHosts: ['acme.test'] })
+
+  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+
+  await expect.element(screen.getByText('On for acme.test')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Edit link identity tokens' }))
+    .not.toBeInTheDocument()
+})

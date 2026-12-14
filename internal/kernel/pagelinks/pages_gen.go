@@ -474,6 +474,16 @@ func WorkspacesWorkspaceIdSettingsTracking(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/tracking").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdSettingsTrackingIdentity is the link of the app's page /workspaces/$workspaceId/settings/tracking/identity.
+func WorkspacesWorkspaceIdSettingsTrackingIdentity(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/tracking/identity").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsTrackingSources is the link of the app's page /workspaces/$workspaceId/settings/tracking/sources.
+func WorkspacesWorkspaceIdSettingsTrackingSources(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/tracking/sources").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdSettingsWebhooks is the link of the app's page /workspaces/$workspaceId/settings/webhooks.
 func WorkspacesWorkspaceIdSettingsWebhooks(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/webhooks").Link(workspaceId)
