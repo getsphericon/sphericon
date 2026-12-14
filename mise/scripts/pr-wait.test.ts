@@ -25,6 +25,51 @@ describe('failingTests', () => {
     ])
   })
 
+  it('finds golangci-lint findings behind the mise prefix and colour codes', () => {
+    const log = [
+      '2026-01-01T00:00:00.1Z [check:be] \u001b[90mrunning golangci-lint\u001b[0m',
+      '2026-01-01T00:00:00.2Z [check:be] tools/ticketcheck/main.go:94:6: rangeValCopy: each iteration copies 144 bytes (consider pointers or indexing) (gocritic)',
+      '2026-01-01T00:00:00.3Z [check:be] \u001b[1m\u001b[31minternal/a/b.go:7:2: \u001b[0munused variable x (govet)\u001b[0m',
+      '2026-01-01T00:00:00.4Z [check:be] 	for _, t := range tickets {',
+      '2026-01-01T00:00:00.5Z [check:be] tools/ticketcheck/main.go:94:6: rangeValCopy: each iteration copies 144 bytes (consider pointers or indexing) (gocritic)',
+      '2026-01-01T00:00:00.6Z HOME: /home/runner (not a finding)',
+    ]
+    expect(failingTests(log)).toEqual([
+      'tools/ticketcheck/main.go:94:6: rangeValCopy: each iteration copies 144 bytes (consider pointers or indexing) (gocritic)',
+      'internal/a/b.go:7:2: unused variable x (govet)',
+    ])
+  })
+
+  it('finds ast-grep findings as path:line:col rule', () => {
+    const log = [
+      '2026-01-01T00:00:00.1Z [check:ast] \u001b[1m\u001b[31merror[no-ts-quantity-assertions]\u001b[0m\u001b[1m: Select the expected entities or calls and assert their identity, contents or arguments.\u001b[0m',
+      '2026-01-01T00:00:00.2Z [check:ast]    \u001b[34m┌─\u001b[0m mise/scripts/land-checks.test.ts:87:5',
+      '2026-01-01T00:00:00.3Z [check:ast]    \u001b[34m│\u001b[0m',
+      '2026-01-01T00:00:00.4Z [check:ast] error[no-ts-quantity-assertions]: Select the expected entities or calls and assert their identity, contents or arguments.',
+      '2026-01-01T00:00:00.5Z [check:ast]    ┌─ mise/scripts/land-checks.test.ts:87:5',
+      '2026-01-01T00:00:00.6Z [check:ast] error[other-rule]: Another message.',
+      '2026-01-01T00:00:00.7Z [check:ast]    ┌─ src/a.tsx:3:1',
+    ]
+    expect(failingTests(log)).toEqual([
+      'mise/scripts/land-checks.test.ts:87:5 no-ts-quantity-assertions',
+      'src/a.tsx:3:1 other-rule',
+    ])
+  })
+
+  it('finds i18next-cli hardcoded strings under their file header', () => {
+    const log = [
+      '2026-01-01T00:00:00.1Z [check:fe] \u001b[33m',
+      '2026-01-01T00:00:00.2Z [check:fe] \u001b[33msrc/pages/a.tsx\u001b[39m',
+      '2026-01-01T00:00:00.3Z [check:fe]   \u001b[90m12:\u001b[39m \u001b[31mError:\u001b[39m Found hardcoded string: "Save"',
+      '2026-01-01T00:00:00.4Z [check:fe]   \u001b[90m30:\u001b[39m \u001b[31mError:\u001b[39m Found hardcoded string: "Cancel"',
+      '2026-01-01T00:00:00.5Z [check:fe]   \u001b[90m31:\u001b[39m \u001b[33mWarning:\u001b[39m Interpolation issue: "x"',
+    ]
+    expect(failingTests(log)).toEqual([
+      'src/pages/a.tsx:12 hardcoded string "Save"',
+      'src/pages/a.tsx:30 hardcoded string "Cancel"',
+    ])
+  })
+
   it('finds nothing in a clean log', () => {
     expect(failingTests(['ok  \tgithub.com/x/y\t0.1s', 'PASS'])).toEqual([])
   })
