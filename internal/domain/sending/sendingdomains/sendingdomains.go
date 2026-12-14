@@ -103,14 +103,19 @@ type UpdateInput struct {
 	DefaultReplyTo patch.Field[string]
 }
 
-// replyToPatch is the Field of the default Reply-To in its Email case, or the refusal of an
-// address that is not one bare address.
-func replyToPatch(f patch.Field[string]) (patch.Field[emailaddress.Address], error) {
+// parseReplyTo puts a default Reply-To in its Email case, or refuses an address that is not one
+// bare address, on the field defaultReplyTo.
+func parseReplyTo(raw string) (emailaddress.Address, error) {
+	return validation.ParseEmail(fieldname.DefaultReplyTo, raw)
+}
+
+// parseReplyToPatch is the Field of the default Reply-To with its value parsed (see parseReplyTo).
+func parseReplyToPatch(f patch.Field[string]) (patch.Field[emailaddress.Address], error) {
 	given, sets := f.Get()
 	if !sets {
 		return patch.Of(emailaddress.Address(""), !f.IsKeep(), f.IsClear()), nil
 	}
-	address, err := validation.ParseEmail(fieldname.DefaultReplyTo, given)
+	address, err := parseReplyTo(given)
 	if err != nil {
 		return patch.Field[emailaddress.Address]{}, err
 	}
@@ -132,13 +137,13 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 		}
 	}
 
-	replyTo := patch.Keep[string]()
+	var defaultReplyTo *emailaddress.Address
 	if in.DefaultReplyTo != nil {
-		replyTo = patch.Set(*in.DefaultReplyTo)
-	}
-	defaultReplyTo, err := replyToPatch(replyTo)
-	if err != nil {
-		return View{}, err
+		address, err := parseReplyTo(*in.DefaultReplyTo)
+		if err != nil {
+			return View{}, err
+		}
+		defaultReplyTo = &address
 	}
 
 	privPEM, pubTXT, err := GenerateKeypair()
@@ -159,8 +164,8 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 				SetDkimSelector(selector).
 				SetDkimPrivateKeyEncrypted(sealed).
 				SetDkimPublicKey(pubTXT)
-			if address, ok := defaultReplyTo.Get(); ok {
-				create.SetDefaultReplyTo(address)
+			if defaultReplyTo != nil {
+				create.SetDefaultReplyTo(*defaultReplyTo)
 			}
 			row, err = create.Save(ctx)
 			return err
@@ -178,7 +183,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 // as read: one that a check moved meanwhile is lifecycle.ErrInvalidTransition (a lost race, 409),
 // never a selector change under a verification nobody checked.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (View, error) {
-	defaultReplyTo, err := replyToPatch(in.DefaultReplyTo)
+	defaultReplyTo, err := parseReplyToPatch(in.DefaultReplyTo)
 	if err != nil {
 		return View{}, err
 	}
@@ -191,9 +196,16 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		row = cur
 		if defaultReplyTo.Changes() {
 			// A plain attribute: it moves no verification, so it needs no compare-and-swap.
-			upd := ts.SendingDomain().UpdateOneID(id)
+			upd := ts.SendingDomain().Update().Where(sendingdomain.ID(id), sendingdomain.DiscardedAtIsNil())
 			defaultReplyTo.Apply(upd.SetDefaultReplyTo, upd.ClearDefaultReplyTo)
-			if row, err = upd.Save(ctx); err != nil {
+			n, err := upd.Save(ctx)
+			if err != nil {
+				return err
+			}
+			if n == 0 {
+				return ErrNotFound
+			}
+			if row, err = ts.SendingDomain().Get(ctx, id); err != nil {
 				return err
 			}
 		}

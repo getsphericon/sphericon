@@ -276,7 +276,7 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 	// default too, so its capture shows what a real send carries.
 	replyTo, err := a.domains.DefaultReplyTo(ctx, s, from)
 	if err != nil {
-		return sendAs{}, "", fmt.Errorf("outbound: read default reply-to: %w", err)
+		return sendAs{}, "", fmt.Errorf("outbound: check sending domain: %w", err)
 	}
 	as.replyTo = replyTo
 	if a.DeliversOutside() {

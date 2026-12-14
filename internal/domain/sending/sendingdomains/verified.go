@@ -46,23 +46,11 @@ func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, from emailaddre
 // DKIMKey opens the key of the Workspace's verified Sending domain matching the From address
 // exactly. A From without a verified domain has no key.
 func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (*messaging.DKIMKey, error) {
-	domain := from.Domain()
-	if domain == "" {
-		return nil, nil
-	}
-
-	row, err := s.SendingDomain().Query().
-		Where(
-			sendingdomain.Domain(domain),
-			Verified(),
-		).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, nil
-	}
-	if err != nil {
+	row, err := verifiedRow(ctx, s, from)
+	if err != nil || row == nil {
 		return nil, err
 	}
+	domain := row.Domain
 
 	privPEM, err := m.cipher.Decrypt(row.DkimPrivateKeyEncrypted)
 	if err != nil {
@@ -75,13 +63,12 @@ func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, from emailaddress.A
 	return &messaging.DKIMKey{Domain: row.Domain, Selector: row.DkimSelector, Signer: key}, nil
 }
 
-// DefaultReplyTo is the default Reply-To of the Workspace's verified Sending domain matching the
-// From address exactly (ADR 0257), "" when the From has no verified domain or the domain sets none.
-// The send path reads it after the message is rendered, as the last source of its Reply-To.
-func (*Module) DefaultReplyTo(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (emailaddress.Address, error) {
+// verifiedRow is the Workspace's verified Sending domain matching the From address exactly, nil
+// when the From has none.
+func verifiedRow(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (*ent.SendingDomain, error) {
 	domain := from.Domain()
 	if domain == "" {
-		return "", nil
+		return nil, nil
 	}
 	row, err := s.SendingDomain().Query().
 		Where(
@@ -90,13 +77,18 @@ func (*Module) DefaultReplyTo(ctx context.Context, s *ent.Scoped, from emailaddr
 		).
 		Only(ctx)
 	if ent.IsNotFound(err) {
-		return "", nil
+		return nil, nil
 	}
-	if err != nil {
-		return "", fmt.Errorf("sendingdomains: read default reply-to of %s: %w", domain, err)
-	}
-	if row.DefaultReplyTo == nil {
-		return "", nil
+	return row, err
+}
+
+// DefaultReplyTo is the default Reply-To of the Workspace's verified Sending domain matching the
+// From address exactly (ADR 0257), "" when the From has no verified domain or the domain sets none.
+// The send path reads it after the message is rendered, as the last source of its Reply-To.
+func (*Module) DefaultReplyTo(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (emailaddress.Address, error) {
+	row, err := verifiedRow(ctx, s, from)
+	if err != nil || row == nil || row.DefaultReplyTo == nil {
+		return "", err
 	}
 	return *row.DefaultReplyTo, nil
 }

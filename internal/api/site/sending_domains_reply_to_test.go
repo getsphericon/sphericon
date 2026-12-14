@@ -62,8 +62,44 @@ func TestSiteSendingDomainsRefuseAnInvalidDefaultReplyTo(t *testing.T) {
 		_, err := c.SiteSendingDomainsUpdate(ctx, &siteapi.UpdateSiteSendingDomainInput{
 			DefaultReplyTo: siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(bad)),
 		}, siteapi.SiteSendingDomainsUpdateParams{WorkspaceId: workspaceID, ID: id})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "%q", bad)
+		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest, "%q", bad)
+		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/defaultReplyTo", "the problem names the field: %q", bad)
 	}
+}
+
+// A verified domain stays verified, its DKIM record unchanged, when its default Reply-To is set.
+func TestSiteSendingDomainsDefaultReplyToLeavesAVerifiedDomainVerified(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsUpdateParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainVerifiedID),
+	}
+	before, err := c.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams(params))
+	require.NoError(t, err)
+	require.True(t, before.Verified)
+
+	after, err := c.SiteSendingDomainsUpdate(t.Context(), &siteapi.UpdateSiteSendingDomainInput{
+		DefaultReplyTo: siteapi.NewOptNilEmailAddress("team@example.com"),
+	}, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilEmailAddress("team@example.com"), after.DefaultReplyTo)
+	assert.True(t, after.Verified, "a verified domain stays verified")
+	assert.Equal(t, before.DkimRecord, after.DkimRecord)
+	assert.Equal(t, before.DkimSelector, after.DkimSelector)
+}
+
+func TestSiteSendingDomainsDefaultReplyToOfAnotherWorkspacesDomainIsNotReachable(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := c.SiteSendingDomainsUpdate(t.Context(), &siteapi.UpdateSiteSendingDomainInput{
+		DefaultReplyTo: siteapi.NewOptNilEmailAddress("steal@example.com"),
+	}, siteapi.SiteSendingDomainsUpdateParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainGlobexID),
+	})
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 func TestSiteSendingDomainsDefaultReplyToNeedsAnOwnerOrAdmin(t *testing.T) {

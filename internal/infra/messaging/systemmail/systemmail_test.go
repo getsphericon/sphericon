@@ -159,3 +159,30 @@ func TestSenderRefusesAnInvalidReplyToAsAnInvalidSenderConfiguration(t *testing.
 
 	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 }
+
+// sesConfig is a system mail configuration for the SES route with the given Reply-To setting.
+func sesConfig(replyTo string) *config.Config {
+	return &config.Config{
+		SystemEmailProvider: providers.SES, SystemEmailFrom: "noreply@example.test", SystemEmailReplyTo: replyTo,
+		SESRegion: "eu-west-1", SESAccessKeyID: "AKIA", SESSecretAccessKey: "shh",
+	}
+}
+
+func TestSenderSetsNoReplyToThroughSESWhenTheSettingIsEmpty(t *testing.T) {
+	api := &sesAPI{}
+	sender, err := systemmail.Sender(sesConfig(""), messaging.NewCatalog(ses.NewDescriptor(api)))
+	require.NoError(t, err)
+
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Subject: "Notice", Text: "hello"})
+	require.NoError(t, err)
+
+	msg, err := mail.ReadMessage(bytes.NewReader(api.mime))
+	require.NoError(t, err)
+	assert.Empty(t, msg.Header.Get("Reply-To"))
+}
+
+func TestSenderRefusesAnInvalidReplyToThroughSESAsAnInvalidSenderConfiguration(t *testing.T) {
+	_, err := systemmail.Sender(sesConfig("Replies <replies@example.test>"), messaging.NewCatalog(ses.NewDescriptor(&sesAPI{})))
+
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+}

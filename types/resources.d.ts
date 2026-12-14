@@ -3469,7 +3469,6 @@ export default interface Resources {
         "replyToError": "Could not save the reply-to address",
         "replyToHint": "Replies to email sent from this domain go here, unless a message names its own. Leave blank for none.",
         "replyToLabel": "Default reply-to",
-        "replyToNone": "None",
         "replyToSaved": "Reply-to saved",
         "saved": "Domain added",
         "showRecords": "DNS records",

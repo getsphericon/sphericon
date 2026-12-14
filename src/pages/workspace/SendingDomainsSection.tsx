@@ -1,6 +1,6 @@
 import { Button, Menu, Modal, Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { IconListDetails, IconMailForward, IconRefresh, IconTrash } from '@tabler/icons-react'
+import { IconListDetails, IconPencil, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -99,8 +99,7 @@ function SendingDomainsTable({
           {
             accessorKey: 'defaultReplyTo',
             header: t(($) => $.settings.sendingDomains.replyToColumn),
-            cell: ({ row: { original: record } }) =>
-              record.defaultReplyTo ?? t(($) => $.settings.sendingDomains.replyToNone),
+            cell: ({ row: { original: record } }) => record.defaultReplyTo ?? '-',
           },
           {
             id: 'actions',
@@ -119,17 +118,17 @@ function SendingDomainsTable({
                     {t(($) => $.settings.sendingDomains.showRecords)}
                   </Menu.Item>
                   <Menu.Item
+                    leftSection={<IconPencil size={16} />}
+                    onClick={() => onEditReplyTo(record)}
+                  >
+                    {t(($) => $.settings.sendingDomains.editReplyTo)}
+                  </Menu.Item>
+                  <Menu.Item
                     leftSection={<IconRefresh size={16} />}
                     disabled={verifying}
                     onClick={() => onVerify(record.id)}
                   >
                     {t(($) => $.settings.sendingDomains.verify)}
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<IconMailForward size={16} />}
-                    onClick={() => onEditReplyTo(record)}
-                  >
-                    {t(($) => $.settings.sendingDomains.editReplyTo)}
                   </Menu.Item>
                   <Menu.Item leftSection={<IconTrash size={16} />} onClick={() => onDelete(record)}>
                     {t(($) => $.actions.delete)}
@@ -163,7 +162,7 @@ export function SendingDomainsSection({
 }) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<SendingDomainResource | null>(null)
-  const [replyToOf, setReplyToOf] = useState<SendingDomainResource | null>(null)
+  const [editingReplyTo, setReplyToOf] = useState<SendingDomainResource | null>(null)
 
   const verifyMutation = useVerifySendingDomain()
 
@@ -199,15 +198,15 @@ export function SendingDomainsSection({
       </QueryBoundary>
 
       <Modal
-        opened={replyToOf !== null}
+        opened={editingReplyTo !== null}
         onClose={() => setReplyToOf(null)}
         title={t(($) => $.settings.sendingDomains.editReplyTo)}
       >
-        {replyToOf ? (
+        {editingReplyTo ? (
           <SendingDomainReplyToForm
-            key={replyToOf.id}
+            key={editingReplyTo.id}
             workspaceId={workspaceId}
-            record={replyToOf}
+            record={editingReplyTo}
             onDone={() => setReplyToOf(null)}
           />
         ) : null}
@@ -230,6 +229,16 @@ export function SendingDomainsSection({
   )
 }
 
+// The label, hint and placeholder of the default Reply-To input, the same in the add and the edit form.
+function useReplyToFieldProps() {
+  const { t } = useTranslation()
+  return {
+    label: t(($) => $.settings.sendingDomains.replyToLabel),
+    description: t(($) => $.settings.sendingDomains.replyToHint),
+    placeholder: 'help@example.com',
+  }
+}
+
 // What a new domain starts from: no default reply-to.
 const createDefaults: CreateSendingDomainInput = { domain: '', defaultReplyTo: null }
 
@@ -248,6 +257,7 @@ function SendingDomainAdd({
   onCreated: (created: SendingDomainResource) => void
 }) {
   const { t } = useTranslation()
+  const replyToProps = useReplyToFieldProps()
   const form = useAppForm({
     defaultValues: createDefaults,
     validators: {
@@ -282,13 +292,7 @@ function SendingDomainAdd({
           )}
         </form.AppField>
         <form.AppField name="defaultReplyTo">
-          {(field) => (
-            <field.NullableTextField
-              label={t(($) => $.settings.sendingDomains.replyToLabel)}
-              description={t(($) => $.settings.sendingDomains.replyToHint)}
-              placeholder="help@example.com"
-            />
-          )}
+          {(field) => <field.NullableTextField {...replyToProps} />}
         </form.AppField>
         <Button type="submit" loading={mutation.isPending}>
           {t(($) => $.settings.sendingDomains.create)}
@@ -310,6 +314,7 @@ function SendingDomainReplyToForm({
   onDone: () => void
 }) {
   const { t } = useTranslation()
+  const replyToProps = useReplyToFieldProps()
   const form = useAppForm({
     defaultValues: replyToDefaults(record),
     validators: {
@@ -333,14 +338,7 @@ function SendingDomainReplyToForm({
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <form.AppField name="defaultReplyTo">
-          {(field) => (
-            <field.NullableTextField
-              label={t(($) => $.settings.sendingDomains.replyToLabel)}
-              description={t(($) => $.settings.sendingDomains.replyToHint)}
-              placeholder="help@example.com"
-              data-autofocus
-            />
-          )}
+          {(field) => <field.NullableTextField {...replyToProps} data-autofocus />}
         </form.AppField>
         <Button type="submit" loading={mutation.isPending}>
           {t(($) => $.actions.save)}

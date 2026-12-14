@@ -428,7 +428,18 @@ test('shows each domain’s default reply-to, or that it has none', async () => 
   const { screen } = await renderDomains()
 
   await expect.element(screen.getByText('help@acme.com', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('None', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('-', { exact: true })).toBeInTheDocument()
+})
+
+test('a member sees the default reply-to but no way to edit it', async () => {
+  worker.use(list([domain({ defaultReplyTo: 'help@acme.com' })]))
+  const { screen } = await renderDomains([])
+
+  await expect.element(screen.getByText('help@acme.com', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Edit reply-to' }))
+    .not.toBeInTheDocument()
 })
 
 test('adds a domain with its default reply-to', async () => {

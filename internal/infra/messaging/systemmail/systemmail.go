@@ -8,7 +8,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net/mail"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -33,9 +32,11 @@ func Sender(cfg *config.Config, catalog *messaging.Catalog) (messaging.EmailSend
 	fromName := cmp.Or(cfg.SystemEmailFromName, defaultFromName)
 	replyTo := cfg.SystemEmailReplyTo
 	if replyTo != "" {
-		if addr, err := mail.ParseAddress(replyTo); err != nil || addr.Address != replyTo {
-			return nil, fmt.Errorf("systemmail: SPHERICON_SYSTEM_EMAIL_REPLY_TO must be one bare address: %w", messaging.ErrSenderConfiguration)
+		address, err := emailaddress.Parse(replyTo)
+		if err != nil {
+			return nil, fmt.Errorf("systemmail: SPHERICON_SYSTEM_EMAIL_REPLY_TO must be one bare address: %w: %w", messaging.ErrSenderConfiguration, err)
 		}
+		replyTo = address.String()
 	}
 	inner, err := buildProvider(cfg, catalog, from, fromName)
 	if err != nil {
