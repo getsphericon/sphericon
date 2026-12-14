@@ -156,9 +156,6 @@ const (
 	TypeOf_AttentionBaselineUpdateOne    = TypeUpdate
 	TypeOf_AttentionBaselineDelete       = TypeDelete
 	TypeOf_AttentionBaselineDeleteOne    = TypeDelete
-	TypeOf_AttentionBaselineUpsert       = TypeUpsert
-	TypeOf_AttentionBaselineUpsertOne    = TypeUpsert
-	TypeOf_AttentionBaselineUpsertBulk   = TypeUpsert
 	EntityOf_AttentionBaselines          = "AttentionBaseline"
 	EntityOf_AttentionBaseline           = "AttentionBaseline"
 	EntityOf_AttentionBaselineMutation   = "AttentionBaseline"
@@ -172,33 +169,26 @@ const (
 	EntityOf_AttentionBaselineUpdateOne  = "AttentionBaseline"
 	EntityOf_AttentionBaselineDelete     = "AttentionBaseline"
 	EntityOf_AttentionBaselineDeleteOne  = "AttentionBaseline"
-	EntityOf_AttentionBaselineUpsert     = "AttentionBaseline"
-	EntityOf_AttentionBaselineUpsertOne  = "AttentionBaseline"
-	EntityOf_AttentionBaselineUpsertBulk = "AttentionBaseline"
 )
 
 // The reads and the writes ent's methods for AttentionBaseline start.
 const (
-	RoleOf_AttentionBaselineClient_Create                = RoleStart
-	RoleOf_AttentionBaselineClient_CreateBulk            = RoleStart
-	RoleOf_AttentionBaselineClient_MapCreateBulk         = RoleStart
-	RoleOf_AttentionBaselineClient_Update                = RoleStart
-	RoleOf_AttentionBaselineClient_UpdateOne             = RoleStart
-	RoleOf_AttentionBaselineClient_Delete                = RoleStart
-	RoleOf_AttentionBaselineClient_Query                 = RoleRead
-	RoleOf_AttentionBaselineClient_UpdateOneID           = RoleStart
-	RoleOf_AttentionBaselineClient_DeleteOne             = RoleStart
-	RoleOf_AttentionBaselineClient_DeleteOneID           = RoleStart
-	RoleOf_AttentionBaselineClient_Get                   = RoleRead
-	RoleOf_AttentionBaselineClient_GetX                  = RoleRead
-	RoleOf_AttentionBaselineClient_QueryWorkspace        = RoleRead
-	RoleOf_AttentionBaseline_QueryWorkspace              = RoleRead
-	RoleOf_AttentionBaselineQuery_QueryWorkspace         = RoleRead
-	RoleOf_AttentionBaseline_Update                      = RoleStart
-	RoleOf_AttentionBaselineCreate_OnConflict            = RoleStart
-	RoleOf_AttentionBaselineCreate_OnConflictColumns     = RoleStart
-	RoleOf_AttentionBaselineCreateBulk_OnConflict        = RoleStart
-	RoleOf_AttentionBaselineCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_AttentionBaselineClient_Create         = RoleStart
+	RoleOf_AttentionBaselineClient_CreateBulk     = RoleStart
+	RoleOf_AttentionBaselineClient_MapCreateBulk  = RoleStart
+	RoleOf_AttentionBaselineClient_Update         = RoleStart
+	RoleOf_AttentionBaselineClient_UpdateOne      = RoleStart
+	RoleOf_AttentionBaselineClient_Delete         = RoleStart
+	RoleOf_AttentionBaselineClient_Query          = RoleRead
+	RoleOf_AttentionBaselineClient_UpdateOneID    = RoleStart
+	RoleOf_AttentionBaselineClient_DeleteOne      = RoleStart
+	RoleOf_AttentionBaselineClient_DeleteOneID    = RoleStart
+	RoleOf_AttentionBaselineClient_Get            = RoleRead
+	RoleOf_AttentionBaselineClient_GetX           = RoleRead
+	RoleOf_AttentionBaselineClient_QueryWorkspace = RoleRead
+	RoleOf_AttentionBaseline_QueryWorkspace       = RoleRead
+	RoleOf_AttentionBaselineQuery_QueryWorkspace  = RoleRead
+	RoleOf_AttentionBaseline_Update               = RoleStart
 )
 
 // The types ent generates for AttentionItem.
@@ -218,9 +208,6 @@ const (
 	TypeOf_AttentionItemUpdateOne    = TypeUpdate
 	TypeOf_AttentionItemDelete       = TypeDelete
 	TypeOf_AttentionItemDeleteOne    = TypeDelete
-	TypeOf_AttentionItemUpsert       = TypeUpsert
-	TypeOf_AttentionItemUpsertOne    = TypeUpsert
-	TypeOf_AttentionItemUpsertBulk   = TypeUpsert
 	EntityOf_AttentionItems          = "AttentionItem"
 	EntityOf_AttentionItem           = "AttentionItem"
 	EntityOf_AttentionItemMutation   = "AttentionItem"
@@ -234,33 +221,26 @@ const (
 	EntityOf_AttentionItemUpdateOne  = "AttentionItem"
 	EntityOf_AttentionItemDelete     = "AttentionItem"
 	EntityOf_AttentionItemDeleteOne  = "AttentionItem"
-	EntityOf_AttentionItemUpsert     = "AttentionItem"
-	EntityOf_AttentionItemUpsertOne  = "AttentionItem"
-	EntityOf_AttentionItemUpsertBulk = "AttentionItem"
 )
 
 // The reads and the writes ent's methods for AttentionItem start.
 const (
-	RoleOf_AttentionItemClient_Create                = RoleStart
-	RoleOf_AttentionItemClient_CreateBulk            = RoleStart
-	RoleOf_AttentionItemClient_MapCreateBulk         = RoleStart
-	RoleOf_AttentionItemClient_Update                = RoleStart
-	RoleOf_AttentionItemClient_UpdateOne             = RoleStart
-	RoleOf_AttentionItemClient_Delete                = RoleStart
-	RoleOf_AttentionItemClient_Query                 = RoleRead
-	RoleOf_AttentionItemClient_UpdateOneID           = RoleStart
-	RoleOf_AttentionItemClient_DeleteOne             = RoleStart
-	RoleOf_AttentionItemClient_DeleteOneID           = RoleStart
-	RoleOf_AttentionItemClient_Get                   = RoleRead
-	RoleOf_AttentionItemClient_GetX                  = RoleRead
-	RoleOf_AttentionItemClient_QueryWorkspace        = RoleRead
-	RoleOf_AttentionItem_QueryWorkspace              = RoleRead
-	RoleOf_AttentionItemQuery_QueryWorkspace         = RoleRead
-	RoleOf_AttentionItem_Update                      = RoleStart
-	RoleOf_AttentionItemCreate_OnConflict            = RoleStart
-	RoleOf_AttentionItemCreate_OnConflictColumns     = RoleStart
-	RoleOf_AttentionItemCreateBulk_OnConflict        = RoleStart
-	RoleOf_AttentionItemCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_AttentionItemClient_Create         = RoleStart
+	RoleOf_AttentionItemClient_CreateBulk     = RoleStart
+	RoleOf_AttentionItemClient_MapCreateBulk  = RoleStart
+	RoleOf_AttentionItemClient_Update         = RoleStart
+	RoleOf_AttentionItemClient_UpdateOne      = RoleStart
+	RoleOf_AttentionItemClient_Delete         = RoleStart
+	RoleOf_AttentionItemClient_Query          = RoleRead
+	RoleOf_AttentionItemClient_UpdateOneID    = RoleStart
+	RoleOf_AttentionItemClient_DeleteOne      = RoleStart
+	RoleOf_AttentionItemClient_DeleteOneID    = RoleStart
+	RoleOf_AttentionItemClient_Get            = RoleRead
+	RoleOf_AttentionItemClient_GetX           = RoleRead
+	RoleOf_AttentionItemClient_QueryWorkspace = RoleRead
+	RoleOf_AttentionItem_QueryWorkspace       = RoleRead
+	RoleOf_AttentionItemQuery_QueryWorkspace  = RoleRead
+	RoleOf_AttentionItem_Update               = RoleStart
 )
 
 // The types ent generates for AuditEntry.
@@ -399,9 +379,6 @@ const (
 	TypeOf_AutomationUpdateOne    = TypeUpdate
 	TypeOf_AutomationDelete       = TypeDelete
 	TypeOf_AutomationDeleteOne    = TypeDelete
-	TypeOf_AutomationUpsert       = TypeUpsert
-	TypeOf_AutomationUpsertOne    = TypeUpsert
-	TypeOf_AutomationUpsertBulk   = TypeUpsert
 	EntityOf_Automations          = "Automation"
 	EntityOf_Automation           = "Automation"
 	EntityOf_AutomationMutation   = "Automation"
@@ -415,9 +392,6 @@ const (
 	EntityOf_AutomationUpdateOne  = "Automation"
 	EntityOf_AutomationDelete     = "Automation"
 	EntityOf_AutomationDeleteOne  = "Automation"
-	EntityOf_AutomationUpsert     = "Automation"
-	EntityOf_AutomationUpsertOne  = "Automation"
-	EntityOf_AutomationUpsertBulk = "Automation"
 )
 
 // The reads and the writes ent's methods for Automation start.
@@ -447,10 +421,6 @@ const (
 	RoleOf_Automation_QueryOccurrenceCursor       = RoleRead
 	RoleOf_AutomationQuery_QueryOccurrenceCursor  = RoleRead
 	RoleOf_Automation_Update                      = RoleStart
-	RoleOf_AutomationCreate_OnConflict            = RoleStart
-	RoleOf_AutomationCreate_OnConflictColumns     = RoleStart
-	RoleOf_AutomationCreateBulk_OnConflict        = RoleStart
-	RoleOf_AutomationCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for AutomationAuthor.
@@ -754,9 +724,6 @@ const (
 	TypeOf_AutomationStepRecordUpdateOne    = TypeUpdate
 	TypeOf_AutomationStepRecordDelete       = TypeDelete
 	TypeOf_AutomationStepRecordDeleteOne    = TypeDelete
-	TypeOf_AutomationStepRecordUpsert       = TypeUpsert
-	TypeOf_AutomationStepRecordUpsertOne    = TypeUpsert
-	TypeOf_AutomationStepRecordUpsertBulk   = TypeUpsert
 	EntityOf_AutomationStepRecords          = "AutomationStepRecord"
 	EntityOf_AutomationStepRecord           = "AutomationStepRecord"
 	EntityOf_AutomationStepRecordMutation   = "AutomationStepRecord"
@@ -770,36 +737,29 @@ const (
 	EntityOf_AutomationStepRecordUpdateOne  = "AutomationStepRecord"
 	EntityOf_AutomationStepRecordDelete     = "AutomationStepRecord"
 	EntityOf_AutomationStepRecordDeleteOne  = "AutomationStepRecord"
-	EntityOf_AutomationStepRecordUpsert     = "AutomationStepRecord"
-	EntityOf_AutomationStepRecordUpsertOne  = "AutomationStepRecord"
-	EntityOf_AutomationStepRecordUpsertBulk = "AutomationStepRecord"
 )
 
 // The reads and the writes ent's methods for AutomationStepRecord start.
 const (
-	RoleOf_AutomationStepRecordClient_Create                = RoleStart
-	RoleOf_AutomationStepRecordClient_CreateBulk            = RoleStart
-	RoleOf_AutomationStepRecordClient_MapCreateBulk         = RoleStart
-	RoleOf_AutomationStepRecordClient_Update                = RoleStart
-	RoleOf_AutomationStepRecordClient_UpdateOne             = RoleStart
-	RoleOf_AutomationStepRecordClient_Delete                = RoleStart
-	RoleOf_AutomationStepRecordClient_Query                 = RoleRead
-	RoleOf_AutomationStepRecordClient_UpdateOneID           = RoleStart
-	RoleOf_AutomationStepRecordClient_DeleteOne             = RoleStart
-	RoleOf_AutomationStepRecordClient_DeleteOneID           = RoleStart
-	RoleOf_AutomationStepRecordClient_Get                   = RoleRead
-	RoleOf_AutomationStepRecordClient_GetX                  = RoleRead
-	RoleOf_AutomationStepRecordClient_QueryWorkspace        = RoleRead
-	RoleOf_AutomationStepRecord_QueryWorkspace              = RoleRead
-	RoleOf_AutomationStepRecordQuery_QueryWorkspace         = RoleRead
-	RoleOf_AutomationStepRecordClient_QueryRun              = RoleRead
-	RoleOf_AutomationStepRecord_QueryRun                    = RoleRead
-	RoleOf_AutomationStepRecordQuery_QueryRun               = RoleRead
-	RoleOf_AutomationStepRecord_Update                      = RoleStart
-	RoleOf_AutomationStepRecordCreate_OnConflict            = RoleStart
-	RoleOf_AutomationStepRecordCreate_OnConflictColumns     = RoleStart
-	RoleOf_AutomationStepRecordCreateBulk_OnConflict        = RoleStart
-	RoleOf_AutomationStepRecordCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_AutomationStepRecordClient_Create         = RoleStart
+	RoleOf_AutomationStepRecordClient_CreateBulk     = RoleStart
+	RoleOf_AutomationStepRecordClient_MapCreateBulk  = RoleStart
+	RoleOf_AutomationStepRecordClient_Update         = RoleStart
+	RoleOf_AutomationStepRecordClient_UpdateOne      = RoleStart
+	RoleOf_AutomationStepRecordClient_Delete         = RoleStart
+	RoleOf_AutomationStepRecordClient_Query          = RoleRead
+	RoleOf_AutomationStepRecordClient_UpdateOneID    = RoleStart
+	RoleOf_AutomationStepRecordClient_DeleteOne      = RoleStart
+	RoleOf_AutomationStepRecordClient_DeleteOneID    = RoleStart
+	RoleOf_AutomationStepRecordClient_Get            = RoleRead
+	RoleOf_AutomationStepRecordClient_GetX           = RoleRead
+	RoleOf_AutomationStepRecordClient_QueryWorkspace = RoleRead
+	RoleOf_AutomationStepRecord_QueryWorkspace       = RoleRead
+	RoleOf_AutomationStepRecordQuery_QueryWorkspace  = RoleRead
+	RoleOf_AutomationStepRecordClient_QueryRun       = RoleRead
+	RoleOf_AutomationStepRecord_QueryRun             = RoleRead
+	RoleOf_AutomationStepRecordQuery_QueryRun        = RoleRead
+	RoleOf_AutomationStepRecord_Update               = RoleStart
 )
 
 // The types ent generates for AutomationVersion.
@@ -819,9 +779,6 @@ const (
 	TypeOf_AutomationVersionUpdateOne    = TypeUpdate
 	TypeOf_AutomationVersionDelete       = TypeDelete
 	TypeOf_AutomationVersionDeleteOne    = TypeDelete
-	TypeOf_AutomationVersionUpsert       = TypeUpsert
-	TypeOf_AutomationVersionUpsertOne    = TypeUpsert
-	TypeOf_AutomationVersionUpsertBulk   = TypeUpsert
 	EntityOf_AutomationVersions          = "AutomationVersion"
 	EntityOf_AutomationVersion           = "AutomationVersion"
 	EntityOf_AutomationVersionMutation   = "AutomationVersion"
@@ -835,39 +792,32 @@ const (
 	EntityOf_AutomationVersionUpdateOne  = "AutomationVersion"
 	EntityOf_AutomationVersionDelete     = "AutomationVersion"
 	EntityOf_AutomationVersionDeleteOne  = "AutomationVersion"
-	EntityOf_AutomationVersionUpsert     = "AutomationVersion"
-	EntityOf_AutomationVersionUpsertOne  = "AutomationVersion"
-	EntityOf_AutomationVersionUpsertBulk = "AutomationVersion"
 )
 
 // The reads and the writes ent's methods for AutomationVersion start.
 const (
-	RoleOf_AutomationVersionClient_Create                = RoleStart
-	RoleOf_AutomationVersionClient_CreateBulk            = RoleStart
-	RoleOf_AutomationVersionClient_MapCreateBulk         = RoleStart
-	RoleOf_AutomationVersionClient_Update                = RoleStart
-	RoleOf_AutomationVersionClient_UpdateOne             = RoleStart
-	RoleOf_AutomationVersionClient_Delete                = RoleStart
-	RoleOf_AutomationVersionClient_Query                 = RoleRead
-	RoleOf_AutomationVersionClient_UpdateOneID           = RoleStart
-	RoleOf_AutomationVersionClient_DeleteOne             = RoleStart
-	RoleOf_AutomationVersionClient_DeleteOneID           = RoleStart
-	RoleOf_AutomationVersionClient_Get                   = RoleRead
-	RoleOf_AutomationVersionClient_GetX                  = RoleRead
-	RoleOf_AutomationVersionClient_QueryWorkspace        = RoleRead
-	RoleOf_AutomationVersion_QueryWorkspace              = RoleRead
-	RoleOf_AutomationVersionQuery_QueryWorkspace         = RoleRead
-	RoleOf_AutomationVersionClient_QueryAutomation       = RoleRead
-	RoleOf_AutomationVersion_QueryAutomation             = RoleRead
-	RoleOf_AutomationVersionQuery_QueryAutomation        = RoleRead
-	RoleOf_AutomationVersionClient_QueryRuns             = RoleRead
-	RoleOf_AutomationVersion_QueryRuns                   = RoleRead
-	RoleOf_AutomationVersionQuery_QueryRuns              = RoleRead
-	RoleOf_AutomationVersion_Update                      = RoleStart
-	RoleOf_AutomationVersionCreate_OnConflict            = RoleStart
-	RoleOf_AutomationVersionCreate_OnConflictColumns     = RoleStart
-	RoleOf_AutomationVersionCreateBulk_OnConflict        = RoleStart
-	RoleOf_AutomationVersionCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_AutomationVersionClient_Create          = RoleStart
+	RoleOf_AutomationVersionClient_CreateBulk      = RoleStart
+	RoleOf_AutomationVersionClient_MapCreateBulk   = RoleStart
+	RoleOf_AutomationVersionClient_Update          = RoleStart
+	RoleOf_AutomationVersionClient_UpdateOne       = RoleStart
+	RoleOf_AutomationVersionClient_Delete          = RoleStart
+	RoleOf_AutomationVersionClient_Query           = RoleRead
+	RoleOf_AutomationVersionClient_UpdateOneID     = RoleStart
+	RoleOf_AutomationVersionClient_DeleteOne       = RoleStart
+	RoleOf_AutomationVersionClient_DeleteOneID     = RoleStart
+	RoleOf_AutomationVersionClient_Get             = RoleRead
+	RoleOf_AutomationVersionClient_GetX            = RoleRead
+	RoleOf_AutomationVersionClient_QueryWorkspace  = RoleRead
+	RoleOf_AutomationVersion_QueryWorkspace        = RoleRead
+	RoleOf_AutomationVersionQuery_QueryWorkspace   = RoleRead
+	RoleOf_AutomationVersionClient_QueryAutomation = RoleRead
+	RoleOf_AutomationVersion_QueryAutomation       = RoleRead
+	RoleOf_AutomationVersionQuery_QueryAutomation  = RoleRead
+	RoleOf_AutomationVersionClient_QueryRuns       = RoleRead
+	RoleOf_AutomationVersion_QueryRuns             = RoleRead
+	RoleOf_AutomationVersionQuery_QueryRuns        = RoleRead
+	RoleOf_AutomationVersion_Update                = RoleStart
 )
 
 // The types ent generates for Binding.
@@ -1230,9 +1180,6 @@ const (
 	TypeOf_CapturedMessageUpdateOne    = TypeUpdate
 	TypeOf_CapturedMessageDelete       = TypeDelete
 	TypeOf_CapturedMessageDeleteOne    = TypeDelete
-	TypeOf_CapturedMessageUpsert       = TypeUpsert
-	TypeOf_CapturedMessageUpsertOne    = TypeUpsert
-	TypeOf_CapturedMessageUpsertBulk   = TypeUpsert
 	EntityOf_CapturedMessages          = "CapturedMessage"
 	EntityOf_CapturedMessage           = "CapturedMessage"
 	EntityOf_CapturedMessageMutation   = "CapturedMessage"
@@ -1246,42 +1193,35 @@ const (
 	EntityOf_CapturedMessageUpdateOne  = "CapturedMessage"
 	EntityOf_CapturedMessageDelete     = "CapturedMessage"
 	EntityOf_CapturedMessageDeleteOne  = "CapturedMessage"
-	EntityOf_CapturedMessageUpsert     = "CapturedMessage"
-	EntityOf_CapturedMessageUpsertOne  = "CapturedMessage"
-	EntityOf_CapturedMessageUpsertBulk = "CapturedMessage"
 )
 
 // The reads and the writes ent's methods for CapturedMessage start.
 const (
-	RoleOf_CapturedMessageClient_Create                = RoleStart
-	RoleOf_CapturedMessageClient_CreateBulk            = RoleStart
-	RoleOf_CapturedMessageClient_MapCreateBulk         = RoleStart
-	RoleOf_CapturedMessageClient_Update                = RoleStart
-	RoleOf_CapturedMessageClient_UpdateOne             = RoleStart
-	RoleOf_CapturedMessageClient_Delete                = RoleStart
-	RoleOf_CapturedMessageClient_Query                 = RoleRead
-	RoleOf_CapturedMessageClient_UpdateOneID           = RoleStart
-	RoleOf_CapturedMessageClient_DeleteOne             = RoleStart
-	RoleOf_CapturedMessageClient_DeleteOneID           = RoleStart
-	RoleOf_CapturedMessageClient_Get                   = RoleRead
-	RoleOf_CapturedMessageClient_GetX                  = RoleRead
-	RoleOf_CapturedMessageClient_QueryWorkspace        = RoleRead
-	RoleOf_CapturedMessage_QueryWorkspace              = RoleRead
-	RoleOf_CapturedMessageQuery_QueryWorkspace         = RoleRead
-	RoleOf_CapturedMessageClient_QueryIntegration      = RoleRead
-	RoleOf_CapturedMessage_QueryIntegration            = RoleRead
-	RoleOf_CapturedMessageQuery_QueryIntegration       = RoleRead
-	RoleOf_CapturedMessageClient_QueryOutboundMessage  = RoleRead
-	RoleOf_CapturedMessage_QueryOutboundMessage        = RoleRead
-	RoleOf_CapturedMessageQuery_QueryOutboundMessage   = RoleRead
-	RoleOf_CapturedMessageClient_QueryAutomation       = RoleRead
-	RoleOf_CapturedMessage_QueryAutomation             = RoleRead
-	RoleOf_CapturedMessageQuery_QueryAutomation        = RoleRead
-	RoleOf_CapturedMessage_Update                      = RoleStart
-	RoleOf_CapturedMessageCreate_OnConflict            = RoleStart
-	RoleOf_CapturedMessageCreate_OnConflictColumns     = RoleStart
-	RoleOf_CapturedMessageCreateBulk_OnConflict        = RoleStart
-	RoleOf_CapturedMessageCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_CapturedMessageClient_Create               = RoleStart
+	RoleOf_CapturedMessageClient_CreateBulk           = RoleStart
+	RoleOf_CapturedMessageClient_MapCreateBulk        = RoleStart
+	RoleOf_CapturedMessageClient_Update               = RoleStart
+	RoleOf_CapturedMessageClient_UpdateOne            = RoleStart
+	RoleOf_CapturedMessageClient_Delete               = RoleStart
+	RoleOf_CapturedMessageClient_Query                = RoleRead
+	RoleOf_CapturedMessageClient_UpdateOneID          = RoleStart
+	RoleOf_CapturedMessageClient_DeleteOne            = RoleStart
+	RoleOf_CapturedMessageClient_DeleteOneID          = RoleStart
+	RoleOf_CapturedMessageClient_Get                  = RoleRead
+	RoleOf_CapturedMessageClient_GetX                 = RoleRead
+	RoleOf_CapturedMessageClient_QueryWorkspace       = RoleRead
+	RoleOf_CapturedMessage_QueryWorkspace             = RoleRead
+	RoleOf_CapturedMessageQuery_QueryWorkspace        = RoleRead
+	RoleOf_CapturedMessageClient_QueryIntegration     = RoleRead
+	RoleOf_CapturedMessage_QueryIntegration           = RoleRead
+	RoleOf_CapturedMessageQuery_QueryIntegration      = RoleRead
+	RoleOf_CapturedMessageClient_QueryOutboundMessage = RoleRead
+	RoleOf_CapturedMessage_QueryOutboundMessage       = RoleRead
+	RoleOf_CapturedMessageQuery_QueryOutboundMessage  = RoleRead
+	RoleOf_CapturedMessageClient_QueryAutomation      = RoleRead
+	RoleOf_CapturedMessage_QueryAutomation            = RoleRead
+	RoleOf_CapturedMessageQuery_QueryAutomation       = RoleRead
+	RoleOf_CapturedMessage_Update                     = RoleStart
 )
 
 // The types ent generates for Confirmation.
@@ -1366,9 +1306,6 @@ const (
 	TypeOf_ConsentRecordUpdateOne    = TypeUpdate
 	TypeOf_ConsentRecordDelete       = TypeDelete
 	TypeOf_ConsentRecordDeleteOne    = TypeDelete
-	TypeOf_ConsentRecordUpsert       = TypeUpsert
-	TypeOf_ConsentRecordUpsertOne    = TypeUpsert
-	TypeOf_ConsentRecordUpsertBulk   = TypeUpsert
 	EntityOf_ConsentRecords          = "ConsentRecord"
 	EntityOf_ConsentRecord           = "ConsentRecord"
 	EntityOf_ConsentRecordMutation   = "ConsentRecord"
@@ -1382,36 +1319,29 @@ const (
 	EntityOf_ConsentRecordUpdateOne  = "ConsentRecord"
 	EntityOf_ConsentRecordDelete     = "ConsentRecord"
 	EntityOf_ConsentRecordDeleteOne  = "ConsentRecord"
-	EntityOf_ConsentRecordUpsert     = "ConsentRecord"
-	EntityOf_ConsentRecordUpsertOne  = "ConsentRecord"
-	EntityOf_ConsentRecordUpsertBulk = "ConsentRecord"
 )
 
 // The reads and the writes ent's methods for ConsentRecord start.
 const (
-	RoleOf_ConsentRecordClient_Create                = RoleStart
-	RoleOf_ConsentRecordClient_CreateBulk            = RoleStart
-	RoleOf_ConsentRecordClient_MapCreateBulk         = RoleStart
-	RoleOf_ConsentRecordClient_Update                = RoleStart
-	RoleOf_ConsentRecordClient_UpdateOne             = RoleStart
-	RoleOf_ConsentRecordClient_Delete                = RoleStart
-	RoleOf_ConsentRecordClient_Query                 = RoleRead
-	RoleOf_ConsentRecordClient_UpdateOneID           = RoleStart
-	RoleOf_ConsentRecordClient_DeleteOne             = RoleStart
-	RoleOf_ConsentRecordClient_DeleteOneID           = RoleStart
-	RoleOf_ConsentRecordClient_Get                   = RoleRead
-	RoleOf_ConsentRecordClient_GetX                  = RoleRead
-	RoleOf_ConsentRecordClient_QueryUser             = RoleRead
-	RoleOf_ConsentRecord_QueryUser                   = RoleRead
-	RoleOf_ConsentRecordQuery_QueryUser              = RoleRead
-	RoleOf_ConsentRecordClient_QueryVersion          = RoleRead
-	RoleOf_ConsentRecord_QueryVersion                = RoleRead
-	RoleOf_ConsentRecordQuery_QueryVersion           = RoleRead
-	RoleOf_ConsentRecord_Update                      = RoleStart
-	RoleOf_ConsentRecordCreate_OnConflict            = RoleStart
-	RoleOf_ConsentRecordCreate_OnConflictColumns     = RoleStart
-	RoleOf_ConsentRecordCreateBulk_OnConflict        = RoleStart
-	RoleOf_ConsentRecordCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ConsentRecordClient_Create        = RoleStart
+	RoleOf_ConsentRecordClient_CreateBulk    = RoleStart
+	RoleOf_ConsentRecordClient_MapCreateBulk = RoleStart
+	RoleOf_ConsentRecordClient_Update        = RoleStart
+	RoleOf_ConsentRecordClient_UpdateOne     = RoleStart
+	RoleOf_ConsentRecordClient_Delete        = RoleStart
+	RoleOf_ConsentRecordClient_Query         = RoleRead
+	RoleOf_ConsentRecordClient_UpdateOneID   = RoleStart
+	RoleOf_ConsentRecordClient_DeleteOne     = RoleStart
+	RoleOf_ConsentRecordClient_DeleteOneID   = RoleStart
+	RoleOf_ConsentRecordClient_Get           = RoleRead
+	RoleOf_ConsentRecordClient_GetX          = RoleRead
+	RoleOf_ConsentRecordClient_QueryUser     = RoleRead
+	RoleOf_ConsentRecord_QueryUser           = RoleRead
+	RoleOf_ConsentRecordQuery_QueryUser      = RoleRead
+	RoleOf_ConsentRecordClient_QueryVersion  = RoleRead
+	RoleOf_ConsentRecord_QueryVersion        = RoleRead
+	RoleOf_ConsentRecordQuery_QueryVersion   = RoleRead
+	RoleOf_ConsentRecord_Update              = RoleStart
 )
 
 // The types ent generates for ConsentStamp.
@@ -1585,9 +1515,6 @@ const (
 	TypeOf_ContactDateUpdateOne    = TypeUpdate
 	TypeOf_ContactDateDelete       = TypeDelete
 	TypeOf_ContactDateDeleteOne    = TypeDelete
-	TypeOf_ContactDateUpsert       = TypeUpsert
-	TypeOf_ContactDateUpsertOne    = TypeUpsert
-	TypeOf_ContactDateUpsertBulk   = TypeUpsert
 	EntityOf_ContactDates          = "ContactDate"
 	EntityOf_ContactDate           = "ContactDate"
 	EntityOf_ContactDateMutation   = "ContactDate"
@@ -1601,36 +1528,29 @@ const (
 	EntityOf_ContactDateUpdateOne  = "ContactDate"
 	EntityOf_ContactDateDelete     = "ContactDate"
 	EntityOf_ContactDateDeleteOne  = "ContactDate"
-	EntityOf_ContactDateUpsert     = "ContactDate"
-	EntityOf_ContactDateUpsertOne  = "ContactDate"
-	EntityOf_ContactDateUpsertBulk = "ContactDate"
 )
 
 // The reads and the writes ent's methods for ContactDate start.
 const (
-	RoleOf_ContactDateClient_Create                = RoleStart
-	RoleOf_ContactDateClient_CreateBulk            = RoleStart
-	RoleOf_ContactDateClient_MapCreateBulk         = RoleStart
-	RoleOf_ContactDateClient_Update                = RoleStart
-	RoleOf_ContactDateClient_UpdateOne             = RoleStart
-	RoleOf_ContactDateClient_Delete                = RoleStart
-	RoleOf_ContactDateClient_Query                 = RoleRead
-	RoleOf_ContactDateClient_UpdateOneID           = RoleStart
-	RoleOf_ContactDateClient_DeleteOne             = RoleStart
-	RoleOf_ContactDateClient_DeleteOneID           = RoleStart
-	RoleOf_ContactDateClient_Get                   = RoleRead
-	RoleOf_ContactDateClient_GetX                  = RoleRead
-	RoleOf_ContactDateClient_QueryWorkspace        = RoleRead
-	RoleOf_ContactDate_QueryWorkspace              = RoleRead
-	RoleOf_ContactDateQuery_QueryWorkspace         = RoleRead
-	RoleOf_ContactDateClient_QueryContact          = RoleRead
-	RoleOf_ContactDate_QueryContact                = RoleRead
-	RoleOf_ContactDateQuery_QueryContact           = RoleRead
-	RoleOf_ContactDate_Update                      = RoleStart
-	RoleOf_ContactDateCreate_OnConflict            = RoleStart
-	RoleOf_ContactDateCreate_OnConflictColumns     = RoleStart
-	RoleOf_ContactDateCreateBulk_OnConflict        = RoleStart
-	RoleOf_ContactDateCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ContactDateClient_Create         = RoleStart
+	RoleOf_ContactDateClient_CreateBulk     = RoleStart
+	RoleOf_ContactDateClient_MapCreateBulk  = RoleStart
+	RoleOf_ContactDateClient_Update         = RoleStart
+	RoleOf_ContactDateClient_UpdateOne      = RoleStart
+	RoleOf_ContactDateClient_Delete         = RoleStart
+	RoleOf_ContactDateClient_Query          = RoleRead
+	RoleOf_ContactDateClient_UpdateOneID    = RoleStart
+	RoleOf_ContactDateClient_DeleteOne      = RoleStart
+	RoleOf_ContactDateClient_DeleteOneID    = RoleStart
+	RoleOf_ContactDateClient_Get            = RoleRead
+	RoleOf_ContactDateClient_GetX           = RoleRead
+	RoleOf_ContactDateClient_QueryWorkspace = RoleRead
+	RoleOf_ContactDate_QueryWorkspace       = RoleRead
+	RoleOf_ContactDateQuery_QueryWorkspace  = RoleRead
+	RoleOf_ContactDateClient_QueryContact   = RoleRead
+	RoleOf_ContactDate_QueryContact         = RoleRead
+	RoleOf_ContactDateQuery_QueryContact    = RoleRead
+	RoleOf_ContactDate_Update               = RoleStart
 )
 
 // The types ent generates for ContactImport.
@@ -1650,9 +1570,6 @@ const (
 	TypeOf_ContactImportUpdateOne    = TypeUpdate
 	TypeOf_ContactImportDelete       = TypeDelete
 	TypeOf_ContactImportDeleteOne    = TypeDelete
-	TypeOf_ContactImportUpsert       = TypeUpsert
-	TypeOf_ContactImportUpsertOne    = TypeUpsert
-	TypeOf_ContactImportUpsertBulk   = TypeUpsert
 	EntityOf_ContactImports          = "ContactImport"
 	EntityOf_ContactImport           = "ContactImport"
 	EntityOf_ContactImportMutation   = "ContactImport"
@@ -1666,42 +1583,35 @@ const (
 	EntityOf_ContactImportUpdateOne  = "ContactImport"
 	EntityOf_ContactImportDelete     = "ContactImport"
 	EntityOf_ContactImportDeleteOne  = "ContactImport"
-	EntityOf_ContactImportUpsert     = "ContactImport"
-	EntityOf_ContactImportUpsertOne  = "ContactImport"
-	EntityOf_ContactImportUpsertBulk = "ContactImport"
 )
 
 // The reads and the writes ent's methods for ContactImport start.
 const (
-	RoleOf_ContactImportClient_Create                = RoleStart
-	RoleOf_ContactImportClient_CreateBulk            = RoleStart
-	RoleOf_ContactImportClient_MapCreateBulk         = RoleStart
-	RoleOf_ContactImportClient_Update                = RoleStart
-	RoleOf_ContactImportClient_UpdateOne             = RoleStart
-	RoleOf_ContactImportClient_Delete                = RoleStart
-	RoleOf_ContactImportClient_Query                 = RoleRead
-	RoleOf_ContactImportClient_UpdateOneID           = RoleStart
-	RoleOf_ContactImportClient_DeleteOne             = RoleStart
-	RoleOf_ContactImportClient_DeleteOneID           = RoleStart
-	RoleOf_ContactImportClient_Get                   = RoleRead
-	RoleOf_ContactImportClient_GetX                  = RoleRead
-	RoleOf_ContactImportClient_QueryWorkspace        = RoleRead
-	RoleOf_ContactImport_QueryWorkspace              = RoleRead
-	RoleOf_ContactImportQuery_QueryWorkspace         = RoleRead
-	RoleOf_ContactImportClient_QueryMembership       = RoleRead
-	RoleOf_ContactImport_QueryMembership             = RoleRead
-	RoleOf_ContactImportQuery_QueryMembership        = RoleRead
-	RoleOf_ContactImportClient_QueryChunks           = RoleRead
-	RoleOf_ContactImport_QueryChunks                 = RoleRead
-	RoleOf_ContactImportQuery_QueryChunks            = RoleRead
-	RoleOf_ContactImportClient_QueryReportRows       = RoleRead
-	RoleOf_ContactImport_QueryReportRows             = RoleRead
-	RoleOf_ContactImportQuery_QueryReportRows        = RoleRead
-	RoleOf_ContactImport_Update                      = RoleStart
-	RoleOf_ContactImportCreate_OnConflict            = RoleStart
-	RoleOf_ContactImportCreate_OnConflictColumns     = RoleStart
-	RoleOf_ContactImportCreateBulk_OnConflict        = RoleStart
-	RoleOf_ContactImportCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ContactImportClient_Create          = RoleStart
+	RoleOf_ContactImportClient_CreateBulk      = RoleStart
+	RoleOf_ContactImportClient_MapCreateBulk   = RoleStart
+	RoleOf_ContactImportClient_Update          = RoleStart
+	RoleOf_ContactImportClient_UpdateOne       = RoleStart
+	RoleOf_ContactImportClient_Delete          = RoleStart
+	RoleOf_ContactImportClient_Query           = RoleRead
+	RoleOf_ContactImportClient_UpdateOneID     = RoleStart
+	RoleOf_ContactImportClient_DeleteOne       = RoleStart
+	RoleOf_ContactImportClient_DeleteOneID     = RoleStart
+	RoleOf_ContactImportClient_Get             = RoleRead
+	RoleOf_ContactImportClient_GetX            = RoleRead
+	RoleOf_ContactImportClient_QueryWorkspace  = RoleRead
+	RoleOf_ContactImport_QueryWorkspace        = RoleRead
+	RoleOf_ContactImportQuery_QueryWorkspace   = RoleRead
+	RoleOf_ContactImportClient_QueryMembership = RoleRead
+	RoleOf_ContactImport_QueryMembership       = RoleRead
+	RoleOf_ContactImportQuery_QueryMembership  = RoleRead
+	RoleOf_ContactImportClient_QueryChunks     = RoleRead
+	RoleOf_ContactImport_QueryChunks           = RoleRead
+	RoleOf_ContactImportQuery_QueryChunks      = RoleRead
+	RoleOf_ContactImportClient_QueryReportRows = RoleRead
+	RoleOf_ContactImport_QueryReportRows       = RoleRead
+	RoleOf_ContactImportQuery_QueryReportRows  = RoleRead
+	RoleOf_ContactImport_Update                = RoleStart
 )
 
 // The types ent generates for ContactImportChunk.
@@ -1721,9 +1631,6 @@ const (
 	TypeOf_ContactImportChunkUpdateOne    = TypeUpdate
 	TypeOf_ContactImportChunkDelete       = TypeDelete
 	TypeOf_ContactImportChunkDeleteOne    = TypeDelete
-	TypeOf_ContactImportChunkUpsert       = TypeUpsert
-	TypeOf_ContactImportChunkUpsertOne    = TypeUpsert
-	TypeOf_ContactImportChunkUpsertBulk   = TypeUpsert
 	EntityOf_ContactImportChunks          = "ContactImportChunk"
 	EntityOf_ContactImportChunk           = "ContactImportChunk"
 	EntityOf_ContactImportChunkMutation   = "ContactImportChunk"
@@ -1737,36 +1644,29 @@ const (
 	EntityOf_ContactImportChunkUpdateOne  = "ContactImportChunk"
 	EntityOf_ContactImportChunkDelete     = "ContactImportChunk"
 	EntityOf_ContactImportChunkDeleteOne  = "ContactImportChunk"
-	EntityOf_ContactImportChunkUpsert     = "ContactImportChunk"
-	EntityOf_ContactImportChunkUpsertOne  = "ContactImportChunk"
-	EntityOf_ContactImportChunkUpsertBulk = "ContactImportChunk"
 )
 
 // The reads and the writes ent's methods for ContactImportChunk start.
 const (
-	RoleOf_ContactImportChunkClient_Create                = RoleStart
-	RoleOf_ContactImportChunkClient_CreateBulk            = RoleStart
-	RoleOf_ContactImportChunkClient_MapCreateBulk         = RoleStart
-	RoleOf_ContactImportChunkClient_Update                = RoleStart
-	RoleOf_ContactImportChunkClient_UpdateOne             = RoleStart
-	RoleOf_ContactImportChunkClient_Delete                = RoleStart
-	RoleOf_ContactImportChunkClient_Query                 = RoleRead
-	RoleOf_ContactImportChunkClient_UpdateOneID           = RoleStart
-	RoleOf_ContactImportChunkClient_DeleteOne             = RoleStart
-	RoleOf_ContactImportChunkClient_DeleteOneID           = RoleStart
-	RoleOf_ContactImportChunkClient_Get                   = RoleRead
-	RoleOf_ContactImportChunkClient_GetX                  = RoleRead
-	RoleOf_ContactImportChunkClient_QueryWorkspace        = RoleRead
-	RoleOf_ContactImportChunk_QueryWorkspace              = RoleRead
-	RoleOf_ContactImportChunkQuery_QueryWorkspace         = RoleRead
-	RoleOf_ContactImportChunkClient_QueryContactImport    = RoleRead
-	RoleOf_ContactImportChunk_QueryContactImport          = RoleRead
-	RoleOf_ContactImportChunkQuery_QueryContactImport     = RoleRead
-	RoleOf_ContactImportChunk_Update                      = RoleStart
-	RoleOf_ContactImportChunkCreate_OnConflict            = RoleStart
-	RoleOf_ContactImportChunkCreate_OnConflictColumns     = RoleStart
-	RoleOf_ContactImportChunkCreateBulk_OnConflict        = RoleStart
-	RoleOf_ContactImportChunkCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ContactImportChunkClient_Create             = RoleStart
+	RoleOf_ContactImportChunkClient_CreateBulk         = RoleStart
+	RoleOf_ContactImportChunkClient_MapCreateBulk      = RoleStart
+	RoleOf_ContactImportChunkClient_Update             = RoleStart
+	RoleOf_ContactImportChunkClient_UpdateOne          = RoleStart
+	RoleOf_ContactImportChunkClient_Delete             = RoleStart
+	RoleOf_ContactImportChunkClient_Query              = RoleRead
+	RoleOf_ContactImportChunkClient_UpdateOneID        = RoleStart
+	RoleOf_ContactImportChunkClient_DeleteOne          = RoleStart
+	RoleOf_ContactImportChunkClient_DeleteOneID        = RoleStart
+	RoleOf_ContactImportChunkClient_Get                = RoleRead
+	RoleOf_ContactImportChunkClient_GetX               = RoleRead
+	RoleOf_ContactImportChunkClient_QueryWorkspace     = RoleRead
+	RoleOf_ContactImportChunk_QueryWorkspace           = RoleRead
+	RoleOf_ContactImportChunkQuery_QueryWorkspace      = RoleRead
+	RoleOf_ContactImportChunkClient_QueryContactImport = RoleRead
+	RoleOf_ContactImportChunk_QueryContactImport       = RoleRead
+	RoleOf_ContactImportChunkQuery_QueryContactImport  = RoleRead
+	RoleOf_ContactImportChunk_Update                   = RoleStart
 )
 
 // The types ent generates for ContactImportReportRow.
@@ -1851,9 +1751,6 @@ const (
 	TypeOf_ContactTagUpdateOne    = TypeUpdate
 	TypeOf_ContactTagDelete       = TypeDelete
 	TypeOf_ContactTagDeleteOne    = TypeDelete
-	TypeOf_ContactTagUpsert       = TypeUpsert
-	TypeOf_ContactTagUpsertOne    = TypeUpsert
-	TypeOf_ContactTagUpsertBulk   = TypeUpsert
 	EntityOf_ContactTags          = "ContactTag"
 	EntityOf_ContactTag           = "ContactTag"
 	EntityOf_ContactTagMutation   = "ContactTag"
@@ -1867,34 +1764,27 @@ const (
 	EntityOf_ContactTagUpdateOne  = "ContactTag"
 	EntityOf_ContactTagDelete     = "ContactTag"
 	EntityOf_ContactTagDeleteOne  = "ContactTag"
-	EntityOf_ContactTagUpsert     = "ContactTag"
-	EntityOf_ContactTagUpsertOne  = "ContactTag"
-	EntityOf_ContactTagUpsertBulk = "ContactTag"
 )
 
 // The reads and the writes ent's methods for ContactTag start.
 const (
-	RoleOf_ContactTagClient_Create                = RoleStart
-	RoleOf_ContactTagClient_CreateBulk            = RoleStart
-	RoleOf_ContactTagClient_MapCreateBulk         = RoleStart
-	RoleOf_ContactTagClient_Update                = RoleStart
-	RoleOf_ContactTagClient_UpdateOne             = RoleStart
-	RoleOf_ContactTagClient_Delete                = RoleStart
-	RoleOf_ContactTagClient_Query                 = RoleRead
-	RoleOf_ContactTagClient_QueryWorkspace        = RoleRead
-	RoleOf_ContactTag_QueryWorkspace              = RoleRead
-	RoleOf_ContactTagQuery_QueryWorkspace         = RoleRead
-	RoleOf_ContactTagClient_QueryContact          = RoleRead
-	RoleOf_ContactTag_QueryContact                = RoleRead
-	RoleOf_ContactTagQuery_QueryContact           = RoleRead
-	RoleOf_ContactTagClient_QueryTag              = RoleRead
-	RoleOf_ContactTag_QueryTag                    = RoleRead
-	RoleOf_ContactTagQuery_QueryTag               = RoleRead
-	RoleOf_ContactTag_Update                      = RoleStart
-	RoleOf_ContactTagCreate_OnConflict            = RoleStart
-	RoleOf_ContactTagCreate_OnConflictColumns     = RoleStart
-	RoleOf_ContactTagCreateBulk_OnConflict        = RoleStart
-	RoleOf_ContactTagCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ContactTagClient_Create         = RoleStart
+	RoleOf_ContactTagClient_CreateBulk     = RoleStart
+	RoleOf_ContactTagClient_MapCreateBulk  = RoleStart
+	RoleOf_ContactTagClient_Update         = RoleStart
+	RoleOf_ContactTagClient_UpdateOne      = RoleStart
+	RoleOf_ContactTagClient_Delete         = RoleStart
+	RoleOf_ContactTagClient_Query          = RoleRead
+	RoleOf_ContactTagClient_QueryWorkspace = RoleRead
+	RoleOf_ContactTag_QueryWorkspace       = RoleRead
+	RoleOf_ContactTagQuery_QueryWorkspace  = RoleRead
+	RoleOf_ContactTagClient_QueryContact   = RoleRead
+	RoleOf_ContactTag_QueryContact         = RoleRead
+	RoleOf_ContactTagQuery_QueryContact    = RoleRead
+	RoleOf_ContactTagClient_QueryTag       = RoleRead
+	RoleOf_ContactTag_QueryTag             = RoleRead
+	RoleOf_ContactTagQuery_QueryTag        = RoleRead
+	RoleOf_ContactTag_Update               = RoleStart
 )
 
 // The types ent generates for ControlGroupPeriod.
@@ -1914,9 +1804,6 @@ const (
 	TypeOf_ControlGroupPeriodUpdateOne    = TypeUpdate
 	TypeOf_ControlGroupPeriodDelete       = TypeDelete
 	TypeOf_ControlGroupPeriodDeleteOne    = TypeDelete
-	TypeOf_ControlGroupPeriodUpsert       = TypeUpsert
-	TypeOf_ControlGroupPeriodUpsertOne    = TypeUpsert
-	TypeOf_ControlGroupPeriodUpsertBulk   = TypeUpsert
 	EntityOf_ControlGroupPeriods          = "ControlGroupPeriod"
 	EntityOf_ControlGroupPeriod           = "ControlGroupPeriod"
 	EntityOf_ControlGroupPeriodMutation   = "ControlGroupPeriod"
@@ -1930,33 +1817,26 @@ const (
 	EntityOf_ControlGroupPeriodUpdateOne  = "ControlGroupPeriod"
 	EntityOf_ControlGroupPeriodDelete     = "ControlGroupPeriod"
 	EntityOf_ControlGroupPeriodDeleteOne  = "ControlGroupPeriod"
-	EntityOf_ControlGroupPeriodUpsert     = "ControlGroupPeriod"
-	EntityOf_ControlGroupPeriodUpsertOne  = "ControlGroupPeriod"
-	EntityOf_ControlGroupPeriodUpsertBulk = "ControlGroupPeriod"
 )
 
 // The reads and the writes ent's methods for ControlGroupPeriod start.
 const (
-	RoleOf_ControlGroupPeriodClient_Create                = RoleStart
-	RoleOf_ControlGroupPeriodClient_CreateBulk            = RoleStart
-	RoleOf_ControlGroupPeriodClient_MapCreateBulk         = RoleStart
-	RoleOf_ControlGroupPeriodClient_Update                = RoleStart
-	RoleOf_ControlGroupPeriodClient_UpdateOne             = RoleStart
-	RoleOf_ControlGroupPeriodClient_Delete                = RoleStart
-	RoleOf_ControlGroupPeriodClient_Query                 = RoleRead
-	RoleOf_ControlGroupPeriodClient_UpdateOneID           = RoleStart
-	RoleOf_ControlGroupPeriodClient_DeleteOne             = RoleStart
-	RoleOf_ControlGroupPeriodClient_DeleteOneID           = RoleStart
-	RoleOf_ControlGroupPeriodClient_Get                   = RoleRead
-	RoleOf_ControlGroupPeriodClient_GetX                  = RoleRead
-	RoleOf_ControlGroupPeriodClient_QueryWorkspace        = RoleRead
-	RoleOf_ControlGroupPeriod_QueryWorkspace              = RoleRead
-	RoleOf_ControlGroupPeriodQuery_QueryWorkspace         = RoleRead
-	RoleOf_ControlGroupPeriod_Update                      = RoleStart
-	RoleOf_ControlGroupPeriodCreate_OnConflict            = RoleStart
-	RoleOf_ControlGroupPeriodCreate_OnConflictColumns     = RoleStart
-	RoleOf_ControlGroupPeriodCreateBulk_OnConflict        = RoleStart
-	RoleOf_ControlGroupPeriodCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ControlGroupPeriodClient_Create         = RoleStart
+	RoleOf_ControlGroupPeriodClient_CreateBulk     = RoleStart
+	RoleOf_ControlGroupPeriodClient_MapCreateBulk  = RoleStart
+	RoleOf_ControlGroupPeriodClient_Update         = RoleStart
+	RoleOf_ControlGroupPeriodClient_UpdateOne      = RoleStart
+	RoleOf_ControlGroupPeriodClient_Delete         = RoleStart
+	RoleOf_ControlGroupPeriodClient_Query          = RoleRead
+	RoleOf_ControlGroupPeriodClient_UpdateOneID    = RoleStart
+	RoleOf_ControlGroupPeriodClient_DeleteOne      = RoleStart
+	RoleOf_ControlGroupPeriodClient_DeleteOneID    = RoleStart
+	RoleOf_ControlGroupPeriodClient_Get            = RoleRead
+	RoleOf_ControlGroupPeriodClient_GetX           = RoleRead
+	RoleOf_ControlGroupPeriodClient_QueryWorkspace = RoleRead
+	RoleOf_ControlGroupPeriod_QueryWorkspace       = RoleRead
+	RoleOf_ControlGroupPeriodQuery_QueryWorkspace  = RoleRead
+	RoleOf_ControlGroupPeriod_Update               = RoleStart
 )
 
 // The types ent generates for CustomField.
@@ -2095,9 +1975,6 @@ const (
 	TypeOf_DownloadLinkUpdateOne    = TypeUpdate
 	TypeOf_DownloadLinkDelete       = TypeDelete
 	TypeOf_DownloadLinkDeleteOne    = TypeDelete
-	TypeOf_DownloadLinkUpsert       = TypeUpsert
-	TypeOf_DownloadLinkUpsertOne    = TypeUpsert
-	TypeOf_DownloadLinkUpsertBulk   = TypeUpsert
 	EntityOf_DownloadLinks          = "DownloadLink"
 	EntityOf_DownloadLink           = "DownloadLink"
 	EntityOf_DownloadLinkMutation   = "DownloadLink"
@@ -2111,33 +1988,26 @@ const (
 	EntityOf_DownloadLinkUpdateOne  = "DownloadLink"
 	EntityOf_DownloadLinkDelete     = "DownloadLink"
 	EntityOf_DownloadLinkDeleteOne  = "DownloadLink"
-	EntityOf_DownloadLinkUpsert     = "DownloadLink"
-	EntityOf_DownloadLinkUpsertOne  = "DownloadLink"
-	EntityOf_DownloadLinkUpsertBulk = "DownloadLink"
 )
 
 // The reads and the writes ent's methods for DownloadLink start.
 const (
-	RoleOf_DownloadLinkClient_Create                = RoleStart
-	RoleOf_DownloadLinkClient_CreateBulk            = RoleStart
-	RoleOf_DownloadLinkClient_MapCreateBulk         = RoleStart
-	RoleOf_DownloadLinkClient_Update                = RoleStart
-	RoleOf_DownloadLinkClient_UpdateOne             = RoleStart
-	RoleOf_DownloadLinkClient_Delete                = RoleStart
-	RoleOf_DownloadLinkClient_Query                 = RoleRead
-	RoleOf_DownloadLinkClient_UpdateOneID           = RoleStart
-	RoleOf_DownloadLinkClient_DeleteOne             = RoleStart
-	RoleOf_DownloadLinkClient_DeleteOneID           = RoleStart
-	RoleOf_DownloadLinkClient_Get                   = RoleRead
-	RoleOf_DownloadLinkClient_GetX                  = RoleRead
-	RoleOf_DownloadLinkClient_QueryWorkspace        = RoleRead
-	RoleOf_DownloadLink_QueryWorkspace              = RoleRead
-	RoleOf_DownloadLinkQuery_QueryWorkspace         = RoleRead
-	RoleOf_DownloadLink_Update                      = RoleStart
-	RoleOf_DownloadLinkCreate_OnConflict            = RoleStart
-	RoleOf_DownloadLinkCreate_OnConflictColumns     = RoleStart
-	RoleOf_DownloadLinkCreateBulk_OnConflict        = RoleStart
-	RoleOf_DownloadLinkCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_DownloadLinkClient_Create         = RoleStart
+	RoleOf_DownloadLinkClient_CreateBulk     = RoleStart
+	RoleOf_DownloadLinkClient_MapCreateBulk  = RoleStart
+	RoleOf_DownloadLinkClient_Update         = RoleStart
+	RoleOf_DownloadLinkClient_UpdateOne      = RoleStart
+	RoleOf_DownloadLinkClient_Delete         = RoleStart
+	RoleOf_DownloadLinkClient_Query          = RoleRead
+	RoleOf_DownloadLinkClient_UpdateOneID    = RoleStart
+	RoleOf_DownloadLinkClient_DeleteOne      = RoleStart
+	RoleOf_DownloadLinkClient_DeleteOneID    = RoleStart
+	RoleOf_DownloadLinkClient_Get            = RoleRead
+	RoleOf_DownloadLinkClient_GetX           = RoleRead
+	RoleOf_DownloadLinkClient_QueryWorkspace = RoleRead
+	RoleOf_DownloadLink_QueryWorkspace       = RoleRead
+	RoleOf_DownloadLinkQuery_QueryWorkspace  = RoleRead
+	RoleOf_DownloadLink_Update               = RoleStart
 )
 
 // The types ent generates for EmailChangeRecovery.
@@ -2157,9 +2027,6 @@ const (
 	TypeOf_EmailChangeRecoveryUpdateOne    = TypeUpdate
 	TypeOf_EmailChangeRecoveryDelete       = TypeDelete
 	TypeOf_EmailChangeRecoveryDeleteOne    = TypeDelete
-	TypeOf_EmailChangeRecoveryUpsert       = TypeUpsert
-	TypeOf_EmailChangeRecoveryUpsertOne    = TypeUpsert
-	TypeOf_EmailChangeRecoveryUpsertBulk   = TypeUpsert
 	EntityOf_EmailChangeRecoveries         = "EmailChangeRecovery"
 	EntityOf_EmailChangeRecovery           = "EmailChangeRecovery"
 	EntityOf_EmailChangeRecoveryMutation   = "EmailChangeRecovery"
@@ -2173,33 +2040,26 @@ const (
 	EntityOf_EmailChangeRecoveryUpdateOne  = "EmailChangeRecovery"
 	EntityOf_EmailChangeRecoveryDelete     = "EmailChangeRecovery"
 	EntityOf_EmailChangeRecoveryDeleteOne  = "EmailChangeRecovery"
-	EntityOf_EmailChangeRecoveryUpsert     = "EmailChangeRecovery"
-	EntityOf_EmailChangeRecoveryUpsertOne  = "EmailChangeRecovery"
-	EntityOf_EmailChangeRecoveryUpsertBulk = "EmailChangeRecovery"
 )
 
 // The reads and the writes ent's methods for EmailChangeRecovery start.
 const (
-	RoleOf_EmailChangeRecoveryClient_Create                = RoleStart
-	RoleOf_EmailChangeRecoveryClient_CreateBulk            = RoleStart
-	RoleOf_EmailChangeRecoveryClient_MapCreateBulk         = RoleStart
-	RoleOf_EmailChangeRecoveryClient_Update                = RoleStart
-	RoleOf_EmailChangeRecoveryClient_UpdateOne             = RoleStart
-	RoleOf_EmailChangeRecoveryClient_Delete                = RoleStart
-	RoleOf_EmailChangeRecoveryClient_Query                 = RoleRead
-	RoleOf_EmailChangeRecoveryClient_UpdateOneID           = RoleStart
-	RoleOf_EmailChangeRecoveryClient_DeleteOne             = RoleStart
-	RoleOf_EmailChangeRecoveryClient_DeleteOneID           = RoleStart
-	RoleOf_EmailChangeRecoveryClient_Get                   = RoleRead
-	RoleOf_EmailChangeRecoveryClient_GetX                  = RoleRead
-	RoleOf_EmailChangeRecoveryClient_QueryUser             = RoleRead
-	RoleOf_EmailChangeRecovery_QueryUser                   = RoleRead
-	RoleOf_EmailChangeRecoveryQuery_QueryUser              = RoleRead
-	RoleOf_EmailChangeRecovery_Update                      = RoleStart
-	RoleOf_EmailChangeRecoveryCreate_OnConflict            = RoleStart
-	RoleOf_EmailChangeRecoveryCreate_OnConflictColumns     = RoleStart
-	RoleOf_EmailChangeRecoveryCreateBulk_OnConflict        = RoleStart
-	RoleOf_EmailChangeRecoveryCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Create        = RoleStart
+	RoleOf_EmailChangeRecoveryClient_CreateBulk    = RoleStart
+	RoleOf_EmailChangeRecoveryClient_MapCreateBulk = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Update        = RoleStart
+	RoleOf_EmailChangeRecoveryClient_UpdateOne     = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Delete        = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Query         = RoleRead
+	RoleOf_EmailChangeRecoveryClient_UpdateOneID   = RoleStart
+	RoleOf_EmailChangeRecoveryClient_DeleteOne     = RoleStart
+	RoleOf_EmailChangeRecoveryClient_DeleteOneID   = RoleStart
+	RoleOf_EmailChangeRecoveryClient_Get           = RoleRead
+	RoleOf_EmailChangeRecoveryClient_GetX          = RoleRead
+	RoleOf_EmailChangeRecoveryClient_QueryUser     = RoleRead
+	RoleOf_EmailChangeRecovery_QueryUser           = RoleRead
+	RoleOf_EmailChangeRecoveryQuery_QueryUser      = RoleRead
+	RoleOf_EmailChangeRecovery_Update              = RoleStart
 )
 
 // The types ent generates for EmailTemplate.
@@ -2219,9 +2079,6 @@ const (
 	TypeOf_EmailTemplateUpdateOne    = TypeUpdate
 	TypeOf_EmailTemplateDelete       = TypeDelete
 	TypeOf_EmailTemplateDeleteOne    = TypeDelete
-	TypeOf_EmailTemplateUpsert       = TypeUpsert
-	TypeOf_EmailTemplateUpsertOne    = TypeUpsert
-	TypeOf_EmailTemplateUpsertBulk   = TypeUpsert
 	EntityOf_EmailTemplates          = "EmailTemplate"
 	EntityOf_EmailTemplate           = "EmailTemplate"
 	EntityOf_EmailTemplateMutation   = "EmailTemplate"
@@ -2235,9 +2092,6 @@ const (
 	EntityOf_EmailTemplateUpdateOne  = "EmailTemplate"
 	EntityOf_EmailTemplateDelete     = "EmailTemplate"
 	EntityOf_EmailTemplateDeleteOne  = "EmailTemplate"
-	EntityOf_EmailTemplateUpsert     = "EmailTemplate"
-	EntityOf_EmailTemplateUpsertOne  = "EmailTemplate"
-	EntityOf_EmailTemplateUpsertBulk = "EmailTemplate"
 )
 
 // The reads and the writes ent's methods for EmailTemplate start.
@@ -2264,10 +2118,6 @@ const (
 	RoleOf_EmailTemplate_QueryAuthors                = RoleRead
 	RoleOf_EmailTemplateQuery_QueryAuthors           = RoleRead
 	RoleOf_EmailTemplate_Update                      = RoleStart
-	RoleOf_EmailTemplateCreate_OnConflict            = RoleStart
-	RoleOf_EmailTemplateCreate_OnConflictColumns     = RoleStart
-	RoleOf_EmailTemplateCreateBulk_OnConflict        = RoleStart
-	RoleOf_EmailTemplateCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for EmailTemplateAuthor.
@@ -2423,9 +2273,6 @@ const (
 	TypeOf_EngagementTrackingConsentUpdateOne    = TypeUpdate
 	TypeOf_EngagementTrackingConsentDelete       = TypeDelete
 	TypeOf_EngagementTrackingConsentDeleteOne    = TypeDelete
-	TypeOf_EngagementTrackingConsentUpsert       = TypeUpsert
-	TypeOf_EngagementTrackingConsentUpsertOne    = TypeUpsert
-	TypeOf_EngagementTrackingConsentUpsertBulk   = TypeUpsert
 	EntityOf_EngagementTrackingConsents          = "EngagementTrackingConsent"
 	EntityOf_EngagementTrackingConsent           = "EngagementTrackingConsent"
 	EntityOf_EngagementTrackingConsentMutation   = "EngagementTrackingConsent"
@@ -2439,33 +2286,26 @@ const (
 	EntityOf_EngagementTrackingConsentUpdateOne  = "EngagementTrackingConsent"
 	EntityOf_EngagementTrackingConsentDelete     = "EngagementTrackingConsent"
 	EntityOf_EngagementTrackingConsentDeleteOne  = "EngagementTrackingConsent"
-	EntityOf_EngagementTrackingConsentUpsert     = "EngagementTrackingConsent"
-	EntityOf_EngagementTrackingConsentUpsertOne  = "EngagementTrackingConsent"
-	EntityOf_EngagementTrackingConsentUpsertBulk = "EngagementTrackingConsent"
 )
 
 // The reads and the writes ent's methods for EngagementTrackingConsent start.
 const (
-	RoleOf_EngagementTrackingConsentClient_Create                = RoleStart
-	RoleOf_EngagementTrackingConsentClient_CreateBulk            = RoleStart
-	RoleOf_EngagementTrackingConsentClient_MapCreateBulk         = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Update                = RoleStart
-	RoleOf_EngagementTrackingConsentClient_UpdateOne             = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Delete                = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Query                 = RoleRead
-	RoleOf_EngagementTrackingConsentClient_UpdateOneID           = RoleStart
-	RoleOf_EngagementTrackingConsentClient_DeleteOne             = RoleStart
-	RoleOf_EngagementTrackingConsentClient_DeleteOneID           = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Get                   = RoleRead
-	RoleOf_EngagementTrackingConsentClient_GetX                  = RoleRead
-	RoleOf_EngagementTrackingConsentClient_QueryWorkspace        = RoleRead
-	RoleOf_EngagementTrackingConsent_QueryWorkspace              = RoleRead
-	RoleOf_EngagementTrackingConsentQuery_QueryWorkspace         = RoleRead
-	RoleOf_EngagementTrackingConsent_Update                      = RoleStart
-	RoleOf_EngagementTrackingConsentCreate_OnConflict            = RoleStart
-	RoleOf_EngagementTrackingConsentCreate_OnConflictColumns     = RoleStart
-	RoleOf_EngagementTrackingConsentCreateBulk_OnConflict        = RoleStart
-	RoleOf_EngagementTrackingConsentCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Create         = RoleStart
+	RoleOf_EngagementTrackingConsentClient_CreateBulk     = RoleStart
+	RoleOf_EngagementTrackingConsentClient_MapCreateBulk  = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Update         = RoleStart
+	RoleOf_EngagementTrackingConsentClient_UpdateOne      = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Delete         = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Query          = RoleRead
+	RoleOf_EngagementTrackingConsentClient_UpdateOneID    = RoleStart
+	RoleOf_EngagementTrackingConsentClient_DeleteOne      = RoleStart
+	RoleOf_EngagementTrackingConsentClient_DeleteOneID    = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Get            = RoleRead
+	RoleOf_EngagementTrackingConsentClient_GetX           = RoleRead
+	RoleOf_EngagementTrackingConsentClient_QueryWorkspace = RoleRead
+	RoleOf_EngagementTrackingConsent_QueryWorkspace       = RoleRead
+	RoleOf_EngagementTrackingConsentQuery_QueryWorkspace  = RoleRead
+	RoleOf_EngagementTrackingConsent_Update               = RoleStart
 )
 
 // The types ent generates for Erasure.
@@ -2624,9 +2464,6 @@ const (
 	TypeOf_EventJournalEntryUpdateOne    = TypeUpdate
 	TypeOf_EventJournalEntryDelete       = TypeDelete
 	TypeOf_EventJournalEntryDeleteOne    = TypeDelete
-	TypeOf_EventJournalEntryUpsert       = TypeUpsert
-	TypeOf_EventJournalEntryUpsertOne    = TypeUpsert
-	TypeOf_EventJournalEntryUpsertBulk   = TypeUpsert
 	EntityOf_EventJournalEntries         = "EventJournalEntry"
 	EntityOf_EventJournalEntry           = "EventJournalEntry"
 	EntityOf_EventJournalEntryMutation   = "EventJournalEntry"
@@ -2640,33 +2477,26 @@ const (
 	EntityOf_EventJournalEntryUpdateOne  = "EventJournalEntry"
 	EntityOf_EventJournalEntryDelete     = "EventJournalEntry"
 	EntityOf_EventJournalEntryDeleteOne  = "EventJournalEntry"
-	EntityOf_EventJournalEntryUpsert     = "EventJournalEntry"
-	EntityOf_EventJournalEntryUpsertOne  = "EventJournalEntry"
-	EntityOf_EventJournalEntryUpsertBulk = "EventJournalEntry"
 )
 
 // The reads and the writes ent's methods for EventJournalEntry start.
 const (
-	RoleOf_EventJournalEntryClient_Create                = RoleStart
-	RoleOf_EventJournalEntryClient_CreateBulk            = RoleStart
-	RoleOf_EventJournalEntryClient_MapCreateBulk         = RoleStart
-	RoleOf_EventJournalEntryClient_Update                = RoleStart
-	RoleOf_EventJournalEntryClient_UpdateOne             = RoleStart
-	RoleOf_EventJournalEntryClient_Delete                = RoleStart
-	RoleOf_EventJournalEntryClient_Query                 = RoleRead
-	RoleOf_EventJournalEntryClient_UpdateOneID           = RoleStart
-	RoleOf_EventJournalEntryClient_DeleteOne             = RoleStart
-	RoleOf_EventJournalEntryClient_DeleteOneID           = RoleStart
-	RoleOf_EventJournalEntryClient_Get                   = RoleRead
-	RoleOf_EventJournalEntryClient_GetX                  = RoleRead
-	RoleOf_EventJournalEntryClient_QueryWorkspace        = RoleRead
-	RoleOf_EventJournalEntry_QueryWorkspace              = RoleRead
-	RoleOf_EventJournalEntryQuery_QueryWorkspace         = RoleRead
-	RoleOf_EventJournalEntry_Update                      = RoleStart
-	RoleOf_EventJournalEntryCreate_OnConflict            = RoleStart
-	RoleOf_EventJournalEntryCreate_OnConflictColumns     = RoleStart
-	RoleOf_EventJournalEntryCreateBulk_OnConflict        = RoleStart
-	RoleOf_EventJournalEntryCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_EventJournalEntryClient_Create         = RoleStart
+	RoleOf_EventJournalEntryClient_CreateBulk     = RoleStart
+	RoleOf_EventJournalEntryClient_MapCreateBulk  = RoleStart
+	RoleOf_EventJournalEntryClient_Update         = RoleStart
+	RoleOf_EventJournalEntryClient_UpdateOne      = RoleStart
+	RoleOf_EventJournalEntryClient_Delete         = RoleStart
+	RoleOf_EventJournalEntryClient_Query          = RoleRead
+	RoleOf_EventJournalEntryClient_UpdateOneID    = RoleStart
+	RoleOf_EventJournalEntryClient_DeleteOne      = RoleStart
+	RoleOf_EventJournalEntryClient_DeleteOneID    = RoleStart
+	RoleOf_EventJournalEntryClient_Get            = RoleRead
+	RoleOf_EventJournalEntryClient_GetX           = RoleRead
+	RoleOf_EventJournalEntryClient_QueryWorkspace = RoleRead
+	RoleOf_EventJournalEntry_QueryWorkspace       = RoleRead
+	RoleOf_EventJournalEntryQuery_QueryWorkspace  = RoleRead
+	RoleOf_EventJournalEntry_Update               = RoleStart
 )
 
 // The types ent generates for EventReceipt.
@@ -2808,9 +2638,6 @@ const (
 	TypeOf_FrequencyCapUpdateOne    = TypeUpdate
 	TypeOf_FrequencyCapDelete       = TypeDelete
 	TypeOf_FrequencyCapDeleteOne    = TypeDelete
-	TypeOf_FrequencyCapUpsert       = TypeUpsert
-	TypeOf_FrequencyCapUpsertOne    = TypeUpsert
-	TypeOf_FrequencyCapUpsertBulk   = TypeUpsert
 	EntityOf_FrequencyCaps          = "FrequencyCap"
 	EntityOf_FrequencyCap           = "FrequencyCap"
 	EntityOf_FrequencyCapMutation   = "FrequencyCap"
@@ -2824,33 +2651,26 @@ const (
 	EntityOf_FrequencyCapUpdateOne  = "FrequencyCap"
 	EntityOf_FrequencyCapDelete     = "FrequencyCap"
 	EntityOf_FrequencyCapDeleteOne  = "FrequencyCap"
-	EntityOf_FrequencyCapUpsert     = "FrequencyCap"
-	EntityOf_FrequencyCapUpsertOne  = "FrequencyCap"
-	EntityOf_FrequencyCapUpsertBulk = "FrequencyCap"
 )
 
 // The reads and the writes ent's methods for FrequencyCap start.
 const (
-	RoleOf_FrequencyCapClient_Create                = RoleStart
-	RoleOf_FrequencyCapClient_CreateBulk            = RoleStart
-	RoleOf_FrequencyCapClient_MapCreateBulk         = RoleStart
-	RoleOf_FrequencyCapClient_Update                = RoleStart
-	RoleOf_FrequencyCapClient_UpdateOne             = RoleStart
-	RoleOf_FrequencyCapClient_Delete                = RoleStart
-	RoleOf_FrequencyCapClient_Query                 = RoleRead
-	RoleOf_FrequencyCapClient_UpdateOneID           = RoleStart
-	RoleOf_FrequencyCapClient_DeleteOne             = RoleStart
-	RoleOf_FrequencyCapClient_DeleteOneID           = RoleStart
-	RoleOf_FrequencyCapClient_Get                   = RoleRead
-	RoleOf_FrequencyCapClient_GetX                  = RoleRead
-	RoleOf_FrequencyCapClient_QueryWorkspace        = RoleRead
-	RoleOf_FrequencyCap_QueryWorkspace              = RoleRead
-	RoleOf_FrequencyCapQuery_QueryWorkspace         = RoleRead
-	RoleOf_FrequencyCap_Update                      = RoleStart
-	RoleOf_FrequencyCapCreate_OnConflict            = RoleStart
-	RoleOf_FrequencyCapCreate_OnConflictColumns     = RoleStart
-	RoleOf_FrequencyCapCreateBulk_OnConflict        = RoleStart
-	RoleOf_FrequencyCapCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_FrequencyCapClient_Create         = RoleStart
+	RoleOf_FrequencyCapClient_CreateBulk     = RoleStart
+	RoleOf_FrequencyCapClient_MapCreateBulk  = RoleStart
+	RoleOf_FrequencyCapClient_Update         = RoleStart
+	RoleOf_FrequencyCapClient_UpdateOne      = RoleStart
+	RoleOf_FrequencyCapClient_Delete         = RoleStart
+	RoleOf_FrequencyCapClient_Query          = RoleRead
+	RoleOf_FrequencyCapClient_UpdateOneID    = RoleStart
+	RoleOf_FrequencyCapClient_DeleteOne      = RoleStart
+	RoleOf_FrequencyCapClient_DeleteOneID    = RoleStart
+	RoleOf_FrequencyCapClient_Get            = RoleRead
+	RoleOf_FrequencyCapClient_GetX           = RoleRead
+	RoleOf_FrequencyCapClient_QueryWorkspace = RoleRead
+	RoleOf_FrequencyCap_QueryWorkspace       = RoleRead
+	RoleOf_FrequencyCapQuery_QueryWorkspace  = RoleRead
+	RoleOf_FrequencyCap_Update               = RoleStart
 )
 
 // The types ent generates for FrequencyCount.
@@ -2870,9 +2690,6 @@ const (
 	TypeOf_FrequencyCountUpdateOne    = TypeUpdate
 	TypeOf_FrequencyCountDelete       = TypeDelete
 	TypeOf_FrequencyCountDeleteOne    = TypeDelete
-	TypeOf_FrequencyCountUpsert       = TypeUpsert
-	TypeOf_FrequencyCountUpsertOne    = TypeUpsert
-	TypeOf_FrequencyCountUpsertBulk   = TypeUpsert
 	EntityOf_FrequencyCounts          = "FrequencyCount"
 	EntityOf_FrequencyCount           = "FrequencyCount"
 	EntityOf_FrequencyCountMutation   = "FrequencyCount"
@@ -2886,36 +2703,29 @@ const (
 	EntityOf_FrequencyCountUpdateOne  = "FrequencyCount"
 	EntityOf_FrequencyCountDelete     = "FrequencyCount"
 	EntityOf_FrequencyCountDeleteOne  = "FrequencyCount"
-	EntityOf_FrequencyCountUpsert     = "FrequencyCount"
-	EntityOf_FrequencyCountUpsertOne  = "FrequencyCount"
-	EntityOf_FrequencyCountUpsertBulk = "FrequencyCount"
 )
 
 // The reads and the writes ent's methods for FrequencyCount start.
 const (
-	RoleOf_FrequencyCountClient_Create                = RoleStart
-	RoleOf_FrequencyCountClient_CreateBulk            = RoleStart
-	RoleOf_FrequencyCountClient_MapCreateBulk         = RoleStart
-	RoleOf_FrequencyCountClient_Update                = RoleStart
-	RoleOf_FrequencyCountClient_UpdateOne             = RoleStart
-	RoleOf_FrequencyCountClient_Delete                = RoleStart
-	RoleOf_FrequencyCountClient_Query                 = RoleRead
-	RoleOf_FrequencyCountClient_UpdateOneID           = RoleStart
-	RoleOf_FrequencyCountClient_DeleteOne             = RoleStart
-	RoleOf_FrequencyCountClient_DeleteOneID           = RoleStart
-	RoleOf_FrequencyCountClient_Get                   = RoleRead
-	RoleOf_FrequencyCountClient_GetX                  = RoleRead
-	RoleOf_FrequencyCountClient_QueryWorkspace        = RoleRead
-	RoleOf_FrequencyCount_QueryWorkspace              = RoleRead
-	RoleOf_FrequencyCountQuery_QueryWorkspace         = RoleRead
-	RoleOf_FrequencyCountClient_QueryOutboundMessage  = RoleRead
-	RoleOf_FrequencyCount_QueryOutboundMessage        = RoleRead
-	RoleOf_FrequencyCountQuery_QueryOutboundMessage   = RoleRead
-	RoleOf_FrequencyCount_Update                      = RoleStart
-	RoleOf_FrequencyCountCreate_OnConflict            = RoleStart
-	RoleOf_FrequencyCountCreate_OnConflictColumns     = RoleStart
-	RoleOf_FrequencyCountCreateBulk_OnConflict        = RoleStart
-	RoleOf_FrequencyCountCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_FrequencyCountClient_Create               = RoleStart
+	RoleOf_FrequencyCountClient_CreateBulk           = RoleStart
+	RoleOf_FrequencyCountClient_MapCreateBulk        = RoleStart
+	RoleOf_FrequencyCountClient_Update               = RoleStart
+	RoleOf_FrequencyCountClient_UpdateOne            = RoleStart
+	RoleOf_FrequencyCountClient_Delete               = RoleStart
+	RoleOf_FrequencyCountClient_Query                = RoleRead
+	RoleOf_FrequencyCountClient_UpdateOneID          = RoleStart
+	RoleOf_FrequencyCountClient_DeleteOne            = RoleStart
+	RoleOf_FrequencyCountClient_DeleteOneID          = RoleStart
+	RoleOf_FrequencyCountClient_Get                  = RoleRead
+	RoleOf_FrequencyCountClient_GetX                 = RoleRead
+	RoleOf_FrequencyCountClient_QueryWorkspace       = RoleRead
+	RoleOf_FrequencyCount_QueryWorkspace             = RoleRead
+	RoleOf_FrequencyCountQuery_QueryWorkspace        = RoleRead
+	RoleOf_FrequencyCountClient_QueryOutboundMessage = RoleRead
+	RoleOf_FrequencyCount_QueryOutboundMessage       = RoleRead
+	RoleOf_FrequencyCountQuery_QueryOutboundMessage  = RoleRead
+	RoleOf_FrequencyCount_Update                     = RoleStart
 )
 
 // The types ent generates for HeldOrderEvent.
@@ -3186,9 +2996,6 @@ const (
 	TypeOf_ImageUpdateOne    = TypeUpdate
 	TypeOf_ImageDelete       = TypeDelete
 	TypeOf_ImageDeleteOne    = TypeDelete
-	TypeOf_ImageUpsert       = TypeUpsert
-	TypeOf_ImageUpsertOne    = TypeUpsert
-	TypeOf_ImageUpsertBulk   = TypeUpsert
 	EntityOf_Images          = "Image"
 	EntityOf_Image           = "Image"
 	EntityOf_ImageMutation   = "Image"
@@ -3202,36 +3009,29 @@ const (
 	EntityOf_ImageUpdateOne  = "Image"
 	EntityOf_ImageDelete     = "Image"
 	EntityOf_ImageDeleteOne  = "Image"
-	EntityOf_ImageUpsert     = "Image"
-	EntityOf_ImageUpsertOne  = "Image"
-	EntityOf_ImageUpsertBulk = "Image"
 )
 
 // The reads and the writes ent's methods for Image start.
 const (
-	RoleOf_ImageClient_Create                = RoleStart
-	RoleOf_ImageClient_CreateBulk            = RoleStart
-	RoleOf_ImageClient_MapCreateBulk         = RoleStart
-	RoleOf_ImageClient_Update                = RoleStart
-	RoleOf_ImageClient_UpdateOne             = RoleStart
-	RoleOf_ImageClient_Delete                = RoleStart
-	RoleOf_ImageClient_Query                 = RoleRead
-	RoleOf_ImageClient_UpdateOneID           = RoleStart
-	RoleOf_ImageClient_DeleteOne             = RoleStart
-	RoleOf_ImageClient_DeleteOneID           = RoleStart
-	RoleOf_ImageClient_Get                   = RoleRead
-	RoleOf_ImageClient_GetX                  = RoleRead
-	RoleOf_ImageClient_QueryWorkspace        = RoleRead
-	RoleOf_Image_QueryWorkspace              = RoleRead
-	RoleOf_ImageQuery_QueryWorkspace         = RoleRead
-	RoleOf_ImageClient_QueryMembership       = RoleRead
-	RoleOf_Image_QueryMembership             = RoleRead
-	RoleOf_ImageQuery_QueryMembership        = RoleRead
-	RoleOf_Image_Update                      = RoleStart
-	RoleOf_ImageCreate_OnConflict            = RoleStart
-	RoleOf_ImageCreate_OnConflictColumns     = RoleStart
-	RoleOf_ImageCreateBulk_OnConflict        = RoleStart
-	RoleOf_ImageCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ImageClient_Create          = RoleStart
+	RoleOf_ImageClient_CreateBulk      = RoleStart
+	RoleOf_ImageClient_MapCreateBulk   = RoleStart
+	RoleOf_ImageClient_Update          = RoleStart
+	RoleOf_ImageClient_UpdateOne       = RoleStart
+	RoleOf_ImageClient_Delete          = RoleStart
+	RoleOf_ImageClient_Query           = RoleRead
+	RoleOf_ImageClient_UpdateOneID     = RoleStart
+	RoleOf_ImageClient_DeleteOne       = RoleStart
+	RoleOf_ImageClient_DeleteOneID     = RoleStart
+	RoleOf_ImageClient_Get             = RoleRead
+	RoleOf_ImageClient_GetX            = RoleRead
+	RoleOf_ImageClient_QueryWorkspace  = RoleRead
+	RoleOf_Image_QueryWorkspace        = RoleRead
+	RoleOf_ImageQuery_QueryWorkspace   = RoleRead
+	RoleOf_ImageClient_QueryMembership = RoleRead
+	RoleOf_Image_QueryMembership       = RoleRead
+	RoleOf_ImageQuery_QueryMembership  = RoleRead
+	RoleOf_Image_Update                = RoleStart
 )
 
 // The types ent generates for InstanceAuditEntry.
@@ -3251,9 +3051,6 @@ const (
 	TypeOf_InstanceAuditEntryUpdateOne    = TypeUpdate
 	TypeOf_InstanceAuditEntryDelete       = TypeDelete
 	TypeOf_InstanceAuditEntryDeleteOne    = TypeDelete
-	TypeOf_InstanceAuditEntryUpsert       = TypeUpsert
-	TypeOf_InstanceAuditEntryUpsertOne    = TypeUpsert
-	TypeOf_InstanceAuditEntryUpsertBulk   = TypeUpsert
 	EntityOf_InstanceAuditEntries         = "InstanceAuditEntry"
 	EntityOf_InstanceAuditEntry           = "InstanceAuditEntry"
 	EntityOf_InstanceAuditEntryMutation   = "InstanceAuditEntry"
@@ -3267,33 +3064,26 @@ const (
 	EntityOf_InstanceAuditEntryUpdateOne  = "InstanceAuditEntry"
 	EntityOf_InstanceAuditEntryDelete     = "InstanceAuditEntry"
 	EntityOf_InstanceAuditEntryDeleteOne  = "InstanceAuditEntry"
-	EntityOf_InstanceAuditEntryUpsert     = "InstanceAuditEntry"
-	EntityOf_InstanceAuditEntryUpsertOne  = "InstanceAuditEntry"
-	EntityOf_InstanceAuditEntryUpsertBulk = "InstanceAuditEntry"
 )
 
 // The reads and the writes ent's methods for InstanceAuditEntry start.
 const (
-	RoleOf_InstanceAuditEntryClient_Create                = RoleStart
-	RoleOf_InstanceAuditEntryClient_CreateBulk            = RoleStart
-	RoleOf_InstanceAuditEntryClient_MapCreateBulk         = RoleStart
-	RoleOf_InstanceAuditEntryClient_Update                = RoleStart
-	RoleOf_InstanceAuditEntryClient_UpdateOne             = RoleStart
-	RoleOf_InstanceAuditEntryClient_Delete                = RoleStart
-	RoleOf_InstanceAuditEntryClient_Query                 = RoleRead
-	RoleOf_InstanceAuditEntryClient_UpdateOneID           = RoleStart
-	RoleOf_InstanceAuditEntryClient_DeleteOne             = RoleStart
-	RoleOf_InstanceAuditEntryClient_DeleteOneID           = RoleStart
-	RoleOf_InstanceAuditEntryClient_Get                   = RoleRead
-	RoleOf_InstanceAuditEntryClient_GetX                  = RoleRead
-	RoleOf_InstanceAuditEntryClient_QueryStaffMember      = RoleRead
-	RoleOf_InstanceAuditEntry_QueryStaffMember            = RoleRead
-	RoleOf_InstanceAuditEntryQuery_QueryStaffMember       = RoleRead
-	RoleOf_InstanceAuditEntry_Update                      = RoleStart
-	RoleOf_InstanceAuditEntryCreate_OnConflict            = RoleStart
-	RoleOf_InstanceAuditEntryCreate_OnConflictColumns     = RoleStart
-	RoleOf_InstanceAuditEntryCreateBulk_OnConflict        = RoleStart
-	RoleOf_InstanceAuditEntryCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_InstanceAuditEntryClient_Create           = RoleStart
+	RoleOf_InstanceAuditEntryClient_CreateBulk       = RoleStart
+	RoleOf_InstanceAuditEntryClient_MapCreateBulk    = RoleStart
+	RoleOf_InstanceAuditEntryClient_Update           = RoleStart
+	RoleOf_InstanceAuditEntryClient_UpdateOne        = RoleStart
+	RoleOf_InstanceAuditEntryClient_Delete           = RoleStart
+	RoleOf_InstanceAuditEntryClient_Query            = RoleRead
+	RoleOf_InstanceAuditEntryClient_UpdateOneID      = RoleStart
+	RoleOf_InstanceAuditEntryClient_DeleteOne        = RoleStart
+	RoleOf_InstanceAuditEntryClient_DeleteOneID      = RoleStart
+	RoleOf_InstanceAuditEntryClient_Get              = RoleRead
+	RoleOf_InstanceAuditEntryClient_GetX             = RoleRead
+	RoleOf_InstanceAuditEntryClient_QueryStaffMember = RoleRead
+	RoleOf_InstanceAuditEntry_QueryStaffMember       = RoleRead
+	RoleOf_InstanceAuditEntryQuery_QueryStaffMember  = RoleRead
+	RoleOf_InstanceAuditEntry_Update                 = RoleStart
 )
 
 // The types ent generates for InstanceState.
@@ -3375,9 +3165,6 @@ const (
 	TypeOf_IntegrationUpdateOne    = TypeUpdate
 	TypeOf_IntegrationDelete       = TypeDelete
 	TypeOf_IntegrationDeleteOne    = TypeDelete
-	TypeOf_IntegrationUpsert       = TypeUpsert
-	TypeOf_IntegrationUpsertOne    = TypeUpsert
-	TypeOf_IntegrationUpsertBulk   = TypeUpsert
 	EntityOf_Integrations          = "Integration"
 	EntityOf_Integration           = "Integration"
 	EntityOf_IntegrationMutation   = "Integration"
@@ -3391,9 +3178,6 @@ const (
 	EntityOf_IntegrationUpdateOne  = "Integration"
 	EntityOf_IntegrationDelete     = "Integration"
 	EntityOf_IntegrationDeleteOne  = "Integration"
-	EntityOf_IntegrationUpsert     = "Integration"
-	EntityOf_IntegrationUpsertOne  = "Integration"
-	EntityOf_IntegrationUpsertBulk = "Integration"
 )
 
 // The reads and the writes ent's methods for Integration start.
@@ -3435,10 +3219,6 @@ const (
 	RoleOf_Integration_QueryEnvelopes              = RoleRead
 	RoleOf_IntegrationQuery_QueryEnvelopes         = RoleRead
 	RoleOf_Integration_Update                      = RoleStart
-	RoleOf_IntegrationCreate_OnConflict            = RoleStart
-	RoleOf_IntegrationCreate_OnConflictColumns     = RoleStart
-	RoleOf_IntegrationCreateBulk_OnConflict        = RoleStart
-	RoleOf_IntegrationCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for IntegrationProviderState.
@@ -3458,9 +3238,6 @@ const (
 	TypeOf_IntegrationProviderStateUpdateOne    = TypeUpdate
 	TypeOf_IntegrationProviderStateDelete       = TypeDelete
 	TypeOf_IntegrationProviderStateDeleteOne    = TypeDelete
-	TypeOf_IntegrationProviderStateUpsert       = TypeUpsert
-	TypeOf_IntegrationProviderStateUpsertOne    = TypeUpsert
-	TypeOf_IntegrationProviderStateUpsertBulk   = TypeUpsert
 	EntityOf_IntegrationProviderStates          = "IntegrationProviderState"
 	EntityOf_IntegrationProviderState           = "IntegrationProviderState"
 	EntityOf_IntegrationProviderStateMutation   = "IntegrationProviderState"
@@ -3474,36 +3251,29 @@ const (
 	EntityOf_IntegrationProviderStateUpdateOne  = "IntegrationProviderState"
 	EntityOf_IntegrationProviderStateDelete     = "IntegrationProviderState"
 	EntityOf_IntegrationProviderStateDeleteOne  = "IntegrationProviderState"
-	EntityOf_IntegrationProviderStateUpsert     = "IntegrationProviderState"
-	EntityOf_IntegrationProviderStateUpsertOne  = "IntegrationProviderState"
-	EntityOf_IntegrationProviderStateUpsertBulk = "IntegrationProviderState"
 )
 
 // The reads and the writes ent's methods for IntegrationProviderState start.
 const (
-	RoleOf_IntegrationProviderStateClient_Create                = RoleStart
-	RoleOf_IntegrationProviderStateClient_CreateBulk            = RoleStart
-	RoleOf_IntegrationProviderStateClient_MapCreateBulk         = RoleStart
-	RoleOf_IntegrationProviderStateClient_Update                = RoleStart
-	RoleOf_IntegrationProviderStateClient_UpdateOne             = RoleStart
-	RoleOf_IntegrationProviderStateClient_Delete                = RoleStart
-	RoleOf_IntegrationProviderStateClient_Query                 = RoleRead
-	RoleOf_IntegrationProviderStateClient_UpdateOneID           = RoleStart
-	RoleOf_IntegrationProviderStateClient_DeleteOne             = RoleStart
-	RoleOf_IntegrationProviderStateClient_DeleteOneID           = RoleStart
-	RoleOf_IntegrationProviderStateClient_Get                   = RoleRead
-	RoleOf_IntegrationProviderStateClient_GetX                  = RoleRead
-	RoleOf_IntegrationProviderStateClient_QueryWorkspace        = RoleRead
-	RoleOf_IntegrationProviderState_QueryWorkspace              = RoleRead
-	RoleOf_IntegrationProviderStateQuery_QueryWorkspace         = RoleRead
-	RoleOf_IntegrationProviderStateClient_QueryIntegration      = RoleRead
-	RoleOf_IntegrationProviderState_QueryIntegration            = RoleRead
-	RoleOf_IntegrationProviderStateQuery_QueryIntegration       = RoleRead
-	RoleOf_IntegrationProviderState_Update                      = RoleStart
-	RoleOf_IntegrationProviderStateCreate_OnConflict            = RoleStart
-	RoleOf_IntegrationProviderStateCreate_OnConflictColumns     = RoleStart
-	RoleOf_IntegrationProviderStateCreateBulk_OnConflict        = RoleStart
-	RoleOf_IntegrationProviderStateCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_IntegrationProviderStateClient_Create           = RoleStart
+	RoleOf_IntegrationProviderStateClient_CreateBulk       = RoleStart
+	RoleOf_IntegrationProviderStateClient_MapCreateBulk    = RoleStart
+	RoleOf_IntegrationProviderStateClient_Update           = RoleStart
+	RoleOf_IntegrationProviderStateClient_UpdateOne        = RoleStart
+	RoleOf_IntegrationProviderStateClient_Delete           = RoleStart
+	RoleOf_IntegrationProviderStateClient_Query            = RoleRead
+	RoleOf_IntegrationProviderStateClient_UpdateOneID      = RoleStart
+	RoleOf_IntegrationProviderStateClient_DeleteOne        = RoleStart
+	RoleOf_IntegrationProviderStateClient_DeleteOneID      = RoleStart
+	RoleOf_IntegrationProviderStateClient_Get              = RoleRead
+	RoleOf_IntegrationProviderStateClient_GetX             = RoleRead
+	RoleOf_IntegrationProviderStateClient_QueryWorkspace   = RoleRead
+	RoleOf_IntegrationProviderState_QueryWorkspace         = RoleRead
+	RoleOf_IntegrationProviderStateQuery_QueryWorkspace    = RoleRead
+	RoleOf_IntegrationProviderStateClient_QueryIntegration = RoleRead
+	RoleOf_IntegrationProviderState_QueryIntegration       = RoleRead
+	RoleOf_IntegrationProviderStateQuery_QueryIntegration  = RoleRead
+	RoleOf_IntegrationProviderState_Update                 = RoleStart
 )
 
 // The types ent generates for Invitation.
@@ -3591,9 +3361,6 @@ const (
 	TypeOf_JoinDomainUpdateOne    = TypeUpdate
 	TypeOf_JoinDomainDelete       = TypeDelete
 	TypeOf_JoinDomainDeleteOne    = TypeDelete
-	TypeOf_JoinDomainUpsert       = TypeUpsert
-	TypeOf_JoinDomainUpsertOne    = TypeUpsert
-	TypeOf_JoinDomainUpsertBulk   = TypeUpsert
 	EntityOf_JoinDomains          = "JoinDomain"
 	EntityOf_JoinDomain           = "JoinDomain"
 	EntityOf_JoinDomainMutation   = "JoinDomain"
@@ -3607,33 +3374,26 @@ const (
 	EntityOf_JoinDomainUpdateOne  = "JoinDomain"
 	EntityOf_JoinDomainDelete     = "JoinDomain"
 	EntityOf_JoinDomainDeleteOne  = "JoinDomain"
-	EntityOf_JoinDomainUpsert     = "JoinDomain"
-	EntityOf_JoinDomainUpsertOne  = "JoinDomain"
-	EntityOf_JoinDomainUpsertBulk = "JoinDomain"
 )
 
 // The reads and the writes ent's methods for JoinDomain start.
 const (
-	RoleOf_JoinDomainClient_Create                = RoleStart
-	RoleOf_JoinDomainClient_CreateBulk            = RoleStart
-	RoleOf_JoinDomainClient_MapCreateBulk         = RoleStart
-	RoleOf_JoinDomainClient_Update                = RoleStart
-	RoleOf_JoinDomainClient_UpdateOne             = RoleStart
-	RoleOf_JoinDomainClient_Delete                = RoleStart
-	RoleOf_JoinDomainClient_Query                 = RoleRead
-	RoleOf_JoinDomainClient_UpdateOneID           = RoleStart
-	RoleOf_JoinDomainClient_DeleteOne             = RoleStart
-	RoleOf_JoinDomainClient_DeleteOneID           = RoleStart
-	RoleOf_JoinDomainClient_Get                   = RoleRead
-	RoleOf_JoinDomainClient_GetX                  = RoleRead
-	RoleOf_JoinDomainClient_QueryWorkspace        = RoleRead
-	RoleOf_JoinDomain_QueryWorkspace              = RoleRead
-	RoleOf_JoinDomainQuery_QueryWorkspace         = RoleRead
-	RoleOf_JoinDomain_Update                      = RoleStart
-	RoleOf_JoinDomainCreate_OnConflict            = RoleStart
-	RoleOf_JoinDomainCreate_OnConflictColumns     = RoleStart
-	RoleOf_JoinDomainCreateBulk_OnConflict        = RoleStart
-	RoleOf_JoinDomainCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_JoinDomainClient_Create         = RoleStart
+	RoleOf_JoinDomainClient_CreateBulk     = RoleStart
+	RoleOf_JoinDomainClient_MapCreateBulk  = RoleStart
+	RoleOf_JoinDomainClient_Update         = RoleStart
+	RoleOf_JoinDomainClient_UpdateOne      = RoleStart
+	RoleOf_JoinDomainClient_Delete         = RoleStart
+	RoleOf_JoinDomainClient_Query          = RoleRead
+	RoleOf_JoinDomainClient_UpdateOneID    = RoleStart
+	RoleOf_JoinDomainClient_DeleteOne      = RoleStart
+	RoleOf_JoinDomainClient_DeleteOneID    = RoleStart
+	RoleOf_JoinDomainClient_Get            = RoleRead
+	RoleOf_JoinDomainClient_GetX           = RoleRead
+	RoleOf_JoinDomainClient_QueryWorkspace = RoleRead
+	RoleOf_JoinDomain_QueryWorkspace       = RoleRead
+	RoleOf_JoinDomainQuery_QueryWorkspace  = RoleRead
+	RoleOf_JoinDomain_Update               = RoleStart
 )
 
 // The types ent generates for KnownHost.
@@ -3780,9 +3540,6 @@ const (
 	TypeOf_LegalDocumentVersionUpdateOne    = TypeUpdate
 	TypeOf_LegalDocumentVersionDelete       = TypeDelete
 	TypeOf_LegalDocumentVersionDeleteOne    = TypeDelete
-	TypeOf_LegalDocumentVersionUpsert       = TypeUpsert
-	TypeOf_LegalDocumentVersionUpsertOne    = TypeUpsert
-	TypeOf_LegalDocumentVersionUpsertBulk   = TypeUpsert
 	EntityOf_LegalDocumentVersions          = "LegalDocumentVersion"
 	EntityOf_LegalDocumentVersion           = "LegalDocumentVersion"
 	EntityOf_LegalDocumentVersionMutation   = "LegalDocumentVersion"
@@ -3796,39 +3553,32 @@ const (
 	EntityOf_LegalDocumentVersionUpdateOne  = "LegalDocumentVersion"
 	EntityOf_LegalDocumentVersionDelete     = "LegalDocumentVersion"
 	EntityOf_LegalDocumentVersionDeleteOne  = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionUpsert     = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionUpsertOne  = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionUpsertBulk = "LegalDocumentVersion"
 )
 
 // The reads and the writes ent's methods for LegalDocumentVersion start.
 const (
-	RoleOf_LegalDocumentVersionClient_Create                = RoleStart
-	RoleOf_LegalDocumentVersionClient_CreateBulk            = RoleStart
-	RoleOf_LegalDocumentVersionClient_MapCreateBulk         = RoleStart
-	RoleOf_LegalDocumentVersionClient_Update                = RoleStart
-	RoleOf_LegalDocumentVersionClient_UpdateOne             = RoleStart
-	RoleOf_LegalDocumentVersionClient_Delete                = RoleStart
-	RoleOf_LegalDocumentVersionClient_Query                 = RoleRead
-	RoleOf_LegalDocumentVersionClient_UpdateOneID           = RoleStart
-	RoleOf_LegalDocumentVersionClient_DeleteOne             = RoleStart
-	RoleOf_LegalDocumentVersionClient_DeleteOneID           = RoleStart
-	RoleOf_LegalDocumentVersionClient_Get                   = RoleRead
-	RoleOf_LegalDocumentVersionClient_GetX                  = RoleRead
-	RoleOf_LegalDocumentVersionClient_QueryItem             = RoleRead
-	RoleOf_LegalDocumentVersion_QueryItem                   = RoleRead
-	RoleOf_LegalDocumentVersionQuery_QueryItem              = RoleRead
-	RoleOf_LegalDocumentVersionClient_QueryPublishedBy      = RoleRead
-	RoleOf_LegalDocumentVersion_QueryPublishedBy            = RoleRead
-	RoleOf_LegalDocumentVersionQuery_QueryPublishedBy       = RoleRead
-	RoleOf_LegalDocumentVersionClient_QueryConsentRecords   = RoleRead
-	RoleOf_LegalDocumentVersion_QueryConsentRecords         = RoleRead
-	RoleOf_LegalDocumentVersionQuery_QueryConsentRecords    = RoleRead
-	RoleOf_LegalDocumentVersion_Update                      = RoleStart
-	RoleOf_LegalDocumentVersionCreate_OnConflict            = RoleStart
-	RoleOf_LegalDocumentVersionCreate_OnConflictColumns     = RoleStart
-	RoleOf_LegalDocumentVersionCreateBulk_OnConflict        = RoleStart
-	RoleOf_LegalDocumentVersionCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_LegalDocumentVersionClient_Create              = RoleStart
+	RoleOf_LegalDocumentVersionClient_CreateBulk          = RoleStart
+	RoleOf_LegalDocumentVersionClient_MapCreateBulk       = RoleStart
+	RoleOf_LegalDocumentVersionClient_Update              = RoleStart
+	RoleOf_LegalDocumentVersionClient_UpdateOne           = RoleStart
+	RoleOf_LegalDocumentVersionClient_Delete              = RoleStart
+	RoleOf_LegalDocumentVersionClient_Query               = RoleRead
+	RoleOf_LegalDocumentVersionClient_UpdateOneID         = RoleStart
+	RoleOf_LegalDocumentVersionClient_DeleteOne           = RoleStart
+	RoleOf_LegalDocumentVersionClient_DeleteOneID         = RoleStart
+	RoleOf_LegalDocumentVersionClient_Get                 = RoleRead
+	RoleOf_LegalDocumentVersionClient_GetX                = RoleRead
+	RoleOf_LegalDocumentVersionClient_QueryItem           = RoleRead
+	RoleOf_LegalDocumentVersion_QueryItem                 = RoleRead
+	RoleOf_LegalDocumentVersionQuery_QueryItem            = RoleRead
+	RoleOf_LegalDocumentVersionClient_QueryPublishedBy    = RoleRead
+	RoleOf_LegalDocumentVersion_QueryPublishedBy          = RoleRead
+	RoleOf_LegalDocumentVersionQuery_QueryPublishedBy     = RoleRead
+	RoleOf_LegalDocumentVersionClient_QueryConsentRecords = RoleRead
+	RoleOf_LegalDocumentVersion_QueryConsentRecords       = RoleRead
+	RoleOf_LegalDocumentVersionQuery_QueryConsentRecords  = RoleRead
+	RoleOf_LegalDocumentVersion_Update                    = RoleStart
 )
 
 // The types ent generates for Membership.
@@ -3993,9 +3743,6 @@ const (
 	TypeOf_OAuthCodeUpdateOne    = TypeUpdate
 	TypeOf_OAuthCodeDelete       = TypeDelete
 	TypeOf_OAuthCodeDeleteOne    = TypeDelete
-	TypeOf_OAuthCodeUpsert       = TypeUpsert
-	TypeOf_OAuthCodeUpsertOne    = TypeUpsert
-	TypeOf_OAuthCodeUpsertBulk   = TypeUpsert
 	EntityOf_OAuthCodes          = "OAuthCode"
 	EntityOf_OAuthCode           = "OAuthCode"
 	EntityOf_OAuthCodeMutation   = "OAuthCode"
@@ -4009,39 +3756,32 @@ const (
 	EntityOf_OAuthCodeUpdateOne  = "OAuthCode"
 	EntityOf_OAuthCodeDelete     = "OAuthCode"
 	EntityOf_OAuthCodeDeleteOne  = "OAuthCode"
-	EntityOf_OAuthCodeUpsert     = "OAuthCode"
-	EntityOf_OAuthCodeUpsertOne  = "OAuthCode"
-	EntityOf_OAuthCodeUpsertBulk = "OAuthCode"
 )
 
 // The reads and the writes ent's methods for OAuthCode start.
 const (
-	RoleOf_OAuthCodeClient_Create                = RoleStart
-	RoleOf_OAuthCodeClient_CreateBulk            = RoleStart
-	RoleOf_OAuthCodeClient_MapCreateBulk         = RoleStart
-	RoleOf_OAuthCodeClient_Update                = RoleStart
-	RoleOf_OAuthCodeClient_UpdateOne             = RoleStart
-	RoleOf_OAuthCodeClient_Delete                = RoleStart
-	RoleOf_OAuthCodeClient_Query                 = RoleRead
-	RoleOf_OAuthCodeClient_UpdateOneID           = RoleStart
-	RoleOf_OAuthCodeClient_DeleteOne             = RoleStart
-	RoleOf_OAuthCodeClient_DeleteOneID           = RoleStart
-	RoleOf_OAuthCodeClient_Get                   = RoleRead
-	RoleOf_OAuthCodeClient_GetX                  = RoleRead
-	RoleOf_OAuthCodeClient_QueryWorkspace        = RoleRead
-	RoleOf_OAuthCode_QueryWorkspace              = RoleRead
-	RoleOf_OAuthCodeQuery_QueryWorkspace         = RoleRead
-	RoleOf_OAuthCodeClient_QueryClient           = RoleRead
-	RoleOf_OAuthCode_QueryClient                 = RoleRead
-	RoleOf_OAuthCodeQuery_QueryClient            = RoleRead
-	RoleOf_OAuthCodeClient_QueryMembership       = RoleRead
-	RoleOf_OAuthCode_QueryMembership             = RoleRead
-	RoleOf_OAuthCodeQuery_QueryMembership        = RoleRead
-	RoleOf_OAuthCode_Update                      = RoleStart
-	RoleOf_OAuthCodeCreate_OnConflict            = RoleStart
-	RoleOf_OAuthCodeCreate_OnConflictColumns     = RoleStart
-	RoleOf_OAuthCodeCreateBulk_OnConflict        = RoleStart
-	RoleOf_OAuthCodeCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_OAuthCodeClient_Create          = RoleStart
+	RoleOf_OAuthCodeClient_CreateBulk      = RoleStart
+	RoleOf_OAuthCodeClient_MapCreateBulk   = RoleStart
+	RoleOf_OAuthCodeClient_Update          = RoleStart
+	RoleOf_OAuthCodeClient_UpdateOne       = RoleStart
+	RoleOf_OAuthCodeClient_Delete          = RoleStart
+	RoleOf_OAuthCodeClient_Query           = RoleRead
+	RoleOf_OAuthCodeClient_UpdateOneID     = RoleStart
+	RoleOf_OAuthCodeClient_DeleteOne       = RoleStart
+	RoleOf_OAuthCodeClient_DeleteOneID     = RoleStart
+	RoleOf_OAuthCodeClient_Get             = RoleRead
+	RoleOf_OAuthCodeClient_GetX            = RoleRead
+	RoleOf_OAuthCodeClient_QueryWorkspace  = RoleRead
+	RoleOf_OAuthCode_QueryWorkspace        = RoleRead
+	RoleOf_OAuthCodeQuery_QueryWorkspace   = RoleRead
+	RoleOf_OAuthCodeClient_QueryClient     = RoleRead
+	RoleOf_OAuthCode_QueryClient           = RoleRead
+	RoleOf_OAuthCodeQuery_QueryClient      = RoleRead
+	RoleOf_OAuthCodeClient_QueryMembership = RoleRead
+	RoleOf_OAuthCode_QueryMembership       = RoleRead
+	RoleOf_OAuthCodeQuery_QueryMembership  = RoleRead
+	RoleOf_OAuthCode_Update                = RoleStart
 )
 
 // The types ent generates for OAuthRefreshToken.
@@ -4061,9 +3801,6 @@ const (
 	TypeOf_OAuthRefreshTokenUpdateOne    = TypeUpdate
 	TypeOf_OAuthRefreshTokenDelete       = TypeDelete
 	TypeOf_OAuthRefreshTokenDeleteOne    = TypeDelete
-	TypeOf_OAuthRefreshTokenUpsert       = TypeUpsert
-	TypeOf_OAuthRefreshTokenUpsertOne    = TypeUpsert
-	TypeOf_OAuthRefreshTokenUpsertBulk   = TypeUpsert
 	EntityOf_OAuthRefreshTokens          = "OAuthRefreshToken"
 	EntityOf_OAuthRefreshToken           = "OAuthRefreshToken"
 	EntityOf_OAuthRefreshTokenMutation   = "OAuthRefreshToken"
@@ -4077,36 +3814,29 @@ const (
 	EntityOf_OAuthRefreshTokenUpdateOne  = "OAuthRefreshToken"
 	EntityOf_OAuthRefreshTokenDelete     = "OAuthRefreshToken"
 	EntityOf_OAuthRefreshTokenDeleteOne  = "OAuthRefreshToken"
-	EntityOf_OAuthRefreshTokenUpsert     = "OAuthRefreshToken"
-	EntityOf_OAuthRefreshTokenUpsertOne  = "OAuthRefreshToken"
-	EntityOf_OAuthRefreshTokenUpsertBulk = "OAuthRefreshToken"
 )
 
 // The reads and the writes ent's methods for OAuthRefreshToken start.
 const (
-	RoleOf_OAuthRefreshTokenClient_Create                = RoleStart
-	RoleOf_OAuthRefreshTokenClient_CreateBulk            = RoleStart
-	RoleOf_OAuthRefreshTokenClient_MapCreateBulk         = RoleStart
-	RoleOf_OAuthRefreshTokenClient_Update                = RoleStart
-	RoleOf_OAuthRefreshTokenClient_UpdateOne             = RoleStart
-	RoleOf_OAuthRefreshTokenClient_Delete                = RoleStart
-	RoleOf_OAuthRefreshTokenClient_Query                 = RoleRead
-	RoleOf_OAuthRefreshTokenClient_UpdateOneID           = RoleStart
-	RoleOf_OAuthRefreshTokenClient_DeleteOne             = RoleStart
-	RoleOf_OAuthRefreshTokenClient_DeleteOneID           = RoleStart
-	RoleOf_OAuthRefreshTokenClient_Get                   = RoleRead
-	RoleOf_OAuthRefreshTokenClient_GetX                  = RoleRead
-	RoleOf_OAuthRefreshTokenClient_QueryClient           = RoleRead
-	RoleOf_OAuthRefreshToken_QueryClient                 = RoleRead
-	RoleOf_OAuthRefreshTokenQuery_QueryClient            = RoleRead
-	RoleOf_OAuthRefreshTokenClient_QueryAPIToken         = RoleRead
-	RoleOf_OAuthRefreshToken_QueryAPIToken               = RoleRead
-	RoleOf_OAuthRefreshTokenQuery_QueryAPIToken          = RoleRead
-	RoleOf_OAuthRefreshToken_Update                      = RoleStart
-	RoleOf_OAuthRefreshTokenCreate_OnConflict            = RoleStart
-	RoleOf_OAuthRefreshTokenCreate_OnConflictColumns     = RoleStart
-	RoleOf_OAuthRefreshTokenCreateBulk_OnConflict        = RoleStart
-	RoleOf_OAuthRefreshTokenCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_OAuthRefreshTokenClient_Create        = RoleStart
+	RoleOf_OAuthRefreshTokenClient_CreateBulk    = RoleStart
+	RoleOf_OAuthRefreshTokenClient_MapCreateBulk = RoleStart
+	RoleOf_OAuthRefreshTokenClient_Update        = RoleStart
+	RoleOf_OAuthRefreshTokenClient_UpdateOne     = RoleStart
+	RoleOf_OAuthRefreshTokenClient_Delete        = RoleStart
+	RoleOf_OAuthRefreshTokenClient_Query         = RoleRead
+	RoleOf_OAuthRefreshTokenClient_UpdateOneID   = RoleStart
+	RoleOf_OAuthRefreshTokenClient_DeleteOne     = RoleStart
+	RoleOf_OAuthRefreshTokenClient_DeleteOneID   = RoleStart
+	RoleOf_OAuthRefreshTokenClient_Get           = RoleRead
+	RoleOf_OAuthRefreshTokenClient_GetX          = RoleRead
+	RoleOf_OAuthRefreshTokenClient_QueryClient   = RoleRead
+	RoleOf_OAuthRefreshToken_QueryClient         = RoleRead
+	RoleOf_OAuthRefreshTokenQuery_QueryClient    = RoleRead
+	RoleOf_OAuthRefreshTokenClient_QueryAPIToken = RoleRead
+	RoleOf_OAuthRefreshToken_QueryAPIToken       = RoleRead
+	RoleOf_OAuthRefreshTokenQuery_QueryAPIToken  = RoleRead
+	RoleOf_OAuthRefreshToken_Update              = RoleStart
 )
 
 // The types ent generates for Order.
@@ -4265,9 +3995,6 @@ const (
 	TypeOf_OrderFactIdentityUpdateOne    = TypeUpdate
 	TypeOf_OrderFactIdentityDelete       = TypeDelete
 	TypeOf_OrderFactIdentityDeleteOne    = TypeDelete
-	TypeOf_OrderFactIdentityUpsert       = TypeUpsert
-	TypeOf_OrderFactIdentityUpsertOne    = TypeUpsert
-	TypeOf_OrderFactIdentityUpsertBulk   = TypeUpsert
 	EntityOf_OrderFactIdentities         = "OrderFactIdentity"
 	EntityOf_OrderFactIdentity           = "OrderFactIdentity"
 	EntityOf_OrderFactIdentityMutation   = "OrderFactIdentity"
@@ -4281,33 +4008,26 @@ const (
 	EntityOf_OrderFactIdentityUpdateOne  = "OrderFactIdentity"
 	EntityOf_OrderFactIdentityDelete     = "OrderFactIdentity"
 	EntityOf_OrderFactIdentityDeleteOne  = "OrderFactIdentity"
-	EntityOf_OrderFactIdentityUpsert     = "OrderFactIdentity"
-	EntityOf_OrderFactIdentityUpsertOne  = "OrderFactIdentity"
-	EntityOf_OrderFactIdentityUpsertBulk = "OrderFactIdentity"
 )
 
 // The reads and the writes ent's methods for OrderFactIdentity start.
 const (
-	RoleOf_OrderFactIdentityClient_Create                = RoleStart
-	RoleOf_OrderFactIdentityClient_CreateBulk            = RoleStart
-	RoleOf_OrderFactIdentityClient_MapCreateBulk         = RoleStart
-	RoleOf_OrderFactIdentityClient_Update                = RoleStart
-	RoleOf_OrderFactIdentityClient_UpdateOne             = RoleStart
-	RoleOf_OrderFactIdentityClient_Delete                = RoleStart
-	RoleOf_OrderFactIdentityClient_Query                 = RoleRead
-	RoleOf_OrderFactIdentityClient_UpdateOneID           = RoleStart
-	RoleOf_OrderFactIdentityClient_DeleteOne             = RoleStart
-	RoleOf_OrderFactIdentityClient_DeleteOneID           = RoleStart
-	RoleOf_OrderFactIdentityClient_Get                   = RoleRead
-	RoleOf_OrderFactIdentityClient_GetX                  = RoleRead
-	RoleOf_OrderFactIdentityClient_QueryWorkspace        = RoleRead
-	RoleOf_OrderFactIdentity_QueryWorkspace              = RoleRead
-	RoleOf_OrderFactIdentityQuery_QueryWorkspace         = RoleRead
-	RoleOf_OrderFactIdentity_Update                      = RoleStart
-	RoleOf_OrderFactIdentityCreate_OnConflict            = RoleStart
-	RoleOf_OrderFactIdentityCreate_OnConflictColumns     = RoleStart
-	RoleOf_OrderFactIdentityCreateBulk_OnConflict        = RoleStart
-	RoleOf_OrderFactIdentityCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_OrderFactIdentityClient_Create         = RoleStart
+	RoleOf_OrderFactIdentityClient_CreateBulk     = RoleStart
+	RoleOf_OrderFactIdentityClient_MapCreateBulk  = RoleStart
+	RoleOf_OrderFactIdentityClient_Update         = RoleStart
+	RoleOf_OrderFactIdentityClient_UpdateOne      = RoleStart
+	RoleOf_OrderFactIdentityClient_Delete         = RoleStart
+	RoleOf_OrderFactIdentityClient_Query          = RoleRead
+	RoleOf_OrderFactIdentityClient_UpdateOneID    = RoleStart
+	RoleOf_OrderFactIdentityClient_DeleteOne      = RoleStart
+	RoleOf_OrderFactIdentityClient_DeleteOneID    = RoleStart
+	RoleOf_OrderFactIdentityClient_Get            = RoleRead
+	RoleOf_OrderFactIdentityClient_GetX           = RoleRead
+	RoleOf_OrderFactIdentityClient_QueryWorkspace = RoleRead
+	RoleOf_OrderFactIdentity_QueryWorkspace       = RoleRead
+	RoleOf_OrderFactIdentityQuery_QueryWorkspace  = RoleRead
+	RoleOf_OrderFactIdentity_Update               = RoleStart
 )
 
 // The types ent generates for OrderMovement.
@@ -4327,9 +4047,6 @@ const (
 	TypeOf_OrderMovementUpdateOne    = TypeUpdate
 	TypeOf_OrderMovementDelete       = TypeDelete
 	TypeOf_OrderMovementDeleteOne    = TypeDelete
-	TypeOf_OrderMovementUpsert       = TypeUpsert
-	TypeOf_OrderMovementUpsertOne    = TypeUpsert
-	TypeOf_OrderMovementUpsertBulk   = TypeUpsert
 	EntityOf_OrderMovements          = "OrderMovement"
 	EntityOf_OrderMovement           = "OrderMovement"
 	EntityOf_OrderMovementMutation   = "OrderMovement"
@@ -4343,36 +4060,29 @@ const (
 	EntityOf_OrderMovementUpdateOne  = "OrderMovement"
 	EntityOf_OrderMovementDelete     = "OrderMovement"
 	EntityOf_OrderMovementDeleteOne  = "OrderMovement"
-	EntityOf_OrderMovementUpsert     = "OrderMovement"
-	EntityOf_OrderMovementUpsertOne  = "OrderMovement"
-	EntityOf_OrderMovementUpsertBulk = "OrderMovement"
 )
 
 // The reads and the writes ent's methods for OrderMovement start.
 const (
-	RoleOf_OrderMovementClient_Create                = RoleStart
-	RoleOf_OrderMovementClient_CreateBulk            = RoleStart
-	RoleOf_OrderMovementClient_MapCreateBulk         = RoleStart
-	RoleOf_OrderMovementClient_Update                = RoleStart
-	RoleOf_OrderMovementClient_UpdateOne             = RoleStart
-	RoleOf_OrderMovementClient_Delete                = RoleStart
-	RoleOf_OrderMovementClient_Query                 = RoleRead
-	RoleOf_OrderMovementClient_UpdateOneID           = RoleStart
-	RoleOf_OrderMovementClient_DeleteOne             = RoleStart
-	RoleOf_OrderMovementClient_DeleteOneID           = RoleStart
-	RoleOf_OrderMovementClient_Get                   = RoleRead
-	RoleOf_OrderMovementClient_GetX                  = RoleRead
-	RoleOf_OrderMovementClient_QueryWorkspace        = RoleRead
-	RoleOf_OrderMovement_QueryWorkspace              = RoleRead
-	RoleOf_OrderMovementQuery_QueryWorkspace         = RoleRead
-	RoleOf_OrderMovementClient_QueryOrder            = RoleRead
-	RoleOf_OrderMovement_QueryOrder                  = RoleRead
-	RoleOf_OrderMovementQuery_QueryOrder             = RoleRead
-	RoleOf_OrderMovement_Update                      = RoleStart
-	RoleOf_OrderMovementCreate_OnConflict            = RoleStart
-	RoleOf_OrderMovementCreate_OnConflictColumns     = RoleStart
-	RoleOf_OrderMovementCreateBulk_OnConflict        = RoleStart
-	RoleOf_OrderMovementCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_OrderMovementClient_Create         = RoleStart
+	RoleOf_OrderMovementClient_CreateBulk     = RoleStart
+	RoleOf_OrderMovementClient_MapCreateBulk  = RoleStart
+	RoleOf_OrderMovementClient_Update         = RoleStart
+	RoleOf_OrderMovementClient_UpdateOne      = RoleStart
+	RoleOf_OrderMovementClient_Delete         = RoleStart
+	RoleOf_OrderMovementClient_Query          = RoleRead
+	RoleOf_OrderMovementClient_UpdateOneID    = RoleStart
+	RoleOf_OrderMovementClient_DeleteOne      = RoleStart
+	RoleOf_OrderMovementClient_DeleteOneID    = RoleStart
+	RoleOf_OrderMovementClient_Get            = RoleRead
+	RoleOf_OrderMovementClient_GetX           = RoleRead
+	RoleOf_OrderMovementClient_QueryWorkspace = RoleRead
+	RoleOf_OrderMovement_QueryWorkspace       = RoleRead
+	RoleOf_OrderMovementQuery_QueryWorkspace  = RoleRead
+	RoleOf_OrderMovementClient_QueryOrder     = RoleRead
+	RoleOf_OrderMovement_QueryOrder           = RoleRead
+	RoleOf_OrderMovementQuery_QueryOrder      = RoleRead
+	RoleOf_OrderMovement_Update               = RoleStart
 )
 
 // The types ent generates for OutboundMessage.
@@ -4484,9 +4194,6 @@ const (
 	TypeOf_PasskeyUpdateOne    = TypeUpdate
 	TypeOf_PasskeyDelete       = TypeDelete
 	TypeOf_PasskeyDeleteOne    = TypeDelete
-	TypeOf_PasskeyUpsert       = TypeUpsert
-	TypeOf_PasskeyUpsertOne    = TypeUpsert
-	TypeOf_PasskeyUpsertBulk   = TypeUpsert
 	EntityOf_Passkeys          = "Passkey"
 	EntityOf_Passkey           = "Passkey"
 	EntityOf_PasskeyMutation   = "Passkey"
@@ -4500,33 +4207,26 @@ const (
 	EntityOf_PasskeyUpdateOne  = "Passkey"
 	EntityOf_PasskeyDelete     = "Passkey"
 	EntityOf_PasskeyDeleteOne  = "Passkey"
-	EntityOf_PasskeyUpsert     = "Passkey"
-	EntityOf_PasskeyUpsertOne  = "Passkey"
-	EntityOf_PasskeyUpsertBulk = "Passkey"
 )
 
 // The reads and the writes ent's methods for Passkey start.
 const (
-	RoleOf_PasskeyClient_Create                = RoleStart
-	RoleOf_PasskeyClient_CreateBulk            = RoleStart
-	RoleOf_PasskeyClient_MapCreateBulk         = RoleStart
-	RoleOf_PasskeyClient_Update                = RoleStart
-	RoleOf_PasskeyClient_UpdateOne             = RoleStart
-	RoleOf_PasskeyClient_Delete                = RoleStart
-	RoleOf_PasskeyClient_Query                 = RoleRead
-	RoleOf_PasskeyClient_UpdateOneID           = RoleStart
-	RoleOf_PasskeyClient_DeleteOne             = RoleStart
-	RoleOf_PasskeyClient_DeleteOneID           = RoleStart
-	RoleOf_PasskeyClient_Get                   = RoleRead
-	RoleOf_PasskeyClient_GetX                  = RoleRead
-	RoleOf_PasskeyClient_QueryUser             = RoleRead
-	RoleOf_Passkey_QueryUser                   = RoleRead
-	RoleOf_PasskeyQuery_QueryUser              = RoleRead
-	RoleOf_Passkey_Update                      = RoleStart
-	RoleOf_PasskeyCreate_OnConflict            = RoleStart
-	RoleOf_PasskeyCreate_OnConflictColumns     = RoleStart
-	RoleOf_PasskeyCreateBulk_OnConflict        = RoleStart
-	RoleOf_PasskeyCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_PasskeyClient_Create        = RoleStart
+	RoleOf_PasskeyClient_CreateBulk    = RoleStart
+	RoleOf_PasskeyClient_MapCreateBulk = RoleStart
+	RoleOf_PasskeyClient_Update        = RoleStart
+	RoleOf_PasskeyClient_UpdateOne     = RoleStart
+	RoleOf_PasskeyClient_Delete        = RoleStart
+	RoleOf_PasskeyClient_Query         = RoleRead
+	RoleOf_PasskeyClient_UpdateOneID   = RoleStart
+	RoleOf_PasskeyClient_DeleteOne     = RoleStart
+	RoleOf_PasskeyClient_DeleteOneID   = RoleStart
+	RoleOf_PasskeyClient_Get           = RoleRead
+	RoleOf_PasskeyClient_GetX          = RoleRead
+	RoleOf_PasskeyClient_QueryUser     = RoleRead
+	RoleOf_Passkey_QueryUser           = RoleRead
+	RoleOf_PasskeyQuery_QueryUser      = RoleRead
+	RoleOf_Passkey_Update              = RoleStart
 )
 
 // The types ent generates for PasskeyChallenge.
@@ -4544,9 +4244,6 @@ const (
 	TypeOf_PasskeyChallengeUpdateOne    = TypeUpdate
 	TypeOf_PasskeyChallengeDelete       = TypeDelete
 	TypeOf_PasskeyChallengeDeleteOne    = TypeDelete
-	TypeOf_PasskeyChallengeUpsert       = TypeUpsert
-	TypeOf_PasskeyChallengeUpsertOne    = TypeUpsert
-	TypeOf_PasskeyChallengeUpsertBulk   = TypeUpsert
 	EntityOf_PasskeyChallenges          = "PasskeyChallenge"
 	EntityOf_PasskeyChallenge           = "PasskeyChallenge"
 	EntityOf_PasskeyChallengeMutation   = "PasskeyChallenge"
@@ -4560,30 +4257,23 @@ const (
 	EntityOf_PasskeyChallengeUpdateOne  = "PasskeyChallenge"
 	EntityOf_PasskeyChallengeDelete     = "PasskeyChallenge"
 	EntityOf_PasskeyChallengeDeleteOne  = "PasskeyChallenge"
-	EntityOf_PasskeyChallengeUpsert     = "PasskeyChallenge"
-	EntityOf_PasskeyChallengeUpsertOne  = "PasskeyChallenge"
-	EntityOf_PasskeyChallengeUpsertBulk = "PasskeyChallenge"
 )
 
 // The reads and the writes ent's methods for PasskeyChallenge start.
 const (
-	RoleOf_PasskeyChallengeClient_Create                = RoleStart
-	RoleOf_PasskeyChallengeClient_CreateBulk            = RoleStart
-	RoleOf_PasskeyChallengeClient_MapCreateBulk         = RoleStart
-	RoleOf_PasskeyChallengeClient_Update                = RoleStart
-	RoleOf_PasskeyChallengeClient_UpdateOne             = RoleStart
-	RoleOf_PasskeyChallengeClient_Delete                = RoleStart
-	RoleOf_PasskeyChallengeClient_Query                 = RoleRead
-	RoleOf_PasskeyChallengeClient_UpdateOneID           = RoleStart
-	RoleOf_PasskeyChallengeClient_DeleteOne             = RoleStart
-	RoleOf_PasskeyChallengeClient_DeleteOneID           = RoleStart
-	RoleOf_PasskeyChallengeClient_Get                   = RoleRead
-	RoleOf_PasskeyChallengeClient_GetX                  = RoleRead
-	RoleOf_PasskeyChallenge_Update                      = RoleStart
-	RoleOf_PasskeyChallengeCreate_OnConflict            = RoleStart
-	RoleOf_PasskeyChallengeCreate_OnConflictColumns     = RoleStart
-	RoleOf_PasskeyChallengeCreateBulk_OnConflict        = RoleStart
-	RoleOf_PasskeyChallengeCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_PasskeyChallengeClient_Create        = RoleStart
+	RoleOf_PasskeyChallengeClient_CreateBulk    = RoleStart
+	RoleOf_PasskeyChallengeClient_MapCreateBulk = RoleStart
+	RoleOf_PasskeyChallengeClient_Update        = RoleStart
+	RoleOf_PasskeyChallengeClient_UpdateOne     = RoleStart
+	RoleOf_PasskeyChallengeClient_Delete        = RoleStart
+	RoleOf_PasskeyChallengeClient_Query         = RoleRead
+	RoleOf_PasskeyChallengeClient_UpdateOneID   = RoleStart
+	RoleOf_PasskeyChallengeClient_DeleteOne     = RoleStart
+	RoleOf_PasskeyChallengeClient_DeleteOneID   = RoleStart
+	RoleOf_PasskeyChallengeClient_Get           = RoleRead
+	RoleOf_PasskeyChallengeClient_GetX          = RoleRead
+	RoleOf_PasskeyChallenge_Update              = RoleStart
 )
 
 // The types ent generates for PendingSignup.
@@ -4663,9 +4353,6 @@ const (
 	TypeOf_PrivateRelayRangeUpdateOne    = TypeUpdate
 	TypeOf_PrivateRelayRangeDelete       = TypeDelete
 	TypeOf_PrivateRelayRangeDeleteOne    = TypeDelete
-	TypeOf_PrivateRelayRangeUpsert       = TypeUpsert
-	TypeOf_PrivateRelayRangeUpsertOne    = TypeUpsert
-	TypeOf_PrivateRelayRangeUpsertBulk   = TypeUpsert
 	EntityOf_PrivateRelayRanges          = "PrivateRelayRange"
 	EntityOf_PrivateRelayRange           = "PrivateRelayRange"
 	EntityOf_PrivateRelayRangeMutation   = "PrivateRelayRange"
@@ -4679,30 +4366,23 @@ const (
 	EntityOf_PrivateRelayRangeUpdateOne  = "PrivateRelayRange"
 	EntityOf_PrivateRelayRangeDelete     = "PrivateRelayRange"
 	EntityOf_PrivateRelayRangeDeleteOne  = "PrivateRelayRange"
-	EntityOf_PrivateRelayRangeUpsert     = "PrivateRelayRange"
-	EntityOf_PrivateRelayRangeUpsertOne  = "PrivateRelayRange"
-	EntityOf_PrivateRelayRangeUpsertBulk = "PrivateRelayRange"
 )
 
 // The reads and the writes ent's methods for PrivateRelayRange start.
 const (
-	RoleOf_PrivateRelayRangeClient_Create                = RoleStart
-	RoleOf_PrivateRelayRangeClient_CreateBulk            = RoleStart
-	RoleOf_PrivateRelayRangeClient_MapCreateBulk         = RoleStart
-	RoleOf_PrivateRelayRangeClient_Update                = RoleStart
-	RoleOf_PrivateRelayRangeClient_UpdateOne             = RoleStart
-	RoleOf_PrivateRelayRangeClient_Delete                = RoleStart
-	RoleOf_PrivateRelayRangeClient_Query                 = RoleRead
-	RoleOf_PrivateRelayRangeClient_UpdateOneID           = RoleStart
-	RoleOf_PrivateRelayRangeClient_DeleteOne             = RoleStart
-	RoleOf_PrivateRelayRangeClient_DeleteOneID           = RoleStart
-	RoleOf_PrivateRelayRangeClient_Get                   = RoleRead
-	RoleOf_PrivateRelayRangeClient_GetX                  = RoleRead
-	RoleOf_PrivateRelayRange_Update                      = RoleStart
-	RoleOf_PrivateRelayRangeCreate_OnConflict            = RoleStart
-	RoleOf_PrivateRelayRangeCreate_OnConflictColumns     = RoleStart
-	RoleOf_PrivateRelayRangeCreateBulk_OnConflict        = RoleStart
-	RoleOf_PrivateRelayRangeCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_PrivateRelayRangeClient_Create        = RoleStart
+	RoleOf_PrivateRelayRangeClient_CreateBulk    = RoleStart
+	RoleOf_PrivateRelayRangeClient_MapCreateBulk = RoleStart
+	RoleOf_PrivateRelayRangeClient_Update        = RoleStart
+	RoleOf_PrivateRelayRangeClient_UpdateOne     = RoleStart
+	RoleOf_PrivateRelayRangeClient_Delete        = RoleStart
+	RoleOf_PrivateRelayRangeClient_Query         = RoleRead
+	RoleOf_PrivateRelayRangeClient_UpdateOneID   = RoleStart
+	RoleOf_PrivateRelayRangeClient_DeleteOne     = RoleStart
+	RoleOf_PrivateRelayRangeClient_DeleteOneID   = RoleStart
+	RoleOf_PrivateRelayRangeClient_Get           = RoleRead
+	RoleOf_PrivateRelayRangeClient_GetX          = RoleRead
+	RoleOf_PrivateRelayRange_Update              = RoleStart
 )
 
 // The types ent generates for ProviderLimiter.
@@ -4844,9 +4524,6 @@ const (
 	TypeOf_RecoveryCodeUpdateOne    = TypeUpdate
 	TypeOf_RecoveryCodeDelete       = TypeDelete
 	TypeOf_RecoveryCodeDeleteOne    = TypeDelete
-	TypeOf_RecoveryCodeUpsert       = TypeUpsert
-	TypeOf_RecoveryCodeUpsertOne    = TypeUpsert
-	TypeOf_RecoveryCodeUpsertBulk   = TypeUpsert
 	EntityOf_RecoveryCodes          = "RecoveryCode"
 	EntityOf_RecoveryCode           = "RecoveryCode"
 	EntityOf_RecoveryCodeMutation   = "RecoveryCode"
@@ -4860,33 +4537,26 @@ const (
 	EntityOf_RecoveryCodeUpdateOne  = "RecoveryCode"
 	EntityOf_RecoveryCodeDelete     = "RecoveryCode"
 	EntityOf_RecoveryCodeDeleteOne  = "RecoveryCode"
-	EntityOf_RecoveryCodeUpsert     = "RecoveryCode"
-	EntityOf_RecoveryCodeUpsertOne  = "RecoveryCode"
-	EntityOf_RecoveryCodeUpsertBulk = "RecoveryCode"
 )
 
 // The reads and the writes ent's methods for RecoveryCode start.
 const (
-	RoleOf_RecoveryCodeClient_Create                = RoleStart
-	RoleOf_RecoveryCodeClient_CreateBulk            = RoleStart
-	RoleOf_RecoveryCodeClient_MapCreateBulk         = RoleStart
-	RoleOf_RecoveryCodeClient_Update                = RoleStart
-	RoleOf_RecoveryCodeClient_UpdateOne             = RoleStart
-	RoleOf_RecoveryCodeClient_Delete                = RoleStart
-	RoleOf_RecoveryCodeClient_Query                 = RoleRead
-	RoleOf_RecoveryCodeClient_UpdateOneID           = RoleStart
-	RoleOf_RecoveryCodeClient_DeleteOne             = RoleStart
-	RoleOf_RecoveryCodeClient_DeleteOneID           = RoleStart
-	RoleOf_RecoveryCodeClient_Get                   = RoleRead
-	RoleOf_RecoveryCodeClient_GetX                  = RoleRead
-	RoleOf_RecoveryCodeClient_QueryUser             = RoleRead
-	RoleOf_RecoveryCode_QueryUser                   = RoleRead
-	RoleOf_RecoveryCodeQuery_QueryUser              = RoleRead
-	RoleOf_RecoveryCode_Update                      = RoleStart
-	RoleOf_RecoveryCodeCreate_OnConflict            = RoleStart
-	RoleOf_RecoveryCodeCreate_OnConflictColumns     = RoleStart
-	RoleOf_RecoveryCodeCreateBulk_OnConflict        = RoleStart
-	RoleOf_RecoveryCodeCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_RecoveryCodeClient_Create        = RoleStart
+	RoleOf_RecoveryCodeClient_CreateBulk    = RoleStart
+	RoleOf_RecoveryCodeClient_MapCreateBulk = RoleStart
+	RoleOf_RecoveryCodeClient_Update        = RoleStart
+	RoleOf_RecoveryCodeClient_UpdateOne     = RoleStart
+	RoleOf_RecoveryCodeClient_Delete        = RoleStart
+	RoleOf_RecoveryCodeClient_Query         = RoleRead
+	RoleOf_RecoveryCodeClient_UpdateOneID   = RoleStart
+	RoleOf_RecoveryCodeClient_DeleteOne     = RoleStart
+	RoleOf_RecoveryCodeClient_DeleteOneID   = RoleStart
+	RoleOf_RecoveryCodeClient_Get           = RoleRead
+	RoleOf_RecoveryCodeClient_GetX          = RoleRead
+	RoleOf_RecoveryCodeClient_QueryUser     = RoleRead
+	RoleOf_RecoveryCode_QueryUser           = RoleRead
+	RoleOf_RecoveryCodeQuery_QueryUser      = RoleRead
+	RoleOf_RecoveryCode_Update              = RoleStart
 )
 
 // The types ent generates for Rule.
@@ -4906,9 +4576,6 @@ const (
 	TypeOf_RuleUpdateOne    = TypeUpdate
 	TypeOf_RuleDelete       = TypeDelete
 	TypeOf_RuleDeleteOne    = TypeDelete
-	TypeOf_RuleUpsert       = TypeUpsert
-	TypeOf_RuleUpsertOne    = TypeUpsert
-	TypeOf_RuleUpsertBulk   = TypeUpsert
 	EntityOf_Rules          = "Rule"
 	EntityOf_Rule           = "Rule"
 	EntityOf_RuleMutation   = "Rule"
@@ -4922,39 +4589,32 @@ const (
 	EntityOf_RuleUpdateOne  = "Rule"
 	EntityOf_RuleDelete     = "Rule"
 	EntityOf_RuleDeleteOne  = "Rule"
-	EntityOf_RuleUpsert     = "Rule"
-	EntityOf_RuleUpsertOne  = "Rule"
-	EntityOf_RuleUpsertBulk = "Rule"
 )
 
 // The reads and the writes ent's methods for Rule start.
 const (
-	RoleOf_RuleClient_Create                = RoleStart
-	RoleOf_RuleClient_CreateBulk            = RoleStart
-	RoleOf_RuleClient_MapCreateBulk         = RoleStart
-	RoleOf_RuleClient_Update                = RoleStart
-	RoleOf_RuleClient_UpdateOne             = RoleStart
-	RoleOf_RuleClient_Delete                = RoleStart
-	RoleOf_RuleClient_Query                 = RoleRead
-	RoleOf_RuleClient_UpdateOneID           = RoleStart
-	RoleOf_RuleClient_DeleteOne             = RoleStart
-	RoleOf_RuleClient_DeleteOneID           = RoleStart
-	RoleOf_RuleClient_Get                   = RoleRead
-	RoleOf_RuleClient_GetX                  = RoleRead
-	RoleOf_RuleClient_QueryWorkspace        = RoleRead
-	RoleOf_Rule_QueryWorkspace              = RoleRead
-	RoleOf_RuleQuery_QueryWorkspace         = RoleRead
-	RoleOf_RuleClient_QueryVersions         = RoleRead
-	RoleOf_Rule_QueryVersions               = RoleRead
-	RoleOf_RuleQuery_QueryVersions          = RoleRead
-	RoleOf_RuleClient_QueryFirings          = RoleRead
-	RoleOf_Rule_QueryFirings                = RoleRead
-	RoleOf_RuleQuery_QueryFirings           = RoleRead
-	RoleOf_Rule_Update                      = RoleStart
-	RoleOf_RuleCreate_OnConflict            = RoleStart
-	RoleOf_RuleCreate_OnConflictColumns     = RoleStart
-	RoleOf_RuleCreateBulk_OnConflict        = RoleStart
-	RoleOf_RuleCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_RuleClient_Create         = RoleStart
+	RoleOf_RuleClient_CreateBulk     = RoleStart
+	RoleOf_RuleClient_MapCreateBulk  = RoleStart
+	RoleOf_RuleClient_Update         = RoleStart
+	RoleOf_RuleClient_UpdateOne      = RoleStart
+	RoleOf_RuleClient_Delete         = RoleStart
+	RoleOf_RuleClient_Query          = RoleRead
+	RoleOf_RuleClient_UpdateOneID    = RoleStart
+	RoleOf_RuleClient_DeleteOne      = RoleStart
+	RoleOf_RuleClient_DeleteOneID    = RoleStart
+	RoleOf_RuleClient_Get            = RoleRead
+	RoleOf_RuleClient_GetX           = RoleRead
+	RoleOf_RuleClient_QueryWorkspace = RoleRead
+	RoleOf_Rule_QueryWorkspace       = RoleRead
+	RoleOf_RuleQuery_QueryWorkspace  = RoleRead
+	RoleOf_RuleClient_QueryVersions  = RoleRead
+	RoleOf_Rule_QueryVersions        = RoleRead
+	RoleOf_RuleQuery_QueryVersions   = RoleRead
+	RoleOf_RuleClient_QueryFirings   = RoleRead
+	RoleOf_Rule_QueryFirings         = RoleRead
+	RoleOf_RuleQuery_QueryFirings    = RoleRead
+	RoleOf_Rule_Update               = RoleStart
 )
 
 // The types ent generates for RuleAuthor.
@@ -5116,9 +4776,6 @@ const (
 	TypeOf_RuleVersionUpdateOne    = TypeUpdate
 	TypeOf_RuleVersionDelete       = TypeDelete
 	TypeOf_RuleVersionDeleteOne    = TypeDelete
-	TypeOf_RuleVersionUpsert       = TypeUpsert
-	TypeOf_RuleVersionUpsertOne    = TypeUpsert
-	TypeOf_RuleVersionUpsertBulk   = TypeUpsert
 	EntityOf_RuleVersions          = "RuleVersion"
 	EntityOf_RuleVersion           = "RuleVersion"
 	EntityOf_RuleVersionMutation   = "RuleVersion"
@@ -5132,42 +4789,35 @@ const (
 	EntityOf_RuleVersionUpdateOne  = "RuleVersion"
 	EntityOf_RuleVersionDelete     = "RuleVersion"
 	EntityOf_RuleVersionDeleteOne  = "RuleVersion"
-	EntityOf_RuleVersionUpsert     = "RuleVersion"
-	EntityOf_RuleVersionUpsertOne  = "RuleVersion"
-	EntityOf_RuleVersionUpsertBulk = "RuleVersion"
 )
 
 // The reads and the writes ent's methods for RuleVersion start.
 const (
-	RoleOf_RuleVersionClient_Create                = RoleStart
-	RoleOf_RuleVersionClient_CreateBulk            = RoleStart
-	RoleOf_RuleVersionClient_MapCreateBulk         = RoleStart
-	RoleOf_RuleVersionClient_Update                = RoleStart
-	RoleOf_RuleVersionClient_UpdateOne             = RoleStart
-	RoleOf_RuleVersionClient_Delete                = RoleStart
-	RoleOf_RuleVersionClient_Query                 = RoleRead
-	RoleOf_RuleVersionClient_UpdateOneID           = RoleStart
-	RoleOf_RuleVersionClient_DeleteOne             = RoleStart
-	RoleOf_RuleVersionClient_DeleteOneID           = RoleStart
-	RoleOf_RuleVersionClient_Get                   = RoleRead
-	RoleOf_RuleVersionClient_GetX                  = RoleRead
-	RoleOf_RuleVersionClient_QueryWorkspace        = RoleRead
-	RoleOf_RuleVersion_QueryWorkspace              = RoleRead
-	RoleOf_RuleVersionQuery_QueryWorkspace         = RoleRead
-	RoleOf_RuleVersionClient_QueryRule             = RoleRead
-	RoleOf_RuleVersion_QueryRule                   = RoleRead
-	RoleOf_RuleVersionQuery_QueryRule              = RoleRead
-	RoleOf_RuleVersionClient_QueryTriggers         = RoleRead
-	RoleOf_RuleVersion_QueryTriggers               = RoleRead
-	RoleOf_RuleVersionQuery_QueryTriggers          = RoleRead
-	RoleOf_RuleVersionClient_QueryFirings          = RoleRead
-	RoleOf_RuleVersion_QueryFirings                = RoleRead
-	RoleOf_RuleVersionQuery_QueryFirings           = RoleRead
-	RoleOf_RuleVersion_Update                      = RoleStart
-	RoleOf_RuleVersionCreate_OnConflict            = RoleStart
-	RoleOf_RuleVersionCreate_OnConflictColumns     = RoleStart
-	RoleOf_RuleVersionCreateBulk_OnConflict        = RoleStart
-	RoleOf_RuleVersionCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_RuleVersionClient_Create         = RoleStart
+	RoleOf_RuleVersionClient_CreateBulk     = RoleStart
+	RoleOf_RuleVersionClient_MapCreateBulk  = RoleStart
+	RoleOf_RuleVersionClient_Update         = RoleStart
+	RoleOf_RuleVersionClient_UpdateOne      = RoleStart
+	RoleOf_RuleVersionClient_Delete         = RoleStart
+	RoleOf_RuleVersionClient_Query          = RoleRead
+	RoleOf_RuleVersionClient_UpdateOneID    = RoleStart
+	RoleOf_RuleVersionClient_DeleteOne      = RoleStart
+	RoleOf_RuleVersionClient_DeleteOneID    = RoleStart
+	RoleOf_RuleVersionClient_Get            = RoleRead
+	RoleOf_RuleVersionClient_GetX           = RoleRead
+	RoleOf_RuleVersionClient_QueryWorkspace = RoleRead
+	RoleOf_RuleVersion_QueryWorkspace       = RoleRead
+	RoleOf_RuleVersionQuery_QueryWorkspace  = RoleRead
+	RoleOf_RuleVersionClient_QueryRule      = RoleRead
+	RoleOf_RuleVersion_QueryRule            = RoleRead
+	RoleOf_RuleVersionQuery_QueryRule       = RoleRead
+	RoleOf_RuleVersionClient_QueryTriggers  = RoleRead
+	RoleOf_RuleVersion_QueryTriggers        = RoleRead
+	RoleOf_RuleVersionQuery_QueryTriggers   = RoleRead
+	RoleOf_RuleVersionClient_QueryFirings   = RoleRead
+	RoleOf_RuleVersion_QueryFirings         = RoleRead
+	RoleOf_RuleVersionQuery_QueryFirings    = RoleRead
+	RoleOf_RuleVersion_Update               = RoleStart
 )
 
 // The types ent generates for RuleVersionTrigger.
@@ -5187,9 +4837,6 @@ const (
 	TypeOf_RuleVersionTriggerUpdateOne    = TypeUpdate
 	TypeOf_RuleVersionTriggerDelete       = TypeDelete
 	TypeOf_RuleVersionTriggerDeleteOne    = TypeDelete
-	TypeOf_RuleVersionTriggerUpsert       = TypeUpsert
-	TypeOf_RuleVersionTriggerUpsertOne    = TypeUpsert
-	TypeOf_RuleVersionTriggerUpsertBulk   = TypeUpsert
 	EntityOf_RuleVersionTriggers          = "RuleVersionTrigger"
 	EntityOf_RuleVersionTrigger           = "RuleVersionTrigger"
 	EntityOf_RuleVersionTriggerMutation   = "RuleVersionTrigger"
@@ -5203,36 +4850,29 @@ const (
 	EntityOf_RuleVersionTriggerUpdateOne  = "RuleVersionTrigger"
 	EntityOf_RuleVersionTriggerDelete     = "RuleVersionTrigger"
 	EntityOf_RuleVersionTriggerDeleteOne  = "RuleVersionTrigger"
-	EntityOf_RuleVersionTriggerUpsert     = "RuleVersionTrigger"
-	EntityOf_RuleVersionTriggerUpsertOne  = "RuleVersionTrigger"
-	EntityOf_RuleVersionTriggerUpsertBulk = "RuleVersionTrigger"
 )
 
 // The reads and the writes ent's methods for RuleVersionTrigger start.
 const (
-	RoleOf_RuleVersionTriggerClient_Create                = RoleStart
-	RoleOf_RuleVersionTriggerClient_CreateBulk            = RoleStart
-	RoleOf_RuleVersionTriggerClient_MapCreateBulk         = RoleStart
-	RoleOf_RuleVersionTriggerClient_Update                = RoleStart
-	RoleOf_RuleVersionTriggerClient_UpdateOne             = RoleStart
-	RoleOf_RuleVersionTriggerClient_Delete                = RoleStart
-	RoleOf_RuleVersionTriggerClient_Query                 = RoleRead
-	RoleOf_RuleVersionTriggerClient_UpdateOneID           = RoleStart
-	RoleOf_RuleVersionTriggerClient_DeleteOne             = RoleStart
-	RoleOf_RuleVersionTriggerClient_DeleteOneID           = RoleStart
-	RoleOf_RuleVersionTriggerClient_Get                   = RoleRead
-	RoleOf_RuleVersionTriggerClient_GetX                  = RoleRead
-	RoleOf_RuleVersionTriggerClient_QueryWorkspace        = RoleRead
-	RoleOf_RuleVersionTrigger_QueryWorkspace              = RoleRead
-	RoleOf_RuleVersionTriggerQuery_QueryWorkspace         = RoleRead
-	RoleOf_RuleVersionTriggerClient_QueryVersion          = RoleRead
-	RoleOf_RuleVersionTrigger_QueryVersion                = RoleRead
-	RoleOf_RuleVersionTriggerQuery_QueryVersion           = RoleRead
-	RoleOf_RuleVersionTrigger_Update                      = RoleStart
-	RoleOf_RuleVersionTriggerCreate_OnConflict            = RoleStart
-	RoleOf_RuleVersionTriggerCreate_OnConflictColumns     = RoleStart
-	RoleOf_RuleVersionTriggerCreateBulk_OnConflict        = RoleStart
-	RoleOf_RuleVersionTriggerCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_RuleVersionTriggerClient_Create         = RoleStart
+	RoleOf_RuleVersionTriggerClient_CreateBulk     = RoleStart
+	RoleOf_RuleVersionTriggerClient_MapCreateBulk  = RoleStart
+	RoleOf_RuleVersionTriggerClient_Update         = RoleStart
+	RoleOf_RuleVersionTriggerClient_UpdateOne      = RoleStart
+	RoleOf_RuleVersionTriggerClient_Delete         = RoleStart
+	RoleOf_RuleVersionTriggerClient_Query          = RoleRead
+	RoleOf_RuleVersionTriggerClient_UpdateOneID    = RoleStart
+	RoleOf_RuleVersionTriggerClient_DeleteOne      = RoleStart
+	RoleOf_RuleVersionTriggerClient_DeleteOneID    = RoleStart
+	RoleOf_RuleVersionTriggerClient_Get            = RoleRead
+	RoleOf_RuleVersionTriggerClient_GetX           = RoleRead
+	RoleOf_RuleVersionTriggerClient_QueryWorkspace = RoleRead
+	RoleOf_RuleVersionTrigger_QueryWorkspace       = RoleRead
+	RoleOf_RuleVersionTriggerQuery_QueryWorkspace  = RoleRead
+	RoleOf_RuleVersionTriggerClient_QueryVersion   = RoleRead
+	RoleOf_RuleVersionTrigger_QueryVersion         = RoleRead
+	RoleOf_RuleVersionTriggerQuery_QueryVersion    = RoleRead
+	RoleOf_RuleVersionTrigger_Update               = RoleStart
 )
 
 // The types ent generates for SchemaState.
@@ -5250,9 +4890,6 @@ const (
 	TypeOf_SchemaStateUpdateOne    = TypeUpdate
 	TypeOf_SchemaStateDelete       = TypeDelete
 	TypeOf_SchemaStateDeleteOne    = TypeDelete
-	TypeOf_SchemaStateUpsert       = TypeUpsert
-	TypeOf_SchemaStateUpsertOne    = TypeUpsert
-	TypeOf_SchemaStateUpsertBulk   = TypeUpsert
 	EntityOf_SchemaStates          = "SchemaState"
 	EntityOf_SchemaState           = "SchemaState"
 	EntityOf_SchemaStateMutation   = "SchemaState"
@@ -5266,30 +4903,23 @@ const (
 	EntityOf_SchemaStateUpdateOne  = "SchemaState"
 	EntityOf_SchemaStateDelete     = "SchemaState"
 	EntityOf_SchemaStateDeleteOne  = "SchemaState"
-	EntityOf_SchemaStateUpsert     = "SchemaState"
-	EntityOf_SchemaStateUpsertOne  = "SchemaState"
-	EntityOf_SchemaStateUpsertBulk = "SchemaState"
 )
 
 // The reads and the writes ent's methods for SchemaState start.
 const (
-	RoleOf_SchemaStateClient_Create                = RoleStart
-	RoleOf_SchemaStateClient_CreateBulk            = RoleStart
-	RoleOf_SchemaStateClient_MapCreateBulk         = RoleStart
-	RoleOf_SchemaStateClient_Update                = RoleStart
-	RoleOf_SchemaStateClient_UpdateOne             = RoleStart
-	RoleOf_SchemaStateClient_Delete                = RoleStart
-	RoleOf_SchemaStateClient_Query                 = RoleRead
-	RoleOf_SchemaStateClient_UpdateOneID           = RoleStart
-	RoleOf_SchemaStateClient_DeleteOne             = RoleStart
-	RoleOf_SchemaStateClient_DeleteOneID           = RoleStart
-	RoleOf_SchemaStateClient_Get                   = RoleRead
-	RoleOf_SchemaStateClient_GetX                  = RoleRead
-	RoleOf_SchemaState_Update                      = RoleStart
-	RoleOf_SchemaStateCreate_OnConflict            = RoleStart
-	RoleOf_SchemaStateCreate_OnConflictColumns     = RoleStart
-	RoleOf_SchemaStateCreateBulk_OnConflict        = RoleStart
-	RoleOf_SchemaStateCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_SchemaStateClient_Create        = RoleStart
+	RoleOf_SchemaStateClient_CreateBulk    = RoleStart
+	RoleOf_SchemaStateClient_MapCreateBulk = RoleStart
+	RoleOf_SchemaStateClient_Update        = RoleStart
+	RoleOf_SchemaStateClient_UpdateOne     = RoleStart
+	RoleOf_SchemaStateClient_Delete        = RoleStart
+	RoleOf_SchemaStateClient_Query         = RoleRead
+	RoleOf_SchemaStateClient_UpdateOneID   = RoleStart
+	RoleOf_SchemaStateClient_DeleteOne     = RoleStart
+	RoleOf_SchemaStateClient_DeleteOneID   = RoleStart
+	RoleOf_SchemaStateClient_Get           = RoleRead
+	RoleOf_SchemaStateClient_GetX          = RoleRead
+	RoleOf_SchemaState_Update              = RoleStart
 )
 
 // The types ent generates for SecondFactor.
@@ -5371,9 +5001,6 @@ const (
 	TypeOf_SegmentUpdateOne    = TypeUpdate
 	TypeOf_SegmentDelete       = TypeDelete
 	TypeOf_SegmentDeleteOne    = TypeDelete
-	TypeOf_SegmentUpsert       = TypeUpsert
-	TypeOf_SegmentUpsertOne    = TypeUpsert
-	TypeOf_SegmentUpsertBulk   = TypeUpsert
 	EntityOf_Segments          = "Segment"
 	EntityOf_Segment           = "Segment"
 	EntityOf_SegmentMutation   = "Segment"
@@ -5387,36 +5014,29 @@ const (
 	EntityOf_SegmentUpdateOne  = "Segment"
 	EntityOf_SegmentDelete     = "Segment"
 	EntityOf_SegmentDeleteOne  = "Segment"
-	EntityOf_SegmentUpsert     = "Segment"
-	EntityOf_SegmentUpsertOne  = "Segment"
-	EntityOf_SegmentUpsertBulk = "Segment"
 )
 
 // The reads and the writes ent's methods for Segment start.
 const (
-	RoleOf_SegmentClient_Create                = RoleStart
-	RoleOf_SegmentClient_CreateBulk            = RoleStart
-	RoleOf_SegmentClient_MapCreateBulk         = RoleStart
-	RoleOf_SegmentClient_Update                = RoleStart
-	RoleOf_SegmentClient_UpdateOne             = RoleStart
-	RoleOf_SegmentClient_Delete                = RoleStart
-	RoleOf_SegmentClient_Query                 = RoleRead
-	RoleOf_SegmentClient_UpdateOneID           = RoleStart
-	RoleOf_SegmentClient_DeleteOne             = RoleStart
-	RoleOf_SegmentClient_DeleteOneID           = RoleStart
-	RoleOf_SegmentClient_Get                   = RoleRead
-	RoleOf_SegmentClient_GetX                  = RoleRead
-	RoleOf_SegmentClient_QueryWorkspace        = RoleRead
-	RoleOf_Segment_QueryWorkspace              = RoleRead
-	RoleOf_SegmentQuery_QueryWorkspace         = RoleRead
-	RoleOf_SegmentClient_QueryAuthors          = RoleRead
-	RoleOf_Segment_QueryAuthors                = RoleRead
-	RoleOf_SegmentQuery_QueryAuthors           = RoleRead
-	RoleOf_Segment_Update                      = RoleStart
-	RoleOf_SegmentCreate_OnConflict            = RoleStart
-	RoleOf_SegmentCreate_OnConflictColumns     = RoleStart
-	RoleOf_SegmentCreateBulk_OnConflict        = RoleStart
-	RoleOf_SegmentCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_SegmentClient_Create         = RoleStart
+	RoleOf_SegmentClient_CreateBulk     = RoleStart
+	RoleOf_SegmentClient_MapCreateBulk  = RoleStart
+	RoleOf_SegmentClient_Update         = RoleStart
+	RoleOf_SegmentClient_UpdateOne      = RoleStart
+	RoleOf_SegmentClient_Delete         = RoleStart
+	RoleOf_SegmentClient_Query          = RoleRead
+	RoleOf_SegmentClient_UpdateOneID    = RoleStart
+	RoleOf_SegmentClient_DeleteOne      = RoleStart
+	RoleOf_SegmentClient_DeleteOneID    = RoleStart
+	RoleOf_SegmentClient_Get            = RoleRead
+	RoleOf_SegmentClient_GetX           = RoleRead
+	RoleOf_SegmentClient_QueryWorkspace = RoleRead
+	RoleOf_Segment_QueryWorkspace       = RoleRead
+	RoleOf_SegmentQuery_QueryWorkspace  = RoleRead
+	RoleOf_SegmentClient_QueryAuthors   = RoleRead
+	RoleOf_Segment_QueryAuthors         = RoleRead
+	RoleOf_SegmentQuery_QueryAuthors    = RoleRead
+	RoleOf_Segment_Update               = RoleStart
 )
 
 // The types ent generates for SegmentAuthor.
@@ -5569,9 +5189,6 @@ const (
 	TypeOf_SendingDomainUpdateOne    = TypeUpdate
 	TypeOf_SendingDomainDelete       = TypeDelete
 	TypeOf_SendingDomainDeleteOne    = TypeDelete
-	TypeOf_SendingDomainUpsert       = TypeUpsert
-	TypeOf_SendingDomainUpsertOne    = TypeUpsert
-	TypeOf_SendingDomainUpsertBulk   = TypeUpsert
 	EntityOf_SendingDomains          = "SendingDomain"
 	EntityOf_SendingDomain           = "SendingDomain"
 	EntityOf_SendingDomainMutation   = "SendingDomain"
@@ -5585,36 +5202,29 @@ const (
 	EntityOf_SendingDomainUpdateOne  = "SendingDomain"
 	EntityOf_SendingDomainDelete     = "SendingDomain"
 	EntityOf_SendingDomainDeleteOne  = "SendingDomain"
-	EntityOf_SendingDomainUpsert     = "SendingDomain"
-	EntityOf_SendingDomainUpsertOne  = "SendingDomain"
-	EntityOf_SendingDomainUpsertBulk = "SendingDomain"
 )
 
 // The reads and the writes ent's methods for SendingDomain start.
 const (
-	RoleOf_SendingDomainClient_Create                = RoleStart
-	RoleOf_SendingDomainClient_CreateBulk            = RoleStart
-	RoleOf_SendingDomainClient_MapCreateBulk         = RoleStart
-	RoleOf_SendingDomainClient_Update                = RoleStart
-	RoleOf_SendingDomainClient_UpdateOne             = RoleStart
-	RoleOf_SendingDomainClient_Delete                = RoleStart
-	RoleOf_SendingDomainClient_Query                 = RoleRead
-	RoleOf_SendingDomainClient_UpdateOneID           = RoleStart
-	RoleOf_SendingDomainClient_DeleteOne             = RoleStart
-	RoleOf_SendingDomainClient_DeleteOneID           = RoleStart
-	RoleOf_SendingDomainClient_Get                   = RoleRead
-	RoleOf_SendingDomainClient_GetX                  = RoleRead
-	RoleOf_SendingDomainClient_QueryWorkspace        = RoleRead
-	RoleOf_SendingDomain_QueryWorkspace              = RoleRead
-	RoleOf_SendingDomainQuery_QueryWorkspace         = RoleRead
-	RoleOf_SendingDomainClient_QueryEnvelopes        = RoleRead
-	RoleOf_SendingDomain_QueryEnvelopes              = RoleRead
-	RoleOf_SendingDomainQuery_QueryEnvelopes         = RoleRead
-	RoleOf_SendingDomain_Update                      = RoleStart
-	RoleOf_SendingDomainCreate_OnConflict            = RoleStart
-	RoleOf_SendingDomainCreate_OnConflictColumns     = RoleStart
-	RoleOf_SendingDomainCreateBulk_OnConflict        = RoleStart
-	RoleOf_SendingDomainCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_SendingDomainClient_Create         = RoleStart
+	RoleOf_SendingDomainClient_CreateBulk     = RoleStart
+	RoleOf_SendingDomainClient_MapCreateBulk  = RoleStart
+	RoleOf_SendingDomainClient_Update         = RoleStart
+	RoleOf_SendingDomainClient_UpdateOne      = RoleStart
+	RoleOf_SendingDomainClient_Delete         = RoleStart
+	RoleOf_SendingDomainClient_Query          = RoleRead
+	RoleOf_SendingDomainClient_UpdateOneID    = RoleStart
+	RoleOf_SendingDomainClient_DeleteOne      = RoleStart
+	RoleOf_SendingDomainClient_DeleteOneID    = RoleStart
+	RoleOf_SendingDomainClient_Get            = RoleRead
+	RoleOf_SendingDomainClient_GetX           = RoleRead
+	RoleOf_SendingDomainClient_QueryWorkspace = RoleRead
+	RoleOf_SendingDomain_QueryWorkspace       = RoleRead
+	RoleOf_SendingDomainQuery_QueryWorkspace  = RoleRead
+	RoleOf_SendingDomainClient_QueryEnvelopes = RoleRead
+	RoleOf_SendingDomain_QueryEnvelopes       = RoleRead
+	RoleOf_SendingDomainQuery_QueryEnvelopes  = RoleRead
+	RoleOf_SendingDomain_Update               = RoleStart
 )
 
 // The types ent generates for SendingDomainEnvelope.
@@ -5702,9 +5312,6 @@ const (
 	TypeOf_SendingWindowUpdateOne    = TypeUpdate
 	TypeOf_SendingWindowDelete       = TypeDelete
 	TypeOf_SendingWindowDeleteOne    = TypeDelete
-	TypeOf_SendingWindowUpsert       = TypeUpsert
-	TypeOf_SendingWindowUpsertOne    = TypeUpsert
-	TypeOf_SendingWindowUpsertBulk   = TypeUpsert
 	EntityOf_SendingWindows          = "SendingWindow"
 	EntityOf_SendingWindow           = "SendingWindow"
 	EntityOf_SendingWindowMutation   = "SendingWindow"
@@ -5718,33 +5325,26 @@ const (
 	EntityOf_SendingWindowUpdateOne  = "SendingWindow"
 	EntityOf_SendingWindowDelete     = "SendingWindow"
 	EntityOf_SendingWindowDeleteOne  = "SendingWindow"
-	EntityOf_SendingWindowUpsert     = "SendingWindow"
-	EntityOf_SendingWindowUpsertOne  = "SendingWindow"
-	EntityOf_SendingWindowUpsertBulk = "SendingWindow"
 )
 
 // The reads and the writes ent's methods for SendingWindow start.
 const (
-	RoleOf_SendingWindowClient_Create                = RoleStart
-	RoleOf_SendingWindowClient_CreateBulk            = RoleStart
-	RoleOf_SendingWindowClient_MapCreateBulk         = RoleStart
-	RoleOf_SendingWindowClient_Update                = RoleStart
-	RoleOf_SendingWindowClient_UpdateOne             = RoleStart
-	RoleOf_SendingWindowClient_Delete                = RoleStart
-	RoleOf_SendingWindowClient_Query                 = RoleRead
-	RoleOf_SendingWindowClient_UpdateOneID           = RoleStart
-	RoleOf_SendingWindowClient_DeleteOne             = RoleStart
-	RoleOf_SendingWindowClient_DeleteOneID           = RoleStart
-	RoleOf_SendingWindowClient_Get                   = RoleRead
-	RoleOf_SendingWindowClient_GetX                  = RoleRead
-	RoleOf_SendingWindowClient_QueryWorkspace        = RoleRead
-	RoleOf_SendingWindow_QueryWorkspace              = RoleRead
-	RoleOf_SendingWindowQuery_QueryWorkspace         = RoleRead
-	RoleOf_SendingWindow_Update                      = RoleStart
-	RoleOf_SendingWindowCreate_OnConflict            = RoleStart
-	RoleOf_SendingWindowCreate_OnConflictColumns     = RoleStart
-	RoleOf_SendingWindowCreateBulk_OnConflict        = RoleStart
-	RoleOf_SendingWindowCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_SendingWindowClient_Create         = RoleStart
+	RoleOf_SendingWindowClient_CreateBulk     = RoleStart
+	RoleOf_SendingWindowClient_MapCreateBulk  = RoleStart
+	RoleOf_SendingWindowClient_Update         = RoleStart
+	RoleOf_SendingWindowClient_UpdateOne      = RoleStart
+	RoleOf_SendingWindowClient_Delete         = RoleStart
+	RoleOf_SendingWindowClient_Query          = RoleRead
+	RoleOf_SendingWindowClient_UpdateOneID    = RoleStart
+	RoleOf_SendingWindowClient_DeleteOne      = RoleStart
+	RoleOf_SendingWindowClient_DeleteOneID    = RoleStart
+	RoleOf_SendingWindowClient_Get            = RoleRead
+	RoleOf_SendingWindowClient_GetX           = RoleRead
+	RoleOf_SendingWindowClient_QueryWorkspace = RoleRead
+	RoleOf_SendingWindow_QueryWorkspace       = RoleRead
+	RoleOf_SendingWindowQuery_QueryWorkspace  = RoleRead
+	RoleOf_SendingWindow_Update               = RoleStart
 )
 
 // The types ent generates for ServiceCredential.
@@ -5762,9 +5362,6 @@ const (
 	TypeOf_ServiceCredentialUpdateOne    = TypeUpdate
 	TypeOf_ServiceCredentialDelete       = TypeDelete
 	TypeOf_ServiceCredentialDeleteOne    = TypeDelete
-	TypeOf_ServiceCredentialUpsert       = TypeUpsert
-	TypeOf_ServiceCredentialUpsertOne    = TypeUpsert
-	TypeOf_ServiceCredentialUpsertBulk   = TypeUpsert
 	EntityOf_ServiceCredentials          = "ServiceCredential"
 	EntityOf_ServiceCredential           = "ServiceCredential"
 	EntityOf_ServiceCredentialMutation   = "ServiceCredential"
@@ -5778,30 +5375,23 @@ const (
 	EntityOf_ServiceCredentialUpdateOne  = "ServiceCredential"
 	EntityOf_ServiceCredentialDelete     = "ServiceCredential"
 	EntityOf_ServiceCredentialDeleteOne  = "ServiceCredential"
-	EntityOf_ServiceCredentialUpsert     = "ServiceCredential"
-	EntityOf_ServiceCredentialUpsertOne  = "ServiceCredential"
-	EntityOf_ServiceCredentialUpsertBulk = "ServiceCredential"
 )
 
 // The reads and the writes ent's methods for ServiceCredential start.
 const (
-	RoleOf_ServiceCredentialClient_Create                = RoleStart
-	RoleOf_ServiceCredentialClient_CreateBulk            = RoleStart
-	RoleOf_ServiceCredentialClient_MapCreateBulk         = RoleStart
-	RoleOf_ServiceCredentialClient_Update                = RoleStart
-	RoleOf_ServiceCredentialClient_UpdateOne             = RoleStart
-	RoleOf_ServiceCredentialClient_Delete                = RoleStart
-	RoleOf_ServiceCredentialClient_Query                 = RoleRead
-	RoleOf_ServiceCredentialClient_UpdateOneID           = RoleStart
-	RoleOf_ServiceCredentialClient_DeleteOne             = RoleStart
-	RoleOf_ServiceCredentialClient_DeleteOneID           = RoleStart
-	RoleOf_ServiceCredentialClient_Get                   = RoleRead
-	RoleOf_ServiceCredentialClient_GetX                  = RoleRead
-	RoleOf_ServiceCredential_Update                      = RoleStart
-	RoleOf_ServiceCredentialCreate_OnConflict            = RoleStart
-	RoleOf_ServiceCredentialCreate_OnConflictColumns     = RoleStart
-	RoleOf_ServiceCredentialCreateBulk_OnConflict        = RoleStart
-	RoleOf_ServiceCredentialCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_ServiceCredentialClient_Create        = RoleStart
+	RoleOf_ServiceCredentialClient_CreateBulk    = RoleStart
+	RoleOf_ServiceCredentialClient_MapCreateBulk = RoleStart
+	RoleOf_ServiceCredentialClient_Update        = RoleStart
+	RoleOf_ServiceCredentialClient_UpdateOne     = RoleStart
+	RoleOf_ServiceCredentialClient_Delete        = RoleStart
+	RoleOf_ServiceCredentialClient_Query         = RoleRead
+	RoleOf_ServiceCredentialClient_UpdateOneID   = RoleStart
+	RoleOf_ServiceCredentialClient_DeleteOne     = RoleStart
+	RoleOf_ServiceCredentialClient_DeleteOneID   = RoleStart
+	RoleOf_ServiceCredentialClient_Get           = RoleRead
+	RoleOf_ServiceCredentialClient_GetX          = RoleRead
+	RoleOf_ServiceCredential_Update              = RoleStart
 )
 
 // The types ent generates for SignUpSetting.
@@ -5878,9 +5468,6 @@ const (
 	TypeOf_SignupItemUpdateOne    = TypeUpdate
 	TypeOf_SignupItemDelete       = TypeDelete
 	TypeOf_SignupItemDeleteOne    = TypeDelete
-	TypeOf_SignupItemUpsert       = TypeUpsert
-	TypeOf_SignupItemUpsertOne    = TypeUpsert
-	TypeOf_SignupItemUpsertBulk   = TypeUpsert
 	EntityOf_SignupItems          = "SignupItem"
 	EntityOf_SignupItem           = "SignupItem"
 	EntityOf_SignupItemMutation   = "SignupItem"
@@ -5894,36 +5481,29 @@ const (
 	EntityOf_SignupItemUpdateOne  = "SignupItem"
 	EntityOf_SignupItemDelete     = "SignupItem"
 	EntityOf_SignupItemDeleteOne  = "SignupItem"
-	EntityOf_SignupItemUpsert     = "SignupItem"
-	EntityOf_SignupItemUpsertOne  = "SignupItem"
-	EntityOf_SignupItemUpsertBulk = "SignupItem"
 )
 
 // The reads and the writes ent's methods for SignupItem start.
 const (
-	RoleOf_SignupItemClient_Create                = RoleStart
-	RoleOf_SignupItemClient_CreateBulk            = RoleStart
-	RoleOf_SignupItemClient_MapCreateBulk         = RoleStart
-	RoleOf_SignupItemClient_Update                = RoleStart
-	RoleOf_SignupItemClient_UpdateOne             = RoleStart
-	RoleOf_SignupItemClient_Delete                = RoleStart
-	RoleOf_SignupItemClient_Query                 = RoleRead
-	RoleOf_SignupItemClient_UpdateOneID           = RoleStart
-	RoleOf_SignupItemClient_DeleteOne             = RoleStart
-	RoleOf_SignupItemClient_DeleteOneID           = RoleStart
-	RoleOf_SignupItemClient_Get                   = RoleRead
-	RoleOf_SignupItemClient_GetX                  = RoleRead
-	RoleOf_SignupItemClient_QueryDraft            = RoleRead
-	RoleOf_SignupItem_QueryDraft                  = RoleRead
-	RoleOf_SignupItemQuery_QueryDraft             = RoleRead
-	RoleOf_SignupItemClient_QueryVersions         = RoleRead
-	RoleOf_SignupItem_QueryVersions               = RoleRead
-	RoleOf_SignupItemQuery_QueryVersions          = RoleRead
-	RoleOf_SignupItem_Update                      = RoleStart
-	RoleOf_SignupItemCreate_OnConflict            = RoleStart
-	RoleOf_SignupItemCreate_OnConflictColumns     = RoleStart
-	RoleOf_SignupItemCreateBulk_OnConflict        = RoleStart
-	RoleOf_SignupItemCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_SignupItemClient_Create        = RoleStart
+	RoleOf_SignupItemClient_CreateBulk    = RoleStart
+	RoleOf_SignupItemClient_MapCreateBulk = RoleStart
+	RoleOf_SignupItemClient_Update        = RoleStart
+	RoleOf_SignupItemClient_UpdateOne     = RoleStart
+	RoleOf_SignupItemClient_Delete        = RoleStart
+	RoleOf_SignupItemClient_Query         = RoleRead
+	RoleOf_SignupItemClient_UpdateOneID   = RoleStart
+	RoleOf_SignupItemClient_DeleteOne     = RoleStart
+	RoleOf_SignupItemClient_DeleteOneID   = RoleStart
+	RoleOf_SignupItemClient_Get           = RoleRead
+	RoleOf_SignupItemClient_GetX          = RoleRead
+	RoleOf_SignupItemClient_QueryDraft    = RoleRead
+	RoleOf_SignupItem_QueryDraft          = RoleRead
+	RoleOf_SignupItemQuery_QueryDraft     = RoleRead
+	RoleOf_SignupItemClient_QueryVersions = RoleRead
+	RoleOf_SignupItem_QueryVersions       = RoleRead
+	RoleOf_SignupItemQuery_QueryVersions  = RoleRead
+	RoleOf_SignupItem_Update              = RoleStart
 )
 
 // The types ent generates for SignupSurveyResponse.
@@ -5943,9 +5523,6 @@ const (
 	TypeOf_SignupSurveyResponseUpdateOne    = TypeUpdate
 	TypeOf_SignupSurveyResponseDelete       = TypeDelete
 	TypeOf_SignupSurveyResponseDeleteOne    = TypeDelete
-	TypeOf_SignupSurveyResponseUpsert       = TypeUpsert
-	TypeOf_SignupSurveyResponseUpsertOne    = TypeUpsert
-	TypeOf_SignupSurveyResponseUpsertBulk   = TypeUpsert
 	EntityOf_SignupSurveyResponses          = "SignupSurveyResponse"
 	EntityOf_SignupSurveyResponse           = "SignupSurveyResponse"
 	EntityOf_SignupSurveyResponseMutation   = "SignupSurveyResponse"
@@ -5959,33 +5536,26 @@ const (
 	EntityOf_SignupSurveyResponseUpdateOne  = "SignupSurveyResponse"
 	EntityOf_SignupSurveyResponseDelete     = "SignupSurveyResponse"
 	EntityOf_SignupSurveyResponseDeleteOne  = "SignupSurveyResponse"
-	EntityOf_SignupSurveyResponseUpsert     = "SignupSurveyResponse"
-	EntityOf_SignupSurveyResponseUpsertOne  = "SignupSurveyResponse"
-	EntityOf_SignupSurveyResponseUpsertBulk = "SignupSurveyResponse"
 )
 
 // The reads and the writes ent's methods for SignupSurveyResponse start.
 const (
-	RoleOf_SignupSurveyResponseClient_Create                = RoleStart
-	RoleOf_SignupSurveyResponseClient_CreateBulk            = RoleStart
-	RoleOf_SignupSurveyResponseClient_MapCreateBulk         = RoleStart
-	RoleOf_SignupSurveyResponseClient_Update                = RoleStart
-	RoleOf_SignupSurveyResponseClient_UpdateOne             = RoleStart
-	RoleOf_SignupSurveyResponseClient_Delete                = RoleStart
-	RoleOf_SignupSurveyResponseClient_Query                 = RoleRead
-	RoleOf_SignupSurveyResponseClient_UpdateOneID           = RoleStart
-	RoleOf_SignupSurveyResponseClient_DeleteOne             = RoleStart
-	RoleOf_SignupSurveyResponseClient_DeleteOneID           = RoleStart
-	RoleOf_SignupSurveyResponseClient_Get                   = RoleRead
-	RoleOf_SignupSurveyResponseClient_GetX                  = RoleRead
-	RoleOf_SignupSurveyResponseClient_QueryUser             = RoleRead
-	RoleOf_SignupSurveyResponse_QueryUser                   = RoleRead
-	RoleOf_SignupSurveyResponseQuery_QueryUser              = RoleRead
-	RoleOf_SignupSurveyResponse_Update                      = RoleStart
-	RoleOf_SignupSurveyResponseCreate_OnConflict            = RoleStart
-	RoleOf_SignupSurveyResponseCreate_OnConflictColumns     = RoleStart
-	RoleOf_SignupSurveyResponseCreateBulk_OnConflict        = RoleStart
-	RoleOf_SignupSurveyResponseCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_SignupSurveyResponseClient_Create        = RoleStart
+	RoleOf_SignupSurveyResponseClient_CreateBulk    = RoleStart
+	RoleOf_SignupSurveyResponseClient_MapCreateBulk = RoleStart
+	RoleOf_SignupSurveyResponseClient_Update        = RoleStart
+	RoleOf_SignupSurveyResponseClient_UpdateOne     = RoleStart
+	RoleOf_SignupSurveyResponseClient_Delete        = RoleStart
+	RoleOf_SignupSurveyResponseClient_Query         = RoleRead
+	RoleOf_SignupSurveyResponseClient_UpdateOneID   = RoleStart
+	RoleOf_SignupSurveyResponseClient_DeleteOne     = RoleStart
+	RoleOf_SignupSurveyResponseClient_DeleteOneID   = RoleStart
+	RoleOf_SignupSurveyResponseClient_Get           = RoleRead
+	RoleOf_SignupSurveyResponseClient_GetX          = RoleRead
+	RoleOf_SignupSurveyResponseClient_QueryUser     = RoleRead
+	RoleOf_SignupSurveyResponse_QueryUser           = RoleRead
+	RoleOf_SignupSurveyResponseQuery_QueryUser      = RoleRead
+	RoleOf_SignupSurveyResponse_Update              = RoleStart
 )
 
 // The types ent generates for StaffInvitation.
@@ -6003,9 +5573,6 @@ const (
 	TypeOf_StaffInvitationUpdateOne    = TypeUpdate
 	TypeOf_StaffInvitationDelete       = TypeDelete
 	TypeOf_StaffInvitationDeleteOne    = TypeDelete
-	TypeOf_StaffInvitationUpsert       = TypeUpsert
-	TypeOf_StaffInvitationUpsertOne    = TypeUpsert
-	TypeOf_StaffInvitationUpsertBulk   = TypeUpsert
 	EntityOf_StaffInvitations          = "StaffInvitation"
 	EntityOf_StaffInvitation           = "StaffInvitation"
 	EntityOf_StaffInvitationMutation   = "StaffInvitation"
@@ -6019,30 +5586,23 @@ const (
 	EntityOf_StaffInvitationUpdateOne  = "StaffInvitation"
 	EntityOf_StaffInvitationDelete     = "StaffInvitation"
 	EntityOf_StaffInvitationDeleteOne  = "StaffInvitation"
-	EntityOf_StaffInvitationUpsert     = "StaffInvitation"
-	EntityOf_StaffInvitationUpsertOne  = "StaffInvitation"
-	EntityOf_StaffInvitationUpsertBulk = "StaffInvitation"
 )
 
 // The reads and the writes ent's methods for StaffInvitation start.
 const (
-	RoleOf_StaffInvitationClient_Create                = RoleStart
-	RoleOf_StaffInvitationClient_CreateBulk            = RoleStart
-	RoleOf_StaffInvitationClient_MapCreateBulk         = RoleStart
-	RoleOf_StaffInvitationClient_Update                = RoleStart
-	RoleOf_StaffInvitationClient_UpdateOne             = RoleStart
-	RoleOf_StaffInvitationClient_Delete                = RoleStart
-	RoleOf_StaffInvitationClient_Query                 = RoleRead
-	RoleOf_StaffInvitationClient_UpdateOneID           = RoleStart
-	RoleOf_StaffInvitationClient_DeleteOne             = RoleStart
-	RoleOf_StaffInvitationClient_DeleteOneID           = RoleStart
-	RoleOf_StaffInvitationClient_Get                   = RoleRead
-	RoleOf_StaffInvitationClient_GetX                  = RoleRead
-	RoleOf_StaffInvitation_Update                      = RoleStart
-	RoleOf_StaffInvitationCreate_OnConflict            = RoleStart
-	RoleOf_StaffInvitationCreate_OnConflictColumns     = RoleStart
-	RoleOf_StaffInvitationCreateBulk_OnConflict        = RoleStart
-	RoleOf_StaffInvitationCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_StaffInvitationClient_Create        = RoleStart
+	RoleOf_StaffInvitationClient_CreateBulk    = RoleStart
+	RoleOf_StaffInvitationClient_MapCreateBulk = RoleStart
+	RoleOf_StaffInvitationClient_Update        = RoleStart
+	RoleOf_StaffInvitationClient_UpdateOne     = RoleStart
+	RoleOf_StaffInvitationClient_Delete        = RoleStart
+	RoleOf_StaffInvitationClient_Query         = RoleRead
+	RoleOf_StaffInvitationClient_UpdateOneID   = RoleStart
+	RoleOf_StaffInvitationClient_DeleteOne     = RoleStart
+	RoleOf_StaffInvitationClient_DeleteOneID   = RoleStart
+	RoleOf_StaffInvitationClient_Get           = RoleRead
+	RoleOf_StaffInvitationClient_GetX          = RoleRead
+	RoleOf_StaffInvitation_Update              = RoleStart
 )
 
 // The types ent generates for StaffMember.
@@ -6060,9 +5620,6 @@ const (
 	TypeOf_StaffMemberUpdateOne    = TypeUpdate
 	TypeOf_StaffMemberDelete       = TypeDelete
 	TypeOf_StaffMemberDeleteOne    = TypeDelete
-	TypeOf_StaffMemberUpsert       = TypeUpsert
-	TypeOf_StaffMemberUpsertOne    = TypeUpsert
-	TypeOf_StaffMemberUpsertBulk   = TypeUpsert
 	EntityOf_StaffMembers          = "StaffMember"
 	EntityOf_StaffMember           = "StaffMember"
 	EntityOf_StaffMemberMutation   = "StaffMember"
@@ -6076,30 +5633,23 @@ const (
 	EntityOf_StaffMemberUpdateOne  = "StaffMember"
 	EntityOf_StaffMemberDelete     = "StaffMember"
 	EntityOf_StaffMemberDeleteOne  = "StaffMember"
-	EntityOf_StaffMemberUpsert     = "StaffMember"
-	EntityOf_StaffMemberUpsertOne  = "StaffMember"
-	EntityOf_StaffMemberUpsertBulk = "StaffMember"
 )
 
 // The reads and the writes ent's methods for StaffMember start.
 const (
-	RoleOf_StaffMemberClient_Create                = RoleStart
-	RoleOf_StaffMemberClient_CreateBulk            = RoleStart
-	RoleOf_StaffMemberClient_MapCreateBulk         = RoleStart
-	RoleOf_StaffMemberClient_Update                = RoleStart
-	RoleOf_StaffMemberClient_UpdateOne             = RoleStart
-	RoleOf_StaffMemberClient_Delete                = RoleStart
-	RoleOf_StaffMemberClient_Query                 = RoleRead
-	RoleOf_StaffMemberClient_UpdateOneID           = RoleStart
-	RoleOf_StaffMemberClient_DeleteOne             = RoleStart
-	RoleOf_StaffMemberClient_DeleteOneID           = RoleStart
-	RoleOf_StaffMemberClient_Get                   = RoleRead
-	RoleOf_StaffMemberClient_GetX                  = RoleRead
-	RoleOf_StaffMember_Update                      = RoleStart
-	RoleOf_StaffMemberCreate_OnConflict            = RoleStart
-	RoleOf_StaffMemberCreate_OnConflictColumns     = RoleStart
-	RoleOf_StaffMemberCreateBulk_OnConflict        = RoleStart
-	RoleOf_StaffMemberCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_StaffMemberClient_Create        = RoleStart
+	RoleOf_StaffMemberClient_CreateBulk    = RoleStart
+	RoleOf_StaffMemberClient_MapCreateBulk = RoleStart
+	RoleOf_StaffMemberClient_Update        = RoleStart
+	RoleOf_StaffMemberClient_UpdateOne     = RoleStart
+	RoleOf_StaffMemberClient_Delete        = RoleStart
+	RoleOf_StaffMemberClient_Query         = RoleRead
+	RoleOf_StaffMemberClient_UpdateOneID   = RoleStart
+	RoleOf_StaffMemberClient_DeleteOne     = RoleStart
+	RoleOf_StaffMemberClient_DeleteOneID   = RoleStart
+	RoleOf_StaffMemberClient_Get           = RoleRead
+	RoleOf_StaffMemberClient_GetX          = RoleRead
+	RoleOf_StaffMember_Update              = RoleStart
 )
 
 // The types ent generates for StartToken.
@@ -6119,9 +5669,6 @@ const (
 	TypeOf_StartTokenUpdateOne    = TypeUpdate
 	TypeOf_StartTokenDelete       = TypeDelete
 	TypeOf_StartTokenDeleteOne    = TypeDelete
-	TypeOf_StartTokenUpsert       = TypeUpsert
-	TypeOf_StartTokenUpsertOne    = TypeUpsert
-	TypeOf_StartTokenUpsertBulk   = TypeUpsert
 	EntityOf_StartTokens          = "StartToken"
 	EntityOf_StartToken           = "StartToken"
 	EntityOf_StartTokenMutation   = "StartToken"
@@ -6135,42 +5682,35 @@ const (
 	EntityOf_StartTokenUpdateOne  = "StartToken"
 	EntityOf_StartTokenDelete     = "StartToken"
 	EntityOf_StartTokenDeleteOne  = "StartToken"
-	EntityOf_StartTokenUpsert     = "StartToken"
-	EntityOf_StartTokenUpsertOne  = "StartToken"
-	EntityOf_StartTokenUpsertBulk = "StartToken"
 )
 
 // The reads and the writes ent's methods for StartToken start.
 const (
-	RoleOf_StartTokenClient_Create                = RoleStart
-	RoleOf_StartTokenClient_CreateBulk            = RoleStart
-	RoleOf_StartTokenClient_MapCreateBulk         = RoleStart
-	RoleOf_StartTokenClient_Update                = RoleStart
-	RoleOf_StartTokenClient_UpdateOne             = RoleStart
-	RoleOf_StartTokenClient_Delete                = RoleStart
-	RoleOf_StartTokenClient_Query                 = RoleRead
-	RoleOf_StartTokenClient_UpdateOneID           = RoleStart
-	RoleOf_StartTokenClient_DeleteOne             = RoleStart
-	RoleOf_StartTokenClient_DeleteOneID           = RoleStart
-	RoleOf_StartTokenClient_Get                   = RoleRead
-	RoleOf_StartTokenClient_GetX                  = RoleRead
-	RoleOf_StartTokenClient_QueryWorkspace        = RoleRead
-	RoleOf_StartToken_QueryWorkspace              = RoleRead
-	RoleOf_StartTokenQuery_QueryWorkspace         = RoleRead
-	RoleOf_StartTokenClient_QueryIntegration      = RoleRead
-	RoleOf_StartToken_QueryIntegration            = RoleRead
-	RoleOf_StartTokenQuery_QueryIntegration       = RoleRead
-	RoleOf_StartTokenClient_QueryContact          = RoleRead
-	RoleOf_StartToken_QueryContact                = RoleRead
-	RoleOf_StartTokenQuery_QueryContact           = RoleRead
-	RoleOf_StartTokenClient_QueryVisitor          = RoleRead
-	RoleOf_StartToken_QueryVisitor                = RoleRead
-	RoleOf_StartTokenQuery_QueryVisitor           = RoleRead
-	RoleOf_StartToken_Update                      = RoleStart
-	RoleOf_StartTokenCreate_OnConflict            = RoleStart
-	RoleOf_StartTokenCreate_OnConflictColumns     = RoleStart
-	RoleOf_StartTokenCreateBulk_OnConflict        = RoleStart
-	RoleOf_StartTokenCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_StartTokenClient_Create           = RoleStart
+	RoleOf_StartTokenClient_CreateBulk       = RoleStart
+	RoleOf_StartTokenClient_MapCreateBulk    = RoleStart
+	RoleOf_StartTokenClient_Update           = RoleStart
+	RoleOf_StartTokenClient_UpdateOne        = RoleStart
+	RoleOf_StartTokenClient_Delete           = RoleStart
+	RoleOf_StartTokenClient_Query            = RoleRead
+	RoleOf_StartTokenClient_UpdateOneID      = RoleStart
+	RoleOf_StartTokenClient_DeleteOne        = RoleStart
+	RoleOf_StartTokenClient_DeleteOneID      = RoleStart
+	RoleOf_StartTokenClient_Get              = RoleRead
+	RoleOf_StartTokenClient_GetX             = RoleRead
+	RoleOf_StartTokenClient_QueryWorkspace   = RoleRead
+	RoleOf_StartToken_QueryWorkspace         = RoleRead
+	RoleOf_StartTokenQuery_QueryWorkspace    = RoleRead
+	RoleOf_StartTokenClient_QueryIntegration = RoleRead
+	RoleOf_StartToken_QueryIntegration       = RoleRead
+	RoleOf_StartTokenQuery_QueryIntegration  = RoleRead
+	RoleOf_StartTokenClient_QueryContact     = RoleRead
+	RoleOf_StartToken_QueryContact           = RoleRead
+	RoleOf_StartTokenQuery_QueryContact      = RoleRead
+	RoleOf_StartTokenClient_QueryVisitor     = RoleRead
+	RoleOf_StartToken_QueryVisitor           = RoleRead
+	RoleOf_StartTokenQuery_QueryVisitor      = RoleRead
+	RoleOf_StartToken_Update                 = RoleStart
 )
 
 // The types ent generates for Suppression.
@@ -6323,9 +5863,6 @@ const (
 	TypeOf_TestSendReceiptUpdateOne    = TypeUpdate
 	TypeOf_TestSendReceiptDelete       = TypeDelete
 	TypeOf_TestSendReceiptDeleteOne    = TypeDelete
-	TypeOf_TestSendReceiptUpsert       = TypeUpsert
-	TypeOf_TestSendReceiptUpsertOne    = TypeUpsert
-	TypeOf_TestSendReceiptUpsertBulk   = TypeUpsert
 	EntityOf_TestSendReceipts          = "TestSendReceipt"
 	EntityOf_TestSendReceipt           = "TestSendReceipt"
 	EntityOf_TestSendReceiptMutation   = "TestSendReceipt"
@@ -6339,36 +5876,29 @@ const (
 	EntityOf_TestSendReceiptUpdateOne  = "TestSendReceipt"
 	EntityOf_TestSendReceiptDelete     = "TestSendReceipt"
 	EntityOf_TestSendReceiptDeleteOne  = "TestSendReceipt"
-	EntityOf_TestSendReceiptUpsert     = "TestSendReceipt"
-	EntityOf_TestSendReceiptUpsertOne  = "TestSendReceipt"
-	EntityOf_TestSendReceiptUpsertBulk = "TestSendReceipt"
 )
 
 // The reads and the writes ent's methods for TestSendReceipt start.
 const (
-	RoleOf_TestSendReceiptClient_Create                = RoleStart
-	RoleOf_TestSendReceiptClient_CreateBulk            = RoleStart
-	RoleOf_TestSendReceiptClient_MapCreateBulk         = RoleStart
-	RoleOf_TestSendReceiptClient_Update                = RoleStart
-	RoleOf_TestSendReceiptClient_UpdateOne             = RoleStart
-	RoleOf_TestSendReceiptClient_Delete                = RoleStart
-	RoleOf_TestSendReceiptClient_Query                 = RoleRead
-	RoleOf_TestSendReceiptClient_UpdateOneID           = RoleStart
-	RoleOf_TestSendReceiptClient_DeleteOne             = RoleStart
-	RoleOf_TestSendReceiptClient_DeleteOneID           = RoleStart
-	RoleOf_TestSendReceiptClient_Get                   = RoleRead
-	RoleOf_TestSendReceiptClient_GetX                  = RoleRead
-	RoleOf_TestSendReceiptClient_QueryWorkspace        = RoleRead
-	RoleOf_TestSendReceipt_QueryWorkspace              = RoleRead
-	RoleOf_TestSendReceiptQuery_QueryWorkspace         = RoleRead
-	RoleOf_TestSendReceiptClient_QueryIntegration      = RoleRead
-	RoleOf_TestSendReceipt_QueryIntegration            = RoleRead
-	RoleOf_TestSendReceiptQuery_QueryIntegration       = RoleRead
-	RoleOf_TestSendReceipt_Update                      = RoleStart
-	RoleOf_TestSendReceiptCreate_OnConflict            = RoleStart
-	RoleOf_TestSendReceiptCreate_OnConflictColumns     = RoleStart
-	RoleOf_TestSendReceiptCreateBulk_OnConflict        = RoleStart
-	RoleOf_TestSendReceiptCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_TestSendReceiptClient_Create           = RoleStart
+	RoleOf_TestSendReceiptClient_CreateBulk       = RoleStart
+	RoleOf_TestSendReceiptClient_MapCreateBulk    = RoleStart
+	RoleOf_TestSendReceiptClient_Update           = RoleStart
+	RoleOf_TestSendReceiptClient_UpdateOne        = RoleStart
+	RoleOf_TestSendReceiptClient_Delete           = RoleStart
+	RoleOf_TestSendReceiptClient_Query            = RoleRead
+	RoleOf_TestSendReceiptClient_UpdateOneID      = RoleStart
+	RoleOf_TestSendReceiptClient_DeleteOne        = RoleStart
+	RoleOf_TestSendReceiptClient_DeleteOneID      = RoleStart
+	RoleOf_TestSendReceiptClient_Get              = RoleRead
+	RoleOf_TestSendReceiptClient_GetX             = RoleRead
+	RoleOf_TestSendReceiptClient_QueryWorkspace   = RoleRead
+	RoleOf_TestSendReceipt_QueryWorkspace         = RoleRead
+	RoleOf_TestSendReceiptQuery_QueryWorkspace    = RoleRead
+	RoleOf_TestSendReceiptClient_QueryIntegration = RoleRead
+	RoleOf_TestSendReceipt_QueryIntegration       = RoleRead
+	RoleOf_TestSendReceiptQuery_QueryIntegration  = RoleRead
+	RoleOf_TestSendReceipt_Update                 = RoleStart
 )
 
 // The types ent generates for TrackedLink.
@@ -6453,9 +5983,6 @@ const (
 	TypeOf_TrackingAttemptUpdateOne    = TypeUpdate
 	TypeOf_TrackingAttemptDelete       = TypeDelete
 	TypeOf_TrackingAttemptDeleteOne    = TypeDelete
-	TypeOf_TrackingAttemptUpsert       = TypeUpsert
-	TypeOf_TrackingAttemptUpsertOne    = TypeUpsert
-	TypeOf_TrackingAttemptUpsertBulk   = TypeUpsert
 	EntityOf_TrackingAttempts          = "TrackingAttempt"
 	EntityOf_TrackingAttempt           = "TrackingAttempt"
 	EntityOf_TrackingAttemptMutation   = "TrackingAttempt"
@@ -6469,39 +5996,32 @@ const (
 	EntityOf_TrackingAttemptUpdateOne  = "TrackingAttempt"
 	EntityOf_TrackingAttemptDelete     = "TrackingAttempt"
 	EntityOf_TrackingAttemptDeleteOne  = "TrackingAttempt"
-	EntityOf_TrackingAttemptUpsert     = "TrackingAttempt"
-	EntityOf_TrackingAttemptUpsertOne  = "TrackingAttempt"
-	EntityOf_TrackingAttemptUpsertBulk = "TrackingAttempt"
 )
 
 // The reads and the writes ent's methods for TrackingAttempt start.
 const (
-	RoleOf_TrackingAttemptClient_Create                = RoleStart
-	RoleOf_TrackingAttemptClient_CreateBulk            = RoleStart
-	RoleOf_TrackingAttemptClient_MapCreateBulk         = RoleStart
-	RoleOf_TrackingAttemptClient_Update                = RoleStart
-	RoleOf_TrackingAttemptClient_UpdateOne             = RoleStart
-	RoleOf_TrackingAttemptClient_Delete                = RoleStart
-	RoleOf_TrackingAttemptClient_Query                 = RoleRead
-	RoleOf_TrackingAttemptClient_UpdateOneID           = RoleStart
-	RoleOf_TrackingAttemptClient_DeleteOne             = RoleStart
-	RoleOf_TrackingAttemptClient_DeleteOneID           = RoleStart
-	RoleOf_TrackingAttemptClient_Get                   = RoleRead
-	RoleOf_TrackingAttemptClient_GetX                  = RoleRead
-	RoleOf_TrackingAttemptClient_QueryWorkspace        = RoleRead
-	RoleOf_TrackingAttempt_QueryWorkspace              = RoleRead
-	RoleOf_TrackingAttemptQuery_QueryWorkspace         = RoleRead
-	RoleOf_TrackingAttemptClient_QueryContact          = RoleRead
-	RoleOf_TrackingAttempt_QueryContact                = RoleRead
-	RoleOf_TrackingAttemptQuery_QueryContact           = RoleRead
-	RoleOf_TrackingAttemptClient_QueryEventSource      = RoleRead
-	RoleOf_TrackingAttempt_QueryEventSource            = RoleRead
-	RoleOf_TrackingAttemptQuery_QueryEventSource       = RoleRead
-	RoleOf_TrackingAttempt_Update                      = RoleStart
-	RoleOf_TrackingAttemptCreate_OnConflict            = RoleStart
-	RoleOf_TrackingAttemptCreate_OnConflictColumns     = RoleStart
-	RoleOf_TrackingAttemptCreateBulk_OnConflict        = RoleStart
-	RoleOf_TrackingAttemptCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_TrackingAttemptClient_Create           = RoleStart
+	RoleOf_TrackingAttemptClient_CreateBulk       = RoleStart
+	RoleOf_TrackingAttemptClient_MapCreateBulk    = RoleStart
+	RoleOf_TrackingAttemptClient_Update           = RoleStart
+	RoleOf_TrackingAttemptClient_UpdateOne        = RoleStart
+	RoleOf_TrackingAttemptClient_Delete           = RoleStart
+	RoleOf_TrackingAttemptClient_Query            = RoleRead
+	RoleOf_TrackingAttemptClient_UpdateOneID      = RoleStart
+	RoleOf_TrackingAttemptClient_DeleteOne        = RoleStart
+	RoleOf_TrackingAttemptClient_DeleteOneID      = RoleStart
+	RoleOf_TrackingAttemptClient_Get              = RoleRead
+	RoleOf_TrackingAttemptClient_GetX             = RoleRead
+	RoleOf_TrackingAttemptClient_QueryWorkspace   = RoleRead
+	RoleOf_TrackingAttempt_QueryWorkspace         = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryWorkspace    = RoleRead
+	RoleOf_TrackingAttemptClient_QueryContact     = RoleRead
+	RoleOf_TrackingAttempt_QueryContact           = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryContact      = RoleRead
+	RoleOf_TrackingAttemptClient_QueryEventSource = RoleRead
+	RoleOf_TrackingAttempt_QueryEventSource       = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryEventSource  = RoleRead
+	RoleOf_TrackingAttempt_Update                 = RoleStart
 )
 
 // The types ent generates for TrackingDomain.
@@ -6521,9 +6041,6 @@ const (
 	TypeOf_TrackingDomainUpdateOne    = TypeUpdate
 	TypeOf_TrackingDomainDelete       = TypeDelete
 	TypeOf_TrackingDomainDeleteOne    = TypeDelete
-	TypeOf_TrackingDomainUpsert       = TypeUpsert
-	TypeOf_TrackingDomainUpsertOne    = TypeUpsert
-	TypeOf_TrackingDomainUpsertBulk   = TypeUpsert
 	EntityOf_TrackingDomains          = "TrackingDomain"
 	EntityOf_TrackingDomain           = "TrackingDomain"
 	EntityOf_TrackingDomainMutation   = "TrackingDomain"
@@ -6537,33 +6054,26 @@ const (
 	EntityOf_TrackingDomainUpdateOne  = "TrackingDomain"
 	EntityOf_TrackingDomainDelete     = "TrackingDomain"
 	EntityOf_TrackingDomainDeleteOne  = "TrackingDomain"
-	EntityOf_TrackingDomainUpsert     = "TrackingDomain"
-	EntityOf_TrackingDomainUpsertOne  = "TrackingDomain"
-	EntityOf_TrackingDomainUpsertBulk = "TrackingDomain"
 )
 
 // The reads and the writes ent's methods for TrackingDomain start.
 const (
-	RoleOf_TrackingDomainClient_Create                = RoleStart
-	RoleOf_TrackingDomainClient_CreateBulk            = RoleStart
-	RoleOf_TrackingDomainClient_MapCreateBulk         = RoleStart
-	RoleOf_TrackingDomainClient_Update                = RoleStart
-	RoleOf_TrackingDomainClient_UpdateOne             = RoleStart
-	RoleOf_TrackingDomainClient_Delete                = RoleStart
-	RoleOf_TrackingDomainClient_Query                 = RoleRead
-	RoleOf_TrackingDomainClient_UpdateOneID           = RoleStart
-	RoleOf_TrackingDomainClient_DeleteOne             = RoleStart
-	RoleOf_TrackingDomainClient_DeleteOneID           = RoleStart
-	RoleOf_TrackingDomainClient_Get                   = RoleRead
-	RoleOf_TrackingDomainClient_GetX                  = RoleRead
-	RoleOf_TrackingDomainClient_QueryWorkspace        = RoleRead
-	RoleOf_TrackingDomain_QueryWorkspace              = RoleRead
-	RoleOf_TrackingDomainQuery_QueryWorkspace         = RoleRead
-	RoleOf_TrackingDomain_Update                      = RoleStart
-	RoleOf_TrackingDomainCreate_OnConflict            = RoleStart
-	RoleOf_TrackingDomainCreate_OnConflictColumns     = RoleStart
-	RoleOf_TrackingDomainCreateBulk_OnConflict        = RoleStart
-	RoleOf_TrackingDomainCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_TrackingDomainClient_Create         = RoleStart
+	RoleOf_TrackingDomainClient_CreateBulk     = RoleStart
+	RoleOf_TrackingDomainClient_MapCreateBulk  = RoleStart
+	RoleOf_TrackingDomainClient_Update         = RoleStart
+	RoleOf_TrackingDomainClient_UpdateOne      = RoleStart
+	RoleOf_TrackingDomainClient_Delete         = RoleStart
+	RoleOf_TrackingDomainClient_Query          = RoleRead
+	RoleOf_TrackingDomainClient_UpdateOneID    = RoleStart
+	RoleOf_TrackingDomainClient_DeleteOne      = RoleStart
+	RoleOf_TrackingDomainClient_DeleteOneID    = RoleStart
+	RoleOf_TrackingDomainClient_Get            = RoleRead
+	RoleOf_TrackingDomainClient_GetX           = RoleRead
+	RoleOf_TrackingDomainClient_QueryWorkspace = RoleRead
+	RoleOf_TrackingDomain_QueryWorkspace       = RoleRead
+	RoleOf_TrackingDomainQuery_QueryWorkspace  = RoleRead
+	RoleOf_TrackingDomain_Update               = RoleStart
 )
 
 // The types ent generates for TrackingHostChange.
@@ -6581,9 +6091,6 @@ const (
 	TypeOf_TrackingHostChangeUpdateOne    = TypeUpdate
 	TypeOf_TrackingHostChangeDelete       = TypeDelete
 	TypeOf_TrackingHostChangeDeleteOne    = TypeDelete
-	TypeOf_TrackingHostChangeUpsert       = TypeUpsert
-	TypeOf_TrackingHostChangeUpsertOne    = TypeUpsert
-	TypeOf_TrackingHostChangeUpsertBulk   = TypeUpsert
 	EntityOf_TrackingHostChanges          = "TrackingHostChange"
 	EntityOf_TrackingHostChange           = "TrackingHostChange"
 	EntityOf_TrackingHostChangeMutation   = "TrackingHostChange"
@@ -6597,30 +6104,23 @@ const (
 	EntityOf_TrackingHostChangeUpdateOne  = "TrackingHostChange"
 	EntityOf_TrackingHostChangeDelete     = "TrackingHostChange"
 	EntityOf_TrackingHostChangeDeleteOne  = "TrackingHostChange"
-	EntityOf_TrackingHostChangeUpsert     = "TrackingHostChange"
-	EntityOf_TrackingHostChangeUpsertOne  = "TrackingHostChange"
-	EntityOf_TrackingHostChangeUpsertBulk = "TrackingHostChange"
 )
 
 // The reads and the writes ent's methods for TrackingHostChange start.
 const (
-	RoleOf_TrackingHostChangeClient_Create                = RoleStart
-	RoleOf_TrackingHostChangeClient_CreateBulk            = RoleStart
-	RoleOf_TrackingHostChangeClient_MapCreateBulk         = RoleStart
-	RoleOf_TrackingHostChangeClient_Update                = RoleStart
-	RoleOf_TrackingHostChangeClient_UpdateOne             = RoleStart
-	RoleOf_TrackingHostChangeClient_Delete                = RoleStart
-	RoleOf_TrackingHostChangeClient_Query                 = RoleRead
-	RoleOf_TrackingHostChangeClient_UpdateOneID           = RoleStart
-	RoleOf_TrackingHostChangeClient_DeleteOne             = RoleStart
-	RoleOf_TrackingHostChangeClient_DeleteOneID           = RoleStart
-	RoleOf_TrackingHostChangeClient_Get                   = RoleRead
-	RoleOf_TrackingHostChangeClient_GetX                  = RoleRead
-	RoleOf_TrackingHostChange_Update                      = RoleStart
-	RoleOf_TrackingHostChangeCreate_OnConflict            = RoleStart
-	RoleOf_TrackingHostChangeCreate_OnConflictColumns     = RoleStart
-	RoleOf_TrackingHostChangeCreateBulk_OnConflict        = RoleStart
-	RoleOf_TrackingHostChangeCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_TrackingHostChangeClient_Create        = RoleStart
+	RoleOf_TrackingHostChangeClient_CreateBulk    = RoleStart
+	RoleOf_TrackingHostChangeClient_MapCreateBulk = RoleStart
+	RoleOf_TrackingHostChangeClient_Update        = RoleStart
+	RoleOf_TrackingHostChangeClient_UpdateOne     = RoleStart
+	RoleOf_TrackingHostChangeClient_Delete        = RoleStart
+	RoleOf_TrackingHostChangeClient_Query         = RoleRead
+	RoleOf_TrackingHostChangeClient_UpdateOneID   = RoleStart
+	RoleOf_TrackingHostChangeClient_DeleteOne     = RoleStart
+	RoleOf_TrackingHostChangeClient_DeleteOneID   = RoleStart
+	RoleOf_TrackingHostChangeClient_Get           = RoleRead
+	RoleOf_TrackingHostChangeClient_GetX          = RoleRead
+	RoleOf_TrackingHostChange_Update              = RoleStart
 )
 
 // The types ent generates for Unsubscribe.
@@ -6770,9 +6270,6 @@ const (
 	TypeOf_UserUpdateOne    = TypeUpdate
 	TypeOf_UserDelete       = TypeDelete
 	TypeOf_UserDeleteOne    = TypeDelete
-	TypeOf_UserUpsert       = TypeUpsert
-	TypeOf_UserUpsertOne    = TypeUpsert
-	TypeOf_UserUpsertBulk   = TypeUpsert
 	EntityOf_Users          = "User"
 	EntityOf_User           = "User"
 	EntityOf_UserMutation   = "User"
@@ -6786,9 +6283,6 @@ const (
 	EntityOf_UserUpdateOne  = "User"
 	EntityOf_UserDelete     = "User"
 	EntityOf_UserDeleteOne  = "User"
-	EntityOf_UserUpsert     = "User"
-	EntityOf_UserUpsertOne  = "User"
-	EntityOf_UserUpsertBulk = "User"
 )
 
 // The reads and the writes ent's methods for User start.
@@ -6836,10 +6330,6 @@ const (
 	RoleOf_User_QueryConsentRecords              = RoleRead
 	RoleOf_UserQuery_QueryConsentRecords         = RoleRead
 	RoleOf_User_Update                           = RoleStart
-	RoleOf_UserCreate_OnConflict                 = RoleStart
-	RoleOf_UserCreate_OnConflictColumns          = RoleStart
-	RoleOf_UserCreateBulk_OnConflict             = RoleStart
-	RoleOf_UserCreateBulk_OnConflictColumns      = RoleStart
 )
 
 // The types ent generates for UserIdentity.
@@ -6919,9 +6409,6 @@ const (
 	TypeOf_UserTombstoneUpdateOne    = TypeUpdate
 	TypeOf_UserTombstoneDelete       = TypeDelete
 	TypeOf_UserTombstoneDeleteOne    = TypeDelete
-	TypeOf_UserTombstoneUpsert       = TypeUpsert
-	TypeOf_UserTombstoneUpsertOne    = TypeUpsert
-	TypeOf_UserTombstoneUpsertBulk   = TypeUpsert
 	EntityOf_UserTombstones          = "UserTombstone"
 	EntityOf_UserTombstone           = "UserTombstone"
 	EntityOf_UserTombstoneMutation   = "UserTombstone"
@@ -6935,30 +6422,23 @@ const (
 	EntityOf_UserTombstoneUpdateOne  = "UserTombstone"
 	EntityOf_UserTombstoneDelete     = "UserTombstone"
 	EntityOf_UserTombstoneDeleteOne  = "UserTombstone"
-	EntityOf_UserTombstoneUpsert     = "UserTombstone"
-	EntityOf_UserTombstoneUpsertOne  = "UserTombstone"
-	EntityOf_UserTombstoneUpsertBulk = "UserTombstone"
 )
 
 // The reads and the writes ent's methods for UserTombstone start.
 const (
-	RoleOf_UserTombstoneClient_Create                = RoleStart
-	RoleOf_UserTombstoneClient_CreateBulk            = RoleStart
-	RoleOf_UserTombstoneClient_MapCreateBulk         = RoleStart
-	RoleOf_UserTombstoneClient_Update                = RoleStart
-	RoleOf_UserTombstoneClient_UpdateOne             = RoleStart
-	RoleOf_UserTombstoneClient_Delete                = RoleStart
-	RoleOf_UserTombstoneClient_Query                 = RoleRead
-	RoleOf_UserTombstoneClient_UpdateOneID           = RoleStart
-	RoleOf_UserTombstoneClient_DeleteOne             = RoleStart
-	RoleOf_UserTombstoneClient_DeleteOneID           = RoleStart
-	RoleOf_UserTombstoneClient_Get                   = RoleRead
-	RoleOf_UserTombstoneClient_GetX                  = RoleRead
-	RoleOf_UserTombstone_Update                      = RoleStart
-	RoleOf_UserTombstoneCreate_OnConflict            = RoleStart
-	RoleOf_UserTombstoneCreate_OnConflictColumns     = RoleStart
-	RoleOf_UserTombstoneCreateBulk_OnConflict        = RoleStart
-	RoleOf_UserTombstoneCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_UserTombstoneClient_Create        = RoleStart
+	RoleOf_UserTombstoneClient_CreateBulk    = RoleStart
+	RoleOf_UserTombstoneClient_MapCreateBulk = RoleStart
+	RoleOf_UserTombstoneClient_Update        = RoleStart
+	RoleOf_UserTombstoneClient_UpdateOne     = RoleStart
+	RoleOf_UserTombstoneClient_Delete        = RoleStart
+	RoleOf_UserTombstoneClient_Query         = RoleRead
+	RoleOf_UserTombstoneClient_UpdateOneID   = RoleStart
+	RoleOf_UserTombstoneClient_DeleteOne     = RoleStart
+	RoleOf_UserTombstoneClient_DeleteOneID   = RoleStart
+	RoleOf_UserTombstoneClient_Get           = RoleRead
+	RoleOf_UserTombstoneClient_GetX          = RoleRead
+	RoleOf_UserTombstone_Update              = RoleStart
 )
 
 // The types ent generates for Visitor.
@@ -7052,9 +6532,6 @@ const (
 	TypeOf_WebhookAttemptUpdateOne    = TypeUpdate
 	TypeOf_WebhookAttemptDelete       = TypeDelete
 	TypeOf_WebhookAttemptDeleteOne    = TypeDelete
-	TypeOf_WebhookAttemptUpsert       = TypeUpsert
-	TypeOf_WebhookAttemptUpsertOne    = TypeUpsert
-	TypeOf_WebhookAttemptUpsertBulk   = TypeUpsert
 	EntityOf_WebhookAttempts          = "WebhookAttempt"
 	EntityOf_WebhookAttempt           = "WebhookAttempt"
 	EntityOf_WebhookAttemptMutation   = "WebhookAttempt"
@@ -7068,36 +6545,29 @@ const (
 	EntityOf_WebhookAttemptUpdateOne  = "WebhookAttempt"
 	EntityOf_WebhookAttemptDelete     = "WebhookAttempt"
 	EntityOf_WebhookAttemptDeleteOne  = "WebhookAttempt"
-	EntityOf_WebhookAttemptUpsert     = "WebhookAttempt"
-	EntityOf_WebhookAttemptUpsertOne  = "WebhookAttempt"
-	EntityOf_WebhookAttemptUpsertBulk = "WebhookAttempt"
 )
 
 // The reads and the writes ent's methods for WebhookAttempt start.
 const (
-	RoleOf_WebhookAttemptClient_Create                = RoleStart
-	RoleOf_WebhookAttemptClient_CreateBulk            = RoleStart
-	RoleOf_WebhookAttemptClient_MapCreateBulk         = RoleStart
-	RoleOf_WebhookAttemptClient_Update                = RoleStart
-	RoleOf_WebhookAttemptClient_UpdateOne             = RoleStart
-	RoleOf_WebhookAttemptClient_Delete                = RoleStart
-	RoleOf_WebhookAttemptClient_Query                 = RoleRead
-	RoleOf_WebhookAttemptClient_UpdateOneID           = RoleStart
-	RoleOf_WebhookAttemptClient_DeleteOne             = RoleStart
-	RoleOf_WebhookAttemptClient_DeleteOneID           = RoleStart
-	RoleOf_WebhookAttemptClient_Get                   = RoleRead
-	RoleOf_WebhookAttemptClient_GetX                  = RoleRead
-	RoleOf_WebhookAttemptClient_QueryWorkspace        = RoleRead
-	RoleOf_WebhookAttempt_QueryWorkspace              = RoleRead
-	RoleOf_WebhookAttemptQuery_QueryWorkspace         = RoleRead
-	RoleOf_WebhookAttemptClient_QueryWebhookEndpoint  = RoleRead
-	RoleOf_WebhookAttempt_QueryWebhookEndpoint        = RoleRead
-	RoleOf_WebhookAttemptQuery_QueryWebhookEndpoint   = RoleRead
-	RoleOf_WebhookAttempt_Update                      = RoleStart
-	RoleOf_WebhookAttemptCreate_OnConflict            = RoleStart
-	RoleOf_WebhookAttemptCreate_OnConflictColumns     = RoleStart
-	RoleOf_WebhookAttemptCreateBulk_OnConflict        = RoleStart
-	RoleOf_WebhookAttemptCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_WebhookAttemptClient_Create               = RoleStart
+	RoleOf_WebhookAttemptClient_CreateBulk           = RoleStart
+	RoleOf_WebhookAttemptClient_MapCreateBulk        = RoleStart
+	RoleOf_WebhookAttemptClient_Update               = RoleStart
+	RoleOf_WebhookAttemptClient_UpdateOne            = RoleStart
+	RoleOf_WebhookAttemptClient_Delete               = RoleStart
+	RoleOf_WebhookAttemptClient_Query                = RoleRead
+	RoleOf_WebhookAttemptClient_UpdateOneID          = RoleStart
+	RoleOf_WebhookAttemptClient_DeleteOne            = RoleStart
+	RoleOf_WebhookAttemptClient_DeleteOneID          = RoleStart
+	RoleOf_WebhookAttemptClient_Get                  = RoleRead
+	RoleOf_WebhookAttemptClient_GetX                 = RoleRead
+	RoleOf_WebhookAttemptClient_QueryWorkspace       = RoleRead
+	RoleOf_WebhookAttempt_QueryWorkspace             = RoleRead
+	RoleOf_WebhookAttemptQuery_QueryWorkspace        = RoleRead
+	RoleOf_WebhookAttemptClient_QueryWebhookEndpoint = RoleRead
+	RoleOf_WebhookAttempt_QueryWebhookEndpoint       = RoleRead
+	RoleOf_WebhookAttemptQuery_QueryWebhookEndpoint  = RoleRead
+	RoleOf_WebhookAttempt_Update                     = RoleStart
 )
 
 // The types ent generates for WebhookEndpoint.
@@ -7117,9 +6587,6 @@ const (
 	TypeOf_WebhookEndpointUpdateOne    = TypeUpdate
 	TypeOf_WebhookEndpointDelete       = TypeDelete
 	TypeOf_WebhookEndpointDeleteOne    = TypeDelete
-	TypeOf_WebhookEndpointUpsert       = TypeUpsert
-	TypeOf_WebhookEndpointUpsertOne    = TypeUpsert
-	TypeOf_WebhookEndpointUpsertBulk   = TypeUpsert
 	EntityOf_WebhookEndpoints          = "WebhookEndpoint"
 	EntityOf_WebhookEndpoint           = "WebhookEndpoint"
 	EntityOf_WebhookEndpointMutation   = "WebhookEndpoint"
@@ -7133,39 +6600,32 @@ const (
 	EntityOf_WebhookEndpointUpdateOne  = "WebhookEndpoint"
 	EntityOf_WebhookEndpointDelete     = "WebhookEndpoint"
 	EntityOf_WebhookEndpointDeleteOne  = "WebhookEndpoint"
-	EntityOf_WebhookEndpointUpsert     = "WebhookEndpoint"
-	EntityOf_WebhookEndpointUpsertOne  = "WebhookEndpoint"
-	EntityOf_WebhookEndpointUpsertBulk = "WebhookEndpoint"
 )
 
 // The reads and the writes ent's methods for WebhookEndpoint start.
 const (
-	RoleOf_WebhookEndpointClient_Create                = RoleStart
-	RoleOf_WebhookEndpointClient_CreateBulk            = RoleStart
-	RoleOf_WebhookEndpointClient_MapCreateBulk         = RoleStart
-	RoleOf_WebhookEndpointClient_Update                = RoleStart
-	RoleOf_WebhookEndpointClient_UpdateOne             = RoleStart
-	RoleOf_WebhookEndpointClient_Delete                = RoleStart
-	RoleOf_WebhookEndpointClient_Query                 = RoleRead
-	RoleOf_WebhookEndpointClient_UpdateOneID           = RoleStart
-	RoleOf_WebhookEndpointClient_DeleteOne             = RoleStart
-	RoleOf_WebhookEndpointClient_DeleteOneID           = RoleStart
-	RoleOf_WebhookEndpointClient_Get                   = RoleRead
-	RoleOf_WebhookEndpointClient_GetX                  = RoleRead
-	RoleOf_WebhookEndpointClient_QueryWorkspace        = RoleRead
-	RoleOf_WebhookEndpoint_QueryWorkspace              = RoleRead
-	RoleOf_WebhookEndpointQuery_QueryWorkspace         = RoleRead
-	RoleOf_WebhookEndpointClient_QueryAttempts         = RoleRead
-	RoleOf_WebhookEndpoint_QueryAttempts               = RoleRead
-	RoleOf_WebhookEndpointQuery_QueryAttempts          = RoleRead
-	RoleOf_WebhookEndpointClient_QueryHealth           = RoleRead
-	RoleOf_WebhookEndpoint_QueryHealth                 = RoleRead
-	RoleOf_WebhookEndpointQuery_QueryHealth            = RoleRead
-	RoleOf_WebhookEndpoint_Update                      = RoleStart
-	RoleOf_WebhookEndpointCreate_OnConflict            = RoleStart
-	RoleOf_WebhookEndpointCreate_OnConflictColumns     = RoleStart
-	RoleOf_WebhookEndpointCreateBulk_OnConflict        = RoleStart
-	RoleOf_WebhookEndpointCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_WebhookEndpointClient_Create         = RoleStart
+	RoleOf_WebhookEndpointClient_CreateBulk     = RoleStart
+	RoleOf_WebhookEndpointClient_MapCreateBulk  = RoleStart
+	RoleOf_WebhookEndpointClient_Update         = RoleStart
+	RoleOf_WebhookEndpointClient_UpdateOne      = RoleStart
+	RoleOf_WebhookEndpointClient_Delete         = RoleStart
+	RoleOf_WebhookEndpointClient_Query          = RoleRead
+	RoleOf_WebhookEndpointClient_UpdateOneID    = RoleStart
+	RoleOf_WebhookEndpointClient_DeleteOne      = RoleStart
+	RoleOf_WebhookEndpointClient_DeleteOneID    = RoleStart
+	RoleOf_WebhookEndpointClient_Get            = RoleRead
+	RoleOf_WebhookEndpointClient_GetX           = RoleRead
+	RoleOf_WebhookEndpointClient_QueryWorkspace = RoleRead
+	RoleOf_WebhookEndpoint_QueryWorkspace       = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryWorkspace  = RoleRead
+	RoleOf_WebhookEndpointClient_QueryAttempts  = RoleRead
+	RoleOf_WebhookEndpoint_QueryAttempts        = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryAttempts   = RoleRead
+	RoleOf_WebhookEndpointClient_QueryHealth    = RoleRead
+	RoleOf_WebhookEndpoint_QueryHealth          = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryHealth     = RoleRead
+	RoleOf_WebhookEndpoint_Update               = RoleStart
 )
 
 // The types ent generates for WebhookEndpointHealth.
@@ -7185,9 +6645,6 @@ const (
 	TypeOf_WebhookEndpointHealthUpdateOne    = TypeUpdate
 	TypeOf_WebhookEndpointHealthDelete       = TypeDelete
 	TypeOf_WebhookEndpointHealthDeleteOne    = TypeDelete
-	TypeOf_WebhookEndpointHealthUpsert       = TypeUpsert
-	TypeOf_WebhookEndpointHealthUpsertOne    = TypeUpsert
-	TypeOf_WebhookEndpointHealthUpsertBulk   = TypeUpsert
 	EntityOf_WebhookEndpointHealths          = "WebhookEndpointHealth"
 	EntityOf_WebhookEndpointHealth           = "WebhookEndpointHealth"
 	EntityOf_WebhookEndpointHealthMutation   = "WebhookEndpointHealth"
@@ -7201,36 +6658,29 @@ const (
 	EntityOf_WebhookEndpointHealthUpdateOne  = "WebhookEndpointHealth"
 	EntityOf_WebhookEndpointHealthDelete     = "WebhookEndpointHealth"
 	EntityOf_WebhookEndpointHealthDeleteOne  = "WebhookEndpointHealth"
-	EntityOf_WebhookEndpointHealthUpsert     = "WebhookEndpointHealth"
-	EntityOf_WebhookEndpointHealthUpsertOne  = "WebhookEndpointHealth"
-	EntityOf_WebhookEndpointHealthUpsertBulk = "WebhookEndpointHealth"
 )
 
 // The reads and the writes ent's methods for WebhookEndpointHealth start.
 const (
-	RoleOf_WebhookEndpointHealthClient_Create                = RoleStart
-	RoleOf_WebhookEndpointHealthClient_CreateBulk            = RoleStart
-	RoleOf_WebhookEndpointHealthClient_MapCreateBulk         = RoleStart
-	RoleOf_WebhookEndpointHealthClient_Update                = RoleStart
-	RoleOf_WebhookEndpointHealthClient_UpdateOne             = RoleStart
-	RoleOf_WebhookEndpointHealthClient_Delete                = RoleStart
-	RoleOf_WebhookEndpointHealthClient_Query                 = RoleRead
-	RoleOf_WebhookEndpointHealthClient_UpdateOneID           = RoleStart
-	RoleOf_WebhookEndpointHealthClient_DeleteOne             = RoleStart
-	RoleOf_WebhookEndpointHealthClient_DeleteOneID           = RoleStart
-	RoleOf_WebhookEndpointHealthClient_Get                   = RoleRead
-	RoleOf_WebhookEndpointHealthClient_GetX                  = RoleRead
-	RoleOf_WebhookEndpointHealthClient_QueryWorkspace        = RoleRead
-	RoleOf_WebhookEndpointHealth_QueryWorkspace              = RoleRead
-	RoleOf_WebhookEndpointHealthQuery_QueryWorkspace         = RoleRead
-	RoleOf_WebhookEndpointHealthClient_QueryWebhookEndpoint  = RoleRead
-	RoleOf_WebhookEndpointHealth_QueryWebhookEndpoint        = RoleRead
-	RoleOf_WebhookEndpointHealthQuery_QueryWebhookEndpoint   = RoleRead
-	RoleOf_WebhookEndpointHealth_Update                      = RoleStart
-	RoleOf_WebhookEndpointHealthCreate_OnConflict            = RoleStart
-	RoleOf_WebhookEndpointHealthCreate_OnConflictColumns     = RoleStart
-	RoleOf_WebhookEndpointHealthCreateBulk_OnConflict        = RoleStart
-	RoleOf_WebhookEndpointHealthCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_WebhookEndpointHealthClient_Create               = RoleStart
+	RoleOf_WebhookEndpointHealthClient_CreateBulk           = RoleStart
+	RoleOf_WebhookEndpointHealthClient_MapCreateBulk        = RoleStart
+	RoleOf_WebhookEndpointHealthClient_Update               = RoleStart
+	RoleOf_WebhookEndpointHealthClient_UpdateOne            = RoleStart
+	RoleOf_WebhookEndpointHealthClient_Delete               = RoleStart
+	RoleOf_WebhookEndpointHealthClient_Query                = RoleRead
+	RoleOf_WebhookEndpointHealthClient_UpdateOneID          = RoleStart
+	RoleOf_WebhookEndpointHealthClient_DeleteOne            = RoleStart
+	RoleOf_WebhookEndpointHealthClient_DeleteOneID          = RoleStart
+	RoleOf_WebhookEndpointHealthClient_Get                  = RoleRead
+	RoleOf_WebhookEndpointHealthClient_GetX                 = RoleRead
+	RoleOf_WebhookEndpointHealthClient_QueryWorkspace       = RoleRead
+	RoleOf_WebhookEndpointHealth_QueryWorkspace             = RoleRead
+	RoleOf_WebhookEndpointHealthQuery_QueryWorkspace        = RoleRead
+	RoleOf_WebhookEndpointHealthClient_QueryWebhookEndpoint = RoleRead
+	RoleOf_WebhookEndpointHealth_QueryWebhookEndpoint       = RoleRead
+	RoleOf_WebhookEndpointHealthQuery_QueryWebhookEndpoint  = RoleRead
+	RoleOf_WebhookEndpointHealth_Update                     = RoleStart
 )
 
 // The types ent generates for Workspace.
@@ -7250,9 +6700,6 @@ const (
 	TypeOf_WorkspaceUpdateOne    = TypeUpdate
 	TypeOf_WorkspaceDelete       = TypeDelete
 	TypeOf_WorkspaceDeleteOne    = TypeDelete
-	TypeOf_WorkspaceUpsert       = TypeUpsert
-	TypeOf_WorkspaceUpsertOne    = TypeUpsert
-	TypeOf_WorkspaceUpsertBulk   = TypeUpsert
 	EntityOf_Workspaces          = "Workspace"
 	EntityOf_Workspace           = "Workspace"
 	EntityOf_WorkspaceMutation   = "Workspace"
@@ -7266,9 +6713,6 @@ const (
 	EntityOf_WorkspaceUpdateOne  = "Workspace"
 	EntityOf_WorkspaceDelete     = "Workspace"
 	EntityOf_WorkspaceDeleteOne  = "Workspace"
-	EntityOf_WorkspaceUpsert     = "Workspace"
-	EntityOf_WorkspaceUpsertOne  = "Workspace"
-	EntityOf_WorkspaceUpsertBulk = "Workspace"
 )
 
 // The reads and the writes ent's methods for Workspace start.
@@ -7529,10 +6973,6 @@ const (
 	RoleOf_Workspace_QueryStanding                             = RoleRead
 	RoleOf_WorkspaceQuery_QueryStanding                        = RoleRead
 	RoleOf_Workspace_Update                                    = RoleStart
-	RoleOf_WorkspaceCreate_OnConflict                          = RoleStart
-	RoleOf_WorkspaceCreate_OnConflictColumns                   = RoleStart
-	RoleOf_WorkspaceCreateBulk_OnConflict                      = RoleStart
-	RoleOf_WorkspaceCreateBulk_OnConflictColumns               = RoleStart
 )
 
 // The types ent generates for WorkspaceStanding.

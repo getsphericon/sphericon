@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
@@ -21,7 +20,6 @@ type EventJournalEntryCreate struct {
 	config
 	mutation *EventJournalEntryMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -224,7 +222,6 @@ func (_c *EventJournalEntryCreate) createSpec() (*EventJournalEntry, *sqlgraph.C
 		_node = &EventJournalEntry{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(eventjournalentry.Table, sqlgraph.NewFieldSpec(eventjournalentry.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -281,192 +278,11 @@ func (_c *EventJournalEntryCreate) createSpec() (*EventJournalEntry, *sqlgraph.C
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.EventJournalEntry.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.EventJournalEntryUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *EventJournalEntryCreate) OnConflict(opts ...sql.ConflictOption) *EventJournalEntryUpsertOne {
-	_c.conflict = opts
-	return &EventJournalEntryUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.EventJournalEntry.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *EventJournalEntryCreate) OnConflictColumns(columns ...string) *EventJournalEntryUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &EventJournalEntryUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// EventJournalEntryUpsertOne is the builder for "upsert"-ing
-	//  one EventJournalEntry node.
-	EventJournalEntryUpsertOne struct {
-		create *EventJournalEntryCreate
-	}
-
-	// EventJournalEntryUpsert is the "OnConflict" setter.
-	EventJournalEntryUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *EventJournalEntryUpsert) SetUpdatedAt(v time.Time) *EventJournalEntryUpsert {
-	u.Set(eventjournalentry.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *EventJournalEntryUpsert) UpdateUpdatedAt() *EventJournalEntryUpsert {
-	u.SetExcluded(eventjournalentry.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.EventJournalEntry.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(eventjournalentry.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *EventJournalEntryUpsertOne) UpdateNewValues() *EventJournalEntryUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(eventjournalentry.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(eventjournalentry.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.EventID(); exists {
-			s.SetIgnore(eventjournalentry.FieldEventID)
-		}
-		if _, exists := u.create.mutation.Name(); exists {
-			s.SetIgnore(eventjournalentry.FieldName)
-		}
-		if _, exists := u.create.mutation.Version(); exists {
-			s.SetIgnore(eventjournalentry.FieldVersion)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(eventjournalentry.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.OccurredAt(); exists {
-			s.SetIgnore(eventjournalentry.FieldOccurredAt)
-		}
-		if _, exists := u.create.mutation.RecordedAt(); exists {
-			s.SetIgnore(eventjournalentry.FieldRecordedAt)
-		}
-		if _, exists := u.create.mutation.Inputs(); exists {
-			s.SetIgnore(eventjournalentry.FieldInputs)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.EventJournalEntry.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *EventJournalEntryUpsertOne) Ignore() *EventJournalEntryUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *EventJournalEntryUpsertOne) DoNothing() *EventJournalEntryUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the EventJournalEntryCreate.OnConflict
-// documentation for more info.
-func (u *EventJournalEntryUpsertOne) Update(set func(*EventJournalEntryUpsert)) *EventJournalEntryUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&EventJournalEntryUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *EventJournalEntryUpsertOne) SetUpdatedAt(v time.Time) *EventJournalEntryUpsertOne {
-	return u.Update(func(s *EventJournalEntryUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *EventJournalEntryUpsertOne) UpdateUpdatedAt() *EventJournalEntryUpsertOne {
-	return u.Update(func(s *EventJournalEntryUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *EventJournalEntryUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for EventJournalEntryCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *EventJournalEntryUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *EventJournalEntryUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *EventJournalEntryUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // EventJournalEntryCreateBulk is the builder for creating many EventJournalEntry entities in bulk.
 type EventJournalEntryCreateBulk struct {
 	config
 	err      error
 	builders []*EventJournalEntryCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the EventJournalEntry entities in the database.
@@ -496,7 +312,6 @@ func (_c *EventJournalEntryCreateBulk) Save(ctx context.Context) ([]*EventJourna
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -547,158 +362,6 @@ func (_c *EventJournalEntryCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *EventJournalEntryCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.EventJournalEntry.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.EventJournalEntryUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *EventJournalEntryCreateBulk) OnConflict(opts ...sql.ConflictOption) *EventJournalEntryUpsertBulk {
-	_c.conflict = opts
-	return &EventJournalEntryUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.EventJournalEntry.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *EventJournalEntryCreateBulk) OnConflictColumns(columns ...string) *EventJournalEntryUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &EventJournalEntryUpsertBulk{
-		create: _c,
-	}
-}
-
-// EventJournalEntryUpsertBulk is the builder for "upsert"-ing
-// a bulk of EventJournalEntry nodes.
-type EventJournalEntryUpsertBulk struct {
-	create *EventJournalEntryCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.EventJournalEntry.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(eventjournalentry.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *EventJournalEntryUpsertBulk) UpdateNewValues() *EventJournalEntryUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(eventjournalentry.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(eventjournalentry.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.EventID(); exists {
-				s.SetIgnore(eventjournalentry.FieldEventID)
-			}
-			if _, exists := b.mutation.Name(); exists {
-				s.SetIgnore(eventjournalentry.FieldName)
-			}
-			if _, exists := b.mutation.Version(); exists {
-				s.SetIgnore(eventjournalentry.FieldVersion)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(eventjournalentry.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.OccurredAt(); exists {
-				s.SetIgnore(eventjournalentry.FieldOccurredAt)
-			}
-			if _, exists := b.mutation.RecordedAt(); exists {
-				s.SetIgnore(eventjournalentry.FieldRecordedAt)
-			}
-			if _, exists := b.mutation.Inputs(); exists {
-				s.SetIgnore(eventjournalentry.FieldInputs)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.EventJournalEntry.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *EventJournalEntryUpsertBulk) Ignore() *EventJournalEntryUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *EventJournalEntryUpsertBulk) DoNothing() *EventJournalEntryUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the EventJournalEntryCreateBulk.OnConflict
-// documentation for more info.
-func (u *EventJournalEntryUpsertBulk) Update(set func(*EventJournalEntryUpsert)) *EventJournalEntryUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&EventJournalEntryUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *EventJournalEntryUpsertBulk) SetUpdatedAt(v time.Time) *EventJournalEntryUpsertBulk {
-	return u.Update(func(s *EventJournalEntryUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *EventJournalEntryUpsertBulk) UpdateUpdatedAt() *EventJournalEntryUpsertBulk {
-	return u.Update(func(s *EventJournalEntryUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *EventJournalEntryUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the EventJournalEntryCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for EventJournalEntryCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *EventJournalEntryUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

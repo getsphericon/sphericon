@@ -20,6 +20,7 @@ type Tag struct {
 func (Tag) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "tags"},
+		entsql.WithUpsert(true),
 		Audited{Action: "tag", NameField: NameColumn},
 	}
 }

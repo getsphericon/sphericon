@@ -22,6 +22,7 @@ type EmailTemplateTransactionalUse struct {
 func (EmailTemplateTransactionalUse) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "email_template_transactional_uses"},
+		entsql.WithUpsert(true),
 	}
 }
 

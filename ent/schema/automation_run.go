@@ -29,7 +29,7 @@ type AutomationRun struct {
 }
 
 func (AutomationRun) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "automation_runs"}}
+	return []schema.Annotation{entsql.Annotation{Table: "automation_runs"}, entsql.WithUpsert(true)}
 }
 
 func (AutomationRun) Mixin() []ent.Mixin {

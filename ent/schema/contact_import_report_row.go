@@ -21,7 +21,7 @@ type ContactImportReportRow struct {
 }
 
 func (ContactImportReportRow) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "contact_import_report_rows"}}
+	return []schema.Annotation{entsql.Annotation{Table: "contact_import_report_rows"}, entsql.WithUpsert(true)}
 }
 
 func (ContactImportReportRow) Mixin() []ent.Mixin {

@@ -177,7 +177,8 @@ func (m AuthorMixin) Indexes() []ent.Index {
 
 // Annotations declare the marker of an author table: the object whose authors it keeps.
 func (m AuthorMixin) Annotations() []schema.Annotation {
-	return []schema.Annotation{AuthorsOf{Entity: m.object()}}
+	// The authorship of a write is recorded with an upsert (ent/template/scoped_author.tmpl).
+	return []schema.Annotation{AuthorsOf{Entity: m.object()}, entsql.WithUpsert(true)}
 }
 
 var camelBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])`)

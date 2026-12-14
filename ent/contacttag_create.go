@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -21,7 +20,6 @@ type ContactTagCreate struct {
 	config
 	mutation *ContactTagMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -131,7 +129,6 @@ func (_c *ContactTagCreate) createSpec() (*ContactTag, *sqlgraph.CreateSpec) {
 		_node = &ContactTag{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(contacttag.Table, nil)
 	)
-	_spec.OnConflict = _c.conflict
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -186,173 +183,11 @@ func (_c *ContactTagCreate) createSpec() (*ContactTag, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ContactTag.Create().
-//		SetWorkspaceID(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ContactTagUpsert) {
-//			SetWorkspaceID(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ContactTagCreate) OnConflict(opts ...sql.ConflictOption) *ContactTagUpsertOne {
-	_c.conflict = opts
-	return &ContactTagUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ContactTag.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ContactTagCreate) OnConflictColumns(columns ...string) *ContactTagUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ContactTagUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// ContactTagUpsertOne is the builder for "upsert"-ing
-	//  one ContactTag node.
-	ContactTagUpsertOne struct {
-		create *ContactTagCreate
-	}
-
-	// ContactTagUpsert is the "OnConflict" setter.
-	ContactTagUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetContactID sets the "contact_id" field.
-func (u *ContactTagUpsert) SetContactID(v int64) *ContactTagUpsert {
-	u.Set(contacttag.FieldContactID, v)
-	return u
-}
-
-// UpdateContactID sets the "contact_id" field to the value that was provided on create.
-func (u *ContactTagUpsert) UpdateContactID() *ContactTagUpsert {
-	u.SetExcluded(contacttag.FieldContactID)
-	return u
-}
-
-// SetTagID sets the "tag_id" field.
-func (u *ContactTagUpsert) SetTagID(v int64) *ContactTagUpsert {
-	u.Set(contacttag.FieldTagID, v)
-	return u
-}
-
-// UpdateTagID sets the "tag_id" field to the value that was provided on create.
-func (u *ContactTagUpsert) UpdateTagID() *ContactTagUpsert {
-	u.SetExcluded(contacttag.FieldTagID)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create.
-// Using this option is equivalent to using:
-//
-//	client.ContactTag.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//		).
-//		Exec(ctx)
-func (u *ContactTagUpsertOne) UpdateNewValues() *ContactTagUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(contacttag.FieldWorkspaceID)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ContactTag.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *ContactTagUpsertOne) Ignore() *ContactTagUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ContactTagUpsertOne) DoNothing() *ContactTagUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ContactTagCreate.OnConflict
-// documentation for more info.
-func (u *ContactTagUpsertOne) Update(set func(*ContactTagUpsert)) *ContactTagUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ContactTagUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetContactID sets the "contact_id" field.
-func (u *ContactTagUpsertOne) SetContactID(v int64) *ContactTagUpsertOne {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.SetContactID(v)
-	})
-}
-
-// UpdateContactID sets the "contact_id" field to the value that was provided on create.
-func (u *ContactTagUpsertOne) UpdateContactID() *ContactTagUpsertOne {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.UpdateContactID()
-	})
-}
-
-// SetTagID sets the "tag_id" field.
-func (u *ContactTagUpsertOne) SetTagID(v int64) *ContactTagUpsertOne {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.SetTagID(v)
-	})
-}
-
-// UpdateTagID sets the "tag_id" field to the value that was provided on create.
-func (u *ContactTagUpsertOne) UpdateTagID() *ContactTagUpsertOne {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.UpdateTagID()
-	})
-}
-
-// Exec executes the query.
-func (u *ContactTagUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ContactTagCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ContactTagUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
 // ContactTagCreateBulk is the builder for creating many ContactTag entities in bulk.
 type ContactTagCreateBulk struct {
 	config
 	err      error
 	builders []*ContactTagCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the ContactTag entities in the database.
@@ -381,7 +216,6 @@ func (_c *ContactTagCreateBulk) Save(ctx context.Context) ([]*ContactTag, error)
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -427,145 +261,6 @@ func (_c *ContactTagCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *ContactTagCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ContactTag.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ContactTagUpsert) {
-//			SetWorkspaceID(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ContactTagCreateBulk) OnConflict(opts ...sql.ConflictOption) *ContactTagUpsertBulk {
-	_c.conflict = opts
-	return &ContactTagUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ContactTag.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ContactTagCreateBulk) OnConflictColumns(columns ...string) *ContactTagUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ContactTagUpsertBulk{
-		create: _c,
-	}
-}
-
-// ContactTagUpsertBulk is the builder for "upsert"-ing
-// a bulk of ContactTag nodes.
-type ContactTagUpsertBulk struct {
-	create *ContactTagCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.ContactTag.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//		).
-//		Exec(ctx)
-func (u *ContactTagUpsertBulk) UpdateNewValues() *ContactTagUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(contacttag.FieldWorkspaceID)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ContactTag.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *ContactTagUpsertBulk) Ignore() *ContactTagUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ContactTagUpsertBulk) DoNothing() *ContactTagUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ContactTagCreateBulk.OnConflict
-// documentation for more info.
-func (u *ContactTagUpsertBulk) Update(set func(*ContactTagUpsert)) *ContactTagUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ContactTagUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetContactID sets the "contact_id" field.
-func (u *ContactTagUpsertBulk) SetContactID(v int64) *ContactTagUpsertBulk {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.SetContactID(v)
-	})
-}
-
-// UpdateContactID sets the "contact_id" field to the value that was provided on create.
-func (u *ContactTagUpsertBulk) UpdateContactID() *ContactTagUpsertBulk {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.UpdateContactID()
-	})
-}
-
-// SetTagID sets the "tag_id" field.
-func (u *ContactTagUpsertBulk) SetTagID(v int64) *ContactTagUpsertBulk {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.SetTagID(v)
-	})
-}
-
-// UpdateTagID sets the "tag_id" field to the value that was provided on create.
-func (u *ContactTagUpsertBulk) UpdateTagID() *ContactTagUpsertBulk {
-	return u.Update(func(s *ContactTagUpsert) {
-		s.UpdateTagID()
-	})
-}
-
-// Exec executes the query.
-func (u *ContactTagUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ContactTagCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ContactTagCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ContactTagUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

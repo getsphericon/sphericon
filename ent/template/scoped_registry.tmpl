@@ -8,6 +8,7 @@ taking WorkspaceMixin.
 
 import (
 	"context"
+	"errors"
 	"reflect"
 
 	{{- range $n := scopedNodes }}
@@ -25,6 +26,9 @@ type ScopedEntity struct {
 	Name string
 	// Wrapper is the type of its scoped wrapper (*<Name>Scoped), whose methods the kind decides.
 	Wrapper reflect.Type
+	// Upsert is whether its schema asks for the upsert builders (entsql.WithUpsert(true)): only
+	// then does Replant take ReplantUpsert.
+	Upsert bool
 	// UpdateBuilders are the types of every builder that updates the entity's rows: ent's raw
 	// bulk and by-id builders. A Workspace is write-once (ADR 0242), so none of them has a setter
 	// of the Workspace; the tests read them by reflection to hold it for an entity added later.
@@ -90,6 +94,9 @@ const (
 	EntityOf_ReplantVia   = ""
 )
 
+// errReplantNoUpsert is Replant's refusal of ReplantUpsert for an entity without the upsert builders.
+var errReplantNoUpsert = errors.New("ent: replant through an upsert of an entity without upsert builders")
+
 // ScopedEntities lists every Workspace-owned entity.
 func ScopedEntities() []*ScopedEntity {
 	return []*ScopedEntity{
@@ -99,6 +106,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind: Kinds["{{ $N }}"],
 			Name: "{{ $N }}",
 			Wrapper: reflect.TypeFor[*{{ $N }}Scoped](),
+			Upsert: {{ $n.UpsertEnabled }},
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*{{ $N }}Update](), reflect.TypeFor[*{{ $N }}UpdateOne](), reflect.TypeFor[*{{ $N }}ScopedUpdateOne]()},
 			AuditActions: []string{ {{- range $v := auditVerbs $n }}"{{ (auditOf $n).Action }}.{{ $v }}", {{ end -}} },
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
@@ -170,11 +178,15 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
+					{{- if $n.UpsertEnabled }}
 					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
 					if err := b.OnConflictColumns({{ $P }}.FieldID).Ignore().Exec(ctx); err != nil {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil
+					{{- else }}
+					return 0, errReplantNoUpsert
+					{{- end }}
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

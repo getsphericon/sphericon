@@ -14,7 +14,7 @@ import (
 type EventReceipt struct{ ent.Schema }
 
 func (EventReceipt) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "event_receipts"}}
+	return []schema.Annotation{entsql.Annotation{Table: "event_receipts"}, entsql.WithUpsert(true)}
 }
 
 func (EventReceipt) Mixin() []ent.Mixin { return []ent.Mixin{TimeMixin{}} }

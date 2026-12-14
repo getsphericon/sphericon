@@ -24,6 +24,7 @@ type KnownHost struct {
 func (KnownHost) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "known_hosts"},
+		entsql.WithUpsert(true),
 	}
 }
 

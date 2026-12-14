@@ -22,7 +22,7 @@ type SendingDomainEnvelope struct {
 }
 
 func (SendingDomainEnvelope) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "sending_domain_envelopes"}}
+	return []schema.Annotation{entsql.Annotation{Table: "sending_domain_envelopes"}, entsql.WithUpsert(true)}
 }
 
 func (SendingDomainEnvelope) Mixin() []ent.Mixin {

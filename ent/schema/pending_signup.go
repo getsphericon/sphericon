@@ -24,6 +24,7 @@ type PendingSignup struct {
 func (PendingSignup) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "pending_signups"},
+		entsql.WithUpsert(true),
 	}
 }
 

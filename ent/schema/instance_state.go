@@ -24,6 +24,7 @@ type InstanceState struct {
 func (InstanceState) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "instance_state"},
+		entsql.WithUpsert(true),
 	}
 }
 

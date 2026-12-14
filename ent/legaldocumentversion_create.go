@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
@@ -22,7 +21,6 @@ type LegalDocumentVersionCreate struct {
 	config
 	mutation *LegalDocumentVersionMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -221,7 +219,6 @@ func (_c *LegalDocumentVersionCreate) createSpec() (*LegalDocumentVersion, *sqlg
 		_node = &LegalDocumentVersion{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(legaldocumentversion.Table, sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -299,186 +296,11 @@ func (_c *LegalDocumentVersionCreate) createSpec() (*LegalDocumentVersion, *sqlg
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.LegalDocumentVersion.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.LegalDocumentVersionUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *LegalDocumentVersionCreate) OnConflict(opts ...sql.ConflictOption) *LegalDocumentVersionUpsertOne {
-	_c.conflict = opts
-	return &LegalDocumentVersionUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.LegalDocumentVersion.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *LegalDocumentVersionCreate) OnConflictColumns(columns ...string) *LegalDocumentVersionUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &LegalDocumentVersionUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// LegalDocumentVersionUpsertOne is the builder for "upsert"-ing
-	//  one LegalDocumentVersion node.
-	LegalDocumentVersionUpsertOne struct {
-		create *LegalDocumentVersionCreate
-	}
-
-	// LegalDocumentVersionUpsert is the "OnConflict" setter.
-	LegalDocumentVersionUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *LegalDocumentVersionUpsert) SetUpdatedAt(v time.Time) *LegalDocumentVersionUpsert {
-	u.Set(legaldocumentversion.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *LegalDocumentVersionUpsert) UpdateUpdatedAt() *LegalDocumentVersionUpsert {
-	u.SetExcluded(legaldocumentversion.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.LegalDocumentVersion.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(legaldocumentversion.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *LegalDocumentVersionUpsertOne) UpdateNewValues() *LegalDocumentVersionUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(legaldocumentversion.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(legaldocumentversion.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.ItemID(); exists {
-			s.SetIgnore(legaldocumentversion.FieldItemID)
-		}
-		if _, exists := u.create.mutation.Label(); exists {
-			s.SetIgnore(legaldocumentversion.FieldLabel)
-		}
-		if _, exists := u.create.mutation.Markdown(); exists {
-			s.SetIgnore(legaldocumentversion.FieldMarkdown)
-		}
-		if _, exists := u.create.mutation.PublishedAt(); exists {
-			s.SetIgnore(legaldocumentversion.FieldPublishedAt)
-		}
-		if _, exists := u.create.mutation.PublishedByID(); exists {
-			s.SetIgnore(legaldocumentversion.FieldPublishedByID)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.LegalDocumentVersion.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *LegalDocumentVersionUpsertOne) Ignore() *LegalDocumentVersionUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *LegalDocumentVersionUpsertOne) DoNothing() *LegalDocumentVersionUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the LegalDocumentVersionCreate.OnConflict
-// documentation for more info.
-func (u *LegalDocumentVersionUpsertOne) Update(set func(*LegalDocumentVersionUpsert)) *LegalDocumentVersionUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&LegalDocumentVersionUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *LegalDocumentVersionUpsertOne) SetUpdatedAt(v time.Time) *LegalDocumentVersionUpsertOne {
-	return u.Update(func(s *LegalDocumentVersionUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *LegalDocumentVersionUpsertOne) UpdateUpdatedAt() *LegalDocumentVersionUpsertOne {
-	return u.Update(func(s *LegalDocumentVersionUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *LegalDocumentVersionUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for LegalDocumentVersionCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *LegalDocumentVersionUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *LegalDocumentVersionUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *LegalDocumentVersionUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // LegalDocumentVersionCreateBulk is the builder for creating many LegalDocumentVersion entities in bulk.
 type LegalDocumentVersionCreateBulk struct {
 	config
 	err      error
 	builders []*LegalDocumentVersionCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the LegalDocumentVersion entities in the database.
@@ -508,7 +330,6 @@ func (_c *LegalDocumentVersionCreateBulk) Save(ctx context.Context) ([]*LegalDoc
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -559,152 +380,6 @@ func (_c *LegalDocumentVersionCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *LegalDocumentVersionCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.LegalDocumentVersion.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.LegalDocumentVersionUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *LegalDocumentVersionCreateBulk) OnConflict(opts ...sql.ConflictOption) *LegalDocumentVersionUpsertBulk {
-	_c.conflict = opts
-	return &LegalDocumentVersionUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.LegalDocumentVersion.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *LegalDocumentVersionCreateBulk) OnConflictColumns(columns ...string) *LegalDocumentVersionUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &LegalDocumentVersionUpsertBulk{
-		create: _c,
-	}
-}
-
-// LegalDocumentVersionUpsertBulk is the builder for "upsert"-ing
-// a bulk of LegalDocumentVersion nodes.
-type LegalDocumentVersionUpsertBulk struct {
-	create *LegalDocumentVersionCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.LegalDocumentVersion.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(legaldocumentversion.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *LegalDocumentVersionUpsertBulk) UpdateNewValues() *LegalDocumentVersionUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(legaldocumentversion.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(legaldocumentversion.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.ItemID(); exists {
-				s.SetIgnore(legaldocumentversion.FieldItemID)
-			}
-			if _, exists := b.mutation.Label(); exists {
-				s.SetIgnore(legaldocumentversion.FieldLabel)
-			}
-			if _, exists := b.mutation.Markdown(); exists {
-				s.SetIgnore(legaldocumentversion.FieldMarkdown)
-			}
-			if _, exists := b.mutation.PublishedAt(); exists {
-				s.SetIgnore(legaldocumentversion.FieldPublishedAt)
-			}
-			if _, exists := b.mutation.PublishedByID(); exists {
-				s.SetIgnore(legaldocumentversion.FieldPublishedByID)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.LegalDocumentVersion.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *LegalDocumentVersionUpsertBulk) Ignore() *LegalDocumentVersionUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *LegalDocumentVersionUpsertBulk) DoNothing() *LegalDocumentVersionUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the LegalDocumentVersionCreateBulk.OnConflict
-// documentation for more info.
-func (u *LegalDocumentVersionUpsertBulk) Update(set func(*LegalDocumentVersionUpsert)) *LegalDocumentVersionUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&LegalDocumentVersionUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *LegalDocumentVersionUpsertBulk) SetUpdatedAt(v time.Time) *LegalDocumentVersionUpsertBulk {
-	return u.Update(func(s *LegalDocumentVersionUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *LegalDocumentVersionUpsertBulk) UpdateUpdatedAt() *LegalDocumentVersionUpsertBulk {
-	return u.Update(func(s *LegalDocumentVersionUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *LegalDocumentVersionUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the LegalDocumentVersionCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for LegalDocumentVersionCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *LegalDocumentVersionUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

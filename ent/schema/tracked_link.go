@@ -24,7 +24,7 @@ type TrackedLink struct {
 }
 
 func (TrackedLink) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "tracked_links"}}
+	return []schema.Annotation{entsql.Annotation{Table: "tracked_links"}, entsql.WithUpsert(true)}
 }
 
 func (TrackedLink) Mixin() []ent.Mixin {

@@ -20,6 +20,7 @@ type SecondFactor struct {
 func (SecondFactor) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "second_factors"},
+		entsql.WithUpsert(true),
 	}
 }
 

@@ -22,6 +22,7 @@ type CustomField struct {
 func (CustomField) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "custom_fields"},
+		entsql.WithUpsert(true),
 		Audited{Action: "custom_field", NameField: NameColumn},
 	}
 }

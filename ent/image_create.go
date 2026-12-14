@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/image"
@@ -21,7 +20,6 @@ type ImageCreate struct {
 	config
 	mutation *ImageMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -216,7 +214,6 @@ func (_c *ImageCreate) createSpec() (*Image, *sqlgraph.CreateSpec) {
 		_node = &Image{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(image.Table, sqlgraph.NewFieldSpec(image.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -282,225 +279,11 @@ func (_c *ImageCreate) createSpec() (*Image, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.Image.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ImageUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ImageCreate) OnConflict(opts ...sql.ConflictOption) *ImageUpsertOne {
-	_c.conflict = opts
-	return &ImageUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.Image.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ImageCreate) OnConflictColumns(columns ...string) *ImageUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ImageUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// ImageUpsertOne is the builder for "upsert"-ing
-	//  one Image node.
-	ImageUpsertOne struct {
-		create *ImageCreate
-	}
-
-	// ImageUpsert is the "OnConflict" setter.
-	ImageUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ImageUpsert) SetUpdatedAt(v time.Time) *ImageUpsert {
-	u.Set(image.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ImageUpsert) UpdateUpdatedAt() *ImageUpsert {
-	u.SetExcluded(image.FieldUpdatedAt)
-	return u
-}
-
-// SetMembershipID sets the "membership_id" field.
-func (u *ImageUpsert) SetMembershipID(v int64) *ImageUpsert {
-	u.Set(image.FieldMembershipID, v)
-	return u
-}
-
-// UpdateMembershipID sets the "membership_id" field to the value that was provided on create.
-func (u *ImageUpsert) UpdateMembershipID() *ImageUpsert {
-	u.SetExcluded(image.FieldMembershipID)
-	return u
-}
-
-// ClearMembershipID clears the value of the "membership_id" field.
-func (u *ImageUpsert) ClearMembershipID() *ImageUpsert {
-	u.SetNull(image.FieldMembershipID)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.Image.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(image.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ImageUpsertOne) UpdateNewValues() *ImageUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(image.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(image.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(image.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.GetType(); exists {
-			s.SetIgnore(image.FieldType)
-		}
-		if _, exists := u.create.mutation.Size(); exists {
-			s.SetIgnore(image.FieldSize)
-		}
-		if _, exists := u.create.mutation.Key(); exists {
-			s.SetIgnore(image.FieldKey)
-		}
-		if _, exists := u.create.mutation.URL(); exists {
-			s.SetIgnore(image.FieldURL)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.Image.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *ImageUpsertOne) Ignore() *ImageUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ImageUpsertOne) DoNothing() *ImageUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ImageCreate.OnConflict
-// documentation for more info.
-func (u *ImageUpsertOne) Update(set func(*ImageUpsert)) *ImageUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ImageUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ImageUpsertOne) SetUpdatedAt(v time.Time) *ImageUpsertOne {
-	return u.Update(func(s *ImageUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ImageUpsertOne) UpdateUpdatedAt() *ImageUpsertOne {
-	return u.Update(func(s *ImageUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetMembershipID sets the "membership_id" field.
-func (u *ImageUpsertOne) SetMembershipID(v int64) *ImageUpsertOne {
-	return u.Update(func(s *ImageUpsert) {
-		s.SetMembershipID(v)
-	})
-}
-
-// UpdateMembershipID sets the "membership_id" field to the value that was provided on create.
-func (u *ImageUpsertOne) UpdateMembershipID() *ImageUpsertOne {
-	return u.Update(func(s *ImageUpsert) {
-		s.UpdateMembershipID()
-	})
-}
-
-// ClearMembershipID clears the value of the "membership_id" field.
-func (u *ImageUpsertOne) ClearMembershipID() *ImageUpsertOne {
-	return u.Update(func(s *ImageUpsert) {
-		s.ClearMembershipID()
-	})
-}
-
-// Exec executes the query.
-func (u *ImageUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ImageCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ImageUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *ImageUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *ImageUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // ImageCreateBulk is the builder for creating many Image entities in bulk.
 type ImageCreateBulk struct {
 	config
 	err      error
 	builders []*ImageCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the Image entities in the database.
@@ -530,7 +313,6 @@ func (_c *ImageCreateBulk) Save(ctx context.Context) ([]*Image, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -581,173 +363,6 @@ func (_c *ImageCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *ImageCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.Image.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ImageUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ImageCreateBulk) OnConflict(opts ...sql.ConflictOption) *ImageUpsertBulk {
-	_c.conflict = opts
-	return &ImageUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.Image.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ImageCreateBulk) OnConflictColumns(columns ...string) *ImageUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ImageUpsertBulk{
-		create: _c,
-	}
-}
-
-// ImageUpsertBulk is the builder for "upsert"-ing
-// a bulk of Image nodes.
-type ImageUpsertBulk struct {
-	create *ImageCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.Image.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(image.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ImageUpsertBulk) UpdateNewValues() *ImageUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(image.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(image.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(image.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.GetType(); exists {
-				s.SetIgnore(image.FieldType)
-			}
-			if _, exists := b.mutation.Size(); exists {
-				s.SetIgnore(image.FieldSize)
-			}
-			if _, exists := b.mutation.Key(); exists {
-				s.SetIgnore(image.FieldKey)
-			}
-			if _, exists := b.mutation.URL(); exists {
-				s.SetIgnore(image.FieldURL)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.Image.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *ImageUpsertBulk) Ignore() *ImageUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ImageUpsertBulk) DoNothing() *ImageUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ImageCreateBulk.OnConflict
-// documentation for more info.
-func (u *ImageUpsertBulk) Update(set func(*ImageUpsert)) *ImageUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ImageUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ImageUpsertBulk) SetUpdatedAt(v time.Time) *ImageUpsertBulk {
-	return u.Update(func(s *ImageUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ImageUpsertBulk) UpdateUpdatedAt() *ImageUpsertBulk {
-	return u.Update(func(s *ImageUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetMembershipID sets the "membership_id" field.
-func (u *ImageUpsertBulk) SetMembershipID(v int64) *ImageUpsertBulk {
-	return u.Update(func(s *ImageUpsert) {
-		s.SetMembershipID(v)
-	})
-}
-
-// UpdateMembershipID sets the "membership_id" field to the value that was provided on create.
-func (u *ImageUpsertBulk) UpdateMembershipID() *ImageUpsertBulk {
-	return u.Update(func(s *ImageUpsert) {
-		s.UpdateMembershipID()
-	})
-}
-
-// ClearMembershipID clears the value of the "membership_id" field.
-func (u *ImageUpsertBulk) ClearMembershipID() *ImageUpsertBulk {
-	return u.Update(func(s *ImageUpsert) {
-		s.ClearMembershipID()
-	})
-}
-
-// Exec executes the query.
-func (u *ImageUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ImageCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ImageCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ImageUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

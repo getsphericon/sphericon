@@ -21,6 +21,7 @@ type Order struct {
 func (Order) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "orders"},
+		entsql.WithUpsert(true),
 	}
 }
 
@@ -230,6 +231,7 @@ type HeldOrderEvent struct {
 func (HeldOrderEvent) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "held_order_events"},
+		entsql.WithUpsert(true),
 	}
 }
 

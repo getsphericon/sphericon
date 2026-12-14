@@ -24,6 +24,7 @@ type ApiToken struct {
 func (ApiToken) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "api_tokens"},
+		entsql.WithUpsert(true),
 		Audited{Action: "api_token", NameField: NameColumn},
 	}
 }

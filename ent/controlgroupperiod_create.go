@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
@@ -20,7 +19,6 @@ type ControlGroupPeriodCreate struct {
 	config
 	mutation *ControlGroupPeriodMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -201,7 +199,6 @@ func (_c *ControlGroupPeriodCreate) createSpec() (*ControlGroupPeriod, *sqlgraph
 		_node = &ControlGroupPeriod{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(controlgroupperiod.Table, sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -250,222 +247,11 @@ func (_c *ControlGroupPeriodCreate) createSpec() (*ControlGroupPeriod, *sqlgraph
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ControlGroupPeriod.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ControlGroupPeriodUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ControlGroupPeriodCreate) OnConflict(opts ...sql.ConflictOption) *ControlGroupPeriodUpsertOne {
-	_c.conflict = opts
-	return &ControlGroupPeriodUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ControlGroupPeriod.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ControlGroupPeriodCreate) OnConflictColumns(columns ...string) *ControlGroupPeriodUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ControlGroupPeriodUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// ControlGroupPeriodUpsertOne is the builder for "upsert"-ing
-	//  one ControlGroupPeriod node.
-	ControlGroupPeriodUpsertOne struct {
-		create *ControlGroupPeriodCreate
-	}
-
-	// ControlGroupPeriodUpsert is the "OnConflict" setter.
-	ControlGroupPeriodUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ControlGroupPeriodUpsert) SetUpdatedAt(v time.Time) *ControlGroupPeriodUpsert {
-	u.Set(controlgroupperiod.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsert) UpdateUpdatedAt() *ControlGroupPeriodUpsert {
-	u.SetExcluded(controlgroupperiod.FieldUpdatedAt)
-	return u
-}
-
-// SetEndedAt sets the "ended_at" field.
-func (u *ControlGroupPeriodUpsert) SetEndedAt(v time.Time) *ControlGroupPeriodUpsert {
-	u.Set(controlgroupperiod.FieldEndedAt, v)
-	return u
-}
-
-// UpdateEndedAt sets the "ended_at" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsert) UpdateEndedAt() *ControlGroupPeriodUpsert {
-	u.SetExcluded(controlgroupperiod.FieldEndedAt)
-	return u
-}
-
-// ClearEndedAt clears the value of the "ended_at" field.
-func (u *ControlGroupPeriodUpsert) ClearEndedAt() *ControlGroupPeriodUpsert {
-	u.SetNull(controlgroupperiod.FieldEndedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.ControlGroupPeriod.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(controlgroupperiod.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ControlGroupPeriodUpsertOne) UpdateNewValues() *ControlGroupPeriodUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(controlgroupperiod.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(controlgroupperiod.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(controlgroupperiod.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.Salt(); exists {
-			s.SetIgnore(controlgroupperiod.FieldSalt)
-		}
-		if _, exists := u.create.mutation.Share(); exists {
-			s.SetIgnore(controlgroupperiod.FieldShare)
-		}
-		if _, exists := u.create.mutation.StartedAt(); exists {
-			s.SetIgnore(controlgroupperiod.FieldStartedAt)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ControlGroupPeriod.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *ControlGroupPeriodUpsertOne) Ignore() *ControlGroupPeriodUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ControlGroupPeriodUpsertOne) DoNothing() *ControlGroupPeriodUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ControlGroupPeriodCreate.OnConflict
-// documentation for more info.
-func (u *ControlGroupPeriodUpsertOne) Update(set func(*ControlGroupPeriodUpsert)) *ControlGroupPeriodUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ControlGroupPeriodUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ControlGroupPeriodUpsertOne) SetUpdatedAt(v time.Time) *ControlGroupPeriodUpsertOne {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsertOne) UpdateUpdatedAt() *ControlGroupPeriodUpsertOne {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetEndedAt sets the "ended_at" field.
-func (u *ControlGroupPeriodUpsertOne) SetEndedAt(v time.Time) *ControlGroupPeriodUpsertOne {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.SetEndedAt(v)
-	})
-}
-
-// UpdateEndedAt sets the "ended_at" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsertOne) UpdateEndedAt() *ControlGroupPeriodUpsertOne {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.UpdateEndedAt()
-	})
-}
-
-// ClearEndedAt clears the value of the "ended_at" field.
-func (u *ControlGroupPeriodUpsertOne) ClearEndedAt() *ControlGroupPeriodUpsertOne {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.ClearEndedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *ControlGroupPeriodUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ControlGroupPeriodCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ControlGroupPeriodUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *ControlGroupPeriodUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *ControlGroupPeriodUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // ControlGroupPeriodCreateBulk is the builder for creating many ControlGroupPeriod entities in bulk.
 type ControlGroupPeriodCreateBulk struct {
 	config
 	err      error
 	builders []*ControlGroupPeriodCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the ControlGroupPeriod entities in the database.
@@ -495,7 +281,6 @@ func (_c *ControlGroupPeriodCreateBulk) Save(ctx context.Context) ([]*ControlGro
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -546,170 +331,6 @@ func (_c *ControlGroupPeriodCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *ControlGroupPeriodCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ControlGroupPeriod.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ControlGroupPeriodUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ControlGroupPeriodCreateBulk) OnConflict(opts ...sql.ConflictOption) *ControlGroupPeriodUpsertBulk {
-	_c.conflict = opts
-	return &ControlGroupPeriodUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ControlGroupPeriod.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ControlGroupPeriodCreateBulk) OnConflictColumns(columns ...string) *ControlGroupPeriodUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ControlGroupPeriodUpsertBulk{
-		create: _c,
-	}
-}
-
-// ControlGroupPeriodUpsertBulk is the builder for "upsert"-ing
-// a bulk of ControlGroupPeriod nodes.
-type ControlGroupPeriodUpsertBulk struct {
-	create *ControlGroupPeriodCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.ControlGroupPeriod.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(controlgroupperiod.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ControlGroupPeriodUpsertBulk) UpdateNewValues() *ControlGroupPeriodUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(controlgroupperiod.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(controlgroupperiod.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(controlgroupperiod.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.Salt(); exists {
-				s.SetIgnore(controlgroupperiod.FieldSalt)
-			}
-			if _, exists := b.mutation.Share(); exists {
-				s.SetIgnore(controlgroupperiod.FieldShare)
-			}
-			if _, exists := b.mutation.StartedAt(); exists {
-				s.SetIgnore(controlgroupperiod.FieldStartedAt)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ControlGroupPeriod.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *ControlGroupPeriodUpsertBulk) Ignore() *ControlGroupPeriodUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ControlGroupPeriodUpsertBulk) DoNothing() *ControlGroupPeriodUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ControlGroupPeriodCreateBulk.OnConflict
-// documentation for more info.
-func (u *ControlGroupPeriodUpsertBulk) Update(set func(*ControlGroupPeriodUpsert)) *ControlGroupPeriodUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ControlGroupPeriodUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ControlGroupPeriodUpsertBulk) SetUpdatedAt(v time.Time) *ControlGroupPeriodUpsertBulk {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsertBulk) UpdateUpdatedAt() *ControlGroupPeriodUpsertBulk {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetEndedAt sets the "ended_at" field.
-func (u *ControlGroupPeriodUpsertBulk) SetEndedAt(v time.Time) *ControlGroupPeriodUpsertBulk {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.SetEndedAt(v)
-	})
-}
-
-// UpdateEndedAt sets the "ended_at" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsertBulk) UpdateEndedAt() *ControlGroupPeriodUpsertBulk {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.UpdateEndedAt()
-	})
-}
-
-// ClearEndedAt clears the value of the "ended_at" field.
-func (u *ControlGroupPeriodUpsertBulk) ClearEndedAt() *ControlGroupPeriodUpsertBulk {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.ClearEndedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *ControlGroupPeriodUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ControlGroupPeriodCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ControlGroupPeriodCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ControlGroupPeriodUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

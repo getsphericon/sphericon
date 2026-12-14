@@ -22,6 +22,7 @@ type UserIdentity struct {
 func (UserIdentity) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "user_identities"},
+		entsql.WithUpsert(true),
 	}
 }
 

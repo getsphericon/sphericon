@@ -18,6 +18,7 @@ type OAuthClient struct {
 func (OAuthClient) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "oauth_clients"},
+		entsql.WithUpsert(true),
 	}
 }
 

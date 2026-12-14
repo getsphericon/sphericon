@@ -307,6 +307,7 @@ tool (
 	golang.org/x/vuln/cmd/govulncheck
 )
 
-// The sphericon branch of getsphericon/ent: ent's master with ent/ent#4548 (entsql.IndexNullsNotDistinct)
-// and ent/ent#4549 (Tx.Underlying) cherry-picked. It goes once an ent release carries both.
-replace entgo.io/ent => github.com/getsphericon/ent v0.14.7-0.20261213002057-d17080cf67f8
+// The sphericon branch of getsphericon/ent: ent's master with ent/ent#4548 (entsql.IndexNullsNotDistinct),
+// ent/ent#4549 (Tx.Underlying) and ent/ent#4551 (entsql.WithUpsert) cherry-picked. It goes once an ent
+// release carries all three.
+replace entgo.io/ent => github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c

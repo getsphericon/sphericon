@@ -36,12 +36,14 @@ const (
 	ClearsState_{{ $n.Name }}{{ $b }}_Clear{{ $f.StructField }} = "{{ $f.StructField }}"
 				{{- end }}
 			{{- end }}
+			{{- if $n.UpsertEnabled }}
 			{{- range $b := list "Upsert" "UpsertOne" "UpsertBulk" }}
 	SetsState_{{ $n.Name }}{{ $b }}_Set{{ $f.StructField }} = "{{ $f.StructField }}"
 	SetsState_{{ $n.Name }}{{ $b }}_Update{{ $f.StructField }} = "{{ $f.StructField }}"
 				{{- if $f.Optional }}
 	ClearsState_{{ $n.Name }}{{ $b }}_Clear{{ $f.StructField }} = "{{ $f.StructField }}"
 				{{- end }}
+			{{- end }}
 			{{- end }}
 		{{- end }}
 	{{- end }}

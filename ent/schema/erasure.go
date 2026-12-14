@@ -23,6 +23,7 @@ type Erasure struct {
 func (Erasure) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "erasures"},
+		entsql.WithUpsert(true),
 	}
 }
 

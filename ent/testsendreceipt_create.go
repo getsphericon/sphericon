@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -21,7 +20,6 @@ type TestSendReceiptCreate struct {
 	config
 	mutation *TestSendReceiptMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -206,7 +204,6 @@ func (_c *TestSendReceiptCreate) createSpec() (*TestSendReceipt, *sqlgraph.Creat
 		_node = &TestSendReceipt{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(testsendreceipt.Table, sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -264,219 +261,11 @@ func (_c *TestSendReceiptCreate) createSpec() (*TestSendReceipt, *sqlgraph.Creat
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.TestSendReceipt.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.TestSendReceiptUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *TestSendReceiptCreate) OnConflict(opts ...sql.ConflictOption) *TestSendReceiptUpsertOne {
-	_c.conflict = opts
-	return &TestSendReceiptUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.TestSendReceipt.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *TestSendReceiptCreate) OnConflictColumns(columns ...string) *TestSendReceiptUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &TestSendReceiptUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// TestSendReceiptUpsertOne is the builder for "upsert"-ing
-	//  one TestSendReceipt node.
-	TestSendReceiptUpsertOne struct {
-		create *TestSendReceiptCreate
-	}
-
-	// TestSendReceiptUpsert is the "OnConflict" setter.
-	TestSendReceiptUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *TestSendReceiptUpsert) SetUpdatedAt(v time.Time) *TestSendReceiptUpsert {
-	u.Set(testsendreceipt.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *TestSendReceiptUpsert) UpdateUpdatedAt() *TestSendReceiptUpsert {
-	u.SetExcluded(testsendreceipt.FieldUpdatedAt)
-	return u
-}
-
-// SetProviderIDDigest sets the "provider_id_digest" field.
-func (u *TestSendReceiptUpsert) SetProviderIDDigest(v string) *TestSendReceiptUpsert {
-	u.Set(testsendreceipt.FieldProviderIDDigest, v)
-	return u
-}
-
-// UpdateProviderIDDigest sets the "provider_id_digest" field to the value that was provided on create.
-func (u *TestSendReceiptUpsert) UpdateProviderIDDigest() *TestSendReceiptUpsert {
-	u.SetExcluded(testsendreceipt.FieldProviderIDDigest)
-	return u
-}
-
-// ClearProviderIDDigest clears the value of the "provider_id_digest" field.
-func (u *TestSendReceiptUpsert) ClearProviderIDDigest() *TestSendReceiptUpsert {
-	u.SetNull(testsendreceipt.FieldProviderIDDigest)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.TestSendReceipt.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(testsendreceipt.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *TestSendReceiptUpsertOne) UpdateNewValues() *TestSendReceiptUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(testsendreceipt.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(testsendreceipt.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(testsendreceipt.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.IntegrationID(); exists {
-			s.SetIgnore(testsendreceipt.FieldIntegrationID)
-		}
-		if _, exists := u.create.mutation.DestinationDigest(); exists {
-			s.SetIgnore(testsendreceipt.FieldDestinationDigest)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.TestSendReceipt.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *TestSendReceiptUpsertOne) Ignore() *TestSendReceiptUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *TestSendReceiptUpsertOne) DoNothing() *TestSendReceiptUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the TestSendReceiptCreate.OnConflict
-// documentation for more info.
-func (u *TestSendReceiptUpsertOne) Update(set func(*TestSendReceiptUpsert)) *TestSendReceiptUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&TestSendReceiptUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *TestSendReceiptUpsertOne) SetUpdatedAt(v time.Time) *TestSendReceiptUpsertOne {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *TestSendReceiptUpsertOne) UpdateUpdatedAt() *TestSendReceiptUpsertOne {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetProviderIDDigest sets the "provider_id_digest" field.
-func (u *TestSendReceiptUpsertOne) SetProviderIDDigest(v string) *TestSendReceiptUpsertOne {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.SetProviderIDDigest(v)
-	})
-}
-
-// UpdateProviderIDDigest sets the "provider_id_digest" field to the value that was provided on create.
-func (u *TestSendReceiptUpsertOne) UpdateProviderIDDigest() *TestSendReceiptUpsertOne {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.UpdateProviderIDDigest()
-	})
-}
-
-// ClearProviderIDDigest clears the value of the "provider_id_digest" field.
-func (u *TestSendReceiptUpsertOne) ClearProviderIDDigest() *TestSendReceiptUpsertOne {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.ClearProviderIDDigest()
-	})
-}
-
-// Exec executes the query.
-func (u *TestSendReceiptUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for TestSendReceiptCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *TestSendReceiptUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *TestSendReceiptUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *TestSendReceiptUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // TestSendReceiptCreateBulk is the builder for creating many TestSendReceipt entities in bulk.
 type TestSendReceiptCreateBulk struct {
 	config
 	err      error
 	builders []*TestSendReceiptCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the TestSendReceipt entities in the database.
@@ -506,7 +295,6 @@ func (_c *TestSendReceiptCreateBulk) Save(ctx context.Context) ([]*TestSendRecei
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -557,167 +345,6 @@ func (_c *TestSendReceiptCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *TestSendReceiptCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.TestSendReceipt.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.TestSendReceiptUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *TestSendReceiptCreateBulk) OnConflict(opts ...sql.ConflictOption) *TestSendReceiptUpsertBulk {
-	_c.conflict = opts
-	return &TestSendReceiptUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.TestSendReceipt.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *TestSendReceiptCreateBulk) OnConflictColumns(columns ...string) *TestSendReceiptUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &TestSendReceiptUpsertBulk{
-		create: _c,
-	}
-}
-
-// TestSendReceiptUpsertBulk is the builder for "upsert"-ing
-// a bulk of TestSendReceipt nodes.
-type TestSendReceiptUpsertBulk struct {
-	create *TestSendReceiptCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.TestSendReceipt.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(testsendreceipt.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *TestSendReceiptUpsertBulk) UpdateNewValues() *TestSendReceiptUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(testsendreceipt.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(testsendreceipt.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(testsendreceipt.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.IntegrationID(); exists {
-				s.SetIgnore(testsendreceipt.FieldIntegrationID)
-			}
-			if _, exists := b.mutation.DestinationDigest(); exists {
-				s.SetIgnore(testsendreceipt.FieldDestinationDigest)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.TestSendReceipt.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *TestSendReceiptUpsertBulk) Ignore() *TestSendReceiptUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *TestSendReceiptUpsertBulk) DoNothing() *TestSendReceiptUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the TestSendReceiptCreateBulk.OnConflict
-// documentation for more info.
-func (u *TestSendReceiptUpsertBulk) Update(set func(*TestSendReceiptUpsert)) *TestSendReceiptUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&TestSendReceiptUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *TestSendReceiptUpsertBulk) SetUpdatedAt(v time.Time) *TestSendReceiptUpsertBulk {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *TestSendReceiptUpsertBulk) UpdateUpdatedAt() *TestSendReceiptUpsertBulk {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetProviderIDDigest sets the "provider_id_digest" field.
-func (u *TestSendReceiptUpsertBulk) SetProviderIDDigest(v string) *TestSendReceiptUpsertBulk {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.SetProviderIDDigest(v)
-	})
-}
-
-// UpdateProviderIDDigest sets the "provider_id_digest" field to the value that was provided on create.
-func (u *TestSendReceiptUpsertBulk) UpdateProviderIDDigest() *TestSendReceiptUpsertBulk {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.UpdateProviderIDDigest()
-	})
-}
-
-// ClearProviderIDDigest clears the value of the "provider_id_digest" field.
-func (u *TestSendReceiptUpsertBulk) ClearProviderIDDigest() *TestSendReceiptUpsertBulk {
-	return u.Update(func(s *TestSendReceiptUpsert) {
-		s.ClearProviderIDDigest()
-	})
-}
-
-// Exec executes the query.
-func (u *TestSendReceiptUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the TestSendReceiptCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for TestSendReceiptCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *TestSendReceiptUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
