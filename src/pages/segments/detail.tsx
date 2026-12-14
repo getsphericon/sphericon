@@ -1,6 +1,6 @@
 import { Button, EmptyState, Menu, Stack, Text, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconArchive, IconArchiveOff, IconDownload } from '@tabler/icons-react'
+import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { startTransition } from 'react'
@@ -31,7 +31,6 @@ import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { conditionText } from './conditionText.ts'
@@ -187,17 +186,11 @@ function SegmentContacts({
       }}
       searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
       switches={<Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>}
-      rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
       getRowId={(record) => record.id}
       emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
       tableActions={
         onExport && (
-          <TableToolbarAction
-            label={t(($) => $.contactCsvExport.action)}
-            icon={<IconDownload size={16} />}
-            onClick={onExport}
-            size="grid-toolbar"
-          />
+          <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={onExport} />
         )
       }
       columns={[

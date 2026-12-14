@@ -44,7 +44,7 @@ func lacunaTracking(t *testing.T, env *testhelper.TestEnv, channel externalapi.E
 func trackingIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, channel externalapi.EngagementTrackingChannel, destination string, state externalapi.EngagementTrackingState) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
-	// test writes: the Destination's observation of tracking through /api is the operation under test in every caller: a refusal made before a send keeps that message's links as written, and one made after it must stop the message's click recording
+	// test writes: the Destination's observation of tracking through /api is the operation under test in every caller: each asserts what it does after the messages were sent (a refusal stops the message's click recording and withdraws its tracking) or the reach-back job or Event it queues, which an Erasure must leave no trace of
 	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{Channel: channel, Destination: destination, State: state}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 }

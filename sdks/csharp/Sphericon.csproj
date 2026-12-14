@@ -7,7 +7,11 @@
     <Version>0.1.0</Version>
     <Description>Client for the Sphericon external API</Description>
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Kiota.Bundle" Version="2.2.0" />
   </ItemGroup>

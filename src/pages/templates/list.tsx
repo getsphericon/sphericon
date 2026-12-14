@@ -60,7 +60,6 @@ export function TemplatesListPage() {
             </ButtonLink>
           ),
         }}
-        rowClick={{ link: templateEditor }}
         columns={[
           {
             accessorKey: 'name',
@@ -88,7 +87,6 @@ export function TemplatesListPage() {
                 </MenuItemLink>
                 <Menu.Item
                   leftSection={<IconTrash size={16} />}
-                  color="red"
                   onClick={() => deleteTemplate(record.id)}
                 >
                   {t(($) => $.actions.delete)}

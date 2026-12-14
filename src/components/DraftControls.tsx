@@ -116,7 +116,6 @@ export function DraftActions({
       title: t(($) => $.draft.revertTitle),
       description: t(($) => $.draft.revertDescription),
       confirmLabel: t(($) => $.draft.revert),
-      destructive: true,
       onConfirm: onRevert,
     })
   return (

@@ -8,6 +8,7 @@ import { Route as credentialsRoute } from '../routes/workspaces/$workspaceId/set
 import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/route.tsx'
 import { Route as smsRoute } from '../routes/workspaces/$workspaceId/settings/sms.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
+import { Route as trackingIdentityRoute } from '../routes/workspaces/$workspaceId/settings/tracking/identity.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../test/payloads.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -60,7 +61,6 @@ test('a direct channel link expands Channels and keeps other settings at the top
     ['SMS', '/workspaces/1/settings/sms'],
     ['Telegram', '/workspaces/1/settings/telegram'],
     ['Domains', '/workspaces/1/settings/domains'],
-    ['Tracking', '/workspaces/1/settings/tracking'],
     ['AI agents', '/workspaces/1/settings/ai-agents'],
     ['API access', '/workspaces/1/settings/api-keys'],
     ['Webhooks', '/workspaces/1/settings/webhooks'],
@@ -109,6 +109,29 @@ test('a direct link to provider credentials opens Channels', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Channels', exact: true }))
     .toHaveAttribute('aria-expanded', 'true')
+})
+
+test('a direct link to a tracking page opens Tracking and marks only that page', async () => {
+  const { screen } = await renderWithRouter(
+    <SettingsNavbar workspaceId="1" />,
+    routeMount(trackingIdentityRoute, { workspaceId: '1' }),
+  )
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Tracking', exact: true }))
+    .toHaveAttribute('aria-expanded', 'true')
+  await expect
+    .element(screen.getByRole('link', { name: 'Identity', exact: true }))
+    .toHaveAttribute('aria-current', 'page')
+  await expect
+    .element(screen.getByRole('link', { name: 'Site tracker', exact: true }))
+    .not.toHaveAttribute('aria-current')
+  await expect
+    .element(screen.getByRole('link', { name: 'Event sources', exact: true }))
+    .toHaveAttribute('href', '/workspaces/1/settings/tracking/sources')
+  await expect
+    .element(screen.getByRole('button', { name: 'Channels', exact: true }))
+    .toHaveAttribute('aria-expanded', 'false')
 })
 
 test('General is not current on a page under settings', async () => {

@@ -12,12 +12,8 @@ import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
-import { DOCS_URL, REPOSITORY_DOCS_URL } from '../../../utils/docs.ts'
-import { can } from '../../../utils/permissions.ts'
-import { EventSourcesSection } from './EventSourcesSection.tsx'
-import { IdentitySecretSection } from './IdentitySecretSection.tsx'
-import { LinkIdentitySection } from './LinkIdentitySection.tsx'
+import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/index.tsx'
+import { DOCS_URL } from '../../../utils/docs.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // InstallStatus polls the events feed and tells the user whether their tracker
@@ -121,43 +117,6 @@ function TrackingSection({
   )
 }
 
-function SendEvents() {
-  const { t } = useTranslation()
-  const serverGuide = `${REPOSITORY_DOCS_URL}/sdks/README.md`
-  const links = [
-    { href: `${DOCS_URL}/guide/tracking`, label: t(($) => $.settings.sendEventsGuideLink) },
-    { href: `${DOCS_URL}/sdk/analytics/`, label: t(($) => $.settings.browserSdkLink) },
-    {
-      href: `${REPOSITORY_DOCS_URL}/packages/node/README.md`,
-      label: t(($) => $.settings.nodeSdkLink),
-    },
-    { href: `${serverGuide}#go`, label: 'Go' },
-    { href: `${serverGuide}#java`, label: 'Java' },
-    { href: `${serverGuide}#c`, label: 'C#' },
-    { href: `${serverGuide}#python`, label: 'Python' },
-    { href: `${serverGuide}#php`, label: 'PHP' },
-    { href: `${serverGuide}#ruby`, label: 'Ruby' },
-  ]
-
-  return (
-    <Box>
-      <Title order={4} mb="xs">
-        {t(($) => $.settings.sendEventsTitle)}
-      </Title>
-      <Text variant="description" c="dimmed" size="sm" mb="sm">
-        {t(($) => $.settings.sendEventsDescription)}
-      </Text>
-      <Stack gap="xs">
-        {links.map((link) => (
-          <Anchor key={link.href} href={link.href} target="_blank" rel="noreferrer" size="sm">
-            {link.label}
-          </Anchor>
-        ))}
-      </Stack>
-    </Box>
-  )
-}
-
 // TrackerSetup builds the snippet and the test command on the host the Workspace's tracking is
 // served on (ADR 0071): its current Tracking domain while that serves, the Instance's tracker origin
 // otherwise (and while the list loads or fails, or when the Instance offers no Tracking domains). The
@@ -181,9 +140,6 @@ function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
         workspaceId={workspace.id}
       />
       <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
-      {can(workspace, 'tokens:manage') && <IdentitySecretSection workspaceId={workspace.id} />}
-      {can(workspace, 'event_sources:manage') && <EventSourcesSection workspaceId={workspace.id} />}
-      <LinkIdentitySection workspace={workspace} />
       {workspace.trackingTarget ? (
         <Text size="sm" c="dimmed">
           <Trans
@@ -197,7 +153,9 @@ function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
           />
         </Text>
       ) : null}
-      <SendEvents />
+      <Anchor href={`${DOCS_URL}/guide/tracking`} target="_blank" rel="noreferrer" size="sm">
+        {t(($) => $.settings.sendEventsGuideLink)}
+      </Anchor>
     </Stack>
   )
 }
@@ -207,7 +165,7 @@ export function TrackingPage() {
   const { workspaceId } = trackingRoute.useParams()
 
   return (
-    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.nav.tracking)}>
+    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.nav.trackingInstall)}>
       {(workspace) => <TrackerSetup workspace={workspace} />}
     </SettingsFrame>
   )

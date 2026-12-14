@@ -110,7 +110,6 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
         <FormActions
           submitLabel={t(($) => $.profile.deleteUserButton)}
           loading={deleteUser.isPending}
-          destructive
           onCancel={onCancel}
         />
       </Stack>
@@ -158,7 +157,6 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
         <FormActions
           submitLabel={t(($) => $.profile.deleteUserLinkButton)}
           loading={requestLink.isPending}
-          destructive
           onCancel={onCancel}
         />
       </Stack>
@@ -190,7 +188,7 @@ export function DeleteUserSection() {
   }
 
   return (
-    <Stack maw={420}>
+    <Stack>
       <Divider label={t(($) => $.profile.deleteUserSectionTitle)} />
       <Text size="sm" c="dimmed">
         {passwordSet
@@ -198,7 +196,7 @@ export function DeleteUserSection() {
           : t(($) => $.profile.deleteUserLinkDescription)}
       </Text>
       <Group justify="flex-end">
-        <Button color="red" variant="light" onClick={open}>
+        <Button variant="light" onClick={open}>
           {t(($) => $.profile.deleteUserButton)}
         </Button>
       </Group>

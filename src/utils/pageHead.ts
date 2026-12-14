@@ -133,7 +133,13 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/privacy': i18n.t(($) => $.settings.nav.privacy),
   '/workspaces/$workspaceId/settings/security': i18n.t(($) => $.settings.nav.security),
   '/workspaces/$workspaceId/settings/team': i18n.t(($) => $.settings.nav.team),
-  '/workspaces/$workspaceId/settings/tracking': i18n.t(($) => $.settings.nav.tracking),
+  '/workspaces/$workspaceId/settings/tracking': i18n.t(($) => $.settings.nav.trackingInstall),
+  '/workspaces/$workspaceId/settings/tracking/identity': i18n.t(
+    ($) => $.settings.nav.trackingIdentity,
+  ),
+  '/workspaces/$workspaceId/settings/tracking/sources': i18n.t(
+    ($) => $.settings.nav.trackingSources,
+  ),
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': i18n.t(
     ($) => $.settings.webhooks.recentDeliveries,
   ),

@@ -3,10 +3,9 @@ import type { ComponentProps } from 'react'
 import { expect, test } from 'vitest'
 
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { contactProfile } from '../utils/contactProfile.ts'
 import { ContactProfileLink } from './ContactProfileLink.tsx'
 import { DataTable } from './DataTable.tsx'
-import type { RowClick } from './DataTable.tsx'
+import type { RowExpansion } from './DataTable.tsx'
 
 const LIVE = 'Live'
 
@@ -22,16 +21,13 @@ const rows: Row[] = [
   { id: 'r2', contactId: null, name: 'Nobody', note: 'has none' },
 ]
 
-const toContact: RowClick<Row> = { link: (row: Row) => contactProfile('101', row.contactId) }
-
-// A table of rows about Contacts: the name links to the Contact, the note is plain text, so a click
-// on the note is a click on the row itself.
-async function renderTable(rowClick: RowClick<Row>) {
+// A table of rows about Contacts: the name links to the Contact, the note is plain text.
+async function renderTable(expand?: RowExpansion<Row>) {
   return renderWithRouter(
     <DataTable<Row>
       data={rows}
       getRowId={(row) => row.id}
-      rowClick={rowClick}
+      {...(expand && { expand })}
       columns={[
         {
           accessorKey: 'name',
@@ -48,91 +44,60 @@ async function renderTable(rowClick: RowClick<Row>) {
   )
 }
 
-test('a click anywhere on a linked row opens its target', async () => {
-  const { screen, router } = await renderTable(toContact)
-
-  await screen.getByRole('cell', { name: 'has a Contact' }).click()
-
-  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/contacts/c1')
-})
-
-test('the name of a linked row is a link to the same target', async () => {
-  const { screen } = await renderTable(toContact)
+test('the name of a row is a link to its target', async () => {
+  const { screen } = await renderTable()
 
   await expect
     .element(screen.getByRole('link', { name: 'Ada' }))
     .toHaveAttribute('href', '/workspaces/101/contacts/c1')
 })
 
-test('a row whose target is gone opens nothing', async () => {
-  const { screen, router } = await renderTable(toContact)
-  const row = screen.getByRole('row', { name: /Nobody/ })
+test('a click on the row but on its link opens nothing', async () => {
+  const { screen, router } = await renderTable()
 
-  await row.getByRole('cell', { name: 'has none' }).click()
-
-  expect(router.state.location.pathname).toBe('/workspaces/101')
-  await expect.element(row.getByRole('link')).not.toBeInTheDocument()
-})
-
-test('a row that opens a modal hands the clicked record over', async () => {
-  const opened: string[] = []
-  const { screen } = await renderTable({
-    open: (record) => {
-      opened.push(record.id)
-    },
-  })
-
-  await screen.getByRole('cell', { name: 'has none' }).click()
-
-  expect(opened).toEqual(['r2'])
-})
-
-test('a table whose rows open nothing stays where it is on a click', async () => {
-  const { screen, router } = await renderTable('none')
   await screen.getByRole('cell', { name: 'has a Contact' }).click()
 
   expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 
+test('a row whose target is gone has no link', async () => {
+  const { screen } = await renderTable()
+
+  await expect
+    .element(screen.getByRole('row', { name: /Nobody/ }).getByRole('link'))
+    .not.toBeInTheDocument()
+})
+
 // Rows whose details open under them: only a row with a Contact has any.
-const toDetails: RowClick<Row> = {
-  expand: {
-    canExpand: (record) => record.contactId !== null,
-    content: (record) => `Details of ${record.name}`,
-  },
+const toDetails: RowExpansion<Row> = {
+  canExpand: (record) => record.contactId !== null,
+  content: (record) => `Details of ${record.name}`,
 }
 
-test('a click on an expandable row opens its details under it, and a second closes them', async () => {
+test('the chevron of an expandable row opens its details under it, and a second click closes them', async () => {
   const { screen } = await renderTable(toDetails)
-  const note = screen.getByRole('cell', { name: 'has a Contact' })
 
-  await note.click()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('Details of Ada')).toBeVisible()
-  await note.click()
+  await screen.getByRole('button', { name: 'Collapse row' }).click()
 
   await expect.element(screen.getByText('Details of Ada')).not.toBeInTheDocument()
 })
 
-test('a click on a control in an expandable row does not open the row', async () => {
+test('a click on an expandable row but on its chevron does not open it', async () => {
   const { screen } = await renderTable(toDetails)
 
-  // The name links to the Contact: the click is the link's, and the row stays closed.
-  screen
-    .getByRole('link', { name: 'Ada' })
-    .element()
-    .addEventListener('click', (event) => event.preventDefault())
-  await screen.getByRole('link', { name: 'Ada' }).click()
+  await screen.getByRole('cell', { name: 'has a Contact' }).click()
 
   await expect.element(screen.getByText('Details of Ada')).not.toBeInTheDocument()
 })
 
-test('a row without details opens nothing', async () => {
+test('a row without details has no chevron', async () => {
   const { screen } = await renderTable(toDetails)
-  const row = screen.getByRole('row', { name: /Nobody/ })
 
-  await row.getByRole('cell', { name: 'has none' }).click()
-
-  await expect.element(screen.getByText('Details of Nobody')).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('row', { name: /Nobody/ }).getByRole('button'))
+    .not.toBeInTheDocument()
 })
 
 // A table with a toolbar: which of search and Refresh it shows is the page's choice, and the page
@@ -141,7 +106,6 @@ async function renderToolbar(props: Partial<ComponentProps<typeof DataTable<Row>
   return renderWithRouter(
     <DataTable<Row>
       data={rows}
-      rowClick="none"
       columns={[{ accessorKey: 'name', header: 'Name' }]}
       emptyState="Nothing here"
       {...props}

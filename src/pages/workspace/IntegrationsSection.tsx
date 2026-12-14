@@ -169,7 +169,6 @@ function IntegrationsList({
             refreshQueryKey={listOptions.queryKey}
             data={rows}
             getRowId={(record) => record.id}
-            rowClick={{ link: credentials }}
             columns={[
               {
                 accessorKey: 'name',
@@ -253,7 +252,6 @@ function IntegrationsList({
                           </Menu.Item>
                           <Menu.Item
                             leftSection={<IconTrash size={16} />}
-                            color="red"
                             onClick={() => onDelete(record)}
                           >
                             {t(($) => $.actions.delete)}

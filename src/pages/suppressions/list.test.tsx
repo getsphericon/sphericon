@@ -83,6 +83,8 @@ test('lists suppressed addresses with their reason', async () => {
   await screen.getByText('Manual', { exact: true }).click()
   expect(router.state.location.pathname).toBe('/workspaces/101/suppressions')
   await screen.getByText('Bounced', { exact: true }).click()
+  expect(router.state.location.pathname).toBe('/workspaces/101/suppressions')
+  await screen.getByRole('link', { name: 'bounced@example.com' }).click()
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(`/workspaces/101/contacts/${testId(7)}`)

@@ -55,7 +55,6 @@ function EndingEditor({
             />
             <ActionIcon
               variant="subtle"
-              color="red"
               size="lg"
               aria-label={t(($) => $.automations.endingRemove)}
               onClick={onRemove}

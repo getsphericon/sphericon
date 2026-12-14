@@ -92,7 +92,6 @@ export function BroadcastsListPage() {
         }}
         empty={empty}
         columnVisibility={{ archived: false }}
-        rowClick={{ link: broadcastReport }}
         columns={[
           {
             accessorKey: 'name',
@@ -161,7 +160,6 @@ export function BroadcastsListPage() {
                 {record.sendState === 'sending' && (
                   <Menu.Item
                     leftSection={<IconX size={16} />}
-                    color="red"
                     onClick={() => cancelBroadcast(record)}
                   >
                     {t(($) => $.broadcasts.cancel.action)}

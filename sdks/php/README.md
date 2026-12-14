@@ -1,0 +1,40 @@
+# Sphericon PHP SDK
+
+A PHP client of Sphericon's external API (`/api`), generated from its OpenAPI document with Kiota.
+It needs PHP 8.2 or later.
+
+## Install
+
+In the consuming Composer project, run:
+
+```sh
+composer config repositories.sphericon path /absolute/path/to/sdks/php
+composer require 'sphericon/sdk:@dev'
+```
+
+## Connect
+
+Create an API token in the workspace's **Settings → Developers** and keep it on the server. Pass the
+instance's HTTPS API URL, including `/api`. `Client::connect` also takes Guzzle options.
+
+```php
+use Sphericon\Client;
+use Sphericon\Generated\Models\UpdateContactInput;
+
+$client = Client::connect('https://example.com/api', getenv('SPHERICON_API_TOKEN'));
+foreach ($client->contacts() as $contact) {
+    echo $contact->getId(), PHP_EOL;
+}
+
+$contact = $client->api->contacts()->byContactId($id)->get()->wait();
+$change = new UpdateContactInput();
+$change->setFirstName(null);
+$updated = $client->updateContact($id, $change, '"' . $contact->getRevision() . '"');
+```
+
+`contacts()` fetches pages as you iterate. Updating a contact requires its current revision. An
+omitted field keeps its value and an explicit null clears it. Other resources are available through
+`$client->api`.
+
+Every request carries `Sphericon-Version`, the API version the client was generated against, so an
+instance that upgrades does not change what your server is answered.

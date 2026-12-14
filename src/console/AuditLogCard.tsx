@@ -52,7 +52,6 @@ function AuditRows({
       options={staffWorkspaceAuditListInfiniteOptions(options)}
       loadMoreLabel={t(($) => $.console.workspace.auditLog.loadMore)}
       loadErrorTitle={t(($) => $.console.workspace.auditLog.loadError)}
-      rowClick="none"
       getRowId={(entry) => entry.id}
       emptyState={
         <EmptyState

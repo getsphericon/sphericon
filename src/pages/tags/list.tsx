@@ -54,7 +54,6 @@ export function TagsListPage() {
           description: t(($) => $.tags.emptyState),
         }}
         // A Tag opens the list of the contacts that carry it.
-        rowClick={{ link: taggedContacts }}
         columns={[
           {
             accessorKey: 'name',
@@ -84,7 +83,6 @@ export function TagsListPage() {
                 </MenuItemLink>
                 <Menu.Item
                   leftSection={<IconTrash size={16} />}
-                  color="red"
                   onClick={() => deleteTag(record.id)}
                 >
                   {t(($) => $.actions.delete)}

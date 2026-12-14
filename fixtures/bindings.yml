@@ -917,3 +917,154 @@
   workspace_id: 1020001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Granting (see workspaces.yml)
+- id: 1050000
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105101'
+  chat_id: '105101'
+  contact_id: 1052001
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050001
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105102'
+  chat_id: '105102'
+  contact_id: 1052001
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050002
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105103'
+  chat_id: '105103'
+  contact_id: 1052002
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050003
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105104'
+  chat_id: '105104'
+  contact_id: 1052003
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050004
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105105'
+  chat_id: '105105'
+  contact_id: 1052004
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050005
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105201'
+  chat_id: '105201'
+  contact_id: 1052005
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050006
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105202'
+  chat_id: '105202'
+  contact_id: 1052005
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050007
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105203'
+  chat_id: '105203'
+  contact_id: 1052006
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050008
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105204'
+  chat_id: '105204'
+  contact_id: 1052007
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050009
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105205'
+  chat_id: '105205'
+  contact_id: 1052008
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050010
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105301'
+  chat_id: '105301'
+  contact_id: 1052009
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050011
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105302'
+  chat_id: '105302'
+  contact_id: 1052009
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050012
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105303'
+  chat_id: '105303'
+  contact_id: 1052010
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050013
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105304'
+  chat_id: '105304'
+  contact_id: 1052011
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050014
+  integration_id: 1050001
+  channel: 'telegram'
+  destination: '105305'
+  chat_id: '105305'
+  contact_id: 1052012
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -29,7 +29,6 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { suppressionsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { isErasedNumber } from '../../utils/phone.ts'
@@ -104,7 +103,6 @@ export function SuppressionsListPage() {
     consequence: t(($) => $.suppressions.liftConfirmDescription),
     confirmLabel: t(($) => $.suppressions.lift),
     // Suppressing the destination again undoes a lift: it loses nothing.
-    destructive: false,
   })
 
   return (
@@ -131,7 +129,6 @@ export function SuppressionsListPage() {
           ) : undefined,
         }}
         columnVisibility={{ lifted: false }}
-        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
             accessorKey: 'destination',

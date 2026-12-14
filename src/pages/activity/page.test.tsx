@@ -59,7 +59,7 @@ test('expands a row to reveal the full event properties', async () => {
 
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
-  await screen.getByText('purchase').click()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
 
   await expect.element(screen.getByText('user:bob@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('"pro"', { exact: true })).toBeInTheDocument()

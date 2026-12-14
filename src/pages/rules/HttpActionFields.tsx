@@ -65,7 +65,6 @@ export const HttpActionFields = withForm({
                     </form.AppField>
                     <ActionIcon
                       variant="subtle"
-                      color="red"
                       aria-label={t(($) => $.httpHeaders.remove)}
                       onClick={() => headers.removeValue(row)}
                     >

@@ -115,7 +115,6 @@ function DeleteItem({ item }: { item: StaffSignupItemResource }) {
 
   return (
     <Menu.Item
-      color="red"
       leftSection={<IconTrash size={16} />}
       disabled={mutation.isPending}
       onClick={() =>
@@ -123,7 +122,6 @@ function DeleteItem({ item }: { item: StaffSignupItemResource }) {
           title: t(($) => $.console.signupItem.deleteTitle),
           description: t(($) => $.console.signupItem.deleteDescription),
           confirmLabel: t(($) => $.console.signupItem.delete),
-          destructive: true,
           typedName: item.key,
           onConfirm: () => mutation.mutate({ path: { id: item.id } }),
         })
@@ -155,7 +153,6 @@ function VersionTable({ itemId }: { itemId: string }) {
   return (
     <DataTable
       refreshQueryKey={options.queryKey}
-      rowClick="none"
       data={versions}
       getRowId={(version) => version.label}
       emptyState={<EmptyState title={t(($) => $.console.signupItem.noVersions)} />}

@@ -1,10 +1,13 @@
 import { NavLink, Stack } from '@mantine/core'
 import {
   IconArrowLeft,
+  IconCode,
+  IconFingerprint,
   IconHistory,
   IconKey,
   IconLock,
   IconMessages,
+  IconPlugConnected,
   IconRadar,
   IconRobot,
   IconSettings,
@@ -27,7 +30,9 @@ import { Route as credentialsRoute } from '../routes/workspaces/$workspaceId/set
 import { Route as privacyRoute } from '../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { Route as securityRoute } from '../routes/workspaces/$workspaceId/settings/security.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
-import { Route as trackingRoute } from '../routes/workspaces/$workspaceId/settings/tracking.tsx'
+import { Route as trackingIdentityRoute } from '../routes/workspaces/$workspaceId/settings/tracking/identity.tsx'
+import { Route as trackingRoute } from '../routes/workspaces/$workspaceId/settings/tracking/index.tsx'
+import { Route as trackingSourcesRoute } from '../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as webhooksRoute } from '../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { channelIcons } from '../utils/channelIcons.ts'
 import { channelRoutes } from '../utils/channelRoutes.ts'
@@ -61,17 +66,34 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
     },
     { route: teamRoute, label: t(($) => $.settings.nav.team), icon: <IconUsers size={18} /> },
   ]
-  const settingsPages = [
-    {
-      route: domainsRoute,
-      label: t(($) => $.settings.nav.domains),
-      icon: <IconWorldWww size={18} />,
-    },
+  const domainsPage = {
+    route: domainsRoute,
+    label: t(($) => $.settings.nav.domains),
+    icon: <IconWorldWww size={18} />,
+  }
+  // The site tracker's index is exact, so it is not current on the pages under it.
+  const trackingPages: WorkspaceNavPage[] = [
     {
       route: trackingRoute,
-      label: t(($) => $.settings.nav.tracking),
-      icon: <IconRadar size={18} />,
+      label: t(($) => $.settings.nav.trackingInstall),
+      icon: <IconCode size={18} />,
+      exact: true,
     },
+    {
+      route: trackingIdentityRoute,
+      label: t(($) => $.settings.nav.trackingIdentity),
+      icon: <IconFingerprint size={18} />,
+    },
+    {
+      route: trackingSourcesRoute,
+      label: t(($) => $.settings.nav.trackingSources),
+      icon: <IconPlugConnected size={18} />,
+    },
+  ]
+  const viewingTracking = [trackingRoute, trackingIdentityRoute, trackingSourcesRoute].some(
+    (route) => route.id === currentPage,
+  )
+  const settingsPages = [
     {
       route: aiAgentsRoute,
       label: t(($) => $.settings.nav.aiAgents),
@@ -128,6 +150,17 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
             />
           )
         })}
+      </NavLink>
+      <WorkspaceNavLink workspaceId={workspaceId} page={domainsPage} />
+      <NavLink
+        key={`tracking-${currentPage}`}
+        label={t(($) => $.settings.nav.tracking)}
+        leftSection={<IconRadar size={18} />}
+        defaultOpened={viewingTracking}
+      >
+        {trackingPages.map((page) => (
+          <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
+        ))}
       </NavLink>
       {settingsPages.map((page) => (
         <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />

@@ -150,7 +150,6 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
       title: t(($) => $.console.invitations.cancelTitle),
       description: t(($) => $.console.invitations.cancelDescription, { email: invitation.email }),
       confirmLabel: t(($) => $.console.invitations.cancel),
-      destructive: true,
       onConfirm: () => cancel.mutate({ path: { id: invitation.id } }),
     })
   }
@@ -179,7 +178,6 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
         loading={isFetching}
         loadingVariant="bar"
         data={data.items}
-        rowClick="none"
         getRowId={(invitation) => invitation.id}
         columns={[
           { accessorKey: 'email', header: t(($) => $.console.login.emailLabel) },
@@ -229,7 +227,6 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
                   )}
                   {canCancel && (
                     <Menu.Item
-                      color="red"
                       disabled={cancel.isPending}
                       onClick={() => cancelInvitation(invitation)}
                     >

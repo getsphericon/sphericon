@@ -55,7 +55,6 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
       title: t(($) => $.settings.members.resetSecondFactorConfirmTitle),
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),
-      destructive: true,
       onConfirm: () => resetMutation.mutate({ path: { workspaceId, id } }),
     })
 
@@ -107,7 +106,6 @@ function MembersTable({
     <DataTable
       searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
       refreshQueryKey={listOptions.queryKey}
-      rowClick="none"
       data={members}
       columns={[
         {
@@ -172,7 +170,6 @@ function MembersTable({
                 {canManage ? (
                   <Menu.Item
                     leftSection={<IconUserMinus size={16} />}
-                    color="red"
                     onClick={() => onRemove(record.id)}
                   >
                     {t(($) => $.settings.members.remove)}

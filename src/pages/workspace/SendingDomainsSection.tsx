@@ -75,7 +75,6 @@ function SendingDomainsTable({
         loadErrorTitle={t(($) => $.settings.sendingDomains.loadError)}
         collection={t(($) => $.settings.sendingDomains.title)}
         empty={{ title: t(($) => $.settings.sendingDomains.empty) }}
-        rowClick={{ open: (record) => onShowRecords(record) }}
         columns={[
           {
             accessorKey: 'domain',
@@ -112,11 +111,7 @@ function SendingDomainsTable({
                   >
                     {t(($) => $.settings.sendingDomains.verify)}
                   </Menu.Item>
-                  <Menu.Item
-                    leftSection={<IconTrash size={16} />}
-                    color="red"
-                    onClick={() => onDelete(record)}
-                  >
+                  <Menu.Item leftSection={<IconTrash size={16} />} onClick={() => onDelete(record)}>
                     {t(($) => $.actions.delete)}
                   </Menu.Item>
                 </RowActionsMenu>

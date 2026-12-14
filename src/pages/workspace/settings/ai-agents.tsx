@@ -89,7 +89,6 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
   return (
     <DataTable
       refreshQueryKey={listOptions.queryKey}
-      rowClick="none"
       data={records}
       columns={[
         {
@@ -117,11 +116,7 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
           meta: { align: 'end' },
           cell: ({ row: { original: record } }) => (
             <RowActionsMenu>
-              <Menu.Item
-                color="red"
-                leftSection={<IconBan size={16} />}
-                onClick={() => onRevoke(record)}
-              >
+              <Menu.Item leftSection={<IconBan size={16} />} onClick={() => onRevoke(record)}>
                 {t(($) => $.settings.agentConnections.revoke)}
               </Menu.Item>
             </RowActionsMenu>

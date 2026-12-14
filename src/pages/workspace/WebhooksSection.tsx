@@ -254,7 +254,6 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
       loadErrorTitle={t(($) => $.settings.webhooks.loadError)}
       collection={t(($) => $.settings.nav.webhooks)}
       empty={{ title: t(($) => $.settings.webhooks.empty) }}
-      rowClick={{ link: webhookDetail }}
       columns={[
         {
           accessorKey: 'url',
@@ -307,7 +306,7 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
 }
 
 // The actions of a webhook endpoint, the same in its row's menu and its page's (docs/standards/ui.md,
-// "Page header"): History, Send test, Disable or Enable, then the destructive ones, last and red
+// "Page header"): History, Send test, Disable or Enable, then the destructive ones, last
 // behind a divider: Regenerate secret (the old secret stops working) and Delete. On the page the
 // menu is the header's only control and shows its label; a deleted endpoint's page leaves for the
 // list (`onDeleted`).
@@ -373,13 +372,11 @@ export function WebhookActionsMenu({
       <Menu.Divider />
       <Menu.Item
         leftSection={<IconKey size={16} />}
-        color="red"
         onClick={() =>
           confirm({
             title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
             description: t(($) => $.settings.webhooks.regenerateConfirmBody),
             confirmLabel: t(($) => $.settings.webhooks.regenerate),
-            destructive: true,
             onConfirm: () => regenerateMutation.mutate({ path }),
           })
         }
@@ -388,7 +385,6 @@ export function WebhookActionsMenu({
       </Menu.Item>
       <Menu.Item
         leftSection={<IconTrash size={16} />}
-        color="red"
         onClick={() => deleteEndpoint(record.id, record.url)}
       >
         {t(($) => $.settings.webhooks.delete)}

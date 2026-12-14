@@ -49,7 +49,6 @@ function PersonalTokensTable({
   return (
     <DataTable
       refreshQueryKey={listOptions.queryKey}
-      rowClick="none"
       data={records}
       columns={[
         {
@@ -88,7 +87,6 @@ function PersonalTokensTable({
             <Button
               size="xs"
               variant="subtle"
-              color="red"
               onClick={() => onRevoke(record)}
               aria-label={t(($) => $.settings.personalTokens.revokeLabel, { name: record.name })}
             >

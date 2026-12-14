@@ -223,7 +223,6 @@ function RemovePasskeyForm({
         </form.AppField>
         <FormActions
           submitLabel={t(($) => $.security.passkeys.removeButton)}
-          destructive
           loading={remove.isPending}
           onCancel={onClose}
         />
@@ -267,7 +266,7 @@ function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: Sit
       <Button variant="default" size="xs" onClick={rename.open}>
         {t(($) => $.security.passkeys.renameButton)}
       </Button>
-      <Button variant="default" size="xs" c="red" onClick={remove.open}>
+      <Button variant="default" size="xs" onClick={remove.open}>
         {t(($) => $.security.passkeys.removeButton)}
       </Button>
       {rename.modal}

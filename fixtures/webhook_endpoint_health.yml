@@ -277,3 +277,9 @@
   workspace_id: 974040
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Renewal: the webhook endpoint health row.
+- id: 1050100 # fixture: WebhookRenewalHealth
+  webhook_endpoint_id: 1050100
+  workspace_id: 1050100
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

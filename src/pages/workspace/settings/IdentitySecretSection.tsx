@@ -38,7 +38,6 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
       title: t(($) => $.settings.identitySecret.regenerateConfirmTitle),
       description: t(($) => $.settings.identitySecret.regenerateConfirmBody),
       confirmLabel: t(($) => $.settings.identitySecret.regenerate),
-      destructive: true,
       onConfirm: () => regenerate.mutate({ path: { workspaceId } }),
     })
   }

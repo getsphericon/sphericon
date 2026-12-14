@@ -2514,3 +2514,12 @@
   workspace_id: 1000420
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Granting (see workspaces.yml)
+- id: 948000 # key: [1050000, "", 0, "", ["broadcasts:read"]]
+  name: 'scoped broadcasts:read'
+  prefix: 'sc0000948000'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948000"}}'
+  scopes: '["broadcasts:read"]'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

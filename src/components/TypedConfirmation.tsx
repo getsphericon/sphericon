@@ -29,7 +29,7 @@ export function TypedConfirmation({
 
   return (
     <Stack>
-      <Alert color="red" variant="light">
+      <Alert color="yellow" variant="light">
         {warning}
       </Alert>
       <TextInput
@@ -42,12 +42,7 @@ export function TypedConfirmation({
         <Button variant="default" onClick={onCancel}>
           {t(($) => $.actions.cancel)}
         </Button>
-        <Button
-          color="red"
-          disabled={typed !== name}
-          loading={loading}
-          onClick={() => onConfirm(typed)}
-        >
+        <Button disabled={typed !== name} loading={loading} onClick={() => onConfirm(typed)}>
           {confirmLabel}
         </Button>
       </Group>

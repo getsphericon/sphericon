@@ -75,7 +75,7 @@ function JoinDomainRow({
           </Button>
         )}
         <RowActionsMenu>
-          <Menu.Item leftSection={<IconTrash size={16} />} color="red" onClick={onRemove}>
+          <Menu.Item leftSection={<IconTrash size={16} />} onClick={onRemove}>
             {t(($) => $.joinDomains.remove)}
           </Menu.Item>
         </RowActionsMenu>
@@ -175,7 +175,6 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
       title: t(($) => $.joinDomains.removeConfirmTitle),
       description: t(($) => $.joinDomains.removeConfirmDescription),
       confirmLabel: t(($) => $.joinDomains.remove),
-      destructive: true,
       onConfirm: () => removeMutation.mutate({ path: { workspaceId, id } }),
     })
   }

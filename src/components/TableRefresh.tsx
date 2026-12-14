@@ -1,4 +1,4 @@
-import { ActionIcon, Group, Tooltip } from '@mantine/core'
+import { ActionIcon, Button, Group, Tooltip } from '@mantine/core'
 import type { ActionIconProps } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
@@ -6,40 +6,52 @@ import type { QueryKey } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// An action on the table, an icon with its name in a tooltip in the table's toolbar: the filter
-// reset, Refresh, an export of the rows. The page's general actions are in its header. An action
-// with nothing to act on (the reset of a clean list) gets `idleHint`, which its tooltip shows
-// instead of its name: it stays in view and focusable, aria-disabled, and fades rather than takes
-// the disabled fill, so it sits level with the other icons (docs/standards/ui.md). Inside the data
-// grid's toolbar it takes `size="grid-toolbar"`, the size of the grid's own controls; elsewhere
-// Mantine's default.
+// An action on the table, a plain labelled Mantine button in the table's toolbar: the filter reset,
+// an export of the rows, a delete of all of them (docs/standards/ui.md, "Lists and tables"). The
+// page's general actions are in its header. An action with nothing to act on (the reset of a clean
+// list) is `disabled`.
 export function TableToolbarAction({
   label,
-  icon,
   loading = false,
-  idleHint,
+  disabled = false,
+  onClick,
+}: {
+  label: string
+  loading?: boolean
+  disabled?: boolean
+  onClick: () => void
+}) {
+  return (
+    <Button loading={loading} disabled={disabled} onClick={onClick}>
+      {label}
+    </Button>
+  )
+}
+
+// The icon button of the table's Refresh, with its name in its tooltip and accessible name. Inside the data grid's toolbar it takes `size="grid-toolbar"`,
+// the size of the grid's own controls; elsewhere Mantine's default.
+function TableToolbarIconAction({
+  label,
+  icon,
+  loading,
   size,
   onClick,
 }: {
   label: string
-  size?: ActionIconProps['size'] | undefined
   icon: ReactNode
-  loading?: boolean
-  idleHint?: string | undefined
+  loading: boolean
+  size?: ActionIconProps['size'] | undefined
   onClick: () => void
 }) {
-  const idle = idleHint !== undefined
   return (
-    <Tooltip label={idleHint ?? label}>
+    <Tooltip label={label}>
       <ActionIcon
         variant="subtle"
         color="gray"
         {...(size === undefined ? {} : { size })}
         aria-label={label}
-        aria-disabled={idle}
-        opacity={idle ? 0.4 : 1}
         loading={loading}
-        onClick={idle ? undefined : onClick}
+        onClick={onClick}
       >
         {icon}
       </ActionIcon>
@@ -62,7 +74,7 @@ export function TableRefresh({
   // Alone above a table it keeps to the right, as it does at the end of a toolbar.
   return (
     <Group justify="flex-end" ml="auto">
-      <TableToolbarAction
+      <TableToolbarIconAction
         label={t(($) => $.table.refresh)}
         icon={<IconRefresh size={16} />}
         loading={fetching > 0}

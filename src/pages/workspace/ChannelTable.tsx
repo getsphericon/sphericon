@@ -109,7 +109,6 @@ export function ChannelTable({
       <DataTable
         striped
         data={overview.channels}
-        rowClick={{ link: channelReport }}
         columns={[
           {
             accessorKey: 'channel',

@@ -11,8 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 )
@@ -23,30 +21,26 @@ import (
 func TestAScheduleQueuedFirstRefusesTheDeleteOfTheDomainItSendsFrom(t *testing.T) {
 	ctx := t.Context()
 	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.SendRaceID)
 	sends := testhelper.Module[*broadcasts.Module](env)
 	domains := testhelper.Module[*sendingdomains.Module](env)
 	deletion := testhelper.Module[*sendingdomaindeletion.UseCase](env)
-	from := broadcasts.EmailContentPatch{FromEmail: patch.Set("news@" + fixtures.SendingDomainVerifiedDomain)}
-	// test writes: the Broadcast update is the write under test: it must wait for the Workspace lock
-	_, err := sends.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), Content: from})
-	require.NoError(t, err)
 	schedule := testhelper.Writer{Name: "schedule", Run: func() error {
 		// test writes: the Broadcast schedule queued first is the write under test: it must refuse the domain deletion
-		_, err := sends.Schedule(ctx, s, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
+		_, err := sends.Schedule(ctx, s, fixtures.BroadcastSendRaceDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastSendRaceDraftID), ScheduledAt: time.Now().Add(time.Hour)})
 		return err
 	}}
-	remove := testhelper.Writer{Name: "delete", Run: func() error { return deletion.Delete(ctx, s, fixtures.SendingDomainVerifiedID) }}
+	remove := testhelper.Writer{Name: "delete", Run: func() error { return deletion.Delete(ctx, s, fixtures.SendingDomainSendRaceID) }}
 
 	errs := env.QueueBehindWorkspaceLock(t, s, schedule, remove)
 
 	require.NoError(t, errs["schedule"])
-	b, err := sends.Get(ctx, s, fixtures.BroadcastDraftID)
+	b, err := sends.Get(ctx, s, fixtures.BroadcastSendRaceDraftID)
 	require.NoError(t, err)
 	var used *liveuse.Error
 	require.ErrorAs(t, errs["delete"], &used)
 	assert.Equal(t, []liveuse.User{{Kind: liveuse.Broadcast, ID: b.ID, Name: b.Name}}, used.Users)
-	kept, err := domains.Get(ctx, s, fixtures.SendingDomainVerifiedID)
+	kept, err := domains.Get(ctx, s, fixtures.SendingDomainSendRaceID)
 	require.NoError(t, err)
 	assert.Nil(t, kept.Domain.DiscardedAt, "the domain the Broadcast sends from is kept")
 }

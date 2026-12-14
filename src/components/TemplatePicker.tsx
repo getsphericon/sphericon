@@ -61,7 +61,6 @@ export function TemplatePicker({ written, onCopied }: TemplatePickerProps) {
       title: t(($) => $.emailEditor.templateReplace.title),
       description: t(($) => $.emailEditor.templateReplace.description, { template: name }),
       confirmLabel: t(($) => $.emailEditor.templateReplace.confirm),
-      destructive: true,
       onConfirm: () => copy.mutate(id),
     })
   }

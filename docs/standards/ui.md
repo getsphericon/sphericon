@@ -6,6 +6,14 @@ rules and render them with Mantine; its components are not used. How a screen is
 `CODING_STANDARDS.md` (no custom CSS, theming), where the code lives is in
 [Frontend](../architecture/frontend.md).
 
+When they disagree, the order is the library's default, then Cloudscape, then a rule of our own
+(ADR 0252). The libraries are Mantine (with `@mantine/data-grid`), TanStack Form, TanStack Router
+and TanStack Query. No code of ours is layered over them to meet Cloudscape: a screen never changes
+a component's default behavior or look, and the app adds no behavior a library lacks. The rule then
+keeps the library's default and says so.
+A rule of our own that contradicts Cloudscape stands only with its reason beside it ("A departure
+from Cloudscape, …"); one without a reason is removed.
+
 Each rule names its Cloudscape page and the component that already follows it. **Target** marks a
 rule the code does not follow yet: a new screen follows it, an existing one is brought in line by
 the ticket the marker names. A screen that departs from a rule says so in its pull request.
@@ -107,9 +115,9 @@ tables and controls use the width their layout provides.
   title and controls need more than one line, the controls wrap below the title with their labels
   visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop
-  that asks first (Deactivate of a Rule or an Automation, not red: Publish resumes it) and every
+  that asks first (Deactivate of a Rule or an Automation: Publish resumes it) and every
   destructive action
-  (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
+  (Delete, Erase, Cancel of a send), the destructive ones last behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
   Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
@@ -181,10 +189,8 @@ words rather than the default text. How a row is removed (physically or archived
 `useConfirmation` and `useDeleteResource` take the consequence text as required input (there is no
 default) and `typedName` (the additional confirmation, the same `TypedConfirmation` component
 `DeleteWorkspaceControl` renders). A credential or endpoint something live depends on (an API key,
-a Webhook endpoint) takes the typed one. A confirmation is in the default color; one of a
-destructive action passes `destructive` and is red ("Lists and tables"). `useDeleteResource` is
-destructive unless told otherwise (a Suppression's lift is not), and the typed confirmation is
-always red.
+a Webhook endpoint) takes the typed one. A confirmation's button is the ordinary primary button, labelled with the action's verb, as in
+Cloudscape's delete patterns; no action is colored red, a destructive one included.
 
 ## Forms and validation
 
@@ -202,7 +208,8 @@ page writes nothing for it.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
-- A failed submit focuses nothing and scrolls nowhere: each error shows under its field.
+- A failed submit focuses nothing and scrolls nowhere: each error shows under its field. TanStack
+  Form's default, kept over Cloudscape, which focuses the top-most error (ADR 0252).
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
   when a prerequisite is missing, in a confirmation modal, or while its Save is pending ("Editors").
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
@@ -289,29 +296,32 @@ the confirmation.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
   title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
   holds search and filters at the left and the table's actions at the right: it is
-  the grid's own toolbar. The grid's footer shows the range and total, and its pagination.
+  the grid's own toolbar. The grid's footer shows the range and total, and its pagination. The
+  total stays there, the grid's default, and not next to the title in parentheses, where
+  Cloudscape puts it ([Table](https://cloudscape.design/components/table/?tabId=usage), item
+  counter): `DataGrid.RowCount` renders only inside the grid (ADR 0252).
 - A list the contract pages by cursor is a `CursorTable`, which has no pagination: Load more beneath
   the rows loads the next page below them, spins while it loads, and shows a failed page's alert
   above the button, which tries it again. The rows already shown stay.
-- Every row of a list opens something, by a click anywhere on it but on a control. The table
-  declares what (`rowClick` of `DataTable` and `PagedTable`, which they require): `link` for a row
-  with a page of its own (a resource, its report, a Contact it is about), whose name is a `RowLink`
-  to the same target, so the row is reachable by keyboard and opens in a new tab; `open` for a row shown in a modal (its edit form, a Sending domain's
-  DNS records), never a destructive action, whose name is a `RowButton` that opens the same;
-  `expand` for a row whose details open under it, by a click on the row or the grid's chevron. A click on a control in a row (a link, a filter, a menu) does its own
-  thing and never opens the row. A name looks like the row's text (its color, weight 500, no
-  underline): the whole row is the target, the name is not singled out. A row whose target is gone
-  (a Suppression without a Contact) or that has no details opens nothing. A row with nothing to open (a member, a token, a line of a deliverability report)
-  declares `'none'`, and a table that is not a list (key-value pairs, figures, an import preview)
-  is a Mantine `Table`, which no click opens. A departure from Cloudscape, whose table opens a
-  resource only by the link in its name. Numbers are right-aligned. Rows are striped.
+- A row opens by the link in its first column, never by a click anywhere on it
+  ([Table](https://cloudscape.design/components/table/?tabId=usage): the first column holds the
+  unique identifier and the link to the details page;
+  [Link](https://cloudscape.design/components/link/?tabId=usage): the link in a table cell). A row with a page of its own (a resource, its report, a Contact it is
+  about) names itself with a `RowLink` to it, so the row is reachable by keyboard and opens in a new tab; a row shown in a
+  modal (its edit form, a Sending domain's DNS records), never a destructive action, names itself with a
+  `RowButton`, a Mantine `Anchor` as a button, which opens the same. Both are the plain Mantine
+  link, with no style of our own. The tables take no row
+  click: a row whose details open under it (`expand` of `DataTable` and `PagedTable`) opens by the
+  grid's chevron, as Cloudscape's expandable rows do, and a row whose target is gone (a
+  Suppression without a Contact) shows its name as plain text. A row with nothing to open (a
+  member, a token, a line of a deliverability report) has neither, and a table that is not a list
+  (key-value pairs, figures, an import preview) is a Mantine `Table`. Numbers are right-aligned.
+  Rows are striped.
 - A collection's header holds its add control, which covers creation and import ("Page header");
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
-  that page enables it). Only a destructive action is red: one that deletes or loses what cannot
-  be restored (Delete, Erase, a secret regenerated, a draft reverted). Archive
-  (undone by Restore) is not, nor is an action that loses nothing (Lift, Send confirmation
-  request).
+  that page enables it). No action is colored red, as in Cloudscape, which has no danger variant: a destructive one is
+  last, behind a divider, and asks first.
 - Every item of a menu of actions (a row's, a resource page's, an `AddSplitButton`'s) has its icon at the
   left of its label, and an action has the same icon wherever it appears: View an eye, Edit a
   pencil, an export a download, Delete and Erase a trash can, Archive and Restore an archive box,
@@ -352,9 +362,14 @@ the confirmation.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).
-- A table's actions are icons with their name in a tooltip at the right of its toolbar
-  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
-  confirmation), then Refresh last. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
+- A table's actions are labelled buttons at the right of its toolbar (`TableToolbarAction`,
+  `src/components/TableRefresh.tsx`), a plain Mantine `Button`, never a menu
+  ([Global actions](https://cloudscape.design/patterns/general/actions/global-actions/): "Add
+  actions as buttons"; Button: icons beside the text only when it is ambiguous; the grid's own
+  `DataGrid.ExportButton` is a labelled button too): what acts on the rows (Export CSV, Delete all,
+  a destructive one behind its confirmation), then Refresh last, the one icon, an
+  `ActionIcon` with its name as tooltip and accessible name (Cloudscape's refresh is an icon
+  button as well). A filter reset with nothing to clear is disabled. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a

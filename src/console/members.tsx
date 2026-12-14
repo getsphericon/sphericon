@@ -155,7 +155,6 @@ function MemberTable() {
         loading={isFetching}
         loadingVariant="bar"
         data={data.items}
-        rowClick="none"
         getRowId={(item) => item.id}
         columns={[
           { accessorKey: 'email', header: t(($) => $.console.login.emailLabel) },
@@ -190,11 +189,7 @@ function MemberTable() {
             cell: ({ row: { original: item } }) =>
               !item.disabledAt && can(StaffPermission.STAFF_MEMBERS_DISABLE) ? (
                 <RowActionsMenu>
-                  <Menu.Item
-                    color="red"
-                    disabled={disable.isPending}
-                    onClick={() => disableAccount(item)}
-                  >
+                  <Menu.Item disabled={disable.isPending} onClick={() => disableAccount(item)}>
                     {t(($) => $.console.members.disable)}
                   </Menu.Item>
                 </RowActionsMenu>

@@ -57,7 +57,6 @@ function ApiKeysTable({
     <DataTable
       searchPlaceholder={t(($) => $.table.searchName)}
       refreshQueryKey={listOptions.queryKey}
-      rowClick="none"
       data={records}
       columns={[
         { accessorKey: 'name', header: t(($) => $.settings.tokens.nameLabel) },
@@ -98,11 +97,7 @@ function ApiKeysTable({
                 <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => onRename(record)}>
                   {t(($) => $.settings.tokens.rename)}
                 </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconBan size={16} />}
-                  color="red"
-                  onClick={() => onRevoke(record)}
-                >
+                <Menu.Item leftSection={<IconBan size={16} />} onClick={() => onRevoke(record)}>
                   {t(($) => $.settings.tokens.revoke)}
                 </Menu.Item>
               </RowActionsMenu>

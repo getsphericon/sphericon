@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -69,14 +68,8 @@ func importOf(t *testing.T, env *testhelper.TestEnv, ws, id int64) contactimport
 // is queued again by the sweep and resumes from its checkpoint to the end.
 func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	id := int64(fixtures.ContactImportJcImportBigRunningID)
-	// A first try wrote a batch, then its process died and its job went with it.
-	// test writes: the first batch of the run is the operation under test: the sweep must resume a run whose first try wrote it from its checkpoint, not from the start
-	first := testhelper.Module[*contactimports.Module](env).Work(ctx, env.DB.Scoped(fixtures.JcImportBigID), contactimports.WorkInput{
-		ImportID: id, Attempt: jobrun.Attempt{Number: 1, Limit: contactimports.RunAttempts}, Until: env.FixturesNow().Add(-time.Hour),
-	})
-	require.NoError(t, first.Err)
+	// A first try wrote a batch, then its process died and its job went with it: the fixture holds its checkpoint.
 
 	sweepContactImports(t, env)
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})

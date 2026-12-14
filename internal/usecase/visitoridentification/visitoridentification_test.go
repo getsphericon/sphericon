@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -229,12 +228,9 @@ func TestAProvenIdentifyRefusesATokenWhoseKeyIsLongerThanTheContract(t *testing.
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: the regenerated secret is the key under test: the identify must refuse its longer token
-	secret, err := testhelper.Module[*identitytokens.Module](env).Regenerate(ctx, acme)
-	require.NoError(t, err)
 	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub": strings.Repeat("s", 256), "exp": time.Now().Add(time.Minute).Unix(),
-	}).SignedString([]byte(secret))
+	}).SignedString([]byte(fixtures.IdentitySecretAcmeSecret))
 	require.NoError(t, err)
 
 	err = testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, acme, visitoridentification.Input{

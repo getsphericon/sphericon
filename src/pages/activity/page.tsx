@@ -122,9 +122,7 @@ export function ActivityPage() {
       empty={{ title: t(($) => $.activity.noRecords) }}
       // A send's filter is the URL's, named by its pill in the toolbar: its column is hidden.
       columnVisibility={{ broadcastId: false, automationId: false }}
-      rowClick={{
-        expand: { content: (record) => <EventRowDetails record={record} detailed /> },
-      }}
+      expand={{ content: (record) => <EventRowDetails record={record} detailed /> }}
       columns={[
         {
           accessorKey: 'createdAt',

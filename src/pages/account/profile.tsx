@@ -60,7 +60,7 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
 
   return (
     <SaveForm form={form} pending={updateMutation.isPending}>
-      <Stack maw={420}>
+      <Stack>
         <form.AppField name="name">
           {(field) => <field.TextField label={t(($) => $.profile.nameLabel)} required />}
         </form.AppField>
@@ -221,7 +221,7 @@ function SignInSection() {
     (close) => <PasswordForm onClose={close} />,
   )
   return (
-    <Stack maw={420}>
+    <Stack>
       <Divider label={t(($) => $.profile.signInSectionTitle)} />
       <Group justify="flex-end">
         <Button variant="default" onClick={email.open}>
@@ -270,7 +270,7 @@ function SessionsSection() {
   }
 
   return (
-    <Stack maw={420}>
+    <Stack>
       <Divider label={t(($) => $.profile.sessionsSectionTitle)} />
       <Text size="sm" c="dimmed">
         {t(($) => $.profile.signOutEverywhereDescription)}

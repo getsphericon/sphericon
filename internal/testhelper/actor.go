@@ -110,7 +110,7 @@ func (env *TestEnv) ScopedBearer(t *testing.T, scopes ...apitokens.Scope) string
 // ScopedBearerFor is ScopedBearer for another fixture Workspace (tenant-isolation tests, e.g.
 // fixtures.GlobexID).
 //
-// The token is a fixture row (fixtures/api_tokens.yml, ids from 905000, "scoped" in its name) and
+// The token is a fixture row (fixtures/api_tokens.yml, ids from 905000 to 948999, "scoped" in its name) and
 // nothing is written: a test that needs a scope set no fixture holds adds a row there.
 func (env *TestEnv) ScopedBearerFor(t *testing.T, workspaceID int64, scopes ...apitokens.Scope) string {
 	t.Helper()
@@ -178,7 +178,7 @@ func (env *TestEnv) PersonalBearer(t *testing.T, email string, scopes ...apitoke
 // scopedTokenSecret(id) and its prefix is stored on the row.
 const (
 	scopedTokenIDMin = 905000
-	scopedTokenIDMax = 909999
+	scopedTokenIDMax = 948999
 )
 
 func scopedTokenSecret(id int64) string { return fmt.Sprintf("scoped-token-secret-%020d", id) }

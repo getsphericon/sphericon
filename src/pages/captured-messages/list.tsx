@@ -1,6 +1,5 @@
 import { Badge, Group, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -42,20 +41,16 @@ export function CapturedMessagesListPage() {
       collection={t(($) => $.capturedMessages.title)}
       pageHeader={{
         search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchRecipientSubject)} />,
-        // Deleting every message acts on the table, so it is an icon in its toolbar, not red:
-        // a destructive action does not catch the eye. It asks first.
+        // Deleting every message acts on the table, so it is a button in its toolbar. It asks first.
         tableActions: (
           <TableToolbarAction
             label={t(($) => $.capturedMessages.deleteAll)}
-            size="grid-toolbar"
-            icon={<IconTrash size={16} />}
             loading={deleteAll.isPending}
             onClick={() => {
               confirm({
                 title: t(($) => $.capturedMessages.deleteAllTitle),
                 description: t(($) => $.capturedMessages.deleteAllDescription),
                 confirmLabel: t(($) => $.capturedMessages.deleteAll),
-                destructive: true,
                 onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
               })
             }}
@@ -63,7 +58,6 @@ export function CapturedMessagesListPage() {
         ),
       }}
       empty={{ title: t(($) => $.capturedMessages.noRecords) }}
-      rowClick={{ link: capturedMessage }}
       columns={[
         {
           accessorKey: 'recipient',

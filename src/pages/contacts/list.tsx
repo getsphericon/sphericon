@@ -11,7 +11,7 @@ import {
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
+import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,7 +38,6 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { withPage } from '../../searchSchemas.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
 import {
   contactsFilterQuery,
@@ -193,12 +192,7 @@ export function ContactsListPage() {
             </AddSplitButton>
           ),
           tableActions: can(workspace, 'contacts:export') && (
-            <TableToolbarAction
-              label={t(($) => $.contactCsvExport.action)}
-              size="grid-toolbar"
-              icon={<IconDownload size={16} />}
-              onClick={openExport}
-            />
+            <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={openExport} />
           ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />,
           toolbar: (
@@ -226,7 +220,6 @@ export function ContactsListPage() {
         // The Tags and each Channel's state are filtered by, not shown as columns: a row stays one
         // line, and the Channels column shows every state.
         columnVisibility={{ tags: false, emailState: false, smsState: false, telegramState: false }}
-        rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
             accessorKey: 'email',

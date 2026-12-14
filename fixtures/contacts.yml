@@ -6045,3 +6045,124 @@
   workspace_id: 1020005
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EmporiumWithdrawn: clicked the Automation 3 and 4 days ago and the Broadcast, whose tracking was withdrawn, 2 days
+# ago (orderrecording attribution_test.go).
+- id: 1040000 # fixture: ContactClickerWithdrawn
+  source: manual
+  revision: 1
+  email: withdrawn@emporiumwithdrawn.test
+  workspace_id: 1040000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SendRace: the one Contact its draft Broadcast's audience holds (integrationdeletion and sendingdomaindeletion workspace_lock_test.go).
+- id: 1040002 # fixture: ContactSendRaceAnna
+  source: manual
+  revision: 1
+  email: anna@sendrace.test
+  first_name: Anna
+  workspace_id: 1040002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- JcImportBig: the thousand Contacts the first try of its import wrote before its checkpoint (internal/jobs/contact_import_sweep_test.go) ---
+# {{range $i := seq 1050001 1051000}}
+- id: '{{$i}}'
+  source: import
+  revision: 1
+  email: 'imported-{{$i}}@example.com'
+  workspace_id: 991001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# Granting (see workspaces.yml)
+- id: 1052000
+  source: 'manual'
+  revision: 1
+  phone: '+16175551050'
+  first_name: 'Bea'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052001
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052002
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052003
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052004
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052005
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052006
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052007
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052008
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052009
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052010
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052011
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052012
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

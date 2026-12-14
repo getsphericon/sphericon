@@ -10,7 +10,6 @@ import { zSiteTransactionalEmailDeliveryState } from '../../generated/site/zod.g
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
 
 const DELIVERY_STATE_COLORS: Record<SiteTransactionalEmailDeliveryState, string> = {
@@ -46,7 +45,6 @@ export function TransactionalEmailsListPage() {
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={transactionalEmailsListQuery(workspaceId, search)}
-        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         search={search}
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}
         collection={t(($) => $.transactionalEmails.title)}

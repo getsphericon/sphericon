@@ -84,7 +84,6 @@ export function RulesListPage() {
             </ButtonLink>
           ),
         }}
-        rowClick={{ link: ruleDetail }}
         columns={[
           {
             accessorKey: 'name',
@@ -160,7 +159,6 @@ export function RulesListPage() {
                 </MenuItemLink>
                 <Menu.Item
                   leftSection={<IconTrash size={16} />}
-                  color="red"
                   onClick={() => deleteRule(record.id)}
                 >
                   {t(($) => $.actions.delete)}

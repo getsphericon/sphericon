@@ -58,7 +58,8 @@ export function DashboardShell({
   headerRight?: ReactNode
   /** A notice shown above every routed page (e.g. a workspace suspension). */
   banner?: ReactNode
-  /** Shown instead of the routed page (e.g. a Workspace withheld by its Two-factor requirement). */
+  /** Shown instead of the bare routed page (e.g. a Workspace withheld by its Two-factor requirement,
+   * or the routed page in a column of its own width). */
   content?: ReactNode
 }) {
   const { t } = useTranslation()

@@ -4692,3 +4692,91 @@
   segment_id: 60002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EmporiumWithdrawn: the Broadcast whose email's tracking was withdrawn (orderrecording attribution_test.go).
+- id: 1040000 # fixture: BroadcastEmporiumWithdrawn
+  channel: email
+  revision: 1
+  name: Emporium sale
+  subject: Emporium sale
+  from_name: Emporium
+  from_email: hello@emporiumwithdrawn.test
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Sale.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Sale.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: sent
+  sending_started_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  workspace_id: 1040000
+  segment_id: 1040000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 40}}'
+# SendRace: a draft Broadcast that sends through the Workspace's Integration (integrationdeletion and sendingdomaindeletion workspace_lock_test.go).
+- id: 1040002 # fixture: BroadcastSendRaceDraft
+  channel: email
+  revision: 1
+  name: Summer sale teaser
+  subject: "A summer treat is coming \U0001F31E"
+  from_name: CodeBasics
+  from_email: hello@codebasics.dev
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: draft
+  workspace_id: 1040002
+  integration_id: 1040002
+  segment_id: 1040002
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+# Granting (see workspaces.yml)
+- id: 1050000 # fixture: BroadcastGrantingFayOnlySms
+  revision: 3
+  name: 'Granting SMS links'
+  channel: 'sms'
+  text: '{{`Sale: https://shop.test/offer?a=1&b=2 or your cart https://shop.test/cart. Stop: {{ unsubscribe_url }}`}}'
+  integration_id: 1050000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050001 # fixture: BroadcastGrantingFayOnlyTelegram
+  revision: 3
+  name: 'Granting Telegram FayOnly'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 1050001
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050002 # fixture: BroadcastGrantingAllButTiaOtherTelegram
+  revision: 3
+  name: 'Granting Telegram AllButTiaOther'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 1050001
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050003 # fixture: BroadcastGrantingAllTelegram
+  revision: 3
+  name: 'Granting Telegram All'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 1050001
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'

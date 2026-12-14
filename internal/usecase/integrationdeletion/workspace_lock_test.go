@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -24,7 +23,7 @@ import (
 // (ADR 0099), so the second waits for the first and then reads what it committed: the Integration
 // is never deleted under a Broadcast that the check found a draft and that is armed meanwhile.
 func TestADeleteOfAnIntegrationQueuedFirstRefusesTheScheduleThroughIt(t *testing.T) {
-	r := newIntegrationRace(t)
+	r := newSendRace(t)
 
 	errs := r.env.QueueBehindWorkspaceLock(t, r.scope, r.remove, r.schedule)
 
@@ -35,7 +34,7 @@ func TestADeleteOfAnIntegrationQueuedFirstRefusesTheScheduleThroughIt(t *testing
 }
 
 func TestAScheduleQueuedFirstRefusesTheDeleteOfTheIntegrationItSendsThrough(t *testing.T) {
-	r := newIntegrationRace(t)
+	r := newSendRace(t)
 
 	errs := r.env.QueueBehindWorkspaceLock(t, r.scope, r.schedule, r.remove)
 
@@ -57,27 +56,24 @@ type integrationRace struct {
 	remove, schedule testhelper.Writer
 }
 
-func newIntegrationRace(t *testing.T) integrationRace {
+func newSendRace(t *testing.T) integrationRace {
 	t.Helper()
 	ctx := t.Context()
 	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.SendRaceID)
 	sends := testhelper.Module[*broadcasts.Module](env)
 	deletion := testhelper.Module[*integrationdeletion.UseCase](env)
 
-	// test writes: the Broadcast update is the write under test: it must wait for the Workspace lock
-	_, err := sends.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), IntegrationID: patch.Set[int64](fixtures.IntegrationAcmeGenericAID)})
-	require.NoError(t, err)
 	return integrationRace{
 		env:   env,
 		scope: s,
 		sends: sends,
 		remove: testhelper.Writer{Name: "delete", Run: func() error {
-			return deletion.Delete(ctx, s, fixtures.IntegrationAcmeGenericAID)
+			return deletion.Delete(ctx, s, fixtures.SendRaceRelayID)
 		}},
 		schedule: testhelper.Writer{Name: "schedule", Run: func() error {
 			// test writes: the Broadcast schedule is the write under test: it must wait for the Workspace lock
-			_, err := sends.Schedule(ctx, s, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
+			_, err := sends.Schedule(ctx, s, fixtures.BroadcastSendRaceDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastSendRaceDraftID), ScheduledAt: time.Now().Add(time.Hour)})
 			return err
 		}},
 	}
@@ -85,7 +81,7 @@ func newIntegrationRace(t *testing.T) integrationRace {
 
 func (r integrationRace) broadcast(t *testing.T) *ent.Broadcast {
 	t.Helper()
-	b, err := r.sends.Get(t.Context(), r.scope, fixtures.BroadcastDraftID)
+	b, err := r.sends.Get(t.Context(), r.scope, fixtures.BroadcastSendRaceDraftID)
 	require.NoError(t, err)
 	return b
 }

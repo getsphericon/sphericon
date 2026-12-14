@@ -3057,7 +3057,8 @@ export default interface Resources {
       },
       "errorTitle": "Failed to update workspace",
       "eventSources": {
-        "connect": "Connect {{platform}}",
+        "connect": "Connect",
+        "connectPlatform": "Connect {{platform}}",
         "description": "Connect a customer data platform. Connect your platform to get its Key, then paste the URL into the platform's webhook destination and send the Key in an Authorization: Bearer header.",
         "disconnect": "Disconnect",
         "disconnectConfirmDescription": "Its Key stops working and the platform's messages are refused. Its people and settings are kept, and connecting again gives a new Key.",
@@ -3077,7 +3078,8 @@ export default interface Resources {
         "serverOnly": "Only server-side sources are connected",
         "serverOnlyDescription": "Connect only server-side sources in the platform, or browser calls could overwrite Contacts. When this is on, an identify through this Event source is trusted: it overwrites a person's details and fills their email, phone and Subject ID. When it is off, an identify only fills what is empty.",
         "serverOnlyError": "Failed to change the Event source",
-        "title": "Event sources",
+        "setupGuide": "How to set up the webhook in {{platform}}",
+        "title": "Customer data platforms",
         "url": "URL to paste into the platform"
       },
       "identitySecret": {
@@ -3310,6 +3312,9 @@ export default interface Resources {
         "security": "Security",
         "team": "Team",
         "tracking": "Tracking",
+        "trackingIdentity": "Identity",
+        "trackingInstall": "Site tracker",
+        "trackingSources": "Event sources",
         "webhooks": "Webhooks"
       },
       "nodeSdkLink": "Node SDK (@sphericon/node)",
@@ -3406,7 +3411,7 @@ export default interface Resources {
         "setByPlatform": "Set by the platform",
         "title": "Send cap"
       },
-      "sendEventsDescription": "The snippet above tracks page views in the browser. To send events yourself, use an SDK or the API.",
+      "sendEventsDescription": "The site tracker records page views in the browser. To send events from your own code, use an SDK or the API.",
       "sendEventsGuideLink": "How to send events",
       "sendEventsTitle": "Send events from your code",
       "sendingDomains": {
@@ -3817,7 +3822,6 @@ export default interface Resources {
       "lastName": "Last name",
       "locale": "Locale",
       "localeHint": "A language tag, such as de or pt-BR",
-      "noFiltersToClear": "No filters to clear",
       "noSearchResults": "No matching records",
       "phone": "Phone",
       "refresh": "Refresh",

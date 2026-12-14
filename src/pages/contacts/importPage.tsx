@@ -668,7 +668,6 @@ function RunProgress({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
         </Text>
         <Button
           variant="default"
-          color="red"
           disabled={stopping}
           loading={cancel.isPending}
           onClick={() =>
@@ -676,7 +675,6 @@ function RunProgress({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
               title: t(($) => $.contactImports.cancelTitle),
               description: t(($) => $.contactImports.cancelDescription),
               confirmLabel: t(($) => $.contactImports.cancelConfirm),
-              destructive: true,
               cancelLabel: t(($) => $.contactImports.cancelKeep),
               onConfirm: () => cancel.mutate({ path: { workspaceId, importId: imp.id } }),
             })

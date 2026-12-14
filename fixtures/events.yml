@@ -8494,3 +8494,39 @@
   workspace_id: 1010000
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+# EmporiumWithdrawn: the Contact's clicks: the Automation's email 3 and 4 days ago, the Broadcast's 2 days ago
+# (orderrecording attribution_test.go).
+- id: 1040000
+  contact_id: 1040000
+  email: withdrawn@emporiumwithdrawn.test
+  action: email.clicked
+  properties: '{"outboundMessageId":1040001,"automationId":1040000,"automationVersion":1,"automationStepId":"7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21","url":"https://shop.test/"}'
+  automation_id: 1040000
+  automation_version_id: 1040000
+  automation_step_id: '7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21'
+  url: 'https://shop.test/'
+  workspace_id: 1040000
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 1040001
+  contact_id: 1040000
+  email: withdrawn@emporiumwithdrawn.test
+  action: email.clicked
+  properties: '{"outboundMessageId":1040000,"broadcastId":1040000,"url":"https://shop.test/"}'
+  broadcast_id: 1040000
+  url: 'https://shop.test/'
+  workspace_id: 1040000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 1040002
+  contact_id: 1040000
+  email: withdrawn@emporiumwithdrawn.test
+  action: email.clicked
+  properties: '{"outboundMessageId":1040001,"automationId":1040000,"automationVersion":1,"automationStepId":"7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21","url":"https://shop.test/"}'
+  automation_id: 1040000
+  automation_version_id: 1040000
+  automation_step_id: '7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21'
+  url: 'https://shop.test/'
+  workspace_id: 1040000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'

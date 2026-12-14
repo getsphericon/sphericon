@@ -15,7 +15,7 @@ import {
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconHistory } from '@tabler/icons-react'
+import { IconHistory } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
@@ -295,20 +295,18 @@ function AuditTable({
       loadErrorTitle={t(($) => $.settings.auditLog.loadError)}
       // By id, so an open entry stays open when the next page comes.
       getRowId={(entry) => entry.id}
-      // An entry with details opens them under its row, by a click on the row or its chevron, so
+      // An entry with details opens them under its row, by its chevron, so
       // the list stays scannable. Its actor and target narrow the log to their entries.
-      rowClick={{
-        expand: {
-          canExpand: hasDetails,
-          content: (entry) => (
-            <EntryDetails
-              entry={entry}
-              diff={entryDiff(entry)}
-              filter={filter}
-              onFilterChange={onFilterChange}
-            />
-          ),
-        },
+      expand={{
+        canExpand: hasDetails,
+        content: (entry) => (
+          <EntryDetails
+            entry={entry}
+            diff={entryDiff(entry)}
+            filter={filter}
+            onFilterChange={onFilterChange}
+          />
+        ),
       }}
       emptyState={
         <EmptyState
@@ -398,8 +396,6 @@ function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filte
       {({ download, loading }) => (
         <TableToolbarAction
           label={t(($) => $.settings.auditLog.exportCsv)}
-          icon={<IconDownload size={16} />}
-          size="grid-toolbar"
           loading={loading}
           onClick={download}
         />
@@ -661,7 +657,6 @@ function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: S
       />
       <FilterChips filter={filter} onFilterChange={onFilterChange} />
       <ResetFiltersButton
-        size="grid-toolbar"
         active={hasQuery || Boolean(range[0]) || Object.keys(auditQuery(filter)).length > 0}
         onClear={() => {
           setRange([null, null])

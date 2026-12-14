@@ -56,14 +56,12 @@ function CapturedMessage() {
         {/* A destructive action never stands in view: it is in the menu, even alone. */}
         <ResourceActionsMenu label={t(($) => $.capturedMessages.actions)}>
           <Menu.Item
-            color="red"
             leftSection={<IconTrash size={16} />}
             disabled={deleteMessage.isPending}
             onClick={() =>
               confirm({
                 title: t(($) => $.capturedMessages.deleteTitle),
                 description: t(($) => $.capturedMessages.deleteDescription),
-                destructive: true,
                 onConfirm: () => deleteMessage.mutate({ path: { workspaceId, id: message.id } }),
               })
             }

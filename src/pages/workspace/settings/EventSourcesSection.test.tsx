@@ -40,6 +40,12 @@ test('connects Segment and shows its URL and Key once', async () => {
 
   const { screen } = await renderWithRouter(<EventSourcesSection workspaceId="101" />)
 
+  await expect
+    .element(screen.getByRole('link', { name: 'How to set up the webhook in Segment' }))
+    .toHaveAttribute(
+      'href',
+      'https://segment.com/docs/connections/destinations/catalog/actions-webhook/',
+    )
   await screen.getByRole('button', { name: 'Connect Segment' }).click()
 
   await expect

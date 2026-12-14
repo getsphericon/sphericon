@@ -53,7 +53,7 @@ export function Unsubscribe({
               {t(($) => $.unsubscribe.errorBody)}
             </Alert>
           ) : null}
-          <Button onClick={confirm} loading={mutation.isPending} color="red">
+          <Button onClick={confirm} loading={mutation.isPending}>
             {t(($) => $.unsubscribe.confirm)}
           </Button>
         </Stack>

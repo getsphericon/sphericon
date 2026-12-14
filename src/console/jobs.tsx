@@ -83,7 +83,6 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
       title: t(($) => $.console.jobs.deleteTitle, { id: job.id }),
       description: t(($) => $.console.jobs.deleteMessage),
       confirmLabel: t(($) => $.console.jobs.delete),
-      destructive: true,
       onConfirm: () => remove.mutate({ path }),
     })
   }
@@ -101,7 +100,7 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
         </Button>
       )}
       {allowed.delete && can(StaffPermission.JOBS_DELETE) && (
-        <Button color="red" variant="subtle" loading={remove.isPending} onClick={removeJob}>
+        <Button variant="subtle" loading={remove.isPending} onClick={removeJob}>
           {t(($) => $.console.jobs.delete)}
         </Button>
       )}
@@ -121,7 +120,6 @@ function JobList() {
         loadMoreLabel={t(($) => $.console.jobs.loadMore)}
         loadErrorTitle={t(($) => $.console.jobs.loadError)}
         getRowId={(job) => job.id}
-        rowClick={{ open: (job) => setSelected(job.id) }}
         emptyState={<EmptyState title={t(($) => $.console.jobs.empty)} />}
         columns={[
           {
@@ -184,7 +182,6 @@ function QueueList() {
       loading={isFetching}
       loadingVariant="bar"
       refreshQueryKey={query.queryKey}
-      rowClick="none"
       columns={[
         { id: 'name', accessorKey: 'name', header: t(($) => $.console.jobs.queue) },
         {

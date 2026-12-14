@@ -51,7 +51,6 @@ export function HoldsCard({
       title: t(($) => $.console.workspace.holds.clear),
       description: t(($) => $.console.workspace.holds.clearDescription, { key }),
       confirmLabel: t(($) => $.console.workspace.holds.clear),
-      destructive: true,
       onConfirm: () => clearing.mutate({ path: { workspaceId, key } }),
     })
   }
@@ -72,7 +71,6 @@ export function HoldsCard({
         />
         <DataTable
           refreshQueryKey={refreshQueryKey}
-          rowClick="none"
           data={holds}
           getRowId={(hold) => hold.id}
           emptyState={<EmptyState title={t(($) => $.console.workspace.holds.empty)} />}
@@ -103,7 +101,7 @@ export function HoldsCard({
                           <Menu.Item onClick={() => edit(hold)}>
                             {t(($) => $.console.workspace.holds.renew)}
                           </Menu.Item>
-                          <Menu.Item color="red" onClick={() => clear(hold.key)}>
+                          <Menu.Item onClick={() => clear(hold.key)}>
                             {t(($) => $.console.workspace.holds.clear)}
                           </Menu.Item>
                         </RowActionsMenu>
