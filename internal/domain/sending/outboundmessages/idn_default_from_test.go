@@ -46,7 +46,7 @@ func (s wireSender) Send(_ context.Context, msg messaging.EmailMessage) (messagi
 // message with no From of its own. The message carries the ASCII From and is signed by the ASCII
 // domain (ADR 0244, #2587).
 func TestAnSMTPIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *testing.T) {
-	const unicode = "почта.рф"
+	const unicode = "café.fr"
 	ascii, err := idna.ToASCII(unicode)
 	require.NoError(t, err)
 	env := testhelper.Setup(t)

@@ -14460,7 +14460,7 @@ const (
 	// SendingDomainUmbrellaID is from fixtures/sending_domains.
 	SendingDomainUmbrellaID = 502
 	// SendingDomainUmbrellaIDNDomain is from fixtures/sending_domains.
-	SendingDomainUmbrellaIDNDomain = "xn--80a1acny.xn--p1ai"
+	SendingDomainUmbrellaIDNDomain = "xn--caf-dma.fr"
 	// SendingDomainUmbrellaIDNID is from fixtures/sending_domains.
 	SendingDomainUmbrellaIDNID = 1070001
 	// SendingDomainUnverifiedDomain is from fixtures/sending_domains.
