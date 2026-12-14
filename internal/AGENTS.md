@@ -69,7 +69,7 @@ in the request (`emailrender.Build`, ADR 0218), so every test, `Setup`'s and a m
 builds itself, saves through it and stores the body it renders. A test writes a document as the
 editor stores it: `testhelper.Blocks` (or `SiteBlocks`, `ExternalBlocks`) from its JSON, or
 `ParagraphBlocks` and `ParagraphDocument` for one paragraph of text. What the render makes of a
-block is asserted in `internal/kernel/emaildocument`, whose golden document holds every block.
+block is asserted in `internal/kernel/emailblocksrender`, whose golden document holds every block.
 
 **Build test scenarios on the committed fixtures (review rules 10 and 11).** Reference fixture rows through the catalog constants below
 (`fixtures.BroadcastDraftID`, `fixtures.ContactAliceID`, `fixtures.SegmentActiveID`, …),

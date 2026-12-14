@@ -78,8 +78,8 @@ with no JavaScript runtime (`Render`): a 600 px table layout, every style inline
 preview text as the hidden preheader, Liquid left for the send. `emailrender.Build` is the one
 save entry of Templates, Broadcasts, Automation steps and the Preview: it renders the body in the
 request that saves, and the send path never renders a document. The golden document
-(`internal/kernel/emaildocument/testdata/golden.json`) holds every Email block and style; a change of
-the render fails its golden HTML, which `mise run test -- ./internal/kernel/emaildocument -update`
+(`internal/kernel/emailblocksrender/testdata/golden.json`) holds every Email block and style; a change of
+the render fails its golden HTML, which `mise run test -- ./internal/kernel/emailblocksrender -update`
 rewrites after the new render is read in a browser.
 
 ## Tracker bundle

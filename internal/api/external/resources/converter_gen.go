@@ -55,7 +55,7 @@ import (
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
-	emaildocument "github.com/getsphericon/sphericon/internal/kernel/emaildocument"
+	emailblocksrender "github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	etag "github.com/getsphericon/sphericon/internal/kernel/etag"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -1589,7 +1589,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 	}
 	return externalapiEmailBroadcastResource
 }
-func (c *ConverterImpl) EmailSchemaToResource(source emaildocument.AgentDescription) external.EmailSchemaResult {
+func (c *ConverterImpl) EmailSchemaToResource(source emailblocksrender.AgentDescription) external.EmailSchemaResult {
 	var externalapiEmailSchemaResult external.EmailSchemaResult
 	externalapiEmailSchemaResult.Document = schemaObject(source.Document)
 	externalapiEmailSchemaResult.Style = schemaObject(source.Style)

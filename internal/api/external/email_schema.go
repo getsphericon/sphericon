@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 )
 
 // EmailSchemaGet describes the email's document and style to an agent (ADR 0218): the JSON Schema of
@@ -19,5 +19,5 @@ func (h *Handlers) EmailSchemaGet(_ context.Context) (*externalapi.EmailSchemaRe
 // emailSchema is the description of the email's document and style, which the server builds the
 // same for every request.
 var emailSchema = sync.OnceValue(func() externalapi.EmailSchemaResult {
-	return mapper.EmailSchemaToResource(emaildocument.AgentSchema())
+	return mapper.EmailSchemaToResource(emailblocksrender.AgentSchema())
 })

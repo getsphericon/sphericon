@@ -1,5 +1,5 @@
 // Package emailblocks holds what an email's table stores: the message's style. The document's check
-// and its rendering are in the kernel's emaildocument, which imports the catalogues (ADR 0253).
+// and its rendering are in the kernel's emailblocksrender, which imports the catalogues (ADR 0253).
 package emailblocks
 
 // Style is a message's style: the Brand kit's message fields, copied when the message is authored.
