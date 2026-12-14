@@ -208,7 +208,7 @@ var testStyle = emailblocks.Style{
 // every block and style, with a preview text.
 func goldenBody(t *testing.T) string {
 	t.Helper()
-	doc, err := os.ReadFile(filepath.Join("..", "emailblocks", "testdata", "golden.json"))
+	doc, err := os.ReadFile(filepath.Join("..", "..", "vocabulary", "emailblocks", "testdata", "golden.json"))
 	require.NoError(t, err)
 	body, err := emailrender.Build(emailrender.Written{PreviewText: "Our spring sale starts today", Style: testStyle, Doc: doc})
 	require.NoError(t, err)
