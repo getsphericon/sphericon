@@ -2,7 +2,6 @@ package jobs_test
 
 import (
 	"fmt"
-	"regexp"
 	"strconv"
 	"testing"
 
@@ -17,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -68,20 +66,6 @@ func TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact(t *testing.T) {
 	assert.Equal(t, events.UnsubscribedByKeyword, run.EventProperties["via"])
 }
 
-// unsubscribeTail is the unsubscribe link a text ends with, its token captured.
-var unsubscribeTail = regexp.MustCompile(`/e/u/(\S+)$`)
-
-// unsubscribeLink is the token of the unsubscribe link the only text Twilio got, sent to the
-// number to, ends with.
-func unsubscribeLink(t *testing.T, env *testhelper.TestEnv, to string) string {
-	t.Helper()
-	sent := env.Twilio.Messages()
-	recipients := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
-	require.Equal(t, []string{to}, recipients)
-	require.Regexp(t, unsubscribeTail, sent[0].Body, "the text ends with the unsubscribe link")
-	return unsubscribeTail.FindStringSubmatch(sent[0].Body)[1]
-}
-
 // The unsubscribe link of a Broadcast's text names the Broadcast on the opt-out of the Contact it
 // was sent to (ADR 0115), and the Broadcast counts the opt-out once. Fixture: Lacuna's sent SMS
 // Broadcast, whose text to Bea carries the link, minted as its send mints it.
@@ -115,19 +99,12 @@ func TestAnSMSBroadcastsLinkNamesTheBroadcastAndCountsOnce(t *testing.T) {
 
 // A number that moved to another Contact after its text went out is that Contact's opt-out when the
 // link is followed, but names no Automation on it: the person who stopped received no text of it.
-// The text's own attribution fact still counts the opt-out on the message (ADR 0115).
+// The text's own attribution fact still counts the opt-out on the message (ADR 0115). Fixture:
+// Lacuna's cart text to Ada, whose number Dot holds now.
 func TestAnSMSLinkOfANumberNowAnotherContactsNamesNoAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.AcmeTwilio(t)
-	queueStep(t, env, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
-	runSteps(t, env)
-	token := unsubscribeLink(t, env, fixtures.ContactTexterConfirmedPhone)
-	// test writes: the number moving to another Contact between the text and the click is the concurrent
-	// change the link's resolution is checked against: the link names the number, not the Contact.
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterConfirmedID).ClearPhone().ExecX(ctx)
-	// test writes: the other half of that move, the number arriving at the other Contact.
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone(fixtures.ContactTexterConfirmedPhone).ExecX(ctx)
+	token := env.UnsubscribeTokenOf(t, fixtures.OutboundLacunaSmsCartMovedID)
 
 	// test writes: following the link after the number moved to another Contact is the operation under test: it opts out that Contact but names no Automation
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
@@ -135,12 +112,12 @@ func TestAnSMSLinkOfANumberNowAnotherContactsNamesNoAutomation(t *testing.T) {
 	require.NoError(t, err)
 	unsubscribed := env.QueuedMessages(t, systemevent.SmsUnsubscribed)
 	unsubscribedIDs := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
-	require.Equal(t, []string{strconv.Itoa(fixtures.ContactTexterID)}, unsubscribedIDs, "the number's holder stopped")
+	require.Equal(t, []string{strconv.Itoa(fixtures.ContactLacunaDotID)}, unsubscribedIDs, "the number's holder stopped")
 	data := unsubscribed[0].Data
 	assert.Equal(t, events.UnsubscribedByLink, data["via"])
 	assert.NotContains(t, data, "automationId", "the holder received no text of the Automation")
 	assert.NotContains(t, data, "broadcastId")
-	text := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(fixtures.AutomationRunJobsSMSStopLinkConfirmedID)).OnlyX(ctx)
+	text := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(fixtures.AutomationRunLacunaSmsCartMovedID)).OnlyX(ctx)
 	attributions := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	attributed := lo.Map(attributions, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
 	assert.Equal(t, []int64{text.ID}, attributed)

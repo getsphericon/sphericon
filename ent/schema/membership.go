@@ -18,6 +18,7 @@ type Membership struct {
 func (Membership) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "memberships"},
+		entsql.WithUpsert(true),
 	}
 }
 

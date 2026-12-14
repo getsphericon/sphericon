@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,12 +26,12 @@ func withdraw(t *testing.T, env *testhelper.TestEnv) {
 	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 }
 
-// globexOpensOf lists the opens recorded of address in Globex, as its Owner reads the Events.
-func globexOpensOf(t *testing.T, env *testhelper.TestEnv, address string) []siteapi.SiteEventResource {
+// opensOf lists the opens recorded of address in the shop's Workspace, as its Owner reads the Events.
+func opensOf(t *testing.T, env *testhelper.TestEnv, shop consentShop, address string) []siteapi.SiteEventResource {
 	t.Helper()
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	res, err := jane.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID),
+	owner := env.SiteActor(t, shop.owner)
+	res, err := owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](shop.workspace),
 		Action:      siteapi.NewOptString(string(systemevent.EmailOpened)),
 		Email:       siteapi.NewOptString(address),
 	})
@@ -45,27 +44,26 @@ func globexOpensOf(t *testing.T, env *testhelper.TestEnv, address string) []site
 // tracked, and the open recorded of the withdrawn message is still there.
 func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGrant(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTracking(t, env, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
-	html := sendToReader(t, env, globexShop)
+	html := sendToReader(t, env, withdrawShop)
 	trackingGet(t, env, capturedPixel.FindString(html))
-	usagePixel := openPath(t, env, fixtures.OutboundMessageGlobexUsageID)
+	usagePixel := openPath(t, env, fixtures.OutboundMessageSqWithdrawUsageID)
 	trackingGet(t, env, usagePixel)
 	hit(t, env, usagePixel, scannerUA, personAddr)
-	machineOpened := globexEmail(t, env).Current.MachineOpened.Value
+	machineOpened := emailOf(t, env, withdrawShop).Current.MachineOpened.Value
 	require.EqualValues(t, 1, machineOpened)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
+	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionDontTrack)
 	withdraw(t, env)
 
-	email := globexEmail(t, env).Current
+	email := emailOf(t, env, withdrawShop).Current
 	assert.Equal(t, int32(1), email.Cohort.Tracked, "the granted reader's message stays tracked")
 	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message is withdrawn")
 	assert.Equal(t, int32(1), email.Opened.Value, "the rates count the tracked message's open")
 	assert.Equal(t, siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}, email.MachineOpened, "a withdrawn message leaves the machine count too")
-	kept := globexOpensOf(t, env, fixtures.OutboundMessageGlobexUsageDestination)
+	kept := opensOf(t, env, withdrawShop, fixtures.OutboundMessageSqWithdrawUsageDestination)
 	keptFor := lo.Map(kept, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
-	assert.Equal(t, []string{fixtures.OutboundMessageGlobexUsageDestination}, keptFor, "the open recorded of the withdrawn message is kept")
+	assert.Equal(t, []string{fixtures.OutboundMessageSqWithdrawUsageDestination}, keptFor, "the open recorded of the withdrawn message is kept")
 }
 
 // A default turned back to track gives no message its tracking back.
@@ -102,16 +100,15 @@ func TestAMessageSentAfterTheDefaultTurnedBackToTrackIsTracked(t *testing.T) {
 // Turning the default to dont_track again withdraws nothing more than the first turn did.
 func TestTurningTheDefaultToDontTrackAgainWithdrawsNothingMore(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTracking(t, env, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
-	sendToReader(t, env, globexShop)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
+	sendToReader(t, env, withdrawShop)
+	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionDontTrack)
 	withdraw(t, env)
-	once := globexEmail(t, env).Current
+	once := emailOf(t, env, withdrawShop).Current
 
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
+	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionTrack)
+	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionDontTrack)
 	withdraw(t, env)
-	twice := globexEmail(t, env).Current
+	twice := emailOf(t, env, withdrawShop).Current
 
 	assert.Equal(t, int32(1), once.Cohort.Untracked)
 	assert.Equal(t, once.Cohort.Tracked, twice.Cohort.Tracked)

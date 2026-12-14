@@ -21,7 +21,7 @@ type Binding struct {
 }
 
 func (Binding) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "bindings"}}
+	return []schema.Annotation{entsql.Annotation{Table: "bindings"}, entsql.WithUpsert(true)}
 }
 
 func (Binding) Mixin() []ent.Mixin {

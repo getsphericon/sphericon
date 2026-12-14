@@ -9,9 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
@@ -19,24 +17,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// identifyAfterErasure erases the Initech Contact through the external API and answers the Identify
-// of a returning Visitor with its address: the fresh Contact that comes of it.
-func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erased int64, email string) *ent.Contact {
+// identifyAfterErasure answers the Identify of a returning Visitor with the address of a Contact the
+// Erasure of erasureID removed: the fresh Contact that comes of it.
+func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erasureID int64, email string) *ent.Contact {
 	t.Helper()
 	ctx := t.Context()
-	// test writes: the Erasure is the operation under test: the Contact is what the Identify must not find
-	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase)).
-		ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](erased)})
-	require.NoError(t, err)
+	erased := env.Unscoped.Erasure.GetX(ctx, erasureID).ContactID
 
 	// test writes: the Identify is the operation under test: it creates the Contact for the returning address
-	_, err = env.CollectWithKey(t, fixtures.InitechCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	_, err := env.CollectWithKey(t, fixtures.ErasedReturnCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "returning-visitor",
 		Email:     collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})
 	require.NoError(t, err)
 
-	fresh, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.InitechID), contact.Email(emailaddress.Address(email))).Only(ctx)
+	fresh, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.ErasedReturnID), contact.Email(emailaddress.Address(email))).Only(ctx)
 	require.NoError(t, err, "Identify created a new Contact for the returning address")
 	assert.NotEqual(t, erased, fresh.ID, "it is not the erased row")
 	return fresh
@@ -44,26 +39,27 @@ func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erased int64, e
 
 // Erasure keeps no tombstone (ADR 0021): a person who reappears through Identify is a fresh Contact,
 // and the Suppression that survived the Erasure still refuses mail to their address, even a
-// transactional one.
+// transactional one. Fixture: ErasedReturn's Erasure and the Suppression it kept.
 func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivingSuppression(t *testing.T) {
 	env := testhelper.Setup(t)
-	identifyAfterErasure(t, env, fixtures.ContactErasableID, fixtures.ContactErasableEmail)
+	identifyAfterErasure(t, env, fixtures.ErasureErasedReturnSuppressedID, fixtures.SuppressionErasedReturnDestination)
 
-	transactional, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.InitechID),
-		eligibility.CheckInput{Channel: "email", Destination: fixtures.ContactErasableEmail, Mode: eligibility.Transactional()})
+	transactional, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.ErasedReturnID),
+		eligibility.CheckInput{Channel: "email", Destination: fixtures.SuppressionErasedReturnDestination, Mode: eligibility.Transactional()})
 	require.NoError(t, err)
 	assert.False(t, transactional.Eligible, "the surviving Suppression refuses even a transactional send")
 	assert.Equal(t, skipreason.Suppressed, transactional.Reason)
 }
 
 // The Unsubscribe that survived an Erasure refuses the Broadcasts to the address of the fresh Contact
-// that Identify creates, with no Suppression beside it.
+// that Identify creates, with no Suppression beside it. Fixture: ErasedReturn's Erasure and the
+// Unsubscribe it kept.
 func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivingUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
-	identifyAfterErasure(t, env, fixtures.ContactErasableOptedOutID, fixtures.ContactErasableOptedOutEmail)
+	identifyAfterErasure(t, env, fixtures.ErasureErasedReturnOptedOutID, fixtures.UnsubscribeErasedReturnOptedOutDestination)
 
-	broadcasts, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.InitechID),
-		eligibility.CheckInput{Channel: "email", Destination: fixtures.ContactErasableOptedOutEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	broadcasts, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.ErasedReturnID),
+		eligibility.CheckInput{Channel: "email", Destination: fixtures.UnsubscribeErasedReturnOptedOutDestination, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.False(t, broadcasts.Eligible, "the surviving Unsubscribe refuses the new Contact")
 	assert.Equal(t, skipreason.UnsubscribedSource, broadcasts.Reason)

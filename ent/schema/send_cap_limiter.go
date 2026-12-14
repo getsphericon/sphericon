@@ -22,6 +22,7 @@ type SendCapLimiter struct {
 func (SendCapLimiter) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "send_cap_limiters"},
+		entsql.WithUpsert(true),
 	}
 }
 

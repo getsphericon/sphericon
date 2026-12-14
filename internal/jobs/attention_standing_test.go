@@ -8,13 +8,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -42,25 +40,6 @@ func deliveryFor(t *testing.T, deliveries []attentionDelivery, eventName, kind, 
 	}
 	require.Equal(t, []identity{{eventName, kind, objectID}}, identities)
 	return deliveries[0]
-}
-
-// attentionReceiver subscribes the Acme endpoint afresh and returns the deliveries the receiver gets on each tick. An
-// item present when it subscribes is only the baseline, so beforeSubscribe makes what that baseline holds.
-func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe func()) func() []attentionDelivery {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	endpointID := int64(fixtures.WebhookCodebasicsID)
-	mod := testhelper.Module[*webhookendpoints.Module](env)
-	subscribe := func(names []string) {
-		// test writes: re-subscribing the endpoint to the given event types is what the caller asserts: the verification made before it is the baseline, and the loss after it opens an item. Acme's shared endpoint lists `resolved` alone
-		_, err := mod.Update(ctx, s, endpointID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, s, endpointID)), EventTypes: patch.Set(names)})
-		require.NoError(t, err)
-	}
-	subscribe(nil)
-	beforeSubscribe()
-	subscribe([]string{events.NameAttentionOpened, events.NameAttentionResolved})
-	return attentionObserver(t, env, endpointID)
 }
 
 // attentionObserver returns the deliveries the receiver of a fixture endpoint that is already subscribed to the Needs attention

@@ -23,6 +23,7 @@ type AuthAttempt struct {
 func (AuthAttempt) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "auth_attempts"},
+		entsql.WithUpsert(true),
 	}
 }
 

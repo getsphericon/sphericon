@@ -25,6 +25,7 @@ func (RecipientDomain) Mixin() []ent.Mixin {
 func (RecipientDomain) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "recipient_domains"},
+		entsql.WithUpsert(true),
 	}
 }
 

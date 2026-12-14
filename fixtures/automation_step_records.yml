@@ -1131,14 +1131,35 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# Je fork: the three Contacts of AutomationJbBranchGoal standing on its Branch, read by TestTheReportCountsEachBranchPathsEnrollmentsAndGoals (internal/jobs).
+# Je fork: the Branch ForkFirst's Enrollment took the first path of, the tag step of that path, and the HTTP call it stood on when the goal ended it, and the
+# Branch the other two Contacts stand on; read by TestTheReportCountsEachBranchPathsEnrollmentsAndGoals (internal/jobs).
 - id: 913511
   run_id: 913511
   workspace_id: 928200
   step_id: '9cb75dd0-a205-4c53-ba5c-8af62612f1bc'
   reached_at: '{{daysAgo 1}}'
+  left_at: '{{daysAgo 1}}'
+  outcome: path
+  path_id: 'd71dd701-06f5-4f91-a3e4-3b5956851117'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 1080160
+  run_id: 913511
+  workspace_id: 928200
+  step_id: 'a8d3bdf9-21b3-4a8b-aa5c-59cd435340d3'
+  reached_at: '{{daysAgo 1}}'
+  left_at: '{{daysAgo 1}}'
+  outcome: done
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1080161
+  run_id: 913511
+  workspace_id: 928200
+  step_id: '385ee188-b027-4070-9389-7c184114c0d5'
+  reached_at: '{{daysAgo 1}}'
+  left_at: '{{hoursAgo 20}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 20}}'
 - id: 913512
   run_id: 913512
   workspace_id: 928200
@@ -1844,3 +1865,106 @@
   due_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# JeNewYork: the Step records of those Enrollments, left on the moment they were reached.
+- id: 1080001
+  run_id: 1080001
+  workspace_id: 913030
+  step_id: '9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02'
+  reached_at: '2027-01-15 17:00:00+00'
+  left_at: '2027-01-15 17:00:00+00'
+  outcome: done
+  went_on: past
+  created_at: '2027-01-15 17:00:00+00'
+  updated_at: '2027-01-15 17:00:00+00'
+- id: 1080002
+  run_id: 1080002
+  workspace_id: 913030
+  step_id: '9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02'
+  reached_at: '2027-01-15 17:00:00+00'
+  left_at: '2027-01-15 17:00:00+00'
+  outcome: done
+  went_on: past
+  created_at: '2027-01-15 17:00:00+00'
+  updated_at: '2027-01-15 17:00:00+00'
+- id: 1080003
+  run_id: 1080003
+  workspace_id: 913030
+  step_id: '9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02'
+  reached_at: '2027-01-15 17:00:00+00'
+  left_at: '2027-01-15 17:00:00+00'
+  outcome: done
+  went_on: no_date
+  created_at: '2027-01-15 17:00:00+00'
+  updated_at: '2027-01-15 17:00:00+00'
+- id: 1080004
+  run_id: 1080004
+  workspace_id: 913030
+  step_id: '9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02'
+  reached_at: '2027-01-15 17:00:00+00'
+  left_at: '2027-01-15 17:00:00+00'
+  outcome: done
+  went_on: beyond_bound
+  created_at: '2027-01-15 17:00:00+00'
+  updated_at: '2027-01-15 17:00:00+00'
+# The Step records of the fence and lock Enrollments (AutomationRunFence...) and of PayGoal's two payment recovery Enrollments.
+- id: 1080100
+  run_id: 1080100
+  workspace_id: 1
+  step_id: '8cdd0b49-43f8-527f-8de5-aa77c9a36138'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1080101
+  run_id: 1080101
+  workspace_id: 1
+  step_id: '01900000-0000-0000-0000-000000000001'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1080102
+  run_id: 1080102
+  workspace_id: 1
+  step_id: 'be03287b-4566-5639-a398-598a69bbf334'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1080150
+  run_id: 1080150
+  workspace_id: 1020002
+  step_id: 'a5a7184a-a358-5884-bba4-52f54f15fcd6'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1080151
+  run_id: 1080151
+  workspace_id: 1020002
+  step_id: 'a5a7184a-a358-5884-bba4-52f54f15fcd6'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# The Step records of the publish tests' in-flight Enrollments: Carol reached the greeting's first email; Bob went through the editable wait
+# and reached its email.
+- id: 1080140
+  run_id: 1080140
+  workspace_id: 1
+  step_id: '773dd70f-bb4b-585e-9b46-5d520730b648'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1080141
+  run_id: 1080141
+  workspace_id: 1
+  step_id: '2fd049e8-5926-569c-9786-fd2f06d61247'
+  reached_at: '{{hoursAgo 1}}'
+  left_at: '{{hoursAgo 1}}'
+  outcome: done
+  due_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1080142
+  run_id: 1080141
+  workspace_id: 1
+  step_id: 'e8ca8a35-46c4-53e4-bc98-00181ff0a38d'
+  reached_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

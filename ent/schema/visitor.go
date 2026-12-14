@@ -22,6 +22,7 @@ type Visitor struct {
 func (Visitor) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "visitors"},
+		entsql.WithUpsert(true),
 	}
 }
 

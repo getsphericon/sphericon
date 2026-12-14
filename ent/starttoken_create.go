@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -23,7 +22,6 @@ type StartTokenCreate struct {
 	config
 	mutation *StartTokenMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -250,7 +248,6 @@ func (_c *StartTokenCreate) createSpec() (*StartToken, *sqlgraph.CreateSpec) {
 		_node = &StartToken{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(starttoken.Table, sqlgraph.NewFieldSpec(starttoken.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -346,228 +343,11 @@ func (_c *StartTokenCreate) createSpec() (*StartToken, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.StartToken.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.StartTokenUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *StartTokenCreate) OnConflict(opts ...sql.ConflictOption) *StartTokenUpsertOne {
-	_c.conflict = opts
-	return &StartTokenUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.StartToken.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *StartTokenCreate) OnConflictColumns(columns ...string) *StartTokenUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &StartTokenUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// StartTokenUpsertOne is the builder for "upsert"-ing
-	//  one StartToken node.
-	StartTokenUpsertOne struct {
-		create *StartTokenCreate
-	}
-
-	// StartTokenUpsert is the "OnConflict" setter.
-	StartTokenUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *StartTokenUpsert) SetUpdatedAt(v time.Time) *StartTokenUpsert {
-	u.Set(starttoken.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *StartTokenUpsert) UpdateUpdatedAt() *StartTokenUpsert {
-	u.SetExcluded(starttoken.FieldUpdatedAt)
-	return u
-}
-
-// SetUsedAt sets the "used_at" field.
-func (u *StartTokenUpsert) SetUsedAt(v time.Time) *StartTokenUpsert {
-	u.Set(starttoken.FieldUsedAt, v)
-	return u
-}
-
-// UpdateUsedAt sets the "used_at" field to the value that was provided on create.
-func (u *StartTokenUpsert) UpdateUsedAt() *StartTokenUpsert {
-	u.SetExcluded(starttoken.FieldUsedAt)
-	return u
-}
-
-// ClearUsedAt clears the value of the "used_at" field.
-func (u *StartTokenUpsert) ClearUsedAt() *StartTokenUpsert {
-	u.SetNull(starttoken.FieldUsedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.StartToken.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(starttoken.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *StartTokenUpsertOne) UpdateNewValues() *StartTokenUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(starttoken.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(starttoken.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(starttoken.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.IntegrationID(); exists {
-			s.SetIgnore(starttoken.FieldIntegrationID)
-		}
-		if _, exists := u.create.mutation.ContactID(); exists {
-			s.SetIgnore(starttoken.FieldContactID)
-		}
-		if _, exists := u.create.mutation.VisitorID(); exists {
-			s.SetIgnore(starttoken.FieldVisitorID)
-		}
-		if _, exists := u.create.mutation.TokenHash(); exists {
-			s.SetIgnore(starttoken.FieldTokenHash)
-		}
-		if _, exists := u.create.mutation.ExpiresAt(); exists {
-			s.SetIgnore(starttoken.FieldExpiresAt)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.StartToken.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *StartTokenUpsertOne) Ignore() *StartTokenUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *StartTokenUpsertOne) DoNothing() *StartTokenUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the StartTokenCreate.OnConflict
-// documentation for more info.
-func (u *StartTokenUpsertOne) Update(set func(*StartTokenUpsert)) *StartTokenUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&StartTokenUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *StartTokenUpsertOne) SetUpdatedAt(v time.Time) *StartTokenUpsertOne {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *StartTokenUpsertOne) UpdateUpdatedAt() *StartTokenUpsertOne {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetUsedAt sets the "used_at" field.
-func (u *StartTokenUpsertOne) SetUsedAt(v time.Time) *StartTokenUpsertOne {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.SetUsedAt(v)
-	})
-}
-
-// UpdateUsedAt sets the "used_at" field to the value that was provided on create.
-func (u *StartTokenUpsertOne) UpdateUsedAt() *StartTokenUpsertOne {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.UpdateUsedAt()
-	})
-}
-
-// ClearUsedAt clears the value of the "used_at" field.
-func (u *StartTokenUpsertOne) ClearUsedAt() *StartTokenUpsertOne {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.ClearUsedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *StartTokenUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for StartTokenCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *StartTokenUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *StartTokenUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *StartTokenUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // StartTokenCreateBulk is the builder for creating many StartToken entities in bulk.
 type StartTokenCreateBulk struct {
 	config
 	err      error
 	builders []*StartTokenCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the StartToken entities in the database.
@@ -597,7 +377,6 @@ func (_c *StartTokenCreateBulk) Save(ctx context.Context) ([]*StartToken, error)
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -648,176 +427,6 @@ func (_c *StartTokenCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *StartTokenCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.StartToken.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.StartTokenUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *StartTokenCreateBulk) OnConflict(opts ...sql.ConflictOption) *StartTokenUpsertBulk {
-	_c.conflict = opts
-	return &StartTokenUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.StartToken.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *StartTokenCreateBulk) OnConflictColumns(columns ...string) *StartTokenUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &StartTokenUpsertBulk{
-		create: _c,
-	}
-}
-
-// StartTokenUpsertBulk is the builder for "upsert"-ing
-// a bulk of StartToken nodes.
-type StartTokenUpsertBulk struct {
-	create *StartTokenCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.StartToken.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(starttoken.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *StartTokenUpsertBulk) UpdateNewValues() *StartTokenUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(starttoken.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(starttoken.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(starttoken.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.IntegrationID(); exists {
-				s.SetIgnore(starttoken.FieldIntegrationID)
-			}
-			if _, exists := b.mutation.ContactID(); exists {
-				s.SetIgnore(starttoken.FieldContactID)
-			}
-			if _, exists := b.mutation.VisitorID(); exists {
-				s.SetIgnore(starttoken.FieldVisitorID)
-			}
-			if _, exists := b.mutation.TokenHash(); exists {
-				s.SetIgnore(starttoken.FieldTokenHash)
-			}
-			if _, exists := b.mutation.ExpiresAt(); exists {
-				s.SetIgnore(starttoken.FieldExpiresAt)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.StartToken.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *StartTokenUpsertBulk) Ignore() *StartTokenUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *StartTokenUpsertBulk) DoNothing() *StartTokenUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the StartTokenCreateBulk.OnConflict
-// documentation for more info.
-func (u *StartTokenUpsertBulk) Update(set func(*StartTokenUpsert)) *StartTokenUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&StartTokenUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *StartTokenUpsertBulk) SetUpdatedAt(v time.Time) *StartTokenUpsertBulk {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *StartTokenUpsertBulk) UpdateUpdatedAt() *StartTokenUpsertBulk {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetUsedAt sets the "used_at" field.
-func (u *StartTokenUpsertBulk) SetUsedAt(v time.Time) *StartTokenUpsertBulk {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.SetUsedAt(v)
-	})
-}
-
-// UpdateUsedAt sets the "used_at" field to the value that was provided on create.
-func (u *StartTokenUpsertBulk) UpdateUsedAt() *StartTokenUpsertBulk {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.UpdateUsedAt()
-	})
-}
-
-// ClearUsedAt clears the value of the "used_at" field.
-func (u *StartTokenUpsertBulk) ClearUsedAt() *StartTokenUpsertBulk {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.ClearUsedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *StartTokenUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the StartTokenCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for StartTokenCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *StartTokenUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

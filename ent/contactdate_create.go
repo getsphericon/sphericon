@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -22,7 +21,6 @@ type ContactDateCreate struct {
 	config
 	mutation *ContactDateMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -233,7 +231,6 @@ func (_c *ContactDateCreate) createSpec() (*ContactDate, *sqlgraph.CreateSpec) {
 		_node = &ContactDate{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(contactdate.Table, sqlgraph.NewFieldSpec(contactdate.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -307,195 +304,11 @@ func (_c *ContactDateCreate) createSpec() (*ContactDate, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ContactDate.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ContactDateUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ContactDateCreate) OnConflict(opts ...sql.ConflictOption) *ContactDateUpsertOne {
-	_c.conflict = opts
-	return &ContactDateUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ContactDate.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ContactDateCreate) OnConflictColumns(columns ...string) *ContactDateUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ContactDateUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// ContactDateUpsertOne is the builder for "upsert"-ing
-	//  one ContactDate node.
-	ContactDateUpsertOne struct {
-		create *ContactDateCreate
-	}
-
-	// ContactDateUpsert is the "OnConflict" setter.
-	ContactDateUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ContactDateUpsert) SetUpdatedAt(v time.Time) *ContactDateUpsert {
-	u.Set(contactdate.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ContactDateUpsert) UpdateUpdatedAt() *ContactDateUpsert {
-	u.SetExcluded(contactdate.FieldUpdatedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.ContactDate.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(contactdate.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ContactDateUpsertOne) UpdateNewValues() *ContactDateUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(contactdate.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(contactdate.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(contactdate.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.ContactID(); exists {
-			s.SetIgnore(contactdate.FieldContactID)
-		}
-		if _, exists := u.create.mutation.Kind(); exists {
-			s.SetIgnore(contactdate.FieldKind)
-		}
-		if _, exists := u.create.mutation.Key(); exists {
-			s.SetIgnore(contactdate.FieldKey)
-		}
-		if _, exists := u.create.mutation.Date(); exists {
-			s.SetIgnore(contactdate.FieldDate)
-		}
-		if _, exists := u.create.mutation.MonthDay(); exists {
-			s.SetIgnore(contactdate.FieldMonthDay)
-		}
-		if _, exists := u.create.mutation.WrittenAt(); exists {
-			s.SetIgnore(contactdate.FieldWrittenAt)
-		}
-		if _, exists := u.create.mutation.SendLocked(); exists {
-			s.SetIgnore(contactdate.FieldSendLocked)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ContactDate.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *ContactDateUpsertOne) Ignore() *ContactDateUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ContactDateUpsertOne) DoNothing() *ContactDateUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ContactDateCreate.OnConflict
-// documentation for more info.
-func (u *ContactDateUpsertOne) Update(set func(*ContactDateUpsert)) *ContactDateUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ContactDateUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ContactDateUpsertOne) SetUpdatedAt(v time.Time) *ContactDateUpsertOne {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ContactDateUpsertOne) UpdateUpdatedAt() *ContactDateUpsertOne {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *ContactDateUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ContactDateCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ContactDateUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *ContactDateUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *ContactDateUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // ContactDateCreateBulk is the builder for creating many ContactDate entities in bulk.
 type ContactDateCreateBulk struct {
 	config
 	err      error
 	builders []*ContactDateCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the ContactDate entities in the database.
@@ -525,7 +338,6 @@ func (_c *ContactDateCreateBulk) Save(ctx context.Context) ([]*ContactDate, erro
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -576,161 +388,6 @@ func (_c *ContactDateCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *ContactDateCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.ContactDate.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.ContactDateUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *ContactDateCreateBulk) OnConflict(opts ...sql.ConflictOption) *ContactDateUpsertBulk {
-	_c.conflict = opts
-	return &ContactDateUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.ContactDate.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *ContactDateCreateBulk) OnConflictColumns(columns ...string) *ContactDateUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ContactDateUpsertBulk{
-		create: _c,
-	}
-}
-
-// ContactDateUpsertBulk is the builder for "upsert"-ing
-// a bulk of ContactDate nodes.
-type ContactDateUpsertBulk struct {
-	create *ContactDateCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.ContactDate.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(contactdate.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *ContactDateUpsertBulk) UpdateNewValues() *ContactDateUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(contactdate.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(contactdate.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(contactdate.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.ContactID(); exists {
-				s.SetIgnore(contactdate.FieldContactID)
-			}
-			if _, exists := b.mutation.Kind(); exists {
-				s.SetIgnore(contactdate.FieldKind)
-			}
-			if _, exists := b.mutation.Key(); exists {
-				s.SetIgnore(contactdate.FieldKey)
-			}
-			if _, exists := b.mutation.Date(); exists {
-				s.SetIgnore(contactdate.FieldDate)
-			}
-			if _, exists := b.mutation.MonthDay(); exists {
-				s.SetIgnore(contactdate.FieldMonthDay)
-			}
-			if _, exists := b.mutation.WrittenAt(); exists {
-				s.SetIgnore(contactdate.FieldWrittenAt)
-			}
-			if _, exists := b.mutation.SendLocked(); exists {
-				s.SetIgnore(contactdate.FieldSendLocked)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.ContactDate.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *ContactDateUpsertBulk) Ignore() *ContactDateUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *ContactDateUpsertBulk) DoNothing() *ContactDateUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the ContactDateCreateBulk.OnConflict
-// documentation for more info.
-func (u *ContactDateUpsertBulk) Update(set func(*ContactDateUpsert)) *ContactDateUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ContactDateUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ContactDateUpsertBulk) SetUpdatedAt(v time.Time) *ContactDateUpsertBulk {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ContactDateUpsertBulk) UpdateUpdatedAt() *ContactDateUpsertBulk {
-	return u.Update(func(s *ContactDateUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *ContactDateUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ContactDateCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ContactDateCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *ContactDateUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

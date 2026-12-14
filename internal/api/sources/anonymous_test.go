@@ -28,21 +28,27 @@ const anonymousID = "0f6c2a9e-3b51-4d08-a7c4-e5b19d8f3c70"
 // Events of the Visitor ref names (its id in the namespace of its Event source, or the tracker's).
 func whoseEvents(t *testing.T, env *testhelper.TestEnv, ref events.VisitorRef, actions ...string) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.StarkID).Event().Query().
+	return whoseEventsIn(t, env, fixtures.StarkID, fixtures.ContactStarkFullID, ref, actions...)
+}
+
+// whoseEventsIn is whoseEvents in a Workspace whose Contact of user-1 is full.
+func whoseEventsIn(t *testing.T, env *testhelper.TestEnv, workspaceID, full int64, ref events.VisitorRef, actions ...string) []string {
+	t.Helper()
+	rows, err := env.DB.Scoped(workspaceID).Event().Query().
 		Where(ref.EventMatch(), event.ActionIn(actions...)).Order(ent.Asc(event.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	out := make([]string, len(rows))
 	for i, e := range rows {
-		out[i] = e.Action + " " + idText(e.ContactID)
+		out[i] = e.Action + " " + idText(e.ContactID, full)
 	}
 	return out
 }
 
-func idText(id *int64) string {
+func idText(id *int64, full int64) string {
 	if id == nil {
 		return "none"
 	}
-	return "contact-" + lo.Ternary(*id == fixtures.ContactStarkFullID, "full", "other")
+	return "contact-" + lo.Ternary(*id == full, "full", "other")
 }
 
 func segmentVisitor() events.VisitorRef {
@@ -81,19 +87,28 @@ func TestACallOfABoundAnonymousIdIsRecordedOnItsContact(t *testing.T) {
 
 func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T) {
 	env := setup(t)
-	scoped := env.DB.Scoped(fixtures.StarkID)
-	// test writes: the tracker Visitor of the same id as an Event source Visitor is what the test asserts stays apart
-	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(t.Context(), scoped, []visitors.CollectEventInput{{VisitorID: anonymousID, Action: "Tracker Viewed"}}))
-	deliverSegment(t, env, "track_anonymous")
+	const workspaceID = fixtures.SqTrackerApartID
+	const key = "omes_sqtrackerapt_sq-tracker-apart-secret-0000000000000000"
+	scoped := env.DB.Scoped(workspaceID)
+	whose := func(ref events.VisitorRef, actions ...string) []string {
+		return whoseEventsIn(t, env, workspaceID, fixtures.ContactSqTrackerApartPersonID, ref, actions...)
+	}
+	source := int64(fixtures.EventSourceSqTrackerApartSegmentID)
+	sourceVisitor := events.VisitorRef{EventSourceID: &source, VisitorID: anonymousID}
+	deliverOK := func(message string) {
+		rec := deliver(t, env, delivery{path: segmentPath, key: key, body: recorded(t, "segment", message)})
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	}
+	deliverOK("track_anonymous")
 
-	deliverSegmentOK(t, env, "identify_anonymous")
+	deliverOK("identify_anonymous")
 	tracker, err := scoped.Visitor().Query().Where(visitors.Ref{VisitorID: anonymousID}.Match()...).Only(t.Context())
 	require.NoError(t, err)
 	fromSource, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID), visitor.EventSourceIDNotNil()).Only(t.Context())
 	require.NoError(t, err)
-	got2 := whoseEvents(t, env, events.VisitorRef{VisitorID: anonymousID}, "Tracker Viewed")
+	got2 := whose(events.VisitorRef{VisitorID: anonymousID}, "Tracker Viewed")
 	assert.Equal(t, []string{"Tracker Viewed none"}, got2, "binding the Event source's Visitor moves no Event of the tracker's")
-	got3 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
+	got3 := whose(sourceVisitor, "Pricing Viewed")
 	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got3)
 	assert.Nil(t, tracker.ContactID)
 	assert.NotNil(t, fromSource.ContactID)

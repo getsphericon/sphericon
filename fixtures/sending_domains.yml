@@ -1349,3 +1349,15 @@
   workspace_id: 1070010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# JtAttnDomain: a verified Sending domain whose DKIM record is found, which a test re-checks while the record goes missing and returns.
+- id: 1080010 # fixture: SendingDomainJtAttnDomain
+  domain: jtattndomain.example.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  workspace_id: 1080010
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'

@@ -1506,3 +1506,20 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# SqWithdraw: its Owner.
+- id: 1090000 # fixture: SqWithdrawOwner
+  name: Wanda
+  email: wanda@sqwithdraw.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Enrolled: its Owner, who joined after the requirement started and confirmed a Second factor.
+- id: 1080110 # fixture: EnrolledOwnerNora
+  name: Nora
+  email: nora@enrolled.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-03-20 00:00:00'
+  updated_at: '2026-03-20 00:00:00'
+  email_verified_at: '2026-03-20 00:00:00'

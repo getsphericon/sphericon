@@ -19,7 +19,7 @@ import (
 type IdempotencyKey struct{ ent.Schema }
 
 func (IdempotencyKey) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "idempotency_keys"}}
+	return []schema.Annotation{entsql.Annotation{Table: "idempotency_keys"}, entsql.WithUpsert(true)}
 }
 
 func (IdempotencyKey) Mixin() []ent.Mixin {

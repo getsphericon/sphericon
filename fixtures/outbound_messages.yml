@@ -9226,3 +9226,43 @@
   workspace_id: 1060020
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# SqWithdraw: its one usage email, sent under the track default to a Destination that granted nothing
+# (tracking/default_withdrawal_test).
+- id: 1090000 # fixture: OutboundMessageSqWithdrawUsage
+  kind: broadcast
+  idempotency_key: 'broadcast:fixture-sqwithdraw-usage'
+  broadcast_id: 1090001
+  channel: email
+  destination: usage@sqwithdraw.test
+  delivery_state: sent
+  tracked: true
+  integration_id: 1090000
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1090000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# OutboundLacunaSmsCartMoved: the text of AutomationLacunaSmsCart to Ada (run 1080000) that went to the number
+# ContactLacunaDot holds now, with its unsubscribe link (internal/jobs/sms_unsubscribed_test.go).
+- id: 1080000 # fixture: OutboundLacunaSmsCartMoved
+  kind: automation
+  idempotency_key: 'automation:lacuna:1080000'
+  channel: sms
+  destination: '+16175557743'
+  contact_id: 7740
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001080000'
+  window_zones: one_zone
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  automation_id: 7742
+  automation_run_id: 1080000
+  automation_version_id: 7742
+  automation_version_number: 1
+  automation_step_id: '7742a000-0000-4000-8000-000000000001'
+  integration_id: 7740
+  workspace_id: 96
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

@@ -62,8 +62,7 @@ func TestAProviderSigninOfAKnownIdentityJoinsNobodyAgain(t *testing.T) {
 
 // ADR 0237: with sign-up open the Mode does not stop a new User from joining by domain.
 func TestAProviderSigninThatCreatesAUserOnASelfHostedInstanceJoinsTheWorkspaceOfTheAddressDomain(t *testing.T) {
-	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	setSignUpSwitch(t, env, true)
+	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 	enableAcmeJoin(t, env)
 
 	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)

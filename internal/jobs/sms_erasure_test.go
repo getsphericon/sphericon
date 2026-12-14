@@ -266,20 +266,6 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 	assertNothingNames(t, env, number)
 }
 
-// reimport creates a Contact with number again in the Workspace ws, as an import after an Erasure
-// does, with a fresh SMS Confirmation, and returns its id.
-func reimport(t *testing.T, env *testhelper.TestEnv, ws int64, number string) int64 {
-	t.Helper()
-	// test writes: the person coming back with the number the Erasure just freed is the operation under test in every caller: the refusals the Erasure kept by the number's hash must apply to the new Contact, which cannot exist in a fixture beside the Contact the Erasure erases
-	created, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeContactsWrite)).ContactsCreate(t.Context(), &externalapi.CreateContactInput{
-		Phone: externalapi.NewOptNilString(number),
-	}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	// test writes: the fresh SMS Confirmation the re-imported person brings is the other half of the same return: with it the number is confirmed again, which the callers assert the kept refusals still override.
-	confirmSMSIn(t, env, ws, number)
-	return testhelper.Key(created.Response.ID)
-}
-
 // eraseContactIn is eraseContact for a Contact of the Workspace ws.
 func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) {
 	t.Helper()
@@ -290,22 +276,18 @@ func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) 
 
 // A number suppressed again after its Contact's Erasure has two Suppressions: the one by its hash
 // the Erasure left and the new one. Lifting the new one lifts the hashed one too, so the number
-// can be texted again.
+// can be texted again. Fixtures: the returning Contact holding the number and both Suppressions.
 func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.ErasedID)
-	number := fixtures.ContactErasedTexterPhone
-	eraseContactIn(t, env, fixtures.ErasedID, fixtures.ContactErasedTexterID)
-	reimport(t, env, fixtures.ErasedID, number)
-	// test writes: suppressing the number again after the Erasure is the step under test: a second Suppression stands beside the hashed one the Erasure left
-	again, err := testhelper.Module[*suppressions.Module](env).AddManual(ctx, s, channels.SMS, number)
-	require.NoError(t, err)
+	number := fixtures.ContactErasedReturnerLiftPhone
+	again := int64(fixtures.SuppressionErasedReturnerLiftAgainID)
 	before, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 
 	// test writes: lifting the new Suppression is the operation under test: it must lift the hashed twin too so the number can be texted again
-	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, again.ID))
+	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, again))
 
 	after, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
@@ -317,13 +299,12 @@ func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing
 }
 
 // The export of a Contact that took back an erased person's number lists the refusals the hash
-// keeps, since they refuse its texts too.
+// keeps, since they refuse its texts too. Fixtures: the returning Contact and the hashed refusals.
 func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	number := fixtures.ContactErasedExporterPhone
-	eraseContactIn(t, env, fixtures.ErasedID, fixtures.ContactErasedExporterID)
-	id := reimport(t, env, fixtures.ErasedID, number)
+	number := fixtures.ContactErasedReturnerExportPhone
+	id := int64(fixtures.ContactErasedReturnerExportID)
 
 	// test writes: the export of the reimported Contact is the operation under test: it must list the refusals its number's hash keeps
 	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](id))}, externalapi.ContactExportsCreateParams{})

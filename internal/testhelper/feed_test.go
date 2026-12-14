@@ -28,7 +28,7 @@ func TestAFeedWriteIsRecordedAsABusTransactionRecordsIt(t *testing.T) {
 			require.NoError(t, err)
 
 			env.Feed(t, func(tx *ent.Client) error {
-				// test writes: the contacts-peak hook fires on this Contact write
+				// test writes: the Contact create through Feed is the operation under test: the hook raises the contacts peak by one, as a bus transaction does, on both envs
 				return tx.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail("fed@example.com").Exec(t.Context())
 			})
 

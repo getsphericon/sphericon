@@ -34,12 +34,12 @@ func queuedOnTheContact(t *testing.T, e *realEnv, contactID int64, writers ...te
 	return e.env.QueueBehind(t, release, writers...)
 }
 
-// enrolledForTheExit enrolls Alice in the Automation whose tag step an exit Event ends, and returns
-// the Enrollment and the writer of that exit Event.
+// enrolledForTheExit returns Alice's fixture Enrollment in the Automation whose tag step an exit Event ends,
+// and the writer of that exit Event.
 func enrolledForTheExit(t *testing.T, e *realEnv) (int64, testhelper.Writer) {
 	t.Helper()
 	ctx := t.Context()
-	runID := e.enrolledNow(t, fixtures.AutomationJobsTagWithExitID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunFenceTagWithExitAliceID)
 	return runID, testhelper.Writer{Name: "exit", Run: func() error {
 		left := automations.Event{Action: "job_tag_exit_left", OccurredAt: time.Now()}
 		// test writes: the exit Event is one of the two writers the deadlock test races against the tag step: both lock the Contact before the Enrollment

@@ -330,8 +330,7 @@ func TestSigninACallbackForAProviderThatIsNotEnabledLandsOnLogin(t *testing.T) {
 // ADR 0237: a provider's first login creates a User on a self-hosted Instance that already has
 // its Owners once a Staff member opened its sign-up.
 func TestSigninANewPersonGetsAnAccountOnASelfHostedInstanceWhoseSignUpIsOpen(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	setSignUpSwitch(t, env, true)
+	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 

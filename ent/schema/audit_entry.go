@@ -20,7 +20,7 @@ type AuditEntry struct {
 }
 
 func (AuditEntry) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "audit_entries"}}
+	return []schema.Annotation{entsql.Annotation{Table: "audit_entries"}, entsql.WithUpsert(true)}
 }
 
 func (AuditEntry) Mixin() []ent.Mixin {

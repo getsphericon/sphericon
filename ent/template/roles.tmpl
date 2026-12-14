@@ -69,12 +69,19 @@ const (
 	TypeOf_{{ $N }}UpdateOne = TypeUpdate
 	TypeOf_{{ $N }}Delete = TypeDelete
 	TypeOf_{{ $N }}DeleteOne = TypeDelete
+	{{- if $n.UpsertEnabled }}
 	TypeOf_{{ $N }}Upsert = TypeUpsert
 	TypeOf_{{ $N }}UpsertOne = TypeUpsert
 	TypeOf_{{ $N }}UpsertBulk = TypeUpsert
+	{{- end }}
 	EntityOf_{{ plural $N }} = "{{ $N }}"
-	{{- range $t := list "" "Mutation" "Client" "Query" "Select" "GroupBy" "Create" "CreateBulk" "Update" "UpdateOne" "Delete" "DeleteOne" "Upsert" "UpsertOne" "UpsertBulk" }}
+	{{- range $t := list "" "Mutation" "Client" "Query" "Select" "GroupBy" "Create" "CreateBulk" "Update" "UpdateOne" "Delete" "DeleteOne" }}
 	EntityOf_{{ $N }}{{ $t }} = "{{ $N }}"
+	{{- end }}
+	{{- if $n.UpsertEnabled }}
+	{{- range $t := list "Upsert" "UpsertOne" "UpsertBulk" }}
+	EntityOf_{{ $N }}{{ $t }} = "{{ $N }}"
+	{{- end }}
 	{{- end }}
 )
 
@@ -97,10 +104,12 @@ const (
 	RoleOf_{{ $N }}Query_Query{{ pascal $e.Name }} = RoleRead
 	{{- end }}
 	RoleOf_{{ $N }}_Update = RoleStart
+	{{- if $n.UpsertEnabled }}
 	RoleOf_{{ $N }}Create_OnConflict = RoleStart
 	RoleOf_{{ $N }}Create_OnConflictColumns = RoleStart
 	RoleOf_{{ $N }}CreateBulk_OnConflict = RoleStart
 	RoleOf_{{ $N }}CreateBulk_OnConflictColumns = RoleStart
+	{{- end }}
 )
 {{ end }}
 {{ end }}

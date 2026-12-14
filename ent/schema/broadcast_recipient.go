@@ -19,7 +19,7 @@ type BroadcastRecipient struct {
 }
 
 func (BroadcastRecipient) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "broadcast_recipients"}}
+	return []schema.Annotation{entsql.Annotation{Table: "broadcast_recipients"}, entsql.WithUpsert(true)}
 }
 
 func (BroadcastRecipient) Mixin() []ent.Mixin {

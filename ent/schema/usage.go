@@ -21,6 +21,7 @@ type Usage struct {
 func (Usage) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "usages"},
+		entsql.WithUpsert(true),
 	}
 }
 

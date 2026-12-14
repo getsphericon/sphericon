@@ -18,6 +18,7 @@ type Contact struct {
 func (Contact) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "contacts"},
+		entsql.WithUpsert(true),
 		Audited{Action: "contact", NamesOnly: true},
 	}
 }

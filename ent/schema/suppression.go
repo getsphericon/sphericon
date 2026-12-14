@@ -28,6 +28,7 @@ type Suppression struct {
 func (Suppression) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "suppressions"},
+		entsql.WithUpsert(true),
 	}
 }
 

@@ -22,6 +22,7 @@ type EventSource struct {
 func (EventSource) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "event_sources"},
+		entsql.WithUpsert(true),
 		Audited{Action: "event_source", NameField: "platform"},
 	}
 }

@@ -3484,3 +3484,13 @@
   workspace_id: 1040000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# JeNewYork: the Wait until of AutomationJeNewYorkWaitUntilDateVersion alone, for AutomationJeNewYorkWaitUntilReport.
+- id: 1080001 # fixture: AutomationJeNewYorkWaitUntilReportVersion
+  automation_id: 1080001
+  trigger_action: je_new_york_wait_until_report
+  version: 1
+  publication_state: live
+  steps: '{"id":"9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d11","steps":[{"id":"9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02","type":"wait_until","until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"once","offsetDays":-3,"localTime":"10:00"}}]}'
+  workspace_id: 913030
+  created_at: '2027-01-05 17:00:00+00'
+  updated_at: '2027-01-05 17:00:00+00'

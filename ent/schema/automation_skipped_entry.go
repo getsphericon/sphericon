@@ -21,7 +21,7 @@ type AutomationSkippedEntry struct {
 }
 
 func (AutomationSkippedEntry) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "automation_skipped_entries"}}
+	return []schema.Annotation{entsql.Annotation{Table: "automation_skipped_entries"}, entsql.WithUpsert(true)}
 }
 
 func (AutomationSkippedEntry) Mixin() []ent.Mixin {

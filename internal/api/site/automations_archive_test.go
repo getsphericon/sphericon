@@ -41,7 +41,8 @@ func archiveAutomation(c *siteapi.Client, id int64) (*siteapi.SiteAutomationReso
 }
 
 // An Automation with active Enrollments is refused with 409 and their count; the Automation
-// stays in the list.
+// stays in the list. The Welcome series holds three active Enrollments in the fixtures: the two
+// waiting runs and Alice's on its first step (the fence tests of internal/jobs race that one).
 func TestSiteAutomationsArchiveRefusedWithActiveEnrollments(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -51,7 +52,7 @@ func TestSiteAutomationsArchiveRefusedWithActiveEnrollments(t *testing.T) {
 	usedBy := lo.Map(refused.UsedBy, func(u siteapi.UsedBy, _ int) siteapi.UsedBy { return siteapi.UsedBy{Kind: u.Kind, ID: u.ID} })
 	require.Equal(t, []siteapi.UsedBy{{Kind: siteapi.UsedByKindEnrollment, ID: idStr(fixtures.AutomationWelcomeSeriesID)}}, usedBy)
 	assert.Equal(t, fixtures.AutomationWelcomeSeriesName, refused.UsedBy[0].Name)
-	assert.EqualValues(t, 2, refused.UsedBy[0].Count.Or(0))
+	assert.EqualValues(t, 3, refused.UsedBy[0].Count.Or(0))
 
 	listed := listAutomations(t, c, false)
 	assert.Contains(t, listed, int64(fixtures.AutomationWelcomeSeriesID))

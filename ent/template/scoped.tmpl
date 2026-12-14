@@ -464,8 +464,10 @@ const (
 	EntityOf_{{ $N }}ScopedCreate                 = "{{ $N }}"
 	RoleOf_{{ $N }}ScopedCreate_Save              = RoleStep
 	RoleOf_{{ $N }}ScopedCreate_Exec              = RoleStep
+	{{- if $n.UpsertEnabled }}
 	RoleOf_{{ $N }}ScopedCreate_OnConflictColumns = RoleStart
 	RoleOf_{{ $N }}ScopedCreate_OnConflictColumnsWhere = RoleStart
+	{{- end }}
 )
 
 // Save creates the {{ $N }}.
@@ -562,9 +564,12 @@ const (
 	EntityOf_{{ $N }}ScopedCreateBulk                 = "{{ $N }}"
 	RoleOf_{{ $N }}ScopedCreateBulk_Save              = RoleStep
 	RoleOf_{{ $N }}ScopedCreateBulk_Exec              = RoleStep
+	{{- if $n.UpsertEnabled }}
 	RoleOf_{{ $N }}ScopedCreateBulk_OnConflictColumns = RoleStart
+	{{- end }}
 )
 
+{{- if $n.UpsertEnabled }}
 // ---------------------------------------------------------------- upsert
 
 // {{ $N }}ScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
@@ -811,6 +816,7 @@ func (u *{{ $N }}ScopedUpsertBulk) Exec(ctx context.Context) error {
 	})
 }
 
+{{- end }}
 // ---------------------------------------------------------------- update
 
 {{ if $n.HasOneFieldID }}

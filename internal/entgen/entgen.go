@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/entc/gen"
 	"entgo.io/ent/schema/field"
 )
@@ -37,6 +38,7 @@ func Hook(templateDir string) gen.Hook {
 				}
 				return fmt.Errorf("checking ent/schema against the rules of generation: %w", errors.Join(errs...))
 			}
+			UpsertOffByDefault(g)
 			t, err := gen.NewTemplate("scoped").Funcs(s.Funcs()).ParseDir(templateDir)
 			if err != nil {
 				return fmt.Errorf("parsing %s: %w", templateDir, err)
@@ -44,5 +46,26 @@ func Hook(templateDir string) gen.Hook {
 			g.Templates = append(g.Templates, t)
 			return next.Generate(g)
 		})
+	}
+}
+
+// UpsertOffByDefault turns the upsert builders of the sql/upsert feature off for every entity whose
+// schema does not ask for them with entsql.WithUpsert(true). They are a third of the generated
+// package when every entity has them, and only the few entities written with ON CONFLICT use them.
+func UpsertOffByDefault(g *gen.Graph) {
+	for _, n := range g.Nodes {
+		ant := n.EntSQL()
+		if ant == nil {
+			ant = &entsql.Annotation{}
+		}
+		if ant.WithUpsert != nil {
+			continue
+		}
+		off := false
+		ant.WithUpsert = &off
+		if n.Annotations == nil {
+			n.Annotations = gen.Annotations{}
+		}
+		n.Annotations[ant.Name()] = ant
 	}
 }

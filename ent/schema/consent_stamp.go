@@ -30,7 +30,7 @@ type ConsentStamp struct {
 }
 
 func (ConsentStamp) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "consent_stamps"}}
+	return []schema.Annotation{entsql.Annotation{Table: "consent_stamps"}, entsql.WithUpsert(true)}
 }
 
 func (ConsentStamp) Mixin() []ent.Mixin {

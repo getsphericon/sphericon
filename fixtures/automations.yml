@@ -2787,3 +2787,12 @@
   workspace_id: 1040000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# JeNewYork: AutomationJeNewYorkWaitUntilDate's Wait until again, with the four Enrollments whose report
+# automation_wait_until_report_test.go reads (its Contacts also enroll in the original in other tests).
+- id: 1080001 # fixture: AutomationJeNewYorkWaitUntilReport
+  revision: 1
+  name: Je new york wait until report
+  activity_state: inactive
+  workspace_id: 913030
+  created_at: '2027-01-05 17:00:00+00'
+  updated_at: '2027-01-05 17:00:00+00'
