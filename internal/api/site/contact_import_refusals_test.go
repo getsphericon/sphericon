@@ -261,7 +261,8 @@ func TestAnImportedRefusalIsRecordedWhenOnlyNewContactsAreAdded(t *testing.T) {
 // the future is recorded as of now and reported, as is one with no time.
 func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	env := testhelper.Setup(t)
-	// UnsubscribeReturnedMoved was two days ago and its return a day ago (fixtures).
+	// returned.moved@example.com left two days ago and returned a day ago: its return lifted the opt-out, and
+	// its consent stamp keeps both times (fixtures).
 	const returned = "returned.moved@example.com"
 	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
