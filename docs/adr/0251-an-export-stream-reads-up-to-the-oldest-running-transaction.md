@@ -18,9 +18,15 @@ further is lost without a sign, and every consumer pays for the re-read. ADR 004
 because a lock serializing it would throttle the Event path.
 
 PostgreSQL gives a horizon with no lock: `pg_current_xact_id()` names the writing transaction
-(`xid8`, never wrapping), and `pg_snapshot_xmin(pg_current_snapshot())` is the oldest transaction still
-running. Every row written by a transaction below that horizon is committed or rolled back, so a reader
-that stops there never sees a row appear behind it. Airbyte's Postgres source offers the same
+(`xid8`, never wrapping), and the oldest transaction still running in the database is a horizon. Every
+row written by a transaction below it is committed or rolled back, so a reader that stops there never
+sees a row appear behind it. The horizon is this database's: `pg_snapshot_xmin(pg_current_snapshot())`
+is cluster-wide, so a long transaction in any other database on the server would stall every stream.
+It is the least of the reader's snapshot xmax, the `backend_xid` of the other sessions of
+`current_database()` in `pg_stat_activity`, and the snapshot's running transactions that have since
+committed (invisible to the page, yet gone from the activity view). The view shows `backend_xid` of
+sessions of the reader's own role, so the application connects as one role, which is how the chart and
+the compose file already deploy it. Airbyte's Postgres source offers the same
 incremental mode ("xmin").
 
 ## Decisions

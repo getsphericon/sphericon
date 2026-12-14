@@ -31,6 +31,7 @@ func (p exportPage) emails() []string {
 func createContacts(ctx context.Context, ts *ent.Scoped, addresses ...string) error {
 	// test writes: Contacts whose transaction the test holds open or commits, to see when the stream delivers them
 	return ts.Contact().CreateBulk(lo.Map(addresses, func(a string, _ int) *ent.ContactScopedCreate {
+		// test writes: a Contact per address, the rows whose delivery the test watches
 		return ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(a))
 	})...).Exec(ctx)
 }

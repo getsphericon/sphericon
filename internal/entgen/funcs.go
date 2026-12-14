@@ -273,11 +273,12 @@ func scopedEdgeMutable(e *gen.Edge) bool {
 }
 
 // auditFields lists the fields of an audited entity that appear in a diff: not the Workspace
-// column, TimeMixin's moments, the revision or a schema.Derived field.
+// column, TimeMixin's moments, the revision, the transaction that wrote the row (written_xid moves
+// on every write and carries no change) or a schema.Derived field.
 func (s *Schema) auditFields(n *gen.Type) []*gen.Field {
 	e := s.entities[n]
 	return slices.DeleteFunc(slices.Clone(n.Fields), func(f *gen.Field) bool {
-		return f == e.workspace || f == e.revision || slices.Contains(e.timestamps, f) || s.fields[f].derived
+		return f == e.workspace || f == e.revision || slices.Contains(e.timestamps, f) || f.Name == schema.WrittenXIDColumn || s.fields[f].derived
 	})
 }
 

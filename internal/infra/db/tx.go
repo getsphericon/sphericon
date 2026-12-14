@@ -202,6 +202,7 @@ func (t *Tx) XID(ctx context.Context) (uint64, error) {
 		return t.xid, nil
 	}
 	var id string
+	// raw sql: pg_current_xact_id is a server function; ent has no entity or predicate for it.
 	if err := t.sql.QueryRowContext(ctx, "SELECT pg_current_xact_id()::text").Scan(&id); err != nil {
 		return 0, fmt.Errorf("reading the transaction's id: %w", err)
 	}

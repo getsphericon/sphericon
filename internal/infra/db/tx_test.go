@@ -153,7 +153,7 @@ func TestATransactionBegunOnAJoinedContextIsTheJoinedOne(t *testing.T) {
 
 	for _, tx := range []*ent.Tx{viaTx, viaBegin} {
 		// test writes: the Event the joined transaction writes, then rolls back through its owner, is the subject
-		require.NoError(t, tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("joined@example.com").SetAction("x").Exec(joinedCtx))
+		require.NoError(t, testhelper.UnscopedOf(tx.Client()).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("joined@example.com").SetAction("x").Exec(joinedCtx))
 		require.NoError(t, tx.Rollback(), "a joined transaction's rollback leaves it to its owner")
 	}
 	seenByOwner := written(t, outer.Client(), "joined@example.com")

@@ -103,7 +103,7 @@ func TestTheAuditLogReadsAPersonalTokenAsItself(t *testing.T) {
 // The Audit stream carries the credential as columns of the row, so a machine reading the log
 // tells an Agent connection from a person too.
 func TestTheAuditStreamCarriesTheCredential(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 	renameContact(t, env, lenas, fixtures.ContactLacunaAdaID)
 
