@@ -79,8 +79,10 @@ That holds only where `.mise.toml`'s environment applies: `mise run`, or a shell
 `mise activate`. Claude Code's Bash tool is a non-interactive shell without it, where a bare `go`
 built with the checkout's path and cgo in its keys: a second copy of everything, which once made up
 over a third of the cache. So `.claude/hooks/mise-go-shims.sh`, a `SessionStart` hook, puts mise's
-shims for `go` and `gofmt` first in the tool's `PATH`, and a shim runs them with the environment of
-the directory they are called from.
+wrappers of `go` and `gofmt` first in the tool's `PATH`: outside a mise task a wrapper runs mise's
+shim, which applies the environment of the directory it is called from. Inside a task it runs the
+`go` the task's `PATH` holds, since the shim would apply `.mise.toml` again over the task's own
+variables (`mise run test`'s test database).
 
 Test packages run in parallel, each process on a database of its own, through
 dbcleaner's `postgres.WithTemplate` (wired in `internal/testhelper`): it leases `<test db>_w<i>` (an advisory
