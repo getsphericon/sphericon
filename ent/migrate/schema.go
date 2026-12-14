@@ -3265,7 +3265,7 @@ var (
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"broadcast", "automation", "transactional", "confirmation"}},
 		{Name: "idempotency_key", Type: field.TypeString},
-		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}, Default: "email"},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "destination", Type: field.TypeString, Nullable: true},
 		{Name: "destinations", Type: field.TypeJSON, Nullable: true},
 		{Name: "sending_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"everything", "broadcasts", "automation"}},

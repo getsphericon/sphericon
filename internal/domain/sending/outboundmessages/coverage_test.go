@@ -401,7 +401,7 @@ func TestClaimErrors(t *testing.T) {
 				raced = true
 				// Another attempt records the same key as sent between our replay check and insert.
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).
 					SetDeliveryState(outboundmessage.DeliveryStateSent).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
@@ -422,7 +422,7 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpCreate) && !raced {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
@@ -440,7 +440,7 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpCreate) && !raced {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").
 					SetClaimedAt(time.Now().Add(-time.Hour)).SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.

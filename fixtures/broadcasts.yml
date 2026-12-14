@@ -287,6 +287,23 @@
   workspace_id: 1
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 5}}'
+# Archived too, on Telegram through Acme's bot: the Broadcast of the Telegram messages Acme's contacts
+# received (OutboundMessageTelegramLiamStop and its neighbour in outbound_messages.yml). It has no
+# recipients, so it adds nothing to the analytics figures.
+- id: 114 # fixture: BroadcastTelegramArchived
+  revision: 1
+  name: Old Telegram tour
+  channel: telegram
+  text: 'A tour of the product'
+  buttons: '[]'
+  integration_id: 9
+  send_state: sent
+  sending_started_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  archived_at: '{{daysAgo 5}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 5}}'
 # Sent through an archived Integration (ADR 0049): its report keeps naming that Integration. It has
 # no recipients, so it adds nothing to the analytics figures.
 - id: 108 # fixture: BroadcastSentViaArchivedIntegration

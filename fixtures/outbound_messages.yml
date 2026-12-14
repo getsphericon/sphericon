@@ -6731,7 +6731,7 @@
   workspace_id: 980050
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
-# Telegram messages of the archived Broadcast that Acme's contacts received, old enough to fall outside every
+# Telegram messages of the archived Telegram Broadcast that Acme's contacts received, old enough to fall outside every
 # window of Provider usage and the reports: the stop tests of internal/jobs press the button of one, or follow
 # the unsubscribe link of one (TestATelegramLinkOptOutNamesTheBotOfItsMessage, TestTelegramButtonRollback...).
 # Liam's, received through Acme's first bot in the chat of Liam's own Binding (message 77 there).
@@ -6743,7 +6743,7 @@
   contact_id: 100
   sending_source: broadcasts
   delivery_state: sent
-  broadcast_id: 107
+  broadcast_id: 114
   integration_id: 9
   provider_message_id: '77'
   sent_at: '{{daysAgo 40}}'
@@ -6761,7 +6761,7 @@
   contact_id: 100
   sending_source: broadcasts
   delivery_state: sent
-  broadcast_id: 107
+  broadcast_id: 114
   integration_id: 9
   provider_message_id: '78'
   sent_at: '{{daysAgo 40}}'

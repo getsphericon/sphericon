@@ -96,14 +96,6 @@ func (_c *OutboundMessageCreate) SetChannel(v channels.Channel) *OutboundMessage
 	return _c
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableChannel(v *channels.Channel) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetChannel(*v)
-	}
-	return _c
-}
-
 // SetDestination sets the "destination" field.
 func (_c *OutboundMessageCreate) SetDestination(v string) *OutboundMessageCreate {
 	_c.mutation.SetDestination(v)
@@ -765,10 +757,6 @@ func (_c *OutboundMessageCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := outboundmessage.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.Channel(); !ok {
-		v := outboundmessage.DefaultChannel
-		_c.mutation.SetChannel(v)
 	}
 	if _, ok := _c.mutation.DeliveryState(); !ok {
 		v := outboundmessage.DefaultDeliveryState

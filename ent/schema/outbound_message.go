@@ -54,9 +54,9 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.String("idempotency_key").
 			NotEmpty().
 			Immutable(),
+		// Named by every creation: a message is on its source's Channel, never an assumed one.
 		field.Enum("channel").
-			GoType(channels.Channel("")).
-			Default("email"),
+			GoType(channels.Channel("")),
 		// Normalized (lower-cased) channel-specific destination. Cleared (NULL) when the
 		// Contact it belonged to is erased (ADR 0021): the row stays as an anonymous
 		// delivery record.

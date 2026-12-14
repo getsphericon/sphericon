@@ -115,7 +115,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	stopped = optedOut(t, env, user)
 	assert.True(t, stopped)
 	env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{
-		"contactId": fixtures.ContactLiamID, "broadcastId": fixtures.BroadcastArchivedID, "via": events.UnsubscribedByButton,
+		"contactId": fixtures.ContactLiamID, "broadcastId": fixtures.BroadcastTelegramArchivedID, "via": events.UnsubscribedByButton,
 	})
 	start := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(6, user, "/start"))
 	require.Equal(t, http.StatusOK, start.Code)

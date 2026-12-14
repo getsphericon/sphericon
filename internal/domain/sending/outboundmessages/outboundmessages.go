@@ -1027,10 +1027,12 @@ func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.Outboun
 // 0150): nil while it still takes them.
 type SourceStop func(context.Context, *ent.Scoped) (*time.Time, error)
 
-// Failure is a Broadcast recipient's send that can never go out: the recipient, why, and the
-// source's stop (Request.Stopped), asked as a claim asks it.
+// Failure is a Broadcast recipient's send that can never go out: the recipient, the Channel of its
+// Broadcast, which the message is on, why, and the source's stop (Request.Stopped), asked as a
+// claim asks it.
 type Failure struct {
 	Recipient *ent.BroadcastRecipient
+	Channel   channels.Channel
 	Cause     error
 	Stopped   SourceStop
 }
@@ -1056,6 +1058,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		ref := BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID}
 		create := s.OutboundMessage().Create().
 			SetKind(ref.Kind()).
+			SetChannel(f.Channel).
 			SetIdempotencyKey(key).
 			SetSendingSource(ref.mode().Source().Kind()).
 			SetDeliveryState(outboundmessage.DeliveryStateFailed).

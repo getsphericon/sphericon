@@ -74,6 +74,20 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 		})
 	})
 
+	t.Run("a message's Channel is its Broadcast's", func(t *testing.T) {
+		messages, err := env.Unscoped.OutboundMessage.Query().
+			Where(outboundmessage.BroadcastIDNotNil()).
+			WithBroadcast().
+			All(ctx)
+		require.NoError(t, err)
+		require.NotEmpty(t, messages, "the fixtures hold a message of a Broadcast")
+		disagree := lo.FilterMap(messages, func(m *ent.OutboundMessage, _ int) (string, bool) {
+			b := m.Edges.Broadcast
+			return fmt.Sprintf("outbound message %d is on %s, its Broadcast %d on %s", m.ID, m.Channel, b.ID, b.Channel), m.Channel != b.Channel
+		})
+		assert.Empty(t, disagree)
+	})
+
 	t.Run("an Order's credited Automation is its credited version's", func(t *testing.T) {
 		orders, err := env.Unscoped.Order.Query().
 			Where(order.Or(order.AutomationIDNotNil(), order.CreditedVersionIDNotNil())).
