@@ -20,7 +20,8 @@ func TestExternalRefusesContentThatCannotRender(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Name: "Broken", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("{% if %}")),
+		Purpose: externalapi.TemplatePurposeMarketing,
+		Name:    "Broken", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("{% if %}")),
 	}, externalapi.TemplatesCreateParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "render body")

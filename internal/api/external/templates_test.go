@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -36,6 +37,7 @@ func TestExternalTemplatesCRUD(t *testing.T) {
 	assert.Contains(t, tpl.Response.Body, "Start your first course today.", "the body is the render of the document")
 
 	res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+		Purpose: externalapi.TemplatePurposeMarketing,
 		Name:    "Win-back",
 		Subject: externalapi.NewOptString("We miss you"),
 	}, externalapi.TemplatesCreateParams{})
@@ -72,7 +74,7 @@ func TestExternalTemplatesScopes(t *testing.T) {
 	_, err = ro.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
 	require.NoError(t, err)
 
-	_, err = ro.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "x"}, externalapi.TemplatesCreateParams{})
+	_, err = ro.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeMarketing, Name: "x"}, externalapi.TemplatesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = ro.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{}, externalapi.TemplatesUpdateParams{ID: entityIDString(fixtures.TemplateWelcomeID), IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -99,4 +101,31 @@ func TestExternalTemplatesAreWorkspaceScoped(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
+
+// A Template is made with a purpose and the list filters by it (ADR 0255).
+func TestExternalTemplatesAreMadeWithAPurposeAndListByIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
+	ctx := t.Context()
+
+	marketing, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+		Name: "A campaign", Purpose: externalapi.TemplatePurposeMarketing,
+	}, externalapi.TemplatesCreateParams{})
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.TemplatePurposeMarketing, marketing.Response.Purpose)
+
+	receipt, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+		Name: "A receipt", Purpose: externalapi.TemplatePurposeTransactional,
+	}, externalapi.TemplatesCreateParams{})
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.TemplatePurposeTransactional, receipt.Response.Purpose)
+
+	list, err := c.TemplatesList(ctx, externalapi.TemplatesListParams{
+		Purpose: []externalapi.TemplatePurpose{externalapi.TemplatePurposeTransactional},
+	})
+	require.NoError(t, err)
+	ids := lo.Map(list.Items, func(it externalapi.TemplateResource, _ int) externalapi.EntityId { return it.ID })
+	assert.Contains(t, ids, receipt.Response.ID)
+	assert.NotContains(t, ids, marketing.Response.ID)
 }

@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // Domain errors. Callers match with errors.Is.
@@ -115,7 +116,9 @@ func lintWith(kit brandkits.Kit, msg emailrender.Message) emailrender.Report {
 
 // CreateInput is a new Template; a nil Subject keeps its default.
 type CreateInput struct {
-	Name    string
+	Name string
+	// Purpose is what the Template is for, fixed from now on (ADR 0255).
+	Purpose templatepurpose.Purpose
 	Subject *string
 	// PreviewText is the line an inbox shows after the subject; "" for none.
 	PreviewText string
@@ -141,23 +144,34 @@ type UpdateInput struct {
 	Doc         patch.Field[json.RawMessage]
 }
 
+// ListFilter narrows a list of Templates: by text in the name or subject, and by the purposes the
+// Templates were made for (every purpose for none).
+type ListFilter struct {
+	Search   string
+	Purposes []templatepurpose.Purpose
+}
+
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
 // catalogue).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.EmailTemplate], error) {
-	return pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(emailtemplate.FieldID)))
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, in ListFilter) (pagination.Page[*ent.EmailTemplate], error) {
+	return pagination.List(ctx, p, listQuery(s, in).Order(ent.Asc(emailtemplate.FieldID)))
 }
 
 // Page returns one page of the Workspace's Templates with their authors, newest first with the id
 // as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.EmailTemplate], error) {
-	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, in ListFilter) (pagination.NewestPage[*ent.EmailTemplate], error) {
+	return pagination.ReadNewest(ctx, listQuery(s, in), p, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
-// listQuery is the Templates a search lets through, with their authors.
-func listQuery(s *ent.Scoped, search string) *ent.EmailTemplateQuery {
+// listQuery is the Templates a search and the purposes let through (every purpose for none), with their
+// authors.
+func listQuery(s *ent.Scoped, in ListFilter) *ent.EmailTemplateQuery {
 	q := s.EmailTemplate().Query()
-	if search != "" {
-		q.Where(emailtemplate.Or(emailtemplate.NameContainsFold(search), emailtemplate.SubjectContainsFold(search)))
+	if len(in.Purposes) > 0 {
+		q.Where(emailtemplate.PurposeIn(in.Purposes...))
+	}
+	if in.Search != "" {
+		q.Where(emailtemplate.Or(emailtemplate.NameContainsFold(in.Search), emailtemplate.SubjectContainsFold(in.Search)))
 	}
 	return q.WithAuthors(ent.EmailTemplateAuthorsEarliestFirst)
 }
@@ -182,7 +196,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		return nil, err
 	}
 	written := emailrender.Written{Subject: in.Subject, PreviewText: in.PreviewText, Style: style, Doc: in.Doc}
-	tpl, err := create(ctx, s, name, written)
+	tpl, err := create(ctx, s, name, in.Purpose, written)
 	if err != nil {
 		return nil, err
 	}
@@ -197,18 +211,19 @@ func (m *Module) CreateStarter(ctx context.Context, s *ent.Scoped, starter brand
 	if err != nil {
 		return nil, err
 	}
-	return create(ctx, s.WithAuthor(ent.Author{}), name, emailrender.Written{
+	return create(ctx, s.WithAuthor(ent.Author{}), name, templatepurpose.Marketing, emailrender.Written{
 		Subject: &starter.Subject, Style: starter.Style, Doc: starter.Doc,
 	})
 }
 
-func create(ctx context.Context, s *ent.Scoped, name string, w emailrender.Written) (*ent.EmailTemplate, error) {
+func create(ctx context.Context, s *ent.Scoped, name string, purpose templatepurpose.Purpose, w emailrender.Written) (*ent.EmailTemplate, error) {
 	body, err := emailrender.Build(w)
 	if err != nil {
 		return nil, err
 	}
 	q := s.EmailTemplate().Create().
 		SetName(name).
+		SetPurpose(purpose).
 		SetNillableSubject(w.Subject).
 		SetPreviewText(w.PreviewText).
 		SetStyle(w.Style).

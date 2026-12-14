@@ -381,7 +381,8 @@ func TestSiteTemplateUpdateTakesATemplateWrittenInTheEditorAsRead(t *testing.T) 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Authored", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("First")),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Authored", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("First")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
@@ -411,7 +412,8 @@ func TestSiteTemplateUpdateTakesATemplateWithNoDocumentAsRead(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Unwritten", Subject: siteapi.NewOptString("Hi"),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Unwritten", Subject: siteapi.NewOptString("Hi"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}

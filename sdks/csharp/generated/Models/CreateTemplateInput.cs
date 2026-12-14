@@ -64,6 +64,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("previewText", value); }
         }
 #endif
+        /// <summary>What the template is for; it cannot be changed afterwards</summary>
+        public global::Sphericon.Generated.Models.TemplatePurpose? Purpose
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TemplatePurpose?>("purpose"); }
+            set { BackingStore?.Set("purpose", value); }
+        }
         /// <summary>The message&apos;s style; without one the template takes the Workspace&apos;s Brand kit</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -124,6 +130,7 @@ namespace Sphericon.Generated.Models
                 { "doc", n => { Doc = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>(global::Sphericon.Generated.Models.EmailBlock.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "previewText", n => { PreviewText = n.GetStringValue(); } },
+                { "purpose", n => { Purpose = n.GetEnumValue<global::Sphericon.Generated.Models.TemplatePurpose>(); } },
                 { "style", n => { Style = n.GetObjectValue<global::Sphericon.Generated.Models.MessageStyleInput>(global::Sphericon.Generated.Models.MessageStyleInput.CreateFromDiscriminatorValue); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
             };
@@ -138,6 +145,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EmailBlock>("doc", Doc);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("previewText", PreviewText);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.TemplatePurpose>("purpose", Purpose);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageStyleInput>("style", Style);
             writer.WriteStringValue("subject", Subject);
         }

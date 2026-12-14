@@ -874,15 +874,15 @@ func init() {
 	// emailtemplate.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	emailtemplate.NameValidator = emailtemplateDescName.Validators[0].(func(string) error)
 	// emailtemplateDescSubject is the schema descriptor for subject field.
-	emailtemplateDescSubject := emailtemplateFields[2].Descriptor()
+	emailtemplateDescSubject := emailtemplateFields[3].Descriptor()
 	// emailtemplate.DefaultSubject holds the default value on creation for the subject field.
 	emailtemplate.DefaultSubject = emailtemplateDescSubject.Default.(string)
 	// emailtemplateDescPreviewText is the schema descriptor for preview_text field.
-	emailtemplateDescPreviewText := emailtemplateFields[3].Descriptor()
+	emailtemplateDescPreviewText := emailtemplateFields[4].Descriptor()
 	// emailtemplate.DefaultPreviewText holds the default value on creation for the preview_text field.
 	emailtemplate.DefaultPreviewText = emailtemplateDescPreviewText.Default.(string)
 	// emailtemplateDescBody is the schema descriptor for body field.
-	emailtemplateDescBody := emailtemplateFields[5].Descriptor()
+	emailtemplateDescBody := emailtemplateFields[6].Descriptor()
 	// emailtemplate.DefaultBody holds the default value on creation for the body field.
 	emailtemplate.DefaultBody = emailtemplateDescBody.Default.(string)
 	emailtemplateauthorMixin := schema.EmailTemplateAuthor{}.Mixin()

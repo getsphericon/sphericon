@@ -2407,6 +2407,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
+				b.SetPurpose(src.Purpose)
 				b.SetSubject(src.Subject)
 				b.SetPreviewText(src.PreviewText)
 				b.SetStyle(src.Style)

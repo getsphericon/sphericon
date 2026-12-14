@@ -11,7 +11,7 @@ import (
 )
 
 func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (*externalapi.TemplateList, error) {
-	page, err := h.Templates.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+	page, err := h.Templates.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.TemplatesListFilter(params))
 	if err != nil {
 		return nil, err
 	}

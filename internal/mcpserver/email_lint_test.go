@@ -202,7 +202,8 @@ func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
 	linted := lint(t, env, map[string]any{"subject": "Hi", "previewText": "A gift inside", "doc": agentDoc}, apitokens.ScopeTemplatesRead)
 	// test writes: the Template save is the operation whose warnings the test compares with the lint tool's
 	saved, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-		Name: "Gift", Subject: siteapi.NewOptString("Hi"), PreviewText: siteapi.NewOptPreviewText("A gift inside"),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Gift", Subject: siteapi.NewOptString("Hi"), PreviewText: siteapi.NewOptPreviewText("A gift inside"),
 		Doc: testhelper.SiteBlocks(t, doc),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)

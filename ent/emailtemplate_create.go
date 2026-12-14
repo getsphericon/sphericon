@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // EmailTemplateCreate is the builder for creating a EmailTemplate entity.
@@ -90,6 +91,20 @@ func (_c *EmailTemplateCreate) SetNillableRevision(v *int64) *EmailTemplateCreat
 // SetName sets the "name" field.
 func (_c *EmailTemplateCreate) SetName(v string) *EmailTemplateCreate {
 	_c.mutation.SetName(v)
+	return _c
+}
+
+// SetPurpose sets the "purpose" field.
+func (_c *EmailTemplateCreate) SetPurpose(v templatepurpose.Purpose) *EmailTemplateCreate {
+	_c.mutation.SetPurpose(v)
+	return _c
+}
+
+// SetNillablePurpose sets the "purpose" field if the given value is not nil.
+func (_c *EmailTemplateCreate) SetNillablePurpose(v *templatepurpose.Purpose) *EmailTemplateCreate {
+	if v != nil {
+		_c.SetPurpose(*v)
+	}
 	return _c
 }
 
@@ -239,6 +254,10 @@ func (_c *EmailTemplateCreate) defaults() {
 		v := emailtemplate.DefaultRevision()
 		_c.mutation.SetRevision(v)
 	}
+	if _, ok := _c.mutation.Purpose(); !ok {
+		v := emailtemplate.DefaultPurpose
+		_c.mutation.SetPurpose(v)
+	}
 	if _, ok := _c.mutation.Subject(); !ok {
 		v := emailtemplate.DefaultSubject
 		_c.mutation.SetSubject(v)
@@ -278,6 +297,14 @@ func (_c *EmailTemplateCreate) check() error {
 	if v, ok := _c.mutation.Name(); ok {
 		if err := emailtemplate.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "EmailTemplate.name": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Purpose(); !ok {
+		return &ValidationError{Name: "purpose", err: errors.New(`ent: missing required field "EmailTemplate.purpose"`)}
+	}
+	if v, ok := _c.mutation.Purpose(); ok {
+		if err := emailtemplate.PurposeValidator(v); err != nil {
+			return &ValidationError{Name: "purpose", err: fmt.Errorf(`ent: validator failed for field "EmailTemplate.purpose": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Subject(); !ok {
@@ -346,6 +373,10 @@ func (_c *EmailTemplateCreate) createSpec() (*EmailTemplate, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(emailtemplate.FieldName, field.TypeString, value)
 		_node.Name = value
+	}
+	if value, ok := _c.mutation.Purpose(); ok {
+		_spec.SetField(emailtemplate.FieldPurpose, field.TypeEnum, value)
+		_node.Purpose = value
 	}
 	if value, ok := _c.mutation.Subject(); ok {
 		_spec.SetField(emailtemplate.FieldSubject, field.TypeString, value)

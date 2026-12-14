@@ -9843,6 +9843,17 @@ func (s *CreateTemplateInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.Purpose.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "purpose",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.PreviewText.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -24939,6 +24950,17 @@ func (s *TemplateListHeaders) Validate() error {
 	return nil
 }
 
+func (s TemplatePurpose) Validate() error {
+	switch s {
+	case "marketing":
+		return nil
+	case "transactional":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *TemplateResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -24953,6 +24975,17 @@ func (s *TemplateResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Purpose.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "purpose",
 			Error: err,
 		})
 	}

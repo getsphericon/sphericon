@@ -157,7 +157,7 @@ func (a *Agent) CopyStarter(name string) Draft {
 	doc, isDoc := a.untrusted(tpl, "doc").([]any)
 	require.True(a.w.t, isDoc, "the starter Template carries its document of Email blocks")
 	copied := a.mustCall("templates_create", map[string]any{
-		"name": name + " (copy)", "subject": a.untrusted(tpl, "subject"), "style": tpl["style"], "doc": doc,
+		"name": name + " (copy)", "purpose": tpl["purpose"], "subject": a.untrusted(tpl, "subject"), "style": tpl["style"], "doc": doc,
 	})
 	subject, isSubject := a.untrusted(copied, "subject").(string)
 	require.True(a.w.t, isSubject, "the copy carries its subject")

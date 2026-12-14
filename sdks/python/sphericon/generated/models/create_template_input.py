@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .email_block import EmailBlock
     from .message_style_input import MessageStyleInput
+    from .template_purpose import TemplatePurpose
 
 @dataclass
 class CreateTemplateInput(BackedModel, Parsable):
@@ -23,6 +24,8 @@ class CreateTemplateInput(BackedModel, Parsable):
     name: Optional[str] = None
     # The line an inbox shows after the subject; empty for none
     preview_text: Optional[str] = None
+    # What the template is for; it cannot be changed afterwards
+    purpose: Optional[TemplatePurpose] = None
     # The message's style; without one the template takes the Workspace's Brand kit
     style: Optional[MessageStyleInput] = None
     # Default subject line
@@ -46,14 +49,17 @@ class CreateTemplateInput(BackedModel, Parsable):
         """
         from .email_block import EmailBlock
         from .message_style_input import MessageStyleInput
+        from .template_purpose import TemplatePurpose
 
         from .email_block import EmailBlock
         from .message_style_input import MessageStyleInput
+        from .template_purpose import TemplatePurpose
 
         fields: dict[str, Callable[[Any], None]] = {
             "doc": lambda n : setattr(self, 'doc', n.get_collection_of_object_values(EmailBlock)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "previewText": lambda n : setattr(self, 'preview_text', n.get_str_value()),
+            "purpose": lambda n : setattr(self, 'purpose', n.get_enum_value(TemplatePurpose)),
             "style": lambda n : setattr(self, 'style', n.get_object_value(MessageStyleInput)),
             "subject": lambda n : setattr(self, 'subject', n.get_str_value()),
         }
@@ -70,6 +76,7 @@ class CreateTemplateInput(BackedModel, Parsable):
         writer.write_collection_of_object_values("doc", self.doc)
         writer.write_str_value("name", self.name)
         writer.write_str_value("previewText", self.preview_text)
+        writer.write_enum_value("purpose", self.purpose)
         writer.write_object_value("style", self.style)
         writer.write_str_value("subject", self.subject)
     

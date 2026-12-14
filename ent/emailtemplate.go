@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // EmailTemplate is the model entity for the EmailTemplate schema.
@@ -33,6 +34,8 @@ type EmailTemplate struct {
 	Revision int64 `json:"revision,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
+	// Purpose holds the value of the "purpose" field.
+	Purpose templatepurpose.Purpose `json:"purpose,omitempty"`
 	// Subject holds the value of the "subject" field.
 	Subject string `json:"subject,omitempty"`
 	// PreviewText holds the value of the "preview_text" field.
@@ -102,7 +105,7 @@ func (*EmailTemplate) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case emailtemplate.FieldID, emailtemplate.FieldWorkspaceID, emailtemplate.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case emailtemplate.FieldName, emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldBody:
+		case emailtemplate.FieldName, emailtemplate.FieldPurpose, emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldBody:
 			values[i] = new(sql.NullString)
 		case emailtemplate.FieldCreatedAt, emailtemplate.FieldUpdatedAt, emailtemplate.FieldDiscardedAt:
 			values[i] = new(sql.NullTime)
@@ -163,6 +166,12 @@ func (_m *EmailTemplate) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
+			}
+		case emailtemplate.FieldPurpose:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field purpose", values[i])
+			} else if value.Valid {
+				_m.Purpose = templatepurpose.Purpose(value.String)
 			}
 		case emailtemplate.FieldSubject:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -268,6 +277,9 @@ func (_m *EmailTemplate) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
+	builder.WriteString("purpose=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Purpose))
 	builder.WriteString(", ")
 	builder.WriteString("subject=")
 	builder.WriteString(_m.Subject)

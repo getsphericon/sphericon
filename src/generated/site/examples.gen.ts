@@ -427,6 +427,7 @@ export function createSendingDomainInputExample() {
 export function createTemplateInputExample() {
   return {
     name: 'Welcome email',
+    purpose: 'marketing',
     subject: 'Welcome, {{ firstName }}',
     previewText: 'Here is how to get started'
   };

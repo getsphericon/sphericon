@@ -73,6 +73,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // Inputs maps request bodies onto the modules' inputs: the input direction of the contract, so a
@@ -226,6 +227,10 @@ type Inputs interface {
 	// goverter:map Style | stylePatch
 	// goverter:map PreviewText | previewTextPatch
 	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
+	// goverter:enum:transform value
+	TemplatePurpose(source siteapi.TemplatePurpose) templatepurpose.Purpose
+	// goverter:useEmptyOnNil:slice
+	TemplatePurposes(source []siteapi.TemplatePurpose) []templatepurpose.Purpose
 	MessageStyleIn(source siteapi.MessageStyleInput) emailblocks.Style
 	// What a message's editor holds, unsaved, for its Preview (ADR 0218).
 	// goverter:map Doc | blocksOf
@@ -324,6 +329,8 @@ type Inputs interface {
 	// goverter:map Channel Channels
 	// goverter:map Order.Value Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
+	// goverter:map Purpose Purposes
+	TemplatesListFilter(source siteapi.SiteTemplatesListParams) emailtemplates.ListFilter
 	// The lists of Segments and Suppressions: the kept ones or the archived (lifted) ones, and a search.
 	SegmentsListFilter(source siteapi.SiteSegmentsListParams) segments.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter

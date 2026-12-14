@@ -13,6 +13,9 @@ model SiteCreateTemplateInput {
   /** Template name */
   name: Name;
 
+  /** What the template is for; it cannot be changed afterwards */
+  purpose: TemplatePurpose;
+
   /** Default subject line */
   subject?: string;
 
@@ -61,6 +64,9 @@ model SiteEmailTemplateResource {
   /** Template name */
   name: string;
 
+  /** What the template is for, fixed when it was created */
+  purpose: TemplatePurpose;
+
   /** Default subject line */
   @untrusted
   subject: string;
@@ -96,6 +102,15 @@ model SiteEmailTemplateResource {
   updatedAt: Timestamp;
 }
 
+/** The filters of the Templates list */
+model SiteTemplatesListFilter {
+  /** Text contained in the name or identifying text of a record */
+  @query search?: string;
+
+  /** Keeps the templates made for any of these purposes; every purpose when absent */
+  @query(#{ explode: true }) purpose?: TemplatePurpose[];
+}
+
 @tag("Site Templates")
 interface SiteTemplates
   extends WorkspaceCrud<
@@ -105,5 +120,5 @@ interface SiteTemplates
       #[],
       #[],
       #[],
-      SiteListSearch
+      SiteTemplatesListFilter
     > {}

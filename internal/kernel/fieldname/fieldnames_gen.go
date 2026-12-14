@@ -231,6 +231,7 @@ const (
 	Properties                         = "properties"
 	Provider                           = "provider"
 	ProviderLimit                      = "providerLimit"
+	Purpose                            = "purpose"
 	Range                              = "range"
 	Reason                             = "reason"
 	ReasonCode                         = "reasonCode"

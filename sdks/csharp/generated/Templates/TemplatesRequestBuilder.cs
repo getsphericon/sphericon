@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Templates
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TemplatesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/templates{?cursor,limit}", pathParameters)
+        public TemplatesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/templates{?cursor,limit,purpose*}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +43,7 @@ namespace Sphericon.Generated.Templates
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TemplatesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/templates{?cursor,limit}", rawUrl)
+        public TemplatesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/templates{?cursor,limit,purpose*}", rawUrl)
         {
         }
         /// <summary>
@@ -163,6 +163,27 @@ namespace Sphericon.Generated.Templates
             /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
+            /// <summary>Keeps the templates made for any of these purposes; every purpose when absent</summary>
+            [Obsolete("This property is deprecated, use PurposeAsTemplatePurpose instead")]
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("purpose")]
+            public string[]? Purpose { get; set; }
+#nullable restore
+#else
+            [QueryParameter("purpose")]
+            public string[] Purpose { get; set; }
+#endif
+            /// <summary>Keeps the templates made for any of these purposes; every purpose when absent</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("purpose")]
+            public global::Sphericon.Generated.Models.TemplatePurpose[]? PurposeAsTemplatePurpose { get; set; }
+#nullable restore
+#else
+            [QueryParameter("purpose")]
+            public global::Sphericon.Generated.Models.TemplatePurpose[] PurposeAsTemplatePurpose { get; set; }
+#endif
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

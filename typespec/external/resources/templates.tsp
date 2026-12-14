@@ -6,6 +6,7 @@ namespace Sphericon;
 const ExampleTemplate: TemplateResource = #{
   id: "7001",
   name: "Welcome email",
+  purpose: TemplatePurpose.marketing,
   subject: "Welcome, {{ firstName }}",
   previewText: "Here is how to get started",
   style: #{
@@ -44,6 +45,9 @@ model TemplateResource {
   /** Template name */
   name: string;
 
+  /** What the template is for, fixed when it was created */
+  purpose: TemplatePurpose;
+
   /** Default subject line */
   @untrusted
   subject: string;
@@ -80,6 +84,12 @@ model TemplateResource {
 @example(#{ items: #[ExampleTemplate], nextCursor: null })
 model TemplateList is CursorPage<TemplateResource>;
 
+/** The filters of the Templates list */
+model TemplatesListFilter {
+  /** Keeps the templates made for any of these purposes; every purpose when absent */
+  @query(#{ explode: true }) purpose?: TemplatePurpose[];
+}
+
 @tag("Templates")
 interface Templates
   extends ExternalCrudConditional<
@@ -89,6 +99,6 @@ interface Templates
       ApiTokenScope.templatesRead,
       ApiTokenScope.templatesWrite,
       ApiTokenScope.templatesWrite,
-      {},
+      TemplatesListFilter,
       TemplateList
     > {}

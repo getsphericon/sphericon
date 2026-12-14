@@ -3,6 +3,7 @@
 package externalapi
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"time"
@@ -14309,6 +14310,8 @@ type TemplatesListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
+	// Keeps the templates made for any of these purposes; every purpose when absent.
+	Purpose []TemplatePurpose `json:",omitempty"`
 }
 
 func unpackTemplatesListParams(packed middleware.Parameters) (params TemplatesListParams) {
@@ -14328,6 +14331,15 @@ func unpackTemplatesListParams(packed middleware.Parameters) (params TemplatesLi
 		}
 		if v, ok := packed[key]; ok {
 			params.Limit = v.(OptInt32)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "purpose",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Purpose = v.([]TemplatePurpose)
 		}
 	}
 	return params
@@ -14443,6 +14455,72 @@ func decodeTemplatesListParams(args [0]string, argsEscaped bool, r *http.Request
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: purpose.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "purpose",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.Purpose = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotPurposeVal TemplatePurpose
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotPurposeVal = TemplatePurpose(c)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.Purpose = append(params.Purpose, paramsDotPurposeVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.Purpose {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "purpose",
 			In:   "query",
 			Err:  err,
 		}

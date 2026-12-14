@@ -2189,17 +2189,6 @@ export const zPresetResource = z.object({
 export const zPreviewText = z.string().max(500);
 
 /**
- * Request body for creating a template
- */
-export const zCreateTemplateInput = z.object({
-  name: zName,
-  subject: z.string().exactOptional(),
-  previewText: zPreviewText.exactOptional(),
-  style: zMessageStyleInput.exactOptional(),
-  doc: z.array(zEmailBlock).exactOptional()
-});
-
-/**
  * Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on
  * update an omitted field keeps its value and null clears it.
  */
@@ -3435,19 +3424,6 @@ export const zSiteCreateTelegramConfigInput = z.strictObject({
   token: zNewSecret,
   botId: z.unknown().exactOptional(),
   username: z.unknown().exactOptional()
-});
-
-/**
- * Request body for creating a template from the console: the fields its form holds, a blank text
- * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
- * server renders its body.
- */
-export const zSiteCreateTemplateInput = z.strictObject({
-  name: zName,
-  subject: z.string().exactOptional(),
-  previewText: zPreviewText.exactOptional(),
-  style: zMessageStyleInput.exactOptional(),
-  doc: z.array(zEmailBlock).nullable().exactOptional()
 });
 
 /**
@@ -5100,6 +5076,7 @@ export const zSiteUpdateTemplateInput = z.strictObject({
   style: zMessageStyleInput.exactOptional(),
   doc: z.array(zEmailBlock).nullable().exactOptional(),
   id: z.unknown().exactOptional(),
+  purpose: z.unknown().exactOptional(),
   body: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
@@ -5996,6 +5973,37 @@ export const zTelegramStepInput = z.strictObject({
   buttons: z.array(zTelegramButtonInput).max(8).exactOptional(),
   linkPreview: z.boolean().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
+});
+
+/**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export const zTemplatePurpose = z.enum(['marketing', 'transactional']);
+
+/**
+ * Request body for creating a template
+ */
+export const zCreateTemplateInput = z.object({
+  name: zName,
+  purpose: zTemplatePurpose,
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).exactOptional()
+});
+
+/**
+ * Request body for creating a template from the console: the fields its form holds, a blank text
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * server renders its body.
+ */
+export const zSiteCreateTemplateInput = z.strictObject({
+  name: zName,
+  purpose: zTemplatePurpose,
+  subject: z.string().exactOptional(),
+  previewText: zPreviewText.exactOptional(),
+  style: zMessageStyleInput.exactOptional(),
+  doc: z.array(zEmailBlock).nullable().exactOptional()
 });
 
 /**
@@ -7253,6 +7261,7 @@ export const zSiteEmailBroadcastResource = z.object({
 export const zSiteEmailTemplateResource = z.object({
   id: zEntityId,
   name: z.string(),
+  purpose: zTemplatePurpose,
   subject: z.string(),
   previewText: z.string(),
   style: zMessageStyle,
@@ -10400,6 +10409,16 @@ export const zSiteSuppressionResourceKeyWorkspaceId = zEntityId;
 export const zSiteSuppressionResourceParentKey = zEntityId;
 
 /**
+ * Keeps the templates made for any of these purposes; every purpose when absent
+ */
+export const zSiteTemplatesListFilterPurpose = z.array(zTemplatePurpose);
+
+/**
+ * Text contained in the name or identifying text of a record
+ */
+export const zSiteTemplatesListFilterSearch = z.string();
+
+/**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -12781,7 +12800,8 @@ export const zSiteTemplatesListPath = z.object({
 export const zSiteTemplatesListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  search: z.string().exactOptional()
+  search: z.string().exactOptional(),
+  purpose: z.array(zTemplatePurpose).exactOptional()
 });
 
 /**

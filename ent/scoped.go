@@ -115,6 +115,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/jackc/pgerrcode"
@@ -34211,6 +34212,24 @@ func (x *EmailTemplateScopedCreate) SetName(v string) *EmailTemplateScopedCreate
 }
 
 const RoleOf_EmailTemplateScopedCreate_SetName = RoleStep
+
+// SetPurpose sets the "purpose" field.
+func (x *EmailTemplateScopedCreate) SetPurpose(v templatepurpose.Purpose) *EmailTemplateScopedCreate {
+	x.set = append(x.set, func(b *EmailTemplateCreate) { b.SetPurpose(v) })
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetPurpose = RoleStep
+
+// SetNillablePurpose sets the "purpose" field if the given value is not nil.
+func (x *EmailTemplateScopedCreate) SetNillablePurpose(v *templatepurpose.Purpose) *EmailTemplateScopedCreate {
+	if v != nil {
+		x.SetPurpose(*v)
+	}
+	return x
+}
+
+const RoleOf_EmailTemplateScopedCreate_SetNillablePurpose = RoleStep
 
 // SetSubject sets the "subject" field.
 func (x *EmailTemplateScopedCreate) SetSubject(v string) *EmailTemplateScopedCreate {

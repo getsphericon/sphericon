@@ -124,6 +124,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("previewText", value); }
         }
 #endif
+        /// <summary>What the template is for, fixed when it was created</summary>
+        public global::Sphericon.Generated.Models.TemplatePurpose? Purpose
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TemplatePurpose?>("purpose"); }
+            set { BackingStore?.Set("purpose", value); }
+        }
         /// <summary>The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`</summary>
         public int? Revision
         {
@@ -201,6 +207,7 @@ namespace Sphericon.Generated.Models
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "previewText", n => { PreviewText = n.GetStringValue(); } },
+                { "purpose", n => { Purpose = n.GetEnumValue<global::Sphericon.Generated.Models.TemplatePurpose>(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "style", n => { Style = n.GetObjectValue<global::Sphericon.Generated.Models.MessageStyle>(global::Sphericon.Generated.Models.MessageStyle.CreateFromDiscriminatorValue); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
@@ -221,6 +228,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("previewText", PreviewText);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.TemplatePurpose>("purpose", Purpose);
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageStyle>("style", Style);
             writer.WriteStringValue("subject", Subject);

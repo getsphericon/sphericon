@@ -17911,7 +17911,10 @@
             "$ref": "#/components/parameters/PageQuery.pageSize"
           },
           {
-            "$ref": "#/components/parameters/SiteListSearch"
+            "$ref": "#/components/parameters/SiteTemplatesListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTemplatesListFilter.purpose"
           }
         ],
         "responses": {
@@ -20243,6 +20246,28 @@
         "schema": {
           "$ref": "#/components/schemas/EntityId"
         }
+      },
+      "SiteTemplatesListFilter.purpose": {
+        "name": "purpose",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the templates made for any of these purposes; every purpose when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/TemplatePurpose"
+          }
+        }
+      },
+      "SiteTemplatesListFilter.search": {
+        "name": "search",
+        "in": "query",
+        "required": false,
+        "description": "Text contained in the name or identifying text of a record",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
       },
       "SiteTransactionalEmailResourceParentKey": {
         "name": "workspaceId",
@@ -26100,11 +26125,15 @@
       },
       "CreateTemplateInput": {
         "type": "object",
-        "required": ["name"],
+        "required": ["name", "purpose"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
             "description": "Template name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/TemplatePurpose",
+            "description": "What the template is for; it cannot be changed afterwards"
           },
           "subject": {
             "type": "string",
@@ -26130,6 +26159,7 @@
         "examples": [
           {
             "name": "Welcome email",
+            "purpose": "marketing",
             "subject": "Welcome, {{ firstName }}",
             "previewText": "Here is how to get started"
           }
@@ -35994,11 +36024,15 @@
       },
       "SiteCreateTemplateInput": {
         "type": "object",
-        "required": ["name"],
+        "required": ["name", "purpose"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
             "description": "Template name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/TemplatePurpose",
+            "description": "What the template is for; it cannot be changed afterwards"
           },
           "subject": {
             "type": "string",
@@ -36739,6 +36773,7 @@
         "required": [
           "id",
           "name",
+          "purpose",
           "subject",
           "previewText",
           "style",
@@ -36757,6 +36792,10 @@
           "name": {
             "type": "string",
             "description": "Template name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/TemplatePurpose",
+            "description": "What the template is for, fixed when it was created"
           },
           "subject": {
             "type": "string",
@@ -42682,6 +42721,9 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
+          "purpose": {
+            "description": "The resource's `purpose` as read: taken and ignored"
+          },
           "body": {
             "description": "The resource's `body` as read: taken and ignored"
           },
@@ -44566,6 +44608,11 @@
         },
         "description": "A Step that sends a Telegram message, as a request writes it",
         "additionalProperties": false
+      },
+      "TemplatePurpose": {
+        "type": "string",
+        "enum": ["marketing", "transactional"],
+        "description": "What an email Template is for, chosen when it is created and never changed (ADR 0255)"
       },
       "TestSendEmailBroadcastResult": {
         "type": "object",

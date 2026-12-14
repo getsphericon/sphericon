@@ -3869,6 +3869,10 @@ export type CreateTemplateInput = {
    */
   name: Name;
   /**
+   * What the template is for; it cannot be changed afterwards
+   */
+  purpose: TemplatePurpose;
+  /**
    * Default subject line
    */
   subject?: string;
@@ -11255,6 +11259,10 @@ export type SiteCreateTemplateInput = {
    */
   name: Name;
   /**
+   * What the template is for; it cannot be changed afterwards
+   */
+  purpose: TemplatePurpose;
+  /**
    * Default subject line
    */
   subject?: string;
@@ -11770,6 +11778,10 @@ export type SiteEmailTemplateResource = {
    * Template name
    */
   name: string;
+  /**
+   * What the template is for, fixed when it was created
+   */
+  purpose: TemplatePurpose;
   /**
    * Default subject line
    */
@@ -16577,6 +16589,10 @@ export type SiteUpdateTemplateInput = {
    */
   id?: unknown;
   /**
+   * The resource's `purpose` as read: taken and ignored
+   */
+  purpose?: unknown;
+  /**
    * The resource's `body` as read: taken and ignored
    */
   body?: unknown;
@@ -18162,6 +18178,16 @@ export type TelegramStepInput = {
 };
 
 /**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export const TemplatePurpose = { MARKETING: 'marketing', TRANSACTIONAL: 'transactional' } as const;
+
+/**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export type TemplatePurpose = typeof TemplatePurpose[keyof typeof TemplatePurpose];
+
+/**
  * What the Test send of an email broadcast did
  */
 export type TestSendEmailBroadcastResult = {
@@ -19733,6 +19759,16 @@ export type SiteSuppressionResourceKeyWorkspaceId = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteSuppressionResourceParentKey = EntityId;
+
+/**
+ * Keeps the templates made for any of these purposes; every purpose when absent
+ */
+export type SiteTemplatesListFilterPurpose = Array<TemplatePurpose>;
+
+/**
+ * Text contained in the name or identifying text of a record
+ */
+export type SiteTemplatesListFilterSearch = string;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -29115,6 +29151,10 @@ export type SiteTemplatesListData = {
      * Text contained in the name or identifying text of a record
      */
     search?: string;
+    /**
+     * Keeps the templates made for any of these purposes; every purpose when absent
+     */
+    purpose?: Array<TemplatePurpose>;
   };
   url: '/workspaces/{workspaceId}/templates';
 };

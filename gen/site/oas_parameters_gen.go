@@ -30640,6 +30640,8 @@ type SiteTemplatesListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Text contained in the name or identifying text of a record.
 	Search OptString `json:",omitempty,omitzero"`
+	// Keeps the templates made for any of these purposes; every purpose when absent.
+	Purpose []TemplatePurpose `json:",omitempty"`
 }
 
 func unpackSiteTemplatesListParams(packed middleware.Parameters) (params SiteTemplatesListParams) {
@@ -30675,6 +30677,15 @@ func unpackSiteTemplatesListParams(packed middleware.Parameters) (params SiteTem
 		}
 		if v, ok := packed[key]; ok {
 			params.Search = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "purpose",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Purpose = v.([]TemplatePurpose)
 		}
 	}
 	return params
@@ -30921,6 +30932,72 @@ func decodeSiteTemplatesListParams(args [1]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "search",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: purpose.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "purpose",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.Purpose = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotPurposeVal TemplatePurpose
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotPurposeVal = TemplatePurpose(c)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.Purpose = append(params.Purpose, paramsDotPurposeVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.Purpose {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "purpose",
 			In:   "query",
 			Err:  err,
 		}

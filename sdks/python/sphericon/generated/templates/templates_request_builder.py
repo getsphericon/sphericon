@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ..models.create_template_input import CreateTemplateInput
     from ..models.problem_details import ProblemDetails
     from ..models.template_list import TemplateList
+    from ..models.template_purpose import TemplatePurpose
     from ..models.template_resource import TemplateResource
     from .item.templates_item_request_builder import TemplatesItemRequestBuilder
 
@@ -31,7 +32,7 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/templates{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/templates{?cursor,limit,purpose*}", path_parameters)
     
     def by_id(self,id: str) -> TemplatesItemRequestBuilder:
         """
@@ -136,6 +137,9 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
 
         # Most items on the page: 25 when absent, at most 100; a larger limit is refused
         limit: Optional[int] = None
+
+        # Keeps the templates made for any of these purposes; every purpose when absent
+        purpose: list[TemplatePurpose] = field(default_factory=list)
 
     
     @dataclass

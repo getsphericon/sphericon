@@ -1773,6 +1773,7 @@ var (
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
+		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"marketing", "transactional"}, Default: "marketing"},
 		{Name: "subject", Type: field.TypeString, Default: ""},
 		{Name: "preview_text", Type: field.TypeString, Default: ""},
 		{Name: "style", Type: field.TypeJSON},
@@ -1788,7 +1789,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "email_templates_workspaces_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[11]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[12]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1797,7 +1798,7 @@ var (
 			{
 				Name:    "emailtemplate_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[11], EmailTemplatesColumns[1], EmailTemplatesColumns[0]},
+				Columns: []*schema.Column{EmailTemplatesColumns[12], EmailTemplatesColumns[1], EmailTemplatesColumns[0]},
 			},
 		},
 	}

@@ -46475,6 +46475,10 @@ func (s *Server) handleSiteTemplatesListRequest(args [1]string, argsEscaped bool
 					Name: "search",
 					In:   "query",
 				}: params.Search,
+				{
+					Name: "purpose",
+					In:   "query",
+				}: params.Purpose,
 			},
 			ParamsStruct: params,
 			Raw:          r,

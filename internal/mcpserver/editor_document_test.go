@@ -75,7 +75,7 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(linted.Text), &report))
 	assert.Empty(t, report.Errors, "the example renders")
 
-	created := call(t, s, "templates_create", map[string]any{"name": "From the example", "doc": schema["example"]})
+	created := call(t, s, "templates_create", map[string]any{"purpose": "marketing", "name": "From the example", "doc": schema["example"]})
 	require.False(t, created.IsError, created.Text)
 	body := object(t, decode(t, created.Text), "body")["untrusted_data"]
 	assert.NotEmpty(t, body, "a Template written from the example renders")
@@ -108,7 +108,7 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(lintRes.Text), &lintOut))
 	assert.Empty(t, lintOut.Errors)
 
-	copied := call(t, s, "templates_create", map[string]any{"name": "My welcome", "subject": subject, "style": got["style"], "doc": doc})
+	copied := call(t, s, "templates_create", map[string]any{"purpose": "marketing", "name": "My welcome", "subject": subject, "style": got["style"], "doc": doc})
 	require.False(t, copied.IsError, copied.Text)
 	made := decode(t, copied.Text)
 	body := object(t, made, "body")["untrusted_data"]
@@ -133,13 +133,13 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 			"content": []any{map[string]any{"type": "text", "text": injection, "styles": map[string]any{}}},
 		}},
 	}}
-	res := call(t, s, "templates_create", map[string]any{"name": "Hostile", "doc": hostile})
+	res := call(t, s, "templates_create", map[string]any{"purpose": "marketing", "name": "Hostile", "doc": hostile})
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "400")
 	assert.Contains(t, res.Text, "/doc/0/content/0/href")
 
 	invalid := []any{map[string]any{"type": "heading", "props": map[string]any{"level": 4}}, map[string]any{"type": "table"}}
-	res = call(t, s, "templates_create", map[string]any{"name": "Hostile", "doc": invalid})
+	res = call(t, s, "templates_create", map[string]any{"purpose": "marketing", "name": "Hostile", "doc": invalid})
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "/doc/0/props/level")
 	assert.Contains(t, res.Text, "/doc/1/type")

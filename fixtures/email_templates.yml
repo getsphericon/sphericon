@@ -22,6 +22,7 @@
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 20}}'
 - id: 3
+  purpose: transactional
   revision: 1
   name: Receipt
   subject: Your CodeBasics receipt
@@ -112,6 +113,7 @@
 # Acme: a transactional template with per-send variables (name, code). The raw-string actions
 # escape the braces from the fixture loader's own templating, so the stored text keeps its braces.
 - id: 5700 # fixture: TemplateWithVariables
+  purpose: transactional
   revision: 1
   name: Order receipt
   subject: '{{`Hello {{ name }}`}}'
@@ -124,6 +126,7 @@
 
 # Acme: a transactional template whose subject cannot render (an `if` with no condition).
 - id: 7400 # fixture: TemplateBrokenSubject
+  purpose: transactional
   revision: 1
   name: Broken receipt
   subject: '{% if %}broken'
@@ -136,6 +139,7 @@
 
 # Acme: a transactional template with a link, for the tracked send (ADR 0053).
 - id: 5702 # fixture: TemplateWithLink
+  purpose: transactional
   revision: 1
   name: Order link
   subject: Your order
@@ -159,6 +163,7 @@
   updated_at: '{{daysAgo 5}}'
 # Controlled: the email templates.
 - id: 904100 # fixture: TemplateControlledWithVariables
+  purpose: transactional
   revision: 1
   name: Order receipt
   subject: '{{`Hello {{ name }}`}}'
@@ -170,6 +175,7 @@
   updated_at: '{{daysAgo 5}}'
 # Frozen: the email templates.
 - id: 902000 # fixture: TemplateFrozenReceipt
+  purpose: transactional
   revision: 1
   name: Frozen receipt
   subject: Your receipt
@@ -192,6 +198,7 @@
   updated_at: '2026-01-01 00:00:00'
 # Acme: a copy of TemplateWithVariables whose document links to news.shopfront.io, for the transactional send that makes no host known.
 - id: 947970 # fixture: TemplateReviewHosts
+  purpose: transactional
   revision: 1
   name: Review receipt
   subject: '{{`Hello {{ name }}`}}'
@@ -249,6 +256,7 @@
   workspace_id: 985000
 # FrozenStaff: a Template a transactional send names.
 - id: 998030 # fixture: TemplateFrozenStaff
+  purpose: transactional
   revision: 1
   name: FrozenStaff receipt
   subject: Your receipt
@@ -260,6 +268,7 @@
   updated_at: '2026-01-01 00:00:00'
 # HoldLapsing: a Template a transactional send names.
 - id: 998040 # fixture: TemplateHoldLapsing
+  purpose: transactional
   revision: 1
   name: HoldLapsing receipt
   subject: Your receipt
@@ -271,6 +280,7 @@
   updated_at: '2026-01-01 00:00:00'
 # InboxFirst: the template of its transactional sends.
 - id: 1110023 # fixture: TemplateInboxFirst
+  purpose: transactional
   revision: 1
   name: InboxFirst template
   subject: InboxFirst

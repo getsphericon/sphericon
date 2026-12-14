@@ -11,10 +11,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 // The refusals of a Transactional send that cannot be sent as asked. A send the Outbound send holds
@@ -25,6 +27,9 @@ var (
 	ErrTransactionalEmptyDestination = validation.Refuse("transactional: destination must not be empty", i18n.ErrorsDestinationEmpty)
 	// ErrTransactionalTemplateNotFound: no such Template in the Workspace.
 	ErrTransactionalTemplateNotFound = validation.NotFound("transactional: template not found", i18n.ErrorsTemplateNotFound)
+	// ErrTransactionalTemplateMarketing: the Template is a marketing one, and a Transactional send
+	// references only transactional Templates (ADR 0255).
+	ErrTransactionalTemplateMarketing = validation.RefuseField(fieldname.TemplateID, "transactional: the template is a marketing template", i18n.ErrorsTransactionalTemplateMarketing)
 	// ErrMessageNotFound: no such Message in the Workspace; a Message of another Workspace reads the same.
 	ErrMessageNotFound = validation.NotFound("messages: message not found", i18n.ErrorsMessageNotFound)
 	// ErrTransactionalInvalidVariables: a per-call variable is not valid JSON; it is made With the
@@ -93,6 +98,10 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	}
 	if err != nil {
 		return TransactionalResult{}, fmt.Errorf("transactional send: read the template: %w", err)
+	}
+
+	if tmpl.Purpose != templatepurpose.Transactional {
+		return TransactionalResult{}, ErrTransactionalTemplateMarketing
 	}
 
 	vars, err := decodeVariables(req.Variables)

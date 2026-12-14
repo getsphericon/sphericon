@@ -500,6 +500,7 @@ func (e *EmailTemplate) auditFields() map[string]any {
 	return map[string]any{
 		"discarded_at": derefAudit(e.DiscardedAt),
 		"name":         e.Name,
+		"purpose":      e.Purpose,
 		"subject":      e.Subject,
 		"preview_text": e.PreviewText,
 		"style":        e.Style,

@@ -64,6 +64,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
 type InputsImpl struct{}
@@ -1855,12 +1856,33 @@ func (c *InputsImpl) TemplateCreate(source *site.SiteCreateTemplateInput) emailt
 	var emailtemplatesCreateInput emailtemplates.CreateInput
 	if source != nil {
 		emailtemplatesCreateInput.Name = nameIn((*source).Name)
+		emailtemplatesCreateInput.Purpose = c.TemplatePurpose((*source).Purpose)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
 		emailtemplatesCreateInput.PreviewText = previewTextIn((*source).PreviewText)
 		emailtemplatesCreateInput.Style = styleIn(c, (*source).Style)
 		emailtemplatesCreateInput.Doc = blocksIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
+}
+func (c *InputsImpl) TemplatePurpose(source site.TemplatePurpose) templatepurpose.Purpose {
+	var templatepurposePurpose templatepurpose.Purpose
+	switch source {
+	case site.TemplatePurposeMarketing:
+		templatepurposePurpose = templatepurpose.Marketing
+	case site.TemplatePurposeTransactional:
+		templatepurposePurpose = templatepurpose.Transactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return templatepurposePurpose
+}
+func (c *InputsImpl) TemplatePurposes(source []site.TemplatePurpose) []templatepurpose.Purpose {
+	var templatepurposePurposeList []templatepurpose.Purpose
+	templatepurposePurposeList = make([]templatepurpose.Purpose, len(source))
+	for i := 0; i < len(source); i++ {
+		templatepurposePurposeList[i] = c.TemplatePurpose(source[i])
+	}
+	return templatepurposePurposeList
 }
 func (c *InputsImpl) TemplateUpdate(source *site.SiteUpdateTemplateInput) emailtemplates.UpdateInput {
 	var emailtemplatesUpdateInput emailtemplates.UpdateInput
@@ -1873,6 +1895,12 @@ func (c *InputsImpl) TemplateUpdate(source *site.SiteUpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Doc = blocksPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput
+}
+func (c *InputsImpl) TemplatesListFilter(source site.SiteTemplatesListParams) emailtemplates.ListFilter {
+	var emailtemplatesListFilter emailtemplates.ListFilter
+	emailtemplatesListFilter.Search = stringIn(source.Search)
+	emailtemplatesListFilter.Purposes = c.TemplatePurposes(source.Purpose)
+	return emailtemplatesListFilter
 }
 func (c *InputsImpl) TimezoneSet(source *site.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput {
 	var workspaceviewSetTimezoneInput workspaceview.SetTimezoneInput

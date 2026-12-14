@@ -52,6 +52,7 @@ func TestSiteEmailPreviewIsTheBodyASaveStores(t *testing.T) {
 			after := listTemplates(ctx, t, c, tc.workspaceID)
 			assert.Equal(t, before, after, "a preview stores nothing")
 			saved, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+				Purpose:     siteapi.TemplatePurposeMarketing,
 				Name:        "Previewed",
 				PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
 				Style:       tc.style,

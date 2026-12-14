@@ -144,6 +144,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
@@ -11342,6 +11343,23 @@ func (m *EmailTemplateMutation) OldName(ctx context.Context) (v string, err erro
 	return oldValue.Name, nil
 }
 
+// OldPurpose returns the old "purpose" field's value of the EmailTemplate entity.
+// If the EmailTemplate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateMutation) OldPurpose(ctx context.Context) (v templatepurpose.Purpose, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPurpose is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPurpose requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPurpose: %w", err)
+	}
+	return oldValue.Purpose, nil
+}
+
 // OldSubject returns the old "subject" field's value of the EmailTemplate entity.
 // If the EmailTemplate object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -11444,6 +11462,8 @@ func (m *EmailTemplateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldRevision(ctx)
 	case emailtemplate.FieldName:
 		return m.OldName(ctx)
+	case emailtemplate.FieldPurpose:
+		return m.OldPurpose(ctx)
 	case emailtemplate.FieldSubject:
 		return m.OldSubject(ctx)
 	case emailtemplate.FieldPreviewText:

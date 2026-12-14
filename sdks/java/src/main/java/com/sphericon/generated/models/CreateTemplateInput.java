@@ -57,10 +57,11 @@ public class CreateTemplateInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("doc", (n) -> { this.setDoc(n.getCollectionOfObjectValues(EmailBlock::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("previewText", (n) -> { this.setPreviewText(n.getStringValue()); });
+        deserializerMap.put("purpose", (n) -> { this.setPurpose(n.getEnumValue(TemplatePurpose::forValue)); });
         deserializerMap.put("style", (n) -> { this.setStyle(n.getObjectValue(MessageStyleInput::createFromDiscriminatorValue)); });
         deserializerMap.put("subject", (n) -> { this.setSubject(n.getStringValue()); });
         return deserializerMap;
@@ -80,6 +81,14 @@ public class CreateTemplateInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public String getPreviewText() {
         return this.backingStore.get("previewText");
+    }
+    /**
+     * Gets the purpose property value. What the template is for; it cannot be changed afterwards
+     * @return a {@link TemplatePurpose}
+     */
+    @jakarta.annotation.Nullable
+    public TemplatePurpose getPurpose() {
+        return this.backingStore.get("purpose");
     }
     /**
      * Gets the style property value. The message&apos;s style; without one the template takes the Workspace&apos;s Brand kit
@@ -106,6 +115,7 @@ public class CreateTemplateInput implements BackedModel, Parsable {
         writer.writeCollectionOfObjectValues("doc", this.getDoc());
         writer.writeStringValue("name", this.getName());
         writer.writeStringValue("previewText", this.getPreviewText());
+        writer.writeEnumValue("purpose", this.getPurpose());
         writer.writeObjectValue("style", this.getStyle());
         writer.writeStringValue("subject", this.getSubject());
     }
@@ -137,6 +147,13 @@ public class CreateTemplateInput implements BackedModel, Parsable {
      */
     public void setPreviewText(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("previewText", value);
+    }
+    /**
+     * Sets the purpose property value. What the template is for; it cannot be changed afterwards
+     * @param value Value to set for the purpose property.
+     */
+    public void setPurpose(@jakarta.annotation.Nullable final TemplatePurpose value) {
+        this.backingStore.set("purpose", value);
     }
     /**
      * Sets the style property value. The message&apos;s style; without one the template takes the Workspace&apos;s Brand kit

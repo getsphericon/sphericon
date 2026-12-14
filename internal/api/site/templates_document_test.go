@@ -32,6 +32,7 @@ func TestSiteTemplatesSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T) 
 		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
 	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Purpose:     siteapi.TemplatePurposeMarketing,
 		Name:        "Authored",
 		Subject:     siteapi.NewOptString("Hi {{ first_name }}"),
 		PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
@@ -64,10 +65,10 @@ func TestSiteTemplatesWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	vandelay := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	doc := testhelper.ParagraphBlocks("Hello")
 
-	branded, err := initech.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Name: "Branded", Doc: testhelper.SiteBlocks(t, doc)},
+	branded, err := initech.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: "Branded", Doc: testhelper.SiteBlocks(t, doc)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 	require.NoError(t, err)
-	unbranded, err := vandelay.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Name: "Unbranded", Doc: testhelper.SiteBlocks(t, doc)},
+	unbranded, err := vandelay.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: "Unbranded", Doc: testhelper.SiteBlocks(t, doc)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
 	require.NoError(t, err)
 
@@ -197,7 +198,8 @@ func TestSiteTemplatesCreateFromTheBlankForm(t *testing.T) {
 	ctx := t.Context()
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Name: "Blank", Subject: siteapi.NewOptString(""),
+		Purpose: siteapi.TemplatePurposeMarketing,
+		Name:    "Blank", Subject: siteapi.NewOptString(""),
 		Doc: siteapi.OptNilEmailBlockArray{Set: true, Null: true},
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: acme()})
 	require.NoError(t, err)

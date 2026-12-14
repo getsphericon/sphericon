@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -688,6 +689,8 @@ type Converter interface {
 	// goverter:map ClientName Name
 	// goverter:map ClientHost Host | omitEmpty
 	AuthorClientToResource(source ent.Author) externalapi.AuthorClient
+	// goverter:enum:transform value
+	TemplatePurposeToResource(source templatepurpose.Purpose) externalapi.TemplatePurpose
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) externalapi.AuthorKind
 	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved

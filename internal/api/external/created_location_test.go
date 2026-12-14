@@ -121,7 +121,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /templates": func(t *testing.T) created {
 			t.Helper()
-			res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "Located",
+			res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeMarketing, Name: "Located",
 				Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"Hi","styles":{}}]}]`)}, externalapi.TemplatesCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}

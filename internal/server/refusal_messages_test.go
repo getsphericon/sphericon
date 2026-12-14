@@ -197,13 +197,13 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "blank name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site create of a template with a blank name is refused with "name must not be empty"
-				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: ""},
+				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: ""},
 					siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API create of a template with a blank name is refused with "name must not be empty"
-				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""}, externalapi.TemplatesCreateParams{})
+				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeMarketing, Name: ""}, externalapi.TemplatesCreateParams{})
 				return err
 			},
 		},
@@ -232,11 +232,13 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 
 		// test writes: the site create of a template with a level-4 heading is refused with the error at /doc/0/props/level
 		_, siteErr := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
-			Name: "x", Doc: testhelper.SiteBlocks(t, bad),
+			Purpose: siteapi.TemplatePurposeMarketing,
+			Name:    "x", Doc: testhelper.SiteBlocks(t, bad),
 		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		// test writes: the API create of a template with a level-4 heading is refused with the error at /doc/0/props/level, as on the site
 		_, extErr := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
-			Name: "x", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad),
+			Purpose: externalapi.TemplatePurposeMarketing,
+			Name:    "x", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad),
 		}, externalapi.TemplatesCreateParams{})
 
 		want, wantDetail := problemErrors(t, siteErr), problemDetail(t, siteErr)

@@ -39,6 +39,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	visitornamespace "github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -1138,12 +1139,33 @@ func (c *InputsImpl) TemplateCreate(source *external.CreateTemplateInput) emailt
 	var emailtemplatesCreateInput emailtemplates.CreateInput
 	if source != nil {
 		emailtemplatesCreateInput.Name = c.externalapiNameToString((*source).Name)
+		emailtemplatesCreateInput.Purpose = c.TemplatePurpose((*source).Purpose)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
 		emailtemplatesCreateInput.PreviewText = previewTextIn((*source).PreviewText)
 		emailtemplatesCreateInput.Style = messageStyleIn(c, (*source).Style)
 		emailtemplatesCreateInput.Doc = blocksIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
+}
+func (c *InputsImpl) TemplatePurpose(source external.TemplatePurpose) templatepurpose.Purpose {
+	var templatepurposePurpose templatepurpose.Purpose
+	switch source {
+	case external.TemplatePurposeMarketing:
+		templatepurposePurpose = templatepurpose.Marketing
+	case external.TemplatePurposeTransactional:
+		templatepurposePurpose = templatepurpose.Transactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return templatepurposePurpose
+}
+func (c *InputsImpl) TemplatePurposes(source []external.TemplatePurpose) []templatepurpose.Purpose {
+	var templatepurposePurposeList []templatepurpose.Purpose
+	templatepurposePurposeList = make([]templatepurpose.Purpose, len(source))
+	for i := 0; i < len(source); i++ {
+		templatepurposePurposeList[i] = c.TemplatePurpose(source[i])
+	}
+	return templatepurposePurposeList
 }
 func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput, context string) (emailtemplates.UpdateInput, error) {
 	var emailtemplatesUpdateInput emailtemplates.UpdateInput
@@ -1160,6 +1182,12 @@ func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput, contex
 		emailtemplatesUpdateInput.Doc = blocksPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput, nil
+}
+func (c *InputsImpl) TemplatesListFilter(source external.TemplatesListParams) emailtemplates.ListFilter {
+	var emailtemplatesListFilter emailtemplates.ListFilter
+	// emailtemplatesListFilter.Search: ignore
+	emailtemplatesListFilter.Purposes = c.TemplatePurposes(source.Purpose)
+	return emailtemplatesListFilter
 }
 func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmailInput) outboundmessages.TransactionalRequest {
 	var outboundmessagesTransactionalRequest outboundmessages.TransactionalRequest

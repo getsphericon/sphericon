@@ -4,6 +4,7 @@ namespace Sphericon\Generated\Templates;
 
 use Microsoft\Kiota\Abstractions\BaseRequestConfiguration;
 use Microsoft\Kiota\Abstractions\RequestOption;
+use Sphericon\Generated\Models\TemplatePurpose;
 
 /**
  * Configuration for the request such as headers, query parameters, and middleware options.
@@ -30,10 +31,11 @@ class TemplatesRequestBuilderGetRequestConfiguration extends BaseRequestConfigur
      * Instantiates a new TemplatesRequestBuilderGetQueryParameters.
      * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
      * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     * @param array<TemplatePurpose>|null $purpose Keeps the templates made for any of these purposes; every purpose when absent
      * @return TemplatesRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?string $cursor = null, ?int $limit = null): TemplatesRequestBuilderGetQueryParameters {
-        return new TemplatesRequestBuilderGetQueryParameters($cursor, $limit);
+    public static function createQueryParameters(?string $cursor = null, ?int $limit = null, ?array $purpose = null): TemplatesRequestBuilderGetQueryParameters {
+        return new TemplatesRequestBuilderGetQueryParameters($cursor, $limit, $purpose);
     }
 
 }

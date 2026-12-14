@@ -855,6 +855,8 @@ type TemplatesListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
+	// Keeps the templates made for any of these purposes; every purpose when absent.
+	Purpose []TemplatePurpose `json:",omitempty"`
 }
 
 // TemplatesUpdateParams is parameters of Templates_update operation.

@@ -15000,6 +15000,8 @@ func (s *CreateTelegramConfigInputKind) UnmarshalText(data []byte) error {
 type CreateTemplateInput struct {
 	// Template name.
 	Name Name `json:"name"`
+	// What the template is for; it cannot be changed afterwards.
+	Purpose TemplatePurpose `json:"purpose"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
 	// The line an inbox shows after the subject; empty for none.
@@ -15015,6 +15017,11 @@ type CreateTemplateInput struct {
 // GetName returns the value of Name.
 func (s *CreateTemplateInput) GetName() Name {
 	return s.Name
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *CreateTemplateInput) GetPurpose() TemplatePurpose {
+	return s.Purpose
 }
 
 // GetSubject returns the value of Subject.
@@ -15040,6 +15047,11 @@ func (s *CreateTemplateInput) GetDoc() []EmailBlock {
 // SetName sets the value of Name.
 func (s *CreateTemplateInput) SetName(val Name) {
 	s.Name = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *CreateTemplateInput) SetPurpose(val TemplatePurpose) {
+	s.Purpose = val
 }
 
 // SetSubject sets the value of Subject.
@@ -46197,6 +46209,49 @@ func (s *TemplateList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// What an email Template is for, chosen when it is created and never changed (ADR 0255).
+// Ref: #/components/schemas/TemplatePurpose
+type TemplatePurpose string
+
+const (
+	TemplatePurposeMarketing     TemplatePurpose = "marketing"
+	TemplatePurposeTransactional TemplatePurpose = "transactional"
+)
+
+// AllValues returns all TemplatePurpose values.
+func (TemplatePurpose) AllValues() []TemplatePurpose {
+	return []TemplatePurpose{
+		TemplatePurposeMarketing,
+		TemplatePurposeTransactional,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TemplatePurpose) MarshalText() ([]byte, error) {
+	switch s {
+	case TemplatePurposeMarketing:
+		return []byte(s), nil
+	case TemplatePurposeTransactional:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TemplatePurpose) UnmarshalText(data []byte) error {
+	switch TemplatePurpose(data) {
+	case TemplatePurposeMarketing:
+		*s = TemplatePurposeMarketing
+		return nil
+	case TemplatePurposeTransactional:
+		*s = TemplatePurposeTransactional
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Reusable email template.
 // Ref: #/components/schemas/TemplateResource
 type TemplateResource struct {
@@ -46204,6 +46259,8 @@ type TemplateResource struct {
 	ID EntityId `json:"id"`
 	// Template name.
 	Name string `json:"name"`
+	// What the template is for, fixed when it was created.
+	Purpose TemplatePurpose `json:"purpose"`
 	// Default subject line.
 	Subject string `json:"subject"`
 	// The line an inbox shows after the subject; empty for none.
@@ -46237,6 +46294,11 @@ func (s *TemplateResource) GetID() EntityId {
 // GetName returns the value of Name.
 func (s *TemplateResource) GetName() string {
 	return s.Name
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *TemplateResource) GetPurpose() TemplatePurpose {
+	return s.Purpose
 }
 
 // GetSubject returns the value of Subject.
@@ -46292,6 +46354,11 @@ func (s *TemplateResource) SetID(val EntityId) {
 // SetName sets the value of Name.
 func (s *TemplateResource) SetName(val string) {
 	s.Name = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *TemplateResource) SetPurpose(val TemplatePurpose) {
+	s.Purpose = val
 }
 
 // SetSubject sets the value of Subject.

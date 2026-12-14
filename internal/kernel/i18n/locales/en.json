@@ -284,6 +284,7 @@
   "errors.broadcast_from_not_verified": "from email must be on a verified sending domain",
   "errors.confirmation_from_not_verified": "the From address must be on a verified sending domain",
   "errors.template_not_found": "template not found",
+  "errors.transactional_template_marketing": "a transactional send uses only transactional templates; this template is for marketing",
   "errors.message_not_found": "message not found",
   "errors.automation_revision_changed": "the automation changed since it was opened",
   "errors.rule_revision_changed": "the rule changed since it was opened",

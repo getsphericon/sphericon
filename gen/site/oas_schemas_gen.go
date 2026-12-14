@@ -47056,6 +47056,8 @@ func (s *SiteCreateTelegramConfigInputKind) UnmarshalText(data []byte) error {
 type SiteCreateTemplateInput struct {
 	// Template name.
 	Name Name `json:"name"`
+	// What the template is for; it cannot be changed afterwards.
+	Purpose TemplatePurpose `json:"purpose"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
 	// The line an inbox shows after the subject; empty for none.
@@ -47072,6 +47074,11 @@ type SiteCreateTemplateInput struct {
 // GetName returns the value of Name.
 func (s *SiteCreateTemplateInput) GetName() Name {
 	return s.Name
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *SiteCreateTemplateInput) GetPurpose() TemplatePurpose {
+	return s.Purpose
 }
 
 // GetSubject returns the value of Subject.
@@ -47097,6 +47104,11 @@ func (s *SiteCreateTemplateInput) GetDoc() OptNilEmailBlockArray {
 // SetName sets the value of Name.
 func (s *SiteCreateTemplateInput) SetName(val Name) {
 	s.Name = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *SiteCreateTemplateInput) SetPurpose(val TemplatePurpose) {
+	s.Purpose = val
 }
 
 // SetSubject sets the value of Subject.
@@ -48666,6 +48678,8 @@ type SiteEmailTemplateResource struct {
 	ID EntityId `json:"id"`
 	// Template name.
 	Name string `json:"name"`
+	// What the template is for, fixed when it was created.
+	Purpose TemplatePurpose `json:"purpose"`
 	// Default subject line.
 	Subject string `json:"subject"`
 	// The line an inbox shows after the subject; empty for none.
@@ -48702,6 +48716,11 @@ func (s *SiteEmailTemplateResource) GetID() EntityId {
 // GetName returns the value of Name.
 func (s *SiteEmailTemplateResource) GetName() string {
 	return s.Name
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *SiteEmailTemplateResource) GetPurpose() TemplatePurpose {
+	return s.Purpose
 }
 
 // GetSubject returns the value of Subject.
@@ -48762,6 +48781,11 @@ func (s *SiteEmailTemplateResource) SetID(val EntityId) {
 // SetName sets the value of Name.
 func (s *SiteEmailTemplateResource) SetName(val string) {
 	s.Name = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *SiteEmailTemplateResource) SetPurpose(val TemplatePurpose) {
+	s.Purpose = val
 }
 
 // SetSubject sets the value of Subject.
@@ -63839,6 +63863,8 @@ type SiteUpdateTemplateInput struct {
 	Doc OptNilEmailBlockArray `json:"doc"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
+	// The resource's `purpose` as read: taken and ignored.
+	Purpose jx.Raw `json:"purpose"`
 	// The resource's `body` as read: taken and ignored.
 	Body jx.Raw `json:"body"`
 	// The resource's `authors` as read: taken and ignored.
@@ -63881,6 +63907,11 @@ func (s *SiteUpdateTemplateInput) GetDoc() OptNilEmailBlockArray {
 // GetID returns the value of ID.
 func (s *SiteUpdateTemplateInput) GetID() jx.Raw {
 	return s.ID
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *SiteUpdateTemplateInput) GetPurpose() jx.Raw {
+	return s.Purpose
 }
 
 // GetBody returns the value of Body.
@@ -63941,6 +63972,11 @@ func (s *SiteUpdateTemplateInput) SetDoc(val OptNilEmailBlockArray) {
 // SetID sets the value of ID.
 func (s *SiteUpdateTemplateInput) SetID(val jx.Raw) {
 	s.ID = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *SiteUpdateTemplateInput) SetPurpose(val jx.Raw) {
+	s.Purpose = val
 }
 
 // SetBody sets the value of Body.
@@ -68825,6 +68861,49 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	switch TelegramStepType(data) {
 	case TelegramStepTypeTelegram:
 		*s = TelegramStepTypeTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What an email Template is for, chosen when it is created and never changed (ADR 0255).
+// Ref: #/components/schemas/TemplatePurpose
+type TemplatePurpose string
+
+const (
+	TemplatePurposeMarketing     TemplatePurpose = "marketing"
+	TemplatePurposeTransactional TemplatePurpose = "transactional"
+)
+
+// AllValues returns all TemplatePurpose values.
+func (TemplatePurpose) AllValues() []TemplatePurpose {
+	return []TemplatePurpose{
+		TemplatePurposeMarketing,
+		TemplatePurposeTransactional,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TemplatePurpose) MarshalText() ([]byte, error) {
+	switch s {
+	case TemplatePurposeMarketing:
+		return []byte(s), nil
+	case TemplatePurposeTransactional:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TemplatePurpose) UnmarshalText(data []byte) error {
+	switch TemplatePurpose(data) {
+	case TemplatePurposeMarketing:
+		*s = TemplatePurposeMarketing
+		return nil
+	case TemplatePurposeTransactional:
+		*s = TemplatePurposeTransactional
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

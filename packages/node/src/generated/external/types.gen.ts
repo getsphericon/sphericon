@@ -4731,6 +4731,10 @@ export type CreateTemplateInput = {
    */
   name: Name;
   /**
+   * What the template is for; it cannot be changed afterwards
+   */
+  purpose: TemplatePurpose;
+  /**
    * Default subject line
    */
   subject?: string;
@@ -12825,6 +12829,16 @@ export type TemplateList = {
 };
 
 /**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export const TemplatePurpose = { MARKETING: 'marketing', TRANSACTIONAL: 'transactional' } as const;
+
+/**
+ * What an email Template is for, chosen when it is created and never changed (ADR 0255)
+ */
+export type TemplatePurpose = typeof TemplatePurpose[keyof typeof TemplatePurpose];
+
+/**
  * Reusable email template
  */
 export type TemplateResource = {
@@ -12836,6 +12850,10 @@ export type TemplateResource = {
    * Template name
    */
   name: string;
+  /**
+   * What the template is for, fixed when it was created
+   */
+  purpose: TemplatePurpose;
   /**
    * Default subject line
    */
@@ -14683,6 +14701,11 @@ export type SendingDomainResourceKey = EntityId;
  * Unique identifier
  */
 export type TemplateResourceKey = EntityId;
+
+/**
+ * Keeps the templates made for any of these purposes; every purpose when absent
+ */
+export type TemplatesListFilter = Array<TemplatePurpose>;
 
 /**
  * Unique identifier
@@ -18747,6 +18770,10 @@ export type TemplatesListData = {
      * Most items on the page: 25 when absent, at most 100; a larger limit is refused
      */
     limit?: number;
+    /**
+     * Keeps the templates made for any of these purposes; every purpose when absent
+     */
+    purpose?: Array<TemplatePurpose>;
   };
   url: '/templates';
 };
