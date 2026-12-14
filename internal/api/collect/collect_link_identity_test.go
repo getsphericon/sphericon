@@ -84,13 +84,11 @@ func TestALinkIdentityTokenLeavesAVisitorOfAnotherContact(t *testing.T) {
 // Bindings: no telegram.bound is recorded and the Contact's card lists no chat.
 func TestALinkIdentityTokenHandsTheContactNoneOfTheVisitorsChats(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	env.StartTelegram(t, bot, 1, 6201, startLink(t, env, "dev-chat").URL)
 
 	presentToken(t, env.CollectAcme(t), "dev-chat", linkToken(t, env, fixtures.ContactBobID))
 
 	bound := visitorContact(t, env, "dev-chat")
-	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6201")).OnlyX(t.Context())
+	chat := env.Unscoped.Binding.Query().Where(binding.Destination(fixtures.BindingAcmeChatLinkIdentityDestination)).OnlyX(t.Context())
 	bobsChats := contactChats(t, env, fixtures.ContactBobEmail)
 	boundEvents := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	assert.EqualValues(t, fixtures.ContactBobID, bound)

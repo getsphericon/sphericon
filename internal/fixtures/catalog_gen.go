@@ -2629,6 +2629,30 @@ const (
 	BerlinOwnerName = "Berlin owner"
 	// BerlinOwnerPassword is from fixtures/users.
 	BerlinOwnerPassword = "password"
+	// BindingAcmeChatLiamDeviceDestination is from fixtures/bindings.
+	BindingAcmeChatLiamDeviceDestination = "6101"
+	// BindingAcmeChatLiamDeviceID is from fixtures/bindings.
+	BindingAcmeChatLiamDeviceID = 1120000
+	// BindingAcmeChatLiamDeviceVisitorID is from fixtures/bindings.
+	BindingAcmeChatLiamDeviceVisitorID = "100"
+	// BindingAcmeChatLinkIdentityDestination is from fixtures/bindings.
+	BindingAcmeChatLinkIdentityDestination = "6201"
+	// BindingAcmeChatLinkIdentityID is from fixtures/bindings.
+	BindingAcmeChatLinkIdentityID = 1120003
+	// BindingAcmeChatLinkIdentityVisitorID is from fixtures/bindings.
+	BindingAcmeChatLinkIdentityVisitorID = "1120002"
+	// BindingAcmeChatReceivedDestination is from fixtures/bindings.
+	BindingAcmeChatReceivedDestination = "6003"
+	// BindingAcmeChatReceivedID is from fixtures/bindings.
+	BindingAcmeChatReceivedID = 1120001
+	// BindingAcmeChatReceivedVisitorID is from fixtures/bindings.
+	BindingAcmeChatReceivedVisitorID = "1120000"
+	// BindingAcmeChatSameDestination is from fixtures/bindings.
+	BindingAcmeChatSameDestination = "6005"
+	// BindingAcmeChatSameID is from fixtures/bindings.
+	BindingAcmeChatSameID = 1120002
+	// BindingAcmeChatSameVisitorID is from fixtures/bindings.
+	BindingAcmeChatSameVisitorID = "1120001"
 	// BindingEmmaPhoneDestination is from fixtures/bindings.
 	BindingEmmaPhoneDestination = "70002"
 	// BindingEmmaPhoneID is from fixtures/bindings.
@@ -11709,6 +11733,10 @@ const (
 	JoinDomainPendingDomain = "eu.acme.com"
 	// JoinDomainPendingID is from fixtures/join_domains.
 	JoinDomainPendingID = 2
+	// JoinDomainUmbrellaDomain is from fixtures/join_domains.
+	JoinDomainUmbrellaDomain = "join.umbrella-corp.test"
+	// JoinDomainUmbrellaID is from fixtures/join_domains.
+	JoinDomainUmbrellaID = 1120000
 	// JoinDomainVerifiedDomain is from fixtures/join_domains.
 	JoinDomainVerifiedDomain = "acme.com"
 	// JoinDomainVerifiedID is from fixtures/join_domains.
@@ -15577,6 +15605,14 @@ const (
 	StaffInstanceSettingsPassword = "password"
 	// StaffInstanceSettingsTotpSecret is from fixtures/staff_members.
 	StaffInstanceSettingsTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffInvitationManagerEmail is from fixtures/staff_members.
+	StaffInvitationManagerEmail = "invitation-manager@sphericon.test"
+	// StaffInvitationManagerID is from fixtures/staff_members.
+	StaffInvitationManagerID = 1120000
+	// StaffInvitationManagerPassword is from fixtures/staff_members.
+	StaffInvitationManagerPassword = "password"
+	// StaffInvitationManagerTotpSecret is from fixtures/staff_members.
+	StaffInvitationManagerTotpSecret = "GEZDGNBVGY3TQOJU"
 	// StaffInvitationRotationActivationEmail is from fixtures/staff_invitations.
 	StaffInvitationRotationActivationEmail = "rotation-invite@example.com"
 	// StaffInvitationRotationActivationID is from fixtures/staff_invitations.
@@ -16931,6 +16967,10 @@ const (
 	UnroutedOwnerName = "Unrouted owner"
 	// UnroutedOwnerPassword is from fixtures/users.
 	UnroutedOwnerPassword = "password"
+	// UnsubscribeAcmeLeftEntirelyDestination is from fixtures/unsubscribes.
+	UnsubscribeAcmeLeftEntirelyDestination = "left.entirely@example.com"
+	// UnsubscribeAcmeLeftEntirelyID is from fixtures/unsubscribes.
+	UnsubscribeAcmeLeftEntirelyID = 1120000
 	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.
@@ -17265,6 +17305,18 @@ const (
 	VirtuconVeraMembershipID = 7103
 	// VirtuconVicMembershipID is from fixtures/memberships.
 	VirtuconVicMembershipID = 7104
+	// VisitorAcmeChatLinkIdentityID is from fixtures/visitors.
+	VisitorAcmeChatLinkIdentityID = 1120002
+	// VisitorAcmeChatLinkIdentityVisitorID is from fixtures/visitors.
+	VisitorAcmeChatLinkIdentityVisitorID = "dev-chat"
+	// VisitorAcmeChatReceivedID is from fixtures/visitors.
+	VisitorAcmeChatReceivedID = 1120000
+	// VisitorAcmeChatReceivedVisitorID is from fixtures/visitors.
+	VisitorAcmeChatReceivedVisitorID = "dev-received"
+	// VisitorAcmeChatSameID is from fixtures/visitors.
+	VisitorAcmeChatSameID = 1120001
+	// VisitorAcmeChatSameVisitorID is from fixtures/visitors.
+	VisitorAcmeChatSameVisitorID = "dev-same"
 	// VisitorAnonymousID is from fixtures/visitors.
 	VisitorAnonymousID = 301
 	// VisitorAnonymousVisitorID is from fixtures/visitors.

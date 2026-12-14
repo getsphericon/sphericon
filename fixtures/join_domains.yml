@@ -105,3 +105,12 @@
   workspace_id: 919300
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# Umbrella (workspace 4, domain join on, Two-factor requirement since 2026-03-01) holds join.umbrella-corp.test verified.
+- id: 1120000 # fixture: JoinDomainUmbrella
+  domain: join.umbrella-corp.test
+  token: 'sphericon-join=umbrella-verified-token'
+  verified_at: '{{daysAgo 30}}'
+  last_checked_at: '{{daysAgo 1}}'
+  workspace_id: 4
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'

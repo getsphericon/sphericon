@@ -19,9 +19,11 @@
 # scoped-client isolation test covers each) that cross-tenant isolation tests assert are never visible
 # to, or mutable by, workspace 1. It has its own owner (OwnerJane, see memberships.yml), and the
 # scoped API tokens tests of another tenant use (api_tokens.yml).
+# Globex has domain join on: handed-over.test, which it holds verified, admits its sign-ups (site domain_join_test.go).
 - id: 2 # fixture: Globex
   revision: 1
   name: Globex
+  domain_join_enabled: true
   collect_key: omck_test_globex_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -47,9 +49,11 @@
 # Fourth tenant (Umbrella) - requires a Second factor of every member since 2026-03-01
 # (ADR 0020). Rita (owner, Membership before the requirement), Nina (member, joined
 # after it) and Sam (admin, with a Second factor) cover the grace cases.
+# Umbrella has domain join on, with join.umbrella-corp.test verified: a joiner meets its Two-factor requirement (site domain_join_test.go).
 - id: 4 # fixture: Umbrella
   revision: 1
   name: Umbrella
+  domain_join_enabled: true
   collect_key: omck_test_umbrella_collect_key
   postal_country: US
   postal_line1: 1 Umbrella Plaza

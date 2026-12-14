@@ -60,7 +60,7 @@ func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertCont
 // optOutOfEverything records through c that address left the Workspace's email entirely.
 func optOutOfEverything(t *testing.T, c *externalapi.Client, address string) {
 	t.Helper()
-	// test writes: the Unsubscribe through /api is the operation under test of the callers: they assert that consent over it lifts nothing, that older consent changes nothing and that it withdraws the consent given just before
+	// test writes: the Unsubscribe through /api is the operation under test of both callers: they assert that consent dated before it changes nothing and that the opt-out an hour after a consent withdraws that consent
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	}, externalapi.UnsubscribesCreateParams{})
@@ -150,14 +150,13 @@ func TestEmailConsentOverAnOptOutOfEverythingLiftsNothing(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	optOutOfEverything(t, c, "left@example.com")
 	clock.Advance(time.Hour)
 
 	result := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress("left@example.com"), EmailConsent: emailConsentAt(time.Time{}),
+		Email: externalapi.NewOptNilEmailAddress(fixtures.UnsubscribeAcmeLeftEntirelyDestination), EmailConsent: emailConsentAt(time.Time{}),
 	})
-	exported := exportedConfirmations(t, env, "left@example.com")
-	decision := emailDecision(t, env, "left@example.com")
+	exported := exportedConfirmations(t, env, fixtures.UnsubscribeAcmeLeftEntirelyDestination)
+	decision := emailDecision(t, env, fixtures.UnsubscribeAcmeLeftEntirelyDestination)
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status)
 	exportedSources := lo.Map(exported, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Source.Value })

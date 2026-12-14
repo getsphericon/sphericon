@@ -99,7 +99,6 @@ func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 func TestAMessageFromAVisitorsChatIsNobodysEvenAfterAClaimedIdentify(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.StartTelegram(t, bot, 3, 6003, startLink(t, env, "dev-received").URL)
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(4, 6003, "before"))
 	// test writes: the claimed Identify is the step under test: the chat stays the Visitor's after it
@@ -115,7 +114,6 @@ func TestAMessageFromAVisitorsChatIsNobodysEvenAfterAClaimedIdentify(t *testing.
 func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.StartTelegram(t, bot, 8, 6005, startLink(t, env, "dev-same").URL)
 	contact := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 
 	// test writes: the Contact link starting the chat again is the operation under test

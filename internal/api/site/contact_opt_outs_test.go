@@ -120,15 +120,12 @@ func TestAnOptOutFromTheContactsPageRefusesASourceTheChannelOrWorkspaceDoesNotOf
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	_, err := archiveAutomation(owner, fixtures.AutomationHoldDemoID)
-	require.NoError(t, err)
 
 	for name, tc := range map[string]struct {
 		ch        siteapi.ChannelStateChannel
 		contactID int64
 		src       sendingsource.Source
 	}{
-		"an archived automation":        {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(fixtures.AutomationHoldDemoID)},
 		"an automation without email":   {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(fixtures.AutomationTagOnEngagementID)},
 		"another workspace's":           {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(fixtures.AutomationGlobexID)},
 		"broadcasts on sms":             {siteapi.ChannelStateChannelSMS, fixtures.ContactTexterID, sendingsource.Broadcasts()},
@@ -152,6 +149,20 @@ func TestAnOptOutFromTheContactsPageRefusesASourceTheChannelOrWorkspaceDoesNotOf
 	assert.Empty(t, email.OptOuts)
 	assert.Empty(t, sms.OptOuts)
 	assert.Empty(t, telegram.OptOuts)
+}
+
+// An archived Automation that sends email is not a source the page offers: the opt-out naming it is
+// refused and nothing is recorded (Meridian's archived Automation, its Contact and its Owner).
+func TestAnOptOutFromTheContactsPageRefusesAnArchivedAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+
+	err := owner.SiteContactOptOutsCreate(t.Context(), optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationMeridianArchivedID)),
+		optOutParams(fixtures.MeridianID, fixtures.ContactMeridianEnrolledID))
+	email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MeridianID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactMeridianEnrolledID)}, siteapi.ChannelStateChannelEmail)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an archived automation")
+	assert.Empty(t, email.OptOuts)
 }
 
 // SMS and Telegram take an opt-out of everything: the Contact's phone, and the Telegram user of its
