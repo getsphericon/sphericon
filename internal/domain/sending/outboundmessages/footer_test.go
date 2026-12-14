@@ -36,6 +36,7 @@ func sendFooter(t *testing.T, surface string, track bool, body string) messaging
 	}
 	req.Track = track
 	req.Content = outboundmessages.EmailContent{Subject: "News", Body: body}
+	// test writes: the send is the operation under test, and the message it delivers is what every caller checks
 	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
