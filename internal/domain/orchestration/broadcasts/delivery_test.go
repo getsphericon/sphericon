@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -140,7 +141,7 @@ func newFrozenDelivery(t *testing.T) *delivery {
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
 func (d *delivery) broadcasts() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env))
+	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env))
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

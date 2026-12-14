@@ -60,21 +60,22 @@ type UseCase struct {
 }
 
 // Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
-// rates, the split of the messages by Mailbox provider, and the Broadcasts and Automations whose
-// names a report shows.
+// rates, the split of the messages by Mailbox provider, the Broadcasts and Automations whose
+// names a report shows, and the reads of revenue.
 type Modules struct {
 	Clicks      *linkclick.Module
 	Rates       *reputation.Module
 	Split       *mailboxproviders.Split
 	Broadcasts  *broadcasts.Module
 	Automations *automations.Module
+	Revenues    *orders.Revenues
 }
 
 // New builds the use case over the modules it reads and the Instance clock.
 func New(m Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
-		now: now, revenues: orders.NewRevenues(),
+		now: now, revenues: m.Revenues,
 	}
 }
 

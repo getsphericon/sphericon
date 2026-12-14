@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -47,12 +48,18 @@ func unpriced(orderID string, total float64) map[string]any {
 // click on its Broadcast's message made on channel the day before.
 func (s *soukShop) sendCredited(n int, props map[string]any, channel channels.Channel) {
 	s.t.Helper()
+	s.sendCreditedWith(s.t.Context(), n, props, channel)
+}
+
+// sendCreditedWith is sendCredited under ctx.
+func (s *soukShop) sendCreditedWith(ctx context.Context, n int, props map[string]any, channel channels.Channel) {
+	s.t.Helper()
 	in := events.OrderEvent{
 		Action: orders.ActionCompleted, Properties: props, ContactID: fixtures.ContactSoukBuyerID,
 		OccurredAt: s.at(n), EventID: fmt.Sprintf("souk-%d", len(s.sent)+1),
 	}
 	s.sent = append(s.sent, in)
-	s.record(in, &orders.Credit{
+	s.recordWith(ctx, in, &orders.Credit{
 		Source:    orders.BroadcastSource{BroadcastID: fixtures.BroadcastSoukID},
 		MessageID: fixtures.OutboundSoukClickID, Channel: channel, At: s.at(n + 1),
 	})
@@ -209,10 +216,37 @@ func TestCreditedToBroadcastsReadsTheWorkspaceAndTheMovementsOnce(t *testing.T) 
 		})
 	}))
 
-	_, err := orders.NewRevenues().CreditedToBroadcasts(t.Context(), s, fixtures.BroadcastSentID)
+	_, err := testhelper.Module[*orders.Revenues](env).CreditedToBroadcasts(t.Context(), s, fixtures.BroadcastSentID)
 	require.NoError(t, err)
 
 	mu.Lock()
 	defer mu.Unlock()
 	assert.Equal(t, map[string]int{"*ent.WorkspaceQuery": 1, "*ent.OrderMovementQuery": 1}, reads)
+}
+
+// A credited Order commits while the report reads, right after it summed the days: the report reads
+// from one snapshot, so the Order is in neither its total nor its credited part, which still agree.
+// It runs on a committed env, where the Order's transaction really commits beside the report's.
+func TestAReportsTotalAndCreditedRevenueAgreeWhenACreditedOrderCommitsDuringTheRead(t *testing.T) {
+	s := newSoukShop(t, testhelper.Committed())
+	s.sendCredited(2, usd("A-1", 100), channels.Email)
+	var movementReads atomic.Int32
+	s.env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			v, err := next.Query(ctx, q)
+			// The report reads the first Order, then the days of the window, then their credited part.
+			if _, movements := q.(*ent.OrderMovementQuery); movements && movementReads.Add(1) == 2 {
+				s.sendCreditedWith(ctx, 1, usd("A-2", 50), channels.Email)
+			}
+			return v, err
+		})
+	}))
+
+	got := s.week()
+
+	assert.EqualValues(t, 10000, got.Current.Total)
+	assert.EqualValues(t, 10000, got.Current.Credited)
+	assert.Equal(t, 1, got.Current.Orders)
+	assert.Equal(t, 1, got.Current.CreditedOrders)
+	assert.EqualValues(t, 15000, s.week().Current.Credited, "the Order committed during the read")
 }

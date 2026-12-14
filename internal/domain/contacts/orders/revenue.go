@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
@@ -54,12 +55,14 @@ func (f Figures) Of(id int64) Revenue {
 	return Revenue{Credited: f.ByID[id], Currency: f.Currency}
 }
 
-// Revenues reads the revenue of a Workspace. It holds nothing: every call takes the Workspace's
-// scope.
-type Revenues struct{}
+// Revenues reads the revenue of a Workspace: every call takes the Workspace's scope. The bus opens
+// the snapshot a report of several figures reads from.
+type Revenues struct {
+	bus *events.Bus
+}
 
-// NewRevenues builds the reads of revenue.
-func NewRevenues() *Revenues { return &Revenues{} }
+// NewRevenues builds the reads of revenue over the bus that opens their snapshots.
+func NewRevenues(bus *events.Bus) *Revenues { return &Revenues{bus: bus} }
 
 // CreditedToBroadcasts reads the figures of the given Broadcasts over their whole history, with
 // what a Revenue per recipient counts of each.
@@ -191,7 +194,19 @@ type RevenueDay struct {
 
 // WorkspaceRevenueOver reads the revenue of the Workspace behind s over the window w and the period
 // just before it. Until the Reporting currency is set it answers with the currency unset and zeros.
+// Its figures are read from one snapshot, so an Order that commits during the read is in all of
+// them or in none: the credited part never exceeds the total it is part of.
 func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (*WorkspaceRevenue, error) {
+	var report *WorkspaceRevenue
+	err := r.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+		var err error
+		report, err = workspaceRevenueOver(ctx, ts, w)
+		return err
+	})
+	return report, err
+}
+
+func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (*WorkspaceRevenue, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
