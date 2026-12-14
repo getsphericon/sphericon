@@ -88,6 +88,9 @@
   `(workspace_id, owner_id, id)` beside the Workspace key, with the child's unique key, and an
   optional edge's key clears only its own column (`ON DELETE SET NULL (x_id)`). The hand edit of the
   migration is the same, and a violation is a fault, never caught (`internal/infra/db/ownerkeys_test.go`).
+  A new pair of edges to a parent and to one of its children fails
+  `TestEveryOwnerPairIsDeclaredOrListedWithItsReason` (`internal/entgen`) until the child's edge carries
+  the key or the test lists the pair with its reason.
   An edge table (`Through`) between two Workspace-owned entities carries `WorkspaceMixin` too
   (`contact_tag.go`; the generation refuses a many-to-many edge without one, `m2m-through-owned`), and its rows are written through its scoped client: the many-to-many
   setters (`AddTagIDs`) cannot fill `workspace_id`.
