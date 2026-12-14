@@ -43,6 +43,8 @@ RTO = "RTO"
 NAM = "NAM"
 decorder = "decorder"
 importas = "importas"
+# Ines, the name of the Owner of the InboxFirst fixture Workspace (fixtures/users.yml).
+Ines = "Ines"
 # COSE (CBOR Object Signing and Encryption), the key format of a Passkey's public key.
 COSE = "COSE"
 # German words the Regional format tests expect (src/utils/regionalFormat.test.ts): the month
