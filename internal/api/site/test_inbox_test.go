@@ -369,9 +369,9 @@ func TestAMarketingEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *te
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(reader.ID),
 	})
 	require.NoError(t, err)
-	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML)
+	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
 	assert.NotContains(t, captured.HTML, "Japan")
-	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda")
+	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda") //nolint:gosmopolitan // the test asserts the native-script layout
 }
 
 // The confirmation email in the Test inbox writes the address the same way.
@@ -398,6 +398,6 @@ func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t 
 	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceId: workspace, ID: idStr(captures[len(captures)-1].ID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CapturedMessageSurfaceConfirmation, captured.Surface)
-	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML)
-	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda")
+	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
+	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda")                   //nolint:gosmopolitan // the test asserts the native-script layout
 }

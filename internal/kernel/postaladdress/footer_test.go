@@ -18,8 +18,9 @@ var tag = regexp.MustCompile(`<[^>]*>`)
 // linesOf reads the footer's HTML the way a recipient reads it: one line per <br>.
 func linesOf(t *testing.T, markup string) []string {
 	t.Helper()
-	var lines []string
-	for _, l := range regexp.MustCompile(`<br>`).Split(markup, -1) {
+	parts := regexp.MustCompile(`<br>`).Split(markup, -1)
+	lines := make([]string, 0, len(parts))
+	for _, l := range parts {
 		lines = append(lines, strings.TrimSpace(html.UnescapeString(tag.ReplaceAllString(l, ""))))
 	}
 	return lines
@@ -40,9 +41,9 @@ func TestFooterHTMLWritesTheCountrysOwnLayout(t *testing.T) {
 		{"Brazil", postaladdress.Address{Country: "BR", Line1: "Rua A 10", Sublocality: "Centro", Locality: "São Paulo", Region: "SP", PostalCode: "01000-000"},
 			[]string{"Rua A 10", "Centro", "São Paulo-SP", "01000-000", "Brasil"}},
 		{"Japan, reverse order, region as typed", postaladdress.Address{Country: "JP", Line1: "1-1 Chiyoda", Locality: "Chiyoda-ku", Region: "Tokyo", PostalCode: "100-0001"},
-			[]string{"日本", "〒100-0001", "TokyoChiyoda-ku", "1-1 Chiyoda"}},
+			[]string{"日本", "〒100-0001", "TokyoChiyoda-ku", "1-1 Chiyoda"}}, //nolint:gosmopolitan // the test asserts the native-script layout
 		{"China", postaladdress.Address{Country: "CN", Line1: "1 Jianguomen", Locality: "Beijing", Region: "Beijing", PostalCode: "100000"},
-			[]string{"中国", "100000", "BeijingBeijing", "1 Jianguomen"}},
+			[]string{"中国", "100000", "BeijingBeijing", "1 Jianguomen"}}, //nolint:gosmopolitan // the test asserts the native-script layout
 		{"a line stays escaped", postaladdress.Address{Country: "US", Line1: "Acme <b>Inc</b>", Locality: "X", Region: "IL", PostalCode: "62701"},
 			[]string{"Acme <b>Inc</b>", "X, IL 62701", "United States"}},
 	} {
