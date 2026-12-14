@@ -9,6 +9,12 @@ run:
 formatters:
   enable:
     - gofmt
+    - goimports
+  settings:
+    goimports:
+      # Standard library, then third parties, then this module, each group apart.
+      local-prefixes:
+        - github.com/getsphericon/sphericon
 
 linters:
   default: standard
