@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2684]
+build: [2684, 2705, 2706, 2707, 2708, 2709]
 ---
 
 # A Test send and the Preview show the real mail
