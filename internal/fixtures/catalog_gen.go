@@ -17381,6 +17381,16 @@ const (
 	WonkaOffsetEmail = "offset@wonka.test"
 	// WonkaOffsetID is from fixtures/contacts.
 	WonkaOffsetID = 5579
+	// WonkaOwnerMembershipID is from fixtures/memberships.
+	WonkaOwnerMembershipID = 5570
+	// WonkaOwnerWillyEmail is from fixtures/users.
+	WonkaOwnerWillyEmail = "willy@wonka.test"
+	// WonkaOwnerWillyID is from fixtures/users.
+	WonkaOwnerWillyID = 5570
+	// WonkaOwnerWillyName is from fixtures/users.
+	WonkaOwnerWillyName = "Willy"
+	// WonkaOwnerWillyPassword is from fixtures/users.
+	WonkaOwnerWillyPassword = "password"
 	// WonkaTenEmail is from fixtures/contacts.
 	WonkaTenEmail = "ten@wonka.test"
 	// WonkaTenID is from fixtures/contacts.

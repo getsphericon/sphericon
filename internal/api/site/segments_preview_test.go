@@ -154,8 +154,7 @@ func TestSiteSegmentsPreviewReadsACustomFieldTestAsTheFieldsType(t *testing.T) {
 	assert.Equal(t, int32(1), plain.Count)
 	assert.Equal(t, plain.Count, fraction.Count, "12 and 12.0 are one number")
 	assert.Equal(t, int32(0), other.Count)
-	everyone := previewOne(t, c, `{"kind":"group","combinator":"and","entries":[]}`)
-	assert.Equal(t, everyone.Count-plain.Count, negated.Count, "a negated group is everyone the test does not hold for")
+	assert.Equal(t, int32(8), negated.Count, "a negated group is the nine Contacts of Dunder but the one the test holds for")
 	testhelper.SiteRefusal(t, wrong, http.StatusBadRequest)
 }
 
