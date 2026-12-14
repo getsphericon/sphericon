@@ -209,7 +209,7 @@ export function failingTests(lines: string[]): string[] {
     const line = logText(raw).replace(/^\[[\w:.-]+\] /, '')
     const ast = /^\s*error\[([^\]]+)\]:/.exec(line)
     if (ast !== null) {
-      astRule = ast[1]
+      astRule = ast[1] ?? ''
       continue
     }
     const location = /^\s*┌─ (\S+:\d+:\d+)\s*$/.exec(line)
