@@ -25,6 +25,10 @@ import (
 var _ = db.Declare(
 	db.Fault("outbound_messages_workspace_id_idempotency_key",
 		"a claim, a Skipped decided before the claim and a failed attempt are written with ON CONFLICT DO NOTHING, and judge the row that holds the key"),
+	db.Fault("outbound_messages_workspace_id_broadcast_recipient_id_key",
+		"a Broadcast recipient has one message (ADR 0015) and every sender of it builds its idempotency key from the recipient: a second message under another key is two keys for one send, a writer's bug"),
+	db.Fault("outbound_messages_workspace_id_automation_run_id_step_key",
+		"an Enrollment's Step has one message (ADR 0015) and every sender of it builds its idempotency key from the Enrollment and the Step: a second message under another key is two keys for one send, a writer's bug"),
 	db.Fault("tracked_links_token_key",
 		"a short token is drawn at random and written with ON CONFLICT DO NOTHING: a draw that meets one draws again"),
 )
