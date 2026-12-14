@@ -216,7 +216,7 @@ run = "go run ./cmd/sphericon genkey"
 # --- worktrees ----------------------------------------------------------------------
 
 ["land"]
-description = "Open the pull request for the work of this worktree: rebase onto origin/main, the title, body, upgrade, ADR and i18n checks, push the branch, gh pr create. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
+description = "Open the pull request for the work of this worktree: rebase onto origin/main, the title, body, upgrade, ADR and i18n checks, check:vet, check:be and check:copies as the diff calls for, push the branch, gh pr create. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
 # The flags are parsed and checked here; the script reads them from the usage_* variables.
 usage = '''
 flag "--door <door>" required=#true help="the template's Merge Danger door" {

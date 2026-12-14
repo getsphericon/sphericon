@@ -1,9 +1,12 @@
 // Opens the pull request for the work of this worktree, the way AGENTS.md describes it: rebase onto a
 // freshly fetched origin/main, the checks CI runs on the title, the body and the rebased branch (ADR
-// numbers, i18n drift, a breaking change's `Upgrade:` line), then push the branch and open (or reuse)
-// the pull request. The full check and test suites are CI's job: the checks and tests that
-// cover the change are run before this, by hand. Nothing reaches main from here: it is merged
-// on GitHub once CI is green.
+// numbers, i18n drift, a breaking change's `Upgrade:` line), the cheap checks that cover the diff
+// against origin/main (check:vet, check:be on the changed Go packages and their importers,
+// check:copies when its inputs changed; check:fe and the tests are CI's), then push the branch and
+// open (or reuse) the pull request. The full check and test suites are CI's job. A failed check or
+// a rebase conflict ends with a one-line `land: <task> failed` (the conflicted files and, when all
+// are generated, the way out) and the child's exit status. Nothing reaches main from here: it is
+// merged on GitHub once CI is green.
 //
 //   mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>]
 //     [--title <conventional commit>] [<issue>...]
@@ -17,6 +20,16 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { changedPackages, importers } from './go-packages.ts'
+import {
+  conflictMessage,
+  evidenceLine,
+  exitStatus,
+  lintPackages,
+  generatedFiles,
+  planFor,
+} from './land-checks.ts'
+
 type Ai = 'none' | 'helped' | 'wrote'
 
 const aiLines: Record<Ai, string> = {
@@ -25,8 +38,15 @@ const aiLines: Record<Ai, string> = {
   wrote: 'An AI tool wrote most of the change; I reviewed it and understand every line.',
 }
 
+// A failing child ends land with its status and one readable line, not execFileSync's stack trace.
 function run(command: string, args: string[], env: Record<string, string> = {}): void {
-  execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, ...env } })
+  try {
+    execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, ...env } })
+  } catch (error) {
+    const task = command === 'mise' && args[0] === 'run' ? args[1] : [command, args[0]].join(' ')
+    process.stderr.write(`\nland: ${task} failed\n`)
+    process.exit(exitStatus(error))
+  }
 }
 
 function output(command: string, args: string[]): string {
@@ -67,7 +87,21 @@ if (output('git', ['status', '--porcelain']) !== '') {
 }
 
 run('git', ['fetch', '-q', 'origin'])
-run('git', ['rebase', 'origin/main'])
+try {
+  execFileSync('git', ['rebase', 'origin/main'], { stdio: 'inherit' })
+} catch (error) {
+  const conflicted = output('git', ['diff', '--name-only', '--diff-filter=U'])
+    .split('\n')
+    .filter(Boolean)
+  const attrs =
+    conflicted.length === 0
+      ? ''
+      : execFileSync('git', ['check-attr', '-z', 'linguist-generated', '--', ...conflicted], {
+          encoding: 'utf8',
+        })
+  process.stderr.write(`\n${conflictMessage(conflicted, generatedFiles(attrs))}\n`)
+  process.exit(exitStatus(error))
+}
 if (output('git', ['rev-parse', 'HEAD']) === output('git', ['rev-parse', 'origin/main'])) {
   fail('nothing to land, HEAD is origin/main')
 }
@@ -79,7 +113,35 @@ if (title === undefined) {
   fail(`${subjects.length} commits: pass --title, the squashed commit takes it`)
 }
 
-const evidence = 'the checks and tests that cover the change passed locally; CI runs the full suite'
+// What covers the diff against origin/main, decided before the body is written so that it says what
+// really runs. The Go packages are the changed ones and those that import them, as check:vet picks.
+const files = output('git', ['diff', '--name-only', '--no-renames', 'origin/main...HEAD'])
+  .split('\n')
+  .filter((file) => file !== '')
+const plan = planFor(files)
+const changed = plan.go ? changedPackages() : []
+const { packages: goPackages, importersLeftToCi } = lintPackages(
+  changed,
+  changed.length === 0 ? [] : importers(new Set(changed)),
+)
+const leftToCi: string[] = []
+const ran = ['check:pr-title', 'check:pr-body', 'check:upgrade', 'check:adr', 'check:i18n']
+if (plan.go) {
+  ran.push('check:vet')
+  if (goPackages.length > 0) {
+    ran.push(`check:be (${goPackages.length} packages)`)
+  }
+  if (importersLeftToCi > 0) {
+    leftToCi.push(`check:be on importers (${importersLeftToCi} packages)`)
+  }
+}
+if (plan.copies) {
+  ran.push('check:copies')
+}
+if (plan.frontend) {
+  leftToCi.push('check:fe')
+}
+const evidence = evidenceLine(ran, [...leftToCi, 'the tests'])
 const body = [
   '## Issue',
   '',
@@ -118,6 +180,24 @@ run('mise', ['run', 'check:upgrade'], {
 })
 run('mise', ['run', 'check:adr'])
 run('mise', ['run', 'check:i18n'])
+// The checks that cover the diff, cheapest first; the first red stops the push.
+if (plan.go) {
+  run('mise', ['run', 'check:vet'])
+  if (goPackages.length > 0) {
+    if (importersLeftToCi > 0) {
+      process.stdout.write(
+        `land: check:be on importers (${importersLeftToCi} packages) left to CI\n`,
+      )
+    }
+    run('mise', ['run', 'check:be', '--', ...goPackages])
+  }
+}
+if (plan.copies) {
+  run('mise', ['run', 'check:copies'])
+}
+if (plan.frontend) {
+  process.stdout.write('land: check:fe (tsc, oxlint over the whole project) is left to CI\n')
+}
 
 run('git', ['push', '-u', 'origin', 'HEAD', '--force-with-lease'])
 
