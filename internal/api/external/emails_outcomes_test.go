@@ -106,7 +106,7 @@ func TestARetryAfterALostAnswerReturnsTheSameMessageWithOneProviderCall(t *testi
 	// The answer is lost: the key's completion fails after the send.
 	var losing atomic.Bool
 	losing.Store(true)
-	env.DB.IdempotencyKey.Use(func(next ent.Mutator) ent.Mutator {
+	env.Unscoped.IdempotencyKey.Use(func(next ent.Mutator) ent.Mutator {
 		return hook.IdempotencyKeyFunc(func(ctx context.Context, m *ent.IdempotencyKeyMutation) (ent.Value, error) {
 			if _, completing := m.CompletedAt(); completing && losing.Load() {
 				return nil, errors.New("the database went away")

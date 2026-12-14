@@ -17,6 +17,7 @@ const DELIVERY_STATE_COLORS: Record<SiteTransactionalEmailDeliveryState, string>
   sent: 'teal',
   suppressed: 'gray',
   failed: 'red',
+  unconfirmed: 'orange',
 }
 
 function DeliveryStateBadge({

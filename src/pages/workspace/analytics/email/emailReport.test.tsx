@@ -22,6 +22,7 @@ const period: SiteAnalyticsEmailPeriod = {
   from: '2026-10-02',
   to: '2026-10-31',
   sent: 120,
+  unconfirmed: 0,
   surfaces: { broadcast: 100, automation: 12, transactional: 8 },
   cohort: { tracked: 100, clicked: 20, untracked: 7, clickRate: 0.2 },
   opened: openFigure(60),

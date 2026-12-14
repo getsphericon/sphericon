@@ -167,7 +167,9 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		// figures, as the version's id does: the Workspace's own Automation, nothing about the person.
 		outboundmessage.FieldAutomationVersionNumber,
 		// The attempt number and the lease end of a claim (ADR 0245) are the send's machinery.
-		outboundmessage.FieldAttempt, outboundmessage.FieldLeaseEndsAt)
+		outboundmessage.FieldAttempt, outboundmessage.FieldLeaseEndsAt,
+		// When a send was handed to the provider (ADR 0245) is the send's machinery, as the claim is.
+		outboundmessage.FieldHandedOverAt)
 	covered(reflect.TypeFor[externalapi.ContactExportBroadcastRecipient](), broadcastrecipient.Columns,
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
 		broadcastrecipient.FieldDeferredSince)

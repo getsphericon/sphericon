@@ -7,7 +7,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 )
 
@@ -17,8 +16,6 @@ import (
 // Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
 func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResource, error) {
 	in := inputs.TransactionalRequest(req)
-	// A request under an Idempotency-Key is that key row's one send (ADR 0245): a retry finds its message.
-	in.OperationID, _ = idempotencykeys.OperationOf(ctx)
 	res, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		if errors.Is(err, outboundmessages.ErrHeld) {

@@ -643,6 +643,23 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	}
 	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
 	first, stopped, skip, unanswered, err := m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg)
+	return m.settle(ctx, s, req, msg, g, rendered, delivery{first: first, stopped: stopped, skip: skip, unanswered: unanswered, err: err})
+}
+
+// delivery is what the provider handoff of a send came to: the target that took it, a Held or a
+// Deferral that stopped it, what Send-eligibility says of those that did not, whether an answer never
+// came, and the error.
+type delivery struct {
+	first      *accepted
+	stopped    *Result
+	skip       skipreason.Reason
+	unanswered bool
+	err        error
+}
+
+// settle records what the handoff came to and answers the send's Result.
+func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, rendered any, d delivery) (Result, error) {
+	first, stopped, skip, unanswered, err := d.first, d.stopped, d.skip, d.unanswered, d.err
 	if err != nil {
 		if stopped != nil {
 			// A Held or a Deferral is a definite refusal: nothing was handed over after all.

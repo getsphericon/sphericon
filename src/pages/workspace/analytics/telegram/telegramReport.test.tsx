@@ -19,6 +19,7 @@ const period: SiteAnalyticsTelegramPeriod = {
   from: '2026-10-25',
   to: '2026-10-31',
   sent: 860,
+  unconfirmed: 0,
   surfaces: { broadcast: 700, automation: 150, transactional: 10 },
   cohort: { tracked: 800, clicked: 96, untracked: 50, clickRate: 0.12 },
   unsubscribed: 9,

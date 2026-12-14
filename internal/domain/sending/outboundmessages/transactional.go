@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -79,6 +80,10 @@ type TransactionalRequest struct {
 // and the send record (ADR 0015). Its result is closed: a Transactional request is never rate
 // limited or deferred (ADR 0023), so a Deferral that comes back is an ErrTransactionalInvariant.
 func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req TransactionalRequest) (TransactionalResult, error) {
+	// A request under an Idempotency-Key is that key row's one send (ADR 0245): a retry finds its message.
+	if req.OperationID == 0 {
+		req.OperationID = operation.FromContext(ctx)
+	}
 	dest := destination(req.Destination)
 	if dest == "" {
 		return TransactionalResult{}, ErrTransactionalEmptyDestination

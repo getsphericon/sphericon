@@ -244,6 +244,7 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
       {
         stepId: sms.id,
         sent: 1204,
+        unconfirmed: 0,
         skipped: 12,
         skippedByReason: [],
         waitingByCause: [],
@@ -253,6 +254,7 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
       {
         stepId: stepId(99),
         sent: 7,
+        unconfirmed: 0,
         skipped: 3,
         skippedByReason: [],
         waitingByCause: [],

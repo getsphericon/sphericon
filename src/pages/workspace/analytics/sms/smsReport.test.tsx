@@ -19,6 +19,7 @@ const period: SiteAnalyticsSmsPeriod = {
   from: '2026-10-25',
   to: '2026-10-31',
   sent: 1240,
+  unconfirmed: 0,
   surfaces: { broadcast: 1000, automation: 200, transactional: 40 },
   cohort: { tracked: 1150, clicked: 92, untracked: 50, clickRate: 0.08 },
   delivered: 1180,
