@@ -1,4 +1,4 @@
-import { Box, Button, Group, Paper, Stack, Switch, Text, Title } from '@mantine/core'
+import { Anchor, Box, Button, Group, Paper, Stack, Switch, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +21,12 @@ import { OneTimeSecret } from '../OneTimeSecret.tsx'
 // The platforms an Event source receives from (ADR 0236) are the contract's; each is served at
 // /sources/<platform>.
 const PLATFORMS = Object.values(EventSourcePlatform)
+
+// Each platform's guide to its generic webhook destination, where the URL and the Key are pasted.
+const SETUP_GUIDES: Record<EventSourcePlatform, string> = {
+  segment: 'https://segment.com/docs/connections/destinations/catalog/actions-webhook/',
+  rudderstack: 'https://www.rudderstack.com/docs/destinations/webhooks/setup-guide/',
+}
 
 // A Key just issued, shown once: the section keeps it only while it stays mounted, so a reload
 // does not bring it back.
@@ -89,7 +95,12 @@ function EventSourceRow({
     <Paper withBorder p="md">
       <Stack gap="sm">
         <Group justify="space-between">
-          <Text fw={600}>{name}</Text>
+          <Stack gap={2}>
+            <Text fw={600}>{name}</Text>
+            <Anchor href={SETUP_GUIDES[platform]} target="_blank" rel="noreferrer" size="xs">
+              {t(($) => $.settings.eventSources.setupGuide, { platform: name })}
+            </Anchor>
+          </Stack>
           {connected ? (
             <Group gap="xs">
               <Button
@@ -106,11 +117,13 @@ function EventSourceRow({
             </Group>
           ) : (
             <Button
+              variant="default"
               size="compact-sm"
               loading={issue.isPending}
+              aria-label={t(($) => $.settings.eventSources.connectPlatform, { platform: name })}
               onClick={() => issue.mutate({ path: { workspaceId, platform } })}
             >
-              {t(($) => $.settings.eventSources.connect, { platform: name })}
+              {t(($) => $.settings.eventSources.connect)}
             </Button>
           )}
         </Group>
