@@ -25,6 +25,7 @@ import {
   conflictMessage,
   evidenceLine,
   exitStatus,
+  lintPackages,
   generatedFiles,
   planFor,
 } from './land-checks.ts'
@@ -119,19 +120,28 @@ const files = output('git', ['diff', '--name-only', '--no-renames', 'origin/main
   .filter((file) => file !== '')
 const plan = planFor(files)
 const changed = plan.go ? changedPackages() : []
-const goPackages =
-  changed.length === 0 ? [] : [...new Set([...changed, ...importers(new Set(changed))])].toSorted()
+const { packages: goPackages, importersLeftToCi } = lintPackages(
+  changed,
+  changed.length === 0 ? [] : importers(new Set(changed)),
+)
+const leftToCi: string[] = []
 const ran = ['check:pr-title', 'check:pr-body', 'check:upgrade', 'check:adr', 'check:i18n']
 if (plan.go) {
   ran.push('check:vet')
   if (goPackages.length > 0) {
     ran.push(`check:be (${goPackages.length} packages)`)
   }
+  if (importersLeftToCi > 0) {
+    leftToCi.push(`check:be on importers (${importersLeftToCi} packages)`)
+  }
 }
 if (plan.copies) {
   ran.push('check:copies')
 }
-const evidence = evidenceLine(ran, plan.frontend ? ['check:fe', 'the tests'] : ['the tests'])
+if (plan.frontend) {
+  leftToCi.push('check:fe')
+}
+const evidence = evidenceLine(ran, [...leftToCi, 'the tests'])
 const body = [
   '## Issue',
   '',
@@ -174,6 +184,11 @@ run('mise', ['run', 'check:i18n'])
 if (plan.go) {
   run('mise', ['run', 'check:vet'])
   if (goPackages.length > 0) {
+    if (importersLeftToCi > 0) {
+      process.stdout.write(
+        `land: check:be on importers (${importersLeftToCi} packages) left to CI\n`,
+      )
+    }
     run('mise', ['run', 'check:be', '--', ...goPackages])
   }
 }

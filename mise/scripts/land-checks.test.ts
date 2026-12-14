@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { conflictMessage, evidenceLine, generatedFiles, planFor } from './land-checks.ts'
+import {
+  conflictMessage,
+  evidenceLine,
+  generatedFiles,
+  lintPackages,
+  maxLintPackages,
+  planFor,
+} from './land-checks.ts'
 
 describe('planFor', () => {
   it('runs nothing for a documentation change', () => {
@@ -68,5 +75,24 @@ describe('conflictMessage', () => {
     const msg = conflictMessage(['gen/a.go', 'main.go'], new Set(['gen/a.go']))
     expect(msg).not.toContain('generate:*')
     expect(msg).toContain('resolve them')
+  })
+})
+
+const many = (n: number) => Array.from({ length: n }, (_, i) => `p/${i}`)
+
+describe('lintPackages', () => {
+  it('lints the changed packages and their importers up to the cap', () => {
+    const importers = many(maxLintPackages - 1).map((p) => `i/${p}`)
+    const { packages, importersLeftToCi } = lintPackages(['a'], importers)
+    expect(packages).toHaveLength(maxLintPackages)
+    expect(importersLeftToCi).toBe(0)
+  })
+
+  it('lints the changed packages alone above the cap and counts the importers left out', () => {
+    const importers = many(maxLintPackages).map((p) => `i/${p}`)
+    expect(lintPackages(['b', 'a'], importers)).toEqual({
+      packages: ['a', 'b'],
+      importersLeftToCi: maxLintPackages,
+    })
   })
 })

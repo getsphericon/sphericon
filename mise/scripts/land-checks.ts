@@ -85,3 +85,22 @@ export function exitStatus(error: unknown): number {
     typeof error === 'object' && error !== null ? Reflect.get(error, 'status') : undefined
   return typeof status === 'number' && status !== 0 ? status : 1
 }
+
+// A change to a widely imported package would lint most of the repo on every land, through heavy.
+export const maxLintPackages = 40
+
+// The packages check:be lints: the changed ones and their importers, or the changed ones alone when
+// that is more than maxLintPackages; `importersLeftToCi` is then how many packages that leaves out.
+export function lintPackages(
+  changed: string[],
+  importers: string[],
+): { packages: string[]; importersLeftToCi: number } {
+  const all = [...new Set([...changed, ...importers])].toSorted()
+  if (all.length <= maxLintPackages) {
+    return { packages: all, importersLeftToCi: 0 }
+  }
+  return {
+    packages: [...new Set(changed)].toSorted(),
+    importersLeftToCi: all.length - new Set(changed).size,
+  }
+}
