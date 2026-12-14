@@ -1271,3 +1271,114 @@
   workspace_id: 1110023
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The provider state of the Integrations added since, of which the provider has said nothing (one row per Integration, ADR 0168).
+- id: 1050000
+  integration_id: 1050000
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050001
+  integration_id: 1050001
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070005
+  integration_id: 1070005
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070006
+  integration_id: 1070006
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070007
+  integration_id: 1070007
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070008
+  integration_id: 1070008
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070009
+  integration_id: 1070009
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1100000
+  integration_id: 1100000
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7743
+  integration_id: 7743
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2232
+  integration_id: 2232
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 20009
+  integration_id: 20009
+  workspace_id: 20
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902101
+  integration_id: 902101
+  workspace_id: 902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902201
+  integration_id: 902201
+  workspace_id: 902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930501
+  integration_id: 930501
+  workspace_id: 930500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950012
+  integration_id: 950012
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996000
+  integration_id: 996000
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001
+  integration_id: 996001
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996100
+  integration_id: 996100
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101
+  integration_id: 996101
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996200
+  integration_id: 996200
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996201
+  integration_id: 996201
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1140000
+  integration_id: 1140000
+  workspace_id: 1020002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

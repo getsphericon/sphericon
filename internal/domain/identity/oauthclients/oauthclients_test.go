@@ -69,9 +69,10 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI, State: "st",
 		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
 	}
-	// The codes minted for this test's request: the fixtures hold codes of their own.
+	// The codes minted for this test's request in Acme: the fixtures hold codes of their own, those of
+	// Expiring with the same challenge (internal/api/oauth's verifier).
 	codes := func() int {
-		n, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge)).Count(t.Context())
+		n, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge), oauthcode.WorkspaceID(fixtures.AcmeID)).Count(t.Context())
 		require.NoError(t, err)
 		return n
 	}
@@ -113,7 +114,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEmpty(t, u.Query().Get("code"))
 	assert.Equal(t, "st", u.Query().Get("state"))
-	stored, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge)).Only(t.Context())
+	stored, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(good.CodeChallenge), oauthcode.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"contacts:read"}, stored.Scopes)
 	assert.EqualValues(t, fixtures.AcmeID, stored.WorkspaceID)
@@ -147,7 +148,8 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 
 	require.ErrorIs(t, notMember, workspaces.ErrNotFound)
 	require.ErrorIs(t, none, workspaces.ErrNotFound)
-	minted, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).IDs(t.Context())
+	// Expiring's fixture codes share the challenge (internal/api/oauth's verifier); the decision names no other Workspace.
+	minted, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge), oauthcode.WorkspaceIDNEQ(fixtures.ExpiringID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, minted)
 }
