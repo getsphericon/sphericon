@@ -2,7 +2,7 @@ import { Anchor, Box, Group, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { Route as sourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
-import { DOCS_URL, REPOSITORY_DOCS_URL } from '../../../utils/docs.ts'
+import { DOCS_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
 import { EventSourcesSection } from './EventSourcesSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -13,15 +13,15 @@ function SendEvents() {
   const links = [
     { href: `${DOCS_URL}/sdk/analytics/`, label: t(($) => $.settings.browserSdkLink) },
     {
-      href: `${REPOSITORY_DOCS_URL}/packages/node/README.md`,
+      href: `${DOCS_URL}/sdk/node/`,
       label: t(($) => $.settings.nodeSdkLink),
     },
-    { href: `${REPOSITORY_DOCS_URL}/sdks/go/README.md`, label: 'Go' },
-    { href: `${REPOSITORY_DOCS_URL}/sdks/java/README.md`, label: 'Java' },
-    { href: `${REPOSITORY_DOCS_URL}/sdks/csharp/README.md`, label: 'C#' },
-    { href: `${REPOSITORY_DOCS_URL}/sdks/python/README.md`, label: 'Python' },
-    { href: `${REPOSITORY_DOCS_URL}/sdks/php/README.md`, label: 'PHP' },
-    { href: `${REPOSITORY_DOCS_URL}/sdks/ruby/README.md`, label: 'Ruby' },
+    { href: `${DOCS_URL}/sdk/go/`, label: 'Go' },
+    { href: `${DOCS_URL}/sdk/java/`, label: 'Java' },
+    { href: `${DOCS_URL}/sdk/csharp/`, label: 'C#' },
+    { href: `${DOCS_URL}/sdk/python/`, label: 'Python' },
+    { href: `${DOCS_URL}/sdk/php/`, label: 'PHP' },
+    { href: `${DOCS_URL}/sdk/ruby/`, label: 'Ruby' },
   ]
 
   return (
