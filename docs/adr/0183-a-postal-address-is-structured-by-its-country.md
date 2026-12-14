@@ -5,6 +5,10 @@ build: [1753, 1754, 1755]
 
 # A postal address is structured by its country
 
+> **Amended by [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]:** the
+> footer writes the address in its country's local layout, the fields as typed, with the country
+> named in its own language, for every country; the Latin script and English country name go.
+
 > **Revised before it was built:** the first line is required in every country (four formats leave it
 > optional), a postal code off its pattern warns, arming checks presence only, the formats come
 > through the contract, and the footer's layout and language are stated.

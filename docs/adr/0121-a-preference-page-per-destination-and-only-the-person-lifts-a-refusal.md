@@ -6,6 +6,11 @@ terms: [Preference page, Public name]
 
 # A Preference page per Destination, and only the person lifts a refusal
 
+> **Amended by [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]:** the
+> footer is the author's: ordinary paragraphs carrying `{{ unsubscribe_url }}` (the link to the page)
+> and `{{ postal_address }}`, with a system line added only when the tag is missing. A Transactional
+> email may not use `{{ unsubscribe_url }}`: the content check refuses it.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class.
 
 > **Amended below:** a return from `everything` on email from an older link goes through the

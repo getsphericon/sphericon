@@ -6,6 +6,10 @@ terms: [Email block]
 
 # An email is written in BlockNote and rendered to HTML in Go
 
+> **Amended by [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]:** the
+> unsubscribe link of a marketing send is the author's, from the Brand kit's footer copied into the
+> message, and the system adds it only when the message lacks it. The footer is paragraphs, not a block.
+
 > Replaces points 3 and 5 of [[0040-email-content-is-html-authored-in-an-embedded-editor]] (the
 > editor's export run in goja; `@react-email/editor`) and the schema its point 4 gives an agent.
 > Amends [[0216-an-email-is-always-written-as-the-editors-document]]: the editor's document is
