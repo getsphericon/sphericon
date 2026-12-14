@@ -1,6 +1,7 @@
 package exportstream_test
 
 import (
+	"encoding/base64"
 	"errors"
 	"testing"
 
@@ -43,6 +44,17 @@ func TestFollowingIsTheNextPositionOfTheSameTransaction(t *testing.T) {
 		assert.Equal(t, c.XID, next.XID, "%v is followed by %v", c, next)
 		assert.Equal(t, c.ID+1, next.ID)
 	})
+}
+
+// A cursor of the updated_at order (the base64 of `<microseconds>:<id>`, which a release before the
+// transaction order issued) is refused, not read as a position far past every transaction: it
+// would leave its consumer on an empty page forever. The consumer restarts from no cursor.
+func TestAnOldCursorIsRefused(t *testing.T) {
+	old := base64.RawURLEncoding.EncodeToString([]byte("1765000000000000:42"))
+
+	_, err := exportstream.ParseCursor(old)
+
+	assert.ErrorIs(t, err, exportstream.ErrBadCursor)
 }
 
 // Whatever arrives as a cursor is either a position or the one refusal, never a panic.

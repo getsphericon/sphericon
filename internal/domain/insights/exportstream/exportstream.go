@@ -72,12 +72,17 @@ func (c Cursor) Following() Cursor {
 	return Cursor{XID: c.XID, ID: c.ID + 1}
 }
 
+// cursorVersion starts what a token encodes: the order it positions in. A release before the
+// transaction order issued `<updated_at microseconds>:<id>`, which read as a transaction id is far
+// past every transaction and would page forever with no row; without this prefix it is refused.
+const cursorVersion = "xid:"
+
 // String is the opaque token of c, empty for the beginning of the stream.
 func (c Cursor) String() string {
 	if c.IsZero() {
 		return ""
 	}
-	raw := strconv.FormatUint(c.XID, 10) + ":" + strconv.FormatInt(c.ID, 10)
+	raw := cursorVersion + strconv.FormatUint(c.XID, 10) + ":" + strconv.FormatInt(c.ID, 10)
 	return base64.RawURLEncoding.EncodeToString([]byte(raw))
 }
 
@@ -91,7 +96,11 @@ func ParseCursor(token string) (Cursor, error) {
 	if err != nil {
 		return Cursor{}, ErrBadCursor
 	}
-	xid, id, ok := strings.Cut(string(raw), ":")
+	body, ok := strings.CutPrefix(string(raw), cursorVersion)
+	if !ok {
+		return Cursor{}, ErrBadCursor
+	}
+	xid, id, ok := strings.Cut(body, ":")
 	if !ok {
 		return Cursor{}, ErrBadCursor
 	}
