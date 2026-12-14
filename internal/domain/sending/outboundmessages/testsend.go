@@ -229,6 +229,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	}
 	res, err := m.sendTestMessage(ctx, s, route, route.Sender, g.as, msg, to)
 	res.Captured = res.Outcome == Sent && g.captured()
+	res.Sender = SenderIntegration
 	return res, err
 }
 
@@ -342,5 +343,7 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 		}
 	}
 	msg.Unsigned = true
-	return m.sendTestMessage(ctx, s, Route{}, emailAdapter{sender: m.system}, sendAs{address: from, name: name}, msg, to)
+	res, err := m.sendTestMessage(ctx, s, Route{}, emailAdapter{sender: m.system}, sendAs{address: from, name: name}, msg, to)
+	res.Sender = SenderSystem
+	return res, err
 }

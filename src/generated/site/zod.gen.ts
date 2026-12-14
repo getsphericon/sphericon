@@ -6011,10 +6011,16 @@ export const zSiteCreateTemplateInput = z.strictObject({
 });
 
 /**
+ * The sender that made a Test send (ADR 0256, ADR 0041)
+ */
+export const zTestSendSender = z.enum(['system', 'integration']);
+
+/**
  * What the Test send of an email broadcast did
  */
 export const zTestSendEmailBroadcastResult = z.object({
   from: zEmailAddress,
+  sender: zTestSendSender,
   captured: z.boolean()
 });
 

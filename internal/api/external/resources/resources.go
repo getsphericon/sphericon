@@ -506,6 +506,8 @@ type Converter interface {
 	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
 	// inbox captured it.
 	EmailTestSendResultToResource(source outboundmessages.Result) externalapi.TestSendEmailBroadcastResult
+	// goverter:enum:transform value
+	TestSenderToResource(source outboundmessages.TestSender) externalapi.TestSendSender
 	// The email content of an email Broadcast, which its resource carries: its document of Email
 	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) externalapi.EmailBroadcastContent

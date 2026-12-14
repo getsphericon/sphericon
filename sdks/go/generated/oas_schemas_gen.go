@@ -51488,8 +51488,12 @@ func (s *TestSendEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/TestSendEmailBroadcastResult
 type TestSendEmailBroadcastResult struct {
 	// The From address of the preview: the Workspace's own on a verified Sending domain, or else the
-	// System sender, which is not the address Contacts will see (ADR 0041).
+	// System sender, which is not the address Contacts will see (ADR 0041). It is the System sender's
+	// address exactly when `sender` is `system`.
 	From EmailAddress `json:"from"`
+	// The sender that made the Test send: the System sender, or the Integration the broadcast sends
+	// through (ADR 0256).
+	Sender TestSendSender `json:"sender"`
 	// True when the Integration the broadcast sends through keeps what it is sent (a Test inbox): the
 	// preview was captured there, not sent to the address named.
 	Captured bool `json:"captured"`
@@ -51500,6 +51504,11 @@ func (s *TestSendEmailBroadcastResult) GetFrom() EmailAddress {
 	return s.From
 }
 
+// GetSender returns the value of Sender.
+func (s *TestSendEmailBroadcastResult) GetSender() TestSendSender {
+	return s.Sender
+}
+
 // GetCaptured returns the value of Captured.
 func (s *TestSendEmailBroadcastResult) GetCaptured() bool {
 	return s.Captured
@@ -51508,6 +51517,11 @@ func (s *TestSendEmailBroadcastResult) GetCaptured() bool {
 // SetFrom sets the value of From.
 func (s *TestSendEmailBroadcastResult) SetFrom(val EmailAddress) {
 	s.From = val
+}
+
+// SetSender sets the value of Sender.
+func (s *TestSendEmailBroadcastResult) SetSender(val TestSendSender) {
+	s.Sender = val
 }
 
 // SetCaptured sets the value of Captured.
@@ -51575,6 +51589,49 @@ func (s *TestSendEmailBroadcastResultHeaders) SetResponse(val TestSendEmailBroad
 }
 
 func (*TestSendEmailBroadcastResultHeaders) broadcastsTestSendRes() {}
+
+// The sender that made a Test send (ADR 0256, ADR 0041).
+// Ref: #/components/schemas/TestSendSender
+type TestSendSender string
+
+const (
+	TestSendSenderSystem      TestSendSender = "system"
+	TestSendSenderIntegration TestSendSender = "integration"
+)
+
+// AllValues returns all TestSendSender values.
+func (TestSendSender) AllValues() []TestSendSender {
+	return []TestSendSender{
+		TestSendSenderSystem,
+		TestSendSenderIntegration,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TestSendSender) MarshalText() ([]byte, error) {
+	switch s {
+	case TestSendSenderSystem:
+		return []byte(s), nil
+	case TestSendSenderIntegration:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TestSendSender) UnmarshalText(data []byte) error {
+	switch TestSendSender(data) {
+	case TestSendSenderSystem:
+		*s = TestSendSenderSystem
+		return nil
+	case TestSendSenderIntegration:
+		*s = TestSendSenderIntegration
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput

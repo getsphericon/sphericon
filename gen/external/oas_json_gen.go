@@ -76022,14 +76022,19 @@ func (s *TestSendEmailBroadcastResult) encodeFields(e *jx.Encoder) {
 		s.From.Encode(e)
 	}
 	{
+		e.FieldStart("sender")
+		s.Sender.Encode(e)
+	}
+	{
 		e.FieldStart("captured")
 		e.Bool(s.Captured)
 	}
 }
 
-var jsonFieldsNameOfTestSendEmailBroadcastResult = [2]string{
+var jsonFieldsNameOfTestSendEmailBroadcastResult = [3]string{
 	0: "from",
-	1: "captured",
+	1: "sender",
+	2: "captured",
 }
 
 // Decode decodes TestSendEmailBroadcastResult from json.
@@ -76051,8 +76056,18 @@ func (s *TestSendEmailBroadcastResult) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"from\"")
 			}
-		case "captured":
+		case "sender":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Sender.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sender\"")
+			}
+		case "captured":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.Captured = bool(v)
@@ -76073,7 +76088,7 @@ func (s *TestSendEmailBroadcastResult) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -76115,6 +76130,46 @@ func (s *TestSendEmailBroadcastResult) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *TestSendEmailBroadcastResult) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes TestSendSender as json.
+func (s TestSendSender) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TestSendSender from json.
+func (s *TestSendSender) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TestSendSender to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TestSendSender(v) {
+	case TestSendSenderSystem:
+		*s = TestSendSenderSystem
+	case TestSendSenderIntegration:
+		*s = TestSendSenderIntegration
+	default:
+		*s = TestSendSender(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TestSendSender) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TestSendSender) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

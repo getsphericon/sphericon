@@ -223,7 +223,20 @@ type Result struct {
 	// Captured is true for a Test send that went through a sender that delivers nowhere
 	// outside: the message was kept, not sent to the address named (ADR 0058).
 	Captured bool
+	// Sender is, for a Test send that was Sent, the sender that made it (ADR 0256).
+	Sender TestSender
 }
+
+// TestSender is the sender that made a Test send, decided once where the System sender stands in
+// (ADR 0041, ADR 0256).
+type TestSender string
+
+const (
+	// SenderSystem: the System sender stood in for the Integration.
+	SenderSystem TestSender = "system"
+	// SenderIntegration: the Integration the Send route resolved made it, captured or delivered.
+	SenderIntegration TestSender = "integration"
+)
 
 // MessageOnly reports whether a Failed is this message's alone (ReasonMessageRefused), so the source
 // goes on past it. It reads the recorded failure, so a replayed Result answers as the first did.

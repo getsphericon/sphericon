@@ -32,13 +32,22 @@ module Sphericon
           @backing_store.set("captured", value)
         end
 
-        # The From address of the preview: the Workspace's own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041).
+        # The From address of the preview: the Workspace's own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041). It is the Systemsender's address exactly when `sender` is `system`.
         def from
           @backing_store.get("from")
         end
 
         def from=(value)
           @backing_store.set("from", value)
+        end
+
+        # The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)
+        def sender
+          @backing_store.get("sender")
+        end
+
+        def sender=(value)
+          @backing_store.set("sender", value)
         end
 
         # Instantiates a new TestSendEmailBroadcastResult and sets the default values.
@@ -62,7 +71,8 @@ module Sphericon
         def get_field_deserializers
           {
             "captured" => ->(n) { @backing_store.set("captured", n.get_boolean_value) },
-            "from" => ->(n) { @backing_store.set("from", n.get_string_value) }
+            "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
+            "sender" => ->(n) { @backing_store.set("sender", n.get_enum_value(Sphericon::Generated::Models::TestSendSender)) }
           }
         end
 
@@ -74,6 +84,7 @@ module Sphericon
 
           writer.write_boolean_value("captured", @backing_store.get("captured"))
           writer.write_string_value("from", @backing_store.get("from"))
+          writer.write_enum_value("sender", @backing_store.get("sender"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

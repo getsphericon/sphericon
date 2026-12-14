@@ -79,11 +79,12 @@ class TestSendEmailBroadcastResult implements AdditionalDataHolder, BackedModel,
         return  [
             'captured' => fn(ParseNode $n) => $o->setCaptured($n->getBooleanValue()),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
+            'sender' => fn(ParseNode $n) => $o->setSender($n->getEnumValue(TestSendSender::class)),
         ];
     }
 
     /**
-     * Gets the from property value. The From address of the preview: the Workspace's own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041).
+     * Gets the from property value. The From address of the preview: the Workspace's own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041). It is the Systemsender's address exactly when `sender` is `system`.
      * @return string|null
     */
     public function getFrom(): ?string {
@@ -95,12 +96,25 @@ class TestSendEmailBroadcastResult implements AdditionalDataHolder, BackedModel,
     }
 
     /**
+     * Gets the sender property value. The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)
+     * @return TestSendSender|null
+    */
+    public function getSender(): ?TestSendSender {
+        $val = $this->getBackingStore()->get('sender');
+        if (is_null($val) || $val instanceof TestSendSender) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sender'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeBooleanValue('captured', $this->getCaptured());
         $writer->writeStringValue('from', $this->getFrom());
+        $writer->writeEnumValue('sender', $this->getSender());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -129,11 +143,19 @@ class TestSendEmailBroadcastResult implements AdditionalDataHolder, BackedModel,
     }
 
     /**
-     * Sets the from property value. The From address of the preview: the Workspace's own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041).
+     * Sets the from property value. The From address of the preview: the Workspace's own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041). It is the Systemsender's address exactly when `sender` is `system`.
      * @param string|null $value Value to set for the from property.
     */
     public function setFrom(?string $value): void {
         $this->getBackingStore()->set('from', $value);
+    }
+
+    /**
+     * Sets the sender property value. The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)
+     * @param TestSendSender|null $value Value to set for the sender property.
+    */
+    public function setSender(?TestSendSender $value): void {
+        $this->getBackingStore()->set('sender', $value);
     }
 
 }
