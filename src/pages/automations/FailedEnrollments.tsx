@@ -10,6 +10,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { failedEnrollmentsListQuery } from '../../utils/listQueries.ts'
 
 /**
@@ -71,6 +72,7 @@ function FailedEnrollmentsButton({
           loadErrorTitle={t(($) => $.automations.failedEnrollmentsLoadError)}
           collection={title}
           empty={{ title: t(($) => $.automations.noFailedEnrollments) }}
+          rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
           columns={[
             {
               accessorKey: 'contactId',

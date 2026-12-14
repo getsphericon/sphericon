@@ -75,6 +75,7 @@ export function SegmentsListPage() {
         }}
         empty={empty}
         columnVisibility={{ archived: false }}
+        rowClick={{ link: segmentDetail }}
         columns={[
           {
             accessorKey: 'name',

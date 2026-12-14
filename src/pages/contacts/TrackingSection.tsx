@@ -68,6 +68,7 @@ function TrackingTable({ workspaceId, contactId }: Props) {
         searchPlaceholder={t(($) => $.table.searchDestination)}
         refreshQueryKey={consentOptions.queryKey}
         data={destinations}
+        rowClick="none"
         getRowId={(consent) => `${consent.channel}:${consent.destination}`}
         columns={[
           {

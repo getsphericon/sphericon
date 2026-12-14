@@ -51,6 +51,7 @@ export function ConsoleWorkspacesPage() {
         ),
       }}
       empty={{ title: t(($) => $.console.workspaces.empty) }}
+      rowClick={{ link: consoleWorkspace }}
       columns={[
         {
           accessorKey: 'id',

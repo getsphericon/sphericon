@@ -82,6 +82,7 @@ function ClicksByLinkReport() {
       <DataTable
         searchPlaceholder={t(($) => $.table.searchUrl)}
         refreshQueryKey={options.queryKey}
+        rowClick="none"
         data={report.links}
         emptyState={<EmptyState title={t(($) => $.analytics.clicksByLink.empty)} />}
         getRowId={(link) => link.url}

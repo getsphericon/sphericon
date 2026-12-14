@@ -104,15 +104,13 @@ test('pages and searches the endpoints through the route', async () => {
   expect(router.state.location.search).toEqual({ search: 'second' })
 })
 
-test('opens the webhook detail from the link of its name, not from a click on the row', async () => {
+test('opens the webhook detail from the row and offers a native link', async () => {
   const record = endpoint()
   worker.use(list([record]))
   const { router, screen } = await renderWithRouter(<WebhooksPage />, mount)
   const path = `/workspaces/${WORKSPACE_ID}/settings/webhooks/${record.id}`
   await expect.element(screen.getByRole('link', { name: record.url })).toHaveAttribute('href', path)
   await screen.getByText('All events', { exact: true }).click()
-  expect(router.state.location.pathname).not.toBe(path)
-  await screen.getByRole('link', { name: record.url }).click()
   await expect.poll(() => router.state.location.pathname).toBe(path)
 })
 

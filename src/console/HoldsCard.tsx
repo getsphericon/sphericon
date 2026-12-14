@@ -71,6 +71,7 @@ export function HoldsCard({
         />
         <DataTable
           refreshQueryKey={refreshQueryKey}
+          rowClick="none"
           data={holds}
           getRowId={(hold) => hold.id}
           emptyState={<EmptyState title={t(($) => $.console.workspace.holds.empty)} />}

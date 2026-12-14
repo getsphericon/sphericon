@@ -97,7 +97,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           />
         }
         empty={{ title: t(($) => $.activity.noRecords) }}
-        expand={{ content: (record) => <EventRowDetails record={record} /> }}
+        rowClick={{ expand: { content: (record) => <EventRowDetails record={record} /> } }}
         columns={[
           {
             accessorKey: 'createdAt',

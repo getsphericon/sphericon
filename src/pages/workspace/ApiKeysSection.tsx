@@ -57,6 +57,7 @@ function ApiKeysTable({
     <DataTable
       searchPlaceholder={t(($) => $.table.searchName)}
       refreshQueryKey={listOptions.queryKey}
+      rowClick="none"
       data={records}
       columns={[
         { accessorKey: 'name', header: t(($) => $.settings.tokens.nameLabel) },

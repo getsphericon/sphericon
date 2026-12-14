@@ -92,6 +92,7 @@ export function BroadcastsListPage() {
         }}
         empty={empty}
         columnVisibility={{ archived: false }}
+        rowClick={{ link: broadcastReport }}
         columns={[
           {
             accessorKey: 'name',

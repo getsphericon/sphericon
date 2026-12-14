@@ -167,7 +167,7 @@ test('lists the contact events and filters them by contact id', async () => {
   await screen.getByRole('tab', { name: 'Events' }).click()
   await expect.element(screen.getByText('page.viewed')).toBeInTheDocument()
   expect(requestedContactId).toBe(testId(9))
-  await screen.getByRole('button', { name: 'Expand row' }).click()
+  await screen.getByText('page.viewed').click()
   await expect.element(screen.getByText('"/pricing"', { exact: true })).toBeVisible()
 })
 

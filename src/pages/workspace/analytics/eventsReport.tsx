@@ -47,6 +47,7 @@ function EventsReport() {
       emptyState={<EmptyState title={t(($) => $.analytics.events.empty)} />}
       withTableBorder
       data={actions}
+      rowClick={{ link: actionActivity }}
       getRowId={(record) => record.action}
       columns={[
         {

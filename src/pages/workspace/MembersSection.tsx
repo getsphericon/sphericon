@@ -106,6 +106,7 @@ function MembersTable({
     <DataTable
       searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
       refreshQueryKey={listOptions.queryKey}
+      rowClick="none"
       data={members}
       columns={[
         {

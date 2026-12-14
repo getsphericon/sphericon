@@ -295,18 +295,20 @@ function AuditTable({
       loadErrorTitle={t(($) => $.settings.auditLog.loadError)}
       // By id, so an open entry stays open when the next page comes.
       getRowId={(entry) => entry.id}
-      // An entry with details opens them under its row, by its chevron, so
+      // An entry with details opens them under its row, by a click on the row or its chevron, so
       // the list stays scannable. Its actor and target narrow the log to their entries.
-      expand={{
-        canExpand: hasDetails,
-        content: (entry) => (
-          <EntryDetails
-            entry={entry}
-            diff={entryDiff(entry)}
-            filter={filter}
-            onFilterChange={onFilterChange}
-          />
-        ),
+      rowClick={{
+        expand: {
+          canExpand: hasDetails,
+          content: (entry) => (
+            <EntryDetails
+              entry={entry}
+              diff={entryDiff(entry)}
+              filter={filter}
+              onFilterChange={onFilterChange}
+            />
+          ),
+        },
       }}
       emptyState={
         <EmptyState

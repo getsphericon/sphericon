@@ -149,6 +149,7 @@ function InvitationsTable({
     <DataTable
       searchPlaceholder={t(($) => $.contacts.searchPlaceholder)}
       refreshQueryKey={listOptions.queryKey}
+      rowClick="none"
       data={invites}
       columns={[
         {

@@ -238,6 +238,7 @@ export function AutomationsListPage() {
         }}
         empty={empty}
         columnVisibility={{ archived: false }}
+        rowClick={{ link: automationReport }}
         columns={[
           {
             accessorKey: SiteAutomationsSort.NAME,

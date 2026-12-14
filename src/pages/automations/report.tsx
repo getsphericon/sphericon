@@ -20,6 +20,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { enrollmentsListQuery } from '../../utils/listQueries.ts'
 import { AutomationActionsMenu } from './AutomationActionsMenu.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
@@ -231,6 +232,7 @@ function AutomationReportContent() {
             record.resumeAt ? formatDateTime(record.resumeAt) : null,
         },
       ]}
+      rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
     />
   )
 

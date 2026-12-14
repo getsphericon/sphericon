@@ -15,7 +15,7 @@ component, and a screen that restyles Mantine is what `CODING_STANDARDS.md` alre
 custom CSS, theming through the theme). Cloudscape's focus on the top-most error after a failed
 submit needed code of our own over TanStack Form, and that code brought back the press that misses
 a moving button which ADR 0228 removed. `ui.md` also held rules of our own that departed from
-Cloudscape with no reason given (red destructive actions, a whole-row click, a failed submit that
+Cloudscape with no reason given (red destructive actions, a failed submit that
 focuses nothing).
 
 ## Decisions
@@ -48,3 +48,7 @@ focuses nothing).
   does not override a library's default or add behavior over it.
 - Where a library's default and Cloudscape disagree, the app looks and behaves as the library does,
   and `ui.md` names the difference. A failed submit focuses nothing, as TanStack Form does.
+- A list's whole-row click stays, with its reason beside the rule in `ui.md`: it is the data grid's
+  own `onRowClick` and `highlightOnHover`, not code over the grid, and Cloudscape keeps the row's
+  click for selection, which our lists do not have. Only the restyled row names (the row's color,
+  no underline) and the pointer cursor over the grid's styles went, as restyling Mantine.
