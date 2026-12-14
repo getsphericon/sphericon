@@ -289,6 +289,8 @@ const (
 	AutomationControlledEmailsThenTagName = "Controlled emails then tag"
 	// AutomationControlledEmailsThenTagVersionID is from fixtures/automation_versions.
 	AutomationControlledEmailsThenTagVersionID = 904100
+	// AutomationCourseCompletionVersionID is from fixtures/automation_versions.
+	AutomationCourseCompletionVersionID = 101
 	// AutomationDeferringID is from fixtures/automations.
 	AutomationDeferringID = 947501
 	// AutomationDeferringName is from fixtures/automations.
@@ -13761,6 +13763,8 @@ const (
 	RuleVipOnlyID = 101
 	// RuleVipOnlyName is from fixtures/rules.
 	RuleVipOnlyName = "Tag a vip who did it"
+	// RuleVipOnlyVersionID is from fixtures/rule_versions.
+	RuleVipOnlyVersionID = 101
 	// SabreCollectKey is from fixtures/workspaces.
 	SabreCollectKey = "omck_test_sabre_collect_key"
 	// SabreID is from fixtures/workspaces.

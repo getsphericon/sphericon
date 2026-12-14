@@ -20,7 +20,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
-- id: 101
+- id: 101 # fixture: RuleVipOnlyVersion
   rule_id: 101
   version: 1
   publication_state: live

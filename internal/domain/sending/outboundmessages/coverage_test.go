@@ -326,11 +326,12 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 		check func(t *testing.T, row *ent.OutboundMessage)
 	}{
 		{
-			outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSentID, RecipientID: fixtures.BroadcastRecipientSentID},
+			// A recipient that has no message yet (ADR 0015 gives each one message).
+			outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastArchivedID, RecipientID: fixtures.BroadcastRecipientParkedAliceID},
 			func(t *testing.T, row *ent.OutboundMessage) {
 				t.Helper()
-				assert.Equal(t, int64(fixtures.BroadcastSentID), *row.BroadcastID)
-				assert.Equal(t, int64(fixtures.BroadcastRecipientSentID), *row.BroadcastRecipientID)
+				assert.Equal(t, int64(fixtures.BroadcastArchivedID), *row.BroadcastID)
+				assert.Equal(t, int64(fixtures.BroadcastRecipientParkedAliceID), *row.BroadcastRecipientID)
 				assert.Nil(t, row.AutomationID)
 				assert.Nil(t, row.TemplateID)
 			},
@@ -365,10 +366,6 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			req := transactional("refs:"+name, "refs@example.com")
 			req.ContactID = fixtures.ContactAliceID
 			req.Ref = tc.ref
-			// The fixtures' recipient has one message already (ADR 0015): the send is of one that has none.
-			// test writes: dropping the recipient's message is the setup of the send under test.
-			env.Unscoped.OutboundMessage.Delete().Where(outboundmessage.BroadcastRecipientID(fixtures.BroadcastRecipientSentID)).ExecX(ctx)
-
 			res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 			require.NoError(t, err)
 

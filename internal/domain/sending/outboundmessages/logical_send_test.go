@@ -1,11 +1,9 @@
 package outboundmessages_test
 
 import (
-	"errors"
 	"testing"
 
 	"github.com/jackc/pgerrcode"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -37,18 +35,10 @@ func stepRequest(t *testing.T, env *testhelper.TestEnv, key string) outboundmess
 	return req
 }
 
-// violated is the name of the unique key the error broke, "" when it broke none.
-func violated(err error) string {
-	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == pgerrcode.UniqueViolation {
-		return pgErr.ConstraintName
-	}
-	return ""
-}
-
 func TestASecondMessageForOneRecipientUnderAnotherKeyIsAFault(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), recipientRequest(t, env, "other-key"))
-	assert.Equal(t, "outbound_messages_workspace_id_broadcast_recipient_id_key", violated(err))
+	testhelper.AssertPgViolation(t, err, pgerrcode.UniqueViolation, "outbound_messages_workspace_id_broadcast_recipient_id_key")
 }
 
 func TestASecondMessageForOneStepUnderAnotherKeyIsAFault(t *testing.T) {
@@ -58,7 +48,7 @@ func TestASecondMessageForOneStepUnderAnotherKeyIsAFault(t *testing.T) {
 	_, err := m.Send(t.Context(), scope, stepRequest(t, env, "step-key-1"))
 	require.NoError(t, err)
 	_, err = m.Send(t.Context(), scope, stepRequest(t, env, "step-key-2"))
-	assert.Equal(t, "outbound_messages_workspace_id_automation_run_id_step_key", violated(err))
+	testhelper.AssertPgViolation(t, err, pgerrcode.UniqueViolation, "outbound_messages_workspace_id_automation_run_id_step_key")
 }
 
 func TestTheSameKeyForARecipientOrAStepReplays(t *testing.T) {
