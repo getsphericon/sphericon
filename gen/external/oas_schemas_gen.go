@@ -24289,6 +24289,9 @@ type MailboxProviderFigures struct {
 	Clicked RateTriple `json:"clicked"`
 	// Messages a recipient complained about, whatever the provider.
 	ComplainedCount int32 `json:"complainedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no
+	// rate, as no delivery or bounce of them is known.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
 	// Complaints over delivered messages; null on the row of a provider that reports no complaints (only
 	// Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up,
 	// never 0.
@@ -24320,6 +24323,11 @@ func (s *MailboxProviderFigures) GetComplainedCount() int32 {
 	return s.ComplainedCount
 }
 
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *MailboxProviderFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
+}
+
 // GetComplaintRate returns the value of ComplaintRate.
 func (s *MailboxProviderFigures) GetComplaintRate() NilRateTriple {
 	return s.ComplaintRate
@@ -24348,6 +24356,11 @@ func (s *MailboxProviderFigures) SetClicked(val RateTriple) {
 // SetComplainedCount sets the value of ComplainedCount.
 func (s *MailboxProviderFigures) SetComplainedCount(val int32) {
 	s.ComplainedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *MailboxProviderFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
 }
 
 // SetComplaintRate sets the value of ComplaintRate.

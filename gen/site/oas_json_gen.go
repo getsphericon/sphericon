@@ -38383,18 +38383,23 @@ func (s *MailboxProviderFigures) encodeFields(e *jx.Encoder) {
 		e.Int32(s.ComplainedCount)
 	}
 	{
+		e.FieldStart("unconfirmedCount")
+		e.Int32(s.UnconfirmedCount)
+	}
+	{
 		e.FieldStart("complaintRate")
 		s.ComplaintRate.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfMailboxProviderFigures = [6]string{
+var jsonFieldsNameOfMailboxProviderFigures = [7]string{
 	0: "provider",
 	1: "delivered",
 	2: "bounced",
 	3: "clicked",
 	4: "complainedCount",
-	5: "complaintRate",
+	5: "unconfirmedCount",
+	6: "complaintRate",
 }
 
 // Decode decodes MailboxProviderFigures from json.
@@ -38458,8 +38463,20 @@ func (s *MailboxProviderFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"complainedCount\"")
 			}
-		case "complaintRate":
+		case "unconfirmedCount":
 			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int32()
+				s.UnconfirmedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unconfirmedCount\"")
+			}
+		case "complaintRate":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.ComplaintRate.Decode(d); err != nil {
 					return err
@@ -38478,7 +38495,7 @@ func (s *MailboxProviderFigures) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

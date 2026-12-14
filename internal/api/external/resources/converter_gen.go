@@ -2237,6 +2237,7 @@ func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders
 	externalapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
 	externalapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
 	externalapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
+	externalapiMailboxProviderFigures.UnconfirmedCount = count(source.Unconfirmed)
 	externalapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
 	return externalapiMailboxProviderFigures
 }

@@ -31,6 +31,8 @@ class MailboxProviderFigures(AdditionalDataHolder, BackedModel, Parsable):
     delivered: Optional[RateTriple] = None
     # The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)
     provider: Optional[MailboxProvider] = None
+    # Messages handed to the provider whose answer never came (ADR 0245), beside the ones sent: in no rate, as no delivery or bounce of them is known
+    unconfirmed_count: Optional[int] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> MailboxProviderFigures:
@@ -61,6 +63,7 @@ class MailboxProviderFigures(AdditionalDataHolder, BackedModel, Parsable):
             "complaintRate": lambda n : setattr(self, 'complaint_rate', n.get_object_value(RateTriple)),
             "delivered": lambda n : setattr(self, 'delivered', n.get_object_value(RateTriple)),
             "provider": lambda n : setattr(self, 'provider', n.get_enum_value(MailboxProvider)),
+            "unconfirmedCount": lambda n : setattr(self, 'unconfirmed_count', n.get_int_value()),
         }
         return fields
     
@@ -78,6 +81,7 @@ class MailboxProviderFigures(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("complaintRate", self.complaint_rate)
         writer.write_object_value("delivered", self.delivered)
         writer.write_enum_value("provider", self.provider)
+        writer.write_int_value("unconfirmedCount", self.unconfirmed_count)
         writer.write_additional_data_value(self.additional_data)
     
 
