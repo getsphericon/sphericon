@@ -83,9 +83,10 @@ const many = (n: number) => Array.from({ length: n }, (_, i) => `p/${i}`)
 describe('lintPackages', () => {
   it('lints the changed packages and their importers up to the cap', () => {
     const importers = many(maxLintPackages - 1).map((p) => `i/${p}`)
-    const { packages, importersLeftToCi } = lintPackages(['a'], importers)
-    expect(packages).toHaveLength(maxLintPackages)
-    expect(importersLeftToCi).toBe(0)
+    expect(lintPackages(['a'], importers)).toEqual({
+      packages: ['a', ...importers].toSorted(),
+      importersLeftToCi: 0,
+    })
   })
 
   it('lints the changed packages alone above the cap and counts the importers left out', () => {
