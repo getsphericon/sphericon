@@ -5,10 +5,18 @@ It needs PHP 8.2 or later.
 
 ## Install
 
-In the consuming Composer project, run:
+The package is not on Packagist yet, and Composer installs a package from a Git repository only when
+it sits at the repository's root. Clone the SDK's directory alone:
 
 ```sh
-composer config repositories.sphericon path /absolute/path/to/sdks/php
+git clone --depth 1 --filter=blob:none --sparse https://github.com/getsphericon/sphericon.git
+git -C sphericon sparse-checkout set sdks/php
+```
+
+Then, in the consuming Composer project, run:
+
+```sh
+composer config repositories.sphericon path /absolute/path/to/sphericon/sdks/php
 composer require 'sphericon/sdk:@dev'
 ```
 

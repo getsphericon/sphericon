@@ -5,8 +5,16 @@ It targets Java 17.
 
 ## Install
 
-Run `mvn install` in `sdks/java`, then add `com.sphericon:sphericon-sdk:0.1.0` as a Maven dependency
-of your application.
+The library is not on Maven Central yet, and Maven does not build a dependency from a Git
+repository. Clone the SDK's directory alone and install it into your local Maven repository:
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/getsphericon/sphericon.git
+git -C sphericon sparse-checkout set sdks/java
+mvn -f sphericon/sdks/java/pom.xml install
+```
+
+Then add `com.sphericon:sphericon-sdk:0.1.0` as a Maven dependency of your application.
 
 ## Connect
 

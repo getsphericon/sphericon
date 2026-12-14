@@ -11,7 +11,12 @@ It comes in two forms:
 - **A module** you import into your own front end, built with a bundler (Vite, webpack, Next.js and
   the like).
 
-The package is not published to npm yet. Use `t.js`, or take the module from this repository.
+The package is not published to npm yet. Use `t.js`, or install the module straight from GitHub with
+pnpm (npm cannot install a package from a directory of a Git repository):
+
+```sh
+pnpm add "github:getsphericon/sphericon#path:packages/analytics"
+```
 
 The [tracking guide](https://getsphericon.com/docs/guide/tracking) explains identify, identity
 tokens, link identity tokens and the `/collect` API in full.

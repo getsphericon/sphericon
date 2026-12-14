@@ -5,10 +5,18 @@ The library targets .NET Standard 2.1.
 
 ## Install
 
-Add a project reference:
+The package is not on NuGet yet, and NuGet does not install from a Git repository. Clone the SDK's
+directory alone:
 
 ```sh
-dotnet add reference /absolute/path/to/sdks/csharp/Sphericon.csproj
+git clone --depth 1 --filter=blob:none --sparse https://github.com/getsphericon/sphericon.git
+git -C sphericon sparse-checkout set sdks/csharp
+```
+
+Then add a project reference to it from your project:
+
+```sh
+dotnet add reference /absolute/path/to/sphericon/sdks/csharp/Sphericon.csproj
 ```
 
 Or run `dotnet pack` in `sdks/csharp` to build a NuGet package.

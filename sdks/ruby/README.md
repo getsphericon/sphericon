@@ -5,13 +5,16 @@ It needs Ruby 3.3 or later.
 
 ## Install
 
-In your application's Gemfile, add the checkout as a path dependency and run `bundle install`:
+The gem is not on RubyGems yet; in your application's Gemfile, take it straight from GitHub and run
+`bundle install`:
 
 ```ruby
-gem "sphericon", path: "/absolute/path/to/sdks/ruby"
+gem "sphericon", git: "https://github.com/getsphericon/sphericon.git", glob: "sdks/ruby/*.gemspec"
 ```
 
-Or build the gem with `gem build sphericon.gemspec` in `sdks/ruby`.
+Add `ref: "<commit>"` to pin a commit. A local checkout works as a path dependency,
+`gem "sphericon", path: "/absolute/path/to/sdks/ruby"`, and `gem build sphericon.gemspec` in
+`sdks/ruby` builds the gem.
 
 ## Connect
 
