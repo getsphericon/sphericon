@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2686]
+build: [2686, 2700, 2701, 2702, 2703, 2704]
 ---
 
 # The author writes the footer and the system supplies what it lacks
