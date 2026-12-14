@@ -52,7 +52,7 @@ func removedEvents(p exportPage) []int64 {
 }
 
 func TestExportRemovalsAnnounceEachEventATrackingRefusalDeletes(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	c := exportClient(t, env, fixtures.ReaderMailID)
 	before := readExportRemovals(t, c, "")
 	require.Empty(t, before.rows)
@@ -67,7 +67,7 @@ func TestExportRemovalsAnnounceEachEventATrackingRefusalDeletes(t *testing.T) {
 }
 
 func TestExportRemovalsRedeliveryStoresNoDuplicate(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	refuseReaderTracking(t, env)
 
 	env.RetryJobs(t, testhelper.EditionJobs...)

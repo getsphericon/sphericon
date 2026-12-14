@@ -209,7 +209,7 @@ func TestExportEventsPagingLosesNothingAcrossEqualUpdatedAt(t *testing.T) {
 }
 
 func TestExportEventsDeliversAStitchedAnonymousEventAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	c := exportClient(t, env, fixtures.InitechID)
 	before := readExportEvents(t, c, "", 0)
@@ -229,7 +229,7 @@ func TestExportEventsDeliversAStitchedAnonymousEventAgain(t *testing.T) {
 }
 
 func TestExportEventsDeliversAnAnonymizedSystemEventAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	c := exportClient(t, env, fixtures.InitechID)
 	before := readExportEvents(t, c, "", 0)
 	require.Equal(t, fixtures.EventErasableSentEmail, before.row(fixtures.EventErasableSentID)["email"])

@@ -49,7 +49,7 @@ func TestExportMessagesReadsDeliveryMetadataWithoutContent(t *testing.T) {
 
 // A pending claim is not in the stream (ADR 0246) and appears once it has an Outcome.
 func TestExportMessagesCarriesAMessageOnceItHasAnOutcome(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	c := exportClient(t, env, fixtures.GlobexID)
 	before := readExportMessages(t, c, "")
 	require.Nil(t, before.row(fixtures.OutboundMessageGlobexID), "a pending claim is not exported")
@@ -83,7 +83,7 @@ func TestExportMessagesNeverCarryADeletedPendingClaim(t *testing.T) {
 }
 
 func TestExportMessagesDeliversAnErasedDestinationAnonymized(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	c := exportClient(t, env, fixtures.InitechID)
 	before := readExportMessages(t, c, "")
 	require.Equal(t, fixtures.OutboundMessageErasableBroadcastDestination,
@@ -202,7 +202,7 @@ func TestExportMessagesReadAMessageNoRenderDecidedAsNeither(t *testing.T) {
 // A refusal's reach-back withdraws the tracking of the Destination's message (ADR 0120), and the
 // stream delivers the message again with the moment of the withdrawal.
 func TestExportMessagesDeliversAWithdrawnMessageAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	const usage = 901 // Globex's one Broadcast message in every analytics window, to usage@globex.test
 	c := exportClient(t, env, fixtures.GlobexID)
 	before := readExportMessages(t, c, "")
@@ -224,7 +224,7 @@ func TestExportMessagesDeliversAWithdrawnMessageAgain(t *testing.T) {
 // The withdrawal of a default turned to dont_track (ADR 0120) delivers the messages it reached
 // again, with the moment their tracking was withdrawn.
 func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	c := exportClient(t, env, fixtures.GlobexID)
 	before := readExportMessages(t, c, "")
@@ -250,7 +250,7 @@ func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) 
 // An Erasure clears the message's Contact and its Enrollment through ent before it deletes the rows
 // they point to, so the stream delivers the message again with both cleared (ADR 0246).
 func TestExportMessagesDeliversAnErasedContactsMessageWithItsEnrollmentCleared(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	c := exportClient(t, env, fixtures.InitechID)
 	before := readExportMessages(t, c, "")
 	sent := before.row(fixtures.OutboundMessageErasableAutomationID)
