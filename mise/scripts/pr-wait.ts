@@ -1,10 +1,14 @@
 // Waits for a pull request's CI and says only what matters: one line when the checks are done, and
-// for a red one its name, link and the tail of its failed job's log. With --merge it squashes the
-// pull request once every check passed, after `gh pr update-branch --rebase` (and another wait) when
-// GitHub reports it behind main. Run it in the background and wait for it to exit: 0 green (merged
-// with --merge), 1 red or timed out.
+// for every red one its name, link, the failing tests found in its failed job's log, the tail of that
+// log and whether the same job is red on main too. By default it waits until no check is pending, so
+// one report lists every failure; --fail-fast reports at the first red check instead. With --merge it
+// squashes the pull request once every check passed, after `gh pr update-branch --rebase` (and
+// another wait) when GitHub reports it behind main, which also comes before a red check is final
+// (the fix may have landed on main meanwhile). `gh` calls that fail on a connection error or a 5xx
+// are retried. Run it in the background and wait for it to exit: 0 green (merged with --merge),
+// 1 red or timed out.
 //
-//   mise run pr:wait -- [--merge] [<pr>]
+//   mise run pr:wait -- [--merge] [--fail-fast] [<pr>]
 //
 // `gh pr checks --watch` alone exits at once when it runs before the workflows have registered their
 // checks, which is right after a push: this waits for every check the ruleset requires of main to
@@ -13,6 +17,11 @@ import { spawnSync } from 'node:child_process'
 import { stripVTControlCharacters } from 'node:util'
 
 import { z } from 'zod'
+
+const runList = z.array(
+  z.object({ databaseId: z.number(), headSha: z.string(), conclusion: z.string() }),
+)
+const jobList = z.array(z.object({ name: z.string(), conclusion: z.string() }))
 
 const checkList = z.array(
   z.object({ name: z.string(), bucket: z.string(), link: z.string(), workflow: z.string() }),
@@ -24,9 +33,26 @@ const graceSeconds = 40
 const timeoutMinutes = Number(process.env.SPHERICON_PR_WAIT_MINUTES ?? '60')
 const logLines = 60
 
+// Seconds to wait before each retry of a `gh` call that failed on the network or on GitHub's side.
+const retryBackoff = [2, 5, 10, 20]
+
+// A failure that another try can cure: GitHub unreachable, or a 5xx. Anything else (a 404, a refused
+// merge, a red check) is final.
+export function isTransient(err: string): boolean {
+  return /error connecting to|HTTP 5\d\d|could not resolve host|connection reset|i\/o timeout|TLS handshake timeout/i.test(
+    err,
+  )
+}
+
 function gh(args: string[]): { status: number; out: string; err: string } {
-  const r = spawnSync('gh', args, { encoding: 'utf8' })
-  return { status: r.status ?? 1, out: r.stdout.trim(), err: r.stderr.trim() }
+  for (let attempt = 0; ; attempt++) {
+    const r = spawnSync('gh', args, { encoding: 'utf8' })
+    const result = { status: r.status ?? 1, out: r.stdout.trim(), err: r.stderr.trim() }
+    if (result.status === 0 || !isTransient(result.err) || attempt >= retryBackoff.length) {
+      return result
+    }
+    sleep(retryBackoff[attempt] ?? 20)
+  }
 }
 
 function fail(message: string): never {
@@ -38,18 +64,7 @@ function sleep(seconds: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, seconds * 1000)
 }
 
-const merge = process.env.usage_merge === 'true'
-let pr = process.env.usage_pr ?? ''
-if (pr === '') {
-  const current = gh(['pr', 'view', '--json', 'number', '--jq', '.number'])
-  if (current.status !== 0) {
-    fail(`no pull request for this branch: ${current.err}`)
-  }
-  pr = current.out
-}
-if (!/^\d+$/.test(pr)) {
-  fail(`'${pr}' is not a pull request number`)
-}
+let pr = ''
 
 function checks(): Check[] {
   // gh exits 8 while checks are pending and 1 when one failed; the JSON is printed either way.
@@ -73,7 +88,34 @@ function requiredChecks(): string[] {
   return r.status === 0 && r.out !== '' ? r.out.split('\n') : []
 }
 
-const required = requiredChecks()
+let required: string[] = []
+
+function isRed(c: Check): boolean {
+  return c.bucket === 'fail' || c.bucket === 'cancel'
+}
+
+// Whether the failures are to be reported now: at the first red check with --fail-fast, otherwise
+// once nothing is pending, so that one report holds every failed check.
+export function reportNow(list: Check[], failFast: boolean): boolean {
+  if (!list.some((c) => isRed(c))) {
+    return false
+  }
+  return failFast || !list.some((c) => c.bucket === 'pending')
+}
+
+// What follows a finished wait. A pull request that is behind main with --merge is rebased first
+// (a bounded number of times), red or green: the red check may be one that main has fixed since.
+export function nextAction(o: {
+  red: boolean
+  merge: boolean
+  state: string
+  rebases: number
+}): 'rebase' | 'report' | 'green' {
+  if (o.merge && o.state === 'BEHIND' && o.rebases < 3) {
+    return 'rebase'
+  }
+  return o.red ? 'report' : 'green'
+}
 
 function summary(list: Check[]): string {
   const counts = new Map<string, number>()
@@ -84,7 +126,7 @@ function summary(list: Check[]): string {
 }
 
 // Until every check is done and the set has not changed for the grace period.
-function waitForChecks(): Check[] {
+function waitForChecks(failFast: boolean): Check[] {
   const deadline = Date.now() + timeoutMinutes * 60_000
   let doneSince = 0
   let doneKey = ''
@@ -100,7 +142,7 @@ function waitForChecks(): Check[] {
       process.stdout.write(`#${pr}: ${line}\n`)
       last = line
     }
-    if (list.some((c) => c.bucket === 'fail' || c.bucket === 'cancel')) {
+    if (reportNow(list, failFast)) {
       return list
     }
     if (list.length > 0 && pending.length === 0 && missing.length > 0) {
@@ -136,30 +178,118 @@ function logText(line: string): string {
   return stripVTControlCharacters(line.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z ?/, ''))
 }
 
-// The tail of the failed step: the job's log up to its first `##[error]`, from that step's start. The
-// job's own log, because `gh run view --log-failed` prints nothing while the run's other jobs go on.
-function failedStepTail(job: string): string[] {
-  const log = gh([
+// The job's own log, because `gh run view --log-failed` prints nothing while the run's other jobs go on.
+function jobLog(job: string): string[] {
+  return gh([
     'api',
     '--allow-escape-sequences',
     `repos/{owner}/{repo}/actions/jobs/${job}/logs`,
-  ])
-  const lines = log.out.split('\n')
+  ]).out.split('\n')
+}
+
+// The tail of the failed step: the job's log up to its first `##[error]`, from that step's start.
+export function failedStepTail(lines: string[]): string[] {
   const error = lines.findIndex((l) => l.includes('##[error]'))
   const end = error === -1 ? lines.length : error + 1
   const start = lines.slice(0, end).findLastIndex((l) => l.includes('##[group]Run '))
   return lines.slice(Math.max(start, end - logLines, 0), end)
 }
 
+// The failing tests named anywhere in a job's log, not only before its first error: Go's
+// `--- FAIL: TestX`, vitest's ` FAIL  path > name` and the `❯ path:line:col` locations of its
+// failures. Each once, in log order.
+export function failingTests(lines: string[]): string[] {
+  const found = new Set<string>()
+  for (const line of lines.map((l) => logText(l))) {
+    if (
+      /^\s*--- FAIL: \S/.test(line) ||
+      /^ +FAIL +\S/.test(line) ||
+      /^\s*❯ \S+:\d+:\d+/.test(line)
+    ) {
+      found.add(line.trim())
+    }
+  }
+  return [...found]
+}
+
+const maxFailingTests = 40
+
+// Whether the job that failed here is red on main: `main` is the jobs of its latest completed run.
+export function mainVerdict(
+  jobs: { name: string; conclusion: string }[],
+  name: string,
+  sha: string,
+): string {
+  const job = jobs.find((j) => j.name === name)
+  if (job === undefined) {
+    return `not in the latest completed run on main (${sha})`
+  }
+  return job.conclusion === 'success' ? `green on main at ${sha}` : `also red on main at ${sha}`
+}
+
+const mainRuns = new Map<
+  string,
+  { sha: string; jobs: { name: string; conclusion: string }[] } | undefined
+>()
+
+// The jobs of the latest completed CI run on main (cancelled runs say nothing), once per workflow.
+function mainRun(workflow: string) {
+  if (!mainRuns.has(workflow)) {
+    const runs = gh([
+      'run',
+      'list',
+      '--branch',
+      'main',
+      '--workflow',
+      workflow,
+      '--status',
+      'completed',
+      '--limit',
+      '10',
+      '--json',
+      'databaseId,headSha,conclusion',
+    ])
+    const run =
+      runs.status === 0 && runs.out !== ''
+        ? runList
+            .parse(JSON.parse(runs.out))
+            .find((r) => r.conclusion === 'success' || r.conclusion === 'failure')
+        : undefined
+    const jobs =
+      run === undefined
+        ? undefined
+        : gh(['run', 'view', String(run.databaseId), '--json', 'jobs', '--jq', '.jobs'])
+    mainRuns.set(
+      workflow,
+      run === undefined || jobs?.status !== 0 || jobs.out === ''
+        ? undefined
+        : { sha: run.headSha.slice(0, 9), jobs: jobList.parse(JSON.parse(jobs.out)) },
+    )
+  }
+  return mainRuns.get(workflow)
+}
+
 function reportFailures(list: Check[]): never {
-  for (const c of list.filter((check) => check.bucket === 'fail' || check.bucket === 'cancel')) {
+  for (const c of list.filter((check) => isRed(check))) {
     process.stdout.write(`\nFAIL ${c.workflow ? `${c.workflow} / ` : ''}${c.name}\n  ${c.link}\n`)
+    const onMain = c.workflow === '' ? undefined : mainRun(c.workflow)
+    if (onMain !== undefined) {
+      process.stdout.write(`  ${mainVerdict(onMain.jobs, c.name, onMain.sha)}\n`)
+    }
     const job = /\/actions\/runs\/\d+\/job\/(\d+)/.exec(c.link)?.[1]
     if (job === undefined) {
       continue
     }
+    const log = jobLog(job)
+    const tests = failingTests(log)
+    if (tests.length > 0) {
+      const shown = tests.slice(0, maxFailingTests).map((t) => `    ${t}`)
+      const more =
+        tests.length > maxFailingTests ? [`    ... ${tests.length - maxFailingTests} more`] : []
+      process.stdout.write(`  failing tests:\n${[...shown, ...more].join('\n')}\n`)
+    }
     process.stdout.write(
-      failedStepTail(job)
+      failedStepTail(log)
         .map((l) => `  ${logText(l)}`)
         .join('\n') + '\n',
     )
@@ -183,49 +313,74 @@ function mergeState(): string {
   return 'UNKNOWN'
 }
 
-for (let rebases = 0; ; rebases++) {
-  // The commit whose checks are watched: the merge is refused if the head moves on from it.
-  const head = view('headRefOid')
-  const list = waitForChecks()
-  if (list.some((c) => c.bucket === 'fail' || c.bucket === 'cancel')) {
-    reportFailures(list)
+function main(): void {
+  const merge = process.env.usage_merge === 'true'
+  const failFast = process.env.usage_fail_fast === 'true'
+  pr = process.env.usage_pr ?? ''
+  if (pr === '') {
+    const current = gh(['pr', 'view', '--json', 'number', '--jq', '.number'])
+    if (current.status !== 0) {
+      fail(`no pull request for this branch: ${current.err}`)
+    }
+    pr = current.out
   }
-  if (view('headRefOid') !== head) {
-    process.stdout.write(`#${pr}: the branch moved on while CI ran, waiting for the new head\n`)
-    continue
+  if (!/^\d+$/.test(pr)) {
+    fail(`'${pr}' is not a pull request number`)
   }
-  process.stdout.write(`#${pr}: CI green on ${head.slice(0, 9)}\n`)
-  if (!merge) {
-    process.exit(0)
-  }
+  required = requiredChecks()
 
-  const state = mergeState()
-  if (state === 'BEHIND' && rebases < 3) {
-    process.stdout.write(`#${pr}: behind main, rebasing it and waiting for CI again\n`)
+  for (let rebases = 0; ; rebases++) {
+    // The commit whose checks are watched: the merge is refused if the head moves on from it.
+    const head = view('headRefOid')
+    const list = waitForChecks(failFast)
+    const red = list.some((c) => isRed(c))
+    if (view('headRefOid') !== head) {
+      process.stdout.write(`#${pr}: the branch moved on while CI ran, waiting for the new head\n`)
+      continue
+    }
+    const state = merge ? mergeState() : ''
+    const action = nextAction({ red, merge, state, rebases })
+    if (action === 'report') {
+      reportFailures(list)
+    }
+    if (action === 'green') {
+      process.stdout.write(`#${pr}: CI green on ${head.slice(0, 9)}\n`)
+      if (!merge) {
+        process.exit(0)
+      }
+      // An admin's plain merge bypasses what the ruleset requires, so only a clean state merges: BLOCKED
+      // (an owner's review a CODEOWNERS path needs) is the user's to decide, never --admin from here.
+      if (state !== 'CLEAN') {
+        fail(
+          `#${pr} is green but its merge state is ${state}; merge it by hand once that is resolved`,
+        )
+      }
+      const merged = gh(['pr', 'merge', pr, '--squash', '--match-head-commit', head])
+      if (merged.status !== 0) {
+        fail(`gh pr merge: ${merged.err}`)
+      }
+      process.stdout.write(
+        `#${pr}: merged as ${gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out}\n`,
+      )
+      process.exit(0)
+    }
+    process.stdout.write(
+      `#${pr}: behind main${red ? ' with a red check' : ''}, rebasing it and waiting for CI again\n`,
+    )
     const update = gh(['pr', 'update-branch', pr, '--rebase'])
     if (update.status !== 0) {
       fail(`gh pr update-branch: ${update.err}`)
     }
-    // Until GitHub reports the rebased head: before that, the old head's green checks would answer.
+    // Until GitHub reports the rebased head: before that, the old head's checks would answer.
     for (let i = 0; view('headRefOid') === head; i++) {
       if (i === 24) {
         fail('the rebased head did not show up within two minutes')
       }
       sleep(5)
     }
-    continue
   }
-  // An admin's plain merge bypasses what the ruleset requires, so only a clean state merges: BLOCKED
-  // (an owner's review a CODEOWNERS path needs) is the user's to decide, never --admin from here.
-  if (state !== 'CLEAN') {
-    fail(`#${pr} is green but its merge state is ${state}; merge it by hand once that is resolved`)
-  }
-  const merged = gh(['pr', 'merge', pr, '--squash', '--match-head-commit', head])
-  if (merged.status !== 0) {
-    fail(`gh pr merge: ${merged.err}`)
-  }
-  process.stdout.write(
-    `#${pr}: merged as ${gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out}\n`,
-  )
-  process.exit(0)
+}
+
+if (import.meta.main) {
+  main()
 }
