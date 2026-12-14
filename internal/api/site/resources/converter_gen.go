@@ -104,7 +104,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	telegramrender "github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	jx "github.com/go-faster/jx"
 	"time"
@@ -5521,7 +5521,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	siteapiSiteTelegramBroadcastResource.Content = c.TelegramBroadcastContentToResource(source.Broadcast)
 	return siteapiSiteTelegramBroadcastResource
 }
-func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) site.TelegramButton {
+func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) site.TelegramButton {
 	var siteapiTelegramButton site.TelegramButton
 	siteapiTelegramButton.Label = source.Label
 	siteapiTelegramButton.URL = source.URL

@@ -20,11 +20,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // ReasonContentTooLong fails one Telegram message whose rendered text is over the limit (ADR 0078).
@@ -41,7 +42,7 @@ type TelegramContent struct {
 	// ImageURL is an https URL; "" sends a text.
 	ImageURL string
 	// Buttons are link buttons, one per row.
-	Buttons []telegramrender.Button
+	Buttons []telegram.Button
 	// NoLinkPreview turns the link preview off. Negated so that the zero value is the default.
 	NoLinkPreview bool
 	// UnsubscribeButton is the label of the callback button that is the opt-out, added as the

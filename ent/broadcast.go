@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // Broadcast is the model entity for the Broadcast schema.
@@ -56,7 +56,7 @@ type Broadcast struct {
 	// ImageURL holds the value of the "image_url" field.
 	ImageURL *string `json:"image_url,omitempty"`
 	// Buttons holds the value of the "buttons" field.
-	Buttons []telegramrender.Button `json:"buttons,omitempty"`
+	Buttons []telegram.Button `json:"buttons,omitempty"`
 	// LinkPreview holds the value of the "link_preview" field.
 	LinkPreview bool `json:"link_preview,omitempty"`
 	// UnsubscribeButton holds the value of the "unsubscribe_button" field.

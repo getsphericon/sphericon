@@ -89,7 +89,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -835,7 +835,7 @@ type Converter interface {
 	// A header's value is never read back: it reads blank (ADR 0206).
 	// goverter:map Value | blank
 	AutomationHttpHeaderToResource(source automations.HeaderName) externalapi.AutomationHttpHeader
-	TelegramButtonToResource(source telegramrender.Button) externalapi.TelegramButton
+	TelegramButtonToResource(source telegram.Button) externalapi.TelegramButton
 
 	// The Integration's View: the row by name, and beside it what the integrations module built (the
 	// params as /api shows them, the hook URL, the retiring secrets and the Provider limit). The

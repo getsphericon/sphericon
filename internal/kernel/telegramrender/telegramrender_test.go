@@ -13,8 +13,9 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 func TestRenderTable(t *testing.T) {
@@ -213,17 +214,17 @@ func hostsIn(p netip.Prefix, noise []byte) []string {
 }
 
 func TestCheckButtonsRefusesTooManyBlankLabelsAndBadURLs(t *testing.T) {
-	good := telegramrender.Button{Label: "Go", URL: "https://example.com"}
-	require.NoError(t, telegramrender.CheckButtons([]telegramrender.Button{good}))
+	good := telegram.Button{Label: "Go", URL: "https://example.com"}
+	require.NoError(t, telegramrender.CheckButtons([]telegram.Button{good}))
 	require.NoError(t, telegramrender.CheckButtons(make8(good)))
 	tooMany := telegramrender.CheckButtons(append(make8(good), good))
 	require.ErrorIs(t, tooMany, validation.ErrTooMany)
 	refused, ok := errors.AsType[*validation.RefusalError](tooMany)
 	require.True(t, ok)
 	assert.Equal(t, fieldname.Buttons, refused.Field(), "the count is the bound of the message's buttons")
-	require.ErrorIs(t, telegramrender.CheckButtons([]telegramrender.Button{{Label: " ", URL: good.URL}}), telegramrender.ErrContent)
-	require.ErrorIs(t, telegramrender.CheckButtons([]telegramrender.Button{{Label: "x", URL: "ftp://x.test"}}), telegramrender.ErrContent)
-	require.ErrorIs(t, telegramrender.CheckButtons([]telegramrender.Button{{Label: "x", URL: "nope"}}), telegramrender.ErrContent)
+	require.ErrorIs(t, telegramrender.CheckButtons([]telegram.Button{{Label: " ", URL: good.URL}}), telegramrender.ErrContent)
+	require.ErrorIs(t, telegramrender.CheckButtons([]telegram.Button{{Label: "x", URL: "ftp://x.test"}}), telegramrender.ErrContent)
+	require.ErrorIs(t, telegramrender.CheckButtons([]telegram.Button{{Label: "x", URL: "nope"}}), telegramrender.ErrContent)
 }
 
 func TestCheckUnsubscribeButtonRefusesALabelOverTheBound(t *testing.T) {
@@ -238,8 +239,8 @@ func TestCheckUnsubscribeButtonRefusesALabelOverTheBound(t *testing.T) {
 	assert.Equal(t, fieldname.UnsubscribeButton, refused.Field())
 }
 
-func make8(b telegramrender.Button) []telegramrender.Button {
-	out := make([]telegramrender.Button, bounds.TelegramButtonsMaxItems)
+func make8(b telegram.Button) []telegram.Button {
+	out := make([]telegram.Button, bounds.TelegramButtonsMaxItems)
 	for i := range out {
 		out[i] = b
 	}

@@ -37,7 +37,7 @@ import (
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-	telegramrender "github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	visitornamespace "github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -1087,11 +1087,11 @@ func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroad
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
 	return broadcastsUpdateInput, nil
 }
-func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegramrender.Button {
-	var telegramrenderButton telegramrender.Button
-	telegramrenderButton.Label = source.Label
-	telegramrenderButton.URL = source.URL
-	return telegramrenderButton
+func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegram.Button {
+	var telegramButton telegram.Button
+	telegramButton.Label = source.Label
+	telegramButton.URL = source.URL
+	return telegramButton
 }
 func (c *InputsImpl) TelegramConfigIn(source external.TelegramConfigInput) *integrations.TelegramConfig {
 	var integrationsTelegramConfig integrations.TelegramConfig
@@ -1105,7 +1105,7 @@ func (c *InputsImpl) TelegramStepIn(source external.TelegramStepInput) automatio
 	automationstepTelegram.UnsubscribeButton = stringIn(source.UnsubscribeButton)
 	automationstepTelegram.ImageURL = stringIn(source.ImageUrl)
 	if source.Buttons != nil {
-		automationstepTelegram.Buttons = make([]telegramrender.Button, len(source.Buttons))
+		automationstepTelegram.Buttons = make([]telegram.Button, len(source.Buttons))
 		for i := 0; i < len(source.Buttons); i++ {
 			automationstepTelegram.Buttons[i] = c.TelegramButton(source.Buttons[i])
 		}

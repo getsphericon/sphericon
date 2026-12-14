@@ -77,7 +77,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	telegramrender "github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"time"
 )
@@ -3487,7 +3487,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 	}
 	return externalapiTelegramBroadcastResource
 }
-func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) external.TelegramButton {
+func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) external.TelegramButton {
 	var externalapiTelegramButton external.TelegramButton
 	externalapiTelegramButton.Label = source.Label
 	externalapiTelegramButton.URL = source.URL

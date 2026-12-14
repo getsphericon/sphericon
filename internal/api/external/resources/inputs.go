@@ -45,7 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -338,7 +338,7 @@ type Inputs interface {
 	RemoveTagStepIn(source externalapi.RemoveTagStepInput) automationstep.RemoveTag
 	// goverter:map . Call
 	HttpStepIn(source externalapi.HttpStepInput) automationstep.HTTP
-	TelegramButton(source externalapi.TelegramButtonInput) telegramrender.Button
+	TelegramButton(source externalapi.TelegramButtonInput) telegram.Button
 	// goverter:map Trigger | automationTriggerIn
 	// goverter:map Trigger Entry | automationEntryIn
 	// goverter:map ExitEvents | automationExitsIn
@@ -579,18 +579,18 @@ func timestampIn(o externalapi.OptNilTimestamp) time.Time {
 
 // buttonsPtrIn is the link buttons a Telegram Broadcast's update replaces: an omitted list (nil)
 // keeps the stored ones, an empty list removes them.
-func buttonsPtrIn(c Inputs, list []externalapi.TelegramButtonInput) *[]telegramrender.Button {
+func buttonsPtrIn(c Inputs, list []externalapi.TelegramButtonInput) *[]telegram.Button {
 	if list == nil {
 		return nil
 	}
-	out := make([]telegramrender.Button, len(list))
+	out := make([]telegram.Button, len(list))
 	for i, b := range list {
 		out[i] = c.TelegramButton(b)
 	}
 	return &out
 }
 
-func buttonsPatch(c Inputs, list []externalapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {
+func buttonsPatch(c Inputs, list []externalapi.TelegramButtonInput) patch.Field[[]telegram.Button] {
 	return patch.FromPtr(buttonsPtrIn(c, list))
 }
 

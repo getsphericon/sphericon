@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // ContentInput is what a new Broadcast says, in the shape of its Channel (ADR 0078). Its Channel
@@ -174,7 +174,7 @@ func build(w emailrender.Written) (string, error) {
 type TelegramContentInput struct {
 	Text              *string
 	ImageURL          *string
-	Buttons           *[]telegramrender.Button
+	Buttons           *[]telegram.Button
 	LinkPreview       *bool
 	UnsubscribeButton *string
 }
@@ -210,7 +210,7 @@ func (c TelegramContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped
 type TelegramContentPatch struct {
 	Text              patch.Field[string]
 	ImageURL          patch.Field[string]
-	Buttons           patch.Field[[]telegramrender.Button]
+	Buttons           patch.Field[[]telegram.Button]
 	LinkPreview       patch.Field[bool]
 	UnsubscribeButton patch.Field[string]
 }

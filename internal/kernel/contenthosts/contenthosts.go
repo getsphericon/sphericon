@@ -17,8 +17,9 @@ import (
 	"golang.org/x/net/idna"
 
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
+	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // Use is what reaches a host: a link a recipient follows, an image their client loads, or an HTTP
@@ -72,7 +73,7 @@ type Message struct {
 	// ImageURL is a Telegram message's image; blank for none.
 	ImageURL string
 	// Buttons are a Telegram message's link buttons, as written.
-	Buttons []telegramrender.Button
+	Buttons []telegram.Button
 }
 
 // Of is every URL of the message that reaches a host, in the order written, by its Channel's
@@ -84,7 +85,7 @@ func Of(m Message) []Ref {
 	case channels.SMS:
 		return sms(m.Text)
 	case channels.Telegram:
-		return telegram(m)
+		return telegramRefs(m)
 	}
 	return nil
 }
@@ -95,9 +96,9 @@ func sms(text string) []Ref {
 	return read(smsrender.Links(text), Link)
 }
 
-// telegram is the extraction of a Telegram message: the links of its text and its buttons, and its
+// telegramRefs is the extraction of a Telegram message: the links of its text and its buttons, and its
 // image.
-func telegram(m Message) []Ref {
+func telegramRefs(m Message) []Ref {
 	refs := read(telegramrender.Links(m.Text), Link)
 	refs = append(refs, read([]string{m.ImageURL}, Image)...)
 	urls := make([]string, len(m.Buttons))

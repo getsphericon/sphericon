@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // Kind is the kind of a Step: the `type` it is stored and shown under.
@@ -149,7 +149,7 @@ type Telegram struct {
 	// ImageURL is the https URL of the image, "" for none.
 	ImageURL string `json:"imageUrl,omitempty"`
 	// Buttons are the link buttons, one per row, at most bounds.TelegramButtonsMaxItems.
-	Buttons []telegramrender.Button `json:"buttons,omitempty"`
+	Buttons []telegram.Button `json:"buttons,omitempty"`
 	// LinkPreview is whether a link in the text unfolds a preview; nil is on.
 	LinkPreview *bool `json:"linkPreview,omitempty"`
 }

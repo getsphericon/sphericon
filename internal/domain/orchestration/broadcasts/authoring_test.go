@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 func canceled() context.Context {
@@ -349,7 +349,7 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	name := "Refused"
-	button := telegramrender.Button{Label: "Go", URL: "https://example.com"}
+	button := telegram.Button{Label: "Go", URL: "https://example.com"}
 
 	// test writes: Create is the operation under test: it refuses Telegram content field by field.
 	_, err := m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
@@ -365,7 +365,7 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 
 	// test writes: Create is the operation under test: it refuses too many buttons by the kernel's bound.
 	_, err = m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
-		Buttons: new(slices.Repeat([]telegramrender.Button{button}, bounds.TelegramButtonsMaxItems+1)),
+		Buttons: new(slices.Repeat([]telegram.Button{button}, bounds.TelegramButtonsMaxItems+1)),
 	}})
 	form, ok = errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "%v", err)
