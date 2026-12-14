@@ -183,6 +183,7 @@ export default interface Resources {
         "title": "{{channel}} report",
         "tracked": "Tracked",
         "transactional": "Transactional",
+        "unconfirmed": "Unconfirmed",
         "unsubscribed": "Unsubscribed",
         "untracked": "Untracked"
       },
@@ -728,6 +729,7 @@ export default interface Resources {
         "skipped": "Skipped",
         "step": "Step",
         "title": "Send steps",
+        "unconfirmed": "Unconfirmed",
         "version": "Version",
         "waiting": "Waiting now"
       },
@@ -2334,7 +2336,8 @@ export default interface Resources {
         "complaints": "Complaints",
         "delivered": "Delivered",
         "provider": "Mailbox provider",
-        "sent": "Sent"
+        "sent": "Sent",
+        "unconfirmed": "Unconfirmed"
       },
       "notLookedUp": "Not looked up yet",
       "note": "Each rate is over the count beside it: delivered and bounced over the messages sent, clicked over the tracked messages sent, complaints over the delivered ones. Only Microsoft's consumer mail and the Yahoo family report complaints, so the other rows show no complaint rate. A domain is placed once its mail host has been looked up.",
