@@ -1432,3 +1432,18 @@
   workspace_id: 1110020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegRevenue.
+- id: 1110021
+  workspace_id: 1110021
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapProbe.
+- id: 1110022
+  workspace_id: 1110022
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InboxFirst.
+- id: 1110023
+  workspace_id: 1110023
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

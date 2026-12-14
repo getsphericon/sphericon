@@ -3513,3 +3513,28 @@
   workspace_id: 1110020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# InboxFirst: its Test inbox, the default, and an SMTP Integration that is not.
+- id: 1110023 # fixture: IntegrationInboxFirstInbox
+  revision: 1
+  ingest_key: omik_test_integrationinboxfirstinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1110023
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110024 # fixture: IntegrationInboxFirstSmtp
+  revision: 1
+  ingest_key: omik_test_integrationinboxfirstsmtp
+  name: InboxFirst SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@inboxfirst.test\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1110023
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

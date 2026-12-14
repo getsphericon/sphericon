@@ -46,13 +46,19 @@ func TestASegmentOnTheEmailTrackingConsentListsWhoRefused(t *testing.T) {
 // commas) and lists the emails of its Contacts as a member reads them.
 func segmentMembers(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, name, leaves string) []string {
 	t.Helper()
+	return segmentMembersIn(t, env, c, fixtures.OwnerJohnEmail, fixtures.AcmeID, name, leaves)
+}
+
+// segmentMembersIn is segmentMembers for the Workspace ws, whose Owner with email lists the Contacts.
+func segmentMembersIn(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, ownerEmail string, ws int64, name, leaves string) []string {
+	t.Helper()
 	segment, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 		Name:      externalapi.Name(name),
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaves+`]}`),
 	}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	members, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: siteapi.EntityId(segment.Response.ID), Limit: siteapi.NewOptInt32(100),
+	members, err := env.SiteActor(t, ownerEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](ws), SegmentId: siteapi.EntityId(segment.Response.ID), Limit: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 	return lo.Map(members.Items, func(item siteapi.SiteContactResource, _ int) string { return item.Email })

@@ -1060,3 +1060,16 @@
   workspace_id: 1000760
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# SegRevenue: the fact of OrderSegRevenue (order_key and event_key as the orders module derives them for LS-1 in this Workspace).
+- id: 1110021
+  version: 1
+  order_key: 'a24827d916ccc6369e67d80abc69a5a5a21b66522edcc62c0bd0ddf7996c33fd'
+  kind: 'completed'
+  amount: 1000
+  currency: 'USD'
+  event_key: 'c484f59fd2431c5afe3330d8b6a0a9e13eb29bca6bbb44591ae42a62f0a466ef'
+  occurred_at: '{{daysAgo 5}}'
+  submicro_nanos: 0
+  workspace_id: 1110021
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

@@ -150,19 +150,19 @@ func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {
 func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	// test writes: the time zone sets the local day the stitched activity is read on
-	setTimezone(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Asia/Tokyo")
+	// SqShopfrontTokyo is Asia/Tokyo from its fixture: the local day the stitched activity is read on.
+	owner := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.SqShopfrontTokyoID)
 	at := noonDaysAgo(6).Add(4 * time.Hour)
 	day := at.Add(9 * time.Hour).Format(time.DateOnly)
 	visitor := "after-local-midnight"
-	browser := env.CollectAcme(t)
+	browser := env.CollectWithKey(t, fixtures.SqShopfrontTokyoCollectKey)
 	// test writes: the browser event is the anonymous activity at a chosen instant that the identify is asserted to stitch to the Contact on the right local day
 	err := browser.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorId: visitor, Action: "page.view", OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at))}}})
 	require.NoError(t, err)
 	read := func() []siteapi.SiteRecentActivityItem {
 		t.Helper()
-		r, err := owner.SiteAnalyticsRecentActivity(ctx, siteapi.SiteAnalyticsRecentActivityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Day: siteapi.NewOptString(day)})
+		r, err := owner.SiteAnalyticsRecentActivity(ctx, siteapi.SiteAnalyticsRecentActivityParams{WorkspaceId: ws, Day: siteapi.NewOptString(day)})
 		require.NoError(t, err)
 		return r.Items
 	}
@@ -170,16 +170,19 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 		assert.False(t, at.Equal(time.Time(r.OccurredAt)))
 	}
 	// test writes: the identify of the visitor is the step that stitches the visitor's activity to the Contact
-	env.IdentifyVisitor(t, visitor, fixtures.ContactAliceEmail)
-	stitched := activityOfAlice(read())
+	_, err = browser.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+		VisitorId: visitor, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactSqShopfrontTokyoAliceEmail)),
+	})
+	require.NoError(t, err)
+	stitched := activityOfContact(read(), fixtures.ContactSqShopfrontTokyoAliceID)
 	stitchedActions := activityActions(stitched)
 	require.Equal(t, []string{"page.view"}, stitchedActions)
 	assert.True(t, at.Equal(time.Time(stitched[0].OccurredAt)))
-	shop := newShop(t, env)
+	shop := newShopOf(t, env, fixtures.SqShopfrontTokyoID)
 	shop.at(at.Add(time.Hour), "Order Completed", orderProps("local-day", "10.00"))
 	shop.at(at.Add(2*time.Hour), "Order Updated", orderProps("local-day", "20.00"))
 	got := read()
-	alice := activityOfAlice(got)
+	alice := activityOfContact(got, fixtures.ContactSqShopfrontTokyoAliceID)
 	aliceActions := activityActions(alice)
 	require.Equal(t, []string{"Order Completed"}, aliceActions)
 	assert.True(t, slices.IsSortedFunc(got, func(a, b siteapi.SiteRecentActivityItem) int {
@@ -207,8 +210,12 @@ func TestLiveEventsKeepEveryRejectedItemWhenJSONFailsSchemaValidation(t *testing
 }
 
 func activityOfAlice(items []siteapi.SiteRecentActivityItem) []siteapi.SiteRecentActivityItem {
+	return activityOfContact(items, fixtures.ContactAliceID)
+}
+
+func activityOfContact(items []siteapi.SiteRecentActivityItem, id int64) []siteapi.SiteRecentActivityItem {
 	return lo.Filter(items, func(r siteapi.SiteRecentActivityItem, _ int) bool {
-		return testhelper.Key(r.ContactId) == fixtures.ContactAliceID
+		return testhelper.Key(r.ContactId) == id
 	})
 }
 

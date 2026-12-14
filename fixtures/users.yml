@@ -1523,3 +1523,21 @@
   created_at: '2026-03-20 00:00:00'
   updated_at: '2026-03-20 00:00:00'
   email_verified_at: '2026-03-20 00:00:00'
+# SegRevenue: its Owner, who lists the Segments the external test creates.
+- id: 1110021 # fixture: SegRevenueOwner
+  name: Rae
+  email: owner@segrevenue.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# InboxFirst: its Owner.
+- id: 1110023 # fixture: InboxFirstOwner
+  name: Lines
+  email: owner@inboxfirst.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

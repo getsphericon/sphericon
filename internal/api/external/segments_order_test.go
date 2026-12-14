@@ -46,7 +46,7 @@ func TestASegmentOnTheNumberOfOrdersListsTheRepeatBuyers(t *testing.T) {
 // bobOrders sends an Order Completed of Bob.
 func bobOrders(t *testing.T, c *externalapi.Client, id string) {
 	t.Helper()
-	// test writes: callers assert the Firings of the Rule and the Tag it applies after the Order that fired it; the revenue caller reads the Order as a Segment bound
+	// test writes: callers assert the Firings of the Rule and the Tag it applies after the Order that fired it
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
 		SubjectId: "bob",
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
@@ -137,20 +137,17 @@ func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testin
 	assert.Contains(t, bobTags, "ordered")
 }
 
-// The revenue measure through /api (ADR 0162): Bob's 10 USD Order makes a bound of 1000 cents met,
+// The revenue measure through /api (ADR 0162): the buyer's 10 USD Order makes a bound of 1000 cents met,
 // and a save with a revenue bound without a currency, a negative one or a malformed currency is
 // refused.
 func TestASegmentOnRevenueInACurrencyListsItsBuyersAndASaveRefusesABadBound(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite, apitokens.ScopeEventsWrite)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegRevenueID, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
 	revenue := func(amount, currency string) string {
 		return `{"kind":"order","test":{"measure":"revenue","operator":"atLeast","amount":` + amount + currency + `,"withinDays":30}}`
 	}
-	bobOrders(t, c, "B-9")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	usd := segmentMembers(t, env, c, "USD buyers", revenue("1000", `,"currency":"USD"`))
-	eur := segmentMembers(t, env, c, "EUR buyers", revenue("1000", `,"currency":"EUR"`))
+	usd := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "USD buyers", revenue("1000", `,"currency":"USD"`))
+	eur := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "EUR buyers", revenue("1000", `,"currency":"EUR"`))
 	refused := func(leaf string) error {
 		_, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 			Name:      "Refused",
@@ -159,7 +156,7 @@ func TestASegmentOnRevenueInACurrencyListsItsBuyersAndASaveRefusesABadBound(t *t
 		return err
 	}
 
-	assert.Equal(t, []string{fixtures.ContactBobEmail}, usd)
+	assert.Equal(t, []string{fixtures.ContactSegRevenueBuyerEmail}, usd)
 	assert.Empty(t, eur)
 	testhelper.ExternalRefusal(t, refused(revenue("1000", `,"currency":""`)), http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, refused(revenue("-1", `,"currency":"USD"`)), http.StatusBadRequest)

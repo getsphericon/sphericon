@@ -4141,3 +4141,43 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegRevenue: a Workspace with a buyer whose 10 USD Order was placed 5 days ago and an Owner who reads its Segments
+# (internal/api/external/segments_order_test.go).
+- id: 1110021 # fixture: SegRevenue
+  revision: 1
+  name: SegRevenue
+  collect_key: omck_test_segrevenue_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapProbe: an email Frequency cap of two a day over an address whose three emails were counted 3, 2 and 1 hours ago, for the probe test
+# (internal/domain/sending/outboundmessages/frequencycap_test.go).
+- id: 1110022 # fixture: CapProbe
+  revision: 1
+  name: CapProbe
+  collect_key: omck_test_capprobe_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InboxFirst: a Workspace whose default email Integration is its Test inbox, beside an SMTP one, with no
+# verified Sending domain (internal/api/site/test_inbox_test.go and captured_marker_test.go).
+- id: 1110023 # fixture: InboxFirst
+  revision: 1
+  name: InboxFirst
+  collect_key: omck_test_inboxfirst_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

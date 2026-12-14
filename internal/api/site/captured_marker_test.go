@@ -20,15 +20,15 @@ import (
 
 func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t *testing.T) {
 	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
-	kept, err := sendGlobexTransactional(t, env, "ada@example.com")
+	jane := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
+	kept, err := sendInboxFirstTransactional(t, env, "ada@example.com")
 	require.NoError(t, err)
-	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexID)
-	_, err = sendGlobexTransactional(t, env, "held@example.com")
+	// test writes: the switch of the default from the Test inbox to SMTP is the routing the test asserts: the second send is not captured
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID), fixtures.IntegrationInboxFirstSmtpID)
+	_, err = sendInboxFirstTransactional(t, env, "held@example.com")
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InboxFirstID)})
 	require.NoError(t, err)
 
 	captured := lo.SliceToMap(page.Items, func(item siteapi.SiteTransactionalEmailResource) (int64, bool) {
@@ -48,9 +48,8 @@ func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t 
 func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID),
+	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
 	})
 	require.NoError(t, err)
 
@@ -58,7 +57,7 @@ func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	got, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
 	})
 	require.NoError(t, err)
 

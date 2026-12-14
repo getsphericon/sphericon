@@ -757,3 +757,11 @@
   lines: [{ 'sku': 'X' }, { 'sku': 'Y', 'name': 'Cap' }]
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# SegRevenue: the live Order of ContactSegRevenueBuyer, 10 USD five days ago (segments_order_test.go).
+- id: 1110021 # fixture: OrderSegRevenue
+  order_id: 'LS-1'
+  contact_id: 1110021
+  currency: 'USD'
+  workspace_id: 1110021
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

@@ -1,5 +1,6 @@
 # The Authors of a Segment (ADR 0132). A Segment is never approved, so its reads list every row
-# here: these sit on Segments no test reads as a whole. A test that reads authors makes its own by
+# here: these sit on Segments no test reads as a whole, but one: SegmentCompletedCourse, whose John is the one author
+# an archive leaves as it was (internal/api/site/segment_authors_test.go). A test that reads authors makes its own by
 # writing.
 - id: 1
   workspace_id: 1

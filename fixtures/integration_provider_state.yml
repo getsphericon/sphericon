@@ -1258,3 +1258,16 @@
   workspace_id: 1110020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# InboxFirst.
+- id: 1110023
+  integration_id: 1110023
+  provider_max_per_day: 200
+  provider_quota_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 1110023
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110024
+  integration_id: 1110024
+  workspace_id: 1110023
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

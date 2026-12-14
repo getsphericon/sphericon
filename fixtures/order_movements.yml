@@ -861,3 +861,13 @@
   workspace_id: 1110010
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# SegRevenue: the completion of OrderSegRevenue.
+- id: 1110021
+  order_id: 1110021
+  currency: 'USD'
+  kind: 'completed'
+  amount: 1000
+  occurred_at: '{{daysAgo 5}}'
+  workspace_id: 1110021
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
