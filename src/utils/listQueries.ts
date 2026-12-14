@@ -294,7 +294,9 @@ export const contactEventsListQuery = (
 export const liveEventsListQuery = (
   workspaceId: string,
   search: Paged &
-    Filters<Pick<Query<SiteLiveEventsListData>, 'action' | 'identifier' | 'source' | 'outcome'>>,
+    Filters<
+      Pick<Query<SiteLiveEventsListData>, 'action' | 'identifier' | 'source' | 'outcome' | 'call'>
+    >,
 ) =>
   siteLiveEventsListOptions({
     path: { workspaceId },
@@ -304,5 +306,6 @@ export const liveEventsListQuery = (
       ...(search.identifier && { identifier: search.identifier }),
       ...(search.source && { source: search.source }),
       ...(search.outcome && { outcome: search.outcome }),
+      ...(search.call && { call: search.call }),
     },
   })

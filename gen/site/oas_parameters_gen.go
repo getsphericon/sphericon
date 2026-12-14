@@ -19620,6 +19620,7 @@ type SiteLiveEventsListParams struct {
 	// Page size.
 	PageSize   OptInt32               `json:",omitempty,omitzero"`
 	Source     OptSiteTrackingSource  `json:",omitempty,omitzero"`
+	Call       OptSiteTrackingCall    `json:",omitempty,omitzero"`
 	Action     OptString              `json:",omitempty,omitzero"`
 	Outcome    OptSiteTrackingOutcome `json:",omitempty,omitzero"`
 	Identifier OptString              `json:",omitempty,omitzero"`
@@ -19658,6 +19659,15 @@ func unpackSiteLiveEventsListParams(packed middleware.Parameters) (params SiteLi
 		}
 		if v, ok := packed[key]; ok {
 			params.Source = v.(OptSiteTrackingSource)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "call",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Call = v.(OptSiteTrackingCall)
 		}
 	}
 	{
@@ -19946,6 +19956,62 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "source",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: call.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "call",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCallVal SiteTrackingCall
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCallVal = SiteTrackingCall(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Call.SetTo(paramsDotCallVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Call.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "call",
 			In:   "query",
 			Err:  err,
 		}

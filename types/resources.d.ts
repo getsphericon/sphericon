@@ -2297,6 +2297,7 @@ export default interface Resources {
     },
     "liveEvents": {
       "absent": "Absent",
+      "call": "Call",
       "empty": "No tracking attempts in the last 24 hours",
       "error": "Could not load tracking attempts",
       "identifier": "Visitor, subject or client event ID",

@@ -5760,6 +5760,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetRequestID(src.RequestID)
 				b.SetSource(src.Source)
+				b.SetCall(src.Call)
 				if !reflect.ValueOf(src.Action).IsZero() {
 					b.SetAction(src.Action)
 				}

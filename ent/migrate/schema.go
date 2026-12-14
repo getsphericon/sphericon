@@ -4698,6 +4698,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "request_id", Type: field.TypeString},
 		{Name: "source", Type: field.TypeString},
+		{Name: "call", Type: field.TypeEnum, Enums: []string{"event", "identify", "group", "alias"}},
 		{Name: "action", Type: field.TypeString, Nullable: true},
 		{Name: "outcome", Type: field.TypeString},
 		{Name: "reason", Type: field.TypeString, Nullable: true},
@@ -4721,19 +4722,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "tracking_attempts_contacts_contact",
-				Columns:    []*schema.Column{TrackingAttemptsColumns[16]},
+				Columns:    []*schema.Column{TrackingAttemptsColumns[17]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "tracking_attempts_event_sources_event_source",
-				Columns:    []*schema.Column{TrackingAttemptsColumns[17]},
+				Columns:    []*schema.Column{TrackingAttemptsColumns[18]},
 				RefColumns: []*schema.Column{EventSourcesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "tracking_attempts_workspaces_tracking_attempts",
-				Columns:    []*schema.Column{TrackingAttemptsColumns[18]},
+				Columns:    []*schema.Column{TrackingAttemptsColumns[19]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -4742,7 +4743,7 @@ var (
 			{
 				Name:    "trackingattempt_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{TrackingAttemptsColumns[18], TrackingAttemptsColumns[1], TrackingAttemptsColumns[0]},
+				Columns: []*schema.Column{TrackingAttemptsColumns[19], TrackingAttemptsColumns[1], TrackingAttemptsColumns[0]},
 			},
 			{
 				Name:    "trackingattempt_created_at",
@@ -4752,12 +4753,12 @@ var (
 			{
 				Name:    "trackingattempt_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{TrackingAttemptsColumns[18], TrackingAttemptsColumns[16]},
+				Columns: []*schema.Column{TrackingAttemptsColumns[19], TrackingAttemptsColumns[17]},
 			},
 			{
 				Name:    "trackingattempt_workspace_id_event_source_id",
 				Unique:  false,
-				Columns: []*schema.Column{TrackingAttemptsColumns[18], TrackingAttemptsColumns[17]},
+				Columns: []*schema.Column{TrackingAttemptsColumns[19], TrackingAttemptsColumns[18]},
 			},
 		},
 	}

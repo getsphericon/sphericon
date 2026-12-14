@@ -22,6 +22,10 @@ func (TrackingAttempt) Fields() []ent.Field {
 		field.Int64("contact_id").Optional().Nillable(),
 		field.String("request_id").Immutable(),
 		field.String("source").Immutable(),
+		// The call the attempt records (ADR 0236, 0171): an Event (the tracker's, and an Event source's
+		// track, page and screen), or an identify, group or alias. The action is the Event's and empty for
+		// any other call.
+		field.Enum("call").Values("event", "identify", "group", "alias"),
 		field.String("action").Optional(),
 		field.String("outcome"),
 		field.String("reason").Optional(),

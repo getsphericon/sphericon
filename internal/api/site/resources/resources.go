@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -410,6 +411,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	RecentActivityItems(source []analyticsreport.RecentActivityItem) []siteapi.SiteRecentActivityItem
 
+	// The two enums hold the same calls (ADR 0236, 0171).
+	// goverter:enum:transform value
+	TrackingCallToResource(source trackingattempt.Call) siteapi.SiteTrackingCall
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map Payload Payload | jsonObject
 	TrackingAttempt(source *ent.TrackingAttempt) siteapi.SiteTrackingAttempt

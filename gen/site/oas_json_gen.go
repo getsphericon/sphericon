@@ -106062,6 +106062,10 @@ func (s *SiteTrackingAttempt) encodeFields(e *jx.Encoder) {
 		s.Source.Encode(e)
 	}
 	{
+		e.FieldStart("call")
+		s.Call.Encode(e)
+	}
+	{
 		e.FieldStart("action")
 		e.Str(s.Action)
 	}
@@ -106087,17 +106091,18 @@ func (s *SiteTrackingAttempt) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteTrackingAttempt = [10]string{
-	0: "id",
-	1: "requestId",
-	2: "receivedAt",
-	3: "source",
-	4: "action",
-	5: "outcome",
-	6: "reason",
-	7: "payload",
-	8: "identityTokenPresent",
-	9: "identityVerification",
+var jsonFieldsNameOfSiteTrackingAttempt = [11]string{
+	0:  "id",
+	1:  "requestId",
+	2:  "receivedAt",
+	3:  "source",
+	4:  "call",
+	5:  "action",
+	6:  "outcome",
+	7:  "reason",
+	8:  "payload",
+	9:  "identityTokenPresent",
+	10: "identityVerification",
 }
 
 // Decode decodes SiteTrackingAttempt from json.
@@ -106151,8 +106156,18 @@ func (s *SiteTrackingAttempt) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"source\"")
 			}
-		case "action":
+		case "call":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.Call.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"call\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.Action = string(v)
@@ -106164,7 +106179,7 @@ func (s *SiteTrackingAttempt) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"action\"")
 			}
 		case "outcome":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Outcome.Decode(d); err != nil {
 					return err
@@ -106174,7 +106189,7 @@ func (s *SiteTrackingAttempt) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"outcome\"")
 			}
 		case "reason":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Reason = string(v)
@@ -106186,7 +106201,7 @@ func (s *SiteTrackingAttempt) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"reason\"")
 			}
 		case "payload":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Payload.Decode(d); err != nil {
 					return err
@@ -106196,7 +106211,7 @@ func (s *SiteTrackingAttempt) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"payload\"")
 			}
 		case "identityTokenPresent":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.IdentityTokenPresent = bool(v)
@@ -106208,7 +106223,7 @@ func (s *SiteTrackingAttempt) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"identityTokenPresent\"")
 			}
 		case "identityVerification":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.IdentityVerification = string(v)
@@ -106230,7 +106245,7 @@ func (s *SiteTrackingAttempt) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -106272,6 +106287,50 @@ func (s *SiteTrackingAttempt) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteTrackingAttempt) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteTrackingCall as json.
+func (s SiteTrackingCall) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteTrackingCall from json.
+func (s *SiteTrackingCall) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteTrackingCall to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteTrackingCall(v) {
+	case SiteTrackingCallEvent:
+		*s = SiteTrackingCallEvent
+	case SiteTrackingCallIdentify:
+		*s = SiteTrackingCallIdentify
+	case SiteTrackingCallGroup:
+		*s = SiteTrackingCallGroup
+	case SiteTrackingCallAlias:
+		*s = SiteTrackingCallAlias
+	default:
+		*s = SiteTrackingCall(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteTrackingCall) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteTrackingCall) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

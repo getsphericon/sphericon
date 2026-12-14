@@ -1046,6 +1046,7 @@ func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) even
 	eventsAttemptFilter.Outcome = trackingOutcomeIn(source.Outcome)
 	eventsAttemptFilter.Action = stringIn(source.Action)
 	eventsAttemptFilter.Identifier = stringIn(source.Identifier)
+	eventsAttemptFilter.Call = trackingCallIn(source.Call)
 	return eventsAttemptFilter
 }
 func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) membership.Role {
