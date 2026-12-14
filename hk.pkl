@@ -1,5 +1,4 @@
 amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
 
 // Local git hooks. A hook runs only what is fast on the staged files. Whole-project checks (tsc,
 // golangci-lint, knip, go.mod tidiness, go test) are not run by a hook: they are heavy and several
@@ -27,7 +26,12 @@ local linters = new Mapping {
         glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
         check = "zizmor --no-progress {{files}}"
     }
-    ["typos"] = Builtins.typos
+    // Check only: the builtin runs `typos --write-changes` in fix mode and commits its first guess,
+    // which on a false positive is a wrong word. A false positive goes into `_typos.toml`.
+    ["typos"] {
+        types = List("text")
+        check = "typos --force-exclude {{files}}"
+    }
     // A merge of main can introduce a second ADR with the same number.
     ["adr_numbers"] {
         glob = List("docs/adr/*.md")
