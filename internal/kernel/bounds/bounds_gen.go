@@ -71,6 +71,12 @@ const (
 	AttributionWindowDaysMax = 90
 )
 
+// NewAttributionWindowDays is the Attribution window in days of a new Workspace until it sets one (ADR 0064).
+// From site SiteRevenueSettingsResource.attributionWindowDays.
+const (
+	NewAttributionWindowDaysDefault = 5
+)
+
 // ControlGroupShare is the percentage of a Workspace's Contacts its Control group holds back.
 // From site ControlGroupShare.
 const (
@@ -637,6 +643,7 @@ var Owners = map[string][]string{
 	"SesConfigurationSetPattern":            {"internal/domain/sending/integrations"},
 	"AttributionWindowDaysMin":              {"Workspace"},
 	"AttributionWindowDaysMax":              {"Workspace"},
+	"NewAttributionWindowDaysDefault":       {"Workspace"},
 	"ControlGroupShareMin":                  {"Workspace"},
 	"ControlGroupShareMax":                  {"Workspace"},
 	"RetentionDaysMin":                      {"Workspace"},

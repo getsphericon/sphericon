@@ -13497,8 +13497,8 @@ export type SiteRevenueSettingsResource = {
    */
   reportingCurrency: CurrencyCode | null;
   /**
-   * The Attribution window in whole days: 5 until set. A change affects only Orders that
-   * arrive afterwards.
+   * The Attribution window in whole days; its default is a new Workspace's, until set. A change
+   * affects only Orders that arrive afterwards.
    */
   attributionWindowDays: AttributionWindowDays;
   /**

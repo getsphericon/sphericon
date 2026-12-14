@@ -367,9 +367,9 @@ model SiteRevenueSettingsResource {
    * chooses one, and null with no figure shown before either */
   reportingCurrency: CurrencyCode | null;
 
-  /** The Attribution window in whole days: 5 until set. A change affects only Orders that
-   * arrive afterwards. */
-  attributionWindowDays: AttributionWindowDays;
+  /** The Attribution window in whole days; its default is a new Workspace's, until set. A change
+   * affects only Orders that arrive afterwards. */
+  attributionWindowDays: AttributionWindowDays = 5;
 
   /** The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
