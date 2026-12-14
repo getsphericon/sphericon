@@ -244,6 +244,9 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   experiment off (with it on, entc and goverter write `jsontext.Value` for `json.RawMessage`, which
   `generate:check` then reports), so call them, not `go run entc.go` or `tools/goverter` by hand. A
   generated file is regenerated that way, never edited by hand.
+- A renamed ent field or enum member also breaks the `// goverter:map`, `enum:map` and `ignore`
+  directives that name it, and no type check reads a comment: run `generate:goverter` right after
+  `generate:ent`, before the slower generators, so a stale directive fails in minutes.
 
 ### What is generated vs hand-written
 

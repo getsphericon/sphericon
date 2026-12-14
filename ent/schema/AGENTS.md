@@ -103,6 +103,14 @@
   saying the same thing, so a mismatch does not compile (`outboundmessages.Ref`,
   `providers.Provider.Channel`). A schema declares no `entsql.Check` or `Checks`, and a migration
   adds no CHECK; river's tables keep their own.
+- **Copy an id whose relation cannot change by its meaning** (a version's owner, a token's client)
+  onto the rows that query by it: nothing ever has to be kept in sync, and the query needs no join.
+  The copy is `Immutable()` and its field comment names what it copies. A relation that moves (which
+  version is live) is a state on the row it describes, never a pointer to keep in sync.
+- **A new unique index or unique field is declared by the module that owns its table** (ADR 0106):
+  `db.Declare` beside the module's writes, as `docs/architecture/modules.md` describes.
+  `TestEveryUniqueConstraintIsDeclaredByItsOwner` (`internal/app`) fails on an undeclared one: run it
+  after `db:generate` with `mise run test -- ./internal/app -run TestEveryUniqueConstraintIsDeclaredByItsOwner`.
 - `mise run db:reset` / `db:reset-test` to rebuild local DBs. A database made before the history
   collapse (the `*_init.sql` file holds the whole app schema, river's tables stay their own
   migrations) needs a `db:reset`: the guard refuses it, since its Major is older than the first of

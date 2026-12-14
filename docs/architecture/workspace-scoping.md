@@ -194,6 +194,12 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
 
 ## Holders of `*ent.Unscoped` and the rule
 
+Four mechanisms hold the scope statically, each described below: the analyzer `entityaccess` (no
+Workspace-owned entity through `*ent.Client` or `*ent.Tx`), the analyzer `entityupdate` (no
+`entity.Update()`), the analyzer `callshape` (an operation's call contract, its scope in the scope slot; review rule 5), and easement's
+`forbid_symbol` items (`easement.yml`: who may hold `ent.Client`, `*ent.Unscoped` and
+`ent.NewUnscoped`).
+
 **A Workspace-owned entity is unreachable through `*ent.Client` and `*ent.Tx`** (ADR 0242, amending
 ADR 0017). The analyzer `entityaccess` (`tools/analyzers`, rule 18) refuses a selector of a
 Workspace-owned entity on either, in production and test code alike, and names the rule. Which
