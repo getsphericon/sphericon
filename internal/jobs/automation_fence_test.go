@@ -111,23 +111,6 @@ func (e *realEnv) enrollments() *automations.StepExecution {
 	return testhelper.Module[*automations.StepExecution](e.env)
 }
 
-// enrolledNow enrolls the Contact in the Automation as a Rule whose Event is no longer stored does
-// (the Enrollment begins now and no Event began it), and returns the Enrollment.
-func (e *realEnv) enrolledNow(t *testing.T, automationID, contactID int64) int64 {
-	t.Helper()
-	ctx := t.Context()
-	in := automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID}
-	// test writes: the Rule-style entry makes the Enrollment the fence tests then race an exit against: its writes are what the exit must be linearized after
-	made, err := e.enrollments().EnrollOnRule(ctx, e.scoped, in)
-	require.NoError(t, err)
-	require.True(t, made.Enrolled)
-	run, err := e.env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
-		Only(ctx)
-	require.NoError(t, err)
-	return run.ID
-}
-
 // runRowIsLocked reports whether another writer would have to wait for the Enrollment's row:
 // the lock an exit's update needs is refused at once (NOWAIT) instead of queued.
 func (e *realEnv) runRowIsLocked(t *testing.T, runID int64) bool {
@@ -156,7 +139,7 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	bs := newBlockingSender()
 	t.Cleanup(bs.release) // a failed assertion must not leave the send blocked
 	stepper := e.stepper(t, bs)
-	runID := e.enrolledNow(t, fixtures.AutomationWelcomeSeriesID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunFenceWelcomeAliceID)
 
 	first := e.env.StepIDAt(t, runID, 0)
 	stepDone := make(chan error, 1)
@@ -209,7 +192,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 		<-gate
 	}
 	bus := e.bus(t)
-	runID := e.enrolledNow(t, fixtures.AutomationJobsHttpWaitID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunFenceHttpWaitAliceID)
 	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), e.fence, cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now), lowestDraw)
 
 	call := e.env.StepIDAt(t, runID, 0)

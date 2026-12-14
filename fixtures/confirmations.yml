@@ -1061,3 +1061,26 @@
   workspace_id: 1020001
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+# Erased: the SMS Confirmations the two returning Contacts brought with their numbers (internal/jobs sms_erasure_test.go).
+- id: 1080130 # fixture: ConfirmationErasedReturnerLift
+  channel: sms
+  destination: '+14155559250'
+  provenance: imported
+  wording: Yes, text me offers from Acme. Reply STOP to opt out.
+  source: checkout form
+  brand: Acme
+  contact_id: 1080130
+  workspace_id: 904200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1080131 # fixture: ConfirmationErasedReturnerExport
+  channel: sms
+  destination: '+14155559251'
+  provenance: imported
+  wording: Yes, text me offers from Acme. Reply STOP to opt out.
+  source: checkout form
+  brand: Acme
+  contact_id: 1080131
+  workspace_id: 904200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

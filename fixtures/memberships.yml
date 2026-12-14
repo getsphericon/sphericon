@@ -1540,3 +1540,11 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Enrolled: Nora's Membership, begun after the requirement (her grace would end 2026-03-27).
+- id: 1080110 # fixture: EnrolledNoraMembership
+  source: creator
+  user_id: 1080110
+  workspace_id: 1080110
+  role: owner
+  created_at: '2026-03-20 00:00:00'
+  updated_at: '2026-03-20 00:00:00'

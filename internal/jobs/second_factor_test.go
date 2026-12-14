@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pquerna/otp/totp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -82,19 +81,15 @@ func TestSecondFactorReminderShowsTheDeadlineInTheUserTimeZone(t *testing.T) {
 	assert.Contains(t, msgs[0].Text, "2026-01-08 01:00 Europe/Berlin")
 }
 
+// Enrolled's Owner joined after its requirement started, so her grace would end 2026-03-27; her
+// Second factor is a fixture, and Umbrella's Rita and Nina, whose graces ended or end later, are not due.
 func TestNoSecondFactorReminderForAUserWhoEnrolledOrWhoseGraceEnded(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: Nina starting the second-factor enrollment is the transition under test: with it confirmed she is no longer reminded; a fixture enrollment would change Umbrella's reminders for the other tests
-	enrollment, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.UmbrellaMemberNinaID), users.IdentityProof{Password: fixtures.UmbrellaMemberNinaPassword})
-	require.NoError(t, err)
-	code, err := totp.GenerateCode(enrollment.Secret, time.Now())
-	require.NoError(t, err)
-	// test writes: Nina confirming the enrollment is the transition under test: the reminder sweep must then skip her though Rita's grace has ended
-	_, err = testhelper.Module[*secondfactors.Module](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.UmbrellaMemberNinaID), secondfactors.ConfirmInput{EnrollmentID: enrollment.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.UmbrellaMemberNinaPassword}})
-	require.NoError(t, err)
+	noraDeadline := time.Date(2026, 3, 27, 0, 0, 0, 0, time.UTC)
 
-	remind(t, env, ninaDeadline.Add(-12*time.Hour))
-	assert.Empty(t, env.SystemMail.Messages(), "Nina enrolled; Rita's grace has already ended")
+	remind(t, env, noraDeadline.Add(-12*time.Hour))
+
+	assert.Empty(t, env.SystemMail.Messages(), "Nora enrolled; Rita's grace has already ended")
 }
 
 func TestSecondFactorReminderIsSentAgainForARestartedRequirement(t *testing.T) {

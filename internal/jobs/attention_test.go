@@ -105,7 +105,6 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	}
 	check(events.NameAttentionOpened, nil)
 	require.Empty(t, tick())
-	// test writes: enabling the relay, and the held Broadcast going out through it, is the transition under test: it resolves both items.
 	id := int64(fixtures.IntegrationJtAttnHeldRelayID)
 	// test writes: enabling the relay Integration is the transition under test: the held Broadcast then goes out through it and both attention items resolve
 	_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, id)), Enabled: patch.Set(true)})

@@ -1927,6 +1927,12 @@ const (
 	AutomationRunErasableHTTPFailedID = 3001
 	// AutomationRunErasableID is from fixtures/automation_runs.
 	AutomationRunErasableID = 3000
+	// AutomationRunFenceHttpWaitAliceID is from fixtures/automation_runs.
+	AutomationRunFenceHttpWaitAliceID = 1080101
+	// AutomationRunFenceTagWithExitAliceID is from fixtures/automation_runs.
+	AutomationRunFenceTagWithExitAliceID = 1080102
+	// AutomationRunFenceWelcomeAliceID is from fixtures/automation_runs.
+	AutomationRunFenceWelcomeAliceID = 1080100
 	// AutomationRunForkingBobID is from fixtures/automation_runs.
 	AutomationRunForkingBobID = 947201
 	// AutomationRunGoneFailedID is from fixtures/automation_runs.
@@ -2121,8 +2127,16 @@ const (
 	AutomationRunOrderSeriesBID = 15551
 	// AutomationRunPatientWaitingID is from fixtures/automation_runs.
 	AutomationRunPatientWaitingID = 903401
+	// AutomationRunPgRecoveryEventDanaID is from fixtures/automation_runs.
+	AutomationRunPgRecoveryEventDanaID = 1080150
+	// AutomationRunPgRecoveryNoEventDoraID is from fixtures/automation_runs.
+	AutomationRunPgRecoveryNoEventDoraID = 1080151
 	// AutomationRunPgRecoveryPiaID is from fixtures/automation_runs.
 	AutomationRunPgRecoveryPiaID = 1020003
+	// AutomationRunPublishEditableBobID is from fixtures/automation_runs.
+	AutomationRunPublishEditableBobID = 1080141
+	// AutomationRunPublishGreetingCarolID is from fixtures/automation_runs.
+	AutomationRunPublishGreetingCarolID = 1080140
 	// AutomationRunQuahogHookEventID is from fixtures/automation_runs.
 	AutomationRunQuahogHookEventID = 7651
 	// AutomationRunQuahogHookExitedID is from fixtures/automation_runs.
@@ -4507,6 +4521,14 @@ const (
 	ConfirmationErasableDestination = "erin@initech.test"
 	// ConfirmationErasableID is from fixtures/confirmations.
 	ConfirmationErasableID = 300
+	// ConfirmationErasedReturnerExportDestination is from fixtures/confirmations.
+	ConfirmationErasedReturnerExportDestination = "+14155559251"
+	// ConfirmationErasedReturnerExportID is from fixtures/confirmations.
+	ConfirmationErasedReturnerExportID = 1080131
+	// ConfirmationErasedReturnerLiftDestination is from fixtures/confirmations.
+	ConfirmationErasedReturnerLiftDestination = "+14155559250"
+	// ConfirmationErasedReturnerLiftID is from fixtures/confirmations.
+	ConfirmationErasedReturnerLiftID = 1080130
 	// ConfirmationErasedStampedDestination is from fixtures/confirmations.
 	ConfirmationErasedStampedDestination = "erased.stamped@example.com"
 	// ConfirmationErasedStampedID is from fixtures/confirmations.
@@ -5161,6 +5183,14 @@ const (
 	ContactErasedExporterID = 913800
 	// ContactErasedExporterPhone is from fixtures/contacts.
 	ContactErasedExporterPhone = "+14155559201"
+	// ContactErasedReturnerExportID is from fixtures/contacts.
+	ContactErasedReturnerExportID = 1080131
+	// ContactErasedReturnerExportPhone is from fixtures/contacts.
+	ContactErasedReturnerExportPhone = "+14155559251"
+	// ContactErasedReturnerLiftID is from fixtures/contacts.
+	ContactErasedReturnerLiftID = 1080130
+	// ContactErasedReturnerLiftPhone is from fixtures/contacts.
+	ContactErasedReturnerLiftPhone = "+14155559250"
 	// ContactErasedStampedEmail is from fixtures/contacts.
 	ContactErasedStampedEmail = "erased.stamped@example.com"
 	// ContactErasedStampedID is from fixtures/contacts.
@@ -6133,6 +6163,14 @@ const (
 	ContactPatientEmail = "contact@patient.example.com"
 	// ContactPatientID is from fixtures/contacts.
 	ContactPatientID = 903400
+	// ContactPayGoalDanaEmail is from fixtures/contacts.
+	ContactPayGoalDanaEmail = "dana@paygoal.example"
+	// ContactPayGoalDanaID is from fixtures/contacts.
+	ContactPayGoalDanaID = 1080150
+	// ContactPayGoalDoraEmail is from fixtures/contacts.
+	ContactPayGoalDoraEmail = "dora@paygoal.example"
+	// ContactPayGoalDoraID is from fixtures/contacts.
+	ContactPayGoalDoraID = 1080151
 	// ContactPayGoalPiaEmail is from fixtures/contacts.
 	ContactPayGoalPiaEmail = "pia@paygoal.example"
 	// ContactPayGoalPiaID is from fixtures/contacts.
@@ -6323,6 +6361,10 @@ const (
 	ContactShopfrontAliceEmail = "alice@example.com"
 	// ContactShopfrontAliceID is from fixtures/contacts.
 	ContactShopfrontAliceID = 975060
+	// ContactSmsReceivedTexterID is from fixtures/contacts.
+	ContactSmsReceivedTexterID = 1080120
+	// ContactSmsReceivedTexterPhone is from fixtures/contacts.
+	ContactSmsReceivedTexterPhone = "+14155550188"
 	// ContactSoukBuyerEmail is from fixtures/contacts.
 	ContactSoukBuyerEmail = "buyer@souk.test"
 	// ContactSoukBuyerID is from fixtures/contacts.
@@ -7233,6 +7275,26 @@ const (
 	EmporiumWithdrawnID = 1040000
 	// EmporiumWithdrawnName is from fixtures/workspaces.
 	EmporiumWithdrawnName = "Emporium withdrawn"
+	// EnrolledCollectKey is from fixtures/workspaces.
+	EnrolledCollectKey = "omck_test_enrolled_collect_key"
+	// EnrolledID is from fixtures/workspaces.
+	EnrolledID = 1080110
+	// EnrolledName is from fixtures/workspaces.
+	EnrolledName = "Enrolled"
+	// EnrolledNoraMembershipID is from fixtures/memberships.
+	EnrolledNoraMembershipID = 1080110
+	// EnrolledNoraSecondFactorID is from fixtures/second_factors.
+	EnrolledNoraSecondFactorID = 1080110
+	// EnrolledNoraSecondFactorTotpSecret is from fixtures/second_factors.
+	EnrolledNoraSecondFactorTotpSecret = "JBSWY3DPEHPK3PXP"
+	// EnrolledOwnerNoraEmail is from fixtures/users.
+	EnrolledOwnerNoraEmail = "nora@enrolled.test"
+	// EnrolledOwnerNoraID is from fixtures/users.
+	EnrolledOwnerNoraID = 1080110
+	// EnrolledOwnerNoraName is from fixtures/users.
+	EnrolledOwnerNoraName = "Nora"
+	// EnrolledOwnerNoraPassword is from fixtures/users.
+	EnrolledOwnerNoraPassword = "password"
 	// EnrollingCollectKey is from fixtures/workspaces.
 	EnrollingCollectKey = "omck_test_enrolling_collect_key"
 	// EnrollingID is from fixtures/workspaces.
@@ -15187,6 +15249,18 @@ const (
 	SuppressionErasedReturnDestination = "erin@erasedreturn.test"
 	// SuppressionErasedReturnID is from fixtures/suppressions.
 	SuppressionErasedReturnID = 1080021
+	// SuppressionErasedReturnerExportHashedDestination is from fixtures/suppressions.
+	SuppressionErasedReturnerExportHashedDestination = "7d199f843c0a5decaab31fc69093fa647ea5f01eb7f0d1c6eccfc25b4d2ab095"
+	// SuppressionErasedReturnerExportHashedID is from fixtures/suppressions.
+	SuppressionErasedReturnerExportHashedID = 1080132
+	// SuppressionErasedReturnerLiftAgainDestination is from fixtures/suppressions.
+	SuppressionErasedReturnerLiftAgainDestination = "+14155559250"
+	// SuppressionErasedReturnerLiftAgainID is from fixtures/suppressions.
+	SuppressionErasedReturnerLiftAgainID = 1080131
+	// SuppressionErasedReturnerLiftHashedDestination is from fixtures/suppressions.
+	SuppressionErasedReturnerLiftHashedDestination = "1a7caf0670f090697d08d61798ea83b1bc9814cf9f5f9190fddddb6757801983"
+	// SuppressionErasedReturnerLiftHashedID is from fixtures/suppressions.
+	SuppressionErasedReturnerLiftHashedID = 1080130
 	// SuppressionErasedTexterSmsDestination is from fixtures/suppressions.
 	SuppressionErasedTexterSmsDestination = "+14155559200"
 	// SuppressionErasedTexterSmsID is from fixtures/suppressions.
@@ -16371,6 +16445,10 @@ const (
 	UnsubscribeErasedReturnOptedOutDestination = "opted-out-erin@erasedreturn.test"
 	// UnsubscribeErasedReturnOptedOutID is from fixtures/unsubscribes.
 	UnsubscribeErasedReturnOptedOutID = 1080022
+	// UnsubscribeErasedReturnerExportHashedDestination is from fixtures/unsubscribes.
+	UnsubscribeErasedReturnerExportHashedDestination = "7d199f843c0a5decaab31fc69093fa647ea5f01eb7f0d1c6eccfc25b4d2ab095"
+	// UnsubscribeErasedReturnerExportHashedID is from fixtures/unsubscribes.
+	UnsubscribeErasedReturnerExportHashedID = 1080133
 	// UnsubscribeErasedStampedBroadcastsDestination is from fixtures/unsubscribes.
 	UnsubscribeErasedStampedBroadcastsDestination = "erased.stamped@example.com"
 	// UnsubscribeErasedStampedBroadcastsID is from fixtures/unsubscribes.

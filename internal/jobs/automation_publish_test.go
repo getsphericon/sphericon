@@ -75,11 +75,13 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 }
 
 // After Publish with automations:publish, the next Enrollment follows the new version (its
-// Trigger, Steps and Integration); an Enrollment already in flight stays on its version.
+// Trigger, Steps and Integration); an Enrollment already in flight stays on its version. Fixture: Carol's
+// Enrollment in the greeting Automation.
 func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	inFlight := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	inFlight := int64(fixtures.AutomationRunPublishGreetingCarolID)
+	queueStep(t, env, inFlight)
 	editGreeting(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	publisher := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
@@ -95,7 +97,7 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	var through []int64
 	env.RunQueuedSteps(t, stepperOf(env, recordingSenders(fs, &through)))
 
-	assert.ElementsMatch(t, []string{"Hi Alice", "Hi Alice", "Hijacked"}, subjectsOf(fs), "Alice finishes the old version, Bob gets the new one")
+	assert.ElementsMatch(t, []string{"Hi Carol", "Hi Carol", "Hijacked"}, subjectsOf(fs), "Carol, in flight, finishes the old version, Bob gets the new one")
 	assert.ElementsMatch(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
 	stayed, err := env.Unscoped.AutomationRun.Get(ctx, inFlight)
 	require.NoError(t, err)

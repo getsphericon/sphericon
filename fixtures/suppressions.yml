@@ -481,3 +481,29 @@
   workspace_id: 1080020
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+# Erased: the refusals an Erasure kept by the hash of a number that came back with a new Contact (internal/jobs sms_erasure_test.go): the hashed
+# Suppressions of both numbers, and the Suppression of the first number again under the number, which the lifting test removes.
+- id: 1080130 # fixture: SuppressionErasedReturnerLiftHashed
+  channel: sms
+  # sha256 of +14155559250
+  destination: 1a7caf0670f090697d08d61798ea83b1bc9814cf9f5f9190fddddb6757801983
+  reason: manual
+  workspace_id: 904200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1080131 # fixture: SuppressionErasedReturnerLiftAgain
+  channel: sms
+  destination: '+14155559250'
+  reason: manual
+  contact_id: 1080130
+  workspace_id: 904200
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1080132 # fixture: SuppressionErasedReturnerExportHashed
+  channel: sms
+  # sha256 of +14155559251
+  destination: 7d199f843c0a5decaab31fc69093fa647ea5f01eb7f0d1c6eccfc25b4d2ab095
+  reason: manual
+  workspace_id: 904200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
