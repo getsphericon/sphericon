@@ -306,7 +306,7 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 func checkUntil(u automationstep.Until) error {
 	switch u := u.(type) {
 	case automationstep.TimeOfDay:
-		_, err := u.Calendar()
+		_, err := validation.NewTimeOfDay(u.LocalTime, u.Weekdays)
 		return err
 	case automationstep.OnDate:
 		return dateProblem(u.Date)
@@ -318,11 +318,11 @@ func checkUntil(u automationstep.Until) error {
 
 // dateProblem is why the date a date Trigger or a Wait until names cannot be stored (ADR 0126), by
 // the rules that need no catalogue: its schedule out of the calendar's bounds
-// (localcalendar.NewSchedule, a bound of the contract in the kernel's form), a field of no known
+// (validation.NewSchedule, a bound of the contract in the kernel's form), a field of no known
 // kind or a Custom field without a key, and `once` on the birthday, which is always past (decision
 // 5 of #1613). Nil when it can.
 func dateProblem(d datetrigger.Date) error {
-	if _, err := d.Schedule(); err != nil {
+	if _, err := validation.NewSchedule(d.Recurrence, d.OffsetDays, d.LocalTime); err != nil {
 		return err
 	}
 	switch d.Field.Kind {
