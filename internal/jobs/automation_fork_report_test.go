@@ -13,9 +13,6 @@ import (
 // The report gives each path of a fork the Enrollments that took it and how many of them reached
 // the goal (ADR 0124).
 
-// forkGoal is the action of the goal Event of the Automation of these tests.
-const forkGoal = "fork.goal"
-
 // pathFigures is the Automation's report of its forks' paths, read through /api.
 func pathFigures(t *testing.T, env *testhelper.TestEnv, automationID int64) []externalapi.AutomationPathFigures {
 	t.Helper()
