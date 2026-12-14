@@ -135,3 +135,27 @@ func TestTestSendOfATokenNeverGoesFromTheSystemSender(t *testing.T) {
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Empty(t, env.SystemMail.Messages())
 }
+
+// The rendering for show is the mail a Test send of the same content sends, apart from the subject
+// prefix: the Preview asks for it without sending (ADR 0256).
+func TestRenderForShowIsWhatATestSendSendsAndSendsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*outboundmessages.Module](env)
+	content := outboundmessages.EmailContent{Subject: "Hi", Body: "<p>Hello <a href=\"https://dest.test/a\">there</a></p>"}
+	s := env.DB.Scoped(fixtures.AcmeID)
+
+	shown, err := m.RenderForShow(t.Context(), s, content, fixtures.OwnerJaneEmail)
+	require.NoError(t, err)
+	_, err = m.SendTest(t.Context(), s, outboundmessages.TestRequest{To: fixtures.OwnerJaneEmail, Content: content})
+	require.NoError(t, err)
+
+	sent := env.CustomerMail.Messages()
+	require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(sent))
+	assert.Equal(t, "Hi", shown.Subject)
+	assert.Contains(t, shown.ListUnsubscribeURL, "/e/u/")
+	assert.Contains(t, shown.HTML, "/e/o/", "the pixel")
+	assert.Contains(t, shown.HTML, "nsubscribe", "the footer")
+	assert.Equal(t, sent[0].HTML, shown.HTML)
+	assert.Equal(t, sent[0].Text, shown.Text)
+	assert.Equal(t, sent[0].ListUnsubscribeURL, shown.ListUnsubscribeURL)
+}

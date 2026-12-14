@@ -134,7 +134,7 @@ func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, *en
 func (emailChannel) tracks(req Request) bool { return req.Track }
 
 func (c emailChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
-	return c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked)
+	return c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked, false)
 }
 
 // emailContentOf is content as email's: a Request whose content is another Channel's never
@@ -151,7 +151,11 @@ func emailContentOf(content Content) (EmailContent, error) {
 // unsubscribe footer and the one-click header, and the open/click tracking when tracked. A
 // contentError is deterministic for this message, so the caller records it as Failed; any other
 // error is not the message's and is returned to be retried. From and To are the adapter's.
-func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (messaging.EmailMessage, error) {
+//
+// forShow is a rendering for show (ADR 0256): the marketing message a Test send or a Preview shows,
+// which has no Outbound message, no Contact and no recipient row, so its unsubscribe link, its
+// wrapped links and its pixel are inert tokens that name only the Workspace. It is always tracked.
+func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked, forShow bool) (messaging.EmailMessage, error) {
 	switch req.Kind() {
 	case outboundmessage.KindConfirmation:
 		// A confirmation email is its own frame around the Workspace's text, never a template.
@@ -183,8 +187,13 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 	var unsubscribeURL string
 	if marketing {
 		// The link names this message, so the unsubscribe Event is about it.
-		unsub := linktarget.UnsubscribeOf(channels.Email, req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID)
-		if unsubscribeURL, err = tr.UnsubscribeURL(unsub); err != nil {
+		if forShow {
+			unsubscribeURL, err = tr.InertUnsubscribeURL(ws.ID)
+		} else {
+			unsub := linktarget.UnsubscribeOf(channels.Email, req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID)
+			unsubscribeURL, err = tr.UnsubscribeURL(unsub)
+		}
+		if err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("unsubscribe url: %w", err)}
 		}
 	}
@@ -222,7 +231,12 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 		// Click/open tracking is layered on after rendering so re-parsing the HTML cannot mangle
 		// the pixel or links. The author's unsubscribe link is the Preference page's own: it is
 		// no click to count.
-		html, err := tr.Instrument(out.HTML, messagetoken.Message{WorkspaceID: ws.ID, ID: messageID}, unsubscribeURL)
+		var html string
+		if forShow {
+			html, err = tr.InertInstrument(out.HTML, ws.ID, unsubscribeURL)
+		} else {
+			html, err = tr.Instrument(out.HTML, messagetoken.Message{WorkspaceID: ws.ID, ID: messageID}, unsubscribeURL)
+		}
 		if err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("tracking rewrite: %w", err)}
 		}

@@ -560,7 +560,7 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
 	require.Equal(t, []string{suppressd}, testhelper.MailRecipients(msgs))
-	assert.Empty(t, msgs[0].ListUnsubscribeURL, "a preview carries no unsubscribe header")
+	assert.Contains(t, msgs[0].ListUnsubscribeURL, "/e/u/", "a Test send carries the one-click header of a send (ADR 0256)")
 	after := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 	assert.ElementsMatch(t, before, after, "a test send records no Outbound message")
 	sent := sentEvents(t, env, 0)
