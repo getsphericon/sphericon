@@ -1,4 +1,4 @@
-package emailblocks_test
+package emaildocument_test
 
 import (
 	"encoding/json"
@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emaildocument"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 // used is what a document holds: its block types, inline content types and styles.
@@ -73,7 +73,7 @@ func TestTheGoldenDocumentHoldsEveryTypeOfTheSchema(t *testing.T) {
 	var u used
 	u.addBlocks(blocks)
 	var schema jsonschema.Schema
-	require.NoError(t, json.Unmarshal(emailblocks.AgentSchema().Document, &schema))
+	require.NoError(t, json.Unmarshal(emaildocument.AgentSchema().Document, &schema))
 
 	blockTypes, inlineTypes := typesOf(t, &schema, "block"), typesOf(t, &schema, "inline")
 	styleNames := slices.Collect(maps.Keys(schema.Defs["styles"].Properties))
@@ -87,7 +87,7 @@ func TestTheGoldenDocumentHoldsEveryTypeOfTheSchema(t *testing.T) {
 func TestTheGoldenDocumentPassesTheCheck(t *testing.T) {
 	doc := readGolden(t)
 
-	err := emailblocks.Check(doc, style)
+	err := emaildocument.Check(doc, style)
 
 	require.NoError(t, err)
 }
@@ -96,7 +96,7 @@ func TestTheGoldenDocumentPassesTheCheck(t *testing.T) {
 // of the message.
 func TestThePreviewTextIsTheBodysPreheader(t *testing.T) {
 	doc := readGolden(t)
-	body, err := emailblocks.Render(doc, style, "Our spring sale starts today")
+	body, err := emaildocument.Render(doc, style, "Our spring sale starts today")
 	require.NoError(t, err)
 
 	report := emailrender.Lint(emailrender.Message{Subject: "Spring", Body: body})
@@ -109,7 +109,7 @@ func TestThePreviewTextIsTheBodysPreheader(t *testing.T) {
 }
 
 func TestABodyWithoutPreviewTextHasNoHiddenElement(t *testing.T) {
-	body, err := emailblocks.Render([]byte(`[{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}]`), style, "")
+	body, err := emaildocument.Render([]byte(`[{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}]`), style, "")
 	require.NoError(t, err)
 
 	assert.NotContains(t, body, "display:none")

@@ -1,4 +1,4 @@
-package emailblocks
+package emaildocument
 
 import (
 	"bytes"
@@ -7,8 +7,8 @@ import (
 	"html"
 	"strings"
 
-	// easement:disable-next-line dependency -- leaves with #2662 (ADR 0253)
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 )
 
 // The layout of the email, in pixels.
@@ -61,7 +61,7 @@ type inline struct {
 // a URL attribute would percent-encode them ({{ cta_url }} becomes %7b%7b%20cta_url%20%7d%7d) and
 // replace a tel: address with #ZgotmplZ. Every value written is either checked by Check against the
 // schema (colors, fonts, numbers, names) or escaped here.
-func Render(doc []byte, style Style, previewText string) (string, error) {
+func Render(doc []byte, style emailblocks.Style, previewText string) (string, error) {
 	if err := Check(doc, style); err != nil {
 		return "", err
 	}
@@ -113,7 +113,7 @@ func preheader(text string) string {
 }
 
 type renderer struct {
-	style Style
+	style emailblocks.Style
 }
 
 func isList(t string) bool { return t == blockBullet || t == blockNumbered }
