@@ -11,7 +11,7 @@ import {
   siteEmailBroadcastsTestSendMutation,
   siteUserGetMeOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { TestSendEmailBroadcastResult } from '../../../generated/site/types.gen.ts'
+import type { TestSendSender } from '../../../generated/site/types.gen.ts'
 import { zSiteTestSendEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
@@ -43,11 +43,9 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
   async function send(value: EmailTestSendValues) {
     await mutation.mutateAsync({ path, body: value })
   }
-  function sentFrom({ from, sender }: Pick<TestSendEmailBroadcastResult, 'from' | 'sender'>) {
-    if (sender === 'system') {
-      return t(($) => $.broadcasts.testSendFromSystem, { from })
-    }
-    return t(($) => $.broadcasts.testSendFrom, { from })
+  const sentFrom: Record<TestSendSender, (from: string) => string> = {
+    system: (from) => t(($) => $.broadcasts.testSendFromSystem, { from }),
+    integration: (from) => t(($) => $.broadcasts.testSendFrom, { from }),
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
@@ -64,7 +62,7 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
           <Text size="sm" c="dimmed">
             {mutation.data.captured
               ? t(($) => $.broadcasts.testSendCaptured)
-              : sentFrom(mutation.data)}
+              : sentFrom[mutation.data.sender](mutation.data.from)}
           </Text>
         )}
       </Stack>
