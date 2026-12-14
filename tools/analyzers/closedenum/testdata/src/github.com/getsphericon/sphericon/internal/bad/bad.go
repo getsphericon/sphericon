@@ -1,6 +1,7 @@
 package bad
 
 import (
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/medium"
 )
@@ -82,4 +83,13 @@ func comparedPredicate(c channels.Channel, enabled bool) bool {
 		return true
 	}
 	return false
+}
+
+func deliveryWithDefault(s outboundmessage.DeliveryState) string {
+	switch s {
+	case outboundmessage.DeliveryStateSent:
+		return "sent"
+	default: // want `rule 19: the switch on outboundmessage.DeliveryState has a default clause`
+		return "other"
+	}
 }

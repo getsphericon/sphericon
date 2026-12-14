@@ -1096,7 +1096,10 @@ func replayResult(msg *ent.OutboundMessage) Result {
 		r.Outcome = Sent
 	case outboundmessage.DeliveryStateSkipped:
 		r.Outcome, r.SkippedReason = Skipped, lo.FromPtr(msg.SkippedReason)
-	default:
+	case outboundmessage.DeliveryStateFailed:
+		r.Outcome, r.Failure = Failed, lo.FromPtr(msg.Failure)
+	case outboundmessage.DeliveryStatePending:
+		// A claim not settled has no outcome to replay; it reads as a failure as before.
 		r.Outcome, r.Failure = Failed, lo.FromPtr(msg.Failure)
 	}
 	return r

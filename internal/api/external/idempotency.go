@@ -9,6 +9,7 @@ import (
 	"maps"
 	"net/http"
 	"strings"
+	"sync/atomic"
 
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
@@ -38,7 +39,7 @@ var keptHeaders = []string{"Content-Type", "Location", "ETag"}
 // authenticated once: the server finds the answer in the context), so a request that fails there is
 // answered as the server answers it and holds no key.
 //
-// An answer of the server's own failure (5xx) or of the rate limit (429) is not kept: the key is
+// An answer of the server's own failure (5xx), of the rate limit (429) or of a Hold is not kept: the key is
 // freed, and the client's retry runs the request again.
 type Idempotency struct {
 	Server   *externalapi.Server
@@ -98,11 +99,14 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	}
 	req := idempotencykeys.Request{TokenID: auth.GetTokenAuth(ctx).TokenID, Key: key, Hash: RequestHash(op, r, body)}
 	outcome, err := i.Keys.Run(ctx, auth.TokenScoped(ctx), req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
+		var freed atomic.Bool
+		ctx = context.WithValue(ctx, freeKeyContext{}, &freed)
 		var written bytes.Buffer
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 		ww.Tee(&written)
 		next.ServeHTTP(ww, r.WithContext(ctx))
-		return answerOf(ww, written.Bytes())
+		answer, keep := answerOf(ww, written.Bytes())
+		return answer, keep && !freed.Load()
 	})
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
@@ -110,6 +114,16 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	}
 	if outcome.Replayed {
 		replay(w, outcome.Answer)
+	}
+}
+
+type freeKeyContext struct{}
+
+// freeKey tells the Idempotency middleware, when the request runs under a key, that its answer is
+// not to be kept: a handler calls it for an answer a retry may change (a Hold, ADR 0245).
+func freeKey(ctx context.Context) {
+	if freed, ok := ctx.Value(freeKeyContext{}).(*atomic.Bool); ok {
+		freed.Store(true)
 	}
 }
 

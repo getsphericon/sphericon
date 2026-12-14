@@ -1187,6 +1187,16 @@ func init() {
 	idempotencykeyDescRequestHash := idempotencykeyFields[3].Descriptor()
 	// idempotencykey.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
 	idempotencykey.RequestHashValidator = idempotencykeyDescRequestHash.Validators[0].(func(string) error)
+	// idempotencykeyDescGeneration is the schema descriptor for generation field.
+	idempotencykeyDescGeneration := idempotencykeyFields[4].Descriptor()
+	// idempotencykey.DefaultGeneration holds the default value on creation for the generation field.
+	idempotencykey.DefaultGeneration = idempotencykeyDescGeneration.Default.(int)
+	// idempotencykey.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	idempotencykey.GenerationValidator = idempotencykeyDescGeneration.Validators[0].(func(int) error)
+	// idempotencykeyDescLeasedAt is the schema descriptor for leased_at field.
+	idempotencykeyDescLeasedAt := idempotencykeyFields[5].Descriptor()
+	// idempotencykey.DefaultLeasedAt holds the default value on creation for the leased_at field.
+	idempotencykey.DefaultLeasedAt = idempotencykeyDescLeasedAt.Default.(func() time.Time)
 	identitysecretMixin := schema.IdentitySecret{}.Mixin()
 	identitysecretMixinFields0 := identitysecretMixin[0].Fields()
 	_ = identitysecretMixinFields0

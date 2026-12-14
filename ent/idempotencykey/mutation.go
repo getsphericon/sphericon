@@ -20,6 +20,9 @@ type Mutation struct {
 	updated_at         *time.Time
 	key                *string
 	request_hash       *string
+	generation         *int
+	addgeneration      *int
+	leased_at          *time.Time
 	completed_at       *time.Time
 	response_status    *int
 	addresponse_status *int
@@ -159,6 +162,64 @@ func (m *Mutation) RequestHash() (r string, exists bool) {
 // ResetRequestHash resets all changes to the "request_hash" field.
 func (m *Mutation) ResetRequestHash() {
 	m.request_hash = nil
+}
+
+// SetGeneration sets the "generation" field.
+func (m *Mutation) SetGeneration(i int) {
+	m.generation = &i
+	m.addgeneration = nil
+}
+
+// Generation returns the value of the "generation" field in the mutation.
+func (m *Mutation) Generation() (r int, exists bool) {
+	v := m.generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddGeneration adds i to the "generation" field.
+func (m *Mutation) AddGeneration(i int) {
+	if m.addgeneration != nil {
+		*m.addgeneration += i
+	} else {
+		m.addgeneration = &i
+	}
+}
+
+// AddedGeneration returns the value that was added to the "generation" field in this mutation.
+func (m *Mutation) AddedGeneration() (r int, exists bool) {
+	v := m.addgeneration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGeneration resets all changes to the "generation" field.
+func (m *Mutation) ResetGeneration() {
+	m.generation = nil
+	m.addgeneration = nil
+}
+
+// SetLeasedAt sets the "leased_at" field.
+func (m *Mutation) SetLeasedAt(t time.Time) {
+	m.leased_at = &t
+}
+
+// LeasedAt returns the value of the "leased_at" field in the mutation.
+func (m *Mutation) LeasedAt() (r time.Time, exists bool) {
+	v := m.leased_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLeasedAt resets all changes to the "leased_at" field.
+func (m *Mutation) ResetLeasedAt() {
+	m.leased_at = nil
 }
 
 // SetCompletedAt sets the "completed_at" field.
@@ -398,7 +459,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -416,6 +477,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.request_hash != nil {
 		fields = append(fields, FieldRequestHash)
+	}
+	if m.generation != nil {
+		fields = append(fields, FieldGeneration)
+	}
+	if m.leased_at != nil {
+		fields = append(fields, FieldLeasedAt)
 	}
 	if m.completed_at != nil {
 		fields = append(fields, FieldCompletedAt)
@@ -449,6 +516,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Key()
 	case FieldRequestHash:
 		return m.RequestHash()
+	case FieldGeneration:
+		return m.Generation()
+	case FieldLeasedAt:
+		return m.LeasedAt()
 	case FieldCompletedAt:
 		return m.CompletedAt()
 	case FieldResponseStatus:
@@ -515,6 +586,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRequestHash(v)
 		return nil
+	case FieldGeneration:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGeneration(v)
+		return nil
+	case FieldLeasedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeasedAt(v)
+		return nil
 	case FieldCompletedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -551,6 +636,9 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.addgeneration != nil {
+		fields = append(fields, FieldGeneration)
+	}
 	if m.addresponse_status != nil {
 		fields = append(fields, FieldResponseStatus)
 	}
@@ -562,6 +650,8 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldGeneration:
+		return m.AddedGeneration()
 	case FieldResponseStatus:
 		return m.AddedResponseStatus()
 	}
@@ -573,6 +663,13 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldGeneration:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGeneration(v)
+		return nil
 	case FieldResponseStatus:
 		v, ok := value.(int)
 		if !ok {
@@ -651,6 +748,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldRequestHash:
 		m.ResetRequestHash()
+		return nil
+	case FieldGeneration:
+		m.ResetGeneration()
+		return nil
+	case FieldLeasedAt:
+		m.ResetLeasedAt()
 		return nil
 	case FieldCompletedAt:
 		m.ResetCompletedAt()

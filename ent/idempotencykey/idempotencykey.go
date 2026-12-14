@@ -26,6 +26,10 @@ const (
 	FieldKey = "key"
 	// FieldRequestHash holds the string denoting the request_hash field in the database.
 	FieldRequestHash = "request_hash"
+	// FieldGeneration holds the string denoting the generation field in the database.
+	FieldGeneration = "generation"
+	// FieldLeasedAt holds the string denoting the leased_at field in the database.
+	FieldLeasedAt = "leased_at"
 	// FieldCompletedAt holds the string denoting the completed_at field in the database.
 	FieldCompletedAt = "completed_at"
 	// FieldResponseStatus holds the string denoting the response_status field in the database.
@@ -65,6 +69,8 @@ var Columns = []string{
 	FieldAPITokenID,
 	FieldKey,
 	FieldRequestHash,
+	FieldGeneration,
+	FieldLeasedAt,
 	FieldCompletedAt,
 	FieldResponseStatus,
 	FieldResponseHeaders,
@@ -92,6 +98,12 @@ var (
 	KeyValidator func(string) error
 	// RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
 	RequestHashValidator func(string) error
+	// DefaultGeneration holds the default value on creation for the "generation" field.
+	DefaultGeneration int
+	// GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	GenerationValidator func(int) error
+	// DefaultLeasedAt holds the default value on creation for the "leased_at" field.
+	DefaultLeasedAt func() time.Time
 )
 
 // OrderOption defines the ordering options for the IdempotencyKey queries.
@@ -130,6 +142,16 @@ func ByKey(opts ...sql.OrderTermOption) OrderOption {
 // ByRequestHash orders the results by the request_hash field.
 func ByRequestHash(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequestHash, opts...).ToFunc()
+}
+
+// ByGeneration orders the results by the generation field.
+func ByGeneration(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGeneration, opts...).ToFunc()
+}
+
+// ByLeasedAt orders the results by the leased_at field.
+func ByLeasedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLeasedAt, opts...).ToFunc()
 }
 
 // ByCompletedAt orders the results by the completed_at field.
