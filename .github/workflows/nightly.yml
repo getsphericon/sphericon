@@ -398,7 +398,7 @@ jobs:
           failed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
             --jq '.jobs[] | select(.name != "report")
               | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | "- " + .name')
-          existing=$(gh issue list -R "$REPO" --state open --label needs-triage --search "\"$TITLE\" in:title" \
+          existing=$(gh issue list -R "$REPO" --state open --search "\"$TITLE\" in:title" \
             --json number,title --jq "[.[] | select(.title == \"$TITLE\")] | .[0].number // empty")
 
           if [ -n "$failed" ]; then
