@@ -296,7 +296,10 @@ the confirmation.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
   title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
   holds search and filters at the left and the table's actions at the right: it is
-  the grid's own toolbar. The grid's footer shows the range and total, and its pagination.
+  the grid's own toolbar. The grid's footer shows the range and total, and its pagination. The
+  total stays there, the grid's default, and not next to the title in parentheses, where
+  Cloudscape puts it ([Table](https://cloudscape.design/components/table/?tabId=usage), item
+  counter): `DataGrid.RowCount` renders only inside the grid (ADR 0252).
 - A list the contract pages by cursor is a `CursorTable`, which has no pagination: Load more beneath
   the rows loads the next page below them, spins while it loads, and shows a failed page's alert
   above the button, which tries it again. The rows already shown stay.
