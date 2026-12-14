@@ -41,8 +41,14 @@ func newReleases(t *testing.T, tag string) (r *releases, url string) {
 
 func releaseEnv(t *testing.T, version, url string, edit ...func(*config.Config)) (*testhelper.TestEnv, *time.Time) {
 	t.Helper()
+	return releaseEnvWith(t, version, url, nil, edit...)
+}
+
+// releaseEnvWith is releaseEnv over harness options too.
+func releaseEnvWith(t *testing.T, version, url string, opts []testhelper.Option, edit ...func(*config.Config)) (*testhelper.TestEnv, *time.Time) {
+	t.Helper()
 	now := time.Date(2026, 6, 1, 8, 0, 0, 0, time.UTC)
-	env := testhelper.Setup(t,
+	env := testhelper.Setup(t, append([]testhelper.Option{
 		testhelper.WithRunningVersion(version),
 		testhelper.WithClock(func() time.Time { return now }),
 		testhelper.WithConfig(func(c *config.Config) {
@@ -52,7 +58,8 @@ func releaseEnv(t *testing.T, version, url string, edit ...func(*config.Config))
 			for _, e := range edit {
 				e(c)
 			}
-		}))
+		}),
+	}, opts...)...)
 	return env, &now
 }
 
@@ -158,11 +165,9 @@ func TestReleaseCheckRunsWithTelemetryOff(t *testing.T) {
 
 func TestAReleaseThatIsNoLongerNewerIsNotShownAfterAnUpgrade(t *testing.T) {
 	_, url := newReleases(t, "v0.2.0")
-	env, _ := releaseEnv(t, "0.2.0", url)
-	// test writes: the Instance's single row (every test reads it) is the state the check left before the
-	// upgrade: a stored release of 0.2.0, which an Instance running 0.2.0 no longer shows
-	env.DB.InstanceState.UpdateOneID(1).SetLatestRelease("0.2.0").ExecX(t.Context())
-	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
+	// the stored release 0.2.0 is what the check left before the upgrade
+	env, _ := releaseEnvWith(t, "0.2.0", url, []testhelper.Option{testhelper.WithStoredRelease("0.2.0")})
+	// test writes: the check on an Instance already running the stored release is the operation under test: it keeps the stored release, and the banner read hides it
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
 	row, err := env.DB.InstanceState.Get(t.Context(), 1)

@@ -206,3 +206,10 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
   last_seen_at: '{{daysAgo 1}}'
+# SqTrackerApart: the tracker's Visitor of the anonymousId the recorded Segment messages carry.
+- id: 1090010 # fixture: VisitorSqTrackerApartTracker
+  visitor_id: 0f6c2a9e-3b51-4d08-a7c4-e5b19d8f3c70
+  workspace_id: 1090010
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

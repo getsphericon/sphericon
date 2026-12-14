@@ -137,8 +137,7 @@ func TestSigninGitHubADeniedConsentLandsOnLoginWithAnError(t *testing.T) {
 }
 
 func TestSigninGitHubANewPersonGetsAnAccountOnASelfHostedInstanceWhoseSignUpIsOpen(t *testing.T) {
-	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	setSignUpSwitch(t, env, true)
+	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 
 	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), octo)
 

@@ -54,8 +54,7 @@ func TestAClosedInstanceRefusesAJoinDomainAddressWhileDomainJoinIsOff(t *testing
 }
 
 func TestAnOpenInstanceStillCreatesAProviderUserOutsideEveryJoinDomain(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	setSignUpSwitch(t, env, true)
+	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
@@ -75,8 +74,7 @@ func TestAClosedInstanceStillSignsInAndLinksExistingUsers(t *testing.T) {
 }
 
 func TestAPendingSignUpCompletedAfterTheSwitchClosedIsRefusedUnlessAJoinDomainAdmitsIt(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	setSignUpSwitch(t, env, true)
+	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 	b := env.NewRedirectBrowser(t)
 	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
 	setSignUpSwitch(t, env, false)
@@ -89,8 +87,7 @@ func TestAPendingSignUpCompletedAfterTheSwitchClosedIsRefusedUnlessAJoinDomainAd
 }
 
 func TestAPendingSignUpOfAJoinDomainAddressCompletesOnAClosedInstance(t *testing.T) {
-	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	setSignUpSwitch(t, env, true)
+	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 	enableAcmeJoin(t, env)
 	b := env.NewRedirectBrowser(t)
 	token := pendingToken(t, signInGitHubHolding(t, fake, b, colleague))

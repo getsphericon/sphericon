@@ -1532,3 +1532,11 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqWithdraw: its Owner.
+- id: 1090000 # fixture: SqWithdrawOwnerMembership
+  source: creator
+  user_id: 1090000
+  workspace_id: 1090000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

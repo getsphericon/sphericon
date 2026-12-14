@@ -29,11 +29,11 @@ import (
 const readerLink = "https://dest.test/a"
 
 // recordTracking records an Engagement tracking observation of an address of the Workspace through
-// /api, as the customer does.
+// /api, as the customer does: a refusal or grant that arrives after a message went out.
 func recordTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string, state externalapi.EngagementTrackingState) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
-	// test writes: the recorded observation is the consent whose effect on the messages the test asserts
+	// test writes: the observation recorded after the send is the operation under test: its effect on the message already sent
 	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address, State: state,
 	}, externalapi.EngagementTrackingCreateParams{})
@@ -43,11 +43,17 @@ func recordTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ad
 // setGlobexDefault sets Globex's Engagement tracking default through /site, as its Owner does.
 func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.EngagementTrackingDecision) {
 	t.Helper()
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	setDefaultOf(t, env, globexShop, d)
+}
+
+// setDefaultOf sets the shop's Engagement tracking default through /site, as its Owner does.
+func setDefaultOf(t *testing.T, env *testhelper.TestEnv, shop consentShop, d siteapi.EngagementTrackingDecision) {
+	t.Helper()
+	owner := env.SiteActor(t, shop.owner)
 	// test writes: changing the Workspace default is the operation whose effect on the messages the test asserts
-	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
+	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: d,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](shop.workspace)})
 	require.NoError(t, err)
 }
 
@@ -67,6 +73,9 @@ var (
 	deniedShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentDeniedReaderLinkID, fixtures.SqConsentDeniedID, fixtures.ContactSqConsentDeniedReaderEmail}
 	// dontTrackShop's default is dont_track and its reader has no consent recorded.
 	dontTrackShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentDontTrackReaderLinkID, fixtures.SqConsentDontTrackID, fixtures.ContactSqConsentDontTrackReaderEmail}
+	// withdrawShop's default is track and its reader granted its consent; its usage email went to
+	// another Destination (fixtures.OutboundMessageSqWithdrawUsageID).
+	withdrawShop = consentShop{fixtures.SqWithdrawOwnerEmail, fixtures.BroadcastSqWithdrawReaderLinkID, fixtures.SqWithdrawID, fixtures.ContactSqWithdrawReaderEmail}
 	// grantedShop's default is dont_track and its reader granted its consent.
 	grantedShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentGrantedReaderLinkID, fixtures.SqConsentGrantedID, fixtures.ContactSqConsentGrantedReaderEmail}
 )

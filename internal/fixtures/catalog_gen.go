@@ -4171,6 +4171,18 @@ const (
 	BroadcastSqListsTelegramID = 974042
 	// BroadcastSqListsTelegramName is from fixtures/broadcasts.
 	BroadcastSqListsTelegramName = "Sq telegram"
+	// BroadcastSqWithdrawReaderLinkID is from fixtures/broadcasts.
+	BroadcastSqWithdrawReaderLinkID = 1090000
+	// BroadcastSqWithdrawReaderLinkName is from fixtures/broadcasts.
+	BroadcastSqWithdrawReaderLinkName = "Globex reader link"
+	// BroadcastSqWithdrawReaderLinkSubject is from fixtures/broadcasts.
+	BroadcastSqWithdrawReaderLinkSubject = "Globex reader link"
+	// BroadcastSqWithdrawUsageID is from fixtures/broadcasts.
+	BroadcastSqWithdrawUsageID = 1090001
+	// BroadcastSqWithdrawUsageName is from fixtures/broadcasts.
+	BroadcastSqWithdrawUsageName = "Withdraw news"
+	// BroadcastSqWithdrawUsageSubject is from fixtures/broadcasts.
+	BroadcastSqWithdrawUsageSubject = "Withdraw news"
 	// BroadcastTelegramAtLimitDraftID is from fixtures/broadcasts.
 	BroadcastTelegramAtLimitDraftID = 1000600
 	// BroadcastTelegramAtLimitDraftName is from fixtures/broadcasts.
@@ -6363,6 +6375,14 @@ const (
 	ContactSqShopfrontYenAliceEmail = "alice@example.com"
 	// ContactSqShopfrontYenAliceID is from fixtures/contacts.
 	ContactSqShopfrontYenAliceID = 974000
+	// ContactSqTrackerApartPersonEmail is from fixtures/contacts.
+	ContactSqTrackerApartPersonEmail = "person@sqtrackerapart.test"
+	// ContactSqTrackerApartPersonID is from fixtures/contacts.
+	ContactSqTrackerApartPersonID = 1090010
+	// ContactSqWithdrawReaderEmail is from fixtures/contacts.
+	ContactSqWithdrawReaderEmail = "reader@sqwithdraw.test"
+	// ContactSqWithdrawReaderID is from fixtures/contacts.
+	ContactSqWithdrawReaderID = 1090000
 	// ContactStarkAliasedEmail is from fixtures/contacts.
 	ContactStarkAliasedEmail = "keeps.alias@stark.test"
 	// ContactStarkAliasedID is from fixtures/contacts.
@@ -7895,6 +7915,8 @@ const (
 	EventSourceGlobexSegmentID = 1
 	// EventSourceSqExportSourceRudderStackID is from fixtures/event_sources.
 	EventSourceSqExportSourceRudderStackID = 974020
+	// EventSourceSqTrackerApartSegmentID is from fixtures/event_sources.
+	EventSourceSqTrackerApartSegmentID = 1090010
 	// EventSourceStarkRudderStackID is from fixtures/event_sources.
 	EventSourceStarkRudderStackID = 3
 	// EventSourceStarkSegmentID is from fixtures/event_sources.
@@ -7913,6 +7935,12 @@ const (
 	EventSqExportSourceTrackerViewedID = 974020
 	// EventSqExportSourceTrackerViewedVisitorID is from fixtures/events.
 	EventSqExportSourceTrackerViewedVisitorID = "same-anonymous-id"
+	// EventSqTrackerApartTrackerViewedAction is from fixtures/events.
+	EventSqTrackerApartTrackerViewedAction = "Tracker Viewed"
+	// EventSqTrackerApartTrackerViewedID is from fixtures/events.
+	EventSqTrackerApartTrackerViewedID = 1090010
+	// EventSqTrackerApartTrackerViewedVisitorID is from fixtures/events.
+	EventSqTrackerApartTrackerViewedVisitorID = "0f6c2a9e-3b51-4d08-a7c4-e5b19d8f3c70"
 	// EventTaggedGoneTagAction is from fixtures/events.
 	EventTaggedGoneTagAction = "contact.tagged"
 	// EventTaggedGoneTagEmail is from fixtures/events.
@@ -12341,6 +12369,10 @@ const (
 	OutboundMessageSqLinkIdWithdrawnDestination = "reader@sqlinkid.test"
 	// OutboundMessageSqLinkIdWithdrawnID is from fixtures/outbound_messages.
 	OutboundMessageSqLinkIdWithdrawnID = 1060022
+	// OutboundMessageSqWithdrawUsageDestination is from fixtures/outbound_messages.
+	OutboundMessageSqWithdrawUsageDestination = "usage@sqwithdraw.test"
+	// OutboundMessageSqWithdrawUsageID is from fixtures/outbound_messages.
+	OutboundMessageSqWithdrawUsageID = 1090000
 	// OutboundMessageStaleClaimDestination is from fixtures/outbound_messages.
 	OutboundMessageStaleClaimDestination = "lease.demo@codebasics.dev"
 	// OutboundMessageStaleClaimID is from fixtures/outbound_messages.
@@ -13677,6 +13709,10 @@ const (
 	SegmentAllContactsSqIdnID = 1060000
 	// SegmentAllContactsSqIdnName is from fixtures/segments.
 	SegmentAllContactsSqIdnName = "All contacts"
+	// SegmentAllContactsSqWithdrawID is from fixtures/segments.
+	SegmentAllContactsSqWithdrawID = 1090000
+	// SegmentAllContactsSqWithdrawName is from fixtures/segments.
+	SegmentAllContactsSqWithdrawName = "All contacts"
 	// SegmentAllContactsUmbrellaID is from fixtures/segments.
 	SegmentAllContactsUmbrellaID = 60004
 	// SegmentAllContactsUmbrellaName is from fixtures/segments.
@@ -14855,6 +14891,12 @@ const (
 	SqShopfrontYenSamMembershipID = 974001
 	// SqShopfrontYenSheilaMembershipID is from fixtures/memberships.
 	SqShopfrontYenSheilaMembershipID = 974000
+	// SqTrackerApartCollectKey is from fixtures/workspaces.
+	SqTrackerApartCollectKey = "omck_test_sqtrackerapart_collect_key"
+	// SqTrackerApartID is from fixtures/workspaces.
+	SqTrackerApartID = 1090010
+	// SqTrackerApartName is from fixtures/workspaces.
+	SqTrackerApartName = "SqTrackerApart"
 	// SqTwilioCollectKey is from fixtures/workspaces.
 	SqTwilioCollectKey = "omck_test_sqtwilio_collect_key"
 	// SqTwilioID is from fixtures/workspaces.
@@ -14863,6 +14905,22 @@ const (
 	SqTwilioName = "SqTwilio"
 	// SqTwilioOwnerMembershipID is from fixtures/memberships.
 	SqTwilioOwnerMembershipID = 974010
+	// SqWithdrawCollectKey is from fixtures/workspaces.
+	SqWithdrawCollectKey = "omck_test_sqwithdraw_collect_key"
+	// SqWithdrawID is from fixtures/workspaces.
+	SqWithdrawID = 1090000
+	// SqWithdrawName is from fixtures/workspaces.
+	SqWithdrawName = "SqWithdraw"
+	// SqWithdrawOwnerEmail is from fixtures/users.
+	SqWithdrawOwnerEmail = "wanda@sqwithdraw.test"
+	// SqWithdrawOwnerID is from fixtures/users.
+	SqWithdrawOwnerID = 1090000
+	// SqWithdrawOwnerMembershipID is from fixtures/memberships.
+	SqWithdrawOwnerMembershipID = 1090000
+	// SqWithdrawOwnerName is from fixtures/users.
+	SqWithdrawOwnerName = "Wanda"
+	// SqWithdrawOwnerPassword is from fixtures/users.
+	SqWithdrawOwnerPassword = "password"
 	// StaffActivityDestinationEmail is from fixtures/staff_members.
 	StaffActivityDestinationEmail = "olga@initech.test"
 	// StaffActivityDestinationID is from fixtures/staff_members.
@@ -16601,6 +16659,10 @@ const (
 	VisitorSqExportSourceTrackerID = 974020
 	// VisitorSqExportSourceTrackerVisitorID is from fixtures/visitors.
 	VisitorSqExportSourceTrackerVisitorID = "same-anonymous-id"
+	// VisitorSqTrackerApartTrackerID is from fixtures/visitors.
+	VisitorSqTrackerApartTrackerID = 1090010
+	// VisitorSqTrackerApartTrackerVisitorID is from fixtures/visitors.
+	VisitorSqTrackerApartTrackerVisitorID = "0f6c2a9e-3b51-4d08-a7c4-e5b19d8f3c70"
 	// VisitorStarkKnownDeviceID is from fixtures/visitors.
 	VisitorStarkKnownDeviceID = 1010000
 	// VisitorStarkKnownDeviceVisitorID is from fixtures/visitors.

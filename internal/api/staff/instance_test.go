@@ -4,7 +4,6 @@ import (
 	"crypto/ed25519"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -14,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -108,20 +106,14 @@ func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 		err := setTelemetry(t, c, false)
 		require.NoError(t, err)
 	}
-	// Under a lock the console refuses a save, so a value stored before the lock is written beneath it.
-	storedOffUnderLock := func(t *testing.T, h *harness, _ *staffapi.Client) {
-		t.Helper()
-		row, err := h.env.DB.InstanceState.Query().Only(t.Context())
-		require.NoError(t, err)
-		// test writes: the console refuses a save while the environment locks the setting, so a value stored before the lock is written under it to test the lock over that value
-		err = h.env.DB.InstanceState.UpdateOneID(row.ID).SetTelemetryEnabled(false).Exec(t.Context())
-		require.NoError(t, err)
-	}
+	// Under a lock the console refuses a save, so the off is stored before the Instance starts.
+	storedOffBeforeTheLock := []testhelper.Option{testhelper.WithTelemetryStoredOff()}
 	tests := []struct {
 		name       string
 		telemetry  *bool
 		doNotTrack bool
 		stored     func(*testing.T, *harness, *staffapi.Client) // how the setting is stored before the check
+		opts       []testhelper.Option                          // the Instance the check starts from
 		enabled    bool
 		locked     bool
 		lockedBy   staffapi.StaffInstanceTelemetryLock
@@ -129,7 +121,7 @@ func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 		{name: "unset is on", stored: storedOn, enabled: true},
 		{name: "stored off", stored: storedOffByConsole, enabled: false},
 		{name: "stored on", stored: storedOn, enabled: true},
-		{name: "true is on and locked over a stored off", telemetry: &yes, stored: storedOffUnderLock, enabled: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
+		{name: "true is on and locked over a stored off", telemetry: &yes, stored: storedOn, opts: storedOffBeforeTheLock, enabled: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
 		{name: "false is off and locked over a stored on", telemetry: &no, stored: storedOn, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
 		{name: "do not track is off and locked", stored: storedOn, doNotTrack: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
 		{name: "do not track never switches on, even over true", telemetry: &yes, doNotTrack: true, stored: storedOn, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
@@ -137,10 +129,10 @@ func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			h := newHarness(t, testhelper.WithConfig(func(c *config.Config) {
+			h := newHarness(t, append([]testhelper.Option{testhelper.WithConfig(func(c *config.Config) {
 				c.Telemetry = tc.telemetry
 				c.DoNotTrack = tc.doNotTrack
-			}))
+			})}, tc.opts...)...)
 			c := h.console(t)
 			tc.stored(t, h, c)
 
@@ -189,25 +181,8 @@ func TestThePreviewIsTheValidReportAndWorksWithSendingOff(t *testing.T) {
 	assert.JSONEq(t, `"`+row.InstanceID+`"`, string(preview["instanceId"]))
 }
 
-// releases is a GitHub Releases source whose latest release is tag.
-func releases(t *testing.T, tag string) string {
-	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{"tag_name": tag, "assets": []any{}}))
-	}))
-	t.Cleanup(srv.Close)
-	return srv.URL
-}
-
 func TestTheConsoleShowsANewerRelease(t *testing.T) {
-	url := releases(t, "v0.2.0")
-	h := newHarness(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithConfig(func(c *config.Config) {
-		c.GitHubAPIURL = url
-		c.ReleaseCheck = true
-		c.IsDev = false // the Release check never runs in a development or test environment
-	}))
-	// test writes: the Release check stores the newer release the console shows: the Instance's one row is every test's, so no fixture can hold a newer release
-	require.NoError(t, testhelper.Module[*instancestates.Module](h.env).CheckRelease(t.Context()))
+	h := newHarness(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"))
 
 	state := instanceState(t, h.console(t))
 
