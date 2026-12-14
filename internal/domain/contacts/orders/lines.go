@@ -6,9 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"math/big"
 	"strconv"
+	"strings"
 
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -66,13 +67,13 @@ func scalar(v any) bool {
 	return false
 }
 
-// linesDigest is a digest of the normalized lines of an order Event's properties (ADR 0249), or ""
-// when the Event claims none: no list of products. A list is a claim, the empty one included. The
-// lines are LinesOf's, in order, with every number in canonical form, so 1 and 1.0 digest alike.
-func linesDigest(props map[string]any) string {
-	lines := LinesOf(props)
+// linesDigest is a digest of the normalized lines of an order Event (ADR 0249), or "" when the
+// Event claims none: lines is nil, which Parse leaves when the Event sent no list of products. A
+// list is a claim, the empty one included. The lines are in order, with every number in canonical
+// form, so 1 and 1.0 digest alike.
+func linesDigest(lines []Line) (string, error) {
 	if lines == nil {
-		return ""
+		return "", nil
 	}
 	canonical := make([]map[string]string, len(lines))
 	for i, line := range lines {
@@ -83,29 +84,38 @@ func linesDigest(props map[string]any) string {
 	}
 	raw, err := json.Marshal(canonical)
 	if err != nil {
-		return ""
+		return "", fmt.Errorf("digest the lines: %w", err)
 	}
 	sum := sha256.Sum256(raw)
-	return hex.EncodeToString(sum[:])
+	return hex.EncodeToString(sum[:]), nil
 }
 
-// canonicalScalar writes a line value with its type, a number as its exact rational value.
+// canonicalScalar writes a line value with its type, a number in canonical form.
 func canonicalScalar(v any) string {
-	var text string
 	switch v := v.(type) {
 	case string:
 		return "s:" + v
 	case bool:
 		return "b:" + strconv.FormatBool(v)
 	case json.Number:
-		text = v.String()
+		return "n:" + canonicalNumber(v.String())
 	case float64:
-		text = strconv.FormatFloat(v, 'g', -1, 64)
+		return "n:" + canonicalNumber(strconv.FormatFloat(v, 'g', -1, 64))
 	default:
-		text = fmt.Sprint(v)
+		return "n:" + canonicalNumber(fmt.Sprint(v))
 	}
-	if r, ok := new(big.Rat).SetString(text); ok {
-		return "n:" + r.RatString()
+}
+
+// canonicalNumber writes a decimal in money.Canonical's form, which never expands the exponent a
+// request chooses, so 1, 1.0 and 1e0 agree, with its sign kept. A text that is no decimal stays as it is.
+func canonicalNumber(text string) string {
+	unsigned, negative := strings.CutPrefix(text, "-")
+	canonical, err := money.Canonical(json.Number(unsigned))
+	if err != nil {
+		return text
 	}
-	return "n:" + text
+	if negative && canonical != "0" {
+		return "-" + canonical
+	}
+	return canonical
 }

@@ -51,8 +51,8 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	if err != nil {
 		return err
 	}
-	if input.conflict {
-		return events.Reject("order fact conflicts with an accepted financial identity")
+	if input.conflict != "" {
+		return events.Reject(input.conflict)
 	}
 	first := len(input.seen) == 0
 	if ev.DedupID == "" && first {
@@ -69,11 +69,12 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 			ev.OccurredAt = m.now().UTC()
 			at = ev.OccurredAt.Format(time.RFC3339Nano)
 		}
+		linesDigest := lo.EmptyableToPtr(input.boundLinesDigest)
 		var bindings []*ent.OrderFactIdentityScopedCreate
 		for _, key := range input.keys {
 			if !input.seen[key] {
 				bindings = append(bindings, s.OrderFactIdentity().Create().SetIdentityKey(key).SetFingerprint(input.fingerprint).
-					SetCurrency(input.currency).SetOccurrenceTime(at).SetNillableLinesDigest(lo.EmptyableToPtr(input.stored)))
+					SetCurrency(input.currency).SetOccurrenceTime(at).SetNillableLinesDigest(linesDigest))
 			}
 		}
 		if len(bindings) > 0 {

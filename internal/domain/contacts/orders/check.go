@@ -26,16 +26,23 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, ev *events.CollectedE
 	return err
 }
 
+// What an Event that disagrees with an accepted financial identity is refused with.
+const (
+	conflictIdentity = "order fact conflicts with an accepted financial identity"
+	conflictLines    = "order fact conflicts with an accepted financial identity: its lines differ from the accepted fact's"
+)
+
 type financialInput struct {
-	keys        []string
-	eventKey    string
-	fingerprint string
-	lines       string // the digest of the lines the Event claims
-	stored      string // the digest a new binding keeps: the accepted fact's own when there is one
-	currency    string
-	occurred    string
-	seen        map[string]bool
-	conflict    bool
+	keys               []string
+	eventKey           string
+	fingerprint        string
+	claimedLinesDigest string // the digest of the lines the Event claims, empty when it claims none
+	boundLinesDigest   string // the digest a new binding keeps: the accepted fact's own when there is one
+	currency           string
+	occurred           string
+	seen               map[string]bool
+	// conflict is why the Event disagrees with an accepted financial identity, empty when it agrees.
+	conflict string
 }
 
 func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (financialInput, error) {
@@ -85,17 +92,23 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	if !ev.OccurredAt.IsZero() {
 		input.occurred = ev.OccurredAt.UTC().Format(time.RFC3339Nano)
 	}
-	input.lines = linesDigest(ev.Properties)
-	input.stored = input.lines
+	input.claimedLinesDigest, err = linesDigest(p.Lines)
+	if err != nil {
+		return input, err
+	}
+	input.boundLinesDigest = input.claimedLinesDigest
 	input.seen = make(map[string]bool, len(known))
 	for _, binding := range known {
-		if binding.Fingerprint != input.fingerprint || cmp.Or(binding.Currency, fallback) != input.currency ||
-			(input.occurred != "" && input.occurred != binding.OccurrenceTime) ||
-			(input.lines != "" && binding.LinesDigest != "" && input.lines != binding.LinesDigest) {
-			input.conflict = true
+		switch {
+		case binding.Fingerprint != input.fingerprint || cmp.Or(binding.Currency, fallback) != input.currency ||
+			(input.occurred != "" && input.occurred != binding.OccurrenceTime):
+			input.conflict = conflictIdentity
+		// An Event that claims no lines, or an identity that holds none, agrees with any.
+		case input.claimedLinesDigest != "" && binding.LinesDigest != "" && input.claimedLinesDigest != binding.LinesDigest:
+			input.conflict = cmp.Or(input.conflict, conflictLines)
 		}
 		input.occurred = binding.OccurrenceTime
-		input.stored = binding.LinesDigest
+		input.boundLinesDigest = binding.LinesDigest
 		input.seen[binding.IdentityKey] = true
 	}
 	return input, nil
