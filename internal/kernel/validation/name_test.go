@@ -83,9 +83,9 @@ func TestAccountEmailIsStricterThanAStoredAddress(t *testing.T) {
 }
 
 func TestAccountEmailAcceptsAnInternationalizedDomainInItsASCIIForm(t *testing.T) {
-	email, err := validation.AccountEmail(fieldname.Email, "Ada@пример.рф")
+	email, err := validation.AccountEmail(fieldname.Email, "Ada@bücher.de")
 	require.NoError(t, err)
-	assert.Equal(t, emailaddress.Address("ada@xn--e1afmkfd.xn--p1ai"), email)
+	assert.Equal(t, emailaddress.Address("ada@xn--bcher-kva.de"), email)
 }
 
 func TestArgsFillsTheMessageAndKeepsTheSentinel(t *testing.T) {

@@ -14364,7 +14364,7 @@ const (
 	// SendingDomainSqConfirmerID is from fixtures/sending_domains.
 	SendingDomainSqConfirmerID = 974030
 	// SendingDomainSqIdnDomain is from fixtures/sending_domains.
-	SendingDomainSqIdnDomain = "xn--e1afmkfd.xn--p1ai"
+	SendingDomainSqIdnDomain = "xn--bcher-kva.de"
 	// SendingDomainSqIdnID is from fixtures/sending_domains.
 	SendingDomainSqIdnID = 1060000
 	// SendingDomainStrainedDomain is from fixtures/sending_domains.

@@ -24,13 +24,13 @@ func TestExternalEmailLintReadsAFromOnAnInternationalizedDomain(t *testing.T) {
 
 	res, err := c.EmailLintLint(t.Context(), &externalapi.LintEmailInput{
 		Subject: externalapi.NewOptString("Hello"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[]`),
-		FromEmail: externalapi.NewOptEmailAddress("NoReply@пример.рф"),
+		FromEmail: externalapi.NewOptEmailAddress("NoReply@bücher.de"),
 	})
 
 	require.NoError(t, err)
 	found := lo.Map(res.Warnings, func(f externalapi.LintFinding, _ int) [2]string { return [2]string{string(f.Code), f.Detail.Or("")} })
 	assert.Equal(t, [][2]string{{string(externalapi.LintCodeNoReplySender), "noreply@" + domain}}, found)
-	assert.Equal(t, "xn--e1afmkfd.xn--p1ai", domain, "the verified Sending domain, in ASCII")
+	assert.Equal(t, "xn--bcher-kva.de", domain, "the verified Sending domain, in ASCII")
 }
 
 // A From that is no address is refused (400) naming the field, not passed over by the checks.

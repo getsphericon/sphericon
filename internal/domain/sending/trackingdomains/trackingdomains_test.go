@@ -125,7 +125,7 @@ func TestCanonicalHostAcceptsASubdomainOnly(t *testing.T) {
 	for raw, want := range map[string]string{
 		"T.Example.COM.":         "t.example.com",
 		"go.example.co.uk":       "go.example.co.uk",
-		"трек.пример.рф":         "xn--e1akqh.xn--e1afmkfd.xn--p1ai",
+		"fährte.bücher.de":       "xn--fhrte-gra.xn--bcher-kva.de",
 		"t.brightpath.localhost": "t.brightpath.localhost",
 	} {
 		got, ok := trackingdomains.CanonicalHost(raw)

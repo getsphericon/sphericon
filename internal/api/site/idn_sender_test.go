@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	idnDomain      = "пример.рф"
-	idnDomainASCII = "xn--e1afmkfd.xn--p1ai"
+	idnDomain      = "bücher.de"
+	idnDomainASCII = "xn--bcher-kva.de"
 )
 
 // A Broadcast whose From is the Unicode form of a verified Sending domain saves, reviews and sends

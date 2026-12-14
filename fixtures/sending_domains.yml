@@ -1317,9 +1317,9 @@
   workspace_id: 1040002
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 1}}'
-# SqIdn's verified internationalized Sending domain (пример.рф), which its From addresses are typed on.
+# SqIdn's verified internationalized Sending domain (bücher.de), which its From addresses are typed on.
 - id: 1060000 # fixture: SendingDomainSqIdn
-  domain: xn--e1afmkfd.xn--p1ai
+  domain: xn--bcher-kva.de
   dkim_selector: 'sphericon'
   dkim_private_key_encrypted: *sealedDKIMKey
   dkim_public_key: *publicDKIMKey
