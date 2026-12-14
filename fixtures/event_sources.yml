@@ -56,3 +56,11 @@
   workspace_id: 993000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqTrackerApart's Segment Event source (sources/anonymous_test delivers with omes_sqtrackerapt_sq-tracker-apart-secret-0000000000000000).
+- id: 1090010 # fixture: EventSourceSqTrackerApartSegment
+  platform: segment
+  key_prefix: sqtrackerapt
+  key_hash: '{{secretHash "sq-tracker-apart-secret-0000000000000000"}}'
+  workspace_id: 1090010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

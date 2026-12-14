@@ -4046,3 +4046,29 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqWithdraw: a Workspace under the track default whose reader granted tracking, with a sent usage email to another Destination and the draft Broadcast of the reader link
+# through its Test inbox (tracking/default_withdrawal_test).
+- id: 1090000 # fixture: SqWithdraw
+  revision: 1
+  name: SqWithdraw
+  collect_key: omck_test_sqwithdraw_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqTrackerApart: a Workspace with a Segment Event source and the Contact its Identify names, holding the tracker's Visitor of one anonymousId with an Event
+# (sources/anonymous_test).
+- id: 1090010 # fixture: SqTrackerApart
+  revision: 1
+  name: SqTrackerApart
+  collect_key: omck_test_sqtrackerapart_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

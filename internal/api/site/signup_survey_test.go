@@ -169,8 +169,7 @@ func TestAUserWhoAnsweredIsNeverDueAndCannotSubmitAgain(t *testing.T) {
 }
 
 func TestAnInstanceInTheSelfHostedModeNeverAsks(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-	setSignUpSwitch(t, env, true)
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 	newcomer := signUpForSurvey(t, env)
 
 	due := surveyDue(t, newcomer)

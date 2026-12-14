@@ -25,6 +25,12 @@ func globexEmail(t *testing.T, env *testhelper.TestEnv) *siteapi.SiteAnalyticsEm
 	return emailReportOf(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID)
 }
 
+// emailOf is the shop's email report of the last 7 days, as its Owner reads it.
+func emailOf(t *testing.T, env *testhelper.TestEnv, shop consentShop) *siteapi.SiteAnalyticsEmailReport {
+	t.Helper()
+	return emailReportOf(t, env, shop.owner, shop.workspace)
+}
+
 // emailReportOf is the Workspace's email report of the last 7 days, as its Owner reads it.
 func emailReportOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID int64) *siteapi.SiteAnalyticsEmailReport {
 	t.Helper()

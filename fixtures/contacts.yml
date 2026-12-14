@@ -6216,3 +6216,22 @@
   workspace_id: 1070011
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqWithdraw: its reader.
+- id: 1090000 # fixture: ContactSqWithdrawReader
+  source: manual
+  revision: 1
+  email: reader@sqwithdraw.test
+  first_name: Reese
+  workspace_id: 1090000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqTrackerApart: the Contact the Segment Identify of user-1 names.
+- id: 1090010 # fixture: ContactSqTrackerApartPerson
+  source: manual
+  revision: 1
+  subject_id: user-1
+  email: person@sqtrackerapart.test
+  first_name: Pat
+  workspace_id: 1090010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

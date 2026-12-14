@@ -3487,3 +3487,16 @@
   workspace_id: 1070010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqWithdraw: the Test inbox its Broadcasts go through.
+- id: 1090000
+  revision: 1
+  ingest_key: omik_test_integrationsqwithdrawinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1090000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

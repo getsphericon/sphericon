@@ -62,16 +62,12 @@ func TestTheReadShowsTheCurrentVersionAndWhenTheAnswerWasGiven(t *testing.T) {
 	assert.Equal(t, "2026-01-05", decidedOn)
 }
 
-// The Instance before anyone signed up has no optional consent in effect: the read of the person
-// who signed up there is empty.
+// An Instance with no sign-up items has no optional consent in effect: the read of a User there is
+// empty.
 func TestWithNoOptionalConsentInEffectTheReadIsEmpty(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithFirstRun())
-	// test writes: the first run holds no User, so the person whose read is asked signs up on it, as
-	// the first person of an Instance does; the read is what the test asserts.
-	err := signUpAnswering(t, env, "grace@example.com")
-	require.NoError(t, err)
+	env := testhelper.Setup(t, testhelper.WithFirstRunKeeping("users.yml"))
 
-	consents := optionalConsents(t, env.SiteActor(t, "grace@example.com"))
+	consents := optionalConsents(t, env.SiteActor(t, fixtures.OutsiderOscarEmail))
 
 	assert.Empty(t, consents)
 }

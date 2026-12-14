@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -253,6 +254,9 @@ type setup struct {
 	firstRun func(txDB *sql.DB, cfg *config.Config, dir string) error
 	// defaultSendCap, set by WithDefaultSendCap, stores the default Send cap the Instance starts with.
 	defaultSendCap func(txDB *sql.DB) error
+	// instanceSeeds, set by WithStoredRelease, WithTelemetryStoredOff and WithSignUpOpen, store
+	// the Instance rows a test starts from.
+	instanceSeeds []func(txDB *sql.DB) error
 }
 
 // WithMXLookup replaces the resolver of the Sending domain envelope exchangers.
@@ -376,7 +380,18 @@ func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCusto
 // WithFirstRun builds the Instance as it is before anyone has signed up: every fixture table is
 // emptied but the Staff members', so there is no User, Workspace or Sign-up item, and a test of what
 // a first run does (sign-up is open whatever the switch) asks the real thing.
-func WithFirstRun() Option { return func(s *setup) { s.firstRun = emptyFixtures } }
+func WithFirstRun() Option { return WithFirstRunKeeping() }
+
+// WithFirstRunKeeping is WithFirstRun that leaves the named fixture files (users.yml) as they are,
+// for a test that needs an Instance with none of the Operator's configuration (no sign-up items, no
+// Workspaces) but the rows of the files it names, read by a fixture User.
+func WithFirstRunKeeping(files ...string) Option {
+	return func(s *setup) {
+		s.firstRun = func(txDB *sql.DB, cfg *config.Config, dir string) error {
+			return emptyFixtures(txDB, cfg, dir, files...)
+		}
+	}
+}
 
 // WithDefaultSendCap builds the Instance with a default Send cap of perDay messages per rolling 24
 // hours already stored (ADR 0146), as a Staff member set it before the test begins. The default is the
@@ -389,6 +404,44 @@ func WithDefaultSendCap(perDay int) Option {
 	}
 }
 
+// WithStoredRelease builds the Instance with a newer release already stored by its Release check
+// (the bare version, checked at the fixture time), as the check left it before the test begins. The
+// Instance's one row is every test's, so a shared fixture cannot hold a newer release; a test of the
+// check itself runs it.
+func WithStoredRelease(version string) Option {
+	return func(s *setup) {
+		s.instanceSeeds = append(s.instanceSeeds, func(txDB *sql.DB) error {
+			// raw sql: the Instance's one row is a shared fixture; a stored release would reach every test.
+			_, err := txDB.ExecContext(context.Background(), `UPDATE instance_state SET latest_release = $1, latest_release_checked_at = now() WHERE id = 1`, version)
+			return err
+		})
+	}
+}
+
+// WithTelemetryStoredOff builds the Instance with the Owner's telemetry choice already stored as
+// off, as the in-app switch left it before the test begins (the fixture row stores it on).
+func WithTelemetryStoredOff() Option {
+	return func(s *setup) {
+		s.instanceSeeds = append(s.instanceSeeds, func(txDB *sql.DB) error {
+			// raw sql: the Instance's one row is a shared fixture; a stored off would reach every test.
+			_, err := txDB.ExecContext(context.Background(), `UPDATE instance_state SET telemetry_enabled = false WHERE id = 1`)
+			return err
+		})
+	}
+}
+
+// WithSignUpOpen builds the Instance with its sign-up switch already opened by a Staff member
+// (ADR 0237), whatever the Mode defaults to. A test of the switch itself sets it through the console.
+func WithSignUpOpen() Option {
+	return func(s *setup) {
+		s.instanceSeeds = append(s.instanceSeeds, func(txDB *sql.DB) error {
+			// raw sql: the switch row is made by the first change; a fixture row would open sign-up for every test.
+			_, err := txDB.ExecContext(context.Background(), `INSERT INTO sign_up_setting (id, choice, created_at, updated_at) VALUES (1, 'open', now(), now()) ON CONFLICT (id) DO UPDATE SET choice = 'open'`)
+			return err
+		})
+	}
+}
+
 // seedInstance applies the options that change the Instance's rows before the env is built: the
 // first run's emptied fixtures (WithFirstRun) and a stored default Send cap (WithDefaultSendCap).
 func (s *setup) seedInstance(t *testing.T, txDB *sql.DB, cfg *config.Config) {
@@ -398,6 +451,9 @@ func (s *setup) seedInstance(t *testing.T, txDB *sql.DB, cfg *config.Config) {
 	}
 	if s.defaultSendCap != nil {
 		require.NoError(t, s.defaultSendCap(txDB), "store the default Send cap")
+	}
+	for _, seed := range s.instanceSeeds {
+		require.NoError(t, seed(txDB), "store the Instance state")
 	}
 }
 
@@ -974,7 +1030,7 @@ func fixtureStorage(i do.Injector) (app.Storage, error) {
 // but the Staff members' (WithFirstRun): the library replaces the contents of each table a file
 // names, so an empty file empties it, written into the empty directory. Like fixtureStorage it opens with a background context:
 // Setup has none to pass, and a test that holds one is not asked to pass it (contextcheck): WithFirstRun only names it, as fixtureStorage is named.
-func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string) error {
+func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...string) error {
 	root := filepath.Join(projectRoot(), "fixtures")
 	entries, err := os.ReadDir(root)
 	if err != nil {
@@ -983,6 +1039,9 @@ func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string) error {
 	for _, e := range entries {
 		if filepath.Ext(e.Name()) != ".yml" || strings.HasPrefix(e.Name(), "staff_") {
 			continue
+		}
+		if slices.Contains(keep, e.Name()) {
+			continue // a file the library is not given leaves its tables as the full load made them
 		}
 		if err := os.WriteFile(filepath.Join(empty, e.Name()), []byte("[]\n"), 0o600); err != nil {
 			return err

@@ -1247,3 +1247,9 @@
   workspace_id: 1060032
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqWithdraw.
+- id: 1090000
+  integration_id: 1090000
+  workspace_id: 1090000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

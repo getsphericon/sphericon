@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -35,10 +34,7 @@ func requireReleaseRefused(t *testing.T, c *siteapi.Client) {
 // John owns Acme, the oldest Workspace, and Jane owns Globex: an owner of any Workspace is told.
 // Mary is a member of both and Oscar of none: neither is.
 func TestTheReleaseBannerReachesAnOwnerOfAnyWorkspaceAndNoOneElse(t *testing.T) {
-	_, url := newReleases(t, "v0.2.0")
-	env, _ := releaseEnv(t, "0.1.0", url)
-	// test writes: the release check stores the newer release the banner reaches Owners with: the Instance's one row is every test's, so no fixture can hold a newer release
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	env := testhelper.Setup(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"))
 
 	john := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	jane := latestRelease(t, env.SiteActor(t, fixtures.OwnerJaneEmail))
