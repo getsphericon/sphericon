@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -4498,6 +4499,62 @@ func ScopedEntities() []*ScopedEntity {
 				case ReplantUpsert:
 					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
 					if err := b.OnConflictColumns(providerlimiter.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["Removal"],
+			Name:           "Removal",
+			Wrapper:        reflect.TypeFor[*RemovalScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RemovalUpdate](), reflect.TypeFor[*RemovalUpdateOne](), reflect.TypeFor[*RemovalScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.Removal.Query().Where(removal.WorkspaceID(ws)).Order(Asc(removal.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.Removal().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Removal().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Removal().Update().Where(removal.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Removal().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Removal().Delete().Where(removal.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.Removal.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.Removal().Create()
+				b.SetStream(src.Stream)
+				b.SetRowID(src.RowID)
+				b.SetRemovedAt(src.RemovedAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Removal().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(removal.FieldID).Ignore().Exec(ctx); err != nil {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil

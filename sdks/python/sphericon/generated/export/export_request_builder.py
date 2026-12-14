@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .erasures.erasures_request_builder import ErasuresRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
+    from .removals.removals_request_builder import RemovalsRequestBuilder
 
 class ExportRequestBuilder(BaseRequestBuilder):
     """
@@ -69,5 +70,14 @@ class ExportRequestBuilder(BaseRequestBuilder):
         from .messages.messages_request_builder import MessagesRequestBuilder
 
         return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def removals(self) -> RemovalsRequestBuilder:
+        """
+        The removals property
+        """
+        from .removals.removals_request_builder import RemovalsRequestBuilder
+
+        return RemovalsRequestBuilder(self.request_adapter, self.path_parameters)
     
 

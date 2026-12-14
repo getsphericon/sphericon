@@ -709,6 +709,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 			do.MustInvoke[*automations.StepExecution](injector)))
 		add(tb, p, txDB, cfg, eejobs.NewEntryEventWorker(edition.Audit))
 		add(tb, p, txDB, cfg, eejobs.NewErasureEventWorker(edition.Erasures))
+		add(tb, p, txDB, cfg, eejobs.NewRemovalEventWorker(edition.Removals))
 		return p
 	}
 

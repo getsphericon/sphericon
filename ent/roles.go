@@ -4559,6 +4559,68 @@ const (
 	RoleOf_RecoveryCode_Update              = RoleStart
 )
 
+// The types ent generates for Removal.
+const (
+	TypeOf_Removal             = TypeEntity
+	TypeOf_Removals            = TypeOther
+	TypeOf_RemovalEdges        = TypeOther
+	EntityOf_RemovalEdges      = "Removal"
+	TypeOf_RemovalMutation     = TypeOther
+	TypeOf_RemovalClient       = TypeClient
+	TypeOf_RemovalQuery        = TypeQuery
+	TypeOf_RemovalSelect       = TypeQuery
+	TypeOf_RemovalGroupBy      = TypeQuery
+	TypeOf_RemovalCreate       = TypeCreate
+	TypeOf_RemovalCreateBulk   = TypeCreate
+	TypeOf_RemovalUpdate       = TypeUpdate
+	TypeOf_RemovalUpdateOne    = TypeUpdate
+	TypeOf_RemovalDelete       = TypeDelete
+	TypeOf_RemovalDeleteOne    = TypeDelete
+	TypeOf_RemovalUpsert       = TypeUpsert
+	TypeOf_RemovalUpsertOne    = TypeUpsert
+	TypeOf_RemovalUpsertBulk   = TypeUpsert
+	EntityOf_Removals          = "Removal"
+	EntityOf_Removal           = "Removal"
+	EntityOf_RemovalMutation   = "Removal"
+	EntityOf_RemovalClient     = "Removal"
+	EntityOf_RemovalQuery      = "Removal"
+	EntityOf_RemovalSelect     = "Removal"
+	EntityOf_RemovalGroupBy    = "Removal"
+	EntityOf_RemovalCreate     = "Removal"
+	EntityOf_RemovalCreateBulk = "Removal"
+	EntityOf_RemovalUpdate     = "Removal"
+	EntityOf_RemovalUpdateOne  = "Removal"
+	EntityOf_RemovalDelete     = "Removal"
+	EntityOf_RemovalDeleteOne  = "Removal"
+	EntityOf_RemovalUpsert     = "Removal"
+	EntityOf_RemovalUpsertOne  = "Removal"
+	EntityOf_RemovalUpsertBulk = "Removal"
+)
+
+// The reads and the writes ent's methods for Removal start.
+const (
+	RoleOf_RemovalClient_Create                = RoleStart
+	RoleOf_RemovalClient_CreateBulk            = RoleStart
+	RoleOf_RemovalClient_MapCreateBulk         = RoleStart
+	RoleOf_RemovalClient_Update                = RoleStart
+	RoleOf_RemovalClient_UpdateOne             = RoleStart
+	RoleOf_RemovalClient_Delete                = RoleStart
+	RoleOf_RemovalClient_Query                 = RoleRead
+	RoleOf_RemovalClient_UpdateOneID           = RoleStart
+	RoleOf_RemovalClient_DeleteOne             = RoleStart
+	RoleOf_RemovalClient_DeleteOneID           = RoleStart
+	RoleOf_RemovalClient_Get                   = RoleRead
+	RoleOf_RemovalClient_GetX                  = RoleRead
+	RoleOf_RemovalClient_QueryWorkspace        = RoleRead
+	RoleOf_Removal_QueryWorkspace              = RoleRead
+	RoleOf_RemovalQuery_QueryWorkspace         = RoleRead
+	RoleOf_Removal_Update                      = RoleStart
+	RoleOf_RemovalCreate_OnConflict            = RoleStart
+	RoleOf_RemovalCreate_OnConflictColumns     = RoleStart
+	RoleOf_RemovalCreateBulk_OnConflict        = RoleStart
+	RoleOf_RemovalCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for Rule.
 const (
 	TypeOf_Rule             = TypeEntity
@@ -6954,6 +7016,9 @@ const (
 	RoleOf_WorkspaceClient_QueryErasures                       = RoleRead
 	RoleOf_Workspace_QueryErasures                             = RoleRead
 	RoleOf_WorkspaceQuery_QueryErasures                        = RoleRead
+	RoleOf_WorkspaceClient_QueryRemovals                       = RoleRead
+	RoleOf_Workspace_QueryRemovals                             = RoleRead
+	RoleOf_WorkspaceQuery_QueryRemovals                        = RoleRead
 	RoleOf_WorkspaceClient_QueryUsages                         = RoleRead
 	RoleOf_Workspace_QueryUsages                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryUsages                          = RoleRead

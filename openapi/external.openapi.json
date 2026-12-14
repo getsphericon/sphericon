@@ -8469,6 +8469,105 @@
         }
       }
     },
+    "/export/removals": {
+      "get": {
+        "operationId": "Export_removals",
+        "description": "Read the Workspace's Removals, oldest first (Enterprise; needs the `export:read` scope).\nEach line of the body is an `ExportRemovalRow`; every key is always present. A row is never\ndeleted for its age, so a consumer resumes from its cursor however long it was away.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExportPageQuery.cursor"
+          },
+          {
+            "$ref": "#/components/parameters/ExportPageQuery.limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row\nper line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row\nschema is named by each operation. The next cursor is the `X-Next-Cursor` header;\npass it as `cursor` for the next page. The cursor is the position after the last row of\nthe page and the next page includes everything at or after it, so rows that share an\n`updatedAt` across a page edge are not lost. A page with no rows returns the cursor it\nwas given. A row that changes is delivered again with a newer `updatedAt`: keep the\nnewest version per `id`.",
+            "headers": {
+              "X-Next-Cursor": {
+                "required": true,
+                "description": "Opaque cursor for the next page",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "contentMediaType": "application/x-ndjson"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Export"],
+        "x-required-scopes": ["export:read"]
+      }
+    },
     "/integrations": {
       "get": {
         "operationId": "Integrations_list",
@@ -27953,6 +28052,42 @@
           }
         },
         "description": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
+      },
+      "ExportRemovalRow": {
+        "type": "object",
+        "required": ["id", "stream", "rowId", "removedAt", "createdAt", "updatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "stream": {
+            "$ref": "#/components/schemas/ExportRemovalStream",
+            "description": "The stream the removed row belonged to"
+          },
+          "rowId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id the removed row had in that stream"
+          },
+          "removedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the row was removed"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last change timestamp: the cursor column and the version of the row"
+          }
+        },
+        "description": "One row of the Removals stream: a row of another stream that was deleted, so a consumer deletes\nit from its copy. Today it announces the open or click Event a refusal of Engagement tracking\ndeleted; an Erasure's deletions are announced by the Erasures stream. Apply it by `stream` and\n`rowId`, even when an older page of that stream arrives after it. A row is never changed once\nwritten."
+      },
+      "ExportRemovalStream": {
+        "type": "string",
+        "enum": ["events"],
+        "description": "The stream a Removal names the removed row of"
       },
       "FieldProblem": {
         "type": "object",

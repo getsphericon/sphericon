@@ -43,11 +43,12 @@ type Streams struct {
 	export   License
 	audit    AuditReader
 	erasures ErasureReader
+	removals RemovalReader
 }
 
 // New builds the streams over the export license and the Edition's readers.
-func New(export License, audit AuditReader, erasures ErasureReader) *Streams {
-	return &Streams{export: export, audit: audit, erasures: erasures}
+func New(export License, audit AuditReader, erasures ErasureReader, removals RemovalReader) *Streams {
+	return &Streams{export: export, audit: audit, erasures: erasures, removals: removals}
 }
 
 // offered reports whether the Instance offers the Export streams.

@@ -29,10 +29,14 @@ const (
 	AcmeName = "Acme"
 	// AcmeOldErasureID is from fixtures/erasures.
 	AcmeOldErasureID = 1
+	// AcmeOldRemovalID is from fixtures/removals.
+	AcmeOldRemovalID = 1
 	// AcmeOwnerMembershipID is from fixtures/memberships.
 	AcmeOwnerMembershipID = 1
 	// AcmeRecentErasureID is from fixtures/erasures.
 	AcmeRecentErasureID = 2
+	// AcmeRecentRemovalID is from fixtures/removals.
+	AcmeRecentRemovalID = 2
 	// AcmeUsageSnapshotID is from fixtures/usages.
 	AcmeUsageSnapshotID = 1
 	// ActivityDestinationCollectKey is from fixtures/workspaces.
@@ -8087,6 +8091,20 @@ const (
 	EventReachbackClickID = 1010001
 	// EventReachbackClickURL is from fixtures/events.
 	EventReachbackClickURL = "https://shop.test/"
+	// EventReaderMailClickedAction is from fixtures/events.
+	EventReaderMailClickedAction = "email.clicked"
+	// EventReaderMailClickedEmail is from fixtures/events.
+	EventReaderMailClickedEmail = "reader@readermail.test"
+	// EventReaderMailClickedID is from fixtures/events.
+	EventReaderMailClickedID = 1000401
+	// EventReaderMailClickedURL is from fixtures/events.
+	EventReaderMailClickedURL = "https://dest.test/a"
+	// EventReaderMailOpenedAction is from fixtures/events.
+	EventReaderMailOpenedAction = "email.opened"
+	// EventReaderMailOpenedEmail is from fixtures/events.
+	EventReaderMailOpenedEmail = "reader@readermail.test"
+	// EventReaderMailOpenedID is from fixtures/events.
+	EventReaderMailOpenedID = 1000400
 	// EventReceiptOldID is from fixtures/event_receipts.
 	EventReceiptOldID = 1
 	// EventReceiptRecentID is from fixtures/event_receipts.
@@ -8681,6 +8699,8 @@ const (
 	FrozenOwnerName = "Frozen owner"
 	// FrozenOwnerPassword is from fixtures/users.
 	FrozenOwnerPassword = "password"
+	// FrozenRemovalID is from fixtures/removals.
+	FrozenRemovalID = 902000
 	// FrozenStaffCollectKey is from fixtures/workspaces.
 	FrozenStaffCollectKey = "omck_test_frozenstaff_collect_key"
 	// FrozenStaffID is from fixtures/workspaces.
@@ -8725,6 +8745,8 @@ const (
 	GlobexOwnerMembershipID = 2
 	// GlobexPatMembershipID is from fixtures/memberships.
 	GlobexPatMembershipID = 23
+	// GlobexRemovalID is from fixtures/removals.
+	GlobexRemovalID = 900
 	// GlobexSamMembershipID is from fixtures/memberships.
 	GlobexSamMembershipID = 9
 	// GlobexUsageSnapshotID is from fixtures/usages.

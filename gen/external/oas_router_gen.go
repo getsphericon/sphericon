@@ -2471,6 +2471,31 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 
+					case 'r': // Prefix: "removals"
+
+						if l := len("removals"); len(elem) >= l && elem[0:l] == "removals" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "GET":
+								s.handleExportRemovalsRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET",
+									allowedHeaders: rn87AllowedHeaders,
+									acceptPost:     "",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
 					}
 
 				}
@@ -6038,6 +6063,31 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								r.operationID = "Export_messages"
 								r.operationGroup = ""
 								r.pathPattern = "/export/messages"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 'r': // Prefix: "removals"
+
+						if l := len("removals"); len(elem) >= l && elem[0:l] == "removals" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = ExportRemovalsOperation
+								r.summary = ""
+								r.operationID = "Export_removals"
+								r.operationGroup = ""
+								r.pathPattern = "/export/removals"
 								r.args = args
 								r.count = 0
 								return r, true

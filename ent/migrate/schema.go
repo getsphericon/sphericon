@@ -3636,6 +3636,42 @@ var (
 			},
 		},
 	}
+	// RemovalsColumns holds the columns for the "removals" table.
+	RemovalsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "stream", Type: field.TypeString},
+		{Name: "row_id", Type: field.TypeInt64},
+		{Name: "removed_at", Type: field.TypeTime},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// RemovalsTable holds the schema information for the "removals" table.
+	RemovalsTable = &schema.Table{
+		Name:       "removals",
+		Columns:    RemovalsColumns,
+		PrimaryKey: []*schema.Column{RemovalsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "removals_workspaces_removals",
+				Columns:    []*schema.Column{RemovalsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "removals_workspace_id_stream_row_id",
+				Unique:  true,
+				Columns: []*schema.Column{RemovalsColumns[6], RemovalsColumns[3], RemovalsColumns[4]},
+			},
+			{
+				Name:    "removal_workspace_id_updated_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{RemovalsColumns[6], RemovalsColumns[2], RemovalsColumns[0]},
+			},
+		},
+	}
 	// RulesColumns holds the columns for the "rules" table.
 	RulesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5272,6 +5308,7 @@ var (
 		ProviderLimitersTable,
 		RecipientDomainsTable,
 		RecoveryCodesTable,
+		RemovalsTable,
 		RulesTable,
 		RuleAuthorsTable,
 		RuleFiringsTable,
@@ -5664,6 +5701,10 @@ func init() {
 	RecoveryCodesTable.ForeignKeys[0].RefTable = UsersTable
 	RecoveryCodesTable.Annotation = &entsql.Annotation{
 		Table: "recovery_codes",
+	}
+	RemovalsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	RemovalsTable.Annotation = &entsql.Annotation{
+		Table: "removals",
 	}
 	RulesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	RulesTable.Annotation = &entsql.Annotation{

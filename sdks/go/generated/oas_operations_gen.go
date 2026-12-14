@@ -77,6 +77,7 @@ const (
 	ExportErasuresOperation              OperationName = "ExportErasures"
 	ExportEventsOperation                OperationName = "ExportEvents"
 	ExportMessagesOperation              OperationName = "ExportMessages"
+	ExportRemovalsOperation              OperationName = "ExportRemovals"
 	IntegrationsCreateOperation          OperationName = "IntegrationsCreate"
 	IntegrationsDeleteOperation          OperationName = "IntegrationsDelete"
 	IntegrationsGetOperation             OperationName = "IntegrationsGet"

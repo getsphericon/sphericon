@@ -6,6 +6,7 @@ require_relative "./contacts/contacts_request_builder"
 require_relative "./erasures/erasures_request_builder"
 require_relative "./events/events_request_builder"
 require_relative "./messages/messages_request_builder"
+require_relative "./removals/removals_request_builder"
 
 module Sphericon
   module Generated
@@ -35,6 +36,11 @@ module Sphericon
         # The messages property
         def messages
           Sphericon::Generated::Export::Messages::MessagesRequestBuilder.new(@path_parameters, @request_adapter)
+        end
+
+        # The removals property
+        def removals
+          Sphericon::Generated::Export::Removals::RemovalsRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
         # Instantiates a new ExportRequestBuilder and sets the default values.

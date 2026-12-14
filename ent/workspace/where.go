@@ -3896,6 +3896,29 @@ func HasErasuresWith(preds ...predicate.Erasure) predicate.Workspace {
 	})
 }
 
+// HasRemovals applies the HasEdge predicate on the "removals" edge.
+func HasRemovals() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RemovalsTable, RemovalsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRemovalsWith applies the HasEdge predicate on the "removals" edge with a given conditions (other predicates).
+func HasRemovalsWith(preds ...predicate.Removal) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newRemovalsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasUsages applies the HasEdge predicate on the "usages" edge.
 func HasUsages() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

@@ -579,6 +579,14 @@ type Handler interface {
 	//
 	// GET /export/messages
 	ExportMessages(ctx context.Context, params ExportMessagesParams) (*ExportMessagesOKHeaders, error)
+	// ExportRemovals implements Export_removals operation.
+	//
+	// Read the Workspace's Removals, oldest first (Enterprise; needs the `export:read` scope). Each line
+	// of the body is an `ExportRemovalRow`; every key is always present. A row is never deleted for its
+	// age, so a consumer resumes from its cursor however long it was away.
+	//
+	// GET /export/removals
+	ExportRemovals(ctx context.Context, params ExportRemovalsParams) (*ExportRemovalsOKHeaders, error)
 	// IntegrationsCreate implements Integrations_create operation.
 	//
 	// Create an integration.

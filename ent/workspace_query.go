@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -180,6 +181,7 @@ type WorkspaceQuery struct {
 	withInvitations                    *InvitationQuery
 	withAuditEntries                   *AuditEntryQuery
 	withErasures                       *ErasureQuery
+	withRemovals                       *RemovalQuery
 	withUsages                         *UsageQuery
 	withIntegrationProviderStates      *IntegrationProviderStateQuery
 	withSendingDomainEnvelopes         *SendingDomainEnvelopeQuery
@@ -1873,6 +1875,28 @@ func (_q *WorkspaceQuery) QueryErasures() *ErasureQuery {
 	return query
 }
 
+// QueryRemovals chains the current query on the "removals" edge.
+func (_q *WorkspaceQuery) QueryRemovals() *RemovalQuery {
+	query := (&RemovalClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(removal.Table, removal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.RemovalsTable, workspace.RemovalsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryUsages chains the current query on the "usages" edge.
 func (_q *WorkspaceQuery) QueryUsages() *UsageQuery {
 	query := (&UsageClient{config: _q.config}).Query()
@@ -2272,6 +2296,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withInvitations:                    _q.withInvitations.Clone(),
 		withAuditEntries:                   _q.withAuditEntries.Clone(),
 		withErasures:                       _q.withErasures.Clone(),
+		withRemovals:                       _q.withRemovals.Clone(),
 		withUsages:                         _q.withUsages.Clone(),
 		withIntegrationProviderStates:      _q.withIntegrationProviderStates.Clone(),
 		withSendingDomainEnvelopes:         _q.withSendingDomainEnvelopes.Clone(),
@@ -3110,6 +3135,17 @@ func (_q *WorkspaceQuery) WithErasures(opts ...func(*ErasureQuery)) *WorkspaceQu
 	return _q
 }
 
+// WithRemovals tells the query-builder to eager-load the nodes that are connected to
+// the "removals" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithRemovals(opts ...func(*RemovalQuery)) *WorkspaceQuery {
+	query := (&RemovalClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRemovals = query
+	return _q
+}
+
 // WithUsages tells the query-builder to eager-load the nodes that are connected to
 // the "usages" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithUsages(opts ...func(*UsageQuery)) *WorkspaceQuery {
@@ -3254,7 +3290,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [81]bool{
+		loadedTypes = [82]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3330,6 +3366,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withInvitations != nil,
 			_q.withAuditEntries != nil,
 			_q.withErasures != nil,
+			_q.withRemovals != nil,
 			_q.withUsages != nil,
 			_q.withIntegrationProviderStates != nil,
 			_q.withSendingDomainEnvelopes != nil,
@@ -3913,6 +3950,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadErasures(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.Erasures = []*Erasure{} },
 			func(n *Workspace, e *Erasure) { n.Edges.Erasures = append(n.Edges.Erasures, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRemovals; query != nil {
+		if err := _q.loadRemovals(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.Removals = []*Removal{} },
+			func(n *Workspace, e *Removal) { n.Edges.Removals = append(n.Edges.Removals, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -6204,6 +6248,36 @@ func (_q *WorkspaceQuery) loadErasures(ctx context.Context, query *ErasureQuery,
 	}
 	query.Where(predicate.Erasure(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ErasuresColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadRemovals(ctx context.Context, query *RemovalQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Removal)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(removal.FieldWorkspaceID)
+	}
+	query.Where(predicate.Removal(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.RemovalsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

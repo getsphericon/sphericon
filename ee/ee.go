@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/erasures"
+	"github.com/getsphericon/sphericon/ee/domain/insights/removals"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 
 	entgo "entgo.io/ent"
@@ -64,6 +65,9 @@ type Edition struct {
 	// Erasures is the Erasures stream's store (ADR 0045), which the Enterprise jobs fill and prune;
 	// unlicensed, it stores and removes nothing.
 	Erasures *erasures.Module
+	// Removals is the Removals stream's store (ADR 0246), which the Enterprise jobs fill; unlicensed,
+	// it stores nothing.
+	Removals *removals.Module
 	// Usage is the Usage of every Workspace (ADR 0009), which the Enterprise jobs refresh and the
 	// Staff module reads; unlicensed, the refresh does nothing.
 	Usage *usages.Module
@@ -137,6 +141,7 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 		now:        now,
 		Audit:      auditLog,
 		Erasures:   erasures.New(deps.Unscoped, lic, deps.Cipher),
+		Removals:   removals.New(deps.Unscoped, lic),
 		Usage:      usage,
 		Export:     &ExportStreams{lic: lic},
 

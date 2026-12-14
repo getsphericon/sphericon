@@ -7,6 +7,7 @@ import com.sphericon.generated.export.contacts.ContactsRequestBuilder;
 import com.sphericon.generated.export.erasures.ErasuresRequestBuilder;
 import com.sphericon.generated.export.events.EventsRequestBuilder;
 import com.sphericon.generated.export.messages.MessagesRequestBuilder;
+import com.sphericon.generated.export.removals.RemovalsRequestBuilder;
 import java.util.HashMap;
 import java.util.Objects;
 /**
@@ -53,6 +54,14 @@ public class ExportRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public MessagesRequestBuilder messages() {
         return new MessagesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The removals property
+     * @return a {@link RemovalsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public RemovalsRequestBuilder removals() {
+        return new RemovalsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link ExportRequestBuilder} and sets the default values.

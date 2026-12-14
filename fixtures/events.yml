@@ -8439,7 +8439,7 @@
   created_at: '{{daysAgo 1}}'
 
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
-- id: 1000400
+- id: 1000400 # fixture: EventReaderMailOpened
   source_id: 'fixture:1000400:email.opened'
   action: email.opened
   properties: '{"broadcastId":1000400,"outboundMessageId":1000400}'
@@ -8450,7 +8450,7 @@
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 2}}'
-- id: 1000401
+- id: 1000401 # fixture: EventReaderMailClicked
   source_id: 'fixture:1000400:email.clicked'
   action: email.clicked
   properties: '{"broadcastId":1000400,"outboundMessageId":1000400,"url":"https://dest.test/a"}'

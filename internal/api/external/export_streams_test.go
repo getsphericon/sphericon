@@ -132,8 +132,16 @@ var (
 			}
 			return res.Response, res.XNextCursor, nil
 		}}
+	removalsStream = exportStream{"removals", exportstream.RemovalsSchema, fixtures.AcmeID,
+		func(ctx context.Context, c *externalapi.Client, p exportParams) (io.Reader, string, error) {
+			res, err := c.ExportRemovals(ctx, externalapi.ExportRemovalsParams{Cursor: p.optCursor(), Limit: p.optLimit()})
+			if err != nil {
+				return nil, "", err
+			}
+			return res.Response, res.XNextCursor, nil
+		}}
 
-	allExportStreams = []exportStream{eventsStream, messagesStream, contactsStream, auditStream, erasuresStream}
+	allExportStreams = []exportStream{eventsStream, messagesStream, contactsStream, auditStream, erasuresStream, removalsStream}
 )
 
 // readExportStream reads one page of a stream, requires the 200, and checks every line against the

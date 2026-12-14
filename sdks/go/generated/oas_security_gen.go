@@ -87,6 +87,7 @@ var operationRolesBearerAuth = map[string][]string{
 	ExportErasuresOperation:              []string{},
 	ExportEventsOperation:                []string{},
 	ExportMessagesOperation:              []string{},
+	ExportRemovalsOperation:              []string{},
 	IntegrationsCreateOperation:          []string{},
 	IntegrationsDeleteOperation:          []string{},
 	IntegrationsGetOperation:             []string{},

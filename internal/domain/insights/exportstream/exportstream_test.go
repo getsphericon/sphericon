@@ -93,7 +93,7 @@ type licensedExport struct{}
 func (licensedExport) Licensed() bool { return true }
 
 func TestEditionStreamsAreAbsentWithoutTheirReaders(t *testing.T) {
-	streams := exportstream.New(licensedExport{}, nil, nil)
+	streams := exportstream.New(licensedExport{}, nil, nil, nil)
 
 	_, err := streams.Audit(t.Context(), nil, "bad cursor", 1)
 	require.ErrorIs(t, err, exportstream.ErrNotOffered)

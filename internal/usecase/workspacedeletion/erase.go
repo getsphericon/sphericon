@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -275,6 +276,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).TrackingAttempt, trackingattempt.IDIn),
 		stepOf((*ent.Scoped).AuditEntry, auditentry.IDIn),
 		stepOf((*ent.Scoped).Erasure, erasure.IDIn),
+		stepOf((*ent.Scoped).Removal, removal.IDIn),
 		stepOf((*ent.Scoped).Event, event.IDIn),
 		stepOf((*ent.Scoped).HeldOrderEvent, heldorderevent.IDIn),
 		stepOf((*ent.Scoped).OrderFact, orderfact.IDIn),

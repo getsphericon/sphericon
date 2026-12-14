@@ -93,6 +93,7 @@ var Kinds = map[string]Kind{
 	"ProviderLimiter":               {Table: "provider_limiters", Kind: schema.Kind{WorkspaceOwned: true}},
 	"RecipientDomain":               {Table: "recipient_domains", Kind: schema.Kind{}},
 	"RecoveryCode":                  {Table: "recovery_codes", Kind: schema.Kind{}},
+	"Removal":                       {Table: "removals", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Rule":                          {Table: "rules", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true, Versioned: true, Revised: true}},
 	"RuleAuthor":                    {Table: "rule_authors", Kind: schema.Kind{WorkspaceOwned: true}},
 	"RuleFiring":                    {Table: "rule_firings", Kind: schema.Kind{WorkspaceOwned: true}},

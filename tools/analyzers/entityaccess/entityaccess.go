@@ -120,6 +120,7 @@ var owners = map[string]string{
 	"EmailTemplateTransactionalUse": "internal/domain/content/emailtemplates",
 	"EngagementTrackingConsent":     "internal/domain/contacts/engagementtracking",
 	"Erasure":                       "ee/domain/insights/erasures",
+	"Removal":                       "ee/domain/insights/removals",
 	"Event":                         "internal/infra/events",
 	"EventSource":                   "internal/domain/contacts/eventsources",
 	"EventJournalEntry":             "internal/infra/events",

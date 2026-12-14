@@ -7,6 +7,7 @@ using Sphericon.Generated.Export.Contacts;
 using Sphericon.Generated.Export.Erasures;
 using Sphericon.Generated.Export.Events;
 using Sphericon.Generated.Export.Messages;
+using Sphericon.Generated.Export.Removals;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -43,6 +44,11 @@ namespace Sphericon.Generated.Export
         public global::Sphericon.Generated.Export.Messages.MessagesRequestBuilder Messages
         {
             get => new global::Sphericon.Generated.Export.Messages.MessagesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The removals property</summary>
+        public global::Sphericon.Generated.Export.Removals.RemovalsRequestBuilder Removals
+        {
+            get => new global::Sphericon.Generated.Export.Removals.RemovalsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Export.ExportRequestBuilder"/> and sets the default values.

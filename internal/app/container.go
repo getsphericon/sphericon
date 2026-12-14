@@ -544,6 +544,7 @@ var infraPackage = do.Package(
 			Detector:  do.MustInvoke[*abusedetector.Detector](i),
 			Audit:     edition.Audit,
 			Erasures:  edition.Erasures,
+			Removals:  edition.Removals,
 			Usage:     edition.Usage,
 		}))
 		if err != nil {
@@ -1523,7 +1524,7 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 		Tokens:         do.MustInvoke[*apitokens.Module](i),
 		Unsubscribes:   do.MustInvoke[*unsubscribes.Module](i),
 		Destinations:   do.MustInvoke[*contactconsent.Module](i),
-		Export:         exportstream.New(edition.Export, edition.Audit, edition.Erasures),
+		Export:         exportstream.New(edition.Export, edition.Audit, edition.Erasures, edition.Removals),
 		Exports:        dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
 	}, nil
 }

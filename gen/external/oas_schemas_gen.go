@@ -21024,6 +21024,46 @@ func (s *ExportMessagesOKHeaders) SetResponse(val ExportMessagesOK) {
 	s.Response = val
 }
 
+type ExportRemovalsOK struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s ExportRemovalsOK) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// ExportRemovalsOKHeaders wraps ExportRemovalsOK with response headers.
+type ExportRemovalsOKHeaders struct {
+	XNextCursor string
+	Response    ExportRemovalsOK
+}
+
+// GetXNextCursor returns the value of XNextCursor.
+func (s *ExportRemovalsOKHeaders) GetXNextCursor() string {
+	return s.XNextCursor
+}
+
+// GetResponse returns the value of Response.
+func (s *ExportRemovalsOKHeaders) GetResponse() ExportRemovalsOK {
+	return s.Response
+}
+
+// SetXNextCursor sets the value of XNextCursor.
+func (s *ExportRemovalsOKHeaders) SetXNextCursor(val string) {
+	s.XNextCursor = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ExportRemovalsOKHeaders) SetResponse(val ExportRemovalsOK) {
+	s.Response = val
+}
+
 // One field of the request a problem is about (ADR 0222).
 // Ref: #/components/schemas/FieldProblem
 type FieldProblem struct {

@@ -71,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -64055,6 +64056,664 @@ const (
 	RoleOf_ProviderLimiterScopedUpdate_Modify = RoleStep
 	RoleOf_ProviderLimiterScopedUpdate_Save   = RoleStep
 	RoleOf_ProviderLimiterScopedUpdate_Exec   = RoleStep
+)
+
+// RemovalScoped reaches Removal entities of one Workspace.
+type RemovalScoped struct{ s *Scoped }
+
+// Removal returns the Removal entities of the Workspace.
+func (s *Scoped) Removal() *RemovalScoped { return &RemovalScoped{s: s} }
+
+const (
+	TypeOf_RemovalScoped             = TypeWrapper
+	EntityOf_RemovalScoped           = "Removal"
+	RoleOf_Scoped_Removal            = RoleNone
+	RoleOf_RemovalScoped_Query       = RoleRead
+	RoleOf_RemovalScoped_Get         = RoleRead
+	RoleOf_RemovalScoped_DeleteOneID = RoleStart
+	RoleOf_RemovalScoped_UpdateOneID = RoleStart
+	RoleOf_RemovalScoped_Delete      = RoleStart
+	RoleOf_RemovalScoped_Create      = RoleStart
+	RoleOf_RemovalScoped_CreateBulk  = RoleStart
+	RoleOf_RemovalScoped_Update      = RoleStart
+)
+
+// inRemoval confines predicates of Removal rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inRemoval(ps ...predicate.Removal) []predicate.Removal {
+	return append([]predicate.Removal{removal.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a Removal query already confined to the Workspace.
+func (t *RemovalScoped) Query() *RemovalQuery {
+	return t.s.c.Removal.Query().Where(t.s.inRemoval()...)
+}
+
+// Get returns the Removal with the id; a row of another Workspace is not found.
+func (t *RemovalScoped) Get(ctx context.Context, id int64) (*Removal, error) {
+	return t.Query().Where(removal.ID(id)).Only(ctx)
+}
+
+// writeRemoval runs a write of Removal rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeRemoval(ctx context.Context, verb string, where []predicate.Removal, unchanged unchangedRows, run func(s *Scoped) (wrote[Removal], error)) error {
+	return refusedReference(s.unrefusedWriteRemoval(ctx, verb, where, unchanged, run), "Removal")
+}
+
+// refusedParentsRemoval is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// Removal rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsRemoval(ctx context.Context, err error, ms ...*RemovalMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteRemoval is writeRemoval before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteRemoval(ctx context.Context, verb string, where []predicate.Removal, unchanged unchangedRows, run func(s *Scoped) (wrote[Removal], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// RemovalScopedDeleteOne deletes one Removal: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type RemovalScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Removal
+}
+
+// DeleteOneID deletes the Removal with the id; a row of another Workspace is not found.
+func (t *RemovalScoped) DeleteOneID(id int64) *RemovalScopedDeleteOne {
+	return &RemovalScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *RemovalScopedDeleteOne) Where(ps ...predicate.Removal) *RemovalScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_RemovalScopedDeleteOne       = TypeScopedDelete
+	EntityOf_RemovalScopedDeleteOne     = "Removal"
+	RoleOf_RemovalScopedDeleteOne_Where = RoleStep
+	RoleOf_RemovalScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *RemovalScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inRemoval(x.where...)
+	return x.s.writeRemoval(ctx, "delete", append([]predicate.Removal{removal.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Removal], error) {
+		return wrote[Removal]{gone: true}, s.c.Removal.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// RemovalScopedDelete deletes the Removal rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type RemovalScopedDelete struct {
+	s     *Scoped
+	where []predicate.Removal
+}
+
+// Delete deletes the Removal entities of the Workspace that match the predicates.
+func (t *RemovalScoped) Delete() *RemovalScopedDelete {
+	return &RemovalScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *RemovalScopedDelete) Where(ps ...predicate.Removal) *RemovalScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_RemovalScopedDelete       = TypeScopedDelete
+	EntityOf_RemovalScopedDelete     = "Removal"
+	RoleOf_RemovalScopedDelete_Where = RoleStep
+	RoleOf_RemovalScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *RemovalScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inRemoval(x.where...)
+	var n int
+	err := x.s.writeRemoval(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Removal], error) {
+		var err error
+		n, err = s.c.Removal.Delete().Where(where...).Exec(ctx)
+		return wrote[Removal]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// RemovalScopedCreate creates a Removal of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type RemovalScopedCreate struct {
+	s   *Scoped
+	set []func(*RemovalCreate)
+}
+
+// Create starts a Removal in the Workspace.
+func (t *RemovalScoped) Create() *RemovalScopedCreate {
+	return &RemovalScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *RemovalScopedCreate) raw(s *Scoped) *RemovalCreate {
+	b := s.c.Removal.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *RemovalScopedCreate) build(s *Scoped) *RemovalCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *RemovalScopedCreate) SetCreatedAt(v time.Time) *RemovalScopedCreate {
+	x.set = append(x.set, func(b *RemovalCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_RemovalScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *RemovalScopedCreate) SetNillableCreatedAt(v *time.Time) *RemovalScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_RemovalScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *RemovalScopedCreate) SetUpdatedAt(v time.Time) *RemovalScopedCreate {
+	x.set = append(x.set, func(b *RemovalCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_RemovalScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *RemovalScopedCreate) SetNillableUpdatedAt(v *time.Time) *RemovalScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_RemovalScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetStream sets the "stream" field.
+func (x *RemovalScopedCreate) SetStream(v string) *RemovalScopedCreate {
+	x.set = append(x.set, func(b *RemovalCreate) { b.SetStream(v) })
+	return x
+}
+
+const RoleOf_RemovalScopedCreate_SetStream = RoleStep
+
+// SetRowID sets the "row_id" field.
+func (x *RemovalScopedCreate) SetRowID(v int64) *RemovalScopedCreate {
+	x.set = append(x.set, func(b *RemovalCreate) { b.SetRowID(v) })
+	return x
+}
+
+const RoleOf_RemovalScopedCreate_SetRowID = RoleStep
+
+// SetRemovedAt sets the "removed_at" field.
+func (x *RemovalScopedCreate) SetRemovedAt(v time.Time) *RemovalScopedCreate {
+	x.set = append(x.set, func(b *RemovalCreate) { b.SetRemovedAt(v) })
+	return x
+}
+
+const RoleOf_RemovalScopedCreate_SetRemovedAt = RoleStep
+
+const (
+	TypeOf_RemovalScopedCreate                        = TypeScopedCreate
+	EntityOf_RemovalScopedCreate                      = "Removal"
+	RoleOf_RemovalScopedCreate_Save                   = RoleStep
+	RoleOf_RemovalScopedCreate_Exec                   = RoleStep
+	RoleOf_RemovalScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_RemovalScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the Removal.
+func (x *RemovalScopedCreate) Save(ctx context.Context) (*Removal, error) {
+	var created *Removal
+	err := x.s.writeRemoval(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Removal], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsRemoval(ctx, err, b.Mutation())
+			return wrote[Removal]{}, err
+		}
+		return wrote[Removal]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *RemovalScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// RemovalScopedCreateBulk creates several Removal entities of one Workspace at once.
+type RemovalScopedCreateBulk struct {
+	s  *Scoped
+	xs []*RemovalScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *RemovalScoped) CreateBulk(xs ...*RemovalScopedCreate) *RemovalScopedCreateBulk {
+	return &RemovalScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *RemovalScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("Removal: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *RemovalScopedCreateBulk) build(s *Scoped) *RemovalCreateBulk {
+	builders := make([]*RemovalCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.Removal.CreateBulk(builders...)
+}
+
+// Save creates the Removal entities.
+func (b *RemovalScopedCreateBulk) Save(ctx context.Context) ([]*Removal, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*Removal
+	err := b.s.writeRemoval(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Removal], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsRemoval(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[Removal]{}, err
+		}
+		return wrote[Removal]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *RemovalScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_RemovalScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_RemovalScopedCreateBulk                 = "Removal"
+	RoleOf_RemovalScopedCreateBulk_Save              = RoleStep
+	RoleOf_RemovalScopedCreateBulk_Exec              = RoleStep
+	RoleOf_RemovalScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// RemovalScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type RemovalScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_RemovalScopedUpsert   = TypeScopedUpsert
+	EntityOf_RemovalScopedUpsert = "Removal"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RemovalScopedUpsert) SetUpdatedAt(v time.Time) *RemovalScopedUpsert {
+	u.u.Set(removal.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_RemovalScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RemovalScopedUpsert) UpdateUpdatedAt() *RemovalScopedUpsert {
+	u.u.SetExcluded(removal.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_RemovalScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// RemovalScopedUpsertOne is the "upsert" of one Removal: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type RemovalScopedUpsertOne struct {
+	x        *RemovalScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*RemovalUpsertOne)
+}
+
+const (
+	TypeOf_RemovalScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_RemovalScopedUpsertOne               = "Removal"
+	RoleOf_RemovalScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_RemovalScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_RemovalScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_RemovalScopedUpsertOne_Update          = RoleStep
+	RoleOf_RemovalScopedUpsertOne_Exec            = RoleStep
+	RoleOf_RemovalScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *RemovalScopedCreate) OnConflictColumns(columns ...string) *RemovalScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *RemovalScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RemovalScopedUpsertOne {
+	return &RemovalScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *RemovalScopedUpsertOne) UpdateNewValues() *RemovalScopedUpsertOne {
+	u.set = append(u.set, func(r *RemovalUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *RemovalScopedUpsertOne) Ignore() *RemovalScopedUpsertOne {
+	u.set = append(u.set, func(r *RemovalUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *RemovalScopedUpsertOne) DoNothing() *RemovalScopedUpsertOne {
+	u.set = append(u.set, func(r *RemovalUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *RemovalScopedUpsertOne) Update(set func(*RemovalScopedUpsert)) *RemovalScopedUpsertOne {
+	u.set = append(u.set, func(r *RemovalUpsertOne) {
+		r.Update(func(s *RemovalUpsert) { set(&RemovalScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *RemovalScopedUpsertOne) build(s *Scoped) (*RemovalUpsertOne, *RemovalMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *RemovalScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *RemovalScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeRemoval(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Removal], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsRemoval(ctx, err, m)
+			return wrote[Removal]{}, err
+		}
+		return wrote[Removal]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// RemovalScopedUpsertBulk is the "upsert" of several Removal entities.
+type RemovalScopedUpsertBulk struct {
+	b        *RemovalScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*RemovalUpsertBulk)
+}
+
+const (
+	TypeOf_RemovalScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_RemovalScopedUpsertBulk               = "Removal"
+	RoleOf_RemovalScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_RemovalScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_RemovalScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_RemovalScopedUpsertBulk_Update          = RoleStep
+	RoleOf_RemovalScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *RemovalScopedCreateBulk) OnConflictColumns(columns ...string) *RemovalScopedUpsertBulk {
+	return &RemovalScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *RemovalScopedUpsertBulk) UpdateNewValues() *RemovalScopedUpsertBulk {
+	u.set = append(u.set, func(r *RemovalUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *RemovalScopedUpsertBulk) Ignore() *RemovalScopedUpsertBulk {
+	u.set = append(u.set, func(r *RemovalUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *RemovalScopedUpsertBulk) DoNothing() *RemovalScopedUpsertBulk {
+	u.set = append(u.set, func(r *RemovalUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *RemovalScopedUpsertBulk) Update(set func(*RemovalScopedUpsert)) *RemovalScopedUpsertBulk {
+	u.set = append(u.set, func(r *RemovalUpsertBulk) {
+		r.Update(func(s *RemovalUpsert) { set(&RemovalScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *RemovalScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeRemoval(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Removal], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[Removal]{}, s.refusedParentsRemoval(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// RemovalScopedUpdateOne updates one Removal. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type RemovalScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Removal
+	set   []func(*RemovalUpdateOne)
+}
+
+// UpdateOneID updates the Removal with the id; a row of another Workspace is not found.
+func (t *RemovalScoped) UpdateOneID(id int64) *RemovalScopedUpdateOne {
+	return &RemovalScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *RemovalScopedUpdateOne) Where(ps ...predicate.Removal) *RemovalScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *RemovalScopedUpdateOne) SetUpdatedAt(v time.Time) *RemovalScopedUpdateOne {
+	x.set = append(x.set, func(b *RemovalUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_RemovalScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the Removal.
+func (x *RemovalScopedUpdateOne) Save(ctx context.Context) (*Removal, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *RemovalScopedUpdateOne) build(s *Scoped) *RemovalUpdateOne {
+	b := s.c.Removal.UpdateOneID(x.id).Where(s.inRemoval(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *RemovalScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Removal, error) {
+	where := x.s.inRemoval(x.where...)
+	var updated *Removal
+	err := x.s.writeRemoval(ctx, verb, append([]predicate.Removal{removal.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Removal], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsRemoval(ctx, err, b.Mutation())
+		return wrote[Removal]{rows: []*Removal{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *RemovalScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_RemovalScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_RemovalScopedUpdateOne     = "Removal"
+	RoleOf_RemovalScopedUpdateOne_Where = RoleStep
+	RoleOf_RemovalScopedUpdateOne_Save  = RoleStep
+	RoleOf_RemovalScopedUpdateOne_Exec  = RoleStep
+)
+
+// RemovalScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type RemovalScopedUpdate struct {
+	s     *Scoped
+	where []predicate.Removal
+	set   []func(*RemovalUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the Removal entities of the Workspace that match the predicates.
+func (t *RemovalScoped) Update() *RemovalScopedUpdate {
+	return &RemovalScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *RemovalScopedUpdate) Where(ps ...predicate.Removal) *RemovalScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *RemovalScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *RemovalScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(removal.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *RemovalUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *RemovalScopedUpdate) SetUpdatedAt(v time.Time) *RemovalScopedUpdate {
+	x.set = append(x.set, func(b *RemovalUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_RemovalScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *RemovalScopedUpdate) build(s *Scoped) *RemovalUpdate {
+	b := s.c.Removal.Update().Where(s.inRemoval(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *RemovalScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inRemoval(x.where...)
+	var n int
+	err := x.s.writeRemoval(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Removal], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsRemoval(ctx, err, b.Mutation())
+		return wrote[Removal]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *RemovalScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_RemovalScopedUpdate        = TypeScopedUpdate
+	EntityOf_RemovalScopedUpdate      = "Removal"
+	RoleOf_RemovalScopedUpdate_Where  = RoleStep
+	RoleOf_RemovalScopedUpdate_Modify = RoleStep
+	RoleOf_RemovalScopedUpdate_Save   = RoleStep
+	RoleOf_RemovalScopedUpdate_Exec   = RoleStep
 )
 
 // RuleScoped reaches Rule entities of one Workspace.

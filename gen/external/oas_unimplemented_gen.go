@@ -797,6 +797,17 @@ func (UnimplementedHandler) ExportMessages(ctx context.Context, params ExportMes
 	return r, ht.ErrNotImplemented
 }
 
+// ExportRemovals implements Export_removals operation.
+//
+// Read the Workspace's Removals, oldest first (Enterprise; needs the `export:read` scope). Each line
+// of the body is an `ExportRemovalRow`; every key is always present. A row is never deleted for its
+// age, so a consumer resumes from its cursor however long it was away.
+//
+// GET /export/removals
+func (UnimplementedHandler) ExportRemovals(ctx context.Context, params ExportRemovalsParams) (r *ExportRemovalsOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // IntegrationsCreate implements Integrations_create operation.
 //
 // Create an integration.

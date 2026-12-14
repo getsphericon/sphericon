@@ -66,10 +66,14 @@ func (u *UseCase) Withdraw(ctx context.Context, s *ent.Scoped, r Refusal) error 
 	var got reachbackunchecked.Progress
 	for {
 		after := got.Last
-		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 			var err error
 			got, err = u.reachBack.Withdraw(ctx, ts, which, after)
-			return err
+			if err != nil || len(got.Deleted) == 0 {
+				return err
+			}
+			// One announcement per batch, in the transaction that deletes the Events (ADR 0246).
+			return pub.Publish(ctx, &events.EventsRemoved{WorkspaceID: ts.WorkspaceID(), EventIDs: got.Deleted})
 		})
 		if err != nil {
 			return fmt.Errorf("withdraw the tracking of a %s destination: %w", r.Channel, err)

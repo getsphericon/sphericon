@@ -7480,6 +7480,50 @@ export type ExportMessageRow = {
 };
 
 /**
+ * One row of the Removals stream: a row of another stream that was deleted, so a consumer deletes
+ * it from its copy. Today it announces the open or click Event a refusal of Engagement tracking
+ * deleted; an Erasure's deletions are announced by the Erasures stream. Apply it by `stream` and
+ * `rowId`, even when an older page of that stream arrives after it. A row is never changed once
+ * written.
+ */
+export type ExportRemovalRow = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The stream the removed row belonged to
+   */
+  stream: ExportRemovalStream;
+  /**
+   * The id the removed row had in that stream
+   */
+  rowId: EntityId;
+  /**
+   * When the row was removed
+   */
+  removedAt: Timestamp;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last change timestamp: the cursor column and the version of the row
+   */
+  updatedAt: Timestamp;
+};
+
+/**
+ * The stream a Removal names the removed row of
+ */
+export const ExportRemovalStream = { EVENTS: 'events' } as const;
+
+/**
+ * The stream a Removal names the removed row of
+ */
+export type ExportRemovalStream = typeof ExportRemovalStream[keyof typeof ExportRemovalStream];
+
+/**
  * One field of the request a problem is about (ADR 0222)
  */
 export type FieldProblem = {
@@ -17325,6 +17369,48 @@ export type ExportMessagesResponses = {
 };
 
 export type ExportMessagesResponse = ExportMessagesResponses[keyof ExportMessagesResponses];
+
+export type ExportRemovalsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor from the `X-Next-Cursor` header of a previous page; empty reads from the beginning
+     */
+    cursor?: string;
+    /**
+     * Page size
+     */
+    limit?: number;
+  };
+  url: '/export/removals';
+};
+
+export type ExportRemovalsErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ExportRemovalsError = ExportRemovalsErrors[keyof ExportRemovalsErrors];
+
+export type ExportRemovalsResponses = {
+  /**
+   * One page of an Export stream (Enterprise, ADR 0045): newline-delimited JSON, one row
+   * per line with no envelope, so the body loads as ClickHouse `JSONEachRow`. The row
+   * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
+   * pass it as `cursor` for the next page. The cursor is the position after the last row of
+   * the page and the next page includes everything at or after it, so rows that share an
+   * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
+   * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
+   * newest version per `id`.
+   */
+  200: Blob | File;
+};
+
+export type ExportRemovalsResponse = ExportRemovalsResponses[keyof ExportRemovalsResponses];
 
 export type IntegrationsListData = {
   body?: never;

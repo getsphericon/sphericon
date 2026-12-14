@@ -88,6 +88,7 @@ import "./resources/export-contacts.tsp";
 import "./resources/export-messages.tsp";
 import "./resources/export_audit.tsp";
 import "./resources/export-erasures.tsp";
+import "./resources/export-removals.tsp";
 import "./resources/webhook-events.tsp";
 import "./mcp.tsp";
 

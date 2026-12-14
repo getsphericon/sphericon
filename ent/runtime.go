@@ -77,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -1838,6 +1839,25 @@ func init() {
 	recoverycodeDescCodeHash := recoverycodeFields[2].Descriptor()
 	// recoverycode.CodeHashValidator is a validator for the "code_hash" field. It is called by the builders before save.
 	recoverycode.CodeHashValidator = recoverycodeDescCodeHash.Validators[0].(func(string) error)
+	removalMixin := schema.Removal{}.Mixin()
+	removalMixinFields0 := removalMixin[0].Fields()
+	_ = removalMixinFields0
+	removalFields := schema.Removal{}.Fields()
+	_ = removalFields
+	// removalDescCreatedAt is the schema descriptor for created_at field.
+	removalDescCreatedAt := removalMixinFields0[0].Descriptor()
+	// removal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	removal.DefaultCreatedAt = removalDescCreatedAt.Default.(func() time.Time)
+	// removalDescUpdatedAt is the schema descriptor for updated_at field.
+	removalDescUpdatedAt := removalMixinFields0[1].Descriptor()
+	// removal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	removal.DefaultUpdatedAt = removalDescUpdatedAt.Default.(func() time.Time)
+	// removal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	removal.UpdateDefaultUpdatedAt = removalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// removalDescStream is the schema descriptor for stream field.
+	removalDescStream := removalFields[1].Descriptor()
+	// removal.StreamValidator is a validator for the "stream" field. It is called by the builders before save.
+	removal.StreamValidator = removalDescStream.Validators[0].(func(string) error)
 	ruleMixin := schema.Rule{}.Mixin()
 	ruleMixinFields0 := ruleMixin[0].Fields()
 	_ = ruleMixinFields0

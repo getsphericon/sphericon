@@ -54,7 +54,7 @@ it targets, an operation belongs to the module that owns its subject and is a us
 the test of ADR 0112, and a package that is both is split.
 Identity: `servicecredentials` (the Service credentials, with their scope vocabulary generated
 from the service contract). Insights: `auditentries` (the Audit entries), `erasures` (the Erasures
-rows), `usages` (the Usage rows) and `abusedetector` (the Abuse detector: its limits, its reading
+rows), `removals` (the Removals rows), `usages` (the Usage rows) and `abusedetector` (the Abuse detector: its limits, its reading
 of a Workspace's standing and its hourly pass, which warns and freezes through `workspaces`,
 `memberships` and `suspension` across every Workspace, ADR 0112), which hold the raw client, and
 the Workspace oversight (`workspaceoversight`, which holds it too: the Staff console's Enterprise

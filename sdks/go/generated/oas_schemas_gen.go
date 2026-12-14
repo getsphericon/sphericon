@@ -23661,6 +23661,79 @@ func (s *ExportMessagesOKHeaders) SetResponse(val ExportMessagesOK) {
 	s.Response = val
 }
 
+type ExportRemovalsOK struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s ExportRemovalsOK) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// ExportRemovalsOKHeaders wraps ExportRemovalsOK with response headers.
+type ExportRemovalsOKHeaders struct {
+	RateLimit        OptString
+	RateLimitPolicy  OptString
+	SphericonVersion OptApiVersion
+	XNextCursor      string
+	Response         ExportRemovalsOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportRemovalsOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportRemovalsOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ExportRemovalsOKHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetXNextCursor returns the value of XNextCursor.
+func (s *ExportRemovalsOKHeaders) GetXNextCursor() string {
+	return s.XNextCursor
+}
+
+// GetResponse returns the value of Response.
+func (s *ExportRemovalsOKHeaders) GetResponse() ExportRemovalsOK {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportRemovalsOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportRemovalsOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ExportRemovalsOKHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetXNextCursor sets the value of XNextCursor.
+func (s *ExportRemovalsOKHeaders) SetXNextCursor(val string) {
+	s.XNextCursor = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ExportRemovalsOKHeaders) SetResponse(val ExportRemovalsOK) {
+	s.Response = val
+}
+
 // One field of the request a problem is about (ADR 0222).
 // Ref: #/components/schemas/FieldProblem
 type FieldProblem struct {

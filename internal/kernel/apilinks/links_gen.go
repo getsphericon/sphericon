@@ -182,6 +182,11 @@ func ExportMessages() applink.Link {
 	return applink.NewEndpoint(paths.API + "/export/messages").Link()
 }
 
+// ExportRemovals is the link of GET /api/export/removals (Export_removals).
+func ExportRemovals() applink.Link {
+	return applink.NewEndpoint(paths.API + "/export/removals").Link()
+}
+
 // IntegrationsGet is the link of GET /api/integrations/{id} (Integrations_get).
 func IntegrationsGet(id string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/integrations/{id}").Link(id)

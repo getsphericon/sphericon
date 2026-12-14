@@ -267,6 +267,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("invitations", Invitation.Type),
 		edge.To("audit_entries", AuditEntry.Type),
 		edge.To("erasures", Erasure.Type),
+		edge.To("removals", Removal.Type),
 		edge.To("usages", Usage.Type),
 		edge.To("integration_provider_states", IntegrationProviderState.Type),
 		edge.To("sending_domain_envelopes", SendingDomainEnvelope.Type),

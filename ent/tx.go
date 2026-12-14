@@ -160,6 +160,8 @@ type Tx struct {
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
+	// Removal is the client for interacting with the Removal builders.
+	Removal *RemovalClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
 	// RuleAuthor is the client for interacting with the RuleAuthor builders.
@@ -452,6 +454,7 @@ func (tx *Tx) init() {
 	tx.ProviderLimiter = NewProviderLimiterClient(tx.config)
 	tx.RecipientDomain = NewRecipientDomainClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)
+	tx.Removal = NewRemovalClient(tx.config)
 	tx.Rule = NewRuleClient(tx.config)
 	tx.RuleAuthor = NewRuleAuthorClient(tx.config)
 	tx.RuleFiring = NewRuleFiringClient(tx.config)

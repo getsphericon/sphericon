@@ -9,6 +9,7 @@ use Sphericon\Generated\Export\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\Export\Erasures\ErasuresRequestBuilder;
 use Sphericon\Generated\Export\Events\EventsRequestBuilder;
 use Sphericon\Generated\Export\Messages\MessagesRequestBuilder;
+use Sphericon\Generated\Export\Removals\RemovalsRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /export
@@ -48,6 +49,13 @@ class ExportRequestBuilder extends BaseRequestBuilder
     */
     public function messages(): MessagesRequestBuilder {
         return new MessagesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The removals property
+    */
+    public function removals(): RemovalsRequestBuilder {
+        return new RemovalsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
 	"github.com/getsphericon/sphericon/ee/domain/insights/erasures"
+	"github.com/getsphericon/sphericon/ee/domain/insights/removals"
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -36,6 +37,10 @@ func EventConsumers() []events.Consumer {
 		{
 			Wants: func(p events.Published) bool { return p.Envelope.Name == systemevent.ContactErased },
 			Job:   events.EnvelopeJob[ErasureEventArgs],
+		},
+		{
+			Wants: func(p events.Published) bool { return p.Envelope.Name == events.NameEventsRemoved },
+			Job:   events.EnvelopeJob[RemovalEventArgs],
 		},
 	}
 }
@@ -84,6 +89,30 @@ func NewErasureEventWorker(stream *erasures.Module) *ErasureEventWorker {
 
 func (w *ErasureEventWorker) Work(ctx context.Context, job *river.Job[ErasureEventArgs]) error {
 	return w.erasures.Record(ctx, job.Args.Envelope)
+}
+
+// RemovalEventArgs is the Removals stream's job: the Events a refusal of tracking deleted, to add
+// to the stream (ADR 0246).
+type RemovalEventArgs struct {
+	events.EventJob
+}
+
+func (RemovalEventArgs) Kind() string { return "event_export_removal" }
+
+// RemovalEventWorker adds the Removals of its event to the stream (removals.Module.Record).
+type RemovalEventWorker struct {
+	river.WorkerDefaults[RemovalEventArgs]
+
+	removals *removals.Module
+}
+
+// NewRemovalEventWorker builds the Removals stream's consumer.
+func NewRemovalEventWorker(stream *removals.Module) *RemovalEventWorker {
+	return &RemovalEventWorker{removals: stream}
+}
+
+func (w *RemovalEventWorker) Work(ctx context.Context, job *river.Job[RemovalEventArgs]) error {
+	return w.removals.Record(ctx, job.Args.Envelope)
 }
 
 // RetentionPruneArgs is the tick of the advanced-retention prune (ADR 0014) and of the clearing of
@@ -272,6 +301,9 @@ type Deps struct {
 	// Erasures is the Erasures stream, whose consumer adds an Erasure (ADR 0045). No Erasure is
 	// deleted by age (ADR 0215).
 	Erasures *erasures.Module
+	// Removals is the Removals stream, whose consumer adds a Removal (ADR 0246). No Removal is
+	// deleted by age (ADR 0215).
+	Removals *removals.Module
 	// Usage is the Usage the refresh materializes (ADR 0009).
 	Usage *usages.Module
 }
@@ -293,6 +325,7 @@ func Extension(deps Deps) jobextension.Extension {
 			river.AddWorker(w, NewWorkspaceAbuseDetectionWorker(deps.Detector))
 			river.AddWorker(w, NewEntryEventWorker(deps.Audit))
 			river.AddWorker(w, NewErasureEventWorker(deps.Erasures))
+			river.AddWorker(w, NewRemovalEventWorker(deps.Removals))
 		},
 		Every: []jobextension.Every{
 			{Interval: auditlogretention.Interval, Args: RetentionPruneArgs{}},
