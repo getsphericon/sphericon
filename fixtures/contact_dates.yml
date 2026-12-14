@@ -740,3 +740,13 @@
   written_at: '2026-01-01 00:00:00'
   send_locked: false
   workspace_id: 913030
+# DunderPreviewTarget: its renews_at, two days ago (fixtures/contacts.yml).
+- id: 5550
+  contact_id: 5550
+  kind: customField
+  key: 'renews_at'
+  date: '{{dateOffset -2}}'
+  month_day: '{{monthDayOffset -2}}'
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 60

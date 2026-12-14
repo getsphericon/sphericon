@@ -10805,6 +10805,14 @@ const (
 	IntegrationPatientDefaultName = "Patient SMTP"
 	// IntegrationPatientDefaultProvider is from fixtures/integrations.
 	IntegrationPatientDefaultProvider = "smtp"
+	// IntegrationPayGoalDefaultID is from fixtures/integrations.
+	IntegrationPayGoalDefaultID = 1140000
+	// IntegrationPayGoalDefaultIngestKey is from fixtures/integrations.
+	IntegrationPayGoalDefaultIngestKey = "omik_test_integrationpaygoaldefault"
+	// IntegrationPayGoalDefaultName is from fixtures/integrations.
+	IntegrationPayGoalDefaultName = "Mailpit (dev SMTP)"
+	// IntegrationPayGoalDefaultProvider is from fixtures/integrations.
+	IntegrationPayGoalDefaultProvider = "smtp"
 	// IntegrationPennantBareSmsID is from fixtures/integrations.
 	IntegrationPennantBareSmsID = 996001
 	// IntegrationPennantBareSmsIngestKey is from fixtures/integrations.
@@ -14867,6 +14875,10 @@ const (
 	SendingDomainPatientDomain = "mail.patient.test"
 	// SendingDomainPatientID is from fixtures/sending_domains.
 	SendingDomainPatientID = 903400
+	// SendingDomainPayGoalDomain is from fixtures/sending_domains.
+	SendingDomainPayGoalDomain = "codebasics.dev"
+	// SendingDomainPayGoalID is from fixtures/sending_domains.
+	SendingDomainPayGoalID = 1140000
 	// SendingDomainPostlessDomain is from fixtures/sending_domains.
 	SendingDomainPostlessDomain = "mail.postless.test"
 	// SendingDomainPostlessID is from fixtures/sending_domains.

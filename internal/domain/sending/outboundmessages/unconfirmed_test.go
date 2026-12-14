@@ -265,12 +265,8 @@ func TestAFailureRecordingATargetAfterAnUnansweredOneKeepsTheHandOverMark(t *tes
 			tiaChat:      ambiguous(),
 			tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Description: "Forbidden: bot was blocked by the user"},
 		},
-		before: map[string]func(){tiaOtherChat: func() {
-			// raw sql: a database refusing to free the place is what makes the opt-out's record fail, and no client can make it
-			_, err := env.SQLDB.ExecContext(t.Context(), `CREATE FUNCTION refuse_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused'; END $$;
-				CREATE TRIGGER refuse_delete BEFORE DELETE ON frequency_counts FOR EACH ROW EXECUTE FUNCTION refuse_delete()`)
-			require.NoError(t, err)
-		}},
+		// A database refusing to free the place is what makes the opt-out's record fail.
+		before: map[string]func(){tiaOtherChat: func() { env.RefuseFreeingFrequencyPlaces(t) }},
 	}
 
 	_, err := toTiaThrough(t, env, bot, "tx:several:kept")
@@ -302,7 +298,7 @@ func TestATakeoverThatReadAnUnmarkedClaimLosesToAHandOverWrittenMeanwhile(t *tes
 	assert.Empty(t, env.CustomerMail.Messages(), "the claim was handed over: the taker sends nothing")
 	row := byKey(t, env, key)
 	assert.Equal(t, outboundmessage.DeliveryStatePending, row.DeliveryState)
-	assert.EqualValues(t, 1, row.Attempt)
+	assert.Equal(t, 1, row.Attempt)
 }
 
 // The Provider limit's usage of an Integration counts an Unconfirmed message, which records the
@@ -325,14 +321,15 @@ func TestAnUnconfirmedMessageCountsAgainstTheProviderLimitUsage(t *testing.T) {
 	assert.Equal(t, 1, usage(), "an unanswered answer counts")
 
 	provider.err = nil
+	lapsed := named(marketing(t, env, "bc:usage:lapsed", fixtures.ContactAliceID), id)
 	provider.during = func() {
 		// test writes: the first attempt's lease lapsing while it calls the provider is the case under test
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("bc:usage:lapsed")).
 			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
-		_, takeErr := m.Send(ctx, acme(env), named(marketing(t, env, "bc:usage:lapsed", fixtures.ContactAliceID), id))
+		_, takeErr := m.Send(ctx, acme(env), lapsed)
 		require.NoError(t, takeErr)
 	}
-	_, err = m.Send(ctx, acme(env), named(marketing(t, env, "bc:usage:lapsed", fixtures.ContactAliceID), id))
+	_, err = m.Send(ctx, acme(env), lapsed)
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	assert.Equal(t, 2, usage(), "a lapsed marked claim counts too")
 }

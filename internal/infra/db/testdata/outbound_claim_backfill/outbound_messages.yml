@@ -1,0 +1,29 @@
+# Claims as the code before the lease columns left them: claimed_at held the lease's start, and the
+# epoch meant a released claim.
+# A claim in flight: claimed (or taken over) at noon, created an hour before.
+- id: 1
+  kind: transactional
+  idempotency_key: 'tx:backfill:live'
+  delivery_state: pending
+  claimed_at: '2026-06-01 12:00:00+00'
+  workspace_id: 1
+  created_at: '2026-06-01 11:00:00+00'
+  updated_at: '2026-06-01 12:00:00+00'
+# A released claim: the epoch in claimed_at.
+- id: 2
+  kind: transactional
+  idempotency_key: 'tx:backfill:released'
+  delivery_state: pending
+  claimed_at: '1970-01-01 00:00:00+00'
+  workspace_id: 1
+  created_at: '2026-06-01 10:00:00+00'
+  updated_at: '2026-06-01 10:30:00+00'
+# A sent message: no claim to restate.
+- id: 3
+  kind: transactional
+  idempotency_key: 'tx:backfill:sent'
+  delivery_state: sent
+  claimed_at: '2026-06-01 09:30:00+00'
+  workspace_id: 1
+  created_at: '2026-06-01 09:00:00+00'
+  updated_at: '2026-06-01 09:30:00+00'

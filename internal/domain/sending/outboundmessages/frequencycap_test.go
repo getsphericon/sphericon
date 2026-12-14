@@ -220,7 +220,8 @@ func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
 	env := testhelper.Setup(t)
 	const reader = "reader@capprobe.test"
 	scope := env.DB.Scoped(fixtures.CapProbeID)
-	start := env.FixturesNow().Add(-3 * time.Hour)
+	// The fixtures store their moments to the second.
+	start := env.FixturesNow().Truncate(time.Second).Add(-3 * time.Hour)
 	probe := func(at time.Time) frequencycap.Standing {
 		sts, err := testhelper.Module[*frequencycap.Module](env).Probe(t.Context(), scope,
 			frequencycap.ProbeInput{Channel: channels.Email, Destinations: []string{reader}, At: at})

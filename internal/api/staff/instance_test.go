@@ -182,7 +182,11 @@ func TestThePreviewIsTheValidReportAndWorksWithSendingOff(t *testing.T) {
 }
 
 func TestTheConsoleShowsANewerRelease(t *testing.T) {
-	h := newHarness(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"))
+	// The console shows a stored release only on an Instance that checks releases.
+	h := newHarness(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"), testhelper.WithConfig(func(c *config.Config) {
+		c.ReleaseCheck = true
+		c.IsDev = false // the Release check never runs in a development or test environment
+	}))
 
 	state := instanceState(t, h.console(t))
 

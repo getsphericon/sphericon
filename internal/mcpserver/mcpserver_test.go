@@ -75,7 +75,7 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
-		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list",
+		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "events_actions_list",
 		"integrations_get", "integrations_list", "messages_get", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",

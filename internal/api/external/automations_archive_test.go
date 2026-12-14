@@ -36,7 +36,8 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	kinds := lo.Map(refused.UsedBy, func(u externalapi.UsedBy, _ int) externalapi.UsedByKind { return u.Kind })
 	require.Equal(t, []externalapi.UsedByKind{externalapi.UsedByKindEnrollment}, kinds)
-	assert.EqualValues(t, 2, refused.UsedBy[0].Count.Or(0))
+	// The two waiting runs and Alice's on its first step (the fence tests of internal/jobs race that one).
+	assert.EqualValues(t, 3, refused.UsedBy[0].Count.Or(0))
 
 	id := entityIDString(fixtures.AutomationNotifySlackID)
 	archived, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: id})
