@@ -20,6 +20,9 @@ type FinancialInput struct {
 	Currency    string    `json:"currency,omitempty"`
 	OccurredAt  time.Time `json:"occurredAt"`
 	SourceRowID int64     `json:"sourceRowId,omitempty"`
+	// Anonymous is a Completed sent with no Contact: its Order takes the Contact an Identify stitched
+	// its Event onto by the time it is recorded, but no credit (CanAttribute).
+	Anonymous bool `json:"anonymous,omitempty"`
 	// Lines are the lines of the products of a Completed or Updated: null when it sent none, which
 	// differs from an empty list that says the Order has no line. They hold no personal identifier.
 	Lines []Line `json:"lines,omitzero"`
@@ -46,17 +49,20 @@ func FinancialInputOf(p events.Published) (FinancialInput, error) {
 	default:
 		in.EventKey = financialKey(ws, "event", cmp.Or(p.Envelope.DedupKey, p.Envelope.ID))
 	}
-	if CanAttribute(action, p.Projection.ContactID) {
-		// An anonymous Event can later be stitched. Only consult the row of a completion
-		// that already belonged to a Contact when the shop sent it.
+	if action == ActionCompleted {
+		// The recorder reads the Contact off the Event's row: an anonymous one may have been
+		// stitched onto a Contact by an Identify since it was sent.
 		in.SourceRowID = p.EventRowID
+		in.Anonymous = p.Projection.ContactID == 0
 	}
 	return in, nil
 }
 
-// CanAttribute reports whether the Order may take credit from this Contact's clicks.
-func CanAttribute(action string, contactID int64) bool {
-	return action == ActionCompleted && contactID != 0
+// CanAttribute reports whether the Order of the Event may take credit from its Contact's clicks:
+// only a completion whose Contact the shop's Event named when it was sent. A guest's Order
+// that an Identify gives to a Contact takes none, recorded before the Identify or after it.
+func CanAttribute(in events.OrderEvent) bool {
+	return in.Action == ActionCompleted && in.ContactID != 0 && !in.Anonymous
 }
 
 // OrderEvent supplies the recorder with the same financial properties whether the original
@@ -75,5 +81,5 @@ func (in FinancialInput) OrderEvent() events.OrderEvent {
 	if in.Lines != nil {
 		props[propProducts] = productsOf(in.Lines)
 	}
-	return events.OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey}
+	return events.OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey, Anonymous: in.Anonymous}
 }

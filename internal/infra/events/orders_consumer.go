@@ -17,6 +17,8 @@ type OrderEvent struct {
 	ContactID  int64
 	OccurredAt time.Time
 	EventID    string
+	// Anonymous is a completion sent with no Contact, whose Order takes no credit.
+	Anonymous bool
 }
 
 // OrderRecorder reads order Events into Orders (ADR 0064), the attribution of each Order
@@ -55,7 +57,10 @@ func (b *Bus) RecordOrder(ctx context.Context, client *ent.Client, recorder Orde
 			return fmt.Errorf("lock the orders of the Workspace: %w", err)
 		}
 		if sourceRowID != 0 {
-			source, err := s.Event().Query().Where(event.ID(sourceRowID)).Select(event.FieldContactID).Only(ctx)
+			// FOR SHARE orders the read with an Identify that stitches the Event: one that holds
+			// the row commits first and the Contact is read, or it waits for this Order to commit
+			// and finds it to attach (orders.AttachVisitorIn).
+			source, err := s.Event().Query().Where(event.ID(sourceRowID)).Select(event.FieldContactID).ForShare().Only(ctx)
 			switch {
 			case ent.IsNotFound(err):
 				// The Event was erased or pruned while the job waited.

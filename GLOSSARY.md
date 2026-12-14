@@ -141,7 +141,8 @@ _Avoid_: Storage consent, cookie consent, tracking consent (it does not say whic
 **Identify** (identity resolution):
 The act of binding a Visitor to a Contact and asserting that Contact's alias keys
 (subject_id / email / phone) and its core attributes. It stitches the Visitor's earlier anonymous
-Events onto the Contact, so pre-identify behavior becomes visible to segmentation. Through the
+Events onto the Contact, so pre-identify behavior becomes visible to segmentation, and gives the
+Contact the Orders those Events recorded with no Contact, their revenue and credit unchanged. Through the
 public collect key it is a **claim**: it finds or creates the Contact, gives one that exists only
 what it lacks and no alias key, binds only a Visitor that is anonymous or already that Contact's,
 and hands over no Binding. It is **proven** when it carries an **Identity token**: then it fills

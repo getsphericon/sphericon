@@ -32,7 +32,7 @@ func (u *UseCase) LockKey(workspaceID int64) int64 { return orders.LockKey(works
 // Record joins the consumer's transaction so the clicked message stays locked until the Order commits.
 func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
 	var credit *orders.Credit
-	if orders.CanAttribute(in.Action, in.ContactID) {
+	if orders.CanAttribute(in) {
 		since, err := u.orders.WindowStart(ctx, s, in.OccurredAt)
 		if err != nil {
 			return err

@@ -1,6 +1,6 @@
 // Package visitors resolves the anonymous visitors of a customer site to Contacts: it tells which
 // Contact a tracked visitor id is, once an identify call has linked them (BindIn, which stitches
-// the Visitor's earlier anonymous Events onto the Contact). It owns the rule of a Visitor id
+// the Visitor's earlier anonymous Events and its Orders onto the Contact). It owns the rule of a Visitor id
 // (VisitorID).
 package visitors
 
@@ -83,8 +83,9 @@ type BindInput struct {
 // BindIn binds the Visitor to the Contact, inside the transaction s is bound to: the device an
 // Identify resolved. It creates the Visitor when it has not been seen, marks it seen now, binds it
 // and stitches its earlier anonymous Events onto the Contact (events.StitchVisitor), so
-// pre-identify behavior becomes visible to segmentation. A claim leaves a Visitor of another
-// Contact where it is and stitches nothing. It returns the Visitor as it was seen, before the
+// pre-identify behavior becomes visible to segmentation, and gives it the Visitor's Orders of no
+// Contact (orders.AttachVisitorIn). A claim leaves a Visitor of another Contact where it is and
+// stitches nothing. It returns the Visitor as it was seen, before the
 // bind, whose Bindings a proven Identify hands over.
 func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.Visitor, error) {
 	ref, err := in.Visitor.checked()
@@ -101,7 +102,11 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 	if err := s.Visitor().UpdateOneID(vis.ID).SetContactID(in.ContactID).SetLastSeenAt(m.now()).Exec(ctx); err != nil {
 		return nil, err
 	}
-	return vis, events.StitchVisitor(ctx, s, events.VisitorRef{EventSourceID: ref.EventSourceID, VisitorID: ref.VisitorID}, in.ContactID)
+	stitched := events.VisitorRef{EventSourceID: ref.EventSourceID, VisitorID: ref.VisitorID}
+	if err := events.StitchVisitor(ctx, s, stitched, in.ContactID); err != nil {
+		return nil, err
+	}
+	return vis, m.orders.AttachVisitorIn(ctx, s, stitched, in.ContactID)
 }
 
 // EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen; a
