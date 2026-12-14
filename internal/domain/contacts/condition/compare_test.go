@@ -348,7 +348,7 @@ func TestCompileRefusesAnOperandTheCustomFieldTypeDoesNotRead(t *testing.T) {
 		require.ErrorIs(t, err, condition.ErrInvalid, name)
 	}
 	_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(score, text("eq", "ten"))))
-	assert.EqualError(t, err, `entry 0: custom field "score" of type number reads no operand "ten" of its text test "eq"`)
+	require.EqualError(t, err, `entry 0: custom field "score" of type number reads no operand "ten" of its text test "eq"`)
 	_, err = condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(score, text("neq", "ten"))))
 	assert.EqualError(t, err, `entry 0: custom field "score" of type number reads no operand "ten" of its text test "neq"`)
 }

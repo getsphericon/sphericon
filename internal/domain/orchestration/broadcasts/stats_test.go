@@ -92,7 +92,7 @@ func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
 }
 
 // Opens, clicks and unsubscribes each count once: the call that sets one reports it, a repeat
-// does not, so the event is published once. Bob's message in BobSent is sent.
+// does not, so the event is published once. Bob's message in BobSent is sent and tracked.
 func TestEngagementIsRecordedOnce(t *testing.T) {
 	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchBobSentID)
 	id := d.recipient(fixtures.ContactDispatchBobID)
@@ -117,7 +117,8 @@ func TestEngagementIsRecordedOnce(t *testing.T) {
 		assert.False(t, again, name+" is not recorded twice")
 	}
 
-	assert.Equal(t, broadcasts.Stats{Recipients: 1, Sent: 1, Opened: 1, Clicked: 1, Unsubscribed: 1}, d.stats())
+	// BobSent's other two recipients are pending.
+	assert.Equal(t, broadcasts.Stats{Recipients: 3, Sent: 1, Pending: 2, Opened: 1, Clicked: 1, Unsubscribed: 1}, d.stats())
 }
 
 func TestEngagementOfAnUnknownMessageIsNothing(t *testing.T) {

@@ -6653,6 +6653,7 @@
   channel: email
   destination: bob@dispatch.example.com
   delivery_state: sent
+  tracked: true
   broadcast_id: 903108
   broadcast_recipient_id: 903132
   contact_id: 903112

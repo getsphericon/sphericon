@@ -198,8 +198,10 @@ type typedTest struct {
 // everyTest is a test of every operator of every typed test.
 func everyTest() []typedTest {
 	var out []typedTest
+	// The operand "1" is one each Dunder field that takes a text test reads (a string and a number
+	// field), so a refusal is the test's, never the operand's.
 	for _, op := range siteapi.TextOperator("").AllValues() {
-		out = append(out, typedTest{`{"kind":"text","operator":"` + string(op) + `","value":"x"}`,
+		out = append(out, typedTest{`{"kind":"text","operator":"` + string(op) + `","value":"1"}`,
 			func(l siteapi.CustomFieldConditionTests) bool { return slices.Contains(l.Text, op) }})
 	}
 	for _, op := range siteapi.NumberOperator("").AllValues() {

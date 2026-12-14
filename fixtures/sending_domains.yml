@@ -1361,3 +1361,17 @@
   workspace_id: 1080010
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 1}}'
+# PayGoal: codebasics.dev, verified: the From the jobs tests' fake sender puts on a send with none of its own, so the event
+# render tests' emails pass the send gate (internal/jobs automation_event_test.go).
+- id: 1140000 # fixture: SendingDomainPayGoal
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 1020002
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'

@@ -313,9 +313,9 @@ func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t c
 	typed := func(sel *entsql.Selector, b *entsql.Builder) {
 		b.WriteString("jsonb_typeof(").WriteString(sel.C(contact.FieldCustomFields)).WriteString(" -> ").Arg(field.Key).WriteString("::text)")
 	}
-	// raw sql: ent has no predicate for the JSON type of a key of a JSON column
 	other := func(types ...string) predicate.Contact {
 		return func(sel *entsql.Selector) {
+			// raw sql: ent has no predicate for the JSON type of a key of a JSON column
 			sel.Where(entsql.P(func(b *entsql.Builder) {
 				typed(sel, b)
 				b.WriteString(" NOT IN (")

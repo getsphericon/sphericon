@@ -14875,6 +14875,10 @@ const (
 	SendingDomainPatientDomain = "mail.patient.test"
 	// SendingDomainPatientID is from fixtures/sending_domains.
 	SendingDomainPatientID = 903400
+	// SendingDomainPayGoalDomain is from fixtures/sending_domains.
+	SendingDomainPayGoalDomain = "codebasics.dev"
+	// SendingDomainPayGoalID is from fixtures/sending_domains.
+	SendingDomainPayGoalID = 1140000
 	// SendingDomainPostlessDomain is from fixtures/sending_domains.
 	SendingDomainPostlessDomain = "mail.postless.test"
 	// SendingDomainPostlessID is from fixtures/sending_domains.
