@@ -23,7 +23,7 @@ import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
-import { DOCS_URL } from '../utils/docs.ts'
+import { docsLink } from '../utils/docs.ts'
 import { WorkspaceLayout } from './WorkspaceLayout.tsx'
 
 const MOUNT = routeMount(workspaceRoute, { workspaceId: '1' })
@@ -72,7 +72,7 @@ test('opening navigation on a narrow screen gives access to workspace switching 
   await expect.element(navigation.getByRole('combobox', { name: 'Workspace' })).toBeInViewport()
   await expect
     .element(navigation.getByRole('link', { name: 'Docs', exact: true }))
-    .toHaveAttribute('href', DOCS_URL)
+    .toHaveAttribute('href', docsLink('docs'))
 })
 
 test('workspace switching is available on a wide screen', async () => {

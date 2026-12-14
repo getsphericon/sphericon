@@ -3,6 +3,7 @@ import { IconCheck } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { docsLink } from '../utils/docs.ts'
 import { CenteredLayout } from './CenteredLayout.tsx'
 
 // AuthLayout frames a sign-in style page (sign in, sign up, password recovery) with what the
@@ -48,7 +49,7 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
             <List.Item key={highlight}>{highlight}</List.Item>
           ))}
         </List>
-        <Anchor href={t(($) => $.authLayout.websiteUrl)} target="_blank" rel="noreferrer" size="sm">
+        <Anchor href={docsLink('home')} target="_blank" rel="noreferrer" size="sm">
           {t(($) => $.authLayout.websiteLabel)}
         </Anchor>
       </Stack>

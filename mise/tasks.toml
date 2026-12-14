@@ -873,6 +873,7 @@ depends = [
   "check:adr",
   "check:helm",
   "check:links",
+  "check:docs-links",
   "check:playwright-image",
 ]
 
@@ -1181,6 +1182,10 @@ mise daemons stop contract
 ["check:links"]
 description = "Links between the Markdown files of the repository and their #fragments resolve (lychee --offline, lychee.toml)"
 run = "lychee --config lychee.toml --offline --no-progress '**/*.md'"
+
+["check:docs-links"]
+description = "ADR 0259: every getsphericon.com address a release ships is a path of internal/kernel/docslinks/links.json, without a #fragment, and the console links no other site; --remote also asks the live site for every path (the release pull request's gate)"
+run = "node mise/scripts/check-docs-links.ts"
 
 ["check:links:remote"]
 description = "External links in the Markdown files answer (network: not part of check, a site can be down with no change on our side, so the nightly workflow runs it)"

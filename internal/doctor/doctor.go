@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
@@ -114,7 +115,7 @@ func Run(ctx context.Context, in Input) Report {
 	var r Report
 	if in.ConfigErr != nil || in.Config == nil {
 		r.add("configuration", Fail, fmt.Sprintf("the configuration did not load: %v", in.ConfigErr),
-			"Set the variable named in the message (see https://getsphericon.com/docs/configuration), then run `sphericon doctor` again.")
+			"Set the variable named in the message (see "+docslinks.Configuration+"), then run `sphericon doctor` again.")
 		return r
 	}
 	r.add("configuration", Pass, "the configuration loads", "")

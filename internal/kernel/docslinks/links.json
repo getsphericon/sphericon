@@ -1,0 +1,21 @@
+{
+  "home": "/",
+  "docs": "/docs",
+  "configuration": "/docs/configuration",
+  "guide-mcp": "/docs/guide/mcp",
+  "guide-tracking": "/docs/guide/tracking",
+  "integration-rudderstack": "/docs/integrations/rudderstack",
+  "integration-segment": "/docs/integrations/segment",
+  "monitoring": "/docs/operations/monitoring",
+  "runbook": "/docs/operations/runbook",
+  "sdk-analytics": "/docs/sdk/analytics/",
+  "sdk-csharp": "/docs/sdk/csharp/",
+  "sdk-go": "/docs/sdk/go/",
+  "sdk-java": "/docs/sdk/java/",
+  "sdk-node": "/docs/sdk/node/",
+  "sdk-php": "/docs/sdk/php/",
+  "sdk-python": "/docs/sdk/python/",
+  "sdk-ruby": "/docs/sdk/ruby/",
+  "telemetry-schema": "/docs/operations/telemetry-schema",
+  "upgrading": "/docs/operations/upgrading"
+}

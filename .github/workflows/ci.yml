@@ -410,6 +410,12 @@ jobs:
       - name: Test the contract decorators
         run: mise run test:typespec
 
+      # ADR 0259: a release never carries a Docs link the site does not answer. Only the release
+      # pull request's full run: between releases main may link to a page not yet written.
+      - name: Check every Docs link answers on the site
+        if: github.head_ref == 'release-please--branches--main'
+        run: node mise/scripts/check-docs-links.ts --remote
+
       # The tracker is shipped to customer sites; keep it within the size budget.
       - name: Check the tracker size budget
         run: mise run check:tracker-size

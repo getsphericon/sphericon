@@ -16,16 +16,19 @@ import { EventSourcePlatform } from '../../../generated/site/types.gen.ts'
 import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 
 // The platforms an Event source receives from (ADR 0236) are the contract's; each is served at
 // /sources/<platform>.
 const PLATFORMS = Object.values(EventSourcePlatform)
 
-// Each platform's guide to its generic webhook destination, where the URL and the Key are pasted.
+// Each platform's page on our site, which leads to the platform's guide to its generic webhook
+// destination, where the URL and the Key are pasted: a vendor's page is reached through a Docs link
+// (ADR 0259).
 const SETUP_GUIDES: Record<EventSourcePlatform, string> = {
-  segment: 'https://segment.com/docs/connections/destinations/catalog/actions-webhook/',
-  rudderstack: 'https://www.rudderstack.com/docs/destinations/webhooks/setup-guide/',
+  segment: docsLink('integration-segment'),
+  rudderstack: docsLink('integration-rudderstack'),
 }
 
 // A Key just issued, shown once: the section keeps it only while it stays mounted, so a reload

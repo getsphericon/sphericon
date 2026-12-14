@@ -71,7 +71,7 @@ metrics:
     enabled: false
     # Extra labels, e.g. the release label your Prometheus ruleSelector matches.
     labels: {}
-    # Base URL of the runbook; each alert links to <runbookUrl>#<alertname>.
+    # URL of the runbook every alert links to (one page, no #fragment: ADR 0259).
     runbookUrl: https://getsphericon.com/docs/operations/runbook
 
 migrate:

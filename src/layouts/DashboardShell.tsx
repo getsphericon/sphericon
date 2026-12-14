@@ -19,7 +19,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
-import { DOCS_URL } from '../utils/docs.ts'
+import { docsLink } from '../utils/docs.ts'
 
 const NAVBAR_WIDTH = 260
 const NAVBAR_OPENED_KEY = 'sphericon-navbar-opened'
@@ -135,7 +135,7 @@ export function DashboardShell({
                 them reads as a puzzle. */}
             <Button
               component="a"
-              href={DOCS_URL}
+              href={docsLink('docs')}
               target="_blank"
               rel="noreferrer"
               variant="subtle"
@@ -170,7 +170,7 @@ export function DashboardShell({
         <AppShell.Section p="md" pt={0}>
           {sidebarBottom}
           <NavLink
-            href={DOCS_URL}
+            href={docsLink('docs')}
             target="_blank"
             rel="noreferrer"
             label={t(($) => $.nav.docs)}

@@ -12,6 +12,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { EventSourcesSection } from './EventSourcesSection.tsx'
 
 const segment: SiteEventSourceResource = {
@@ -42,10 +43,7 @@ test('connects Segment and shows its URL and Key once', async () => {
 
   await expect
     .element(screen.getByRole('link', { name: 'How to set up the webhook in Segment' }))
-    .toHaveAttribute(
-      'href',
-      'https://segment.com/docs/connections/destinations/catalog/actions-webhook/',
-    )
+    .toHaveAttribute('href', docsLink('integration-segment'))
   await screen.getByRole('button', { name: 'Connect Segment' }).click()
 
   await expect

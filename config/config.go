@@ -415,9 +415,6 @@ type DBPool struct {
 // environment variable (ADR 0032).
 const TelemetryReceiverURL = "https://telemetry.getsphericon.com"
 
-// TelemetrySchemaURL is the page that documents the Telemetry report's schema; the SPA links to it.
-const TelemetrySchemaURL = "https://getsphericon.com/docs/operations/telemetry-schema"
-
 // Load reads the configuration from the process environment. envName is the environment the
 // process runs as (SPHERICON_ENV, read by the caller); it only sets IsDev.
 func Load(envName string) (*Config, error) {

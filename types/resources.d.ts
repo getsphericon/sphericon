@@ -465,8 +465,7 @@ export default interface Resources {
       "highlightEmail": "Email campaigns sent from your own domain",
       "name": "Sphericon",
       "tagline": "Open-source marketing automation: contacts, events, campaigns and email in one place",
-      "websiteLabel": "Learn more about Sphericon",
-      "websiteUrl": "https://getsphericon.com"
+      "websiteLabel": "Learn more about Sphericon"
     },
     "authenticatorSetup": {
       "qrAlt": "QR code for the authenticator app",

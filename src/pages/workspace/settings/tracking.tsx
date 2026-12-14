@@ -13,7 +13,7 @@ import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/index.tsx'
-import { DOCS_URL } from '../../../utils/docs.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // InstallStatus polls the events feed and tells the user whether their tracker
@@ -153,7 +153,7 @@ function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
           />
         </Text>
       ) : null}
-      <Anchor href={`${DOCS_URL}/guide/tracking`} target="_blank" rel="noreferrer" size="sm">
+      <Anchor href={docsLink('guide-tracking')} target="_blank" rel="noreferrer" size="sm">
         {t(($) => $.settings.sendEventsGuideLink)}
       </Anchor>
     </Stack>

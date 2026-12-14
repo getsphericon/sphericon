@@ -18,12 +18,12 @@ import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
-import { DOCS_URL } from '../../../utils/docs.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The guide with the Bearer token setup the app does not repeat.
-const MCP_GUIDE_URL = `${DOCS_URL}/guide/mcp`
+const MCP_GUIDE_URL = docsLink('guide-mcp')
 
 // McpSection tells how to connect an AI agent over MCP: the endpoint to paste into a connector
 // and what approving it does. Any member may approve one (ADR 0061).

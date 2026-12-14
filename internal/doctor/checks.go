@@ -19,13 +19,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	appdb "github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
-
-const upgradeGuide = "https://getsphericon.com/docs/operations/upgrading"
 
 // checkDatabase covers the connection, the schema Major (what `migrate --status` reads) and
 // the Postgres major.
@@ -57,7 +56,7 @@ func checkDatabase(ctx context.Context, r *Report, in Input) {
 	switch {
 	case major < MinPostgresMajor:
 		r.add("postgres version", Fail, fmt.Sprintf("PostgreSQL %d is older than the oldest supported, %d", major, MinPostgresMajor),
-			fmt.Sprintf("Upgrade PostgreSQL to a major between %d and %d (see %s).", MinPostgresMajor, MaxTestedPostgresMajor, upgradeGuide))
+			fmt.Sprintf("Upgrade PostgreSQL to a major between %d and %d (see %s).", MinPostgresMajor, MaxTestedPostgresMajor, docslinks.Upgrading))
 	case major > MaxTestedPostgresMajor:
 		r.add("postgres version", Warn, fmt.Sprintf("PostgreSQL %d is newer than the newest tested, %d", major, MaxTestedPostgresMajor),
 			fmt.Sprintf("It will probably work; run on a major between %d and %d to stay on tested ground.", MinPostgresMajor, MaxTestedPostgresMajor))
@@ -70,7 +69,7 @@ func checkSchema(ctx context.Context, r *Report, in Input, st appdb.SchemaStatus
 	detail := fmt.Sprintf("schema Major %d, this binary Major %d", st.State.Major, st.BinaryMajor)
 	guard := appdb.Guard{Build: in.Build, AutoMigrate: in.Config.AutoMigrate}
 	if err := guard.Check(ctx, in.DB); err != nil {
-		r.add("database", Fail, detail+": "+err.Error(), "Follow the remedy in the message; the guide is "+upgradeGuide+".")
+		r.add("database", Fail, detail+": "+err.Error(), "Follow the remedy in the message; the guide is "+docslinks.Upgrading+".")
 		return
 	}
 	if len(st.Pending) > 0 && !in.Config.AutoMigrate {

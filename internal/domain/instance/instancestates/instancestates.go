@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -68,7 +69,7 @@ type Environment struct {
 // when its license key lapsed (zero unless it has) and the License features in effect.
 func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time, licenseFeatures []LicenseFeature) Environment {
 	return Environment{Telemetry: cfg.Telemetry, DoNotTrack: cfg.DoNotTrack, ReleaseCheck: cfg.ReleaseCheck,
-		Dev: cfg.IsDev, SchemaURL: config.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt,
+		Dev: cfg.IsDev, SchemaURL: docslinks.TelemetrySchema, Version: version, LicenseExpiredAt: licenseExpiredAt,
 		LicenseFeatures: licenseFeatures}
 }
 

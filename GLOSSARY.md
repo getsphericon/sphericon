@@ -2305,6 +2305,13 @@ read from that release's CHANGELOG.md, which the binary carries; `sphericon upgr
 **Upgrade** show them.
 _Avoid_: Release note (all of a release's changes), migration note
 
+**Docs link**:
+An address on the project's site that a release shows to a User or a Self-hoster (in the app, in
+`sphericon doctor`, in an error, in the Helm chart's alerts). Once one release carries it, it
+answers for good, with its page or a redirect. A third-party page is reached only through a Docs
+link, never directly.
+_Avoid_: Permalink, help URL, external link
+
 **Major**:
 A release that may remove what earlier releases added: a table, a column, a field of a queued job or
 event. Every release between two Majors only adds. An Upgrade may skip any releases inside a Major

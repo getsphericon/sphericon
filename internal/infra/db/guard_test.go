@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -93,7 +94,7 @@ func TestGuardRefusesABinaryOlderThanTheFloorAndNamesTheRelease(t *testing.T) {
 	require.ErrorAs(t, err, &refusal)
 	assert.Contains(t, err.Error(), "sphericon "+olderBuild+" (commit abc1234, built 2026-10-18T10:00:00Z)")
 	assert.Contains(t, err.Error(), was.Floor+" or newer")
-	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
+	assert.Contains(t, err.Error(), docslinks.Upgrading)
 	held := heldState(t, sqlDB)
 	assert.Equal(t, was, held)
 }
@@ -116,7 +117,7 @@ func TestGuardRefusesASkippedMajorAndNamesTheReleaseToInstallFirst(t *testing.T)
 	require.ErrorAs(t, err, &refusal)
 	assert.Contains(t, err.Error(), "install "+later(1)+" first")
 	assert.Contains(t, err.Error(), "sphericon "+newerBuild+" (commit abc1234")
-	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
+	assert.Contains(t, err.Error(), docslinks.Upgrading)
 	held := heldState(t, sqlDB)
 	assert.Equal(t, was, held)
 }
@@ -130,7 +131,7 @@ func TestGuardRefusesOneMajorAheadAndNamesMigrateUnlessAutoMigrateIsOn(t *testin
 	require.ErrorAs(t, err, &refusal)
 	assert.Contains(t, err.Error(), "sphericon migrate")
 	assert.Contains(t, err.Error(), "sphericon "+newerBuild+" (commit abc1234")
-	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
+	assert.Contains(t, err.Error(), docslinks.Upgrading)
 
 	require.NoError(t, guard(newerBuild, true, table).Check(t.Context(), sqlDB))
 	held := heldState(t, sqlDB)
@@ -187,7 +188,7 @@ func TestGuardRefusesADatabaseOfAMajorBeforeTheTableAndNamesANewDatabase(t *test
 		require.ErrorAs(t, err, &refusal)
 		assert.Contains(t, err.Error(), fmt.Sprintf("it is at Major %d, and this binary's migrations begin at Major %d", was.Major, was.Major+1))
 		assert.Contains(t, err.Error(), "mise run db:reset")
-		assert.Contains(t, err.Error(), db.UpgradeGuideURL)
+		assert.Contains(t, err.Error(), docslinks.Upgrading)
 	}
 	held := heldState(t, sqlDB)
 	assert.Equal(t, was, held)

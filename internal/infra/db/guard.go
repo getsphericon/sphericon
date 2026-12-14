@@ -15,10 +15,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 )
-
-// UpgradeGuideURL is where every refusal sends the reader.
-const UpgradeGuideURL = "https://getsphericon.com/docs/operations/upgrading"
 
 // Major is one Major of the schema (ADR 0033): its number, a counter that starts at 1 and grows
 // by one with each destructive migration, and its Floor, the last release of the previous
@@ -128,7 +126,7 @@ func (g Guard) Check(ctx context.Context, sqlDB *sql.DB) error {
 		state = SchemaState{Major: own}
 	}
 	who := fmt.Sprintf("sphericon %s (commit %s, built %s)", g.Build.Version, g.Build.Commit, g.Build.Date)
-	tail := " Upgrade guide: " + UpgradeGuideURL
+	tail := " Upgrade guide: " + docslinks.Upgrading
 
 	if first := majors[0].Major; state.Major < first {
 		return &RefusalError{message: fmt.Sprintf(

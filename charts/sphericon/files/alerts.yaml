@@ -15,7 +15,7 @@ groups:
         annotations:
           summary: sphericon metrics target {{ $labels.instance }} is down
           description: Prometheus has not been able to scrape {{ $labels.instance }} for 5 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericondown
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonCollectErrorRatioHigh
         expr: |
@@ -27,7 +27,7 @@ groups:
         annotations:
           summary: /collect is failing {{ $value | humanizePercentage }} of requests
           description: More than 1% of tracking requests answered 5xx for 10 minutes; events are being lost.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericoncollecterrorratiohigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonSiteErrorRatioHigh
         expr: |
@@ -39,7 +39,7 @@ groups:
         annotations:
           summary: /site is failing {{ $value | humanizePercentage }} of requests
           description: More than 5% of dashboard API requests answered 5xx for 10 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonsiteerrorratiohigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonApiErrorRatioHigh
         expr: |
@@ -51,7 +51,7 @@ groups:
         annotations:
           summary: /api is failing {{ $value | humanizePercentage }} of requests
           description: More than 5% of external API requests answered 5xx for 10 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonapierrorratiohigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonRequestLatencyHigh
         expr: |
@@ -63,7 +63,7 @@ groups:
         annotations:
           summary: p95 /site and /api latency is {{ $value | humanize }} ms
           description: The 95th percentile of request duration has been above 2 seconds for 15 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonrequestlatencyhigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
   - name: sphericon.jobs
     rules:
@@ -75,7 +75,7 @@ groups:
         annotations:
           summary: Job queue {{ $labels.queue }} has had a ready job waiting {{ $value | humanizeDuration }}
           description: The oldest job ready to run in queue {{ $labels.queue }} has waited more than 15 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonjobqueuebacklog
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonJobFailureRatioHigh
         expr: |
@@ -87,7 +87,7 @@ groups:
         annotations:
           summary: Jobs in queue {{ $labels.queue }} fail {{ $value | humanizePercentage }} of attempts
           description: More than 20% of job attempts in queue {{ $labels.queue }} errored or panicked for 30 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonjobfailureratiohigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
   - name: sphericon.database
     rules:
@@ -99,7 +99,7 @@ groups:
         annotations:
           summary: Database pool {{ $labels.pool }} is {{ $value | humanizePercentage }} in use
           description: Connections in pool {{ $labels.pool }} have been at 90% of the configured maximum for 10 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericondbpoolsaturated
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonDBPoolWaits
         expr: sum by (pool) (increase(db_sql_connection_wait_total[15m])) > 100
@@ -109,7 +109,7 @@ groups:
         annotations:
           summary: Requests are waiting for a connection from pool {{ $labels.pool }}
           description: More than 100 connection waits in 15 minutes on pool {{ $labels.pool }} (the app pool is sql, the job queue pool is river).
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericondbpoolwaits
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
   - name: sphericon.deliverability
     rules:
@@ -127,7 +127,7 @@ groups:
           description: >-
             Find affected sends by job_id in "verification mail blocked by System sender configuration"
             log entries. Check the provider's error and repair the System sender before recovering mail.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonverificationmailsenderconfiguration
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonEmailSendErrorsHigh
         expr: |
@@ -139,7 +139,7 @@ groups:
         annotations:
           summary: Provider {{ $labels.provider }} rejects {{ $value | humanizePercentage }} of sends
           description: More than 10% of send attempts through {{ $labels.provider }} failed for 15 minutes.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonemailsenderrorshigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonEmailBounceRateHigh
         expr: |
@@ -152,7 +152,7 @@ groups:
         annotations:
           summary: Bounce rate through {{ $labels.provider }} is {{ $value | humanizePercentage }}
           description: More than 5% of messages accepted by {{ $labels.provider }} bounced in the last hour.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonemailbounceratehigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook
 
       - alert: SphericonEmailComplaintRateHigh
         expr: |
@@ -165,4 +165,4 @@ groups:
         annotations:
           summary: Complaint rate through {{ $labels.provider }} is {{ $value | humanizePercentage }}
           description: More than 0.1% of messages accepted by {{ $labels.provider }} drew a spam complaint in the last hour.
-          runbook_url: https://getsphericon.com/docs/operations/runbook#sphericonemailcomplaintratehigh
+          runbook_url: https://getsphericon.com/docs/operations/runbook

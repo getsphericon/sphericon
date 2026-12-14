@@ -2,7 +2,7 @@ import { Anchor, Box, Group, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { Route as sourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
-import { DOCS_URL } from '../../../utils/docs.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
 import { EventSourcesSection } from './EventSourcesSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -11,17 +11,17 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 function SendEvents() {
   const { t } = useTranslation()
   const links = [
-    { href: `${DOCS_URL}/sdk/analytics/`, label: t(($) => $.settings.browserSdkLink) },
+    { href: docsLink('sdk-analytics'), label: t(($) => $.settings.browserSdkLink) },
     {
-      href: `${DOCS_URL}/sdk/node/`,
+      href: docsLink('sdk-node'),
       label: t(($) => $.settings.nodeSdkLink),
     },
-    { href: `${DOCS_URL}/sdk/go/`, label: 'Go' },
-    { href: `${DOCS_URL}/sdk/java/`, label: 'Java' },
-    { href: `${DOCS_URL}/sdk/csharp/`, label: 'C#' },
-    { href: `${DOCS_URL}/sdk/python/`, label: 'Python' },
-    { href: `${DOCS_URL}/sdk/php/`, label: 'PHP' },
-    { href: `${DOCS_URL}/sdk/ruby/`, label: 'Ruby' },
+    { href: docsLink('sdk-go'), label: 'Go' },
+    { href: docsLink('sdk-java'), label: 'Java' },
+    { href: docsLink('sdk-csharp'), label: 'C#' },
+    { href: docsLink('sdk-python'), label: 'Python' },
+    { href: docsLink('sdk-php'), label: 'PHP' },
+    { href: docsLink('sdk-ruby'), label: 'Ruby' },
   ]
 
   return (

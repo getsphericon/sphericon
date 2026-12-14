@@ -172,6 +172,11 @@ The rest of this file is for maintainers and the agents they run: how work lands
   (`getsphericon/getsphericon.github.io`, https://getsphericon.com/docs/configuration) lists the
   required variables and links to this file. The README links to the page; all other public
   documentation lives in that repository, not here.
+- **A Docs link is taken from `internal/kernel/docslinks/links.json` by its id** (ADR 0259): Go
+  through `internal/kernel/docslinks`, the console through `docsLink` (`src/utils/docs.ts`). A new
+  link is a new entry, without a `#fragment`, and the site needs its page before the next release.
+  A vendor's guide is linked from our page about the integration, never from the app.
+  `mise run check:docs-links` holds this.
 - **Agent guidance lives in this file, not in personal agent memory.** The repo has several
   developers: a rule an agent should follow goes here (or in `docs/`), never into one person's
   memory. Auto memory is off for this project (`autoMemoryEnabled: false` in
