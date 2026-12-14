@@ -33,6 +33,7 @@ const vipCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag
 // saveBranch creates an Automation whose root path holds the Branch written as doc, then a wait.
 func saveBranch(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
+	// test writes: saving the branch step through /api is the operation under test: every caller asserts what the save keeps or the refusal it answers
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Branches", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
@@ -230,6 +231,7 @@ func publishBranch(t *testing.T, env *testhelper.TestEnv, doc string) error {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 	a, err := saveBranch(t, c, doc)
 	require.NoError(t, err)
+	// test writes: publishing the branch Automation through /api is the operation under test: both callers assert the refusal (or its absence) for the missing unknown path
 	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, testhelper.Key(a.ID)))})
 	return err
 }

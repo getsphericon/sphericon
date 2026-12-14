@@ -25,6 +25,7 @@ import (
 // verifyNews runs the check of news.acme.com through /site and returns the domain as it left it.
 func verifyNews(t *testing.T, env *testhelper.TestEnv) *siteapi.SendingDomainResource {
 	t.Helper()
+	// test writes: the Sending domain verification is the operation under test: every caller asserts the records and envelope it shows
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSendingDomainsVerify(t.Context(), siteapi.SiteSendingDomainsVerifyParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainUnverifiedID),
 	})

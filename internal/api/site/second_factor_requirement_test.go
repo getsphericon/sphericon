@@ -35,6 +35,7 @@ func requirementEnv(t *testing.T, at time.Time) *testhelper.TestEnv {
 // requireSecondFactor switches the Workspace's Two-factor requirement on as c.
 func requireSecondFactor(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.SiteWorkspaceResource {
 	t.Helper()
+	// test writes: requiring the second factor is the operation under test of the requirement tests: they assert its answer, grace and refusal; the join and passkey tests read what it makes of a session
 	res, err := c.SiteWorkspacesRequireSecondFactor(t.Context(), &siteapi.SiteRequireSecondFactorInput{}, siteapi.SiteWorkspacesRequireSecondFactorParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	return res
@@ -52,6 +53,7 @@ func liftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.Entity
 // that expects the refusal.
 func tryLiftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
+	// test writes: lifting the requirement is the operation under test: every caller asserts its answer or its refusal
 	return c.SiteWorkspacesLiftSecondFactorRequirement(t.Context(), siteapi.SiteWorkspacesLiftSecondFactorRequirementParams{WorkspaceId: workspaceID})
 }
 

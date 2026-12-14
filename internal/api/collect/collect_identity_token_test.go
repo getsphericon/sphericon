@@ -31,6 +31,7 @@ func signed(t *testing.T, secret string, claims jwt.MapClaims) string {
 
 func identifyProven(t *testing.T, env *testhelper.TestEnv, in collectapi.CollectIdentifyInput) error {
 	t.Helper()
+	// test writes: the Identify with an Identity token is the operation under test of every caller: they assert the Contact keys and Visitor move it makes, or its refusal of a token that does not verify
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &in)
 	return err
 }

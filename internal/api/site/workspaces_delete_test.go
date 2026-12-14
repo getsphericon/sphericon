@@ -17,6 +17,7 @@ import (
 
 func deleteWorkspace(t *testing.T, c *siteapi.Client, id int64, name string) *siteapi.SiteDeletedWorkspaceResource {
 	t.Helper()
+	// test writes: the Workspace delete is the operation under test: every caller asserts its result, its audit entry or what it leaves of the other Workspaces
 	res, err := c.SiteWorkspacesDelete(t.Context(), &siteapi.SiteDeleteWorkspaceInput{Name: name},
 		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
@@ -26,6 +27,7 @@ func deleteWorkspace(t *testing.T, c *siteapi.Client, id int64, name string) *si
 // tryDeleteWorkspace is deleteWorkspace for a test that expects the refusal.
 func tryDeleteWorkspace(t *testing.T, c *siteapi.Client, id int64, name string) error {
 	t.Helper()
+	// test writes: the Workspace delete is the operation under test: both callers assert its refusal
 	_, err := c.SiteWorkspacesDelete(t.Context(), &siteapi.SiteDeleteWorkspaceInput{Name: name},
 		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
 	return err

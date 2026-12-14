@@ -107,9 +107,11 @@ func TestAProviderTakeOverOfAPendingSignUpJoinsTheUser(t *testing.T) {
 // changeEmail runs the whole confirmed email change of the person's session.
 func changeEmail(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, to string) {
 	t.Helper()
+	// test writes: the email change and its confirmation are the proof under test: every caller asserts whether the confirmed address joins the domain Workspace
 	err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(to), CurrentPassword: joinerPassword})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
+	// test writes: the email change and its confirmation are the proof under test: every caller asserts whether the confirmed address joins the domain Workspace
 	_, err = env.SiteAnonymous(t).SiteAuthConfirmEmailChange(t.Context(),
 		&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthConfirmEmailChangeParams{})
 	require.NoError(t, err)
@@ -157,6 +159,7 @@ func TestARemovedMemberRejoinsByConfirmingAnotherAddressOnTheDomainButNotByLoggi
 
 func acceptAnonymously(t *testing.T, env *testhelper.TestEnv, token string) {
 	t.Helper()
+	// test writes: accepting the invitation anonymously is the proof under test: every caller asserts which Workspace it joins and the account it creates
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Colleague"), Password: siteapi.NewOptString(joinerPassword), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
@@ -240,9 +243,11 @@ func TestAnAdminInvitationRaisesADomainJoinedMember(t *testing.T) {
 func resetPassword(t *testing.T, env *testhelper.TestEnv, email string) {
 	t.Helper()
 	c := env.SiteAnonymous(t)
+	// test writes: the password reset is the proof under test: every caller asserts whether the proven address joins and what the reset keeps of the account
 	err := c.SiteAuthForgotPassword(t.Context(), &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(email)})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
+	// test writes: the password reset is the proof under test: every caller asserts whether the proven address joins and what the reset keeps of the account
 	err = c.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
 	require.NoError(t, err)
 }

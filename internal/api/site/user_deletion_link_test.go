@@ -19,6 +19,7 @@ import (
 // requestLink asks for the deletion link and returns the token of the mail it sent.
 func requestLink(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, email string) string {
 	t.Helper()
+	// test writes: the request of the deletion link is the operation under test: every caller asserts the link it mails, its use or its refusal
 	err := c.SiteUserDeleteUserLink(t.Context(), &siteapi.SiteDeleteUserLinkInput{Email: siteapi.EmailAddress(email)})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)

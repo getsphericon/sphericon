@@ -39,6 +39,7 @@ func uploadImage(t *testing.T, client *siteapi.Client, file []byte) (*siteapi.Si
 // uploadImageTo uploads file to the image library of the Workspace ws.
 func uploadImageTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityId, file []byte) (*siteapi.SiteImage, error) {
 	t.Helper()
+	// test writes: the image upload is the operation under test: every caller asserts the address it serves or its refusal
 	return client.SiteImagesUpload(t.Context(),
 		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(file)},
 		siteapi.SiteImagesUploadParams{WorkspaceId: ws})

@@ -40,6 +40,7 @@ func setUpConfirmationEmail(t *testing.T, c *siteapi.Client, in siteapi.SiteUpda
 
 func setUpConfirmationEmailIn(t *testing.T, c *siteapi.Client, workspaceID int64, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmailResource, error) {
 	t.Helper()
+	// test writes: the confirmation email setup is the operation under test: every caller asserts what it saves or refuses, the Unicode sender included
 	return c.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &in,
 		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
 }
@@ -51,6 +52,7 @@ func setConfirmedOptIn(t *testing.T, c *siteapi.Client, enabled bool) (*siteapi.
 
 func setConfirmedOptInIn(t *testing.T, c *siteapi.Client, workspaceID int64, enabled bool) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
+	// test writes: the confirmed opt-in switch is the operation under test: every caller asserts the Workspace it answers with and what it grandfathers or keeps
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
 		&siteapi.SiteSetConfirmedOptInInput{Enabled: enabled},
 		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})

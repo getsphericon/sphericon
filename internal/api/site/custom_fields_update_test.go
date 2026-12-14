@@ -44,6 +44,7 @@ func fieldByKey(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, key
 }
 
 func updateField(c *siteapi.Client, workspace, id siteapi.EntityId, in *siteapi.SiteUpdateCustomFieldInput) (*siteapi.SiteCustomFieldResource, error) {
+	// test writes: the Custom field update is the operation under test: every caller asserts what it changes, its refusal or the revision it writes over
 	return c.SiteCustomFieldsUpdate(context.Background(), in, siteapi.SiteCustomFieldsUpdateParams{WorkspaceId: workspace, ID: id})
 }
 
@@ -57,6 +58,7 @@ func previewDuff(t *testing.T, c *siteapi.Client, leaf string) int32 {
 func previewIn(t *testing.T, c *siteapi.Client, workspaceID int64, leaf string) int32 {
 	t.Helper()
 	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
+	// test writes: the Segment preview is the operation under test: every caller asserts the count its date leaf reads in the Workspace's time zone
 	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
 	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})

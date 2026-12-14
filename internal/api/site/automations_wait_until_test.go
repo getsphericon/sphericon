@@ -18,6 +18,7 @@ const waitUntilStepID = "6c1f3a2e-8d4b-4e5f-9a7c-1b2d3e4f5a11"
 // doc.
 func createWaitUntil(t *testing.T, c *siteapi.Client, doc string) (*siteapi.SiteAutomationResource, error) {
 	t.Helper()
+	// test writes: creating the wait-until Automation is the operation under test: every caller asserts what it keeps or the refusal of a malformed step
 	return c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Mornings", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(testhelper.SiteWaitUntil(t, doc)),

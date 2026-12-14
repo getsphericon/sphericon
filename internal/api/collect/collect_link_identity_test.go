@@ -39,6 +39,7 @@ func linkToken(t *testing.T, env *testhelper.TestEnv, contactID int64) string {
 
 func presentToken(t *testing.T, c *collectapi.Client, visitorID, token string) {
 	t.Helper()
+	// test writes: presenting a Link identity token to the collect call is the operation under test of every caller: they assert the Visitor it binds or the nothing it binds
 	require.NoError(t, c.CollectLinkIdentitiesCreate(t.Context(), &collectapi.CollectLinkIdentityInput{VisitorId: visitorID, Token: token}))
 }
 

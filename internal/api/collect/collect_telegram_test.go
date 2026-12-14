@@ -22,6 +22,7 @@ import (
 
 func startLink(t *testing.T, env *testhelper.TestEnv, visitorID string) *collectapi.CollectTelegramStartLink {
 	t.Helper()
+	// test writes: the Visitor's Telegram start link is the operation under test of the callers: they start the chat from it and assert the Binding it makes to the Visitor and what a later Identify does with that chat
 	link, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: visitorID})
 	require.NoError(t, err)
 	return link

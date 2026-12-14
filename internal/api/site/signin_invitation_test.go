@@ -24,6 +24,7 @@ import (
 // inviteAdminToAcme invites email to Acme as an Admin and returns the raw link token.
 func inviteAdminToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
+	// test writes: the invitation is the operation under test: every caller asserts that an address of any case or form accepts it
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleAdmin},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

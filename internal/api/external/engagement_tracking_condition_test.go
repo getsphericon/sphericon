@@ -52,6 +52,7 @@ func segmentMembers(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client
 // segmentMembersIn is segmentMembers for the Workspace ws, whose Owner with email lists the Contacts.
 func segmentMembersIn(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, ownerEmail string, ws int64, name, leaves string) []string {
 	t.Helper()
+	// test writes: the Segment creation through /api is the operation under test: its callers assert the members the condition selects
 	segment, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 		Name:      externalapi.Name(name),
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaves+`]}`),

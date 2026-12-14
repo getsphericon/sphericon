@@ -36,6 +36,7 @@ func staffInvitationToken(t *testing.T, issued *staffapi.StaffInvitationIssued) 
 // invite issues an invitation of email with permissions through c.
 func invite(t *testing.T, c *staffapi.Client, email string, permissions ...staffapi.StaffPermission) *staffapi.StaffInvitationIssued {
 	t.Helper()
+	// test writes: issuing the Staff invitation is the operation under test: every caller asserts the link, its delivery, its lapse or its cancellation
 	issued, err := c.StaffInvitationsCreate(t.Context(), &staffapi.StaffInvitationInput{
 		Email: staffapi.EmailAddress(email), Permissions: append([]staffapi.StaffPermission{}, permissions...),
 	})
@@ -48,8 +49,10 @@ func invite(t *testing.T, c *staffapi.Client, email string, permissions ...staff
 func (h *harness) activate(t *testing.T, token, password string) *http.Cookie {
 	t.Helper()
 	anonymous := h.env.StaffAnonymous(t)
+	// test writes: the activation of the invitation is the operation under test: every caller asserts the session it opens or the one competing activation that wins
 	attempt, err := anonymous.StaffActivationStart(t.Context(), &staffapi.StaffActivationStartInput{Token: token, Password: password})
 	require.NoError(t, err)
+	// test writes: the activation of the invitation is the operation under test: every caller asserts the session it opens or the one competing activation that wins
 	active, err := anonymous.StaffActivationConfirm(t.Context(), &staffapi.StaffActivationConfirmInput{
 		Challenge: attempt.Challenge, Code: h.code(t, attempt.Enrolment.Secret),
 	})

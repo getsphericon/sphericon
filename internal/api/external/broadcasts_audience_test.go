@@ -47,6 +47,7 @@ func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.Entit
 	// A Schedule names the revision it was made on (ADR 0119), so the client reads the Broadcast first.
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
+	// test writes: scheduling through /api is the operation under test: the callers assert the audience condition the schedule copies and the one a reschedule takes
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), ID: id})
 	require.NoError(t, err)
@@ -57,6 +58,7 @@ func setSegmentCondition(t *testing.T, c *externalapi.Client, id externalapi.Ent
 	// An edit names the revision it was made on (ADR 0119), so the client reads the Segment first.
 	seg, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: id})
 	require.NoError(t, err)
+	// test writes: the Segment update through /api is the operation under test: the callers assert that a scheduled Broadcast keeps the condition copied at schedule and a reschedule takes the new one
 	_, err = c.SegmentsUpdate(t.Context(), &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))},
 		externalapi.SegmentsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(seg.Response.Revision))})
 	require.NoError(t, err)
@@ -68,6 +70,7 @@ func moveToPro(t *testing.T, c *externalapi.Client, contactID int64) {
 	// An edit names the revision it was made on (ADR 0119), so the client reads the Contact first.
 	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: entityIDString(contactID)})
 	require.NoError(t, err)
+	// test writes: the Contact update through /api is the operation under test: the caller asserts that the schedule's copied condition, not the Contact's new plan, picks who gets the send
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"pro"`)}),
 	}, externalapi.ContactsUpdateParams{ID: entityIDString(contactID), IfMatch: read.ETag})

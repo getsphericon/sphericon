@@ -60,6 +60,7 @@ func editAutomationTrigger(t *testing.T, env *testhelper.TestEnv, email, action 
 	t.Helper()
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
+	// test writes: the Automation draft edit is the operation under test: every caller asserts the authors the review lists, publish approves or revert clears
 	_, err := env.SiteActor(t, email).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
@@ -75,6 +76,7 @@ func editRuleTriggers(t *testing.T, env *testhelper.TestEnv, email string, trigg
 	c := env.SiteActor(t, email)
 	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](id))
 	edit.TriggerEvents = triggers
+	// test writes: the Rule draft edit is the operation under test: every caller asserts the authors the review lists, publish approves or revert clears
 	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }

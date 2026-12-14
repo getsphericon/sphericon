@@ -15,6 +15,7 @@ import (
 
 func setLinkIdentity(t *testing.T, c *siteapi.Client, enabled bool, hosts ...string) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
+	// test writes: the Link identity switch is the operation under test: every caller asserts what it sets, keeps or refuses
 	return c.SiteWorkspacesSetLinkIdentity(t.Context(),
 		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
 		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

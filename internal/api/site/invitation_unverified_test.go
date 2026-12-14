@@ -17,6 +17,7 @@ import (
 // inviteToAcme has Acme's Owner invite the address and returns the accept token.
 func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
+	// test writes: the invitation is the operation under test: the caller asserts that its address is stored lower-cased
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

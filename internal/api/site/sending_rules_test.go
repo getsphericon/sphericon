@@ -26,6 +26,7 @@ func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) *siteapi
 // replaceSendingRules replaces Acme's sending rules.
 func replaceSendingRules(t *testing.T, c *siteapi.Client, in siteapi.SiteReplaceSendingRulesInput) (*siteapi.SiteSendingRulesResource, error) {
 	t.Helper()
+	// test writes: the Sending rules replacement is the operation under test: every caller asserts what it stores, its refusal or that it records nothing
 	return c.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
 		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }

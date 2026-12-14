@@ -16,6 +16,7 @@ import (
 
 func createDomain(t *testing.T, c *externalapi.Client, in externalapi.CreateSendingDomainInput) *externalapi.SendingDomainResource {
 	t.Helper()
+	// test writes: the Sending domain creation through /api is the operation under test: both callers assert what it returns or its audit entry
 	created, err := c.SendingDomainsCreate(t.Context(), &in, externalapi.SendingDomainsCreateParams{})
 	require.NoError(t, err)
 	return &created.Response

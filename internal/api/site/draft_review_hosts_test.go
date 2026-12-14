@@ -42,6 +42,7 @@ func editSlackSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	t.Helper()
 	ctx := t.Context()
 	id := int64(fixtures.AutomationNotifySlackID)
+	// test writes: the Automation draft edit is the operation under test: every caller asserts the hosts the review lists or the publish confirms
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(steps...),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
@@ -95,6 +96,7 @@ func editRuleActions(t *testing.T, env *testhelper.TestEnv, id int64, actions ..
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](id))
 	edit.Actions = lo.Map(actions, func(a siteapi.SiteRuleActionInput, _ int) siteapi.SiteRuleActionEdit { return actionEdit(a) })
+	// test writes: the Rule draft edit is the operation under test: both callers assert the host the review lists or the publish makes known
 	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }
@@ -126,6 +128,7 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	t.Helper()
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
+	// test writes: the Automation draft edit is the operation under test: the caller asserts the hosts the review lists for its SMS and Telegram steps
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(steps...),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})

@@ -37,6 +37,7 @@ func brandKitInput() *siteapi.SiteSaveBrandKitInput {
 // saveBrandKit saves in as the Brand kit of the Workspace.
 func saveBrandKit(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, in *siteapi.SiteSaveBrandKitInput) *siteapi.BrandKitResource {
 	t.Helper()
+	// test writes: the Brand kit save is the operation under test: every caller asserts what it stores, the templates it makes, its refusal or its authors
 	res, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	return res

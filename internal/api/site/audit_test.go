@@ -24,6 +24,7 @@ import (
 func promoteMary(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: the membership role change is the audited seam under test: every caller asserts the membership.update audit entry it records, in the list, the export or the explicit audit paths
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeMemberMembershipID)})
@@ -59,6 +60,7 @@ func auditActions(entries []*events.AuditEntry) []string {
 func promoteMoe(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	owner := env.SiteActor(t, fixtures.TrailOwnerTessEmail)
+	// test writes: the membership role change is the audited seam under test: both callers assert the audit entry it records
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.TrailID), ID: idStr(fixtures.TrailMoeMembershipID)})

@@ -49,6 +49,7 @@ func emailConsentAt(at time.Time) externalapi.OptImportedConsentEvidence {
 // upsertOne upserts the one item through c and returns its result.
 func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertContactInput) externalapi.ContactBatchItemResult {
 	t.Helper()
+	// test writes: the batch upsert of one item is the operation under test: every caller asserts its status, warnings, tags or the consent it records
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{*item}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
@@ -59,6 +60,7 @@ func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertCont
 // optOutOfEverything records through c that address left the Workspace's email entirely.
 func optOutOfEverything(t *testing.T, c *externalapi.Client, address string) {
 	t.Helper()
+	// test writes: the Unsubscribe through /api is the operation under test of the callers: they assert that consent over it lifts nothing, that older consent changes nothing and that it withdraws the consent given just before
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	}, externalapi.UnsubscribesCreateParams{})
@@ -74,6 +76,7 @@ func exportOf(t *testing.T, env *testhelper.TestEnv, address string) externalapi
 // exportWith is the data export of the Contact of address, read through c.
 func exportWith(t *testing.T, c *externalapi.Client, address string) externalapi.ContactExportDocument {
 	t.Helper()
+	// test writes: the Contact export through /api is the operation under test: its callers assert the Confirmations or the refusal it answers
 	res, err := c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
 		Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(address)),
 	}, externalapi.ContactExportsCreateParams{})

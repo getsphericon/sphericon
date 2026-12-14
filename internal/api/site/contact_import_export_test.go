@@ -45,12 +45,15 @@ func importIntoGlobex(t *testing.T, env *testhelper.TestEnv, file string) *sitea
 	t.Helper()
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
 	imp, err := owner.SiteContactImportsUpload(ctx, siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
 		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 	in := withConsentEvidence(mappingInput(t, imp), "Sign me up for the newsletter", "Globex")
+	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
 	_, err = owner.SiteContactImportsSaveMapping(ctx, in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
 	require.NoError(t, err, "the proposal saves with the consent's evidence given")
+	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
 	_, err = owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
 	require.NoError(t, err, "the proposal runs with the consent's evidence given")
 	env.PerformEnqueuedJobs(t)

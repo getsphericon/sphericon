@@ -39,6 +39,7 @@ func license(t *testing.T, c *staffapi.Client) *staffapi.StaffLicense {
 
 func setTelemetry(t *testing.T, c *staffapi.Client, enabled bool) error {
 	t.Helper()
+	// test writes: the telemetry switch is the operation under test: every caller asserts what it sets or refuses
 	return c.StaffInstanceSetTelemetry(t.Context(), &staffapi.StaffInstanceTelemetryInput{Enabled: enabled})
 }
 

@@ -30,6 +30,7 @@ func (h *harness) console(t *testing.T) *staffapi.Client {
 // addItem adds a Sign-up item through the console and returns it.
 func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput) *staffapi.StaffSignupItemResource {
 	t.Helper()
+	// test writes: adding the sign-up item is the operation under test: every caller asserts what the item asks and shows
 	item, err := c.StaffSignupItemsCreate(t.Context(), &in)
 	require.NoError(t, err)
 	return item
@@ -38,6 +39,7 @@ func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput)
 // saveDraft writes the item's draft through the console.
 func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityId, markdown string) *staffapi.StaffSignupItemResource {
 	t.Helper()
+	// test writes: saving the draft is the operation under test: every caller asserts the document it holds or its refusal
 	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{ID: id})
 	require.NoError(t, err)
 	return item
@@ -46,6 +48,7 @@ func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityId, markdown 
 // publish publishes the item's draft under label and returns the answer.
 func publish(t *testing.T, c *staffapi.Client, id staffapi.EntityId, label string) (*staffapi.StaffSignupItemResource, error) {
 	t.Helper()
+	// test writes: publishing the item version is the operation under test: every caller asserts what it publishes or its refusal
 	return c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignupItemsPublishParams{ID: id})
 }
 

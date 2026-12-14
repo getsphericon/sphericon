@@ -116,11 +116,15 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 // creates it again and reads its SMS consent.
 func phoneRecordedThenRecreated(t *testing.T, c *externalapi.Client, number string, state externalapi.EngagementTrackingState) externalapi.EngagementTrackingReading {
 	t.Helper()
+	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
 	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
+	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
 	_, err = c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, number, state), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
+	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
 	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
 	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	return trackingOn(t, c, testhelper.Key(again.Response.ID), externalapi.EngagementTrackingChannelSMS).State

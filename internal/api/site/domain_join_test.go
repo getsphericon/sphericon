@@ -22,6 +22,7 @@ const joinerPassword = "joiner-password-1"
 
 // setDomainJoin switches Acme's domain join as c and returns the answer.
 func setDomainJoin(c *siteapi.Client, enabled bool) (*siteapi.SiteDomainJoinResource, error) {
+	// test writes: the domain join switch is the operation under test of the switch tests: they assert its answer, its refusal and that it removes nobody; enableAcmeJoin hands it to the sign-up tests as the setting they join under
 	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Enabled: enabled},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
@@ -43,6 +44,7 @@ type signedUp struct {
 // signUp takes a new person through Sign-up and the verify link.
 func signUp(t *testing.T, env *testhelper.TestEnv, email string) signedUp {
 	t.Helper()
+	// test writes: the sign-up and its verify link are the way a person joins the domain Workspace, the operation under test: every caller asserts where the person lands or which Workspaces they hold
 	ok, err := env.SiteAnonymous(t).SiteAuthVerifyEmail(t.Context(), &siteapi.SiteVerifyEmailInput{
 		Token:    signUpLink(t, env, "New Colleague", email),
 		Password: siteapi.NewOptString(joinerPassword),
@@ -234,6 +236,7 @@ func TestADomainHandedOverJoinsItsNewHolderOnly(t *testing.T) {
 
 func setGlobexJoin(t *testing.T, c *siteapi.Client) *siteapi.SiteDomainJoinResource {
 	t.Helper()
+	// test writes: Globex's switch is what hands the domain over: the caller asserts that its new holder alone admits the person
 	res, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{Enabled: true},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)

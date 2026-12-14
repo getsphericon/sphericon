@@ -27,6 +27,7 @@ import (
 
 func deleteUser(t *testing.T, c *siteapi.Client, in *siteapi.SiteDeleteUserInput) error {
 	t.Helper()
+	// test writes: the user deletion is the operation under test: every caller asserts its refusal or the state it leaves
 	_, err := c.SiteUserDeleteUser(t.Context(), in)
 	return err
 }

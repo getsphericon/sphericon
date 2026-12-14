@@ -23,6 +23,7 @@ func acme() siteapi.EntityId { return testhelper.EID[siteapi.EntityId](fixtures.
 // issueKey is the first connect of a platform and a regeneration alike.
 func issueKey(t *testing.T, c *siteapi.Client, platform siteapi.EventSourcePlatform) *siteapi.SiteEventSourceKeyResponse {
 	t.Helper()
+	// test writes: issuing the key is the operation under test: every caller asserts the key shown once, the refusal or its audit entry
 	res, err := c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), Platform: platform})
 	require.NoError(t, err)
 	return res
@@ -30,6 +31,7 @@ func issueKey(t *testing.T, c *siteapi.Client, platform siteapi.EventSourcePlatf
 
 func revokeKey(t *testing.T, c *siteapi.Client, platform siteapi.EventSourcePlatform) {
 	t.Helper()
+	// test writes: revoking the key is the operation under test: both callers assert the audit entry or that the Event source is disconnected
 	require.NoError(t, c.SiteEventSourcesRevokeKey(t.Context(), siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: acme(), Platform: platform}))
 }
 
@@ -200,6 +202,7 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 
 func declareServerOnly(t *testing.T, c *siteapi.Client, platform siteapi.EventSourcePlatform, serverOnly bool) (*siteapi.SiteEventSourceResource, error) {
 	t.Helper()
+	// test writes: the server-only declaration is the operation under test: every caller asserts what it sets, its refusal or its audit entry
 	return c.SiteEventSourcesUpdate(t.Context(), &siteapi.SiteUpdateEventSourceInput{ServerOnly: serverOnly},
 		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), Platform: platform})
 }

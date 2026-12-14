@@ -25,6 +25,7 @@ func setTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, 
 // trySetTimezone is setTimezone for a test that expects the refusal.
 func trySetTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, name string) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
+	// test writes: the time zone update is the operation under test: every caller asserts the zone it sets, its refusal or that it stays
 	return c.SiteWorkspacesSetTimezone(t.Context(),
 		&siteapi.SiteWorkspaceTimezoneInput{Timezone: siteapi.TimeZoneName(name)},
 		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: workspaceID})

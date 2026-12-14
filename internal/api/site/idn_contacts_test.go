@@ -26,6 +26,7 @@ const (
 // createIDNContact creates Acme's Contact of the Unicode form of the address.
 func createIDNContact(t *testing.T, c *siteapi.Client) {
 	t.Helper()
+	// test writes: creating the Contact with an internationalized address is the operation under test: both callers assert that either form of the address finds it
 	_, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(idnAddress)},
 		siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)

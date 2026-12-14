@@ -24,12 +24,14 @@ import (
 // reorder sends the new order of the items and returns the answer.
 func reorder(t *testing.T, c *staffapi.Client, ids ...staffapi.EntityId) (*staffapi.StaffSignupItemList, error) {
 	t.Helper()
+	// test writes: the reorder is the operation under test: every caller asserts the order it sets or its refusal
 	return c.StaffSignupItemsReorder(t.Context(), &staffapi.StaffSignupItemOrder{Ids: ids})
 }
 
 // deleteItem deletes the item and returns the answer.
 func deleteItem(t *testing.T, c *staffapi.Client, id staffapi.EntityId) error {
 	t.Helper()
+	// test writes: the sign-up item delete is the operation under test: every caller asserts what it removes or its refusal
 	return c.StaffSignupItemsDelete(t.Context(), staffapi.StaffSignupItemsDeleteParams{ID: id})
 }
 
@@ -51,6 +53,7 @@ func listedKeys(t *testing.T, c *staffapi.Client) []staffapi.SignupItemKey {
 // tryUpdate changes the item and returns the answer.
 func tryUpdate(t *testing.T, c *staffapi.Client, id staffapi.EntityId, u staffapi.StaffSignupItemUpdate) (*staffapi.StaffSignupItemResource, error) {
 	t.Helper()
+	// test writes: the sign-up item update is the operation under test: every caller asserts what it changes or its refusal
 	return c.StaffSignupItemsUpdate(t.Context(), &u, staffapi.StaffSignupItemsUpdateParams{ID: id})
 }
 

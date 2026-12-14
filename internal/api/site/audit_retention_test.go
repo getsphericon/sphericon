@@ -16,6 +16,7 @@ import (
 
 func setRetention(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, days siteapi.NilRetentionDays) error {
 	t.Helper()
+	// test writes: the retention update is the operation under test: every caller asserts what it sets, records or refuses
 	_, err := c.SiteAuditSetRetention(t.Context(), &siteapi.SiteAuditRetentionInput{RetentionDays: days},
 		siteapi.SiteAuditSetRetentionParams{WorkspaceId: workspaceID})
 	return err

@@ -45,6 +45,7 @@ func TestSiteScheduleReadsTheTimeInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.
 func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, at siteapi.LocalDateTime) (*siteapi.SiteBroadcastSummary, error) {
 	t.Helper()
 	ctx := t.Context()
+	// test writes: the local-time schedule is the operation under test: every caller asserts the instant it stores, its refusal or the Instance activity it records
 	return c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
 		ScheduledAt: at,
