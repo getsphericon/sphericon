@@ -49,6 +49,7 @@ focuses nothing).
 - Where a library's default and Cloudscape disagree, the app looks and behaves as the library does,
   and `ui.md` names the difference. A failed submit focuses nothing, as TanStack Form does.
 - A list's whole-row click stays, with its reason beside the rule in `ui.md`: it is the data grid's
-  own `onRowClick` and `highlightOnHover`, not code over the grid, and Cloudscape keeps the row's
-  click for selection, which our lists do not have. Only the restyled row names (the row's color,
+  own `onRowClick` and `highlightOnHover`, not code over the grid, and the row is a larger target
+  than its name, as in Gmail, Linear or Stripe. A selection of rows comes by the grid's checkbox,
+  only with an action on it, and leaves the row's click as it is. Only the restyled row names (the row's color,
   no underline) and the pointer cursor over the grid's styles went, as restyling Mantine.

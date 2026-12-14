@@ -319,9 +319,11 @@ the confirmation.
   with nothing to open (a member, a token, a line of a deliverability report) declares `'none'`,
   and a table that is not a list (key-value pairs, figures, an import preview) is a Mantine
   `Table`, which no click opens. A departure from Cloudscape, whose table opens a resource only by
-  the link in its first column: there a click on the row selects it, and our lists select no rows,
-  so the whole row is free to be the larger target a list is read by. Numbers are right-aligned.
-  Rows are striped.
+  the link in its first column: the whole row is the larger target a list is read by, as in Gmail,
+  Linear or Stripe, while the link keeps the keyboard and the new tab. A list selects rows only
+  where it has an action on the selection (a bulk action at the table): then each row gets the
+  grid's checkbox, which selects, and a click elsewhere on the row still opens it. Numbers are
+  right-aligned. Rows are striped.
 - A collection's header holds its add control, which covers creation and import ("Page header");
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
