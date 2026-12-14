@@ -83,7 +83,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		Links:     linksOf(msg.HTML),
 	}
 	if err := s.capturer.Capture(ctx, captured); err != nil {
-		return messaging.Receipt{}, fmt.Errorf("inbox: capture message: %w", err)
+		return messaging.Receipt{}, fmt.Errorf("inbox: capture message: %w", messaging.Ambiguous(err))
 	}
 	return messaging.Receipt{MessageID: id, DeliveryConfirmed: true}, nil
 }

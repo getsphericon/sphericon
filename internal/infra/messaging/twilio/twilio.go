@@ -249,7 +249,13 @@ func (a *Account) Send(ctx context.Context, msg messaging.SMSMessage) (messaging
 	}
 	created, err := a.api(ctx).CreateMessage(params)
 	if err != nil {
-		return messaging.SMSSent{}, a.refusal(err)
+		refused := a.refusal(err)
+		if _, answered := errors.AsType[*messaging.SMSError](refused); answered {
+			return messaging.SMSSent{}, refused
+		}
+		// No answer of Twilio's: a timeout or a connection broken after the request was written
+		// leaves it unknown whether Twilio took the message (ADR 0245).
+		return messaging.SMSSent{}, messaging.Ambiguous(refused)
 	}
 	return messaging.SMSSent{ID: lo.FromPtr(created.Sid)}, nil
 }

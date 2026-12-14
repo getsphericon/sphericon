@@ -199,3 +199,34 @@ func TestExternalEmailsSendReturnsUnconfirmedWhenTheProviderNeverAnswered(t *tes
 	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, rec.DeliveryState)
 	assert.Empty(t, env.CustomerMail.Messages())
 }
+
+// A retry of a send the provider never answered, under the same Idempotency-Key, is answered as the
+// first was and calls the provider no second time: it may have gone out already (ADR 0245).
+func TestExternalEmailsSendRetryOfAnUnconfirmedSendMakesNoSecondProviderCall(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+	env.CustomerMail.SetErr(fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous))
+	input := &externalapi.SendTransactionalEmailInput{
+		TemplateId: entityIDString(fixtures.TemplateWelcomeID), Destination: "retried@example.com",
+	}
+	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("unanswered-1")}
+
+	first, err := c.EmailsSend(ctx, input, params)
+	require.NoError(t, err)
+	require.Equal(t, externalapi.MessageDeliveryStateUnconfirmed, first.DeliveryState)
+
+	// The provider would take a second call now: a retry that reached it would be sent.
+	env.CustomerMail.SetErr(nil)
+	retry, err := c.EmailsSend(ctx, input, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateUnconfirmed, retry.DeliveryState)
+	assert.Equal(t, first.ID, retry.ID)
+	assert.Empty(t, env.CustomerMail.Messages(), "the retry reached no provider")
+	// Only: the retry recorded no second message.
+	rec, err := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("retried@example.com")).Only(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, rec.DeliveryState)
+}

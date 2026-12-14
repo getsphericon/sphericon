@@ -49,6 +49,9 @@ type testServer struct {
 	rcptReply string
 	authReply string
 	noAuth    bool
+	// dropAfterData makes the server close the connection once it has read the message, without a
+	// reply to its end.
+	dropAfterData bool
 }
 
 func newTestServer(ctx context.Context, t *testing.T, rejectData bool) *testServer {
@@ -86,8 +89,8 @@ func newTestServerOn(ctx context.Context, t *testing.T, addr string, rejectData 
 	return ts
 }
 
-func (s *testServer) NewSession(*gosmtp.Conn) (gosmtp.Session, error) {
-	return &session{srv: s}, nil
+func (s *testServer) NewSession(c *gosmtp.Conn) (gosmtp.Session, error) {
+	return &session{srv: s, conn: c}, nil
 }
 
 func (s *testServer) captured() []capture {
@@ -103,8 +106,9 @@ func recipients(got []capture) []string {
 
 // session is one SMTP conversation; it implements gosmtp.AuthSession.
 type session struct {
-	srv *testServer
-	cur capture
+	srv  *testServer
+	conn *gosmtp.Conn
+	cur  capture
 }
 
 func (s *session) AuthMechanisms() []string {
@@ -152,6 +156,9 @@ func (s *session) Data(r io.Reader) error {
 		return err
 	}
 	s.cur.data = string(body)
+	if s.srv.dropAfterData {
+		return s.conn.Conn().Close()
+	}
 	s.srv.mu.Lock()
 	s.srv.messages = append(s.srv.messages, s.cur)
 	s.srv.mu.Unlock()
@@ -353,6 +360,49 @@ func TestSendErrors(t *testing.T) {
 		sender := build(t, smtp.Config{Host: "127.0.0.1", Port: 70000, From: "noreply@acme.com"})
 		_, err := sender.Send(ctx, msg)
 		assert.ErrorContains(t, err, "smtp: client")
+	})
+}
+
+// Only the answer to the message itself can be lost: a connection that breaks once the message was
+// sent leaves it unknown whether the server took it, so the error is ambiguous. A reply, whether it
+// accepts or refuses, and a failure before the message was sent, are not (ADR 0245).
+func TestSendClassifiesTransportErrorsByWhetherTheMessageWasSent(t *testing.T) {
+	ctx := t.Context()
+	msg := messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"}
+	cfg := func(srv *testServer) smtp.Config {
+		return smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"}
+	}
+
+	t.Run("a connection closed after the message was sent is ambiguous", func(t *testing.T) {
+		srv := newTestServer(ctx, t, false)
+		srv.dropAfterData = true
+		_, err := build(t, cfg(srv)).Send(ctx, msg)
+		assert.ErrorIs(t, err, messaging.ErrAmbiguous)
+	})
+
+	for name, tc := range map[string]func(*testServer){
+		"a permanent refusal of the message": func(s *testServer) { s.dataReply = "554 5.7.1 rejected" },
+		"a transient refusal of the message": func(s *testServer) { s.dataReply = "451 4.3.0 try again later" },
+		"a refused recipient":                func(s *testServer) { s.rcptReply = "550 5.1.1 no such user" },
+		"a refused sender":                   func(s *testServer) { s.mailReply = "451 4.3.0 try again later" },
+	} {
+		t.Run(name+" is an answer, not ambiguous", func(t *testing.T) {
+			srv := newTestServer(ctx, t, false)
+			tc(srv)
+			_, err := build(t, cfg(srv)).Send(ctx, msg)
+			require.Error(t, err)
+			assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
+		})
+	}
+
+	t.Run("a refused connection is not ambiguous", func(t *testing.T) {
+		ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
+		require.NoError(t, err)
+		port := ln.Addr().(*net.TCPAddr).Port
+		require.NoError(t, ln.Close())
+		_, err = build(t, smtp.Config{Host: "127.0.0.1", Port: port, From: "noreply@acme.com"}).Send(ctx, msg)
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 	})
 }
 

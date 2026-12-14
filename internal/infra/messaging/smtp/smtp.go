@@ -178,8 +178,12 @@ func deliver(ctx context.Context, client *mail.Client, wire messaging.Wire) erro
 		return fmt.Errorf("smtp: write message: %w", err)
 	}
 	// The server answers the message itself when its data ends: an accepted or refused message
-	// is known only here.
+	// is known only here. An error that is no reply (a timeout, a connection broken once the
+	// message was sent) leaves it unknown whether the server took it (ADR 0245).
 	if err := data.Close(); err != nil {
+		if _, isReply := errors.AsType[*textproto.Error](err); !isReply {
+			return fmt.Errorf("smtp: end data: %w: %w", messaging.ErrAmbiguous, err)
+		}
 		return fmt.Errorf("smtp: end data: %w", classifyRefusal(err, messaging.ErrRecipientRejected))
 	}
 	return nil
