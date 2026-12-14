@@ -295,7 +295,7 @@ func updateParams(t *testing.T, c *externalapi.Client, id int64, update *externa
 	// An edit names the ETag of the read it was made on (ADR 0222), so the client reads the Integration first.
 	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
-	// test writes: the update choosing the Preset's params is the operation under test, the callers assert the hook after it
+	// test writes: callers assert its response, the hook's answer, or its Audit entry
 	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: read.ETag})
 	require.NoError(t, err)
 	return &out.Response
@@ -391,7 +391,7 @@ func TestChoosingAPresetAgainNeedsItsParamsInFull(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, withoutPreset.Code,
 		"an SMTP Integration with no Preset receives nothing")
 
-	// test writes: removing the Preset then choosing it again is the sequence the test walks
+	// test writes: choosing the removed Preset again without its params is refused with 400
 	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic")},
 		externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

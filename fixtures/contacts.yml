@@ -3661,16 +3661,6 @@
   workspace_id: 955200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Initech: ContactErasableOptedOut holds an opt-out and no Suppression; the Identify-after-Erasure test of the collect API erases it and
-# reads the Unsubscribe alone refuse mail to its address (collect_identify_after_erasure_test.go).
-- id: 944300 # fixture: ContactErasableOptedOut
-  source: manual
-  revision: 1
-  email: opted-out-erin@initech.test
-  first_name: Erin
-  workspace_id: 3
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # SxCursor: three Contacts for its Enrollments, Skipped entries and Tags (lists_cursor_test.go).
 - id: 944101 # fixture: SxCursorContactA
   source: manual
@@ -3787,6 +3777,14 @@
   revision: 1
   email: cy@inpeak.test
   first_name: Cy
+  workspace_id: 986002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InPeak: an anonymous Contact, no email Destination, which the test of the Contacts peak gives an email (ee usages contacts_test).
+- id: 1110011 # fixture: ContactInPeakAnonymous
+  source: manual
+  revision: 1
+  subject_id: anonymous-inpeak-visitor
   workspace_id: 986002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -5067,16 +5065,6 @@
   workspace_id: 913040
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Erased: a second texter, whose opt-out and Suppression the export test of internal/jobs (sms_erasure_test.go) erases.
-- id: 913800 # fixture: ContactErasedExporter
-  source: manual
-  revision: 1
-  email: erased.exporter@example.com
-  first_name: ErasedExporter
-  phone: '+14155559201'
-  workspace_id: 904200
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # JeNewYork: a second Contact whose trial ended before the day of the report test (automation_wait_until_report_test.go).
 - id: 913717 # fixture: ContactJeNewYorkTrialPastAgain
   source: manual
@@ -6277,3 +6265,31 @@
   workspace_id: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+# ActivityDestination: an ordinary Contact beside the Internal Contacts of the Instance activity, which the deletion of a User must
+# leave (instance_activity_test.go).
+- id: 1110000 # fixture: ContactActivityOrdinary
+  source: manual
+  revision: 1
+  email: ordinary@activitydestination.test
+  first_name: Ordinary
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegLinesErasure: the buyer of the Order of lines the Erasure leaves (segments_order_lines_test.go).
+- id: 1110010 # fixture: ContactSegLinesErasureBuyer
+  source: manual
+  revision: 1
+  email: buyer@seglineserasure.test
+  first_name: Buyer
+  workspace_id: 1110010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegRevenue: the buyer of the 10 USD Order (segments_order_test.go).
+- id: 1110021 # fixture: ContactSegRevenueBuyer
+  source: manual
+  revision: 1
+  email: buyer@segrevenue.test
+  first_name: Buyer
+  workspace_id: 1110021
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

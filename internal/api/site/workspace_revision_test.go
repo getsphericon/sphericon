@@ -84,6 +84,7 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 	before := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
 	standing := env.DB.Workspace.QueryStanding(before).OnlyX(ctx)
 
+	// test writes: the promotion of a new Owner takes the service feed position, which the test shows leaves the Workspace row as it was
 	_, err := owner.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleOwner},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeAdminMembershipID)})
@@ -98,6 +99,7 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 	require.NotNil(t, moved.AbuseWarningNotifiedAt)
 	assert.Equal(t, before.UpdatedAt, after.UpdatedAt, "the Workspace's row is left as it was")
 	assert.Equal(t, before.Revision, after.Revision)
+	// test writes: a settings write after the standing writes still saves: the Workspace row was left as it was
 	_, err = owner.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "Europe/Berlin"},
 		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)

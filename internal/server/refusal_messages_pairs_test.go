@@ -51,12 +51,12 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "invalid rule", want: "invalid rule: ", head: len("invalid rule: "),
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site create of a rule with a blank tag action is refused with "invalid rule: "
 				return refusalOf(c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("x"), TriggerEvents: []string{"signup"},
 					Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("  ")}}}, siteapi.SiteRulesCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API create of a rule with a blank tag action is refused with "invalid rule: "
 				return refusalOf(c.RulesCreate(t.Context(), &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"signup"},
 					Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("  ")}}}, externalapi.RulesCreateParams{}))
 			},
@@ -82,47 +82,47 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "invalid trigger", want: "invalid trigger: ", head: len("invalid trigger: "),
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site create of an automation on email.sent is refused with "invalid trigger: "
 				return refusalOf(c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.EmailSent)},
 					siteapi.SiteAutomationsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API create of an automation on email.sent is refused with "invalid trigger: "
 				return refusalOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "x", Trigger: testhelper.ExternalTrigger(systemevent.EmailSent)}, externalapi.AutomationsCreateParams{}))
 			},
 		},
 		{
 			name: "a blank tag name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site tag with a blank name on Alice is refused with "name must not be empty"
 				return refusalOf(c.SiteTagsApply(t.Context(), &siteapi.ApplyTagInput{Name: " "},
 					siteapi.SiteTagsApplyParams{WorkspaceId: ws, ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API tag with a blank name on Alice is refused with "name must not be empty"
 				return refusalOf(c.TagsApply(t.Context(), &externalapi.ApplyTagInput{Name: " "}, externalapi.TagsApplyParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)}))
 			},
 		},
 		{
 			name: "tag contact not found", want: "contact not found",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site tag on an unknown contact is refused with "contact not found"
 				return refusalOf(c.SiteTagsApply(t.Context(), &siteapi.ApplyTagInput{Name: "vip"},
 					siteapi.SiteTagsApplyParams{WorkspaceId: ws, ContactId: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API tag on an unknown contact is refused with "contact not found"
 				return refusalOf(c.TagsApply(t.Context(), &externalapi.ApplyTagInput{Name: "vip"}, externalapi.TagsApplyParams{ContactId: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{
 			name: "tag not found", want: "tag not found",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site delete of an unknown tag is refused with "tag not found"
 				return c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API delete of an unknown tag is refused with "tag not found"
 				return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
@@ -138,24 +138,24 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "webhook url", want: "url must be an absolute http or https URL",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site create of a webhook with "not a url" is refused with "url must be an absolute http or https URL"
 				return refusalOf(c.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{URL: "not a url", EventTypes: []string{systemevent.ContactCreated}},
 					siteapi.SiteWebhooksCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API create of a webhook with "not a url" is refused with "url must be an absolute http or https URL"
 				return refusalOf(c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: "not a url", EventTypes: []string{systemevent.ContactCreated}}, externalapi.WebhooksCreateParams{}))
 			},
 		},
 		{
 			name: "webhook event type", want: "the event type must be 1 to 100 characters",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site test of a webhook with a blank event type is refused with "the event type must be 1 to 100 characters"
 				return refusalOf(c.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: " "},
 					siteapi.SiteWebhooksTestParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API test of a webhook with a blank event type is refused with "the event type must be 1 to 100 characters"
 				return refusalOf(c.WebhooksTest(t.Context(), &externalapi.TestWebhookInput{EventType: " "}, externalapi.WebhooksTestParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
@@ -255,56 +255,56 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "contact alias key taken", want: "email already exists",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site create of a contact with Alice's email is refused with "email already exists"
 				return refusalOf(c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)},
 					siteapi.SiteContactsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API create of a contact with Alice's email is refused with "email already exists"
 				return refusalOf(c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactsCreateParams{}))
 			},
 		},
 		{
 			name: "erased contact not found", want: "contact not found",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site delete of an unknown contact is refused with "contact not found"
 				return c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API delete of an unknown contact is refused with "contact not found"
 				return c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
 		{
 			name: "nothing to erase for an address", want: "nothing found for this email address or visitor id",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site erase of an unknown address is refused with "nothing found for this email address or visitor id"
 				return c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: ws, Email: "nobody.at.all@example.com"})
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API erase of an unknown address is refused with "nothing found for this email address or visitor id"
 				return c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")}, externalapi.ContactErasuresCreateParams{})
 			},
 		},
 		{
 			name: "export names no contact", want: "pass exactly one of id or email",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site export with no id and no email is refused with "pass exactly one of id or email"
 				return refusalOf(c.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API export with no id and no email is refused with "pass exactly one of id or email"
 				return refusalOf(c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{}, externalapi.ContactExportsCreateParams{}))
 			},
 		},
 		{
 			name: "export contact not found", want: "contact not found",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site export of an unknown contact is refused with "contact not found"
 				return refusalOf(c.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{WorkspaceId: ws, ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](missing))}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API export of an unknown contact is refused with "contact not found"
 				return refusalOf(c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](missing))}, externalapi.ContactExportsCreateParams{}))
 			},
 		},
@@ -320,11 +320,11 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "token not found", want: "token not found",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site delete of an unknown token is refused with "token not found"
 				return c.SiteTokensDelete(t.Context(), siteapi.SiteTokensDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API delete of an unknown token is refused with "token not found"
 				return c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
@@ -358,12 +358,12 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "sending domain already added", want: "this domain is already added",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site add of the Codebasics domain again is refused with "this domain is already added"
 				return refusalOf(c.SiteSendingDomainsCreate(t.Context(), &siteapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainCodebasicsDomain},
 					siteapi.SiteSendingDomainsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API add of the Codebasics domain again is refused with "this domain is already added"
 				return refusalOf(c.SendingDomainsCreate(t.Context(), &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainCodebasicsDomain}, externalapi.SendingDomainsCreateParams{}))
 			},
 		},

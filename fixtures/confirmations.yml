@@ -1084,3 +1084,11 @@
   workspace_id: 904200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Acme: the double opt-in a day ago of the address UnsubscribeReturnedMoved left two days ago (contact_import_refusals_test.go).
+- id: 1110000 # fixture: ConfirmationReturnedMoved
+  channel: email
+  destination: returned.moved@example.com
+  provenance: double_opt_in
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

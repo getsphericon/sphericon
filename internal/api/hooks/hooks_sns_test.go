@@ -294,7 +294,7 @@ func setupPreviewHooks(t *testing.T, opts ...testhelper.Option) (*testhelper.Tes
 
 func sendSESPreview(t *testing.T, env *testhelper.TestEnv, address string) {
 	t.Helper()
-	// test writes: the test send produces the receipt the SNS hook is asserted to match
+	// test writes: the Test send leaves the receipt the callbacks are matched to, as the race test needs it pending while the send runs; a stored receipt for this address on this Integration would answer that test's early callback with an exact match instead of the retry it asserts
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(address)},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})

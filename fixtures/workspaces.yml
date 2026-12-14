@@ -2471,7 +2471,7 @@
   erased_at: '{{daysAgo 33}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# InPeak: three identified Contacts, no anonymous one and no Usage rows, so the Contacts peak a test reaches is
+# InPeak: three identified Contacts, an anonymous one and no Usage rows, so the Contacts peak a test reaches is
 # the three plus what it adds (ee usages contacts_test).
 - id: 986002 # fixture: InPeak
   revision: 1
@@ -4113,5 +4113,71 @@
   postal_region: IL
   postal_postal_code: '62701'
   second_factor_required_at: '2026-03-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegLinesErasure: a Contact with one Order of lines, which the Erasure test of the lines reads (internal/api/site/segments_order_lines_test.go).
+- id: 1110010 # fixture: SegLinesErasure
+  revision: 1
+  name: SegLinesErasure
+  collect_key: omck_test_seglineserasure_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SesSetMissing: a Workspace whose SES Integration names a configuration set SES did not know when it was saved, which the edit that drops the set
+# reads (internal/domain/sending/integrations/configurationset_test.go).
+- id: 1110020 # fixture: SesSetMissing
+  revision: 1
+  name: SesSetMissing
+  collect_key: omck_test_sessetmissing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegRevenue: a Workspace with a buyer whose 10 USD Order was placed 5 days ago and an Owner who reads its Segments
+# (internal/api/external/segments_order_test.go).
+- id: 1110021 # fixture: SegRevenue
+  revision: 1
+  name: SegRevenue
+  collect_key: omck_test_segrevenue_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapProbe: an email Frequency cap of two a day over an address whose three emails were counted 3, 2 and 1 hours ago, for the probe test
+# (internal/domain/sending/outboundmessages/frequencycap_test.go).
+- id: 1110022 # fixture: CapProbe
+  revision: 1
+  name: CapProbe
+  collect_key: omck_test_capprobe_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InboxFirst: a Workspace whose default email Integration is its Test inbox, beside an SMTP one, with no
+# verified Sending domain (internal/api/site/test_inbox_test.go and captured_marker_test.go).
+- id: 1110023 # fixture: InboxFirst
+  revision: 1
+  name: InboxFirst
+  collect_key: omck_test_inboxfirst_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

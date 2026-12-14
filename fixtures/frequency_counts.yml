@@ -155,3 +155,28 @@
   workspace_id: 928030
   created_at: '{{hoursAgo 0}}'
   updated_at: '{{hoursAgo 0}}'
+# CapProbe: the places of the three emails of CapProbe, counted 3, 2 and 1 hours ago.
+- id: 1110022 # fixture: FrequencyCountCapProbe1
+  outbound_message_id: 1110022
+  channel: email
+  destination: reader@capprobe.test
+  counted_at: '{{hoursAgo 3}}'
+  workspace_id: 1110022
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 1110023 # fixture: FrequencyCountCapProbe2
+  outbound_message_id: 1110023
+  channel: email
+  destination: reader@capprobe.test
+  counted_at: '{{hoursAgo 2}}'
+  workspace_id: 1110022
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 1110024 # fixture: FrequencyCountCapProbe3
+  outbound_message_id: 1110024
+  channel: email
+  destination: reader@capprobe.test
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 1110022
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

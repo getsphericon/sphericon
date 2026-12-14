@@ -103,7 +103,7 @@ func TestAnInvitationLinkIsAcceptedByItsToken(t *testing.T) {
 func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
-	// test writes: the invitation is the step under test: its acceptance must keep no address
+	// test writes: the offer's own Audit entry is asserted to name no address, and its acceptance to keep none
 	issued, err := testhelper.Module[*invitations.Module](env).Invite(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser},
 		invitations.InviteInput{Email: fixtures.OutsiderOscarEmail, Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)

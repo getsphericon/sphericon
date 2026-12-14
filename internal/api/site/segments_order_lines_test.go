@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -214,15 +215,14 @@ func TestASaveRefusesALineFilterOnAKeyALineNeverKeeps(t *testing.T) {
 
 // Erasure removes the Contact's personal data; a line holds none, so the Order keeps its lines.
 func TestAnErasureLeavesTheLinesOfTheAnonymousOrder(t *testing.T) {
-	env, s := setup(t)
-	placed(s, "ER-1", "100", 3, "products", `[{"sku":"X"},{"sku":"Y","name":"Cap"}]`)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env := testhelper.Setup(t)
+	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegLinesErasureID, apitokens.ScopeContactsErase))
 
 	// test writes: the erasure is the operation under test: the anonymous order keeps its lines
-	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
+	err := api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactSegLinesErasureBuyerEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 
-	kept := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())
+	kept := env.DB.Scoped(fixtures.SegLinesErasureID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())
 	assert.Nil(t, kept.ContactID)
 	assert.Equal(t, []map[string]any{{"sku": "X"}, {"sku": "Y", "name": "Cap"}}, kept.Lines)
 }

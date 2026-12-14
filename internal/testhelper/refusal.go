@@ -110,7 +110,7 @@ func FieldPointer(name string) string {
 // refused with, the problem of the first failed item (a request refused as a whole is that error
 // already): a test of one Event reads its refusal the way it reads any other.
 func RecordEvents(ctx context.Context, c *externalapi.Client, req *externalapi.RecordEventsInput) error {
-	// test writes: the helper is the POST /events call whose refusal callers read
+	// test writes: each caller asserts its refusal, or the Event and Order it records
 	res, err := c.EventsCreate(ctx, req, externalapi.EventsCreateParams{})
 	if err != nil {
 		return err

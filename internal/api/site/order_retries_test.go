@@ -76,7 +76,7 @@ func TestEarlyNamedRefundKeepsItsIdentityAcrossCompletionAndIntakeSurfaces(t *te
 	env, shop := setup(t)
 	tracker := env.CollectAcme(t)
 	collect := func(in collectapi.CollectEventInput) error {
-		// test writes: the event recorded through the collect API is a racing completion or retry under test
+		// test writes: each refund alias is accepted or refused, and the total asserts it
 		return tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{in}})
 	}
 	refund := func(amount, id string) map[string]string {
@@ -132,7 +132,7 @@ func TestARetryOfAnEarlyRefundKeepsItsAcceptedPrecision(t *testing.T) {
 	err := tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{retry}})
 	require.NoError(t, err)
 	newRefund := trackerFact("new-refund", "Order Refunded", map[string]string{"order_id": `"early-yen"`, "total": "1.25"})
-	// test writes: the retry recorded through the collect API is the operation under test
+	// test writes: a new refund is refused naming the Order's JPY
 	err = tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{newRefund}})
 	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "JPY")

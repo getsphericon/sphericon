@@ -47,12 +47,12 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				in := testhelper.SiteEmailEdit(t.Context(), t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 					in.Name = "x"
 				})
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site edit of the sent broadcast is refused with "only draft broadcasts can be changed"
 				_, err := c.SiteEmailBroadcastsUpdate(t.Context(), in, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: ws, ID: site(fixtures.BroadcastSentID)})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API edit of the sent broadcast is refused with "only draft broadcasts can be changed"
 				_, err := testhelper.UpdateEmailBroadcast(t.Context(), c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
 					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastSentID)})
 				return err
@@ -61,13 +61,13 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "not sendable", want: "only draft or scheduled broadcasts can be sent or scheduled",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site schedule of the sent broadcast is refused with "only draft or scheduled broadcasts can be sent or scheduled"
 				_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: 1, ScheduledAt: testhelper.SiteLocal(at)},
 					siteapi.SiteBroadcastsScheduleParams{WorkspaceId: ws, ID: site(fixtures.BroadcastSentID)})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API schedule of the sent broadcast is refused with "only draft or scheduled broadcasts can be sent or scheduled"
 				_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(at)},
 					externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastSentID)})
 				return err
@@ -76,12 +76,12 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "not archivable", want: "a scheduled or sending broadcast cannot be archived",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site archive of the scheduled broadcast is refused with "a scheduled or sending broadcast cannot be archived"
 				_, err := c.SiteBroadcastsArchive(t.Context(), siteapi.SiteBroadcastsArchiveParams{WorkspaceId: ws, ID: site(fixtures.BroadcastScheduledID)})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API archive of the scheduled broadcast is refused with "a scheduled or sending broadcast cannot be archived"
 				_, err := c.BroadcastsArchive(t.Context(), externalapi.BroadcastsArchiveParams{ID: ext(fixtures.BroadcastScheduledID)})
 				return err
 			},
@@ -89,13 +89,13 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "blank name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site create of a broadcast with a blank name is refused with "name must not be empty"
 				_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{Name: " ", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))},
 					siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API create of a broadcast with a blank name is refused with "name must not be empty"
 				_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{Name: " ", Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID))})
 				return err
 			},
@@ -103,7 +103,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "unknown segment", want: "segment not found",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site create of a broadcast with an unknown segment is refused with "segment not found"
 				_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 					Name:      "x",
 					Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
@@ -112,7 +112,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API set of an unknown segment on a broadcast is refused with "segment not found"
 				_, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](missing)},
 					externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastDraftID)})
 				return err
@@ -135,7 +135,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 // The site names the Integration of a Broadcast; the external API has no field for it.
 func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the refused request is the call whose refusal message the test checks
+	// test writes: the create of a broadcast with an unknown integration is refused with "integration not found"
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "x",
 		Content:       testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
@@ -149,7 +149,7 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 // The site has no way to unschedule a Broadcast, so only the external API can refuse it.
 func TestBroadcastNotScheduledReadsWithoutAPrefix(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the refused request is the call whose refusal message the test checks
+	// test writes: the unschedule of a draft is refused with "only scheduled broadcasts can be unscheduled"
 	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(),
 		externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
 	detail := problemDetail(t, err)
@@ -159,10 +159,10 @@ func TestBroadcastNotScheduledReadsWithoutAPrefix(t *testing.T) {
 // A Cancel of a Broadcast that is not sending reads the same on both surfaces (ADR 0150).
 func TestBroadcastNotSendingReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the refused request is the call whose refusal message the test checks
+	// test writes: the site cancel of a draft is refused with "only a sending broadcast can be cancelled"
 	_, siteErr := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsCancel(t.Context(),
 		siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
-	// test writes: the refused request is the call whose refusal message the test checks
+	// test writes: the API cancel of a draft is refused with "only a sending broadcast can be cancelled"
 	_, apiErr := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite).BroadcastsCancel(t.Context(),
 		externalapi.BroadcastsCancelParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
 
@@ -196,13 +196,13 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "blank name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the site create of a template with a blank name is refused with "name must not be empty"
 				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: ""},
 					siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the refused request is the call whose refusal message the test checks
+				// test writes: the API create of a template with a blank name is refused with "name must not be empty"
 				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""}, externalapi.TemplatesCreateParams{})
 				return err
 			},
@@ -230,11 +230,11 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
 		const bad = `[{"type":"heading","props":{"level":4}}]`
 
-		// test writes: the refused request is the call whose refusal message the test checks
+		// test writes: the site create of a template with a level-4 heading is refused with the error at /doc/0/props/level
 		_, siteErr := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
 			Name: "x", Doc: testhelper.SiteBlocks(t, bad),
 		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-		// test writes: the refused request is the call whose refusal message the test checks
+		// test writes: the API create of a template with a level-4 heading is refused with the error at /doc/0/props/level, as on the site
 		_, extErr := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
 			Name: "x", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad),
 		}, externalapi.TemplatesCreateParams{})
@@ -255,13 +255,13 @@ func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	const bad = `[{"type":"heading","props":{"level":4}}]`
 
-	// test writes: the refused request is the call whose refusal message the test checks
+	// test writes: the site create of a broadcast with a level-4 heading is refused with the error at /content/doc/0/props/level
 	_, err1 := site.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "x",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, bad)}),
 		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
-	// test writes: the refused request is the call whose refusal message the test checks
+	// test writes: the API create of a broadcast with a level-4 heading is refused with the error at /content/doc/0/props/level, as on the site
 	_, err2 := testhelper.CreateEmailBroadcast(t.Context(), ext, &externalapi.CreateEmailBroadcastInput{
 		Name:      "x",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad)}),

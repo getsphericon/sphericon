@@ -39,7 +39,7 @@ func addContact(t *testing.T, env *testhelper.TestEnv, email string) int64 {
 	t.Helper()
 	var id int64
 	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the Contact create is the operation under test: its hook raises the peak by one, which the calling test reads from the Usage figure
+		// test writes: the Contact create is the operation under test: its hook raises the peak by one for an identified Contact and not for an anonymous one, as the callers read from the Usage figure
 		c := tx.Scoped(fixtures.InPeakID).Contact().Create().SetSource(contact.SourceManual)
 		if email != "" {
 			c.SetEmail(emailaddress.Address(email))
@@ -118,7 +118,7 @@ func TestContactsDoesNotCountAnErasedContact(t *testing.T) {
 func TestContactsPeakGrowsWhenAnAnonymousContactGetsAnEmail(t *testing.T) {
 	now := at(2027, time.February, 10, 12)
 	env, _ := contactsEnv(t, now)
-	id := addContact(t, env, "")
+	id := int64(fixtures.ContactInPeakAnonymousID)
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: giving the anonymous Contact its email is the operation under test: the hook raises the peak by one for it
 		return tx.Scoped(fixtures.InPeakID).Contact().UpdateOneID(id).

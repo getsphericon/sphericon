@@ -60,7 +60,7 @@ func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageRes
 // trySendVia sends the Template to on /api through the client.
 func (h *harness) trySendVia(t *testing.T, c *externalapi.Client, templateID int64, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
-	// test writes: the send on the API is the operation under test: whether the suspension or hold in force refuses it
+	// test writes: callers check whether the send is refused or delivered, and what it writes
 	res, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: testhelper.EID[externalapi.EntityId](templateID), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})

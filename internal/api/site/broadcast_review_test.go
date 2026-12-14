@@ -178,7 +178,7 @@ func TestOnlyAUsersOrATokensContentChangeIsAnAuthor(t *testing.T) {
 func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name string) {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.AcmeID).As(actor, env.Bus)
-	// test writes: the rename by the actor is the edit whose author the review lists
+	// test writes: a System or Staff rename lists no author
 	_, err := testhelper.Module[*broadcasts.Module](env).UpdateOn(t.Context(), s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{
 		Revision: new(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), Name: patch.Set(name),
 	})

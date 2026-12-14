@@ -33,7 +33,7 @@ func TestAnOrderCompletedIsAcceptedUnderItsOwnName(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
-	// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+	// test writes: the Event is queued as Collected
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderEvent("Order Completed", map[string]string{"order_id": `"A-1"`, "total": `19.99`, "currency": `"USD"`}),
 	}})
@@ -60,7 +60,7 @@ func TestAnAmountWithMorePlacesThanItsCurrencyOrAnUnknownCurrencyIsRefusedWithAR
 		"total is negative": {map[string]string{"order_id": `"A-1"`, "total": `-5`, "currency": `"USD"`}, "total must not be negative"},
 		"no currency":       {map[string]string{"order_id": `"A-1"`, "total": `5`}, "currency is required"},
 	} {
-		// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+		// test writes: each bad amount or currency is refused with its reason and nothing is published
 		err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{orderEvent("Order Completed", tc.props)}})
 		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 		assert.Contains(t, refused.Detail.Or(""), tc.reason, name)
@@ -74,7 +74,7 @@ func TestAChangeWithoutACurrencyIsCheckedAgainstTheCurrencyOfItsOrder(t *testing
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
 	// fixture-order-1 is Alice's Order OrderAcme, in USD.
-	// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+	// test writes: refused by the USD of fixture-order-1
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderEvent("Order Refunded", map[string]string{"order_id": `"fixture-order-1"`, "total": `10.555`}),
 	}})
@@ -88,7 +88,7 @@ func TestAChangeWithoutACurrencyBeforeItsOrderIsCheckedAsANumber(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
 	refund := func(total string) error {
-		// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+		// test writes: a number is accepted, a string is refused
 		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 			orderEvent("Order Refunded", map[string]string{"order_id": `"not-yet"`, "total": total}),
 		}})
@@ -120,7 +120,7 @@ func TestAnOrderIsRefusedOnlyForWhatSphericonReads(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
-	// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+	// test writes: accepted although the fields Sphericon does not read are bad
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderEvent("Order Completed", map[string]string{
 			"order_id": `"A-1"`, "total": `5`, "currency": `"USD"`,
@@ -136,7 +136,7 @@ func TestConflictingCompletionIsRefusedBeforeProjection(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	complete := func(total string) error {
 		in := orderEvent("Order Completed", map[string]string{"order_id": `"checkout-1"`, "total": total, "currency": `"USD"`})
-		// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+		// test writes: an equal total is accepted, a different one is refused as a conflict
 		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	}
 	require.NoError(t, complete("35"))
@@ -153,7 +153,7 @@ func TestRepeatedCompletionComparesTheExactInstantSentOnTheWire(t *testing.T) {
 		c := env.ExternalVia(t, bearer, testhelper.EditBody(func(body map[string]any) {
 			body["events"].([]any)[0].(map[string]any)["occurredAt"] = at.Format(time.RFC3339Nano)
 		}))
-		// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+		// test writes: the same instant in another zone is accepted, a nanosecond later is refused
 		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 			orderEvent("Order Completed", map[string]string{"order_id": `"instant"`, "total": "12", "currency": `"USD"`}),
 		}})
@@ -167,7 +167,7 @@ func TestTheShopCanRetryAnExistingFixturePurchaseButCannotReplaceIt(t *testing.T
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	complete := func(total string) error {
-		// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+		// test writes: a retry with its total is accepted, another total is refused
 		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 			orderEvent("Order Completed", map[string]string{"order_id": `"fixture-order-1"`, "total": total, "currency": `"USD"`}),
 		}})
@@ -184,7 +184,7 @@ func TestAnAcceptedLivePurchaseCanBeRetriedAfterTheLiveWindow(t *testing.T) {
 	submit := func(orderID string) error {
 		in := orderEvent("Order Completed", map[string]string{"order_id": orderID, "total": "12", "currency": `"USD"`})
 		in.OccurredAt = at
-		// test writes: recording the order Event is the operation under test: the Order it works into is asserted
+		// test writes: a retry after the live window is accepted, a new purchase is refused as backfill
 		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	}
 	require.NoError(t, submit(`"first"`))

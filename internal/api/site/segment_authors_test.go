@@ -38,7 +38,7 @@ func segmentOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteSeg
 func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
 	revision := segmentOf(t, env, id).Revision
-	// test writes: the rename over the external API is the edit whose author the segment lists
+	// test writes: callers assert the authors the rename adds, or that the review names only the last writer of the Segment after it
 	_, err := env.ExternalWithToken(t, bearer).SegmentsUpdate(t.Context(),
 		&externalapi.UpdateSegmentInput{Name: externalapi.NewOptName(externalapi.Name(name))},
 		externalapi.SegmentsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(revision))})
@@ -48,6 +48,7 @@ func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, 
 // renameSegmentInApp renames the Acme Segment id in the app, as the User with email.
 func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, name string) *siteapi.SiteSegmentResource {
 	t.Helper()
+	// test writes: the edit whose author the Segment lists
 	res, err := env.SiteActor(t, email).SiteSegmentsUpdate(t.Context(),
 		&siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName(siteapi.Name(name))},
 		siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
@@ -119,18 +120,17 @@ func TestASegmentsCreateAnswersWithItsAuthor(t *testing.T) {
 func TestArchivingASegmentIsNoAuthorsWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	renameSegmentInApp(t, env, fixtures.MemberMaryEmail, fixtures.SegmentNewsletterID, "Renamed by Mary")
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
 
-	archived, err := john.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SegmentNewsletterID)})
+	archived, err := alice.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SegmentCompletedCourseID)})
 	require.NoError(t, err)
-	_, err = john.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SegmentNewsletterID)})
+	_, err = alice.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.SegmentCompletedCourseID)})
 	require.NoError(t, err)
 
-	mary := []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID)), UserName: fixtures.MemberMaryName}}
-	assert.Equal(t, mary, shownList(archived.Authors), "the archive's answer lists the authors")
-	newsletter := segmentOf(t, env, fixtures.SegmentNewsletterID)
-	assert.Equal(t, mary, shownList(newsletter.Authors))
+	john := []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.OwnerJohnID)), UserName: fixtures.OwnerJohnName}}
+	assert.Equal(t, john, shownList(archived.Authors), "the archive's answer lists the authors")
+	completed := segmentOf(t, env, fixtures.SegmentCompletedCourseID)
+	assert.Equal(t, john, shownList(completed.Authors))
 }
 
 // The review of a Broadcast sent to a Segment names who last changed the Segment: a User, then an
@@ -158,9 +158,8 @@ func TestTheReviewNamesTheSegmentsLastAuthor(t *testing.T) {
 // A Broadcast sent to every Contact has no Segment author in its review.
 func TestTheReviewOfABroadcastToEveryContactNamesNoSegmentAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
-	renameSegmentInApp(t, env, fixtures.MemberMaryEmail, fixtures.SegmentNewsletterID, "by Mary")
 
 	got := reviewOf(t, env, fixtures.BroadcastDraftID)
 
-	assert.False(t, got.SegmentAuthor.Set)
+	assert.False(t, got.SegmentAuthor.Set, "though Acme has a Segment with an author (SegmentCompletedCourse)")
 }

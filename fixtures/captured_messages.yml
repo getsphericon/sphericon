@@ -276,3 +276,19 @@
   from_unverified: false
   integration_id: 985002
   workspace_id: 985000
+# InboxFirst: the one message its Test inbox kept before the test runs.
+- id: 1110023 # fixture: CapturedMessageInboxFirstWelcome
+  integration_id: 1110023
+  surface: transactional
+  recipient: ada@inboxfirst.test
+  from_email: hello@inboxfirst.test
+  from_name: InboxFirst
+  subject: Welcome to InboxFirst
+  html: '<p>Welcome.</p>'
+  text: 'Welcome.'
+  headers: '[{"name":"From","value":"InboxFirst <hello@inboxfirst.test>"},{"name":"To","value":"ada@inboxfirst.test"},{"name":"Subject","value":"Welcome to InboxFirst"}]'
+  links: '[]'
+  from_unverified: true
+  workspace_id: 1110023
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

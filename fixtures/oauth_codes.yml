@@ -47,3 +47,170 @@
   membership_id: 985000
   client_id: 1
   workspace_id: 985000
+# Expiring: unused authorization codes of the fixture OAuth client approved by the Owner of Expiring, whose challenge is the S256 of the test verifier of
+# internal/api/oauth: the token endpoint tests (flow_test.go, refresh_test.go) exchange one each, a code being single use.
+- id: 1110100 # fixture: OAuthCodeFlow01
+  code_hash: '{{secretHash "oauth-flow-code-01"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110101 # fixture: OAuthCodeFlow02
+  code_hash: '{{secretHash "oauth-flow-code-02"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110102 # fixture: OAuthCodeFlow03
+  code_hash: '{{secretHash "oauth-flow-code-03"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110103 # fixture: OAuthCodeFlow04
+  code_hash: '{{secretHash "oauth-flow-code-04"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110104 # fixture: OAuthCodeFlow05
+  code_hash: '{{secretHash "oauth-flow-code-05"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110105 # fixture: OAuthCodeFlow06
+  code_hash: '{{secretHash "oauth-flow-code-06"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110106 # fixture: OAuthCodeFlow07
+  code_hash: '{{secretHash "oauth-flow-code-07"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110107 # fixture: OAuthCodeFlow08
+  code_hash: '{{secretHash "oauth-flow-code-08"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110108 # fixture: OAuthCodeFlow09
+  code_hash: '{{secretHash "oauth-flow-code-09"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110109 # fixture: OAuthCodeFlow10
+  code_hash: '{{secretHash "oauth-flow-code-10"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110110 # fixture: OAuthCodeFlow11
+  code_hash: '{{secretHash "oauth-flow-code-11"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110111 # fixture: OAuthCodeFlow12
+  code_hash: '{{secretHash "oauth-flow-code-12"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110112 # fixture: OAuthCodeFlow13
+  code_hash: '{{secretHash "oauth-flow-code-13"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110113 # fixture: OAuthCodeFlow14
+  code_hash: '{{secretHash "oauth-flow-code-14"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1110114 # fixture: OAuthCodeFlow15
+  code_hash: '{{secretHash "oauth-flow-code-15"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

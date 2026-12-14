@@ -237,20 +237,19 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	staff := activityStaff(t, env)
-	acme := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	fixtureDestination := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	globex := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	const address = "departing-owner@example.com"
 	const startAction = "instance_activity.signup_started"
 	const proofAction = "instance_activity.email_confirmed"
 	const workspaceAction = "instance_activity.workspace_created"
 
-	// test writes: the destination changes between the facts, so a User's activity lies in two Workspaces
-	testhelper.SetActivityDestination(t, staff, fixtures.AcmeID)
+	// The fixture destination receives the start; the switch below sends the later facts to Globex.
 	token := signUpLink(t, env, "Departing Owner", address)
-	start := soleActivityEvent(t, env, acme, fixtures.AcmeID, startAction)
+	start := soleActivityEvent(t, env, fixtureDestination, fixtures.ActivityDestinationID, startAction)
 	userID := userByEmail(t, env, address).ID
 
-	// test writes: the change of destination after the start, so the later facts go to Globex
+	// test writes: the change of destination after the start: the later facts go to Globex and the earlier ones stay where they were recorded
 	testhelper.SetActivityDestination(t, staff, fixtures.GlobexID)
 	verify(t, env, token, formPassword)
 	first := firstWorkspaceID(t, env, address)
@@ -267,14 +266,14 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	assertActivityErased(t, env, acme, fixtures.AcmeID, start)
+	assertActivityErased(t, env, fixtureDestination, fixtures.ActivityDestinationID, start)
 	assertActivityErased(t, env, globex, fixtures.GlobexID, proof)
 	assertActivityErased(t, env, globex, fixtures.GlobexID, created)
-	ordinary, err := acme.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID),
+	ordinary, err := fixtureDestination.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactActivityOrdinaryID),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.ContactAliceEmail, ordinary.Email)
+	assert.Equal(t, fixtures.ContactActivityOrdinaryEmail, ordinary.Email)
 
 	err = env.Bus.Publish(t.Context(), &events.BroadcastCreated{WorkspaceID: testhelper.Key(first), BroadcastID: 1, UserID: userID, OccurredAt: clock.Now()})
 	require.NoError(t, err)
@@ -335,7 +334,7 @@ func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
 			token := signUpLink(t, env, "Instance User", address)
 			alias := strconv.FormatInt(userByEmail(t, env, address).ID, 10)
 			upsert := func() externalapi.EntityId {
-				// test writes: the batch upsert is the operation under test: its Contacts feed the Instance activity
+				// test writes: the batch upsert under the User's alias, before or after the projection, reaches the same ordinary Contact, which outlives the User's deletion
 				result, err := external.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 					Contacts: []externalapi.UpsertContactInput{{
 						SubjectId: externalapi.NewOptNilString(alias),

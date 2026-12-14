@@ -486,3 +486,11 @@
   period_minutes: 1440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# CapProbe: the email cap the probe test reads.
+- id: 1110022 # fixture: FrequencyCapCapProbeEmail
+  workspace_id: 1110022
+  channel: email
+  max_messages: 2
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

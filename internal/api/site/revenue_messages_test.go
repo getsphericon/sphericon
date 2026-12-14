@@ -189,6 +189,7 @@ func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testin
 	require.EqualValues(t, 13000, original.Amount)
 
 	// That click would no longer qualify if the correction looked for credit again.
+	// test writes: the window narrowed after the credit was given: the refund must correct the credit and not look for one again
 	_, err := rita.SiteWorkspacesUpdateRevenueSettings(t.Context(),
 		&siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(1)},
 		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SoukID)})

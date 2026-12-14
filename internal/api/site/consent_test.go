@@ -6,19 +6,15 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -198,31 +194,19 @@ func TestSitePublicConsentOfAnErasedWorkspaceRecordsNothing(t *testing.T) {
 	ctx := t.Context()
 	anon := env.SiteAnonymous(t)
 	const address = "late-click@example.com"
-	deletedAt := *env.DB.Workspace.GetX(ctx, fixtures.BluthID).DiscardedAt
-	eraseAt := workspaces.EraseDate(deletedAt)
-	var erased bool
-	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		var err error
-		// test writes: the erasure of the Workspace at its erase date is the transition after which the public consent must record nothing
-		erased, err = workspacesunchecked.New(env.Bus, func() time.Time { return eraseAt }).TombstoneIn(ctx, tx, fixtures.BluthID)
-		return err
-	})
-	require.NoError(t, err)
-	require.True(t, erased, "Bluth is erased at its erase date")
-
 	unsubURL, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: address, WorkspaceID: fixtures.BluthID,
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: address, WorkspaceID: fixtures.InErasedID,
 	})
 	require.NoError(t, err)
 	unsubErr := anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
-	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.BluthID})
+	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.InErasedID})
 	require.NoError(t, err)
 	confirmErr := anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, confirmURL, "/e/confirm/")})
 
-	bluth := env.DB.Scoped(fixtures.BluthID)
-	optOuts, err := bluth.Unsubscribe().Query().Where(unsubscribe.DestinationEQ(address)).IDs(ctx)
+	erased := env.DB.Scoped(fixtures.InErasedID)
+	optOuts, err := erased.Unsubscribe().Query().Where(unsubscribe.DestinationEQ(address)).IDs(ctx)
 	require.NoError(t, err)
-	confirmed, err := bluth.Confirmation().Query().Where(confirmation.DestinationEQ(address)).IDs(ctx)
+	confirmed, err := erased.Confirmation().Query().Where(confirmation.DestinationEQ(address)).IDs(ctx)
 	require.NoError(t, err)
 
 	require.NoError(t, unsubErr)

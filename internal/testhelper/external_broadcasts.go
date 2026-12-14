@@ -24,7 +24,7 @@ type Made[R any] struct {
 // CreateEmailBroadcast creates a draft email Broadcast.
 func CreateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateEmailBroadcastInput) (*Made[externalapi.EmailBroadcastResource], error) {
 	in.Channel = externalapi.CreateEmailBroadcastInputChannelEmail
-	// test writes: the helper is the Broadcast create call whose response callers assert
+	// test writes: the Broadcast create call: callers assert its response or its refusal; only the e2e step that needs a draft of its own (e2e/broadcast.go) reads nothing but the id
 	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{OneOf: externalapi.NewCreateEmailBroadcastInputCreateBroadcastInputSum(*in)}, externalapi.BroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
@@ -35,7 +35,7 @@ func CreateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *extern
 // CreateSMSBroadcast creates a draft SMS Broadcast.
 func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateSmsBroadcastInput) (*Made[externalapi.SmsBroadcastResource], error) {
 	in.Channel = externalapi.CreateSmsBroadcastInputChannelSMS
-	// test writes: the helper is the Broadcast create call whose response callers assert
+	// test writes: the Broadcast create call: callers assert its response or its refusal; only the e2e step that needs a draft of its own (e2e/broadcast.go) reads nothing but the id
 	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{OneOf: externalapi.NewCreateSmsBroadcastInputCreateBroadcastInputSum(*in)}, externalapi.BroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
@@ -46,7 +46,7 @@ func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *external
 // CreateTelegramBroadcast creates a draft Telegram Broadcast.
 func CreateTelegramBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateTelegramBroadcastInput) (*Made[externalapi.TelegramBroadcastResource], error) {
 	in.Channel = externalapi.CreateTelegramBroadcastInputChannelTelegram
-	// test writes: the helper is the Broadcast create call whose response callers assert
+	// test writes: the Broadcast create call: callers assert its response or its refusal; only the e2e step that needs a draft of its own (e2e/broadcast.go) reads nothing but the id
 	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{OneOf: externalapi.NewCreateTelegramBroadcastInputCreateBroadcastInputSum(*in)}, externalapi.BroadcastsCreateParams{})
 	if err != nil {
 		return nil, err

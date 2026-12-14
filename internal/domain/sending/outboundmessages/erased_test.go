@@ -24,7 +24,7 @@ func TestSendToAnErasedContactIsDroppedAtTheChokepoint(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	req := marketing(t, env, "bc:erased", fixtures.ContactAliceID)
 
-	// test writes: the Erasure is the operation under test: a send to the erased Contact must be dropped
+	// test writes: the Erasure lands after the Request loaded its Contact: Send drops it and records nothing
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(ctx, s, contacterasure.Identifier{ContactID: fixtures.ContactAliceID},
 		contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
 	before := env.CustomerMail.Messages()

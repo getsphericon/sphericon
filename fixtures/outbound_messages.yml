@@ -9266,3 +9266,43 @@
   workspace_id: 96
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# CapProbe: the three emails to its reader, an hour apart, whose places the probe test reads.
+- id: 1110022 # fixture: OutboundMessageCapProbe1
+  kind: broadcast
+  idempotency_key: 'broadcast:capprobe-1'
+  broadcast_id: 1110022
+  channel: email
+  destination: reader@capprobe.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 3}}'
+  claimed_at: '{{hoursAgo 3}}'
+  workspace_id: 1110022
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 1110023 # fixture: OutboundMessageCapProbe2
+  kind: broadcast
+  idempotency_key: 'broadcast:capprobe-2'
+  broadcast_id: 1110022
+  channel: email
+  destination: reader@capprobe.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  workspace_id: 1110022
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 1110024 # fixture: OutboundMessageCapProbe3
+  kind: broadcast
+  idempotency_key: 'broadcast:capprobe-3'
+  broadcast_id: 1110022
+  channel: email
+  destination: reader@capprobe.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1110022
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

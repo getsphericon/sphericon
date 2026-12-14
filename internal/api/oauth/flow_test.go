@@ -249,7 +249,7 @@ func TestApprovedSetupScopeLetsAConnectorAddASendingDomain(t *testing.T) {
 
 func TestAuthorizationCodeIsSingleUse(t *testing.T) {
 	env := testhelper.Setup(t)
-	code := consent(t, env, approval("contacts:read", false)).Query().Get("code")
+	code := fixtures.OAuthCodeFlow01Code
 
 	first := exchange(t, env, tokenForm(code))
 	second := exchange(t, env, tokenForm(code))
@@ -262,19 +262,21 @@ func TestAuthorizationCodeIsSingleUse(t *testing.T) {
 func TestTokenEndpointChecksPKCEAndTheOriginalRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	for name, mutate := range map[string]func(url.Values){
-		"wrong verifier":         func(f url.Values) { f.Set("code_verifier", strings.Repeat("a", 43)) },
-		"missing verifier":       func(f url.Values) { f.Del("code_verifier") },
-		"different redirect":     func(f url.Values) { f.Set("redirect_uri", "https://connector.example/other") },
-		"different client":       func(f url.Values) { f.Set("client_id", "someone-else") },
-		"unsupported grant":      func(f url.Values) { f.Set("grant_type", "password") },
-		"unknown code":           func(f url.Values) { f.Set("code", "nope") },
-		"client credentials too": func(f url.Values) { f.Set("grant_type", "client_credentials") },
+	for name, tc := range map[string]struct {
+		code   string
+		mutate func(url.Values)
+	}{
+		"wrong verifier":         {fixtures.OAuthCodeFlow02Code, func(f url.Values) { f.Set("code_verifier", strings.Repeat("a", 43)) }},
+		"missing verifier":       {fixtures.OAuthCodeFlow03Code, func(f url.Values) { f.Del("code_verifier") }},
+		"different redirect":     {fixtures.OAuthCodeFlow04Code, func(f url.Values) { f.Set("redirect_uri", "https://connector.example/other") }},
+		"different client":       {fixtures.OAuthCodeFlow05Code, func(f url.Values) { f.Set("client_id", "someone-else") }},
+		"unsupported grant":      {fixtures.OAuthCodeFlow06Code, func(f url.Values) { f.Set("grant_type", "password") }},
+		"unknown code":           {fixtures.OAuthCodeFlow07Code, func(f url.Values) { f.Set("code", "nope") }},
+		"client credentials too": {fixtures.OAuthCodeFlow08Code, func(f url.Values) { f.Set("grant_type", "client_credentials") }},
 	} {
 		t.Run(name, func(t *testing.T) {
-			code := consent(t, env, approval("contacts:read", false)).Query().Get("code")
-			form := tokenForm(code)
-			mutate(form)
+			form := tokenForm(tc.code)
+			tc.mutate(form)
 
 			rec := exchange(t, env, form)
 
@@ -286,16 +288,17 @@ func TestTokenEndpointChecksPKCEAndTheOriginalRequest(t *testing.T) {
 
 func TestResourceIndicatorMustBeTheMCPResource(t *testing.T) {
 	env := testhelper.Setup(t)
-	assertResourceIndicator(t, env, oauth.ResourceURL(origin.Origin(appURL(t))), "https://elsewhere.example/mcp")
+	assertResourceIndicator(t, env, [3]string{fixtures.OAuthCodeFlow09Code, fixtures.OAuthCodeFlow10Code, fixtures.OAuthCodeFlow11Code}, oauth.ResourceURL(origin.Origin(appURL(t))), "https://elsewhere.example/mcp")
 }
 
 func TestSplitHostResourceIndicatorIsTheMCPHostResource(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MCPURL = splitMCPURL }))
 	// the issuer-host resource is no longer the protected resource
-	assertResourceIndicator(t, env, oauth.ResourceURL(splitMCPURL), oauth.ResourceURL(origin.Origin(appURL(t))))
+	assertResourceIndicator(t, env, [3]string{fixtures.OAuthCodeFlow12Code, fixtures.OAuthCodeFlow13Code, fixtures.OAuthCodeFlow14Code}, oauth.ResourceURL(splitMCPURL), oauth.ResourceURL(origin.Origin(appURL(t))))
 }
 
-func assertResourceIndicator(t *testing.T, env *testhelper.TestEnv, mcpResource, wrong string) {
+// assertResourceIndicator exchanges the three authorization codes in codes: one with the wrong resource, one with the right one and one with none.
+func assertResourceIndicator(t *testing.T, env *testhelper.TestEnv, codes [3]string, mcpResource, wrong string) {
 	t.Helper()
 
 	t.Run("authorize", func(t *testing.T) {
@@ -312,19 +315,19 @@ func assertResourceIndicator(t *testing.T, env *testhelper.TestEnv, mcpResource,
 	})
 
 	t.Run("token", func(t *testing.T) {
-		bad := tokenForm(consent(t, env, approval("contacts:read", false)).Query().Get("code"))
+		bad := tokenForm(codes[0])
 		bad.Set("resource", wrong)
 		rec := exchange(t, env, bad)
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
 		assert.Contains(t, rec.Body.String(), "invalid_target")
 		assert.NotContains(t, rec.Body.String(), "access_token")
 
-		good := tokenForm(consent(t, env, approval("contacts:read", false)).Query().Get("code"))
+		good := tokenForm(codes[1])
 		good.Set("resource", mcpResource)
 		goodRec := exchange(t, env, good)
 		assert.Equal(t, http.StatusOK, goodRec.Code)
 
-		omitted := tokenForm(consent(t, env, approval("contacts:read", false)).Query().Get("code"))
+		omitted := tokenForm(codes[2])
 		omittedRec := exchange(t, env, omitted)
 		assert.Equal(t, http.StatusOK, omittedRec.Code, "a missing resource stays accepted")
 	})

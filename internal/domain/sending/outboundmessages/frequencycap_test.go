@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -193,21 +192,6 @@ func (s capScenario) counted(t *testing.T, env *testhelper.TestEnv) int {
 	return counted(t, env, s.ws, channels.Email, s.readerEmail)
 }
 
-// lowerEmailCap lowers the Workspace's email cap to most a day, as its settings would.
-func (s capScenario) lowerEmailCap(t *testing.T, env *testhelper.TestEnv, most int) {
-	t.Helper()
-	m := testhelper.Module[*workspaces.Module](env)
-	rules, err := m.SendingRules(t.Context(), s.scope(env))
-	require.NoError(t, err)
-	// test writes: the sending rules change is the setting under test of its caller: lowering the cap after the sends changes what the probe reports
-	_, err = m.ReplaceSendingRules(t.Context(), s.scope(env), workspaces.ReplaceSendingRulesInput{
-		Revision:       new(rules.Revision),
-		FrequencyCaps:  []workspaces.FrequencyCap{{Channel: channels.Email, MaxMessages: &most, PeriodMinutes: new(1440)}},
-		SendingWindows: testhelper.WindowsAsRead(rules.SendingWindows),
-	})
-	require.NoError(t, err)
-}
-
 // CapEmail1 caps email at one a day: the reader's address is at its cap after one Broadcast message. A
 // Transactional email still goes and takes no place; another Broadcast message is Skipped.
 func TestATransactionalEmailIsNeitherCountedNorCapped(t *testing.T) {
@@ -229,26 +213,19 @@ func TestATransactionalEmailIsNeitherCountedNorCapped(t *testing.T) {
 	assert.Equal(t, 1, n)
 }
 
-// The reader gets three emails an hour apart under a cap of three a day, which is then lowered to two:
-// the count holds three places, and a place frees when the second oldest is a day old. The probe
-// reads it at any moment and writes nothing.
+// The reader of CapProbe got three emails an hour apart, counted 3, 2 and 1 hours before the fixtures'
+// moment, under a cap of two a day: the count holds three places, and a place frees when the second
+// oldest is a day old. The probe reads it at any moment and writes nothing.
 func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
-	c := startClock()
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := newModule(env)
-	s := capEmail3
-	start := c.Now()
-	for i := range 3 {
-		seed := s.send(t, m, env, fmt.Sprintf("probe:%d", i))
-		require.Equal(t, outboundmessages.Sent, seed.Outcome)
-		c.Advance(time.Hour)
-	}
-	s.lowerEmailCap(t, env, 2)
+	env := testhelper.Setup(t)
+	const reader = "reader@capprobe.test"
+	scope := env.DB.Scoped(fixtures.CapProbeID)
+	start := env.FixturesNow().Add(-3 * time.Hour)
 	probe := func(at time.Time) frequencycap.Standing {
-		sts, err := testhelper.Module[*frequencycap.Module](env).Probe(t.Context(), s.scope(env),
-			frequencycap.ProbeInput{Channel: channels.Email, Destinations: []string{s.readerEmail}, At: at})
+		sts, err := testhelper.Module[*frequencycap.Module](env).Probe(t.Context(), scope,
+			frequencycap.ProbeInput{Channel: channels.Email, Destinations: []string{reader}, At: at})
 		require.NoError(t, err)
-		return sts[s.readerEmail]
+		return sts[reader]
 	}
 
 	now := probe(start.Add(3 * time.Hour))
@@ -262,7 +239,7 @@ func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
 	assert.False(t, released.Over())
 	assert.True(t, released.Release.IsZero())
 	assert.Zero(t, before.Count, "nothing was counted before the first")
-	n := s.counted(t, env)
+	n := counted(t, env, fixtures.CapProbeID, channels.Email, reader)
 	assert.Equal(t, 3, n, "the probe wrote nothing")
 }
 
