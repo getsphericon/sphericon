@@ -11,6 +11,7 @@ import {
   siteEmailBroadcastsTestSendMutation,
   siteUserGetMeOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { TestSendEmailBroadcastResult } from '../../../generated/site/types.gen.ts'
 import { zSiteTestSendEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
@@ -42,7 +43,7 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
   async function send(value: EmailTestSendValues) {
     await mutation.mutateAsync({ path, body: value })
   }
-  function sentFrom({ from, sender }: { from: string; sender: 'system' | 'integration' }) {
+  function sentFrom({ from, sender }: Pick<TestSendEmailBroadcastResult, 'from' | 'sender'>) {
     if (sender === 'system') {
       return t(($) => $.broadcasts.testSendFromSystem, { from })
     }
