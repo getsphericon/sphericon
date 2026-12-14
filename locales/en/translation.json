@@ -1054,8 +1054,8 @@
       "sent": "Sent",
       "singleZone": "Judged by one time zone",
       "skipped": "Skipped",
-      "undelivered": "Undelivered",
       "unconfirmed": "Unconfirmed",
+      "undelivered": "Undelivered",
       "unsubscribed": "Unsubscribed",
       "unsubscribeRate": "Unsubscribe rate",
       "untracked": "Untracked"

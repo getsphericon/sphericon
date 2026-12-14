@@ -1011,6 +1011,7 @@ export default interface Resources {
         "sent": "Sent",
         "singleZone": "Judged by one time zone",
         "skipped": "Skipped",
+        "unconfirmed": "Unconfirmed",
         "undelivered": "Undelivered",
         "unsubscribeRate": "Unsubscribe rate",
         "unsubscribed": "Unsubscribed",
@@ -3896,7 +3897,7 @@ export default interface Resources {
         "pending": "Pending",
         "sent": "Sent",
         "suppressed": "Suppressed",
-        "unconfirmed": "transactionalEmails.status.unconfirmed"
+        "unconfirmed": "Unconfirmed"
       },
       "statusLabel": "Status",
       "title": "Transactional emails"
