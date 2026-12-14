@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2686]
 ---
 
 # The author writes the footer and the system supplies what it lacks
