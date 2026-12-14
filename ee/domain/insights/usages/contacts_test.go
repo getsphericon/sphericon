@@ -355,17 +355,18 @@ func goWrite(write func() error) <-chan error {
 func raiseBehindARefresh(t *testing.T, env *testhelper.TestEnv, now time.Time, v int64) {
 	t.Helper()
 	fired := false
-	env.DB.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			res, err := next.Query(ctx, q)
 			if !fired {
 				fired = true
-				// test writes: the raise a concurrent Contact write makes while the refresh is between read and write
 				s := env.DB.Scoped(fixtures.InPeakID)
+				// test writes: the raise a concurrent Contact write makes while the refresh is between read and write
 				n, uerr := s.Usage().Update().
 					Where(entusage.PeriodStart(usages.PeriodOf(now)), entusage.Metric(string(usages.Contacts))).
 					SetValue(v).Save(ctx)
 				if uerr == nil && n == 0 {
+					// test writes: the raise creates the row when the refresh has not yet
 					uerr = s.Usage().Create().SetPeriodStart(usages.PeriodOf(now)).SetMetric(string(usages.Contacts)).
 						SetValue(v).SetComputedAt(now).Exec(ctx)
 				}

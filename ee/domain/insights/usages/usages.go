@@ -95,7 +95,7 @@ func measureEmailsSent(ctx context.Context, s *ent.Scoped, p Period, _ bool, _ *
 // measureInFlightSends counts the pending email sends of the Workspace, whatever their claim time.
 // A closed period has none: what was still in flight at the close is counted by
 // EmailsSent in the period it is accepted in.
-func measureInFlightSends(ctx context.Context, s *ent.Scoped, p Period, open bool, _ *ent.Usage) (int64, error) {
+func measureInFlightSends(ctx context.Context, s *ent.Scoped, _ Period, open bool, _ *ent.Usage) (int64, error) {
 	if !open {
 		return 0, nil
 	}
@@ -241,7 +241,7 @@ func materialize(ctx context.Context, s *ent.Scoped, p Period, metric Metric, me
 	}
 	// The snapshot is a latch (ADR 0109): once final, a Usage is never rewritten.
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		u := row().SetFinalizedAt(*closed).SetComputedAt(now)
+		u := row().Where(entusage.FinalizedAtIsNil()).SetFinalizedAt(*closed).SetComputedAt(now)
 		if !peak {
 			u = u.SetValue(value)
 		}
