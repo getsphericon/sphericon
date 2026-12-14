@@ -51,7 +51,16 @@ const (
 	RoleOf_TagClient_MapCreateBulk = RoleStart
 	RoleOf_TagClient_Query         = RoleRead
 	RoleOf_TagScoped_Create        = RoleStart
+	TypeOf_TagStore                = TypeOther
+	RoleOf_TagStore_Swap           = RoleStep
+	RoleOf_TagStore_Load           = RoleRead
 )
+
+// TagStore stands in for ent.VersionedStore: an interface whose Step carries on a write.
+type TagStore interface {
+	Swap() bool
+	Load() int
+}
 
 type TagCreate struct{}
 

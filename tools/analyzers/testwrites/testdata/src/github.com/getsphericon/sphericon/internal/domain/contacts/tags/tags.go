@@ -29,3 +29,9 @@ func (*Module) drop(c *ent.Client) { c.Tag.DeleteOneID(1) } // want drop:"writes
 
 // Count reads.
 func (*Module) Count(c *ent.Client) { c.Tag.Query() }
+
+// Advance writes through an interface of ent whose method carries on a write.
+func (*Module) Advance(st ent.TagStore) { st.Swap() } // want Advance:"writes through module"
+
+// Peek reads through it.
+func (*Module) Peek(st ent.TagStore) { st.Load() }
