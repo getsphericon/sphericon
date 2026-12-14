@@ -4,8 +4,7 @@ import (
 	"iter"
 	"slices"
 
-	// easement:disable-next-line dependency -- leaves with #2660 (ADR 0253)
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 )
 
 // The walker is the one way a reader visits a version's stored Steps: no reader indexes into the
@@ -80,7 +79,7 @@ func Locations(p Path) map[ID]string {
 func locate(p Path, prefix string, out map[ID]string) {
 	for i := range p.Steps {
 		st := &p.Steps[i]
-		at := validation.Index(prefix+"steps", i)
+		at := fieldpath.Index(prefix+"steps", i)
 		out[st.ID] = at
 		f, ok := st.Payload.(Fork)
 		if !ok {
