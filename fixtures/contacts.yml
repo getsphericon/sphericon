@@ -6432,3 +6432,12 @@
   workspace_id: 1120010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# CapEmail1: a reader whose address is already at the cap, for the lock test of frequencycap_deferral_test.go.
+- id: 1130010 # fixture: ContactCapEmail1Capped
+  source: manual
+  revision: 1
+  email: capped@capemail1.test
+  first_name: Capped
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -180,3 +180,45 @@
   workspace_id: 1110022
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Frequency cap deferral tests (frequencycap_deferral_test.go): the places already counted before the send under test. CapEmail1's Leo and
+# Capped reader hold one each, an hour old; CapEmail3's reader three, counted 3, 2 and 1 hours ago.
+- id: 1130010 # fixture: FrequencyCountCapEmail1Leo
+  outbound_message_id: 1130010
+  channel: email
+  destination: leo@capemail1.test
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 998000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1130011 # fixture: FrequencyCountCapEmail1Capped
+  outbound_message_id: 1130011
+  channel: email
+  destination: capped@capemail1.test
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 998000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1130012 # fixture: FrequencyCountCapEmail3Reader1
+  outbound_message_id: 1130012
+  channel: email
+  destination: reader@capemail3.test
+  counted_at: '{{hoursAgo 3}}'
+  workspace_id: 998010
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 1130013 # fixture: FrequencyCountCapEmail3Reader2
+  outbound_message_id: 1130013
+  channel: email
+  destination: reader@capemail3.test
+  counted_at: '{{hoursAgo 2}}'
+  workspace_id: 998010
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 1130014 # fixture: FrequencyCountCapEmail3Reader3
+  outbound_message_id: 1130014
+  channel: email
+  destination: reader@capemail3.test
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 998010
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

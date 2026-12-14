@@ -1457,3 +1457,13 @@
   workspace_id: 1130000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ImportFields.
+- id: 1130001
+  workspace_id: 1130001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AttentionLoss.
+- id: 1130002
+  workspace_id: 1130002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

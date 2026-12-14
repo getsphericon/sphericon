@@ -4211,3 +4211,29 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ImportFields: a Workspace with two imports of the file `email,visits`, one uploaded and one mapped (the second
+# column to a new number field `visits`) and ready to run; it holds no Custom field (internal/domain/contacts/contactimports newfields_test.go).
+- id: 1130001 # fixture: ImportFields
+  revision: 1
+  name: Import fields
+  collect_key: omck_test_importfields_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AttentionLoss: a Workspace whose endpoint is subscribed to needs_attention.resolved and has already observed one blocked item (a lost
+# Sending domain), beside a second endpoint that is not subscribed (internal/domain/orchestration/webhookendpoints attention_test.go).
+- id: 1130002 # fixture: AttentionLoss
+  revision: 1
+  name: Attention loss
+  collect_key: omck_test_attentionloss_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

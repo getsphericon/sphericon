@@ -105,6 +105,12 @@ const (
 	ArchivingOwnerName = "Archiving owner"
 	// ArchivingOwnerPassword is from fixtures/users.
 	ArchivingOwnerPassword = "password"
+	// AttentionLossCollectKey is from fixtures/workspaces.
+	AttentionLossCollectKey = "omck_test_attentionloss_collect_key"
+	// AttentionLossID is from fixtures/workspaces.
+	AttentionLossID = 1130002
+	// AttentionLossName is from fixtures/workspaces.
+	AttentionLossName = "Attention loss"
 	// AuditProbeCollectKey is from fixtures/workspaces.
 	AuditProbeCollectKey = "omck_test_auditprobe_collect_key"
 	// AuditProbeID is from fixtures/workspaces.
@@ -4985,6 +4991,10 @@ const (
 	ContactBystanderEmail = "ben@initech.test"
 	// ContactBystanderID is from fixtures/contacts.
 	ContactBystanderID = 301
+	// ContactCapEmail1CappedEmail is from fixtures/contacts.
+	ContactCapEmail1CappedEmail = "capped@capemail1.test"
+	// ContactCapEmail1CappedID is from fixtures/contacts.
+	ContactCapEmail1CappedID = 1130010
 	// ContactCapEmail1OptedOutOfWelcomeEmail is from fixtures/contacts.
 	ContactCapEmail1OptedOutOfWelcomeEmail = "leo@capemail1.test"
 	// ContactCapEmail1OptedOutOfWelcomeID is from fixtures/contacts.
@@ -5387,6 +5397,10 @@ const (
 	ContactHostileQuotesID = 7411
 	// ContactImportAcmeDoneID is from fixtures/contact_imports.
 	ContactImportAcmeDoneID = 1
+	// ContactImportFieldsReadyID is from fixtures/contact_imports.
+	ContactImportFieldsReadyID = 1130001
+	// ContactImportFieldsUploadedID is from fixtures/contact_imports.
+	ContactImportFieldsUploadedID = 1130000
 	// ContactImportGlobexUploadedID is from fixtures/contact_imports.
 	ContactImportGlobexUploadedID = 2
 	// ContactImportJcImportBigRunningID is from fixtures/contact_imports.
@@ -8621,6 +8635,26 @@ const (
 	FrequencyCountBystanderDestination = "ben@initech.test"
 	// FrequencyCountBystanderID is from fixtures/frequency_counts.
 	FrequencyCountBystanderID = 301
+	// FrequencyCountCapEmail1CappedDestination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1CappedDestination = "capped@capemail1.test"
+	// FrequencyCountCapEmail1CappedID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1CappedID = 1130011
+	// FrequencyCountCapEmail1LeoDestination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1LeoDestination = "leo@capemail1.test"
+	// FrequencyCountCapEmail1LeoID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail1LeoID = 1130010
+	// FrequencyCountCapEmail3Reader1Destination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader1Destination = "reader@capemail3.test"
+	// FrequencyCountCapEmail3Reader1ID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader1ID = 1130012
+	// FrequencyCountCapEmail3Reader2Destination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader2Destination = "reader@capemail3.test"
+	// FrequencyCountCapEmail3Reader2ID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader2ID = 1130013
+	// FrequencyCountCapEmail3Reader3Destination is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader3Destination = "reader@capemail3.test"
+	// FrequencyCountCapEmail3Reader3ID is from fixtures/frequency_counts.
+	FrequencyCountCapEmail3Reader3ID = 1130014
 	// FrequencyCountCapProbe1Destination is from fixtures/frequency_counts.
 	FrequencyCountCapProbe1Destination = "reader@capprobe.test"
 	// FrequencyCountCapProbe1ID is from fixtures/frequency_counts.
@@ -9143,6 +9177,12 @@ const (
 	ImageUmbrellaBannerKey = "3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png"
 	// ImageUmbrellaBannerURL is from fixtures/images.
 	ImageUmbrellaBannerURL = "http://localhost:3000/media/3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png"
+	// ImportFieldsCollectKey is from fixtures/workspaces.
+	ImportFieldsCollectKey = "omck_test_importfields_collect_key"
+	// ImportFieldsID is from fixtures/workspaces.
+	ImportFieldsID = 1130001
+	// ImportFieldsName is from fixtures/workspaces.
+	ImportFieldsName = "Import fields"
 	// ImportedConsentAnnEmail is from fixtures/contacts.
 	ImportedConsentAnnEmail = "ann@importedconsent.example"
 	// ImportedConsentAnnID is from fixtures/contacts.
@@ -12607,6 +12647,26 @@ const (
 	OutboundMessageBystanderDestination = "ben@initech.test"
 	// OutboundMessageBystanderID is from fixtures/outbound_messages.
 	OutboundMessageBystanderID = 302
+	// OutboundMessageCapEmail1CappedDestination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1CappedDestination = "capped@capemail1.test"
+	// OutboundMessageCapEmail1CappedID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1CappedID = 1130011
+	// OutboundMessageCapEmail1LeoDestination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1LeoDestination = "leo@capemail1.test"
+	// OutboundMessageCapEmail1LeoID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail1LeoID = 1130010
+	// OutboundMessageCapEmail3Reader1Destination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader1Destination = "reader@capemail3.test"
+	// OutboundMessageCapEmail3Reader1ID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader1ID = 1130012
+	// OutboundMessageCapEmail3Reader2Destination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader2Destination = "reader@capemail3.test"
+	// OutboundMessageCapEmail3Reader2ID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader2ID = 1130013
+	// OutboundMessageCapEmail3Reader3Destination is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader3Destination = "reader@capemail3.test"
+	// OutboundMessageCapEmail3Reader3ID is from fixtures/outbound_messages.
+	OutboundMessageCapEmail3Reader3ID = 1130014
 	// OutboundMessageCapProbe1Destination is from fixtures/outbound_messages.
 	OutboundMessageCapProbe1Destination = "reader@capprobe.test"
 	// OutboundMessageCapProbe1ID is from fixtures/outbound_messages.
@@ -17291,6 +17351,14 @@ const (
 	WebhookAcmeSmsStopsID = 910002
 	// WebhookAcmeSmsStopsURL is from fixtures/webhook_endpoints.
 	WebhookAcmeSmsStopsURL = "https://stops.codebasics.dev/hook"
+	// WebhookAttentionLossSecondID is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSecondID = 1130001
+	// WebhookAttentionLossSecondURL is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSecondURL = "https://attentionloss.example.test/second"
+	// WebhookAttentionLossSubscribedID is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSubscribedID = 1130000
+	// WebhookAttentionLossSubscribedURL is from fixtures/webhook_endpoints.
+	WebhookAttentionLossSubscribedURL = "https://attentionloss.example.test/hook"
 	// WebhookCappedAttentionHealthID is from fixtures/webhook_endpoint_health.
 	WebhookCappedAttentionHealthID = 910004
 	// WebhookCappedAttentionID is from fixtures/webhook_endpoints.

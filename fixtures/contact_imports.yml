@@ -112,3 +112,27 @@
   workspace_id: 991001
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# ImportFields: the uploaded import of `email,visits` and the same import with its mapping saved (newfields_test.go).
+- id: 1130000 # fixture: ContactImportFieldsUploaded
+  member_name: Ola
+  progress_state: uploaded
+  delimiter: comma
+  header: '["email","visits"]'
+  size: 33
+  row_count: 1
+  malformed_rows: 0
+  workspace_id: 1130001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1130001 # fixture: ContactImportFieldsReady
+  member_name: Ola
+  progress_state: ready
+  delimiter: comma
+  header: '["email","visits"]'
+  size: 33
+  row_count: 1
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"},{"kind":"newCustomField","key":"visits","label":"Visits","fieldType":"number"}],"decimalSeparator":"point"}'
+  workspace_id: 1130001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

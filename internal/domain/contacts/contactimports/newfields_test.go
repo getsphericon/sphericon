@@ -21,31 +21,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
-// newFieldImport is an import of Acme whose second column is mapped to a new number field
-// `visits`, saved as role: the import and the refusal of the save.
-func newFieldImport(t *testing.T, env *testhelper.TestEnv, role membership.Role) (*ent.ContactImport, error) {
-	t.Helper()
-	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	imports := testhelper.Module[*contactimports.Module](env)
-	// test writes: Upload makes the import whose mapping refusal and run the callers assert: Acme's fixture imports hold no import with these columns
-	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader("email,visits\nann@example.com,3\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
-	require.NoError(t, err)
-	// test writes: SaveMapping is the operation under test of the first caller (its refusal by Role) and the mapping the other two callers run
-	_, saved := imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Role: role, Mapping: csvimport.Mapping{
-		Columns: []csvimport.Column{
-			{Kind: csvimport.KindKey, Key: fieldname.Email},
-			{Kind: csvimport.KindNewCustomField, Key: "visits", Label: "Visits", FieldType: string(customfield.TypeNumber)},
-		},
-		DecimalSeparator: csvimport.DecimalPoint,
-	}})
-	return uploaded.Import, saved
-}
-
-// visitsFields are the Custom fields of the key `visits` Acme has.
+// visitsFields are the Custom fields of the key `visits` ImportFields has.
 func visitsFields(t *testing.T, env *testhelper.TestEnv) []*ent.CustomField {
 	t.Helper()
-	fields, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.Key("visits")).All(t.Context())
+	fields, err := env.DB.Scoped(fixtures.ImportFieldsID).CustomField().Query().Where(customfield.Key("visits")).All(t.Context())
 	require.NoError(t, err)
 	return fields
 }
@@ -55,10 +34,22 @@ func visitsFields(t *testing.T, env *testhelper.TestEnv) []*ent.CustomField {
 func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	imp, err := newFieldImport(t, env, membership.RoleMember)
+	imports := testhelper.Module[*contactimports.Module](env)
+	scope := env.DB.Scoped(fixtures.ImportFieldsID)
+
+	// test writes: SaveMapping is the operation under test: it refuses a Role without custom_fields:manage that maps a column to a new Custom field
+	_, err := imports.SaveMapping(t.Context(), scope, fixtures.ContactImportFieldsUploadedID, contactimports.MappingInput{Role: membership.RoleMember, Mapping: csvimport.Mapping{
+		Columns: []csvimport.Column{
+			{Kind: csvimport.KindKey, Key: fieldname.Email},
+			{Kind: csvimport.KindNewCustomField, Key: "visits", Label: "Visits", FieldType: string(customfield.TypeNumber)},
+		},
+		DecimalSeparator: csvimport.DecimalPoint,
+	}})
+	imp, getErr := imports.Get(t.Context(), scope, fixtures.ContactImportFieldsUploadedID)
 
 	require.ErrorIs(t, err, memberships.Refusal(memberships.PermCustomFieldsManage))
-	assert.Equal(t, contactimport.ProgressStateUploaded, imp.ProgressState)
+	require.NoError(t, getErr)
+	assert.Equal(t, contactimport.ProgressStateUploaded, imp.Import.ProgressState)
 }
 
 // The run asks custom_fields:manage again, of the Member who runs it: one without it is refused,
@@ -66,16 +57,15 @@ func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := env.DB.Scoped(fixtures.ImportFieldsID)
 	imports := testhelper.Module[*contactimports.Module](env)
-	imp, err := newFieldImport(t, env, membership.RoleAdmin)
-	require.NoError(t, err)
+	importID := int64(fixtures.ContactImportFieldsReadyID)
 
-	_, refused := imports.Run(ctx, acme, imp.ID, membership.RoleMember)
+	_, refused := imports.Run(ctx, acme, importID, membership.RoleMember)
 	afterRefusal := visitsFields(t, env)
-	ready, err := imports.Get(ctx, acme, imp.ID)
+	ready, err := imports.Get(ctx, acme, importID)
 	require.NoError(t, err)
-	ran, err := imports.Run(ctx, acme, imp.ID, membership.RoleAdmin)
+	ran, err := imports.Run(ctx, acme, importID, membership.RoleAdmin)
 	require.NoError(t, err)
 
 	require.ErrorIs(t, refused, memberships.Refusal(memberships.PermCustomFieldsManage))
@@ -92,18 +82,17 @@ func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testin
 func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := env.DB.Scoped(fixtures.ImportFieldsID)
 	imports := testhelper.Module[*contactimports.Module](env)
-	imp, err := newFieldImport(t, env, membership.RoleOwner)
-	require.NoError(t, err)
+	importID := int64(fixtures.ContactImportFieldsReadyID)
 	// test writes: the key taken after the mapping was saved is the race under test: the run must refuse it
-	_, err = testhelper.Module[*contacts.Module](env).EnsureCustomFields(ctx, acme, map[string]any{"visits": "many"})
+	_, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(ctx, acme, map[string]any{"visits": "many"})
 	require.NoError(t, err)
 
-	_, refused := imports.Run(ctx, acme, imp.ID, membership.RoleOwner)
+	_, refused := imports.Run(ctx, acme, importID, membership.RoleOwner)
 	field, err := acme.CustomField().Query().Where(customfield.Key("visits")).Only(ctx)
 	require.NoError(t, err)
-	ready, err := imports.Get(ctx, acme, imp.ID)
+	ready, err := imports.Get(ctx, acme, importID)
 	require.NoError(t, err)
 
 	require.ErrorIs(t, refused, contacts.ErrCustomFieldKeyTaken)
