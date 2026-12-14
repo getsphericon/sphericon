@@ -12,6 +12,7 @@ import (
 	"io"
 
 	"github.com/osteele/liquid/render"
+	"github.com/osteele/liquid/values"
 )
 
 // The three engines, one per escape. All are safe for concurrent renders.
@@ -44,6 +45,11 @@ func RenderHTML(source string, bindings map[string]any) (string, error) {
 func RenderJSON(source string, bindings map[string]any) (string, error) {
 	return jsonEngine.render(source, bindings)
 }
+
+// Raw is a binding RenderHTML writes as it is, markup and all, as `{{ value | safe }}` does: the
+// server's own markup for a merge tag (the Workspace's formatted postal address), never a value a
+// person or a Contact supplied.
+func Raw(markup string) any { return values.SafeValue{Value: markup} }
 
 // jsonStringEscaper writes a value as encoding/json writes it inside a JSON string.
 type jsonStringEscaper struct{}

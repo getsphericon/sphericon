@@ -68,6 +68,8 @@ var (
 	EmailEmailChangedUndo                                 = ID{key: "email.email_changed.undo"}
 	EmailEmailVerifyIntro                                 = ID{key: "email.email_verify.intro"}
 	EmailEmailVerifySubject                               = ID{key: "email.email_verify.subject"}
+	EmailFooterUnsubscribe                                = ID{key: "email.footer.unsubscribe"}
+	EmailFooterUnsubscribeLink                            = ID{key: "email.footer.unsubscribe_link"}
 	EmailIdentityLinkedIntro                              = ID{key: "email.identity_linked.intro"}
 	EmailIdentityLinkedNotMe                              = ID{key: "email.identity_linked.not_me"}
 	EmailIdentityLinkedSubject                            = ID{key: "email.identity_linked.subject"}

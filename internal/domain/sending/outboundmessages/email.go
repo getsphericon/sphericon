@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -90,7 +91,7 @@ func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailCont
 	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: kit.Brand()}), nil
 }
 
-// emailChannel is email's part of the Outbound send: the renderer that adds the unsubscribe footer,
+// emailChannel is email's part of the Outbound send: the renderer that supplies the footer a body lacks,
 // the List-Unsubscribe URL, the open pixel and the tracked links, and the adapter over the
 // Integration's EmailSender, which holds the Sending-domain gate and DKIM signing (ADR 0010, 0015).
 type emailChannel struct{ m *Module }
@@ -168,70 +169,75 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 		return messaging.EmailMessage{}, err
 	}
 	maps.Copy(bindings, start)
+	used := footerTagsOf(content.Body)
+	address := workspaces.PostalAddress(ws)
+	// A message with no Sending source (a Transactional send) has no footer to bind: its tags
+	// render empty, and its Template refuses them.
+	marketing := !req.source().IsZero()
+	var tr *messagetoken.Tracker
+	var unsubscribeURL string
+	if marketing {
+		// One choice per message: every link and the List-Unsubscribe URL share one host.
+		tr, err = m.trackerFor(ctx, s)
+		if err != nil {
+			return messaging.EmailMessage{}, err
+		}
+		// The link names this message, so the unsubscribe Event is about it.
+		unsub := linktarget.UnsubscribeOf(channels.Email, req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID)
+		if unsubscribeURL, err = tr.UnsubscribeURL(unsub); err != nil {
+			return messaging.EmailMessage{}, contentError{fmt.Errorf("unsubscribe url: %w", err)}
+		}
+	}
+	if used.unsubscribe || strings.Contains(content.Subject, unsubscribeURLTag) {
+		bindings[unsubscribeURLTag] = unsubscribeURL
+	}
+	if used.address {
+		bindings[postalAddressTag] = ""
+		if marketing {
+			bindings[postalAddressTag] = addressBinding(address)
+		}
+	}
 	email, err := emailrender.RenderEmail(content.Subject, content.Body, bindings)
 	if err != nil {
 		return messaging.EmailMessage{}, contentError{err}
 	}
 	out := messaging.EmailMessage{Subject: email.Subject, HTML: email.HTML}
-	if req.source().IsZero() && !tracked {
-		// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered
-		// HTML's, its preheader left out.
-		out.Text = emailrender.HTMLToText(out.HTML)
-		return out, nil
-	}
-	out, err = m.layerTracking(ctx, s, req, messageID, dest, ws, out, tracked)
-	if err != nil {
-		return messaging.EmailMessage{}, err
-	}
-	// The text part says what the HTML says, tracked links and footer included (ADR 0056).
-	out.Text = emailrender.FinalHTMLToText(out.HTML)
-	return out, nil
-}
-
-// layerTracking adds to a rendered message what its send needs on top: for a tracked
-// Transactional send the pixel and rewritten links; for a marketing send the unsubscribe footer and
-// the one-click header, and the pixel and rewritten links when tracked. Its errors are
-// renderEmail's (see contentError).
-func (m *Module) layerTracking(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, out messaging.EmailMessage, tracked bool) (messaging.EmailMessage, error) {
-	// One choice per message: every link and the List-Unsubscribe URL share one host.
-	tr, err := m.trackerFor(ctx, s)
-	if err != nil {
-		return messaging.EmailMessage{}, err
-	}
-	if req.source().IsZero() {
+	if !marketing {
+		if !tracked {
+			// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered
+			// HTML's, its preheader left out.
+			out.Text = emailrender.HTMLToText(out.HTML)
+			return out, nil
+		}
 		// A tracked Transactional send: pixel and rewritten links, no footer, no header (ADR 0053).
+		tr, err := m.trackerFor(ctx, s)
+		if err != nil {
+			return messaging.EmailMessage{}, err
+		}
 		html, err := tr.Instrument(out.HTML, messagetoken.Message{WorkspaceID: s.WorkspaceID(), ID: messageID})
 		if err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("tracking rewrite: %w", err)}
 		}
 		out.HTML = html
+		out.Text = emailrender.FinalHTMLToText(out.HTML)
 		return out, nil
 	}
-
-	// The link names this message, so the unsubscribe Event is about it.
-	unsub := linktarget.UnsubscribeOf(channels.Email, req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID)
 	if tracked {
-		// Click/open tracking is layered on after rendering so re-parsing the HTML
-		// cannot mangle the pixel or links; Rewrite also appends the footer.
-		html, err := tr.Rewrite(out.HTML, messagetoken.Message{WorkspaceID: ws.ID, ID: messageID}, unsub, workspaces.PostalAddress(ws))
+		// Click/open tracking is layered on after rendering so re-parsing the HTML cannot mangle
+		// the pixel or links. The author's unsubscribe link is the Preference page's own: it is
+		// no click to count.
+		html, err := tr.Instrument(out.HTML, messagetoken.Message{WorkspaceID: ws.ID, ID: messageID}, unsubscribeURL)
 		if err != nil {
 			return messaging.EmailMessage{}, contentError{fmt.Errorf("tracking rewrite: %w", err)}
 		}
 		out.HTML = html
-	} else {
-		footer, err := tr.UnsubscribeFooter(unsub, workspaces.PostalAddress(ws))
-		if err != nil {
-			return messaging.EmailMessage{}, contentError{fmt.Errorf("unsubscribe footer: %w", err)}
-		}
-		out.HTML += footer
 	}
-	// RFC 8058 one-click header: the same source-scoped token the footer carries
-	// (ADR 0012); the provider adapter covers it with the DKIM signature.
-	url, err := tr.UnsubscribeURL(unsub)
-	if err != nil {
-		return messaging.EmailMessage{}, contentError{fmt.Errorf("unsubscribe url: %w", err)}
-	}
-	out.ListUnsubscribeURL = url
+	out.HTML += missingFooter(used, unsubscribeURL, address)
+	// RFC 8058 one-click header: the same source-scoped token the footer carries (ADR 0012); the
+	// provider adapter covers it with the DKIM signature.
+	out.ListUnsubscribeURL = unsubscribeURL
+	// The text part says what the HTML says, tracked links and footer included (ADR 0056).
+	out.Text = emailrender.FinalHTMLToText(out.HTML)
 	return out, nil
 }
 

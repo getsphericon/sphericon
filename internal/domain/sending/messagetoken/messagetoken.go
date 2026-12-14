@@ -27,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -414,35 +413,17 @@ func (t *Tracker) ConfirmURL(target linktarget.Confirmation) (string, error) {
 	return paths.ConfirmEndpoint.Link(token).On(t.base), nil
 }
 
-// UnsubscribeFooter is the email's unsubscribe footer, scoped to target. Shared by
-// the broadcast Rewrite and the automation send step (which appends it directly).
-func (t *Tracker) UnsubscribeFooter(target linktarget.Unsubscribe, postalAddress *postaladdress.Address) (string, error) {
-	link, err := t.UnsubscribeURL(target)
-	if err != nil {
-		return "", err
-	}
-	address := postalAddress.FooterHTML()
-	if address != "" {
-		address = "<br>" + address
-	}
-	return fmt.Sprintf(
-		`<p style="font-size:12px;color:#888888;margin-top:24px">`+
-			`If you no longer wish to receive these emails, `+
-			`<a href="%s">unsubscribe</a>.%s</p>`,
-		link, address,
-	), nil
-}
-
 // Instrument routes a body's http(s) links through the click tracker (mid token) and appends
-// the open pixel, nothing else: a Transactional send that asks for tracking uses it as is. On a
-// tokenizer error it falls back to the original body plus the pixel, so a send is never blocked
-// by odd markup.
-func (t *Tracker) Instrument(body string, m Message) (string, error) {
+// the open pixel, nothing else: a Transactional send that asks for tracking uses it as is. A link
+// to one of the URLs in keep is left as it is: a marketing message's own unsubscribe link is the
+// Preference page's, never a click to count. On a tokenizer error it falls back to the original
+// body plus the pixel, so a send is never blocked by odd markup.
+func (t *Tracker) Instrument(body string, m Message, keep ...string) (string, error) {
 	token, err := t.Token(m)
 	if err != nil {
 		return body, err
 	}
-	rewritten, err := t.rewriteLinks(body, m)
+	rewritten, err := t.rewriteLinks(body, m, keep)
 	if err != nil {
 		rewritten = body
 	}
@@ -450,25 +431,11 @@ func (t *Tracker) Instrument(body string, m Message) (string, error) {
 	return rewritten + pixel, nil
 }
 
-// Rewrite prepares a marketing body for one Outbound message: Instrument, plus the
-// unsubscribe footer (scoped to unsub, carrying the workspace's CAN-SPAM postal address).
-func (t *Tracker) Rewrite(body string, m Message, unsub linktarget.Unsubscribe, postalAddress *postaladdress.Address) (string, error) {
-	instrumented, err := t.Instrument(body, m)
-	if err != nil {
-		return body, err
-	}
-	footer, err := t.UnsubscribeFooter(unsub, postalAddress)
-	if err != nil {
-		return body, err
-	}
-	return instrumented + footer, nil
-}
-
 // rewriteLinks routes the href of every <a> start tag through the click tracker. Only a tag whose
 // href it changes is serialized again; every other token goes out as its raw bytes, so the body
 // stays as it was written (ADR 0118): a token serialized again would escape the raw text of
 // <style> and <script> ('Arial' to &#39;Arial&#39;) and turn entities into characters.
-func (t *Tracker) rewriteLinks(body string, m Message) (string, error) {
+func (t *Tracker) rewriteLinks(body string, m Message, keep []string) (string, error) {
 	z := html.NewTokenizer(strings.NewReader(body))
 	var sb strings.Builder
 	for {
@@ -488,7 +455,7 @@ func (t *Tracker) rewriteLinks(body string, m Message) (string, error) {
 		tracked := false
 		if tok.DataAtom == atom.A {
 			for i, a := range tok.Attr {
-				if a.Key == "href" && Trackable(a.Val) {
+				if a.Key == "href" && Trackable(a.Val) && !slices.Contains(keep, a.Val) {
 					link, err := t.ClickURL(m, a.Val)
 					if err != nil {
 						return "", err

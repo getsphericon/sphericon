@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -104,14 +103,11 @@ func TestDecodeConfirmRejectsExpired(t *testing.T) {
 	assert.False(t, messagetoken.IsExpired(err), "a malformed token is invalid, not expired")
 }
 
-func TestRewriteWrapsLinksAndAddsPixelAndFooter(t *testing.T) {
+func TestInstrumentWrapsLinksAndAddsPixel(t *testing.T) {
 	tr := messagetoken.New("secret", "https://app.test", time.Now)
 	body := `<p>Hello <a href="https://dest.test/path?x=1">click</a> or <a href="mailto:a@b.test">mail</a></p>`
 
-	out, err := tr.Rewrite(body, msg7, linktarget.Unsubscribe{
-		Channel: channels.Email,
-		Source:  sendingsource.Broadcasts(), Destination: "x@y.test", WorkspaceID: fixtures.AcmeID, ContactID: 2, BroadcastID: 3,
-	}, &postaladdress.Address{Country: "US", Line1: "123 Main St", Locality: "Springfield"})
+	out, err := tr.Instrument(body, msg7)
 	require.NoError(t, err)
 
 	// http link routed through the click tracker, with the destination signed into the token.
@@ -125,12 +121,19 @@ func TestRewriteWrapsLinksAndAddsPixelAndFooter(t *testing.T) {
 	assert.Equal(t, "https://dest.test/path?x=1", dest)
 	// mailto links are left untouched.
 	assert.Contains(t, out, `href="mailto:a@b.test"`)
-	// open pixel + unsubscribe footer appended.
-	assert.Contains(t, out, "https://app.test/e/o/")
-	assert.Contains(t, out, "https://app.test/e/u/")
-	assert.Contains(t, strings.ToLower(out), "unsubscribe")
-	// CAN-SPAM: the workspace's physical postal address rides in the footer.
-	assert.Contains(t, out, "123 Main St")
+	assert.Contains(t, out, "https://app.test/e/o/", "the open pixel")
+}
+
+// A link to a URL the caller keeps is not click-wrapped.
+func TestInstrumentLeavesAKeptLinkAlone(t *testing.T) {
+	tr := messagetoken.New("secret", "https://app.test", time.Now)
+	kept := "https://app.test/e/u/abc"
+
+	out, err := tr.Instrument(`<a href="`+kept+`">leave</a><a href="https://dest.test/">go</a>`, msg7, kept)
+	require.NoError(t, err)
+
+	assert.Contains(t, out, `href="`+kept+`"`)
+	assert.Equal(t, 1, strings.Count(out, "/e/c/"), "only the other link is wrapped")
 }
 
 // The click tracker changes the href of a tracked link and nothing else: every other byte of the
@@ -190,22 +193,6 @@ func TestDecodeClickRefusesTokensWithoutASignedDestination(t *testing.T) {
 
 	_, err = tr.Decode(good)
 	require.Error(t, err, "a click token does not record an open")
-}
-
-func TestUnsubscribeFooterPostalAddress(t *testing.T) {
-	tr := messagetoken.New("secret", "https://app.test", time.Now)
-	target := linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "x@y.test", WorkspaceID: fixtures.AcmeID}
-
-	// Empty address: the footer renders the unsubscribe line only (non-gating).
-	bare, err := tr.UnsubscribeFooter(target, nil)
-	require.NoError(t, err)
-	assert.Contains(t, strings.ToLower(bare), "unsubscribe</a>.</p>")
-
-	// The sender fields are plain text in the US layout.
-	withAddr, err := tr.UnsubscribeFooter(target, &postaladdress.Address{Country: "US", Line1: "Acme <Inc>", Line2: "123 Main St"})
-	require.NoError(t, err)
-	assert.Contains(t, withAddr, "Acme &lt;Inc&gt;")
-	assert.Contains(t, withAddr, "United States")
 }
 
 // A JWT secret rotation: a link mailed before it still verifies while the old secret is the
