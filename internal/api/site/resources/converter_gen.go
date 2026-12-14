@@ -27,6 +27,7 @@ import (
 	schema "github.com/getsphericon/sphericon/ent/schema"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
+	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
 	webhookendpoint "github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -5631,6 +5632,7 @@ func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTr
 		siteapiSiteTrackingAttempt.RequestId = (*source).RequestID
 		siteapiSiteTrackingAttempt.ReceivedAt = timestamp((*source).CreatedAt)
 		siteapiSiteTrackingAttempt.Source = site.SiteTrackingSource((*source).Source)
+		siteapiSiteTrackingAttempt.Call = c.TrackingCallToResource((*source).Call)
 		siteapiSiteTrackingAttempt.Action = (*source).Action
 		siteapiSiteTrackingAttempt.Outcome = site.SiteTrackingOutcome((*source).Outcome)
 		siteapiSiteTrackingAttempt.Reason = (*source).Reason
@@ -5639,6 +5641,22 @@ func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTr
 		siteapiSiteTrackingAttempt.IdentityVerification = (*source).IdentityVerification
 	}
 	return siteapiSiteTrackingAttempt
+}
+func (c *ConverterImpl) TrackingCallToResource(source trackingattempt.Call) site.SiteTrackingCall {
+	var siteapiSiteTrackingCall site.SiteTrackingCall
+	switch source {
+	case trackingattempt.CallAlias:
+		siteapiSiteTrackingCall = site.SiteTrackingCallAlias
+	case trackingattempt.CallEvent:
+		siteapiSiteTrackingCall = site.SiteTrackingCallEvent
+	case trackingattempt.CallGroup:
+		siteapiSiteTrackingCall = site.SiteTrackingCallGroup
+	case trackingattempt.CallIdentify:
+		siteapiSiteTrackingCall = site.SiteTrackingCallIdentify
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteTrackingCall
 }
 func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackingdomain.RotationState) site.TrackingDomainRotationState {
 	var siteapiTrackingDomainRotationState site.TrackingDomainRotationState

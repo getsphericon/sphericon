@@ -1,0 +1,49 @@
+# Attempts as the code before the call column wrote them.
+- { id: 1, request_id: r1, source: browser, action: Identify, outcome: accepted, workspace_id: 1 }
+- { id: 2, request_id: r2, source: browser, action: page.view, outcome: accepted, workspace_id: 1 }
+- {
+    id: 3,
+    request_id: r3,
+    source: segment,
+    action: Identify,
+    outcome: accepted,
+    workspace_id: 1,
+    payload: '{"type":"track","event":"Identify"}',
+  }
+- {
+    id: 4,
+    request_id: r4,
+    source: segment,
+    action: '',
+    outcome: ignored,
+    workspace_id: 1,
+    payload: '{"type":"group"}',
+  }
+- {
+    id: 5,
+    request_id: r5,
+    source: segment,
+    action: '',
+    outcome: ignored,
+    workspace_id: 1,
+    payload: '{"type":"alias"}',
+  }
+- {
+    id: 6,
+    request_id: r6,
+    source: segment,
+    action: Identify,
+    outcome: accepted,
+    workspace_id: 1,
+    payload: '{"type":"identify"}',
+  }
+- {
+    id: 7,
+    request_id: r7,
+    source: segment,
+    action: Page Viewed,
+    outcome: accepted,
+    workspace_id: 1,
+    payload: '{"type":"page"}',
+  }
+- { id: 8, request_id: r8, source: browser, outcome: rejected, workspace_id: 1 }

@@ -76,8 +76,8 @@ func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing
 	params := siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Identifier: siteapi.NewOptString("attempt-only")}
 	result, err := member.SiteLiveEventsList(ctx, params)
 	require.NoError(t, err)
-	actions := lo.Map(result.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action })
-	require.Equal(t, []string{"Identify"}, actions)
+	actions := lo.Map(result.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
+	require.Equal(t, []string{"identify|"}, actions)
 	row := result.Items[0]
 	assert.Equal(t, "rejected", string(row.Outcome))
 	assert.True(t, row.IdentityTokenPresent)
@@ -130,6 +130,25 @@ func TestLiveEventsDiscardMalformedBodyAndExpireAfterADay(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.PruneTrackingAttemptsArgs{})
 	kept := env.DB.Scoped(fixtures.AcmeID).TrackingAttempt().Query().IDsX(t.Context())
 	assert.Empty(t, kept)
+}
+
+func TestLiveEventsFilterByTheCallOfAnAttempt(t *testing.T) {
+	env := testhelper.Setup(t)
+	browser := env.CollectWithKey(t, fixtures.AcmeCollectKey)
+	// test writes: an Event and an Identify through the tracker are the two calls the filter tells apart
+	require.NoError(t, browser.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorId: "call-filter", Action: "page.view"}}}))
+	// test writes: the identify is the second call the filter tells apart from the Event
+	_, err := browser.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{VisitorId: "call-filter", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactAliceEmail))})
+	require.NoError(t, err)
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	list := func(call siteapi.OptSiteTrackingCall) []string {
+		res, err := member.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Identifier: siteapi.NewOptString("call-filter"), Call: call})
+		require.NoError(t, err)
+		return lo.Map(res.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
+	}
+	assert.ElementsMatch(t, []string{"event|page.view", "identify|"}, list(siteapi.OptSiteTrackingCall{}))
+	assert.Equal(t, []string{"identify|"}, list(siteapi.NewOptSiteTrackingCall(siteapi.SiteTrackingCallIdentify)))
+	assert.Equal(t, []string{"event|page.view"}, list(siteapi.NewOptSiteTrackingCall(siteapi.SiteTrackingCallEvent)))
 }
 
 func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {

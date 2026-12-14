@@ -343,6 +343,7 @@ type Inputs interface {
 	AuditExportFilter(source siteapi.SiteAuditExportParams) events.AuditFilter
 	EventsLogFilter(source siteapi.SiteEventsListParams) events.LogFilter
 	// goverter:map Source | trackingSourceIn
+	// goverter:map Call | trackingCallIn
 	// goverter:map Outcome | trackingOutcomeIn
 	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) events.AttemptFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
@@ -1433,6 +1434,8 @@ func auditActorKindIn(o siteapi.OptAuditActorKind) string { return string(o.Or("
 func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
 
 func trackingSourceIn(o siteapi.OptSiteTrackingSource) string { return string(o.Or("")) }
+
+func trackingCallIn(o siteapi.OptSiteTrackingCall) string { return string(o.Or("")) }
 
 func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }
 

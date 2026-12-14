@@ -3,6 +3,7 @@
   workspace_id: 2
   request_id: fixture-browser-retry
   source: browser
+  call: event
   action: page.view
   outcome: duplicate
   client_event_id: fixture-page-view
@@ -12,6 +13,7 @@
   workspace_id: 1
   request_id: fixture-server-delivery
   source: server
+  call: event
   action: Order Completed
   outcome: accepted
   created_at: '{{daysAgo 2}}'
@@ -22,7 +24,8 @@
   updated_at: '{{daysAgo 2}}'
   request_id: 'fixture-server-delivery'
   source: 'server'
-  action: 'Order Completed'
+  call: event
+  action: Order Completed
   outcome: 'accepted'
   identity_token_present: false
   workspace_id: 985000

@@ -11,6 +11,20 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { LiveEventsPage } from './liveEvents.tsx'
 
+const attempt = (n: number) => ({
+  id: testId(n),
+  requestId: `request-${n}`,
+  receivedAt: '2026-01-02T00:00:00Z',
+  source: 'browser',
+  call: 'event',
+  action: 'page.view',
+  outcome: 'accepted',
+  reason: `reason-${n}`,
+  payload: null,
+  identityTokenPresent: false,
+  identityVerification: '',
+})
+
 test('looks up a rejected Identify and keeps its payload visible while paused', async () => {
   let lastQuery = ''
   worker.use(
@@ -23,7 +37,8 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
             requestId: 'request-one',
             receivedAt: '2026-01-02T00:00:00Z',
             source: 'browser',
-            action: 'Identify',
+            call: 'identify',
+            action: '',
             outcome: 'rejected',
             reason: 'Invalid identity token',
             payload: { visitorId: 'visitor-one', properties: { plan: { tier: 'pro' } } },
@@ -38,7 +53,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
     identifier: 'visitor-one',
     source: 'browser',
     outcome: 'rejected',
-    action: 'Identify',
+    call: 'identify',
   })
   const { screen } = await renderWithRouter(<LiveEventsPage />, mount)
   await expect.element(screen.getByText('Invalid identity token')).toBeVisible()
@@ -48,7 +63,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
     identifier: 'visitor-one',
     source: 'browser',
     outcome: 'rejected',
-    action: 'Identify',
+    call: 'identify',
   })
   await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('request-one', { exact: false })).toBeVisible()
@@ -66,6 +81,30 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
   await expect.element(live).toBeChecked()
 })
 
+test('shows the call of an attempt, an action only for an Event, and the token only for an Identify', async () => {
+  worker.use(
+    handleSiteLiveEventsList(() =>
+      HttpResponse.json(
+        page([
+          { ...attempt(1), call: 'identify', action: '', reason: 'identify-reason' },
+          { ...attempt(2), call: 'event', action: 'Identify', reason: 'event-reason' },
+        ]),
+      ),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <LiveEventsPage />,
+    routeMount(Route, { workspaceId: '101' }),
+  )
+  await expect.element(screen.getByText('identify', { exact: true })).toBeVisible()
+  // An Event named "Identify" is a custom event, shown with its caption; the Identify has none.
+  await expect.element(screen.getByText('Custom event')).toBeVisible()
+  await screen.getByRole('button', { name: 'Expand row' }).first().click()
+  await expect.element(screen.getByText('Identity token Absent')).toBeVisible()
+  await screen.getByRole('button', { name: 'Expand row' }).last().click()
+  await expect.element(screen.getByText('request-2', { exact: false })).toBeVisible()
+})
+
 test('names a tracked action the system words, its code under the name', async () => {
   worker.use(
     handleSiteLiveEventsList(() =>
@@ -76,6 +115,7 @@ test('names a tracked action the system words, its code under the name', async (
             requestId: 'request-one',
             receivedAt: '2026-01-02T00:00:00Z',
             source: 'browser',
+            call: 'event',
             action: 'page.view',
             outcome: 'accepted',
             reason: '',
@@ -93,19 +133,6 @@ test('names a tracked action the system words, its code under the name', async (
   )
   await expect.element(screen.getByText('Visited a page')).toBeVisible()
   await expect.element(screen.getByText('page.view')).toBeVisible()
-})
-
-const attempt = (n: number) => ({
-  id: testId(n),
-  requestId: `request-${n}`,
-  receivedAt: '2026-01-02T00:00:00Z',
-  source: 'browser',
-  action: 'page.view',
-  outcome: 'accepted',
-  reason: `reason-${n}`,
-  payload: null,
-  identityTokenPresent: false,
-  identityVerification: '',
 })
 
 test('pages the live events and refreshes them while live mode is on', async () => {

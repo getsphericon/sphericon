@@ -81993,6 +81993,14 @@ func (x *TrackingAttemptScopedCreate) SetSource(v string) *TrackingAttemptScoped
 
 const RoleOf_TrackingAttemptScopedCreate_SetSource = RoleStep
 
+// SetCall sets the "call" field.
+func (x *TrackingAttemptScopedCreate) SetCall(v trackingattempt.Call) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetCall(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetCall = RoleStep
+
 // SetAction sets the "action" field.
 func (x *TrackingAttemptScopedCreate) SetAction(v string) *TrackingAttemptScopedCreate {
 	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetAction(v) })
@@ -82352,6 +82360,24 @@ func (x *TrackingAttemptScopedUpdateOne) ClearContactID() *TrackingAttemptScoped
 }
 
 const RoleOf_TrackingAttemptScopedUpdateOne_ClearContactID = RoleStep
+
+// SetCall sets the "call" field.
+func (x *TrackingAttemptScopedUpdateOne) SetCall(v trackingattempt.Call) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetCall(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetCall = RoleStep
+
+// SetNillableCall sets the "call" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableCall(v *trackingattempt.Call) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetCall(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableCall = RoleStep
 
 // SetAction sets the "action" field.
 func (x *TrackingAttemptScopedUpdateOne) SetAction(v string) *TrackingAttemptScopedUpdateOne {
@@ -82786,6 +82812,24 @@ func (x *TrackingAttemptScopedUpdate) ClearContactID() *TrackingAttemptScopedUpd
 }
 
 const RoleOf_TrackingAttemptScopedUpdate_ClearContactID = RoleStep
+
+// SetCall sets the "call" field.
+func (x *TrackingAttemptScopedUpdate) SetCall(v trackingattempt.Call) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetCall(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetCall = RoleStep
+
+// SetNillableCall sets the "call" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableCall(v *trackingattempt.Call) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetCall(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableCall = RoleStep
 
 // SetAction sets the "action" field.
 func (x *TrackingAttemptScopedUpdate) SetAction(v string) *TrackingAttemptScopedUpdate {

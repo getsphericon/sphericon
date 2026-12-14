@@ -33,6 +33,29 @@ func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) 
 	}
 }
 
+func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
+	for name, tc := range map[string]struct{ message, call, action string }{
+		"track":          {"track_server", "event", "Subscription Renewed"},
+		"page":           {"page", "event", "page.view"},
+		"screen":         {"screen", "event", "screen.view"},
+		"track Identify": {"track_named_identify", "event", "Identify"},
+		"identify":       {"identify_new_user", "identify", ""},
+		"group":          {"group", "group", ""},
+		"alias":          {"alias", "alias", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+
+			deliverSegmentOK(t, env, tc.message)
+
+			rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
+			require.NoError(t, err)
+			recorded := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
+			assert.Equal(t, []string{tc.call + "|" + tc.action}, recorded)
+		})
+	}
+}
+
 func TestACallTypeThatIsNotRecordedAnswers200RecordsNothingAndShowsAsIgnored(t *testing.T) {
 	for _, message := range []string{"group", "alias", "unknown_type"} {
 		t.Run(message, func(t *testing.T) {

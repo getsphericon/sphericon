@@ -1,7 +1,11 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { zSiteTrackingSource, zSiteTrackingOutcome } from '../../../generated/site/zod.gen.ts'
+import {
+  zSiteTrackingCall,
+  zSiteTrackingSource,
+  zSiteTrackingOutcome,
+} from '../../../generated/site/zod.gen.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
 import { liveEventsListQuery } from '../../../utils/listQueries.ts'
 import { preload } from '../../../utils/preload.ts'
@@ -9,6 +13,7 @@ import { preload } from '../../../utils/preload.ts'
 export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
   validateSearch: z.object({
     source: zSiteTrackingSource.optional(),
+    call: zSiteTrackingCall.optional(),
     outcome: zSiteTrackingOutcome.optional(),
     action: z.string().optional(),
     identifier: z.string().optional(),

@@ -4839,6 +4839,13 @@ export const zSiteTestSendSmsBroadcastInput = z.strictObject({
   phone: z.string()
 });
 
+export const zSiteTrackingCall = z.enum([
+  'event',
+  'identify',
+  'group',
+  'alias'
+]);
+
 export const zSiteTrackingOutcome = z.enum([
   'pending',
   'accepted',
@@ -7679,6 +7686,7 @@ export const zSiteTrackingAttempt = z.object({
   requestId: z.string(),
   receivedAt: zTimestamp,
   source: zSiteTrackingSource,
+  call: zSiteTrackingCall,
   action: z.string(),
   outcome: zSiteTrackingOutcome,
   reason: z.string(),
@@ -12350,6 +12358,7 @@ export const zSiteLiveEventsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   source: zSiteTrackingSource.exactOptional(),
+  call: zSiteTrackingCall.exactOptional(),
   action: z.string().exactOptional(),
   outcome: zSiteTrackingOutcome.exactOptional(),
   identifier: z.string().exactOptional()

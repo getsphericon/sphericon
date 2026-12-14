@@ -47,6 +47,7 @@ const (
 	ButtonRadius                       = "buttonRadius"
 	ButtonTextColor                    = "buttonTextColor"
 	Buttons                            = "buttons"
+	Call                               = "call"
 	CallbacksSet                       = "callbacksSet"
 	Challenge                          = "challenge"
 	Channel                            = "channel"

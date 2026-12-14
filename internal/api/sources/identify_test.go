@@ -106,7 +106,7 @@ func TestAnIdentifyThatNamesNoAliasKeyAnswers400WithItsReasonAndCreatesNothing(t
 	assert.Equal(t, []string{"rejected"}, outcomes)
 }
 
-func TestLiveEventsShowsAnIdentifyThroughAnEventSourceAsAnIdentifyAttempt(t *testing.T) {
+func TestAnIdentifyThroughAnEventSourceIsRecordedAsTheIdentifyCallWithNoAction(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 	deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "segment", "identify_new_user")})
 
@@ -115,9 +115,9 @@ func TestLiveEventsShowsAnIdentifyThroughAnEventSourceAsAnIdentifyAttempt(t *tes
 
 	ada := starkContact(t, env, "user-ada")
 	attempts := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string {
-		return r.Action + " " + r.Outcome + " " + r.SubjectID + " " + strconv.FormatInt(lo.FromPtr(r.ContactID), 10)
+		return string(r.Call) + "|" + r.Action + "|" + r.Outcome + " " + r.SubjectID + " " + strconv.FormatInt(lo.FromPtr(r.ContactID), 10)
 	})
-	assert.Equal(t, []string{"Identify accepted user-ada " + strconv.FormatInt(ada.ID, 10)}, attempts)
+	assert.Equal(t, []string{"identify||accepted user-ada " + strconv.FormatInt(ada.ID, 10)}, attempts)
 }
 
 // Stark's Segment Event source is not declared server-only and its RudderStack one is (fixtures).

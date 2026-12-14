@@ -219,6 +219,8 @@ _Avoid_: Event stream, activity feed
 **Live Events**:
 A Workspace's live view of recent incoming customer Events and Identify calls, used to debug tracking.
 It includes attempts the Workspace received before the view was opened and shows why an attempt was rejected.
+Each attempt records its call (`event`, `identify`, `group` or `alias`) apart from its action: the action is the
+Event's and empty for any other call.
 
 **Recent activity**:
 A report of each Contact's most recent recognized human action on the selected Report day,

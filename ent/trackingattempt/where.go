@@ -402,6 +402,26 @@ func SourceContainsFold(v string) predicate.TrackingAttempt {
 	return predicate.TrackingAttempt(sql.FieldContainsFold(FieldSource, v))
 }
 
+// CallEQ applies the EQ predicate on the "call" field.
+func CallEQ(v Call) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldEQ(FieldCall, v))
+}
+
+// CallNEQ applies the NEQ predicate on the "call" field.
+func CallNEQ(v Call) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldNEQ(FieldCall, v))
+}
+
+// CallIn applies the In predicate on the "call" field.
+func CallIn(vs ...Call) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldIn(FieldCall, vs...))
+}
+
+// CallNotIn applies the NotIn predicate on the "call" field.
+func CallNotIn(vs ...Call) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldNotIn(FieldCall, vs...))
+}
+
 // ActionEQ applies the EQ predicate on the "action" field.
 func ActionEQ(v string) predicate.TrackingAttempt {
 	return predicate.TrackingAttempt(sql.FieldEQ(FieldAction, v))

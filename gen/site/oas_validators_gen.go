@@ -28457,6 +28457,17 @@ func (s *SiteTrackingAttempt) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.Call.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "call",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Outcome.Validate(); err != nil {
 			return err
 		}
@@ -28471,6 +28482,21 @@ func (s *SiteTrackingAttempt) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s SiteTrackingCall) Validate() error {
+	switch s {
+	case "event":
+		return nil
+	case "identify":
+		return nil
+	case "group":
+		return nil
+	case "alias":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s SiteTrackingOutcome) Validate() error {

@@ -9,7 +9,11 @@ import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
-import { zSiteTrackingSource, zSiteTrackingOutcome } from '../../generated/site/zod.gen.ts'
+import {
+  zSiteTrackingCall,
+  zSiteTrackingSource,
+  zSiteTrackingOutcome,
+} from '../../generated/site/zod.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { liveEventsListQuery } from '../../utils/listQueries.ts'
@@ -41,6 +45,11 @@ export function LiveEventsPage() {
               column="source"
               multiple={false}
               data={zSiteTrackingSource.options}
+            />
+            <DataGrid.SelectFilter
+              column="call"
+              multiple={false}
+              data={zSiteTrackingCall.options}
             />
             <DataGrid.SelectFilter
               column="outcome"
@@ -86,10 +95,17 @@ export function LiveEventsPage() {
           filterFn: selectFilterFn,
         },
         {
+          accessorKey: 'call',
+          header: t(($) => $.liveEvents.call),
+          filterFn: selectFilterFn,
+        },
+        {
           accessorKey: 'action',
           header: t(($) => $.activity.action),
           filterFn: selectFilterFn,
-          cell: ({ row: { original: record } }) => <EventActionCell action={record.action} />,
+          // Only an Event has an action: any other call has none to show.
+          cell: ({ row: { original: record } }) =>
+            record.call === 'event' ? <EventActionCell action={record.action} /> : null,
         },
         {
           accessorKey: 'outcome',
@@ -110,7 +126,7 @@ function TrackingDetails({ record }: { record: SiteTrackingAttempt }) {
       <Text>
         {t(($) => $.liveEvents.request)} {record.requestId}
       </Text>
-      {record.action === 'Identify' && (
+      {record.call === 'identify' && (
         <Text>
           {t(($) => $.liveEvents.token)}{' '}
           {record.identityTokenPresent

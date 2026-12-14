@@ -34,6 +34,8 @@ type TrackingAttempt struct {
 	RequestID string `json:"request_id,omitempty"`
 	// Source holds the value of the "source" field.
 	Source string `json:"source,omitempty"`
+	// Call holds the value of the "call" field.
+	Call trackingattempt.Call `json:"call,omitempty"`
 	// Action holds the value of the "action" field.
 	Action string `json:"action,omitempty"`
 	// Outcome holds the value of the "outcome" field.
@@ -121,7 +123,7 @@ func (*TrackingAttempt) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case trackingattempt.FieldID, trackingattempt.FieldWorkspaceID, trackingattempt.FieldContactID, trackingattempt.FieldEventSourceID:
 			values[i] = new(sql.NullInt64)
-		case trackingattempt.FieldRequestID, trackingattempt.FieldSource, trackingattempt.FieldAction, trackingattempt.FieldOutcome, trackingattempt.FieldReason, trackingattempt.FieldVisitorID, trackingattempt.FieldSubjectID, trackingattempt.FieldClientEventID, trackingattempt.FieldEmail, trackingattempt.FieldPhone, trackingattempt.FieldIdentityVerification:
+		case trackingattempt.FieldRequestID, trackingattempt.FieldSource, trackingattempt.FieldCall, trackingattempt.FieldAction, trackingattempt.FieldOutcome, trackingattempt.FieldReason, trackingattempt.FieldVisitorID, trackingattempt.FieldSubjectID, trackingattempt.FieldClientEventID, trackingattempt.FieldEmail, trackingattempt.FieldPhone, trackingattempt.FieldIdentityVerification:
 			values[i] = new(sql.NullString)
 		case trackingattempt.FieldCreatedAt, trackingattempt.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -182,6 +184,12 @@ func (_m *TrackingAttempt) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = value.String
+			}
+		case trackingattempt.FieldCall:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field call", values[i])
+			} else if value.Valid {
+				_m.Call = trackingattempt.Call(value.String)
 			}
 		case trackingattempt.FieldAction:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -328,6 +336,9 @@ func (_m *TrackingAttempt) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(_m.Source)
+	builder.WriteString(", ")
+	builder.WriteString("call=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Call))
 	builder.WriteString(", ")
 	builder.WriteString("action=")
 	builder.WriteString(_m.Action)

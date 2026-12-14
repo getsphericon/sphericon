@@ -2442,7 +2442,7 @@ func init() {
 	// trackingattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	trackingattempt.UpdateDefaultUpdatedAt = trackingattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// trackingattemptDescIdentityTokenPresent is the schema descriptor for identity_token_present field.
-	trackingattemptDescIdentityTokenPresent := trackingattemptFields[14].Descriptor()
+	trackingattemptDescIdentityTokenPresent := trackingattemptFields[15].Descriptor()
 	// trackingattempt.DefaultIdentityTokenPresent holds the default value on creation for the identity_token_present field.
 	trackingattempt.DefaultIdentityTokenPresent = trackingattemptDescIdentityTokenPresent.Default.(bool)
 	trackingdomainMixin := schema.TrackingDomain{}.Mixin()
