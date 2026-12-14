@@ -46,6 +46,7 @@ function DeliverabilityReport() {
         searchPlaceholder={t(($) => $.table.searchDomain)}
         refreshQueryKey={options.queryKey}
         emptyState={<EmptyState title={t(($) => $.analytics.deliverability.empty)} />}
+        rowClick="none"
         withTableBorder
         data={domains}
         getRowId={(record) => record.sendingDomainId}

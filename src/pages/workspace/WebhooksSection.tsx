@@ -254,6 +254,7 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
       loadErrorTitle={t(($) => $.settings.webhooks.loadError)}
       collection={t(($) => $.settings.nav.webhooks)}
       empty={{ title: t(($) => $.settings.webhooks.empty) }}
+      rowClick={{ link: webhookDetail }}
       columns={[
         {
           accessorKey: 'url',

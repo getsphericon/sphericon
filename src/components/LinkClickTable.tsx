@@ -41,6 +41,7 @@ export function LinkClickTable({
         searchPlaceholder={t(($) => $.table.searchUrl)}
         refreshQueryKey={refreshQueryKey}
         emptyState={<EmptyState title={emptyTitle} />}
+        rowClick="none"
         withTableBorder
         data={links}
         getRowId={(record) => record.url}

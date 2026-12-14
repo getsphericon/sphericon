@@ -75,6 +75,7 @@ function SendingDomainsTable({
         loadErrorTitle={t(($) => $.settings.sendingDomains.loadError)}
         collection={t(($) => $.settings.sendingDomains.title)}
         empty={{ title: t(($) => $.settings.sendingDomains.empty) }}
+        rowClick={{ open: (record) => onShowRecords(record) }}
         columns={[
           {
             accessorKey: 'domain',

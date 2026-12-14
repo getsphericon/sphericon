@@ -131,10 +131,13 @@ function WebhookDetail() {
             cell: ({ row: { original: delivery } }) => delivery.attempts.length,
           },
         ]}
-        // A delivery tried more than once opens its attempts under it, by its chevron.
-        expand={{
-          canExpand: (delivery) => delivery.attempts.length > 1,
-          content: (delivery) => <AttemptHistory attempts={delivery.attempts} />,
+        // A delivery tried more than once opens its attempts under it, by a click on the row or
+        // its chevron.
+        rowClick={{
+          expand: {
+            canExpand: (delivery) => delivery.attempts.length > 1,
+            content: (delivery) => <AttemptHistory attempts={delivery.attempts} />,
+          },
         }}
       />
     </Stack>

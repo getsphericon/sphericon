@@ -61,6 +61,7 @@ function AuditRows({
       options={staffInstanceListAuditEntriesInfiniteOptions(options)}
       loadMoreLabel={t(($) => $.console.instance.auditLog.loadMore)}
       loadErrorTitle={t(($) => $.console.instance.auditLog.loadError)}
+      rowClick="none"
       getRowId={(entry) => entry.id}
       emptyState={
         <EmptyState

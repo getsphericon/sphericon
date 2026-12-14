@@ -77,6 +77,7 @@ export function StandingRefusals({
   return (
     <DataTable
       refreshQueryKey={refreshQueryKey}
+      rowClick="none"
       striped
       data={rows}
       columns={[

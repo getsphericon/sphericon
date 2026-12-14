@@ -44,6 +44,7 @@ export function MailboxProviderTable({
         {t(($) => $.mailboxProviders.note)}
       </Text>
       <DataTable
+        rowClick="none"
         withTableBorder
         data={rows}
         getRowId={(row) => row.provider ?? 'notLookedUp'}

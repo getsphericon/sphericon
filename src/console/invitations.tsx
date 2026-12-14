@@ -178,6 +178,7 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
         loading={isFetching}
         loadingVariant="bar"
         data={data.items}
+        rowClick="none"
         getRowId={(invitation) => invitation.id}
         columns={[
           { accessorKey: 'email', header: t(($) => $.console.login.emailLabel) },

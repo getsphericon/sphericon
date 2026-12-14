@@ -82,7 +82,7 @@ export function LiveEventsPage() {
       empty={{ title: t(($) => $.liveEvents.empty) }}
       // The identifier is filtered by the toolbar's field, not shown as a column.
       columnVisibility={{ identifier: false }}
-      expand={{ content: (record) => <TrackingDetails record={record} /> }}
+      rowClick={{ expand: { content: (record) => <TrackingDetails record={record} /> } }}
       columns={[
         {
           accessorKey: 'receivedAt',

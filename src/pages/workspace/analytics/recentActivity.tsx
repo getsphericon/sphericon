@@ -47,6 +47,7 @@ function RecentActivity() {
       striped
       getRowId={(record) => record.contactId}
       data={data.items}
+      rowClick={{ link: contactHistory }}
       emptyState={<EmptyState title={t(($) => $.recentActivity.empty)} />}
       columns={[
         {

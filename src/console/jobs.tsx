@@ -120,6 +120,7 @@ function JobList() {
         loadMoreLabel={t(($) => $.console.jobs.loadMore)}
         loadErrorTitle={t(($) => $.console.jobs.loadError)}
         getRowId={(job) => job.id}
+        rowClick={{ open: (job) => setSelected(job.id) }}
         emptyState={<EmptyState title={t(($) => $.console.jobs.empty)} />}
         columns={[
           {
@@ -182,6 +183,7 @@ function QueueList() {
       loading={isFetching}
       loadingVariant="bar"
       refreshQueryKey={query.queryKey}
+      rowClick="none"
       columns={[
         { id: 'name', accessorKey: 'name', header: t(($) => $.console.jobs.queue) },
         {

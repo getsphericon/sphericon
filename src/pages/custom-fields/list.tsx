@@ -98,11 +98,12 @@ function CustomFieldsTable({
             </EmptyState>
           )
         }
+        // A Custom field is edited in its modal; a member who cannot manage it has nothing to open.
+        rowClick={canManage ? { open: (record) => setEditing(record) } : 'none'}
         columns={[
           {
             accessorKey: 'name',
             header: t(($) => $.customFields.nameLabel),
-            // A Custom field is edited in its modal; a member who cannot manage it has nothing to open.
             cell: ({ row: { original: record } }) =>
               canManage ? (
                 <RowButton onClick={() => setEditing(record)}>{record.name}</RowButton>

@@ -303,19 +303,24 @@ the confirmation.
 - A list the contract pages by cursor is a `CursorTable`, which has no pagination: Load more beneath
   the rows loads the next page below them, spins while it loads, and shows a failed page's alert
   above the button, which tries it again. The rows already shown stay.
-- A row opens by the link in its first column, never by a click anywhere on it
-  ([Table](https://cloudscape.design/components/table/?tabId=usage): the first column holds the
-  unique identifier and the link to the details page;
-  [Link](https://cloudscape.design/components/link/?tabId=usage): the link in a table cell). A row with a page of its own (a resource, its report, a Contact it is
-  about) names itself with a `RowLink` to it, so the row is reachable by keyboard and opens in a new tab; a row shown in a
-  modal (its edit form, a Sending domain's DNS records), never a destructive action, names itself with a
-  `RowButton`, a Mantine `Anchor` as a button, which opens the same. Both are the plain Mantine
-  link, with no style of our own. The tables take no row
-  click: a row whose details open under it (`expand` of `DataTable` and `PagedTable`) opens by the
-  grid's chevron, as Cloudscape's expandable rows do, and a row whose target is gone (a
-  Suppression without a Contact) shows its name as plain text. A row with nothing to open (a
-  member, a token, a line of a deliverability report) has neither, and a table that is not a list
-  (key-value pairs, figures, an import preview) is a Mantine `Table`. Numbers are right-aligned.
+- Every row of a list opens something, by a click anywhere on it but on a control. Every grid
+  declares what (`rowClick` of `DataTable`, `PagedTable` and `CursorTable`, which they require):
+  `link` for a row with a page of its own (a resource, its report, a Contact it is about), whose
+  name in the first column is a `RowLink` to the same target, so the row is reachable by keyboard
+  and opens in a new tab; `open` for a row shown in a modal (its edit form, a Sending domain's DNS
+  records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
+  for a row whose details open under it, by a click on the row or the grid's chevron. The click is
+  the grid's own `onRowClick`, and a clickable row highlights on hover (`highlightOnHover`). A click
+  on a control in a row (a link, a filter, a menu) does its own thing and never opens the row, nor
+  does a click that ends a selection of the row's text; a click on a linked row with Ctrl, Cmd or
+  Shift opens it in a new tab, as the same click on its `RowLink` does. The name is the plain
+  Mantine link, with no style of our own. A row whose target is gone (a Suppression without a
+  Contact) shows its name as plain text and opens nothing, as does a row that has no details. A row
+  with nothing to open (a member, a token, a line of a deliverability report) declares `'none'`,
+  and a table that is not a list (key-value pairs, figures, an import preview) is a Mantine
+  `Table`, which no click opens. A departure from Cloudscape, whose table opens a resource only by
+  the link in its first column: there a click on the row selects it, and our lists select no rows,
+  so the whole row is free to be the larger target a list is read by. Numbers are right-aligned.
   Rows are striped.
 - A collection's header holds its add control, which covers creation and import ("Page header");
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,

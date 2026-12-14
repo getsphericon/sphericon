@@ -7,6 +7,7 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { contactProfile } from '../../utils/contactProfile.ts'
 import { skippedEntriesListQuery } from '../../utils/listQueries.ts'
 
 /**
@@ -36,6 +37,7 @@ export function SkippedEntriesPage() {
           ),
         }}
         empty={{ title: t(($) => $.automations.noSkippedEntries) }}
+        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
             accessorKey: 'contactId',

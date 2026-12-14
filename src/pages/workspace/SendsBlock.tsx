@@ -88,6 +88,7 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
         <DataTable<SiteBroadcastSummary>
           // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
           striped
+          rowClick={{ link: broadcastReport }}
           data={records}
           columns={[
             {

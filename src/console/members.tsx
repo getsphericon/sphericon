@@ -155,6 +155,7 @@ function MemberTable() {
         loading={isFetching}
         loadingVariant="bar"
         data={data.items}
+        rowClick="none"
         getRowId={(item) => item.id}
         columns={[
           { accessorKey: 'email', header: t(($) => $.console.login.emailLabel) },

@@ -75,6 +75,7 @@ async function renderTable(
 ) {
   const { screen } = await renderWithRouter(
     <PagedTable
+      rowClick="none"
       onPageChange={() => undefined}
       options={list.options}
       columns={[{ accessorKey: 'id', header: 'Id' }]}
@@ -238,6 +239,7 @@ async function renderArchivableList(live: Promise<RowsPage>) {
         <>
           <Button onClick={() => history.push('/list')}>{currentLabel}</Button>
           <PagedTable
+            rowClick="none"
             onPageChange={() => undefined}
             options={listQuery(archived)}
             columns={[{ accessorKey: 'id', header: 'Id' }]}

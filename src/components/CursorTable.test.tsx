@@ -27,6 +27,7 @@ function Table() {
       options={staffInstanceListAuditEntriesInfiniteOptions({ query: { limit: 1 } })}
       loadMoreLabel="More entries"
       loadErrorTitle="Could not load"
+      rowClick="none"
       getRowId={(row) => row.id}
       emptyState={<EmptyState title="Nothing here" />}
       columns={[{ id: 'actor', header: 'Actor', cell: ({ row }) => row.original.actor?.email }]}

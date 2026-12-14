@@ -65,7 +65,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
     outcome: 'rejected',
     call: 'identify',
   })
-  await screen.getByRole('button', { name: 'Expand row' }).click()
+  await screen.getByText('Invalid identity token').click()
   await expect.element(screen.getByText('request-one', { exact: false })).toBeVisible()
   const live = screen.getByRole('switch')
   live.element().focus()

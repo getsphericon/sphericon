@@ -2,18 +2,28 @@ import { Button, EmptyState } from '@mantine/core'
 import { DataGrid, useDataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, DataGridProps, UseDataGridOptions } from '@mantine/data-grid'
 import type { QueryKey } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
+import type { LinkOptions } from '@tanstack/react-router'
 import type { RowData } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { isRowClick } from '../utils/rowClick.ts'
 import { TableRefresh } from './TableRefresh.tsx'
 
-// What opens a row's details under it: the grid's chevron, as Cloudscape's expandable rows
-// (docs/standards/ui.md, "Lists and tables"). A record `canExpand` refuses has no chevron.
-export interface RowExpansion<T> {
-  content: (record: T) => ReactNode
-  canExpand?: (record: T) => boolean
-}
+// RowClick is what a click on a row does, which every table declares (docs/standards/ui.md,
+// "Lists and tables"):
+// - `link` opens the row's page; the first column names the row with a RowLink to the same
+//   target. A record whose target is gone (null) opens nothing.
+// - `open` opens what the row is edited in (its edit modal), never a destructive action.
+// - `expand` opens the row's details under it, by its chevron or a click on the row; a record
+//   `canExpand` refuses has no chevron and opens nothing.
+// - 'none' is a row with nothing to open, or a table that is not a list.
+export type RowClick<T> =
+  | { link: (record: T) => LinkOptions | null }
+  | { open: (record: T) => void }
+  | { expand: { content: (record: T) => ReactNode; canExpand?: (record: T) => boolean } }
+  | 'none'
 
 // The grid's state a table hands it besides its rows (a server's page, order and filters).
 type GridOptions<T extends RowData> = Omit<
@@ -29,9 +39,7 @@ type DataTableProps<T extends RowData> = Omit<
   columns: DataGridColumnDef<T>[]
   // The record's id, so the grid keeps an open row open when the rows come again.
   getRowId?: (record: T) => string
-  // A row's details under it, opened by the grid's chevron. A row opens by the link or button of
-  // its first column (RowLink, RowButton), never by a click on the row.
-  expand?: NoInfer<RowExpansion<T>>
+  rowClick: NoInfer<RowClick<T>>
   // Refresh of the toolbar, which reloads this query's list. A table without it has none.
   refreshQueryKey?: QueryKey | undefined
   // The grid's text search at the left of the toolbar. By default a table has it when it has
@@ -50,13 +58,15 @@ type DataTableProps<T extends RowData> = Omit<
   options?: GridOptions<T>
 }
 
-// DataTable is Mantine's DataGrid over the rows of a table, with its toolbar and the details a
-// row's chevron opens (`expand`). The grid's own row click is off: a row is not a click target.
+// DataTable is Mantine's DataGrid over the rows of a table, with the click of its rows declared by
+// `rowClick`. A row's click runs only for a click on the row itself (isRowClick): the grid runs it
+// (and its expandOnRowClick) for any click in the row, and a control in a row (a link, a menu, a
+// filter button) does its own thing.
 export function DataTable<T extends RowData>({
   data,
   columns,
   getRowId,
-  expand,
+  rowClick,
   refreshQueryKey,
   search,
   searchPlaceholder,
@@ -69,6 +79,9 @@ export function DataTable<T extends RowData>({
   ...props
 }: DataTableProps<T>) {
   const { t } = useTranslation()
+  // A table in a test may render outside a router; only a `link` row needs one.
+  const router = useRouter({ warn: false })
+  const expand = typeof rowClick === 'object' && 'expand' in rowClick ? rowClick.expand : null
   const withSearch = (search ?? refreshQueryKey !== undefined) && !toolbarFilter
   const store = useDataGrid<T>({
     ...(withSearch && { withGlobalFilter: true }),
@@ -96,14 +109,63 @@ export function DataTable<T extends RowData>({
   ) : (
     props.emptyState
   )
+  if (rowClick === 'none') {
+    return (
+      <DataGrid<T> store={store} {...props} emptyState={emptyState}>
+        {toolbar}
+        {children}
+      </DataGrid>
+    )
+  }
+  if (expand) {
+    return (
+      <DataGrid<T>
+        store={store}
+        {...props}
+        emptyState={emptyState}
+        highlightOnHover
+        renderExpandedRow={({ row }): ReactNode => expand.content(row.original)}
+        onRowClick={(row, event) => {
+          if (isRowClick(event.currentTarget, event.target) && row.getCanExpand()) {
+            row.toggleExpanded()
+          }
+        }}
+      >
+        {toolbar}
+        {children}
+      </DataGrid>
+    )
+  }
+  // A click with Ctrl, Cmd or Shift opens a linked row in a new tab, as the same click on its
+  // RowLink does; a modal row opens only by a plain click.
+  const open = (record: T, inNewTab: boolean) => {
+    if ('open' in rowClick) {
+      if (!inNewTab) {
+        rowClick.open(record)
+      }
+      return
+    }
+    const link = 'link' in rowClick ? rowClick.link(record) : null
+    if (link === null) {
+      return
+    }
+    if (inNewTab) {
+      window.open(router.buildLocation(link).href, '_blank', 'noopener')
+      return
+    }
+    void router.navigate(link)
+  }
   return (
     <DataGrid<T>
       store={store}
       {...props}
       emptyState={emptyState}
-      {...(expand && {
-        renderExpandedRow: ({ row }): ReactNode => expand.content(row.original),
-      })}
+      highlightOnHover
+      onRowClick={(row, event) => {
+        if (isRowClick(event.currentTarget, event.target)) {
+          open(row.original, event.ctrlKey || event.metaKey || event.shiftKey)
+        }
+      }}
     >
       {toolbar}
       {children}

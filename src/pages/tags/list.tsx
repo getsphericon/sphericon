@@ -54,6 +54,7 @@ export function TagsListPage() {
           description: t(($) => $.tags.emptyState),
         }}
         // A Tag opens the list of the contacts that carry it.
+        rowClick={{ link: taggedContacts }}
         columns={[
           {
             accessorKey: 'name',
