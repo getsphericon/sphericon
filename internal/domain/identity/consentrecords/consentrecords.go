@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 )
 
 // Field is the json name of the form field that carries the answers: a refusal of the answers as a
@@ -38,7 +39,7 @@ const Field = fieldname.SignupItems
 
 // AcceptedField is the field of the box of the i-th answer, as the form names it
 // (`signupItems[0].accepted`, ADR 0206): a required acceptance answered unticked is refused there.
-func AcceptedField(i int) string { return validation.Nested(validation.Index(Field, i), "accepted") }
+func AcceptedField(i int) string { return validation.Nested(fieldpath.Index(Field, i), "accepted") }
 
 // itemLabels words the answers for a person: a refusal of several items names them once.
 var itemLabels = validation.Labels{Field: i18n.FieldsSignupItems}

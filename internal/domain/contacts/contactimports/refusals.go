@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -89,7 +90,7 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 	}
 	out := csvimport.Fact{Channel: in.Channel}
 	for i, v := range in.Refusals {
-		at := validation.Index(fieldname.Values, i)
+		at := fieldpath.Index(fieldname.Values, i)
 		value := strings.TrimSpace(v.Value)
 		if err := validation.Length(fieldname.Value, value, bounds.ContactImportRefusalValueMinLength, bounds.ContactImportRefusalValueMaxLength); err != nil {
 			return in, refusedAs(err, validation.Nested(at, fieldname.Value))
@@ -193,7 +194,7 @@ func pairs(columns []csvimport.Column) error {
 	timed := map[int]bool{}
 	for i := range columns {
 		col := &columns[i]
-		at := validation.Index(fieldname.Columns, i)
+		at := fieldpath.Index(fieldname.Columns, i)
 		switch col.Kind {
 		case csvimport.KindTime:
 			of := *col.Fact.Of

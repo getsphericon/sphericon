@@ -49,8 +49,7 @@ by one.
   only `Button`, which a table stores, moves, to `vocabulary/telegram`. A function that takes a field's
   name is reading input and goes to the wrappers of `validation` (above).
 - **Helpers that know no catalogue move down with the types built on them.** `validation.Index`, which
-  only formats a field's path (`steps[3]`), moves to `vocabulary/fieldpath`; `validation` keeps a
-  forwarding declaration while its callers move.
+  only formats a field's path (`steps[3]`), moves to `vocabulary/fieldpath`.
 - **`bounds` stays where it is, and the vocabulary may import it.** A stored value's length is part of
   its rule (`emailaddress.Parse`), and the schema's `MaxLen` reads the same bounds. `bounds` changed in
   7 commits that week, half as often as the other catalogues. Whether the bounds of stored fields get a

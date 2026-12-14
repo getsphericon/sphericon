@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 )
 
 // Check holds a document (BlockNote's Block[] as JSON) and a style to their JSON Schemas (schema.go)
@@ -95,7 +96,7 @@ func overLimit(doc any) (path, reason string, over bool) {
 			return "", "", false
 		}
 		for i, item := range list {
-			at := validation.Index(path, i)
+			at := fieldpath.Index(path, i)
 			if depth > maxDepth {
 				return at, fmt.Sprintf("The document nests deeper than %d levels here, the limit.", maxDepth), true
 			}
@@ -316,7 +317,7 @@ func pathOf(root string, value any, at []string) string {
 		if list, ok := value.([]any); ok {
 			i, err := strconv.Atoi(token)
 			if err == nil && i >= 0 && i < len(list) {
-				path = validation.Index(path, i)
+				path = fieldpath.Index(path, i)
 				value = list[i]
 				continue
 			}

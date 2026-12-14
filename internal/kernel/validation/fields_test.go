@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 )
 
 var errTooLong = validation.Refuse("test: too long", i18n.ErrorsNameRequired)
@@ -82,8 +83,8 @@ func TestTheDetailNamesTheParentOfNestedFieldsOnce(t *testing.T) {
 // field of an item's own included, are worded by the list's label, once.
 func TestTheDetailNamesTheListOfIndexedFieldsOnce(t *testing.T) {
 	labels := validation.Labels{fieldname.SignupItems: i18n.FieldsSignupItems}
-	first := validation.Index(fieldname.SignupItems, 0)
-	nested := validation.Nested(validation.Index(fieldname.SignupItems, 1), fieldname.Name)
+	first := fieldpath.Index(fieldname.SignupItems, 0)
+	nested := validation.Nested(fieldpath.Index(fieldname.SignupItems, 1), fieldname.Name)
 
 	form := fieldsOf(t, labels.Fields(errTooLong.On(first), errTooLong.On(nested)))
 

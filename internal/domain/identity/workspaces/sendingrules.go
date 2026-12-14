@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
@@ -401,7 +402,7 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 	out := make([]FrequencyCap, 0, len(caps))
 	seen := map[ruleKey]bool{}
 	for i, c := range caps {
-		at := validation.Index(fieldname.FrequencyCaps, i)
+		at := fieldpath.Index(fieldname.FrequencyCaps, i)
 		key, err := checkRuleKey(at, c.Channel, c.Country)
 		if err != nil {
 			return nil, err
@@ -443,7 +444,7 @@ func checkSendingWindows(windows []SendingWindowInput) ([]SendingWindow, error) 
 	seen := map[ruleKey]bool{}
 	for i := range windows {
 		w := &windows[i]
-		at := validation.Index(fieldname.SendingWindows, i)
+		at := fieldpath.Index(fieldname.SendingWindows, i)
 		key, err := checkRuleKey(at, w.Channel, w.Country)
 		if err != nil {
 			return nil, err
