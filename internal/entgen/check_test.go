@@ -111,7 +111,7 @@ func TestAnOwnerKeyNamesTheColumnsOfItsRowAndOfItsChild(t *testing.T) {
 	s, problems := load(t, "./"+filepath.Join("testdata", "ownerkeys"))
 	require.Empty(t, lo.Map(problems, func(p entgen.Problem, _ int) string { return p.String() }))
 
-	assert.Equal(t, []entgen.OwnerKey{
+	assert.Equal(t, []schema.OwnerKeyColumns{
 		{Table: "items", Field: "part_id", Owner: "group_id", ChildOwner: "group_id"},
 		{Table: "items", Field: "spare_part_id", Owner: "group_id", ChildOwner: "group_id"},
 	}, s.OwnerKeys())
@@ -229,15 +229,12 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 	require.NoError(t, err)
 
 	pairs := entgen.OwnerPairs(graph)
-	var undeclared, wronglyListed, found []string
-	for _, p := range pairs {
-		found = append(found, p.String())
-	}
-	undeclared = lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
+	found := lo.Map(pairs, func(p entgen.OwnerPair, _ int) string { return p.String() })
+	undeclared := lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
 		_, isListed := listed[p.String()]
 		return p.String(), !p.Declared && !isListed
 	})
-	wronglyListed = lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
+	wronglyListed := lo.FilterMap(pairs, func(p entgen.OwnerPair, _ int) (string, bool) {
 		_, isListed := listed[p.String()]
 		return p.String(), p.Declared && isListed
 	})

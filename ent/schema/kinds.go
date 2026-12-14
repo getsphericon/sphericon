@@ -127,6 +127,14 @@ type OwnerKey struct {
 
 func (OwnerKey) Name() string { return "OwnerKey" }
 
+// OwnerKeyColumns is an owner key declared on an edge, resolved to storage names: the foreign key of
+// Table on Field to its child also names the owner, in the column Owner of the same row, and the
+// child names its owner in its column ChildOwner. internal/entgen resolves them from the annotations
+// and the manifest ent.OwnerKeys lists them for the migration generator (ADR 0250).
+type OwnerKeyColumns struct {
+	Table, Field, Owner, ChildOwner string
+}
+
 var (
 	_ schema.Annotation = OwnerKey{}
 	_ schema.Annotation = WorkspaceOwned{}

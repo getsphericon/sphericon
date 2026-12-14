@@ -13,7 +13,7 @@ import (
 // idColumn is the primary key ent gives every table.
 const idColumn = "id"
 
-// TenantKeys makes every reference between two Workspace-owned tables carry the Workspace, so the
+// tenantKeys makes every reference between two Workspace-owned tables carry the Workspace, so the
 // database refuses a row of one Workspace that points at a row of another (ADR 0017): the foreign
 // key becomes (workspace_id, x_id) → parent (workspace_id, id), and each parent gets the unique key
 // (workspace_id, id) such a key needs. ent declares a foreign key on one column only, so the rule
@@ -27,13 +27,13 @@ const idColumn = "id"
 //
 // A key whose delete action is SET NULL names the one column it clears, SET NULL (x_id), since
 // clearing workspace_id too would break its NOT NULL (Postgres 15 and later, postgres.MinMajor).
-// Atlas reads that action back as a bare SET NULL, so TenantKeys returns the action each such key
+// Atlas reads that action back as a bare SET NULL, so tenantKeys returns the action each such key
 // takes, by its name, for withSetNullColumns to put back on both sides of the diff.
 //
 // A table is Workspace-owned when the manifest of kinds says its entity is (ent.Kinds: it takes
 // WorkspaceMixin), so a table whose workspace_id is declared outside the mixin (the event journal,
 // the tracking host change log) keeps its keys as they are, and so do the keys to workspaces.
-func TenantKeys(s *atlas.Schema, owners []ent.OwnerKey) (map[string]atlas.ReferenceOption, error) {
+func tenantKeys(s *atlas.Schema, owners []schema.OwnerKeyColumns) (map[string]atlas.ReferenceOption, error) {
 	owned := workspaceOwnedTables()
 	workspaceOwned := func(t *atlas.Table) (*atlas.Column, bool) {
 		if t == nil || !owned[t.Name] {
@@ -89,12 +89,12 @@ func TenantKeys(s *atlas.Schema, owners []ent.OwnerKey) (map[string]atlas.Refere
 // match the schema, so every migration would write the key again.
 const maxIdentifier = 63
 
-// ownerKey adds the owner key o (ADR 0250) to the Workspace key of its column, which TenantKeys has
+// ownerKey adds the owner key o (ADR 0250) to the Workspace key of its column, which tenantKeys has
 // already made composite: a foreign key over (workspace_id, owner, child) to the child's
 // (workspace_id, its owner, id), taking the delete action of the Workspace key, and the unique key
 // the child needs. An optional edge's Workspace key is SET NULL (child), and so is its owner key:
 // it clears only its own column.
-func ownerKey(s *atlas.Schema, o ent.OwnerKey, setNull map[string]atlas.ReferenceOption) error {
+func ownerKey(s *atlas.Schema, o schema.OwnerKeyColumns, setNull map[string]atlas.ReferenceOption) error {
 	table, ok := s.Table(o.Table)
 	if !ok {
 		return fmt.Errorf("owner key on %s.%s: the table is not in the schema", o.Table, o.Field)

@@ -134,21 +134,9 @@ var Kinds = map[string]Kind{
 	"WorkspaceStanding":             {Table: "workspace_standing", Kind: schema.Kind{}},
 }
 
-// OwnerKey is an owner key declared on an edge (schema.OwnerKey, ADR 0250): the foreign key of
-// Table on Field to its child also names the owner, in the column Owner of the same row; the child
-// names its owner in its column ChildOwner.
-type OwnerKey struct {
-	Table, Field, Owner, ChildOwner string
-}
-
-const (
-	TypeOf_OwnerKey   = TypeOther
-	EntityOf_OwnerKey = ""
-)
-
 // OwnerKeys are the owner keys of the schema: internal/infra/devdb writes them beside the Workspace
 // keys.
-var OwnerKeys = []OwnerKey{
+var OwnerKeys = []schema.OwnerKeyColumns{
 	{Table: "automation_runs", Field: "version_id", Owner: "automation_id", ChildOwner: "automation_id"},
 	{Table: "outbound_messages", Field: "broadcast_recipient_id", Owner: "broadcast_id", ChildOwner: "broadcast_id"},
 	{Table: "outbound_messages", Field: "automation_run_id", Owner: "automation_id", ChildOwner: "automation_id"},
