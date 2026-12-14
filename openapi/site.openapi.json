@@ -7725,7 +7725,7 @@
     "/workspaces/{workspaceId}/broadcasts/email/{id}/test-send": {
       "post": {
         "operationId": "SiteEmailBroadcasts_testSend",
-        "description": "Send a one-off rendered preview of an email broadcast to the address given, through the\nbroadcast's Integration, with sample merge data. It skips Send-eligibility and leaves no message\nand no figure. While the Workspace has no verified Sending domain the preview goes from the\nSystem sender and only to the asking User's own address (ADR 0041): another address is refused\nwith 400, the System sender's caps answer 429.",
+        "description": "Send a one-off rendered preview of an email broadcast to the address given, through the\nbroadcast's Integration, with sample merge data. It is the mail a send of the broadcast makes:\nthe unsubscribe footer, the one-click header, the wrapped links and the open pixel, every token\ninert (ADR 0256). It skips Send-eligibility and leaves no message and no figure, and the answer\nnames the `sender` that made it. While the Workspace has no verified Sending domain the preview goes from the\nSystem sender and only to the asking User's own address (ADR 0041): another address is refused\nwith 400, the System sender's caps answer 429.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12290,7 +12290,7 @@
     "/workspaces/{workspaceId}/email-preview": {
       "post": {
         "operationId": "SiteEmailPreview_render",
-        "description": "Render a message's content on email that is not saved, for its editor's Preview: the body a\nsave of the same document, style and preview text would store, from the same render. It writes\nnothing. An invalid document or style is a 400 with every reason under its path, as a save's.\nEvery Member who may edit a message may preview it.",
+        "description": "Render a message's content on email that is not saved, for its editor's Preview: the body a\nsave of the same document, style and preview text would store, shown as a marketing send\nrenders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.\nEvery Member who may edit a message may preview it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -38558,11 +38558,11 @@
         "properties": {
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags: the body a save of the same content would store",
+            "description": "HTML of the mail a marketing send of the content makes, with the sample merge data of a Test send, its footer, wrapped links and pixel inert (ADR 0256)",
             "x-untrusted": true
           }
         },
-        "description": "A message's content on email rendered as a save would store it"
+        "description": "A message's content on email rendered as a send shows it"
       },
       "SitePreviewSegmentInput": {
         "type": "object",

@@ -1056,10 +1056,12 @@ func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params S
 // SiteEmailBroadcastsTestSend implements SiteEmailBroadcasts_testSend operation.
 //
 // Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
-// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
-// While the Workspace has no verified Sending domain the preview goes from the System sender and only
-// to the asking User's own address (ADR 0041): another address is refused with 400, the System
-// sender's caps answer 429.
+// Integration, with sample merge data. It is the mail a send of the broadcast makes: the unsubscribe
+// footer, the one-click header, the wrapped links and the open pixel, every token inert (ADR 0256). It
+// skips Send-eligibility and leaves no message and no figure, and the answer names the `sender` that
+// made it. While the Workspace has no verified Sending domain the preview goes from the System sender
+// and only to the asking User's own address (ADR 0041): another address is refused with 400, the
+// System sender's caps answer 429.
 //
 // POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
 func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
@@ -1079,9 +1081,9 @@ func (UnimplementedHandler) SiteEmailBroadcastsUpdate(ctx context.Context, req *
 // SiteEmailPreviewRender implements SiteEmailPreview_render operation.
 //
 // Render a message's content on email that is not saved, for its editor's Preview: the body a save of
-// the same document, style and preview text would store, from the same render. It writes nothing. An
-// invalid document or style is a 400 with every reason under its path, as a save's. Every Member who
-// may edit a message may preview it.
+// the same document, style and preview text would store, shown as a marketing send renders it (ADR
+// 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
+// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 //
 // POST /workspaces/{workspaceId}/email-preview
 func (UnimplementedHandler) SiteEmailPreviewRender(ctx context.Context, req *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (r *SitePreviewEmailResult, _ error) {

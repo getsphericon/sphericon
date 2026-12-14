@@ -3989,7 +3989,7 @@ export const zSitePreviewEmailInput = z.strictObject({
 });
 
 /**
- * A message's content on email rendered as a save would store it
+ * A message's content on email rendered as a send shows it
  */
 export const zSitePreviewEmailResult = z.object({
   body: z.string()

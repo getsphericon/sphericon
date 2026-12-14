@@ -13103,11 +13103,11 @@ export type SitePreviewEmailInput = {
 };
 
 /**
- * A message's content on email rendered as a save would store it
+ * A message's content on email rendered as a send shows it
  */
 export type SitePreviewEmailResult = {
   /**
-   * HTML body with Liquid merge tags: the body a save of the same content would store
+   * HTML of the mail a marketing send of the content makes, with the sample merge data of a Test send, its footer, wrapped links and pixel inert (ADR 0256)
    */
   body: string;
 };

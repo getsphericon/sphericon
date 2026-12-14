@@ -343,10 +343,11 @@ func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBr
 //
 // Send a rendered preview of a broadcast with sample merge data to the address or phone number given,
 // through the broadcast's Integration. Never sends to the audience, and leaves no message and no
-// figure. Email answers the From address the preview went out from, and whether a Test inbox captured
-// it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
-// to the email address of the User the Agent connection acts for: another address, and any phone
-// number, is refused with 400 (ADR 0132).
+// figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped
+// links and the open pixel inert (ADR 0256), and answers the From address the preview went out from,
+// the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no
+// Test send. Through an Agent connection without mcp:send, only to the email address of the User the
+// Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
 //
 // POST /broadcasts/{id}/test-send
 func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) (r BroadcastsTestSendRes, _ error) {
