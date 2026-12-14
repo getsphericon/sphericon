@@ -13,9 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -33,6 +31,9 @@ import (
 // knownNumber is the number of ContactTexter, which has neither a Confirmation nor an opt-out.
 const knownNumber = fixtures.ContactTexterPhone
 
+// krustyNumber is the number of Krusty's ContactKrustyConfirmed, which has an SMS Confirmation and no opt-out.
+const krustyNumber = fixtures.ContactKrustyConfirmedPhone
+
 func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
@@ -47,12 +48,12 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	require.NotNil(t, firstStop)
 	post("SM-consent-start", "START")
 	post("SM-consent-stop", "STOP")
-	decision := textable(t, env, knownNumber)
+	decision := textable(t, env, fixtures.AcmeID, knownNumber)
 	assert.True(t, decision.Eligible, "an old STOP is consumed before its synchronous reaction")
 	post("SM-consent-new-stop", "STOP")
 	post("SM-consent-start", "START")
 	post("SM-consent-already-stopped", "STOP")
-	decision = textable(t, env, knownNumber)
+	decision = textable(t, env, fixtures.AcmeID, knownNumber)
 	assert.False(t, decision.Eligible, "an old START cannot undo a new STOP either")
 	newStop := optOutOf(t, env, knownNumber)
 	require.NotNil(t, newStop)
@@ -67,21 +68,10 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 		"each transition, and only a transition, is the Contact's sms.unsubscribed")
 }
 
-// confirmNumber records the Confirmation an API client asserts for the number.
-func confirmNumber(t *testing.T, env *testhelper.TestEnv, number string) {
+// textable is Send-eligibility's decision for a marketing text of the Workspace to the number.
+func textable(t *testing.T, env *testhelper.TestEnv, workspaceID int64, number string) eligibility.Decision {
 	t.Helper()
-	// test writes: the Confirmation is the consent the callers' STOP then ends and START restores; no Acme Contact holds one without an opt-out, and a new one would join the Broadcast audiences of other tests
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
-		Channel: externalapi.ConsentChannelSMS, Destination: number,
-		Wording: "Text me offers from Acme. Reply STOP to opt out.", Source: "checkout form", Brand: "Acme",
-	}, externalapi.ConfirmationsCreateParams{})
-	require.NoError(t, err)
-}
-
-// textable is Send-eligibility's decision for a marketing text to the number.
-func textable(t *testing.T, env *testhelper.TestEnv, number string) eligibility.Decision {
-	t.Helper()
-	dec, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	dec, err := eligibility.New().Check(t.Context(), env.DB.Scoped(workspaceID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	return dec
 }
@@ -109,31 +99,30 @@ func smsConfirmationOf(t *testing.T, env *testhelper.TestEnv, number string) *en
 
 func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
-	confirmNumber(t, env, knownNumber)
-	before := textable(t, env, knownNumber)
+	sms := env.KrustyTwilio(t)
+	before := textable(t, env, fixtures.KrustyID, krustyNumber)
 	require.True(t, before.Eligible)
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0101", knownNumber, " Stop\n"))
+		inbound(sms, "SM0101", krustyNumber, " Stop\n"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
-	dec := textable(t, env, knownNumber)
+	dec := textable(t, env, fixtures.KrustyID, krustyNumber)
 	assert.False(t, dec.Eligible)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
-	stop := optOutOf(t, env, knownNumber)
+	stop := optOutOf(t, env, krustyNumber)
 	require.NotNil(t, stop)
 	assert.Equal(t, sendingsource.KindEverything, stop.SendingSource)
 	assert.Equal(t, unsubscribe.ViaKeyword, lo.FromPtr(stop.Via))
-	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(stop.ContactID))
-	consent := smsConfirmationOf(t, env, knownNumber)
+	assert.Equal(t, int64(fixtures.ContactKrustyConfirmedID), lo.FromPtr(stop.ContactID))
+	consent := smsConfirmationOf(t, env, krustyNumber)
 	assert.Nil(t, consent, "the stop drops the consent it ends")
 	replies := env.QueuedMatching(t, systemevent.SmsReceived, nil)
 	assert.Empty(t, replies, "a STOP is no reply")
 	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, nil)
 	data := unsubscribed.Data
-	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(data["contactId"]))
-	assert.Equal(t, knownNumber, data["phone"])
+	assert.Equal(t, strconv.Itoa(fixtures.ContactKrustyConfirmedID), fmt.Sprint(data["contactId"]))
+	assert.Equal(t, krustyNumber, data["phone"])
 	assert.Equal(t, events.UnsubscribedByKeyword, data["via"])
 	assert.NotContains(t, data, "broadcastId", "a STOP is no reaction to a Broadcast's text (ADR 0115)")
 	assert.NotContains(t, data, "automationId")
@@ -151,7 +140,7 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	stop := optOutOf(t, env, "+14155550199")
 	require.NotNil(t, stop)
 	assert.Nil(t, stop.ContactID)
-	dec := textable(t, env, "+14155550199")
+	dec := textable(t, env, fixtures.AcmeID, "+14155550199")
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
 	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, contacts, contactsAfter, "a stranger's STOP creates no Contact")
@@ -161,16 +150,15 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 
 func TestAStopInsideASentenceIsAReplyNotAnOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
-	confirmNumber(t, env, knownNumber)
+	sms := env.KrustyTwilio(t)
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0103", knownNumber, "please don't stop"))
+		inbound(sms, "SM0103", krustyNumber, "please don't stop"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
-	stop := optOutOf(t, env, knownNumber)
+	stop := optOutOf(t, env, krustyNumber)
 	assert.Nil(t, stop)
-	dec := textable(t, env, knownNumber)
+	dec := textable(t, env, fixtures.KrustyID, krustyNumber)
 	assert.True(t, dec.Eligible)
 	env.QueuedOne(t, systemevent.SmsReceived, map[string]any{"text": "please don't stop"})
 }
@@ -191,37 +179,36 @@ func TestARedeliveredSTOPRecordsOneOptOut(t *testing.T) {
 
 func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
-	confirmNumber(t, env, knownNumber)
+	sms := env.KrustyTwilio(t)
 	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0105", knownNumber, "STOP"))
+		inbound(sms, "SM0105", krustyNumber, "STOP"))
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
-	whileStopped := textable(t, env, knownNumber)
+	whileStopped := textable(t, env, fixtures.KrustyID, krustyNumber)
 	require.False(t, whileStopped.Eligible)
 
 	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0106", knownNumber, "unstop"))
+		inbound(sms, "SM0106", krustyNumber, "unstop"))
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
-	stop := optOutOf(t, env, knownNumber)
+	stop := optOutOf(t, env, krustyNumber)
 	assert.Nil(t, stop)
-	consent := smsConfirmationOf(t, env, knownNumber)
+	consent := smsConfirmationOf(t, env, krustyNumber)
 	require.NotNil(t, consent)
 	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
-	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(consent.ContactID))
+	assert.Equal(t, int64(fixtures.ContactKrustyConfirmedID), lo.FromPtr(consent.ContactID))
 	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
-		"provenance": "keyword", "contactId": fixtures.ContactTexterID,
+		"provenance": "keyword", "contactId": fixtures.ContactKrustyConfirmedID,
 	})
 	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
 	assert.Empty(t, marketingConfirmed, "SMS consent is not email's")
 	replies := env.QueuedMatching(t, systemevent.SmsReceived, nil)
 	assert.Empty(t, replies, "a START is no reply")
 
-	contact := env.Unscoped.Contact.GetX(t.Context(), int64(fixtures.ContactTexterID))
+	contact := env.Unscoped.Contact.GetX(t.Context(), int64(fixtures.ContactKrustyConfirmedID))
 	id := testhelper.Key(sms.Integration.ID)
 	// test writes: the text sent after the lift is the operation under test: it must go out
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
-		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID}, Key: "sms:after-start", Destination: knownNumber, Contact: contact,
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.KrustyID), outboundmessages.Request{
+		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastKrustySmsSentID}, Key: "sms:after-start", Destination: krustyNumber, Contact: contact,
 		Content: outboundmessages.SMSContent{Text: "Welcome back"}, IntegrationID: &id,
 	})
 	require.NoError(t, err)

@@ -3535,6 +3535,10 @@ const (
 	BroadcastJtTelegramSentID = 919800
 	// BroadcastJtTelegramSentName is from fixtures/broadcasts.
 	BroadcastJtTelegramSentName = "Weekly tips"
+	// BroadcastKrustySmsSentID is from fixtures/broadcasts.
+	BroadcastKrustySmsSentID = 1070003
+	// BroadcastKrustySmsSentName is from fixtures/broadcasts.
+	BroadcastKrustySmsSentName = "Welcome back"
 	// BroadcastLacunaSmsDeliveryID is from fixtures/broadcasts.
 	BroadcastLacunaSmsDeliveryID = 1010000
 	// BroadcastLacunaSmsDeliveryName is from fixtures/broadcasts.
@@ -6201,6 +6205,10 @@ const (
 	ContactReaderMailReaderEmail = "reader@readermail.test"
 	// ContactReaderMailReaderID is from fixtures/contacts.
 	ContactReaderMailReaderID = 1000400
+	// ContactRebornAgainID is from fixtures/contacts.
+	ContactRebornAgainID = 1070011
+	// ContactRebornAgainPhone is from fixtures/contacts.
+	ContactRebornAgainPhone = "+14155550830"
 	// ContactRefuserEmail is from fixtures/contacts.
 	ContactRefuserEmail = "rita@initech.test"
 	// ContactRefuserID is from fixtures/contacts.
@@ -6683,6 +6691,12 @@ const (
 	DataNoticeID = 3
 	// DataNoticeKey is from fixtures/signup_items.
 	DataNoticeKey = "data-notice"
+	// DeclaredCollectKey is from fixtures/workspaces.
+	DeclaredCollectKey = "omck_test_declared_collect_key"
+	// DeclaredID is from fixtures/workspaces.
+	DeclaredID = 1070010
+	// DeclaredName is from fixtures/workspaces.
+	DeclaredName = "Declared"
 	// DeferringCollectKey is from fixtures/workspaces.
 	DeferringCollectKey = "omck_test_deferring_collect_key"
 	// DeferringID is from fixtures/workspaces.
@@ -9447,6 +9461,46 @@ const (
 	IntegrationCrackedDefaultName = "Cracked SMTP"
 	// IntegrationCrackedDefaultProvider is from fixtures/integrations.
 	IntegrationCrackedDefaultProvider = "smtp"
+	// IntegrationDeclaredComplaintThenDeliveryID is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryID = 1070009
+	// IntegrationDeclaredComplaintThenDeliveryIngestKey is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryIngestKey = "omik_test_integrationdeclaredcomplaintthendelivery"
+	// IntegrationDeclaredComplaintThenDeliveryName is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryName = "DeclaredComplaintThenDelivery"
+	// IntegrationDeclaredComplaintThenDeliveryProvider is from fixtures/integrations.
+	IntegrationDeclaredComplaintThenDeliveryProvider = "smtp"
+	// IntegrationDeclaredComplaintsID is from fixtures/integrations.
+	IntegrationDeclaredComplaintsID = 1070006
+	// IntegrationDeclaredComplaintsIngestKey is from fixtures/integrations.
+	IntegrationDeclaredComplaintsIngestKey = "omik_test_integrationdeclaredcomplaints"
+	// IntegrationDeclaredComplaintsName is from fixtures/integrations.
+	IntegrationDeclaredComplaintsName = "DeclaredComplaints"
+	// IntegrationDeclaredComplaintsProvider is from fixtures/integrations.
+	IntegrationDeclaredComplaintsProvider = "smtp"
+	// IntegrationDeclaredDeliveriesID is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesID = 1070007
+	// IntegrationDeclaredDeliveriesIngestKey is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesIngestKey = "omik_test_integrationdeclareddeliveries"
+	// IntegrationDeclaredDeliveriesName is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesName = "DeclaredDeliveries"
+	// IntegrationDeclaredDeliveriesProvider is from fixtures/integrations.
+	IntegrationDeclaredDeliveriesProvider = "smtp"
+	// IntegrationDeclaredDeliveryThenComplaintID is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintID = 1070008
+	// IntegrationDeclaredDeliveryThenComplaintIngestKey is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintIngestKey = "omik_test_integrationdeclareddeliverythencomplaint"
+	// IntegrationDeclaredDeliveryThenComplaintName is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintName = "DeclaredDeliveryThenComplaint"
+	// IntegrationDeclaredDeliveryThenComplaintProvider is from fixtures/integrations.
+	IntegrationDeclaredDeliveryThenComplaintProvider = "smtp"
+	// IntegrationDeclaredNoneID is from fixtures/integrations.
+	IntegrationDeclaredNoneID = 1070005
+	// IntegrationDeclaredNoneIngestKey is from fixtures/integrations.
+	IntegrationDeclaredNoneIngestKey = "omik_test_integrationdeclarednone"
+	// IntegrationDeclaredNoneName is from fixtures/integrations.
+	IntegrationDeclaredNoneName = "DeclaredNone"
+	// IntegrationDeclaredNoneProvider is from fixtures/integrations.
+	IntegrationDeclaredNoneProvider = "smtp"
 	// IntegrationDispatchDefaultID is from fixtures/integrations.
 	IntegrationDispatchDefaultID = 903100
 	// IntegrationDispatchDefaultIngestKey is from fixtures/integrations.
@@ -12881,6 +12935,12 @@ const (
 	ReaderMailOwnerName = "Rhea"
 	// ReaderMailOwnerPassword is from fixtures/users.
 	ReaderMailOwnerPassword = "password"
+	// RebornCollectKey is from fixtures/workspaces.
+	RebornCollectKey = "omck_test_reborn_collect_key"
+	// RebornID is from fixtures/workspaces.
+	RebornID = 1070011
+	// RebornName is from fixtures/workspaces.
+	RebornName = "Reborn"
 	// RecipientDomainFreshDomain is from fixtures/recipient_domains.
 	RecipientDomainFreshDomain = "fresh.test"
 	// RecipientDomainFreshID is from fixtures/recipient_domains.
@@ -14077,6 +14137,10 @@ const (
 	SendingDomainCrackedDomain = "mail.cracked.test"
 	// SendingDomainCrackedID is from fixtures/sending_domains.
 	SendingDomainCrackedID = 947100
+	// SendingDomainDeclaredDomain is from fixtures/sending_domains.
+	SendingDomainDeclaredDomain = "news.declared.test"
+	// SendingDomainDeclaredID is from fixtures/sending_domains.
+	SendingDomainDeclaredID = 1070004
 	// SendingDomainDispatchDomain is from fixtures/sending_domains.
 	SendingDomainDispatchDomain = "mail.dispatch.test"
 	// SendingDomainDispatchID is from fixtures/sending_domains.

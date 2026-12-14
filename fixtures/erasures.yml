@@ -52,3 +52,13 @@
   erased_at: '{{daysAgo 500}}'
   workspace_id: 985000
   visitors: '[{"namespace":"tracker","visitorId":"vis-old-7001"}]'
+# Reborn: the Erasure of the first Contact that held the number.
+- id: 1070011
+  workspace_id: 1070011
+  erasure_key: fixture-reborn-erasure
+  subject_id: ''
+  visitors: '[]'
+  phone_hash_encrypted: '{{ encrypt "6666666666666666666666666666666666666666666666666666666666666666" }}'
+  erased_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

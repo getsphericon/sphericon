@@ -29,7 +29,7 @@ func (r *bounceRun) reportMail(t *testing.T, id string) {
 func (r *bounceRun) reportKinds(t *testing.T, id string, kinds ...preset.Kind) {
 	t.Helper()
 	for _, kind := range kinds {
-		notice := preset.DeliveryNotice{ID: id + string(kind), Channel: "email", Destination: r.address, Kind: kind, SendingDomain: "news.acme.com"}
+		notice := preset.DeliveryNotice{ID: id + string(kind), Channel: "email", Destination: r.address, Kind: kind, SendingDomain: r.domain}
 		err := r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Preset: r.preset, Result: preset.Result{Notices: []preset.DeliveryNotice{notice}}})
 		require.NoError(t, err)
 	}
@@ -50,11 +50,11 @@ func (r *bounceRun) complaintRateAt(t *testing.T, at time.Time) rateCounts {
 	rates, err := testhelper.Module[*reputation.Module](r.env).Rates(t.Context(), r.scope, reputation.Window{Since: at.Add(-time.Hour), Until: at.Add(time.Hour)})
 	require.NoError(t, err)
 	for _, d := range rates {
-		if d.Domain.Domain == "news.acme.com" {
+		if d.Domain.Domain == r.domain {
 			return rateCounts{Complaints: d.Complaint.Numerator, Counted: d.Complaint.Denominator}
 		}
 	}
-	require.FailNow(t, "news.acme.com is not listed")
+	require.FailNow(t, r.domain+" is not listed")
 	return rateCounts{}
 }
 

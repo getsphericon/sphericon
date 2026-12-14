@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/net/idna"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -46,10 +47,14 @@ func (s wireSender) Send(_ context.Context, msg messaging.EmailMessage) (messagi
 // domain (ADR 0244, #2587).
 func TestAnSMTPIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *testing.T) {
 	const unicode = "почта.рф"
-	ascii := fixtures.SendingDomainUmbrellaIDNDomain
+	ascii, err := idna.ToASCII(unicode)
+	require.NoError(t, err)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.UmbrellaID)
+	stored, err := s.SendingDomain().Get(ctx, fixtures.SendingDomainUmbrellaIDNID)
+	require.NoError(t, err)
+	require.Equal(t, ascii, stored.Domain, "the Sending domain is stored in its ASCII form")
 	raw := fmt.Sprintf(`{"host":"smtp.acme.test","port":587,"from":%q,"fromName":"Acme"}`, "Info@"+unicode)
 	built, err := smtp.NewDescriptor(true).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)

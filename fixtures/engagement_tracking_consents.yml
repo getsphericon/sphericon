@@ -442,3 +442,12 @@
   workspace_id: 998130
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Reborn: the refusal of ContactRebornAgain's number, recorded before its first Contact was erased.
+- id: 1070002
+  channel: sms
+  destination: '+14155550830'
+  state: denied
+  provenance: manual
+  workspace_id: 1070011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
