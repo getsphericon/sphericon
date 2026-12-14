@@ -145,22 +145,25 @@ func TestPublishRefusesAnEventLinkedToAForeignContact(t *testing.T) {
 	require.True(t, ent.IsConstraintError(err), "the Event's Contact foreign key must hold: %v", err)
 }
 
-// Deleting a Contact unlinks its Events and keeps them.
-func TestDeletingAContactKeepsItsEvents(t *testing.T) {
+// An Event's Contact is an exported column, so no foreign key changes it (ADR 0246): a Contact with
+// Events is not deleted until the Erasure has cleared or deleted them through ent.
+func TestDeletingAContactWithEventsIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
 	ev, err := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactAliceID)).First(ctx)
 	require.NoError(t, err, "the fixtures hold Events of Alice")
 
-	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the Contact delete is the operation under test, which unlinks its Events and keeps them
+	// test writes: the Contact delete is the operation under test, which the key refuses
+	err = env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactAliceID).Exec(ctx)
 	})
 
+	require.ErrorContains(t, err, "events_contacts_events", "the Events' foreign key refuses the delete")
 	kept, err := env.Unscoped.Event.Get(ctx, ev.ID)
 	require.NoError(t, err)
-	assert.Nil(t, kept.ContactID)
+	require.NotNil(t, kept.ContactID)
+	assert.EqualValues(t, fixtures.ContactAliceID, *kept.ContactID)
 }
 
 // An event whose source id is already stored (a provider's redelivery) is a repeat: it is not an

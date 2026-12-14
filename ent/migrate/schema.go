@@ -2027,7 +2027,7 @@ var (
 				Symbol:     "events_contacts_events",
 				Columns:    []*schema.Column{EventsColumns[20]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "events_event_sources_event_source",
@@ -3341,13 +3341,13 @@ var (
 				Symbol:     "outbound_messages_automation_runs_automation_run",
 				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
 				RefColumns: []*schema.Column{AutomationRunsColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_contacts_contact",
 				Columns:    []*schema.Column{OutboundMessagesColumns[44]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_email_templates_template",

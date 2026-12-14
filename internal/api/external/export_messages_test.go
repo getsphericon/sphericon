@@ -247,6 +247,26 @@ func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) 
 
 // Deleting a Template discards it (ADR 0246): the message rendered from it keeps its id, in the
 // stream, and the Template leaves the list.
+// An Erasure clears the message's Contact and its Enrollment through ent before it deletes the rows
+// they point to, so the stream delivers the message again with both cleared (ADR 0246).
+func TestExportMessagesDeliversAnErasedContactsMessageWithItsEnrollmentCleared(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := exportClient(t, env, fixtures.InitechID)
+	before := readExportMessages(t, c, "")
+	sent := before.row(fixtures.OutboundMessageErasableAutomationID)
+	require.NotNil(t, sent)
+	require.NotNil(t, sent["contactId"])
+	require.NotNil(t, sent["automationRunId"])
+
+	eraseErasable(t, env)
+
+	after := readExportMessages(t, c, before.cursor)
+	row := after.row(fixtures.OutboundMessageErasableAutomationID)
+	require.NotNil(t, row, "the message comes again")
+	assert.Nil(t, row["contactId"])
+	assert.Nil(t, row["automationRunId"])
+}
+
 func TestExportMessagesKeepTheTemplateIDOfADeletedTemplate(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := exportClient(t, env, fixtures.AcmeID)

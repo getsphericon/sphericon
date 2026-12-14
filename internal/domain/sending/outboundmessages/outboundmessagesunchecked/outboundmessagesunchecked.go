@@ -48,13 +48,15 @@ func (m *Module) EraseShortLinks(ctx context.Context, s *ent.Scoped, contactID i
 // AnonymizeContact turns the Contact's delivery records into anonymous rows: they keep their
 // status and timing, so reports keep their totals, but no longer name anyone. Its SMS messages
 // first forget what they hold besides their destination (forgetTexts); phone is the Contact's
-// number, "" when it has none.
+// number, "" when it has none. A message loses the Enrollment it was sent for with the Contact: both
+// keys are RESTRICT, so the rows they point to are deleted only once each message is written and
+// delivered again with them cleared (ADR 0246).
 func (m *Module) AnonymizeContact(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
 	if err := forgetTexts(ctx, s, contactID, phone); err != nil {
 		return err
 	}
 	_, err := s.OutboundMessage().Update().Where(outboundmessage.ContactID(contactID)).
-		ClearContactID().ClearDestination().ClearDestinations().ClearSubject().Save(ctx)
+		ClearContactID().ClearAutomationRunID().ClearDestination().ClearDestinations().ClearSubject().Save(ctx)
 	return err
 }
 

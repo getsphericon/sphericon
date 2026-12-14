@@ -266,10 +266,12 @@ func (OutboundMessage) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("broadcast_recipient", BroadcastRecipient.Type).Field("broadcast_recipient_id").Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
+		// RESTRICT (ADR 0246): both are exported columns, so the Erasure clears them through ent
+		// before it deletes the Contact and its Enrollments, and each message is written and delivered again.
 		edge.To("automation_run", AutomationRun.Type).Field("automation_run_id").Unique().
-			Annotations(entsql.OnDelete(entsql.SetNull)),
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().
-			Annotations(entsql.OnDelete(entsql.SetNull)),
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("template", EmailTemplate.Type).Field("template_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}

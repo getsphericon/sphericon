@@ -88,3 +88,38 @@ func CompositeWorkspaceKeys(t *testing.T, sqlDB *sql.DB) []string {
 	require.NoError(t, rowsErr)
 	return names
 }
+
+// ForeignKeyAction is one foreign key of a table: its name, its child columns and what deleting the
+// parent row does to the child, as the catalog spells it (a no action, restrict, cascade, set null or
+// set default).
+type ForeignKeyAction struct {
+	Name     string
+	Columns  []string
+	OnDelete string
+}
+
+// ForeignKeyActionsOf is the foreign keys of table (a table of the public schema), by name.
+func ForeignKeyActionsOf(t *testing.T, sqlDB *sql.DB, table string) []ForeignKeyAction {
+	t.Helper()
+	// raw sql: the keys, their columns and their actions are only in the catalog (pg_constraint).
+	rows, err := sqlDB.QueryContext(t.Context(), `SELECT con.conname,
+	  array_to_string(ARRAY(SELECT a.attname FROM unnest(con.conkey) WITH ORDINALITY AS k(num, ord)
+	    JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.num ORDER BY k.ord), ','),
+	  CASE con.confdeltype WHEN 'a' THEN 'NO ACTION' WHEN 'r' THEN 'RESTRICT' WHEN 'c' THEN 'CASCADE'
+	    WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' END
+	FROM pg_constraint con JOIN pg_namespace n ON n.oid = con.connamespace
+	WHERE n.nspname = 'public' AND con.contype = 'f' AND con.conparentid = 0 AND con.conrelid = ('public.' || quote_ident($1))::regclass
+	ORDER BY con.conname`, table)
+	require.NoError(t, err)
+	defer func() { require.NoError(t, rows.Close()) }()
+	var keys []ForeignKeyAction
+	for rows.Next() {
+		var k ForeignKeyAction
+		var columns string
+		require.NoError(t, rows.Scan(&k.Name, &columns, &k.OnDelete))
+		k.Columns = strings.Split(columns, ",")
+		keys = append(keys, k)
+	}
+	require.NoError(t, rows.Err())
+	return keys
+}
