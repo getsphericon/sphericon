@@ -1,5 +1,51 @@
 # Changelog
 
+## [0.14.0](https://github.com/getsphericon/sphericon/compare/v0.13.0...v0.14.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **export:** a cursor an Export stream issued before the transaction order is refused with `400`; every stream's cursor is a new token. Upgrade: Consumers restart each Export stream from no cursor (a full re-read) after upgrading, then keep the `X-Next-Cursor` it returns.
+* **export:** the Outbound messages export stream no longer carries messages whose delivery state is `pending`; a message appears once it is sent, skipped, failed or unconfirmed. Upgrade: Make consumers of the `messages` export stream stop expecting `deliveryState` `pending`; a message they held as pending arrives again with its Outcome.
+
+### Features
+
+* **docs-links:** every Docs link a release shows comes from one registry ([1ec3cfc](https://github.com/getsphericon/sphericon/commit/1ec3cfc1f0d3d4d190f1c1fa8ea6b3397e09f4af))
+* **email:** the author writes the email footer and the system supplies what it lacks ([#2715](https://github.com/getsphericon/sphericon/issues/2715)) ([2323224](https://github.com/getsphericon/sphericon/commit/23232241c8c9104b2ef0a9f858a63ef2b9ae16f9))
+* **export:** a tracking refusal announces each Event it deletes as a Removal ([141f2a7](https://github.com/getsphericon/sphericon/commit/141f2a7a3e4fca5cfc9c482a3264b53531dde52c))
+* **export:** an Export stream cursor of the updated_at order is refused ([4de9d7c](https://github.com/getsphericon/sphericon/commit/4de9d7c48b243f97a657a0c252fae7ccb81d849b))
+* **export:** the migration and the writes outside a transaction stamp theirs (ADR 0251) ([82b5a64](https://github.com/getsphericon/sphericon/commit/82b5a64e3b4f117c23ea69877e4ca3d26dae94c5))
+* **export:** the Outbound messages stream carries a message once it has an Outcome ([87b60d2](https://github.com/getsphericon/sphericon/commit/87b60d240bf9792542e948d228e5dd25557feac5))
+* **messaging:** a Sending domain carries the default Reply-To, an Integration none ([#2721](https://github.com/getsphericon/sphericon/issues/2721)) ([ff17e49](https://github.com/getsphericon/sphericon/commit/ff17e490ac629eb30071196fa09ae11609ef2dbd))
+* **orders:** refuse a repeated order fact that changes its lines ([#2681](https://github.com/getsphericon/sphericon/issues/2681)) ([a637af6](https://github.com/getsphericon/sphericon/commit/a637af628e20e0ff36b70b6e15684080a652942d))
+* **pr-wait:** report every red check at once, retry gh, and say what is red on main ([#2713](https://github.com/getsphericon/sphericon/issues/2713)) ([66890fe](https://github.com/getsphericon/sphericon/commit/66890fe1dd3b9143073ee0f288c0033351f6524e))
+* **pr-wait:** summarise golangci-lint, ast-grep and i18next-cli findings in the failure report ([#2726](https://github.com/getsphericon/sphericon/issues/2726)) ([bb0a1cc](https://github.com/getsphericon/sphericon/commit/bb0a1cc21735fbe6a625d157e5bea6aa544679eb))
+* **templates:** discard a deleted Template and keep it on its messages (ADR 0246) ([5331f68](https://github.com/getsphericon/sphericon/commit/5331f683c10f97c83a361283bd296706015ca4af))
+* the database holds one message per logical send and owner-consistent references ([#2680](https://github.com/getsphericon/sphericon/issues/2680)) ([fd054da](https://github.com/getsphericon/sphericon/commit/fd054daa6c2c20a24b8a498efa780dfbff71188d))
+* **tracking:** an Identify keeps its traits, and a server-only Event source declares Custom fields ([#2712](https://github.com/getsphericon/sphericon/issues/2712)) ([02a6960](https://github.com/getsphericon/sphericon/commit/02a6960939f8e4efaee3724bfa32343c0086dd8c))
+* visitor identification attaches the visitor's orders to the contact ([#2682](https://github.com/getsphericon/sphericon/issues/2682)) ([447df5d](https://github.com/getsphericon/sphericon/commit/447df5d172c5c2eb63e4c6c417080f3ceb679dd4))
+
+
+### Bug Fixes
+
+* **api:** declare the template.discard audit action, hide export_removals from MCP ([7c9f3cc](https://github.com/getsphericon/sphericon/commit/7c9f3cc362cfba4e09bffeec4ceaf4b06d035697))
+* **db:** add written_xid without a table rewrite ([deb722f](https://github.com/getsphericon/sphericon/commit/deb722fe41413955163c20225e161b538a96562a))
+* **erasure:** a message found by address alone loses the Enrollment too ([58c8374](https://github.com/getsphericon/sphericon/commit/58c837431863392306b30ef94c5b9cdd59731bc3))
+* **erasure:** no foreign key changes an exported message or Event column (ADR 0246) ([4a6e78f](https://github.com/getsphericon/sphericon/commit/4a6e78f43da412d506f9d55195fd097dc43057f7))
+* **export:** stamp a bulk create with the one transaction that writes it ([1d95e65](https://github.com/getsphericon/sphericon/commit/1d95e656b1e8010aacdcd5276f5695f0af412f6a))
+* **export:** the horizon is this database's running transactions, not the cluster's ([f1bad7e](https://github.com/getsphericon/sphericon/commit/f1bad7e2fd9c4e33c6fa05e135c97022de5f845e))
+* **fixtures:** the InboxFirst Owner is Ines again ([#2669](https://github.com/getsphericon/sphericon/issues/2669)) ([3ec5648](https://github.com/getsphericon/sphericon/commit/3ec564870f99265358c471a86d46ad45893b0764))
+* green main after the footer change: lint, hold tests, e2e footer address ([#2729](https://github.com/getsphericon/sphericon/issues/2729)) ([c421221](https://github.com/getsphericon/sphericon/commit/c4212217604f496dd0cba9013df58327074c017d))
+* **i18n:** regenerate resource types for template.discard ([8d010bd](https://github.com/getsphericon/sphericon/commit/8d010bd63f0083b2fb6af1db06cfca8f53ea43cd))
+* **lint:** godoc, tag removal behind the contacts module, test write reasons ([9a83445](https://github.com/getsphericon/sphericon/commit/9a83445fe8222b1aac5d64fdc1babaf1db1dafdf))
+* **migrations:** add the restrict foreign keys NOT VALID and validate them after ([8468839](https://github.com/getsphericon/sphericon/commit/8468839c74df057ca780d181e267ee802868af74))
+* **outbound:** give every Outbound message its own channel ([#2727](https://github.com/getsphericon/sphericon/issues/2727)) ([df649c7](https://github.com/getsphericon/sphericon/commit/df649c718234289e887fbf186ad24b4ac84e1987))
+* **tags:** deleting a Tag re-delivers the Contacts that carried it (ADR 0246) ([d1579d7](https://github.com/getsphericon/sphericon/commit/d1579d79def66a6a1e0dee6b93ec5479493f4adb))
+* **tasks:** close three task gaps in generate:ent, test:mutation and test:e2e ([#2720](https://github.com/getsphericon/sphericon/issues/2720)) ([982dbde](https://github.com/getsphericon/sphericon/commit/982dbde4ef97cb993f4ad5592f42a027a7698e5f))
+* **tickets:** frontier starts only ready-for-agent sub-issues ([#2714](https://github.com/getsphericon/sphericon/issues/2714)) ([364974c](https://github.com/getsphericon/sphericon/commit/364974c7029be290a42d69521abed669cdc8c2c4))
+* **ui:** every grid's row opens by a click anywhere on it again ([#2723](https://github.com/getsphericon/sphericon/issues/2723)) ([83b12eb](https://github.com/getsphericon/sphericon/commit/83b12ebd2e3162f275cf9a76aaf3b4f990bfdc88))
+* **ui:** table toolbar actions take the grid's own button style ([#2722](https://github.com/getsphericon/sphericon/issues/2722)) ([afa0b1a](https://github.com/getsphericon/sphericon/commit/afa0b1aaef03658898274233847080e47665e4c4))
+
 ## [0.13.0](https://github.com/getsphericon/sphericon/compare/v0.12.0...v0.13.0) (2026-12-14)
 
 
