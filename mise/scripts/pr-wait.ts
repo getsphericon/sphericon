@@ -195,16 +195,43 @@ export function failedStepTail(lines: string[]): string[] {
   return lines.slice(Math.max(start, end - logLines, 0), end)
 }
 
-// The failing tests named anywhere in a job's log, not only before its first error: Go's
+// The failures named anywhere in a job's log, not only before its first error: Go's
 // `--- FAIL: TestX`, vitest's ` FAIL  path > name` and the `❯ path:line:col` locations of its
-// failures. Each once, in log order.
+// failures, and the findings of the linters: golangci-lint's `path.go:N:M: message (linter)`,
+// ast-grep's `error[rule]: ...` with its `┌─ path:line:col` (reported as `path:line:col rule`) and
+// i18next-cli's `Found hardcoded string` under its file header (`path:line hardcoded string "x"`).
+// Each once, in log order. A mise task prefixes its lines with `[task]`, and colours are stripped.
 export function failingTests(lines: string[]): string[] {
   const found = new Set<string>()
-  for (const line of lines.map((l) => logText(l))) {
+  let astRule = ''
+  let i18nFile = ''
+  for (const raw of lines) {
+    const line = logText(raw).replace(/^\[[\w:.-]+\] /, '')
+    const ast = /^\s*error\[([^\]]+)\]:/.exec(line)
+    if (ast !== null) {
+      astRule = ast[1]
+      continue
+    }
+    const location = /^\s*┌─ (\S+:\d+:\d+)\s*$/.exec(line)
+    if (location !== null && astRule !== '') {
+      found.add(`${location[1]} ${astRule}`)
+      astRule = ''
+      continue
+    }
+    if (/^[\w@./-]+\.\w+$/.test(line.trim()) && !/^\s/.test(line)) {
+      i18nFile = line.trim()
+      continue
+    }
+    const hardcoded = /^\s+(\d+): Error: Found hardcoded string: (".*")\s*$/.exec(line)
+    if (hardcoded !== null && i18nFile !== '') {
+      found.add(`${i18nFile}:${hardcoded[1]} hardcoded string ${hardcoded[2]}`)
+      continue
+    }
     if (
       /^\s*--- FAIL: \S/.test(line) ||
       /^ +FAIL +\S/.test(line) ||
-      /^\s*❯ \S+:\d+:\d+/.test(line)
+      /^\s*❯ \S+:\d+:\d+/.test(line) ||
+      /^\S+\.go:\d+:\d+: .+ \([\w-]+\)$/.test(line.trim())
     ) {
       found.add(line.trim())
     }
