@@ -38,6 +38,7 @@ AGENTS.md           @mokevnin
 /docs/architecture/  @mokevnin
 /docs/agents/       @mokevnin
 /.claude/           @mokevnin
+/e2e/               @mokevnin
 
 # The schema history and the closed-source edition
 /migrations/        @mokevnin

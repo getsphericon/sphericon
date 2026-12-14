@@ -10,12 +10,15 @@ name: Nightly
 # `main` has a commit the last successful scheduled run did not test, and always on
 # workflow_dispatch. The dependency scan and the external links answer to the outside world, so
 # they run every night; ci-timing is cheap.
+#
+# The `report` job makes a red night visible: it opens (or comments on) the issue "nightly is red",
+# and closes it when a later night is green.
 on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
 
-# Read-only everywhere: no job in this workflow writes to the repository.
+# Read-only by default: only the `report` job writes, and only issues (its own `permissions`).
 permissions:
   contents: read
 
@@ -357,3 +360,57 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose down --volumes
+
+  # A red night used to be seen only by whoever happened to look at the run list. This job turns it
+  # into an issue: the first red night opens "nightly is red" (needs-triage), every later red night
+  # comments on it while it is open, and the first green night comments and closes it. It runs after
+  # every other job, whatever their result, and judges them by their conclusions in the API (a
+  # skipped job is not a failure; a matrix job is listed per target). Only a run of main reports: a
+  # dispatch from another branch must not open an issue about a branch.
+  report:
+    needs:
+      - gate
+      - go-race-coverage
+      - frontend-coverage
+      - contract
+      - fuzz-targets
+      - fuzz
+      - vulnerabilities
+      - ci-timing
+      - links
+      - compose-smoke
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+
+    steps:
+      - name: Open, update or close the nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: nightly is red
+        run: |
+          failed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name != "report")
+              | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | "- " + .name')
+          existing=$(gh issue list -R "$REPO" --state open --label needs-triage --search "\"$TITLE\" in:title" \
+            --json number,title --jq "[.[] | select(.title == \"$TITLE\")] | .[0].number // empty")
+
+          if [ -n "$failed" ]; then
+            body=$(printf 'The nightly run failed: %s\n\nFailed jobs:\n\n%s\n' "$RUN_URL" "$failed")
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" -R "$REPO" --body "$body"
+            else
+              gh issue create -R "$REPO" --title "$TITLE" --label needs-triage --body "$body"
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue comment "$existing" -R "$REPO" --body "The nightly run is green again: $RUN_URL"
+            gh issue close "$existing" -R "$REPO"
+          else
+            echo "Green, and no open issue: nothing to do."
+          fi
