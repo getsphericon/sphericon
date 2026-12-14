@@ -128,3 +128,34 @@ func TestSenderMailsThroughSESFromTheSystemAddress(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "replies@example.test", replyTo.Address)
 }
+
+func TestSenderSetsNoReplyToWhenTheSettingIsEmpty(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	sender, err := systemmail.Sender(relayConfig(sink), registry.Default())
+	require.NoError(t, err)
+
+	got := sendOne(t, sender, sink)
+
+	assert.Empty(t, got.Header.Get("Reply-To"))
+}
+
+func TestSenderKeepsAReplyToTheMessageNamesItself(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	cfg := relayConfig(sink)
+	cfg.SystemEmailReplyTo = "replies@example.test"
+	sender, err := systemmail.Sender(cfg, registry.Default())
+	require.NoError(t, err)
+
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Subject: "Notice", Text: "hello", ReplyTo: "own@example.test"})
+	require.NoError(t, err)
+
+	assert.Contains(t, sink.Messages()[0].Header.Get("Reply-To"), "own@example.test")
+}
+
+func TestSenderRefusesAnInvalidReplyToAsAnInvalidSenderConfiguration(t *testing.T) {
+	cfg := &config.Config{SMTPHost: "127.0.0.1", SMTPPort: 25, SystemEmailFrom: "noreply@example.test", SystemEmailReplyTo: "Replies <replies@example.test>"}
+
+	_, err := systemmail.Sender(cfg, registry.Default())
+
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+}

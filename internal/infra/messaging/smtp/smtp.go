@@ -4,6 +4,7 @@
 package smtp
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -31,8 +32,6 @@ type Config struct {
 	Password string               `json:"password,omitempty"`
 	From     emailaddress.Address `json:"from"`
 	FromName string               `json:"fromName,omitempty"`
-	// ReplyTo is the default Reply-To of a message that names none; empty sets no header.
-	ReplyTo string `json:"replyTo,omitempty"`
 }
 
 // Descriptor registers the SMTP provider with the messaging catalog, for tenant-supplied
@@ -83,7 +82,9 @@ func build(raw []byte, allowPrivate bool) (any, error) {
 
 func parse(raw []byte) (Config, error) {
 	var cfg Config
-	if err := json.Unmarshal(raw, &cfg); err != nil {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&cfg); err != nil {
 		return Config{}, fmt.Errorf("smtp: invalid config: %w", err)
 	}
 	return cfg, nil
@@ -104,7 +105,6 @@ var _ messaging.DefaultFromer = (*sender)(nil)
 func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = cmp.Or(msg.From, s.cfg.From)
 	msg.FromName = cmp.Or(msg.FromName, s.cfg.FromName)
-	msg.ReplyTo = cmp.Or(msg.ReplyTo, s.cfg.ReplyTo)
 
 	wire, err := messaging.BuildSignedMessage(msg)
 	if err != nil {

@@ -10,6 +10,7 @@
 package ses
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -46,8 +47,6 @@ type Config struct {
 	SecretAccessKey string               `json:"secretAccessKey,omitempty"`
 	From            emailaddress.Address `json:"from"`
 	FromName        string               `json:"fromName,omitempty"`
-	// ReplyTo is the default Reply-To of a message that names none; empty sets no header.
-	ReplyTo string `json:"replyTo,omitempty"`
 	// Endpoint targets an SES-compatible API (e.g. a self-hosted gateway) instead
 	// of AWS. Empty ⇒ AWS default endpoint for Region. Not a secret.
 	Endpoint string `json:"endpoint,omitempty"`
@@ -121,7 +120,9 @@ func build(raw []byte, client aws.HTTPClient) (any, error) {
 
 func parse(raw []byte) (Config, error) {
 	var cfg Config
-	if err := json.Unmarshal(raw, &cfg); err != nil {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&cfg); err != nil {
 		return Config{}, fmt.Errorf("ses: invalid config: %w", err)
 	}
 	return cfg, nil
@@ -142,7 +143,6 @@ var _ messaging.DefaultFromer = (*sender)(nil)
 func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = cmp.Or(msg.From, s.cfg.From)
 	msg.FromName = cmp.Or(msg.FromName, s.cfg.FromName)
-	msg.ReplyTo = cmp.Or(msg.ReplyTo, s.cfg.ReplyTo)
 
 	wire, err := messaging.BuildSignedMessage(msg)
 	if err != nil {

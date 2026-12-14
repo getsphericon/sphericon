@@ -189,8 +189,8 @@ func build(t *testing.T, cfg smtp.Config) messaging.EmailSender {
 
 func buildWith(t *testing.T, cfg smtp.Config, deps messaging.Deps) messaging.EmailSender {
 	t.Helper()
-	raw := fmt.Sprintf(`{"host":%q,"port":%d,"username":%q,"password":%q,"from":%q,"fromName":%q,"replyTo":%q}`,
-		cfg.Host, cfg.Port, cfg.Username, cfg.Password, cfg.From, cfg.FromName, cfg.ReplyTo)
+	raw := fmt.Sprintf(`{"host":%q,"port":%d,"username":%q,"password":%q,"from":%q,"fromName":%q}`,
+		cfg.Host, cfg.Port, cfg.Username, cfg.Password, cfg.From, cfg.FromName)
 	built, err := smtp.NewDescriptor(true).Build([]byte(raw), deps)
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)
@@ -529,9 +529,15 @@ func TestSendRefusesSpecialPurposeAddresses(t *testing.T) {
 	}
 }
 
-func TestSendPutsTheConfiguredReplyToOnTheMessage(t *testing.T) {
+func TestBuildRefusesAReplyToInTheConfigAsAnUnknownField(t *testing.T) {
+	raw := `{"host":"127.0.0.1","port":25,"from":"noreply@acme.com","replyTo":"help@acme.com"}`
+	_, err := smtp.NewDescriptor(true).Build([]byte(raw), messaging.Deps{})
+	require.ErrorContains(t, err, "replyTo")
+}
+
+func TestSendInventsNoReplyToAndKeepsTheMessagesOwn(t *testing.T) {
 	srv := newTestServer(t.Context(), t, false)
-	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com", ReplyTo: "help@acme.com"})
+	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"})
 
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 	require.NoError(t, err)
@@ -543,9 +549,8 @@ func TestSendPutsTheConfiguredReplyToOnTheMessage(t *testing.T) {
 
 	got := srv.captured()
 	require.Equal(t, []string{"rcpt@example.com", "rcpt@example.com"}, recipients(got))
-	assert.Contains(t, got[0].data, "Reply-To: <help@acme.com>")
-	assert.Contains(t, got[1].data, "Reply-To: <other@acme.com>", "a message's own Reply-To wins")
-	assert.NotContains(t, got[1].data, "help@acme.com")
+	assert.NotContains(t, got[0].data, "Reply-To")
+	assert.Contains(t, got[1].data, "Reply-To: <other@acme.com>")
 }
 
 // The Message-ID is the Outbound message's: two attempts of one message carry the same one, and

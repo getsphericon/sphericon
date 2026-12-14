@@ -301,8 +301,9 @@ type Environment struct {
 	SystemEmailFrom string `env:"SPHERICON_SYSTEM_EMAIL_FROM" envDefault:"noreply@sphericon.localhost"`
 	// The display name of the From of the Instance's own mail; empty sends the bare address.
 	SystemEmailFromName string `env:"SPHERICON_SYSTEM_EMAIL_FROM_NAME"`
-	// One bare address, such as `replies@example.com`, put in the `Reply-To` of the Instance's own
-	// mail. Empty sets no header.
+	// The System sender's own `Reply-To`: one bare address, such as `replies@example.com`, set on the
+	// Instance's own mail (verification, reset, invitations, notices). Empty sets no header. Not an
+	// Integration setting and never taken from a Workspace's Sending domain.
 	SystemEmailReplyTo string `env:"SPHERICON_SYSTEM_EMAIL_REPLY_TO"`
 	// The region of the SES-compatible service of the `ses` provider.
 	SESRegion string `env:"SPHERICON_SES_REGION"`

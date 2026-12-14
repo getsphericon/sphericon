@@ -512,17 +512,28 @@ func TestSendRefusesPrivateEndpoint(t *testing.T) {
 	assert.Empty(t, api.auth, "no signed request reached the endpoint")
 }
 
-func TestSendPutsTheConfiguredReplyToOnTheMessage(t *testing.T) {
+func TestBuildRefusesAReplyToInTheConfigAsAnUnknownField(t *testing.T) {
+	raw := `{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","replyTo":"help@acme.com"}`
+	_, err := ses.NewDescriptor(http.DefaultClient).Build([]byte(raw), messaging.Deps{})
+	require.ErrorContains(t, err, "replyTo")
+}
+
+func TestSendInventsNoReplyToAndKeepsTheMessagesOwn(t *testing.T) {
 	api := newSESAPI(t, http.StatusOK, okBody)
-	raw := fmt.Sprintf(`{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","replyTo":"help@acme.com","endpoint":%q}`, api.srv.URL)
+	raw := fmt.Sprintf(`{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","endpoint":%q}`, api.srv.URL)
 	built, err := ses.NewDescriptor(http.DefaultClient).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
+	sender := built.(messaging.EmailSender)
 
-	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
 	require.NoError(t, err)
+	first := string(api.rawMessage(t))
+	assert.NotContains(t, first, "Reply-To")
 
-	mime := api.rawMessage(t)
-	assert.Contains(t, string(mime), "Reply-To: <help@acme.com>")
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x", ReplyTo: "other@acme.com"})
+	require.NoError(t, err)
+	second := string(api.rawMessage(t))
+	assert.Contains(t, second, "Reply-To: <other@acme.com>")
 }
 
 // buildWithSet is the sender of an Integration that names the configuration set set; empty names

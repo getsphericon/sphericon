@@ -250,8 +250,9 @@ none: the connection's own address is the client's.
 through `SPHERICON_SMTP_HOST`, or `ses`, through the `SPHERICON_SES_*` credentials.
  - `SPHERICON_SYSTEM_EMAIL_FROM` (default: `noreply@sphericon.localhost`) - The bare From address of the Instance's own mail, such as `noreply@example.com`.
  - `SPHERICON_SYSTEM_EMAIL_FROM_NAME` - The display name of the From of the Instance's own mail; empty sends the bare address.
- - `SPHERICON_SYSTEM_EMAIL_REPLY_TO` - One bare address, such as `replies@example.com`, put in the `Reply-To` of the Instance's own
-mail. Empty sets no header.
+ - `SPHERICON_SYSTEM_EMAIL_REPLY_TO` - The System sender's own `Reply-To`: one bare address, such as `replies@example.com`, set on the
+Instance's own mail (verification, reset, invitations, notices). Empty sets no header. Not an
+Integration setting and never taken from a Workspace's Sending domain.
  - `SPHERICON_SES_REGION` - The region of the SES-compatible service of the `ses` provider.
  - `SPHERICON_SES_ACCESS_KEY_ID` - The access key id of the SES-compatible service of the `ses` provider.
  - `SPHERICON_SES_SECRET_ACCESS_KEY` - The secret access key of the SES-compatible service of the `ses` provider.
