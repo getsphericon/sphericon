@@ -26,7 +26,9 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 	env := testhelper.Setup(t)
 	u := testhelper.Module[*unsubscriberecording.UseCase](env)
 	s := env.DB.Scoped(fixtures.InitechID)
-	optOuts := func() int { return s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source)).CountX(t.Context()) }
+	optOuts := func() int {
+		return s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source)).CountX(t.Context())
+	}
 	before := optOuts()
 
 	require.NoError(t, u.RecordUnsubLink(t.Context(), s, messagetoken.UnsubLink{Inert: true, WorkspaceID: target.WorkspaceID, Target: target}))

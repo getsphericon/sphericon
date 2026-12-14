@@ -30,13 +30,15 @@ func TestSiteEmailPreviewRendersTheContentInItsStyleWithSampleData(t *testing.T)
 	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
+	brandAccent := env.Unscoped.BrandKit.GetX(ctx, fixtures.BrandKitInitechID).AccentColor
+
 	for _, tc := range []struct {
 		name, email, accent string
 		workspaceID         siteapi.EntityId
 		style               siteapi.OptMessageStyleInput
 	}{
 		{"with its own style", fixtures.MemberMaryEmail, string(springStyle.AccentColor), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))},
-		{"in the Brand kit's style", fixtures.InitechCoOwnerOwenEmail, "", testhelper.EID[siteapi.EntityId](fixtures.InitechID), siteapi.OptMessageStyleInput{}},
+		{"in the Brand kit's style", fixtures.InitechCoOwnerOwenEmail, brandAccent, testhelper.EID[siteapi.EntityId](fixtures.InitechID), siteapi.OptMessageStyleInput{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := env.SiteActor(t, tc.email)
@@ -53,6 +55,8 @@ func TestSiteEmailPreviewRendersTheContentInItsStyleWithSampleData(t *testing.T)
 			assert.Equal(t, before, after, "a preview stores nothing")
 			assert.Contains(t, preview.Body, "Hello Alex</h2>", "with the sample data of a Test send")
 			assert.Contains(t, preview.Body, tc.accent, "in the style it applies")
+			assert.Contains(t, preview.Body, "Shop the sale", "the document's button")
+			assert.Contains(t, preview.Body, "Our spring sale starts today", "the preview text")
 		})
 	}
 }
@@ -118,7 +122,9 @@ func TestSiteEmailPreviewShowsTheFooterAndTheTokensASendRenders(t *testing.T) {
 	assert.Regexp(t, `/e/o/[A-Za-z0-9_.-]+`, preview.Body, "the pixel")
 	assert.Regexp(t, `/e/c/[A-Za-z0-9_.-]+`, preview.Body, "the wrapped link")
 	templatesAfter := listTemplates(ctx, t, c, workspaceID)
+	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
+	eventsAfter := env.Unscoped.Event.Query().IDsX(ctx)
 	assert.Equal(t, templatesBefore, templatesAfter)
-	assert.ElementsMatch(t, messagesBefore, env.Unscoped.OutboundMessage.Query().IDsX(ctx))
-	assert.ElementsMatch(t, eventsBefore, env.Unscoped.Event.Query().IDsX(ctx))
+	assert.ElementsMatch(t, messagesBefore, messagesAfter)
+	assert.ElementsMatch(t, eventsBefore, eventsAfter)
 }

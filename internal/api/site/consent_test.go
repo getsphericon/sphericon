@@ -129,9 +129,12 @@ func TestSitePublicUnsubscribesPerformOfAnInertLinkRecordsNothing(t *testing.T) 
 	require.NoError(t, err)
 	assert.True(t, res.Test)
 
-	assert.Equal(t, unsubscribed, env.Unscoped.Unsubscribe.Query().IDsX(ctx))
-	assert.Equal(t, suppressions, env.Unscoped.Suppression.Query().IDsX(ctx))
-	assert.Equal(t, alice.UpdatedAt, env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).UpdatedAt)
+	unsubscribedAfter := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
+	suppressionsAfter := env.Unscoped.Suppression.Query().IDsX(ctx)
+	aliceAfter := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	assert.Equal(t, unsubscribed, unsubscribedAfter)
+	assert.Equal(t, suppressions, suppressionsAfter)
+	assert.Equal(t, alice.UpdatedAt, aliceAfter.UpdatedAt)
 }
 
 // An opt-out made on the unsubscribe page a message's link leads to is `link`, in the consent read
