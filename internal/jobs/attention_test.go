@@ -45,8 +45,8 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	resolver := missing
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithTXTLookup(func(ctx context.Context, name string) ([]string, error) { return resolver.LookupTXT(ctx, name) }))
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
-	dom, err := scope.SendingDomain().Get(ctx, fixtures.SendingDomainLostID)
+	scope := env.DB.Scoped(fixtures.JtAttnDomainID)
+	dom, err := scope.SendingDomain().Get(ctx, fixtures.SendingDomainJtAttnDomainID)
 	require.NoError(t, err)
 	present := dnstest.Resolver(t, map[string]mockdns.Zone{dom.DkimSelector + "._domainkey." + dom.Domain + ".": {TXT: []string{dom.DkimPublicKey}}})
 	recheck := func() {
@@ -54,15 +54,14 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 		// test writes: re-checking the Sending domain while its record is missing, then present, is the operation under test: it opens and resolves the item.
 		require.NoError(t, testhelper.Module[*sendingdomains.Module](env).Recheck(ctx, scope, dom.ID))
 	}
-	resolver = present
-	tick := attentionReceiver(t, env, recheck)
-	require.Empty(t, tick())
+	tick := attentionObserver(t, env, fixtures.WebhookJtAttnDomainID)
+	require.Empty(t, tick(), "the verified domain is the baseline")
 	sourceStart := clock.Now()
 	resolver = missing
 	recheck()
 	clock.Advance(time.Minute)
 	opened := tick()
-	objectID := testhelper.ID(fixtures.SendingDomainLostID)
+	objectID := testhelper.ID(fixtures.SendingDomainJtAttnDomainID)
 	d := deliveryFor(t, opened, events.NameAttentionOpened, "sendingDomainVerificationLost", objectID)
 	require.Equal(t, "sendingDomain", d.Data.Object.Type)
 	require.Equal(t, sourceStart, d.Data.StartedAt)
@@ -106,7 +105,6 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	}
 	check(events.NameAttentionOpened, nil)
 	require.Empty(t, tick())
-	// test writes: enabling the relay, and the held Broadcast going out through it, is the transition under test: it resolves both items.
 	id := int64(fixtures.IntegrationJtAttnHeldRelayID)
 	// test writes: enabling the relay Integration is the transition under test: the held Broadcast then goes out through it and both attention items resolve
 	_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, id)), Enabled: patch.Set(true)})

@@ -695,3 +695,21 @@
   workspace_id: 1
   created_at: '{{daysAgo 14}}'
   updated_at: '{{daysAgo 14}}'
+# ErasedReturn: an erased Contact's opt-out of the Broadcasts, which outlived its Erasure with no Suppression beside it.
+- id: 1080022 # fixture: UnsubscribeErasedReturnOptedOut
+  channel: email
+  destination: opted-out-erin@erasedreturn.test
+  sending_source: broadcasts
+  workspace_id: 1080020
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+# Erased: the opt-out of every text an Erasure kept by the hash of a number that came back with a new Contact (internal/jobs sms_erasure_test.go).
+- id: 1080133 # fixture: UnsubscribeErasedReturnerExportHashed
+  channel: sms
+  # sha256 of +14155559251
+  destination: 7d199f843c0a5decaab31fc69093fa647ea5f01eb7f0d1c6eccfc25b4d2ab095
+  sending_source: everything
+  via: manual
+  workspace_id: 904200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

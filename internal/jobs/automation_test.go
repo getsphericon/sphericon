@@ -607,17 +607,17 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 
 // An Enrollment names the Step it stands on by its id (ADR 0122): a new version that inserts a
 // Step above that one, keeping the ids of the rest, leaves the Enrollment on the same Step of its
-// own version, and the inserted Step is never run for it.
+// own version, and the inserted Step is never run for it. Fixture: Bob's Enrollment in the editable
+// Automation, past its wait.
 func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	mod := testhelper.Module[*automations.Module](env)
-	runID := enrollVia(t, env, fixtures.AutomationJobsEditableID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunPublishEditableBobID)
+	queueStep(t, env, runID)
 	fs := &fakeSender{}
 	stepper := stepperOf(env, resolvingTo(fs))
-	stepped := env.RunNextStep(t, stepper) // the wait
-	require.True(t, stepped)
 	live := testhelper.LatestSteps(ctx, t, env.Unscoped, fixtures.AutomationJobsEditableID)
 	wait, email := live.Steps[0], live.Steps[1]
 	require.Equal(t, email.ID, lo.FromPtr(env.Unscoped.AutomationRun.GetX(ctx, runID).CurrentStepID), "the Enrollment stands on the email")

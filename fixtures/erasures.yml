@@ -62,3 +62,24 @@
   erased_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# ErasedReturn: the Erasure of the Contact whose address a Suppression keeps, and of the one whose Unsubscribe is kept.
+- id: 1080021 # fixture: ErasureErasedReturnSuppressed
+  workspace_id: 1080020
+  erasure_key: fixture-erasedreturn-suppressed-erasure
+  contact_id: 1080021
+  subject_id: ''
+  visitors: '[]'
+  email_hash_encrypted: '{{ encrypt "7777777777777777777777777777777777777777777777777777777777777777" }}'
+  erased_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1080022 # fixture: ErasureErasedReturnOptedOut
+  workspace_id: 1080020
+  erasure_key: fixture-erasedreturn-optedout-erasure
+  contact_id: 1080022
+  subject_id: ''
+  visitors: '[]'
+  email_hash_encrypted: '{{ encrypt "8888888888888888888888888888888888888888888888888888888888888888" }}'
+  erased_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
