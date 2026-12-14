@@ -2542,6 +2542,7 @@ func (c *ConverterImpl) EmailTemplatesToResources(source []*ent.EmailTemplate) [
 func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Result) site.TestSendEmailBroadcastResult {
 	var siteapiTestSendEmailBroadcastResult site.TestSendEmailBroadcastResult
 	siteapiTestSendEmailBroadcastResult.From = site.EmailAddress(source.From)
+	siteapiTestSendEmailBroadcastResult.Sender = c.TestSenderToResource(source.Sender)
 	siteapiTestSendEmailBroadcastResult.Captured = source.Captured
 	return siteapiTestSendEmailBroadcastResult
 }
@@ -5607,6 +5608,18 @@ func (c *ConverterImpl) TemplatesListPage(source pagination.Page[*ent.EmailTempl
 	siteapiSiteTemplatesListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteTemplatesListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteTemplatesListOK
+}
+func (c *ConverterImpl) TestSenderToResource(source outboundmessages.TestSender) site.TestSendSender {
+	var siteapiTestSendSender site.TestSendSender
+	switch source {
+	case outboundmessages.SenderIntegration:
+		siteapiTestSendSender = site.TestSendSenderIntegration
+	case outboundmessages.SenderSystem:
+		siteapiTestSendSender = site.TestSendSenderSystem
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiTestSendSender
 }
 func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator) site.TextOperator {
 	var siteapiTextOperator site.TextOperator

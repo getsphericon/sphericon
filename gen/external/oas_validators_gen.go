@@ -22292,10 +22292,32 @@ func (s *TestSendEmailBroadcastResult) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.Sender.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sender",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s TestSendSender) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	case "integration":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *TestSendSmsBroadcastInput) Validate() error {

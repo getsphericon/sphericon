@@ -44686,11 +44686,15 @@
       },
       "TestSendEmailBroadcastResult": {
         "type": "object",
-        "required": ["from", "captured"],
+        "required": ["from", "sender", "captured"],
         "properties": {
           "from": {
             "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address of the preview: the Workspace's own on a verified Sending domain, or else the\nSystem sender, which is not the address Contacts will see (ADR 0041)."
+            "description": "The From address of the preview: the Workspace's own on a verified Sending domain, or else the\nSystem sender, which is not the address Contacts will see (ADR 0041). It is the System\nsender's address exactly when `sender` is `system`."
+          },
+          "sender": {
+            "$ref": "#/components/schemas/TestSendSender",
+            "description": "The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)"
           },
           "captured": {
             "type": "boolean",
@@ -44701,9 +44705,15 @@
         "examples": [
           {
             "from": "hello@example.com",
-            "captured": false
+            "captured": false,
+            "sender": "integration"
           }
         ]
+      },
+      "TestSendSender": {
+        "type": "string",
+        "enum": ["system", "integration"],
+        "description": "The sender that made a Test send (ADR 0256, ADR 0041)"
       },
       "TestWebhookInput": {
         "type": "object",
