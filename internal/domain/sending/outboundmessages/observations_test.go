@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -38,7 +39,7 @@ func checkObservationSelection(t *rapid.T) {
 		{&sendingevents.EmailDelivery{Action: systemevent.EmailDelivered, OutboundMessageID: id}, systemevent.EmailDelivered, false},
 		{&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, OutboundMessageID: id}, systemevent.EmailBounced, false},
 		{&sendingevents.EmailDelivery{Action: systemevent.EmailComplained, OutboundMessageID: id}, systemevent.EmailComplained, false},
-		{&events.MessageUnsubscribed{OutboundMessageID: id}, events.NameMessageUnsubscribed, false},
+		{&contactevents.MessageUnsubscribed{OutboundMessageID: id}, contactevents.NameMessageUnsubscribed, false},
 		{&sendingevents.EmailEngagement{Action: noise, OutboundMessageID: id}, "", false},
 		{&sendingevents.EmailDelivery{Action: noise, OutboundMessageID: id}, "", false},
 		{&sendingevents.EmailDelivery{Action: systemevent.EmailDelayed, OutboundMessageID: id}, "", false},

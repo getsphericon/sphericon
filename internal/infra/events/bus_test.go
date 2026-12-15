@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -46,7 +47,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 			return err
 		}
 		created = c
-		return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: c.Email.String()})
+		return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: c.Email.String()})
 	})
 	require.NoError(t, err)
 
@@ -55,8 +56,8 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, created.ID, got.ID)
 	// ...and exactly one event was published in the same transaction.
-	published := testhelper.Queued[*events.ContactCreated](t, env, systemevent.ContactCreated)
-	assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: created.ID, Email: "bus-commit@example.com"}}, published)
+	published := testhelper.Queued[*contactevents.ContactCreated](t, env, systemevent.ContactCreated)
+	assert.Equal(t, []*contactevents.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: created.ID, Email: "bus-commit@example.com"}}, published)
 }
 
 // If the unit of work fails, neither the state nor the event is published.
@@ -74,7 +75,7 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 			Save(ctx); err != nil {
 			return err
 		}
-		if err := pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, Email: "bus-rollback@example.com"}); err != nil {
+		if err := pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, Email: "bus-rollback@example.com"}); err != nil {
 			return err
 		}
 		return boom
@@ -182,8 +183,8 @@ func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	assert.Equal(t, bounce.Action, stored.Action)
 	published := testhelper.Queued[*sendingevents.EmailDelivery](t, env, systemevent.EmailBounced)
 	assert.Equal(t, []*sendingevents.EmailDelivery{bounce}, published)
-	recorded := testhelper.Queued[*events.EmailSuppressionRecorded](t, env, events.NameEmailSuppressionRecorded)
-	addresses := lo.Map(recorded, func(e *events.EmailSuppressionRecorded, _ int) string { return e.Email })
+	recorded := testhelper.Queued[*contactevents.EmailSuppressionRecorded](t, env, contactevents.NameEmailSuppressionRecorded)
+	addresses := lo.Map(recorded, func(e *contactevents.EmailSuppressionRecorded, _ int) string { return e.Email })
 	assert.Equal(t, []string{bounce.Email}, addresses)
 }
 

@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -27,7 +28,7 @@ func Subscribers() []events.Subscriber {
 			if err != nil || !changed {
 				return err
 			}
-			return pub.Publish(ctx, &events.SmsSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt})
+			return pub.Publish(ctx, &contactevents.SmsSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt})
 		},
 	}}
 }

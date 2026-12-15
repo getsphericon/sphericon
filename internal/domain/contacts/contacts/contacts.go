@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -817,7 +818,7 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
-	return m.bus.PublishIn(ctx, s, &events.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String()})
+	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String()})
 }
 
 // normalized trims the alias keys and lowercases the email; one set blank keeps the stored value.

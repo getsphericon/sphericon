@@ -1,15 +1,13 @@
-package events
+package contactevents
 
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/infra/events"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
-
-// ResubscribedViaConfirmation is how an email address returned to everything: by confirming a fresh
-// confirmation link (ADR 0013). The Preference page adds its own way when it is built (ADR 0121).
-const ResubscribedViaConfirmation = "confirmation"
 
 // EmailResubscribed is the person's return to a Sending source of email they had left
 // (email.resubscribed): the opt-out of Source is lifted, Via says how. It occurred at ObservedAt.
@@ -26,8 +24,8 @@ func (*EmailResubscribed) EventName() string            { return systemevent.Ema
 func (*EmailResubscribed) EventVersion() int            { return 1 }
 func (e *EmailResubscribed) Workspace() int64           { return e.WorkspaceID }
 func (e *EmailResubscribed) ObservationTime() time.Time { return e.ObservedAt }
-func (e *EmailResubscribed) Project() Projection {
-	return Projection{
+func (e *EmailResubscribed) Project() events.Projection {
+	return events.Projection{
 		Subject: e.Email, Action: systemevent.EmailResubscribed, Email: e.Email, ContactID: e.ContactID,
 		OccurredAt: e.ObservedAt, Properties: map[string]any{"source": e.Source, "via": e.Via},
 	}
@@ -53,10 +51,10 @@ func (*TelegramResubscribed) EventVersion() int            { return 1 }
 func (e *TelegramResubscribed) Workspace() int64           { return e.WorkspaceID }
 func (e *TelegramResubscribed) EventID() string            { return e.DedupID }
 func (e *TelegramResubscribed) ObservationTime() time.Time { return e.ObservedAt }
-func (e *TelegramResubscribed) Project() Projection {
-	props := map[string]any{DestinationProperty: e.Destination}
-	SetNonZero(props, "integrationId", e.IntegrationID)
-	return Projection{
+func (e *TelegramResubscribed) Project() events.Projection {
+	props := map[string]any{events.DestinationProperty: e.Destination}
+	events.SetNonZero(props, "integrationId", e.IntegrationID)
+	return events.Projection{
 		Subject: e.Email, Action: systemevent.TelegramResubscribed, Email: e.Email, ContactID: e.ContactID,
 		OccurredAt: e.ObservedAt, Properties: props,
 	}

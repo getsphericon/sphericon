@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -61,7 +62,7 @@ func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop
 	if err != nil {
 		return fmt.Errorf("find the number's contact: %w", err)
 	}
-	e := &events.SmsUnsubscribed{
+	e := &contactevents.SmsUnsubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		Via: stop.Via, DedupID: fmt.Sprintf("opt-out:%d", optOutID),
 	}

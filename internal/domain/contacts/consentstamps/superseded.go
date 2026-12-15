@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -40,7 +41,7 @@ func NewSuperseded(bus *events.Bus) *Superseded {
 // ObservedAt); Publish names the Workspace, the Contact, its email, the Channel and the
 // Destination, and derives each Contact's dedup id from e's, so a redelivery records nothing twice
 // (an observation with none, one recorded by hand, records it each time).
-func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e events.ConsentSuperseded) error {
+func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e contactevents.ConsentSuperseded) error {
 	holders, err := m.holders(ctx, s, k.Channel, k.Destination)
 	if err != nil {
 		return fmt.Errorf("find the destination's contacts: %w", err)

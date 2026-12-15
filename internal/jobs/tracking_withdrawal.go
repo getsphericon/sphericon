@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -37,13 +38,13 @@ func (TrackingWithdrawalArgs) InsertOpts() river.InsertOpts {
 
 // withdrawsTracking wants a refusal of tracking, on any Channel and from any provenance.
 func withdrawsTracking(p events.Published) bool {
-	_, ok := p.Event.(*events.EngagementTrackingDenied)
+	_, ok := p.Event.(*contactevents.EngagementTrackingDenied)
 	return ok
 }
 
 // withdrawTracking is the reach-back the refusal calls for.
 func withdrawTracking(p events.Published) (river.JobArgs, error) {
-	e, _ := p.Event.(*events.EngagementTrackingDenied) // withdrawsTracking established the type.
+	e, _ := p.Event.(*contactevents.EngagementTrackingDenied) // withdrawsTracking established the type.
 	return TrackingWithdrawalArgs{WorkspaceID: p.Envelope.WorkspaceID, Channel: e.Channel, Destination: e.Destination}, nil
 }
 

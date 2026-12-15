@@ -1,22 +1,12 @@
-package events
+package contactevents
 
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/infra/events"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
-)
-
-// The ways a Consent observation went (ConsentSuperseded.Observation).
-const (
-	// ObservationStop stopped consent: a STOP, a block, a button, a link, a refused send.
-	ObservationStop = "stop"
-	// ObservationStart gave it again: a START, an unblock, a bot started.
-	ObservationStart = "start"
-	// ObservationTrackingDenied refused Engagement tracking consent, ObservationTrackingGranted
-	// gave it (ADR 0120).
-	ObservationTrackingDenied  = "tracking_denied"
-	ObservationTrackingGranted = "tracking_granted"
 )
 
 // ConsentSuperseded is a Consent observation of a Contact that occurred before the consent state
@@ -24,7 +14,7 @@ const (
 // a STOP the person sent later, a stop older than the return that lifted it. It is the observation's
 // place in the Contact's consent history, at the time it occurred; none of the reactions to a
 // transition run for it, and it names no Broadcast. Channel is the observation's, Observation is
-// ObservationStop or ObservationStart, or for Engagement tracking consent ObservationTrackingDenied
+// events.ObservationStop or events.ObservationStart, or for Engagement tracking consent ObservationTrackingDenied
 // or ObservationTrackingGranted with its Provenance, Via how a stop came (one of UnsubscribedBy*,
 // "" for a start). Phone is the number of an SMS observation. DedupID derives from the observation's, so a
 // redelivery records nothing twice.
@@ -62,12 +52,12 @@ func (*ConsentSuperseded) EventVersion() int            { return 1 }
 func (e *ConsentSuperseded) Workspace() int64           { return e.WorkspaceID }
 func (e *ConsentSuperseded) EventID() string            { return e.DedupID }
 func (e *ConsentSuperseded) ObservationTime() time.Time { return e.ObservedAt }
-func (e *ConsentSuperseded) Project() Projection {
+func (e *ConsentSuperseded) Project() events.Projection {
 	props := map[string]any{"channel": e.Channel, "observation": e.Observation}
-	SetNonZero(props, "via", e.Via)
-	SetNonZero(props, "provenance", e.Provenance)
-	SetNonZero(props, "integrationId", e.IntegrationID)
-	return Projection{
+	events.SetNonZero(props, "via", e.Via)
+	events.SetNonZero(props, "provenance", e.Provenance)
+	events.SetNonZero(props, "integrationId", e.IntegrationID)
+	return events.Projection{
 		Subject: e.Email, Action: systemevent.ContactConsentSuperseded, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
 		OccurredAt: e.ObservedAt, Properties: props,
 	}

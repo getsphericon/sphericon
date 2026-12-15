@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -57,7 +58,7 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		if errors.Is(err, ErrSuperseded) {
 			// The address left after the link was followed: the click changed nothing, and is in the
 			// Contact's history as such (ADR 0154).
-			return m.superseded.Publish(ctx, sc, consentstamps.Everything(channels.Email, dest), events.ConsentSuperseded{
+			return m.superseded.Publish(ctx, sc, consentstamps.Everything(channels.Email, dest), contactevents.ConsentSuperseded{
 				Observation: events.ObservationStart, ObservedAt: at,
 			})
 		}
@@ -78,7 +79,7 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return fmt.Errorf("lock the returning contact: %w", err)
 	}
-	return m.bus.PublishIn(ctx, s, &events.EmailResubscribed{
+	return m.bus.PublishIn(ctx, s, &contactevents.EmailResubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
 		Source: sendingsource.KindEverything, Via: events.ResubscribedViaConfirmation, ObservedAt: at,
 	})

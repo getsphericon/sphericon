@@ -1,0 +1,122 @@
+package contactevents
+
+import (
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+)
+
+// ContactCreated is emitted when a contact is created in a workspace.
+type ContactCreated struct {
+	WorkspaceID int64  `json:"workspaceId"`
+	ContactID   int64  `json:"contactId"`
+	Email       string `json:"email"`
+}
+
+func (*ContactCreated) EventName() string  { return systemevent.ContactCreated }
+func (*ContactCreated) EventVersion() int  { return 1 }
+func (e *ContactCreated) Workspace() int64 { return e.WorkspaceID }
+func (e *ContactCreated) Project() events.Projection {
+	return events.Projection{Subject: e.Email, Action: systemevent.ContactCreated, Email: e.Email, ContactID: e.ContactID}
+}
+
+// ContactErased is emitted once per Erasure (ADR 0021): the PII-free accountability
+// record, and the signal the customer's webhook uses to erase downstream copies.
+// SubjectID is the Contact's own subject_id, or its sphericon id when it had none. It
+// exists only in this message (so the webhook payload carries it): Project() leaves
+// it, and any Contact reference or address, off the stored Event. The keys below it
+// are for the webhook receiver and stay off the stored Event too.
+type ContactErased struct {
+	WorkspaceID    int64  `json:"workspaceId"`
+	SubjectID      string `json:"subjectId"`
+	IdentifierKind string `json:"identifierKind"` // what the requester identified the person by
+	RequesterKind  string `json:"requesterKind"`  // user|api_token
+	RequesterID    int64  `json:"requesterId"`
+
+	// The keys Erasure matched on (ADR 0261), for the webhook receiver: the erased
+	// Contact's id (the row is gone, so the id points at nothing), the anonymous devices
+	// erased with it (each with its namespace), and SHA-256 (hex) of the lowercased address and of the phone, computed
+	// before publishing so no address or phone reaches an event job. Empty when there was none.
+	ContactID int64 `json:"contactId,omitempty"`
+	// Visitors are the anonymous devices erased with the Contact, each with the namespace its id is in
+	// (ADR 0236), resolved with the Erasure, so no event job looks it up.
+	Visitors  []visitornamespace.Visitor `json:"visitors,omitempty"`
+	EmailHash string                     `json:"emailHash,omitempty"`
+	PhoneHash string                     `json:"phoneHash,omitempty"`
+}
+
+func (*ContactErased) EventName() string  { return systemevent.ContactErased }
+func (*ContactErased) EventVersion() int  { return 1 }
+func (e *ContactErased) Workspace() int64 { return e.WorkspaceID }
+func (e *ContactErased) Project() events.Projection {
+	return events.Projection{Action: systemevent.ContactErased, Properties: map[string]any{
+		"identifierKind": e.IdentifierKind,
+		"requesterKind":  e.RequesterKind,
+		"requesterId":    e.RequesterID,
+	}}
+}
+
+// MarketingConfirmed is emitted when an email address confirms its subscription
+// (double opt-in, ADR 0013). It is the immutable source of truth for the
+// confirmation — the derived Confirmation row is the read-model — and carries the
+// GDPR Art. 7 proof: when, how (provenance), and the confirming IP. Publishing it
+// also lets a welcome automation trigger on "marketing.confirmed". It is email's
+// alone: an SMS Confirmation publishes SmsConfirmed, since a trigger is an action with
+// no property filter and a welcome email's Automation must not enroll a phone's consent. A
+// grandfathered one is recorded as history (ADR 0013): its envelope's Cause is a Backfill, so it
+// triggers nothing (IsHistory).
+type MarketingConfirmed struct {
+	WorkspaceID int64  `json:"workspaceId"`
+	ContactID   int64  `json:"contactId,omitempty"`
+	Email       string `json:"email"`
+	Provenance  string `json:"provenance"`   // double_opt_in|grandfathered|imported
+	IP          string `json:"ip,omitempty"` // confirming client IP (double_opt_in only)
+	// Wording, Source and Brand are the evidence of an imported Confirmation (ADR 0077, ADR 0138):
+	// the wording the person was shown, where it was collected and the brand.
+	Wording string `json:"wording,omitempty"`
+	Source  string `json:"source,omitempty"`
+	Brand   string `json:"brand,omitempty"`
+}
+
+func (*MarketingConfirmed) EventName() string  { return systemevent.MarketingConfirmed }
+func (*MarketingConfirmed) EventVersion() int  { return 1 }
+func (e *MarketingConfirmed) Workspace() int64 { return e.WorkspaceID }
+func (e *MarketingConfirmed) Project() events.Projection {
+	props := map[string]any{}
+	events.SetNonZero(props, "provenance", e.Provenance)
+	events.SetNonZero(props, "ip", e.IP)
+	events.SetNonZero(props, "wording", e.Wording)
+	events.SetNonZero(props, "source", e.Source)
+	events.SetNonZero(props, "brand", e.Brand)
+	return events.Projection{Subject: e.Email, Action: systemevent.MarketingConfirmed, Email: e.Email, Properties: props, ContactID: e.ContactID}
+}
+
+// SmsConfirmed is emitted when a phone number's SMS Confirmation is recorded (ADR 0077): consent
+// the Workspace collected outside sphericon, relayed with its evidence (imported), or a START the
+// person texted (keyword). As marketing.confirmed is on email, it is the immutable proof the
+// Confirmation row is derived from: when, how (provenance), and for an imported one the wording
+// the person was shown, its source and the brand.
+type SmsConfirmed struct {
+	WorkspaceID int64 `json:"workspaceId"`
+	// ContactID is the Contact whose phone the number is, 0 when no Contact has it.
+	ContactID int64 `json:"contactId,omitempty"`
+	// Phone is the confirmed number in E.164.
+	Phone      string `json:"phone"`
+	Provenance string `json:"provenance"` // keyword|imported
+	// The evidence of an imported Confirmation; empty on a keyword one.
+	Wording string `json:"wording,omitempty"`
+	Source  string `json:"source,omitempty"`
+	Brand   string `json:"brand,omitempty"`
+}
+
+func (*SmsConfirmed) EventName() string  { return systemevent.SmsConfirmed }
+func (*SmsConfirmed) EventVersion() int  { return 1 }
+func (e *SmsConfirmed) Workspace() int64 { return e.WorkspaceID }
+func (e *SmsConfirmed) Project() events.Projection {
+	props := map[string]any{}
+	events.SetNonZero(props, "provenance", e.Provenance)
+	events.SetNonZero(props, "wording", e.Wording)
+	events.SetNonZero(props, "source", e.Source)
+	events.SetNonZero(props, "brand", e.Brand)
+	return events.Projection{Action: systemevent.SmsConfirmed, Phone: e.Phone, Properties: props, ContactID: e.ContactID}
+}

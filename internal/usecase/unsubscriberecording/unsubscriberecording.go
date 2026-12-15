@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -229,7 +230,7 @@ func publishAttribution(ctx context.Context, pub events.Publisher, target linkta
 	if target.OutboundMessageID == 0 {
 		return nil
 	}
-	return pub.Publish(ctx, &events.MessageUnsubscribed{WorkspaceID: target.WorkspaceID, OutboundMessageID: target.OutboundMessageID, ObservedAt: at})
+	return pub.Publish(ctx, &contactevents.MessageUnsubscribed{WorkspaceID: target.WorkspaceID, OutboundMessageID: target.OutboundMessageID, ObservedAt: at})
 }
 
 // destinationOf is raw as the Destination of an opt-out on the Channel is keyed: an email address

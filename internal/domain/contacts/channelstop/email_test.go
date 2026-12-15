@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -43,12 +43,12 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 		Destination: fixtures.ContactTexterPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
-	unsubscribed := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
 	sms, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(ctx, acme, fixtures.ContactTexterID)
 	require.NoError(t, err)
 
 	assert.Equal(t, sendingsource.KindEverything, optOut.SendingSource)
-	unsubscribedContacts := lo.Map(unsubscribed, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
+	unsubscribedContacts := lo.Map(unsubscribed, func(e *contactevents.EmailUnsubscribed, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactAliceID}, unsubscribedContacts)
 	assert.Equal(t, events.UnsubscribedByImported, unsubscribed[0].Via)
 	assert.True(t, left.Equal(unsubscribed[0].ObservedAt), "the time the import states")
@@ -131,8 +131,8 @@ func TestARepeatedEmailOptOutPublishesNoSecondUnsubscribe(t *testing.T) {
 	require.NoError(t, err)
 	_, err = stops.EmailUnsubscribe(ctx, acme, stop)
 	require.NoError(t, err)
-	unsubscribed := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
 
-	emails := lo.Map(unsubscribed, func(e *sendingevents.EmailEngagement, _ int) string { return e.Email })
+	emails := lo.Map(unsubscribed, func(e *contactevents.EmailUnsubscribed, _ int) string { return e.Email })
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, emails)
 }

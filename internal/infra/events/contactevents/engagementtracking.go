@@ -1,7 +1,9 @@
-package events
+package contactevents
 
 import (
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -25,8 +27,8 @@ type EngagementTracking struct {
 
 // project is the Event row of e under action: the Destination as the row's email or phone, the
 // provenance as its property, dated when the observation occurred.
-func (e *EngagementTracking) project(action string) Projection {
-	p := Projection{
+func (e *EngagementTracking) project(action string) events.Projection {
+	p := events.Projection{
 		Action: action, ContactID: e.ContactID, OccurredAt: e.OccurredAt,
 		Properties: map[string]any{"provenance": e.Provenance},
 	}
@@ -56,28 +58,18 @@ type EngagementTrackingDenied struct {
 	EngagementTracking
 }
 
-// grantedActions and deniedActions are the actions of a Channel's Engagement tracking Events.
-var (
-	grantedActions = map[channels.Channel]string{
-		channels.Email:    systemevent.EmailEngagementTrackingGranted,
-		channels.SMS:      systemevent.SmsEngagementTrackingGranted,
-		channels.Telegram: systemevent.TelegramEngagementTrackingGranted,
-	}
-	deniedActions = map[channels.Channel]string{
-		channels.Email:    systemevent.EmailEngagementTrackingDenied,
-		channels.SMS:      systemevent.SmsEngagementTrackingDenied,
-		channels.Telegram: systemevent.TelegramEngagementTrackingDenied,
-	}
-)
-
-func (e *EngagementTrackingGranted) EventName() string          { return grantedActions[e.Channel] }
+func (e *EngagementTrackingGranted) EventName() string {
+	return systemevent.EngagementTrackingGrantedActions[e.Channel]
+}
 func (*EngagementTrackingGranted) EventVersion() int            { return 1 }
 func (e *EngagementTrackingGranted) Workspace() int64           { return e.WorkspaceID }
 func (e *EngagementTrackingGranted) ObservationTime() time.Time { return e.OccurredAt }
-func (e *EngagementTrackingGranted) Project() Projection        { return e.project(e.EventName()) }
+func (e *EngagementTrackingGranted) Project() events.Projection { return e.project(e.EventName()) }
 
-func (e *EngagementTrackingDenied) EventName() string          { return deniedActions[e.Channel] }
+func (e *EngagementTrackingDenied) EventName() string {
+	return systemevent.EngagementTrackingDeniedActions[e.Channel]
+}
 func (*EngagementTrackingDenied) EventVersion() int            { return 1 }
 func (e *EngagementTrackingDenied) Workspace() int64           { return e.WorkspaceID }
 func (e *EngagementTrackingDenied) ObservationTime() time.Time { return e.OccurredAt }
-func (e *EngagementTrackingDenied) Project() Projection        { return e.project(e.EventName()) }
+func (e *EngagementTrackingDenied) Project() events.Projection { return e.project(e.EventName()) }

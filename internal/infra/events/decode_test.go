@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -62,11 +63,11 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 
 func TestEventsReportTheirEnvelopeMetadata(t *testing.T) {
 	for _, ev := range []events.Projected{
-		&events.ContactCreated{WorkspaceID: 7},
+		&contactevents.ContactCreated{WorkspaceID: 7},
 		&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: 7},
 		&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
-		&events.MarketingConfirmed{WorkspaceID: 7},
-		&events.SmsConfirmed{WorkspaceID: 7},
+		&contactevents.MarketingConfirmed{WorkspaceID: 7},
+		&contactevents.SmsConfirmed{WorkspaceID: 7},
 		&sendingevents.SmsDelivery{Action: systemevent.SmsUndelivered, WorkspaceID: 7},
 		&events.CollectedEvent{WorkspaceID: 7, Action: "page_view"},
 	} {

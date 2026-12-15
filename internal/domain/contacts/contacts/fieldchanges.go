@@ -9,7 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 )
 
 // publishFieldChanges records contact.field_changed for each Custom field whose value differs
@@ -26,7 +26,7 @@ func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.
 		if reflect.DeepEqual(was, now) {
 			continue
 		}
-		if err := m.bus.PublishIn(ctx, s, &events.ContactFieldChanged{
+		if err := m.bus.PublishIn(ctx, s, &contactevents.ContactFieldChanged{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Key: key, Value: now,
 		}); err != nil {
 			return err

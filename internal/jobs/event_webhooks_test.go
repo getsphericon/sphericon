@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -71,7 +72,7 @@ func deliveryEndpoints(queued []jobs.DeliverWebhookArgs) []int64 {
 // workspaceId, subject, contactId and data, nothing else.
 func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	publishEvent(t, env, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail})
+	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail})
 	published := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
 	publishedNames := lo.Map(published, func(e events.Envelope, _ int) string { return e.Name })
 	require.Equal(t, []string{systemevent.ContactCreated}, publishedNames)
@@ -113,7 +114,7 @@ func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testin
 // identifies the person.
 func TestTheErasedContactsDeliveryCarriesItsSubject(t *testing.T) {
 	env := testhelper.Setup(t)
-	publishEvent(t, env, &events.ContactErased{
+	publishEvent(t, env, &contactevents.ContactErased{
 		WorkspaceID: fixtures.InitechID, SubjectID: "user-9", IdentifierKind: "contact_id", RequesterKind: "user", RequesterID: 4,
 	})
 

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -142,7 +143,7 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 	require.NoError(t, err)
 	require.NotNil(t, consent.Confirmation)
 	assert.Nil(t, consent.OptOut)
-	before := env.QueuedMessages(t, events.NameSmsOptOutRecorded)
+	before := env.QueuedMessages(t, contactevents.NameSmsOptOutRecorded)
 	assert.Empty(t, before)
 	fail = false
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
@@ -150,8 +151,8 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 	require.NoError(t, err)
 	assert.Nil(t, consent.Confirmation)
 	require.NotNil(t, consent.OptOut)
-	recorded := testhelper.Queued[*events.SmsOptOutRecorded](t, env, events.NameSmsOptOutRecorded)
-	phones := lo.Map(recorded, func(e *events.SmsOptOutRecorded, _ int) string { return e.Phone })
+	recorded := testhelper.Queued[*contactevents.SmsOptOutRecorded](t, env, contactevents.NameSmsOptOutRecorded)
+	phones := lo.Map(recorded, func(e *contactevents.SmsOptOutRecorded, _ int) string { return e.Phone })
 	assert.Equal(t, []string{number}, phones)
 }
 

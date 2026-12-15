@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -35,8 +36,8 @@ func TestATelegramLinkStopRecordsTheUnsubscribeOfEveryContactTheUserIsBoundTo(t 
 	require.NoError(t, err)
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(link.Destination)).OnlyX(t.Context())
 	assert.Equal(t, linked, lo.FromPtr(optOut.ContactID), "the opt-out holds the link's Contact, though the user was Bound as the other first")
-	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
-	byContact := lo.KeyBy(unsubscribed, func(e *events.TelegramUnsubscribed) int64 { return e.ContactID })
+	unsubscribed := testhelper.Queued[*contactevents.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
+	byContact := lo.KeyBy(unsubscribed, func(e *contactevents.TelegramUnsubscribed) int64 { return e.ContactID })
 	require.ElementsMatch(t, []int64{first, linked}, lo.Keys(byContact))
 	assert.Equal(t, int64(fixtures.BroadcastJtTelegramSentID), byContact[linked].BroadcastID, "the link's Contact's Event names its Broadcast")
 	assert.Zero(t, byContact[first].BroadcastID, "another Contact's names none")

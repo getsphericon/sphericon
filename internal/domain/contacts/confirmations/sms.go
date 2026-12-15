@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -143,7 +144,7 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ConfirmInput) e
 	if !errors.Is(err, ErrSuperseded) {
 		return err
 	}
-	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, destination), events.ConsentSuperseded{
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, destination), contactevents.ConsentSuperseded{
 		Observation: events.ObservationStart, Provenance: string(confirmation.ProvenanceImported), ObservedAt: m.occurred(in.Evidence),
 	})
 }

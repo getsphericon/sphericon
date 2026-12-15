@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -148,7 +149,7 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		return TelegramStopped{}, err
 	}
 	if change.Superseded {
-		return TelegramStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), events.ConsentSuperseded{
+		return TelegramStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), contactevents.ConsentSuperseded{
 			Observation: events.ObservationStop, Via: st.Via, IntegrationID: st.IntegrationID, DedupID: st.DedupKey, ObservedAt: st.At,
 		})
 	}
@@ -173,7 +174,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	}
 	st := d.stop
 	err := eachContact(ctx, s, d.contactIDs, func(c *ent.Contact) error {
-		e := &events.TelegramUnsubscribed{
+		e := &contactevents.TelegramUnsubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: st.Destination,
 			IntegrationID: st.IntegrationID, Via: st.Via, DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
 		}
@@ -189,7 +190,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	// Only an action on a received message attributes the stop; a provider refusing a new send
 	// reports an existing refusal, not a reaction to that new Broadcast. A link's is its caller's.
 	if st.Via == events.UnsubscribedByButton && st.OutboundMessageID != 0 {
-		return m.bus.PublishIn(ctx, s, &events.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: st.OutboundMessageID, ObservedAt: st.At})
+		return m.bus.PublishIn(ctx, s, &contactevents.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: st.OutboundMessageID, ObservedAt: st.At})
 	}
 	return nil
 }
@@ -217,7 +218,7 @@ func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *send
 		return err
 	}
 	return eachContact(ctx, s, contactIDs, func(c *ent.Contact) error {
-		return m.bus.PublishIn(ctx, s, &events.TelegramResubscribed{
+		return m.bus.PublishIn(ctx, s, &contactevents.TelegramResubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: e.Destination, IntegrationID: e.IntegrationID,
 			DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
 		})
