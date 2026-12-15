@@ -1253,7 +1253,9 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		}
 	}
 	if e.exits != nil {
-		def.exits = normalizeExits(*e.exits)
+		// Checked as the request lists them, repeats included, so that a refusal names the exit it is
+		// about by its place there; the repeats go after the checks.
+		def.exits = lo.Map(*e.exits, func(exit eventmatcher.Matcher, _ int) eventmatcher.Matcher { return normalizeMatcher(exit) })
 	}
 	def.goal = normalizeGoal(e.goal.Over(def.goal))
 	if e.trigger != nil || e.exits != nil || e.goal.Changes() {
@@ -1272,6 +1274,7 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 				return definition{}, err
 			}
 		}
+		def.exits = normalizeExits(def.exits)
 	}
 	if e.goal.Changes() && def.goal != nil {
 		if err := v.m.checkNamed(ctx, ts, *def.goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
