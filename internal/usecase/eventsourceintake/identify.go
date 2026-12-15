@@ -20,11 +20,12 @@ import (
 // server-only (ADR 0236): a Contact that exists then gains no alias key and only the attributes and
 // Custom fields it has no value of, while one it creates has everything and the Contact source
 // `event_source`. Through a server-only Event source it is proven, as the external API's upsert is:
-// it overwrites core attributes and fills alias keys, and hands over no Binding. A trait of a
-// Custom field the Workspace has not defined declares it only through a server-only Event source, as
-// the API does (ADR 0258); otherwise it is dropped, as on the tracker. The address passes the mail-domain check of the Contact
-// intake (ADR 0117) as the batch upsert does, except that an address at a domain without mail is
-// dropped and the Contact written without it: a platform drops a 4xx for good.
+// it overwrites core attributes, replaces the email and phone of the Contact its userId finds (ADR
+// 0265) and hands over no Binding. A trait of a Custom field the Workspace has not defined declares
+// it only through a server-only Event source, as the API does (ADR 0258); otherwise it is dropped,
+// as on the tracker. The address passes the mail-domain check of the Contact intake (ADR 0117) as
+// the batch upsert does, except that an address at a domain without mail is dropped and the Contact
+// written without it: a platform drops a 4xx for good.
 //
 // A message with both a userId and an anonymousId also binds the Event source's Visitor of that id
 // to the Contact and stitches its anonymous Events onto it, in the transaction of the upsert: a
@@ -43,6 +44,9 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		Traits:     m.Traits,
 		Claimed:    !proven,
 		ServerOnly: in.ServerOnly,
+		// A proven Identify is the customer's server vouching for its keys: a new address replaces the
+		// Contact's, and one another Contact holds is left out with no warning to give (ADR 0265).
+		VouchedKeys: proven,
 	})
 	if err != nil {
 		return Result{}, err

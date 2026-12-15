@@ -103,3 +103,6 @@ which would need a stored ceiling. The reference model of the buckets' test is
   combined rate can exceed the provider's limit. Accepted: Workspaces are isolated by design.
 - Throttling the provider is not the same as warming a sending identity: the core guarantees we stay under a
   ceiling, not that the ceiling is the right one for a cold domain.
+- A warm-up ramp, when built, changes volume only: it never simulates opens, clicks or replies to
+  build engagement (M3AAWG Sender Best Common Practices; the Spamhaus ESP guidelines treat such a
+  service as a listing risk).

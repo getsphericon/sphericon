@@ -32,6 +32,7 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.EmailUnsubscribed, func() events.DomainEvent { return &EmailUnsubscribed{} })
 	r.Register(systemevent.EmailResubscribed, func() events.DomainEvent { return &EmailResubscribed{} })
 	r.Register(systemevent.ContactConsentSuperseded, func() events.DomainEvent { return &ConsentSuperseded{} })
+	r.Register(systemevent.ContactOptOutsCarried, func() events.DomainEvent { return &OptOutsCarried{} })
 	r.Register(systemevent.EmailEngagementTrackingGranted, func() events.DomainEvent { return &EngagementTrackingGranted{} })
 	r.Register(systemevent.EmailEngagementTrackingDenied, func() events.DomainEvent { return &EngagementTrackingDenied{} })
 	r.Register(systemevent.SmsEngagementTrackingGranted, func() events.DomainEvent { return &EngagementTrackingGranted{} })

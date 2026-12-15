@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [1609]
+build: [1609, 2802]
 ---
 
 # Workspace Skills, and inline intents on a model the Instance configures

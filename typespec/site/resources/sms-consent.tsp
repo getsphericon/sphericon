@@ -23,7 +23,7 @@ model SmsConfirmation {
 
 /** The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped */
 model SmsOptOut {
-  /** How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link), a send Twilio refused because the number had texted STOP to the sender there (refused_send), recorded by hand (manual), or brought by an import (imported) */
+  /** How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link), a send Twilio refused because the number had texted STOP to the sender there (refused_send), recorded by hand (manual), brought by an import (imported), or carried over when the Contact's phone changed (address_change) */
   via: OptOutVia;
 
   /** When the phone opted out */

@@ -22,3 +22,4 @@ func (*EmailUnsubscribed) OnErasure() events.Erasure         { return events.Era
 func (*ConsentSuperseded) OnErasure() events.Erasure         { return events.ErasureKept }
 func (*EmailResubscribed) OnErasure() events.Erasure         { return events.ErasureDeleted }
 func (*TelegramResubscribed) OnErasure() events.Erasure      { return events.ErasureDeleted }
+func (*OptOutsCarried) OnErasure() events.Erasure            { return events.ErasureDeleted }

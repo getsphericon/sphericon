@@ -43,7 +43,7 @@ var Kinds = map[string]Kind{
 // keys.
 var OwnerKeys = []tablecolumn.OwnerKey{
 {{- range $k := ownerKeys }}
-	{Table: "{{ $k.Table }}", Field: "{{ $k.Field }}", Owner: "{{ $k.Owner }}", Child: "{{ $k.Child }}", ChildOwner: "{{ $k.ChildOwner }}"},
+	{Table: "{{ $k.Table }}", Field: "{{ $k.Field }}", Owner: "{{ $k.Owner }}", Child: "{{ $k.Child }}", ChildOwner: "{{ $k.ChildOwner }}"{{ if $k.OnUpdateCascade }}, OnUpdateCascade: true{{ end }}},
 {{- end }}
 }
 {{ end }}

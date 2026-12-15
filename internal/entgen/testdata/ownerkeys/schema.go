@@ -72,6 +72,6 @@ func (Item) Edges() []ent.Edge {
 		edge.From("part", Part.Type).Ref("items").Field("part_id").Required().Unique().
 			Annotations(schema.OwnerKey{Field: "group_id"}),
 		edge.From("spare_part", Part.Type).Ref("spare_items").Field("spare_part_id").Unique().
-			Annotations(schema.OwnerKey{Field: "group_id"}),
+			Annotations(schema.OwnerKey{Field: "group_id", OnUpdateCascade: true}),
 	}
 }

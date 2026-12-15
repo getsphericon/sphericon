@@ -10,7 +10,8 @@ import java.util.Objects;
 public enum ContactBatchWarning implements ValuedEnum {
     Disposable_email("disposable_email"),
     Role_email("role_email"),
-    Consent_time_in_future("consent_time_in_future");
+    Consent_time_in_future("consent_time_in_future"),
+    Keys_name_two_contacts("keys_name_two_contacts");
     public final String value;
     ContactBatchWarning(final String value) {
         this.value = value;
@@ -24,6 +25,7 @@ public enum ContactBatchWarning implements ValuedEnum {
             case "disposable_email": return Disposable_email;
             case "role_email": return Role_email;
             case "consent_time_in_future": return Consent_time_in_future;
+            case "keys_name_two_contacts": return Keys_name_two_contacts;
             default: return null;
         }
     }

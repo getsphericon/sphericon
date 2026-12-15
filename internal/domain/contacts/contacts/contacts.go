@@ -20,6 +20,7 @@ package contacts
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -41,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -52,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // Alias key fields, as the conflict of each names it.
@@ -179,6 +182,15 @@ type UpsertInput struct {
 	// a Contact it creates gets everything; a Contact that exists gains no alias key and only the
 	// attributes and Custom fields it has no value of, never a replaced or cleared one.
 	Claimed bool
+
+	// VouchedKeys marks a write the customer's server vouches for: an Identify through a
+	// server-only Event source, a proven Identify and the external API's batch upsert (ADR 0265).
+	// When the Contact the write finds holds the same SubjectID the write sends, the write's
+	// Email and Phone replace the Contact's instead of only filling a key it lacks. A new key
+	// another Contact holds is left out and the Result carries WarningKeysNameTwoContacts. A nil
+	// key clears nothing, and the SubjectID is never replaced. Off, as for a claim, a form
+	// submit, a CSV import and every other caller, an alias key fills only.
+	VouchedKeys bool
 }
 
 // Result is the outcome of an Upsert.
@@ -196,7 +208,13 @@ type Result struct {
 	// Kept is true when a Contact intake row that only adds new Contacts found the Contact it names
 	// and left it as it was but for the refusals the row carries (ImportInput.OnlyAddNew).
 	Kept bool
+	// leftOut says which of the write's email and phone it left out because another Contact holds
+	// it (ADR 0265): the row's consent for it is not recorded, since the Contact does not hold it.
+	leftOut keysLeftOut
 }
+
+// keysLeftOut says which alias keys of a vouched write were left out as another Contact's.
+type keysLeftOut struct{ email, phone bool }
 
 // Module is the contacts module.
 type Module struct {
@@ -209,7 +227,9 @@ type Module struct {
 	confirmations *confirmations.Module
 	// tracking records the Engagement tracking consent an intake row carries.
 	tracking *engagementtracking.Module
-	mail     addresscheck.Resolver
+	// optOuts carries the Unsubscribes of a destination to the one that replaces it (ADR 0265).
+	optOuts *unsubscribes.Module
+	mail    addresscheck.Resolver
 	// now is the Instance clock a date a Contact holds is written by (keepDates).
 	now func() time.Time
 }
@@ -217,12 +237,13 @@ type Module struct {
 // New builds the module. The bus opens the transaction of a change and publishes its System events
 // in the transaction its scope is bound to; catalogue is the Tags a Contact is given from; confs
 // records the SMS consent an intake row carries, over the same bus, dated by its clock: when it
-// reached the Workspace (ADR 0154); tracking records its Engagement tracking consent; mail is the
+// reached the Workspace (ADR 0154); tracking records its Engagement tracking consent; optOuts
+// carries a destination's Unsubscribes to the one that replaces it (ADR 0265); mail is the
 // DNS the Contact intake reads an address's domain from (ADR 0117), nil when there is none, so
 // every domain is Unknown and the intake refuses no address for its domain; now is the Instance
 // clock the dates a Contact holds are written by.
-func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, tracking *engagementtracking.Module, mail addresscheck.Resolver, now func() time.Time) *Module {
-	return &Module{bus: bus, tags: catalogue, locks: contactlock.New(), states: eligibility.New(), confirmations: confs, tracking: tracking, mail: mail, now: now}
+func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, tracking *engagementtracking.Module, optOuts *unsubscribes.Module, mail addresscheck.Resolver, now func() time.Time) *Module {
+	return &Module{bus: bus, tags: catalogue, locks: contactlock.New(), states: eligibility.New(), confirmations: confs, tracking: tracking, optOuts: optOuts, mail: mail, now: now}
 }
 
 // Create makes a Contact from the given door (its Contact source, kept for good), gives it its
@@ -488,11 +509,15 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 		return Result{Contact: existing, Phone: in.Phone, Kept: true}, nil
 	}
 	if existing != nil {
-		c, err := m.enrich(ctx, s, src, existing.ID, in, typed, ch)
+		c, left, err := m.enrich(ctx, s, src, existing.ID, in, typed, ch)
 		if err != nil {
 			return Result{}, err
 		}
-		return Result{Contact: c, Phone: in.Phone}, nil
+		res := Result{Contact: c, Phone: in.Phone, leftOut: left}
+		if left.email || left.phone {
+			res.Warnings = []Warning{WarningKeysNameTwoContacts}
+		}
+		return res, nil
 	}
 
 	q := s.Contact().Create().
@@ -533,12 +558,60 @@ func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contact.Sour
 		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakemetrics.Origin(origin))
 	} else {
 		fieldsBefore = before.CustomFields
+		if err := m.followDestinations(ctx, s, before, c); err != nil {
+			return nil, err
+		}
 		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, intakemetrics.Origin(origin))
 	}
 	if !record {
 		return c, nil
 	}
 	return c, m.publishFieldChanges(ctx, s, c, fieldsBefore)
+}
+
+// followDestinations carries the Unsubscribes of the email and the phone that after replaced to the
+// ones it holds now, in the transaction of the write (ADR 0265), and records what it carried, one
+// contact.opt_outs_carried per Channel. A key filled or cleared, or kept, carries nothing: there is
+// no old destination to follow or no new one to carry to.
+func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {
+	email := func(a *emailaddress.Address) *string {
+		if a == nil {
+			return nil
+		}
+		return new(a.String())
+	}
+	for _, key := range []struct {
+		channel  channels.Channel
+		from, to *string
+	}{
+		{channels.Email, email(before.Email), email(after.Email)},
+		{channels.SMS, before.Phone, after.Phone},
+	} {
+		if key.from == nil || key.to == nil || *key.from == *key.to {
+			continue
+		}
+		carried, err := m.optOuts.Follow(ctx, s, unsubscribes.FollowInput{
+			Channel: key.channel, From: *key.from, To: *key.to, ContactID: after.ID, At: m.now(),
+		})
+		if err != nil {
+			return fmt.Errorf("carry the %s's unsubscribes: %w", key.channel, err)
+		}
+		if len(carried) == 0 {
+			continue
+		}
+		// It is not an unsubscribe: the person stopped nothing today (ADR 0265).
+		sources := lo.Map(carried, func(src sendingsource.Source, _ int) contactevents.CarriedSource {
+			automationID, _ := src.AutomationID()
+			return contactevents.CarriedSource{Kind: src.Kind(), AutomationID: automationID}
+		})
+		carriedEvent := (&contactevents.OptOutsCarried{
+			WorkspaceID: s.WorkspaceID(), ContactID: after.ID, Sources: sources, Via: contactevents.CarriedByAddressChange, ObservedAt: m.now(),
+		}).On(key.channel, *key.to)
+		if err := m.bus.PublishIn(ctx, s, carriedEvent); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // withGuesses is the Core with the browser's guesses taking a time zone or locale the Core leaves
@@ -585,30 +658,66 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 // Contact merge, and record, one after the other. An enrichment that changes nothing writes
 // nothing: the Contact keeps its revision and updated_at, so an editor open on it can still save
 // (ADR 0119), and a tracker that identifies on every page view does not rewrite the row.
-func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contact.Source, id int64, in UpsertInput, typed map[string]any, ch changes) (*ent.Contact, error) {
+//
+// A write that replaces the Contact's email or phone (UpsertInput.replaces) saves under the
+// constraints' refusals, and when the new key is another Contact's it saves again without it and
+// reports it was left out (ADR 0265). Filling a key the Contact lacks is not replacing: a taken
+// one there still fails.
+func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contact.Source, id int64, in UpsertInput, typed map[string]any, ch changes) (_ *ent.Contact, left keysLeftOut, _ error) {
 	locked, err := m.locks.Lock(ctx, s, id)
 	if err != nil {
-		return nil, err
+		return nil, left, err
 	}
 	existing := locked.Contact()
 	if in.Claimed {
 		in, typed = in.claimedOver(existing), fillOnlyFields(typed, existing.CustomFields)
 	}
-	core := in.withGuesses(existing.TimeZone, existing.Locale)
-	if !enriches(existing, in, core, typed) {
-		return existing, nil
+	for {
+		core := in.withGuesses(existing.TimeZone, existing.Locale)
+		if !enriches(existing, in, core, typed) {
+			return existing, left, nil
+		}
+		q := s.Contact().UpdateOneID(existing.ID)
+		fillMissing(existing.SubjectID, in.SubjectID, q.SetNillableSubjectID)
+		if existing.Email == nil || in.replaces(existing) {
+			q.SetNillableEmail(emailOf(in.Email))
+		}
+		if existing.Phone == nil || in.replaces(existing) {
+			q.SetNillablePhone(in.Phone)
+		}
+		applyCore(q, core)
+		if len(typed) > 0 {
+			q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
+		}
+		c, err := m.written(ctx, s, src, existing, q.Save, ch == recordChanges)
+		replacesEmail, replacesPhone := in.replacedKeys(existing)
+		switch {
+		case errors.Is(err, ErrEmailTaken) && replacesEmail:
+			in.Email, left.email = nil, true
+		case errors.Is(err, ErrPhoneTaken) && replacesPhone:
+			in.Phone, left.phone = nil, true
+		default:
+			return c, left, err
+		}
 	}
-	q := s.Contact().UpdateOneID(existing.ID)
-	fillMissing(existing.SubjectID, in.SubjectID, q.SetNillableSubjectID)
-	if existing.Email == nil {
-		q.SetNillableEmail(emailOf(in.Email))
+}
+
+// replaces reports whether the write replaces the email and phone of existing instead of filling
+// them: it is vouched for and existing holds the SubjectID it sends (ADR 0265).
+func (in UpsertInput) replaces(existing *ent.Contact) bool {
+	return in.VouchedKeys && in.SubjectID != nil && existing.SubjectID != nil && *in.SubjectID == *existing.SubjectID
+}
+
+// replacedKeys reports which of the email and the phone the write replaces with another value: it
+// replaces (replaces) a key existing holds.
+func (in UpsertInput) replacedKeys(existing *ent.Contact) (email, phone bool) {
+	if !in.replaces(existing) {
+		return false, false
 	}
-	fillMissing(existing.Phone, in.Phone, q.SetNillablePhone)
-	applyCore(q, core)
-	if len(typed) > 0 {
-		q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
-	}
-	return m.written(ctx, s, src, existing, q.Save, ch == recordChanges)
+	address := emailOf(in.Email)
+	email = address != nil && existing.Email != nil && address.String() != existing.Email.String()
+	phone = in.Phone != nil && existing.Phone != nil && *in.Phone != *existing.Phone
+	return email, phone
 }
 
 // claimedOver is a claimed assertion as it may touch existing (ADR 0171): no alias key, since one
@@ -649,6 +758,9 @@ func fillOnlyFields(typed, stored map[string]any) map[string]any {
 func enriches(existing *ent.Contact, in UpsertInput, core Core, typed map[string]any) bool {
 	fills := func(have, given *string) bool { return have == nil && given != nil }
 	if fills(existing.SubjectID, in.SubjectID) || (existing.Email == nil && in.Email != nil) || fills(existing.Phone, in.Phone) {
+		return true
+	}
+	if email, phone := in.replacedKeys(existing); email || phone {
 		return true
 	}
 	same := func(a, b string) bool { return a == b }

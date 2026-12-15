@@ -4,6 +4,13 @@ status: accepted
 
 # The overview leads with what needs attention
 
+> **Amended by [[0267-a-rejection-of-the-sender-is-its-own-bounce-and-suppresses-no-one]]:**
+> a Mailbox provider that rejects a Sending domain's mail is a degraded item.
+
+> **Amended by [[0164-the-assistant-recommends-from-detected-signals-and-never-sends]]:** a live
+> Automation whose Event Trigger went quiet is a degraded item, listed under its Quiet Event source's
+> item when that source is the cause.
+
 > **Amended by [ADR 0227](0227-the-setup-checklist-covers-basic-workspace-setup.md):**
 > the Setup checklist covers basic Workspace setup.
 

@@ -18,6 +18,12 @@ terms: [Content check, Feedback-ID]
 > **Extended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
 > a Broadcast's content is its Variants, and the Content checks run on each Variant.
 
+> **Facts refreshed December 2026:** Google states "Starting November 2025, Gmail is ramping up its
+> enforcement on non-compliant traffic" and that non-compliant messages "might be rejected or delivered
+> to recipients' spam folders" ([Google](https://support.google.com/a/answer/14229414)); the rest of
+> the refresh is in ADR 0012. Yahoo's best practices set no volume threshold, and Microsoft's post is
+> not settled on Junk against rejection, so this ADR states neither provider's enforcement.
+
 A Workspace sees its deliverability through its own figures: the Complaint rate and the bounce rate
 per Sending domain (ADR 0011), computed from the `email.complained`, `email.bounced` and
 `email.delivered` Events its Integrations' Ingest hooks bring back. Three views it lacks are common

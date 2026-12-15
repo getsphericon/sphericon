@@ -107,6 +107,17 @@ func (e *ConsentSuperseded) WebhookSample(s events.Sample) events.DomainEvent {
 	return e
 }
 
+// WebhookSample is the sample of contact.opt_outs_carried: a Broadcasts and an Automation opt-out
+// carried to a new address.
+func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
+	*e = OptOutsCarried{
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Channel: string(channels.Email), Email: events.SampleEmail,
+		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: sampleAutomation}},
+		Via:     CarriedByAddressChange, ObservedAt: s.At,
+	}
+	return e
+}
+
 func (e *EngagementTrackingGranted) WebhookSample(s events.Sample) events.DomainEvent {
 	e.EngagementTracking = sampleTracking(s, systemevent.EngagementTrackingGrantedActions)
 	return e

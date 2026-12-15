@@ -97,9 +97,9 @@ var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity t
 // and binds the Visitor and stitches its earlier anonymous Events onto the Contact only while the
 // Visitor is anonymous or already that Contact's.
 //
-// With one it is proven: the keys are the token's, it fills the Contact's alias keys and writes its
-// attributes, moves the Visitor to it, stitches its Events and hands the Contact the Visitor's
-// Bindings on every Channel (ADR 0179).
+// With one it is proven: the keys are the token's, it replaces the email and phone of the Contact
+// its subject finds (ADR 0265) and writes its attributes, moves the Visitor to it, stitches its
+// Events and hands the Contact the Visitor's Bindings on every Channel (ADR 0179).
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
 func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
 	// The tracker's entry (ADR 0260): the call is counted as read, then stored or refused.
@@ -141,6 +141,8 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 			GuessedTimeZone: input.TimeZone,
 			GuessedLocale:   input.Locale,
 			Claimed:         !proven,
+			// The token's keys are the customer's server vouching for them (ADR 0265).
+			VouchedKeys: proven,
 		})
 		if err != nil {
 			return err

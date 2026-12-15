@@ -21711,6 +21711,8 @@ func (s *ContactBatchWarning) Decode(d *jx.Decoder) error {
 		*s = ContactBatchWarningRoleEmail
 	case ContactBatchWarningConsentTimeInFuture:
 		*s = ContactBatchWarningConsentTimeInFuture
+	case ContactBatchWarningKeysNameTwoContacts:
+		*s = ContactBatchWarningKeysNameTwoContacts
 	default:
 		*s = ContactBatchWarning(v)
 	}
@@ -58461,6 +58463,8 @@ func (s *OptOutVia) Decode(d *jx.Decoder) error {
 		*s = OptOutViaManual
 	case OptOutViaImported:
 		*s = OptOutViaImported
+	case OptOutViaAddressChange:
+		*s = OptOutViaAddressChange
 	default:
 		*s = OptOutVia(v)
 	}

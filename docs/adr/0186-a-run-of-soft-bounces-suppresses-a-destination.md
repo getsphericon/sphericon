@@ -10,6 +10,10 @@ build: [1746, 1747, 1748]
 > bounce with no code does not (a provider's block of the sender suppressed every recipient); only
 > Presets that report deliveries; the run restarts after a lift.
 
+> **Amended by [[0267-a-rejection-of-the-sender-is-its-own-bounce-and-suppresses-no-one]]:**
+> a bounce whose code is the sender's or the message's is a Sender rejection, not a soft bounce;
+> `4.2.3`, `4.1.7` and `4.1.8` are such codes and leave the run.
+
 > Amends [[0011-deliverability-rate-metrics]] (a soft bounce is still no reputation signal, but a run
 > of them is a Suppression) and [[0001-send-eligibility-model]] (a reason of Suppression).
 

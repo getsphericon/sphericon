@@ -243,9 +243,8 @@ func (RuleFiring) Indexes() []ent.Index {
 		// composite foreign key.
 		index.Fields("workspace_id", "rule_id", "source_id").
 			Unique(),
-		// The contact foreign key's index: deleting a Contact finds its Firings by it.
-		index.Fields("workspace_id", "contact_id").
-			StorageKey("rule_firings_workspace_id_contact_id"),
+		// The contact foreign key's index is the unique key the Enrollment's Firing key needs
+		// (workspace_id, contact_id, id), which the generator writes beside the Workspace key (ADR 0250).
 		// The version foreign key's index.
 		index.Fields("workspace_id", "version_id"),
 		// The version's owner key's index (ADR 0250): deleting a version finds its Firings by it.

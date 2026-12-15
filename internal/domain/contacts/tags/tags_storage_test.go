@@ -33,7 +33,7 @@ func closedClient(t *testing.T) (*ent.Client, *events.Bus) {
 func TestStorageFailuresSurfaceAsErrors(t *testing.T) {
 	client, bus := closedClient(t)
 	m := tags.New()
-	c := contacts.New(bus, m, confirmations.New(bus, unsubscribes.New(), time.Now), engagementtracking.New(bus, time.Now), nil, time.Now)
+	c := contacts.New(bus, m, confirmations.New(bus, unsubscribes.New(), time.Now), engagementtracking.New(bus, time.Now), unsubscribes.New(), nil, time.Now)
 	ctx := t.Context()
 	wsID := client.Scoped(fixtures.AcmeID)
 

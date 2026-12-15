@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -373,4 +374,45 @@ type Lift struct {
 func (m *Module) LiftTelegram(ctx context.Context, s *ent.Scoped, destination string, at consentstamps.Occurrence) (Lift, error) {
 	admitted, n, err := m.liftEverything(ctx, s, channels.Telegram, destination, at)
 	return Lift{Admitted: admitted, Lifted: n > 0}, err
+}
+
+// FollowInput names the Unsubscribes Follow carries: those the Contact's old destination From holds
+// on Channel, recorded for its new one To, at At.
+type FollowInput struct {
+	Channel   channels.Channel
+	From, To  string
+	ContactID int64
+	At        time.Time
+}
+
+// Follow records every Unsubscribe that the old destination holds for the new one, with the same
+// Sending source and the way "followed an address change" (ADR 0265): the person's opt-out is
+// theirs, not the mailbox's. The old destination keeps its rows, and a source the new destination
+// holds an Unsubscribe of already keeps that one. A Confirmation and a Suppression are not touched.
+// It returns the Sending sources of the Unsubscribes it wrote, which the caller records as carried.
+func (m *Module) Follow(ctx context.Context, s *ent.Scoped, in FollowInput) ([]sendingsource.Source, error) {
+	rows, err := s.Unsubscribe().Query().
+		Where(unsubscribe.ChannelEQ(in.Channel), unsubscribe.DestinationIn(destkey.Keys(in.Channel, in.From)...)).
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list the old destination's opt-outs: %w", err)
+	}
+	var carried []sendingsource.Source
+	for _, row := range rows {
+		src, err := SourceOf(row)
+		if err != nil {
+			return nil, fmt.Errorf("read the sending source of opt-out %d: %w", row.ID, err)
+		}
+		change, err := m.Add(ctx, s, OptOut{
+			Channel: in.Channel, Destination: in.To, Source: src, ContactID: in.ContactID,
+			Via: unsubscribe.ViaAddressChange, At: consentstamps.At(in.At),
+		})
+		if err != nil {
+			return nil, err
+		}
+		if change.ID != 0 {
+			carried = append(carried, src)
+		}
+	}
+	return carried, nil
 }

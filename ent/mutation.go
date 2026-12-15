@@ -19358,23 +19358,6 @@ func (m *OAuthRefreshTokenMutation) OldUsedAt(ctx context.Context) (v *time.Time
 	return oldValue.UsedAt, nil
 }
 
-// OldClientID returns the old "client_id" field's value of the OAuthRefreshToken entity.
-// If the OAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthRefreshTokenMutation) OldClientID(ctx context.Context) (v int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldClientID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldClientID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldClientID: %w", err)
-	}
-	return oldValue.ClientID, nil
-}
-
 // OldAPITokenID returns the old "api_token_id" field's value of the OAuthRefreshToken entity.
 // If the OAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -19407,8 +19390,6 @@ func (m *OAuthRefreshTokenMutation) OldField(ctx context.Context, name string) (
 		return m.OldExpiresAt(ctx)
 	case oauthrefreshtoken.FieldUsedAt:
 		return m.OldUsedAt(ctx)
-	case oauthrefreshtoken.FieldClientID:
-		return m.OldClientID(ctx)
 	case oauthrefreshtoken.FieldAPITokenID:
 		return m.OldAPITokenID(ctx)
 	}

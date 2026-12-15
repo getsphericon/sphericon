@@ -325,7 +325,7 @@
 - id: 938211 # fixture: RuleFiringOrScenariosDone
   rule_id: 938210
   version_id: 938210
-  contact_id: 938210
+  contact_id: 938211
   action: rule_click
   source_id: 'fixture:orscenarios-firing-done'
   results: '[{"type":"apply_tag","status":"succeeded"}]'

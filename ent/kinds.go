@@ -140,6 +140,7 @@ var Kinds = map[string]Kind{
 // keys.
 var OwnerKeys = []tablecolumn.OwnerKey{
 	{Table: "automation_runs", Field: "version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},
+	{Table: "automation_runs", Field: "firing_id", Owner: "contact_id", Child: "rule_firings", ChildOwner: "contact_id", OnUpdateCascade: true},
 	{Table: "outbound_messages", Field: "broadcast_recipient_id", Owner: "broadcast_id", Child: "broadcast_recipients", ChildOwner: "broadcast_id"},
 	{Table: "outbound_messages", Field: "automation_run_id", Owner: "automation_id", Child: "automation_runs", ChildOwner: "automation_id"},
 	{Table: "rule_firings", Field: "version_id", Owner: "rule_id", Child: "rule_versions", ChildOwner: "rule_id"},

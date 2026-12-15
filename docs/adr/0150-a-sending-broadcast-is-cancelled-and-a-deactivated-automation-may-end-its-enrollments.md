@@ -5,6 +5,9 @@ build: [1435, 1436]
 
 # A sending Broadcast is cancelled, and a deactivated Automation may end its Enrollments
 
+> **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** the need behind Pause and Resume is met by a new Broadcast to
+> a Segment, not by a Retry.
+
 > **Amended by [[0212-deactivating-an-automation-ends-its-enrollments]]:**
 > Deactivate takes no choice and always ends the Enrollments in flight; `finish` is not offered.
 

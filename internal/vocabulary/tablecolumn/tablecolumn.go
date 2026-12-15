@@ -18,4 +18,6 @@ const (
 // (ADR 0250).
 type OwnerKey struct {
 	Table, Field, Owner, Child, ChildOwner string
+	// OnUpdateCascade is the annotation's OwnerKey.OnUpdateCascade.
+	OnUpdateCascade bool
 }

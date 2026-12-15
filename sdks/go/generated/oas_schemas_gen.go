@@ -13794,6 +13794,7 @@ const (
 	ContactBatchWarningDisposableEmail     ContactBatchWarning = "disposable_email"
 	ContactBatchWarningRoleEmail           ContactBatchWarning = "role_email"
 	ContactBatchWarningConsentTimeInFuture ContactBatchWarning = "consent_time_in_future"
+	ContactBatchWarningKeysNameTwoContacts ContactBatchWarning = "keys_name_two_contacts"
 )
 
 // AllValues returns all ContactBatchWarning values.
@@ -13802,6 +13803,7 @@ func (ContactBatchWarning) AllValues() []ContactBatchWarning {
 		ContactBatchWarningDisposableEmail,
 		ContactBatchWarningRoleEmail,
 		ContactBatchWarningConsentTimeInFuture,
+		ContactBatchWarningKeysNameTwoContacts,
 	}
 }
 
@@ -13813,6 +13815,8 @@ func (s ContactBatchWarning) MarshalText() ([]byte, error) {
 	case ContactBatchWarningRoleEmail:
 		return []byte(s), nil
 	case ContactBatchWarningConsentTimeInFuture:
+		return []byte(s), nil
+	case ContactBatchWarningKeysNameTwoContacts:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -13830,6 +13834,9 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactBatchWarningConsentTimeInFuture:
 		*s = ContactBatchWarningConsentTimeInFuture
+		return nil
+	case ContactBatchWarningKeysNameTwoContacts:
+		*s = ContactBatchWarningKeysNameTwoContacts
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -39239,19 +39246,21 @@ func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
 // mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked
 // bot (block), a send the provider refused because the person had stopped at the provider
 // (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
-// Workspace by another route (manual), or one brought by an import from another platform (imported).
+// Workspace by another route (manual), or one brought by an import from another platform (imported),
+// or one carried from the Contact's previous email or phone when it changed (address_change).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
 const (
-	OptOutViaKeyword     OptOutVia = "keyword"
-	OptOutViaButton      OptOutVia = "button"
-	OptOutViaBlock       OptOutVia = "block"
-	OptOutViaLink        OptOutVia = "link"
-	OptOutViaOneClick    OptOutVia = "one_click"
-	OptOutViaRefusedSend OptOutVia = "refused_send"
-	OptOutViaManual      OptOutVia = "manual"
-	OptOutViaImported    OptOutVia = "imported"
+	OptOutViaKeyword       OptOutVia = "keyword"
+	OptOutViaButton        OptOutVia = "button"
+	OptOutViaBlock         OptOutVia = "block"
+	OptOutViaLink          OptOutVia = "link"
+	OptOutViaOneClick      OptOutVia = "one_click"
+	OptOutViaRefusedSend   OptOutVia = "refused_send"
+	OptOutViaManual        OptOutVia = "manual"
+	OptOutViaImported      OptOutVia = "imported"
+	OptOutViaAddressChange OptOutVia = "address_change"
 )
 
 // AllValues returns all OptOutVia values.
@@ -39265,6 +39274,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaRefusedSend,
 		OptOutViaManual,
 		OptOutViaImported,
+		OptOutViaAddressChange,
 	}
 }
 
@@ -39286,6 +39296,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaManual:
 		return []byte(s), nil
 	case OptOutViaImported:
+		return []byte(s), nil
+	case OptOutViaAddressChange:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -39318,6 +39330,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaImported:
 		*s = OptOutViaImported
+		return nil
+	case OptOutViaAddressChange:
+		*s = OptOutViaAddressChange
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -60922,8 +60937,11 @@ func (s *UpdateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
 }
 
-// One contact to upsert, matched by its alias keys (subject id, email, phone). An alias key fills only
-// a contact that has none; every other attribute given replaces the contact's, and null clears it.
+// One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills only
+// a contact that has none. `email` and `phone` fill a contact that has none, and replace those of a
+// contact found by its `subjectId`: a new address or phone another contact holds is left out, the rest
+// of the item is written and the item carries the `keys_name_two_contacts` warning. A null `email` or
+// `phone` clears nothing. Every other attribute given replaces the contact's, and null clears it.
 // Ref: #/components/schemas/UpsertContactInput
 type UpsertContactInput struct {
 	// The customer's own user id — an alias key.

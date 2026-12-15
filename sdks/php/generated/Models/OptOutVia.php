@@ -13,4 +13,5 @@ class OptOutVia extends Enum {
     public const REFUSED_SEND = "refused_send";
     public const MANUAL = "manual";
     public const IMPORTED = "imported";
+    public const ADDRESS_CHANGE = "address_change";
 }

@@ -80,11 +80,6 @@ func UsedAt(v time.Time) predicate.OAuthRefreshToken {
 	return predicate.OAuthRefreshToken(sql.FieldEQ(FieldUsedAt, v))
 }
 
-// ClientID applies equality check predicate on the "client_id" field. It's identical to ClientIDEQ.
-func ClientID(v int64) predicate.OAuthRefreshToken {
-	return predicate.OAuthRefreshToken(sql.FieldEQ(FieldClientID, v))
-}
-
 // APITokenID applies equality check predicate on the "api_token_id" field. It's identical to APITokenIDEQ.
 func APITokenID(v int64) predicate.OAuthRefreshToken {
 	return predicate.OAuthRefreshToken(sql.FieldEQ(FieldAPITokenID, v))
@@ -325,26 +320,6 @@ func UsedAtNotNil() predicate.OAuthRefreshToken {
 	return predicate.OAuthRefreshToken(sql.FieldNotNull(FieldUsedAt))
 }
 
-// ClientIDEQ applies the EQ predicate on the "client_id" field.
-func ClientIDEQ(v int64) predicate.OAuthRefreshToken {
-	return predicate.OAuthRefreshToken(sql.FieldEQ(FieldClientID, v))
-}
-
-// ClientIDNEQ applies the NEQ predicate on the "client_id" field.
-func ClientIDNEQ(v int64) predicate.OAuthRefreshToken {
-	return predicate.OAuthRefreshToken(sql.FieldNEQ(FieldClientID, v))
-}
-
-// ClientIDIn applies the In predicate on the "client_id" field.
-func ClientIDIn(vs ...int64) predicate.OAuthRefreshToken {
-	return predicate.OAuthRefreshToken(sql.FieldIn(FieldClientID, vs...))
-}
-
-// ClientIDNotIn applies the NotIn predicate on the "client_id" field.
-func ClientIDNotIn(vs ...int64) predicate.OAuthRefreshToken {
-	return predicate.OAuthRefreshToken(sql.FieldNotIn(FieldClientID, vs...))
-}
-
 // APITokenIDEQ applies the EQ predicate on the "api_token_id" field.
 func APITokenIDEQ(v int64) predicate.OAuthRefreshToken {
 	return predicate.OAuthRefreshToken(sql.FieldEQ(FieldAPITokenID, v))
@@ -363,29 +338,6 @@ func APITokenIDIn(vs ...int64) predicate.OAuthRefreshToken {
 // APITokenIDNotIn applies the NotIn predicate on the "api_token_id" field.
 func APITokenIDNotIn(vs ...int64) predicate.OAuthRefreshToken {
 	return predicate.OAuthRefreshToken(sql.FieldNotIn(FieldAPITokenID, vs...))
-}
-
-// HasClient applies the HasEdge predicate on the "client" edge.
-func HasClient() predicate.OAuthRefreshToken {
-	return predicate.OAuthRefreshToken(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, ClientTable, ClientColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasClientWith applies the HasEdge predicate on the "client" edge with a given conditions (other predicates).
-func HasClientWith(preds ...predicate.OAuthClient) predicate.OAuthRefreshToken {
-	return predicate.OAuthRefreshToken(func(s *sql.Selector) {
-		step := newClientStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
 }
 
 // HasAPIToken applies the HasEdge predicate on the "api_token" edge.
