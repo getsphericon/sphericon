@@ -44,7 +44,10 @@ test('connects Segment and shows its URL and Key once', async () => {
   await expect
     .element(screen.getByRole('link', { name: 'How to set up the webhook in Segment' }))
     .toHaveAttribute('href', docsLink('integration-segment'))
+  await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Connect Segment' }).click()
+
+  await expect.element(screen.getByText('Connected', { exact: true })).toBeInTheDocument()
 
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -105,6 +108,7 @@ test('disconnecting asks first, revokes the Key and keeps the Event source and i
 
   await expect.element(screen.getByRole('button', { name: 'Connect Segment' })).toBeInTheDocument()
   expect(revoked).toBe(true)
+  await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText(/^Key starting/)).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))

@@ -1,4 +1,4 @@
-import { Anchor, Box, Button, Group, Paper, Stack, Switch, Text, Title } from '@mantine/core'
+import { Anchor, Badge, Box, Button, Group, Paper, Stack, Switch, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -97,7 +97,18 @@ function EventSourceRow({
       <Stack gap="sm">
         <Group justify="space-between">
           <Stack gap={2}>
-            <Text fw={600}>{name}</Text>
+            <Group gap="xs">
+              <Text fw={600}>{name}</Text>
+              {connected ? (
+                <Badge variant="light" color="teal">
+                  {t(($) => $.settings.eventSources.connected)}
+                </Badge>
+              ) : (
+                <Badge variant="light" color="gray">
+                  {t(($) => $.settings.eventSources.notConnected)}
+                </Badge>
+              )}
+            </Group>
             <Anchor href={SETUP_GUIDES[platform]} target="_blank" rel="noreferrer" size="xs">
               {t(($) => $.settings.eventSources.setupGuide, { platform: name })}
             </Anchor>

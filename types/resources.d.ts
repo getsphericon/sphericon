@@ -3068,6 +3068,7 @@ export default interface Resources {
       "eventSources": {
         "connect": "Connect",
         "connectPlatform": "Connect {{platform}}",
+        "connected": "Connected",
         "description": "Connect a customer data platform. Connect your platform to get its Key, then paste the URL into the platform's webhook destination and send the Key in an Authorization: Bearer header.",
         "disconnect": "Disconnect",
         "disconnectConfirmDescription": "Its Key stops working and the platform's messages are refused. Its people and settings are kept, and connecting again gives a new Key.",
@@ -3077,6 +3078,7 @@ export default interface Resources {
         "keyNotice": "Copy this Key now. It will not be shown again.",
         "keyPrefix": "Key starting omes_{{prefix}}",
         "loadError": "Failed to load the Event sources",
+        "notConnected": "Not connected",
         "platforms": {
           "rudderstack": "RudderStack",
           "segment": "Segment"

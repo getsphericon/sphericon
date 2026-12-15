@@ -3137,6 +3137,7 @@
     "errorTitle": "Failed to update workspace",
     "eventSources": {
       "connect": "Connect",
+      "connected": "Connected",
       "connectPlatform": "Connect {{platform}}",
       "description": "Connect a customer data platform. Connect your platform to get its Key, then paste the URL into the platform's webhook destination and send the Key in an Authorization: Bearer header.",
       "disconnect": "Disconnect",
@@ -3147,6 +3148,7 @@
       "keyNotice": "Copy this Key now. It will not be shown again.",
       "keyPrefix": "Key starting omes_{{prefix}}",
       "loadError": "Failed to load the Event sources",
+      "notConnected": "Not connected",
       "platforms": {
         "rudderstack": "RudderStack",
         "segment": "Segment"
