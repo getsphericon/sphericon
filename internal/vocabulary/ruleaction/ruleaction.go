@@ -54,8 +54,11 @@ type Value struct {
 	// Literal is the value of a literal, a JSON value as stored.
 	Literal any `json:"literal,omitempty"`
 	// Source is whose property a property value copies; a Rule admits only the Event it fired on
-	// (conditiontree.RuleSources).
+	// (conditiontree.RuleSources), a Step also the body an earlier HTTP step kept.
 	Source conditiontree.Source `json:"source,omitempty"`
+	// Name is the name of the HTTP step whose response body a property of source http copies from
+	// (ADR 0161); empty for the Event's own.
+	Name string `json:"name,omitempty"`
 	// Key is the property's key, as one key (never a prefixed string).
 	Key string `json:"key,omitempty"`
 }
