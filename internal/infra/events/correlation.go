@@ -99,6 +99,23 @@ func stamp(ctx context.Context, env *Envelope) {
 	env.CorrelationID, env.CausationID, env.Automations = c.Correlation, c.Cause, c.Automations
 }
 
+// writeTo records the chain in a job's metadata.
+func (c chain) writeTo(metadata map[string]any) {
+	metadata[metaCorrelationID] = c.Correlation
+	metadata[metaCausationID] = c.Cause
+	if len(c.Automations) > 0 {
+		metadata[metaAutomations] = c.Automations
+	}
+}
+
+// chainMetadata is the metadata of a job queued in ctx, which the middleware would write, for a
+// job inserted in the context of another event's chain than the one of the insert's ctx.
+func chainMetadata(ctx context.Context) ([]byte, error) {
+	metadata := map[string]any{}
+	chainOf(ctx).writeTo(metadata)
+	return json.Marshal(metadata)
+}
+
 // JobCorrelation is the river middleware that carries the chain of an event through the jobs
 // queued while handling it: a job inserted in a handler's context keeps the chain in its
 // metadata, and the job's work runs in it, so an event the job publishes is caused by the same
@@ -116,7 +133,8 @@ var (
 )
 
 // InsertMany records the chain of ctx, when it has one, in each job's metadata. A ctx that carries
-// Automations always has a chain (Handling, PassingThrough), so none is dropped.
+// Automations always has a chain (Handling, PassingThrough), so none is dropped. A job that names its
+// chain already (chainMetadata, for the jobs of many events inserted at once) keeps it.
 func (*JobChain) InsertMany(ctx context.Context, params []*rivertype.JobInsertParams, doInner func(context.Context) ([]*rivertype.JobInsertResult, error)) ([]*rivertype.JobInsertResult, error) {
 	c, ok := ctx.Value(chainKey{}).(chain)
 	if !ok {
@@ -129,10 +147,8 @@ func (*JobChain) InsertMany(ctx context.Context, params []*rivertype.JobInsertPa
 				return nil, err
 			}
 		}
-		metadata[metaCorrelationID] = c.Correlation
-		metadata[metaCausationID] = c.Cause
-		if len(c.Automations) > 0 {
-			metadata[metaAutomations] = c.Automations
+		if _, named := metadata[metaCorrelationID]; !named {
+			c.writeTo(metadata)
 		}
 		encoded, err := json.Marshal(metadata)
 		if err != nil {

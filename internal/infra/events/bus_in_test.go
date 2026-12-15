@@ -3,6 +3,7 @@ package events_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // Every client a bus transaction hands out is one PublishIn and EnqueueIn take.
@@ -245,4 +247,42 @@ func TestReserveAndPublishInPublishesAReservedEventOnce(t *testing.T) {
 	_, err = run(collected("reserve.c", "id-3"), true, boom)
 	require.ErrorIs(t, err, boom)
 	assert.Empty(t, stored("reserve.c"))
+}
+
+// Many events published at once are stored, journaled and queued as each would be published alone:
+// each has its Event row, its envelope's own id and chain, and its consumers' jobs, in the same
+// transaction as the scope.
+func TestPublishManyInStoresAndQueuesEachEventAsPublishInDoes(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	emails := []string{"many-a@example.com", "many-b@example.com", "many-c@example.com"}
+	publications := lo.Map(emails, func(email string, i int) events.Publication {
+		return events.Publication{
+			Event:   &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email},
+			Passing: []int64{int64(i + 10)},
+		}
+	})
+
+	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped, _ events.Publisher) error {
+		return env.Bus.PublishManyIn(ctx, ts, publications)
+	})
+
+	require.NoError(t, err)
+	created := lo.FilterMap(testhelper.Queued[*contactevents.ContactCreated](t, env, systemevent.ContactCreated), func(ev *contactevents.ContactCreated, _ int) (string, bool) {
+		return ev.Email, lo.Contains(emails, ev.Email)
+	})
+	assert.Equal(t, emails, created, "each event is queued, in the order it was published")
+	chains := lo.SliceToMap(env.QueuedMessages(t, systemevent.ContactCreated), func(m testhelper.QueuedMessage) (string, []int64) {
+		return fmt.Sprint(m.Data["email"]), m.Envelope.Automations
+	})
+	assert.Equal(t, map[string][]int64{emails[0]: {10}, emails[1]: {11}, emails[2]: {12}}, lo.PickByKeys(chains, emails), "each event carries its own chain")
+	boom := errors.New("producer failed")
+	err = env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped, _ events.Publisher) error {
+		require.NoError(t, env.Bus.PublishManyIn(ctx, ts, []events.Publication{{Event: &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "many-rolled-back@example.com"}}}))
+		return boom
+	})
+	require.ErrorIs(t, err, boom)
+	rolledBack := createdFor(t, env, "many-rolled-back@example.com")
+	assert.Empty(t, rolledBack, "they roll back with the transaction")
 }

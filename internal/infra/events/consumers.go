@@ -105,9 +105,21 @@ func (b *Bus) UseConsumers(cs ...Consumer) {
 // journalAndQueueConsumers retains accepted publication metadata and explicitly replayable
 // inputs, then inserts the selected consumers' jobs on the same transaction.
 func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Published) error {
+	params, inputs, err := p.consumerJobs(published)
+	if err != nil {
+		return err
+	}
+	if err := p.journal(ctx, published.Envelope, inputs); err != nil {
+		return err
+	}
+	return p.insertMany(ctx, params)
+}
+
+// consumerJobs is the job of each consumer that wants the event, and the inputs the journal retains
+// for the replayable ones. It writes nothing.
+func (p *txPublisher) consumerJobs(published Published) (params []river.InsertManyParams, inputs map[string]retainedInput, err error) {
 	env := published.Envelope
-	var params []river.InsertManyParams
-	inputs := map[string]retainedInput{}
+	inputs = map[string]retainedInput{}
 	// A consumer queued by another (Consumer.QueuedBy) waits for the others' jobs to be known.
 	queuedKinds := map[string]bool{}
 	for _, c := range slices.SortedStableFunc(slices.Values(p.bus.consumers), func(a, b Consumer) int {
@@ -118,7 +130,7 @@ func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Pu
 		}
 		args, err := c.Job(published)
 		if err != nil {
-			return fmt.Errorf("prepare the consumer job for %s: %w", env.Name, err)
+			return nil, nil, fmt.Errorf("prepare the consumer job for %s: %w", env.Name, err)
 		}
 		queuedKinds[args.Kind()] = true
 		params = append(params, river.InsertManyParams{Args: args})
@@ -127,19 +139,16 @@ func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Pu
 			continue
 		}
 		if policy.kind != args.Kind() {
-			return fmt.Errorf("replay policy of %q retains the args of %q", policy.kind, args.Kind())
+			return nil, nil, fmt.Errorf("replay policy of %q retains the args of %q", policy.kind, args.Kind())
 		}
 		if scope, ok := args.(jobkind.OfWorkspace); !ok || scope.JobWorkspace() == 0 || scope.JobWorkspace() != env.WorkspaceID {
-			return fmt.Errorf("retained input of %q must name the publishing Workspace", policy.kind)
+			return nil, nil, fmt.Errorf("retained input of %q must name the publishing Workspace", policy.kind)
 		}
 		data, err := json.Marshal(args)
 		if err != nil {
-			return fmt.Errorf("retain %q: %w", policy.kind, err)
+			return nil, nil, fmt.Errorf("retain %q: %w", policy.kind, err)
 		}
 		inputs[policy.kind] = retainedInput{Version: policy.version, Args: data}
 	}
-	if err := p.journal(ctx, env, inputs); err != nil {
-		return err
-	}
-	return p.insertMany(ctx, params)
+	return params, inputs, nil
 }

@@ -30,6 +30,22 @@ var _ = db.Declare(
 // conflict rather than failing on it, because a failed statement would abort the producer's
 // whole transaction.
 func storeEvent(ctx context.Context, unscoped *ent.Unscoped, env Envelope, p Projection) (int64, error) {
+	// A repeat is told from a first write by the insert its conflict skipped.
+	id, err := eventCreate(unscoped, env, p).OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().ID(ctx)
+	stored, err := db.Inserted(err)
+	if err != nil {
+		return 0, fmt.Errorf("store event %q: %w", env.Name, err)
+	}
+	if !stored {
+		return 0, nil
+	}
+	return id, nil
+}
+
+// eventCreate is the insert of the Event row of the projection p, stamped with env: the one place
+// the row's columns are set, for the row of one event (storeEvent) and for the rows of many
+// (publishMany).
+func eventCreate(unscoped *ent.Unscoped, env Envelope, p Projection) *ent.EventCreate {
 	create := unscoped.Event.Create().
 		SetWorkspaceID(env.WorkspaceID).
 		SetSubjectID(p.Subject).
@@ -58,16 +74,7 @@ func storeEvent(ctx context.Context, unscoped *ent.Unscoped, env Envelope, p Pro
 	if st := p.AutomationStep; st != nil {
 		create.SetAutomationVersionID(st.VersionID).SetAutomationStepID(st.StepID)
 	}
-	// A repeat is told from a first write by the insert its conflict skipped.
-	id, err := create.OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().ID(ctx)
-	stored, err := db.Inserted(err)
-	if err != nil {
-		return 0, fmt.Errorf("store event %q: %w", env.Name, err)
-	}
-	if !stored {
-		return 0, nil
-	}
-	return id, nil
+	return create
 }
 
 // parsedEmail is raw in its Email case, nil when it is blank or does not parse.

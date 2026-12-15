@@ -56,15 +56,34 @@ type retainedInput struct {
 }
 
 func (p *txPublisher) journal(ctx context.Context, env Envelope, inputs map[string]retainedInput) error {
-	if env.WorkspaceID != 0 {
-		err := holdJournalWorkspace(ctx, p.client, env.WorkspaceID)
-		if ent.IsNotFound(err) {
-			return ErrWorkspaceErased
-		}
-		if err != nil {
-			return err
-		}
+	if err := p.holdJournal(ctx, env.WorkspaceID); err != nil {
+		return err
 	}
+	row, err := p.journalRow(env, inputs)
+	if err != nil {
+		return err
+	}
+	if err := row.Exec(ctx); err != nil {
+		return fmt.Errorf("journal %q: %w", env.Name, err)
+	}
+	return nil
+}
+
+// holdJournal holds the Workspace the journal writes for (holdJournalWorkspace): ErrWorkspaceErased
+// for one that is erased. An event of no Workspace holds none.
+func (p *txPublisher) holdJournal(ctx context.Context, workspaceID int64) error {
+	if workspaceID == 0 {
+		return nil
+	}
+	err := holdJournalWorkspace(ctx, p.client, workspaceID)
+	if ent.IsNotFound(err) {
+		return ErrWorkspaceErased
+	}
+	return err
+}
+
+// journalRow is the insert of the journal entry of the accepted publication env, which keeps inputs.
+func (p *txPublisher) journalRow(env Envelope, inputs map[string]retainedInput) (*ent.EventJournalEntryCreate, error) {
 	row := p.client.EventJournalEntry.Create().SetEventID(env.ID).SetName(env.Name).
 		SetVersion(env.Version).SetOccurredAt(env.OccurredAt).SetRecordedAt(env.RecordedAt)
 	if env.WorkspaceID != 0 {
@@ -73,14 +92,11 @@ func (p *txPublisher) journal(ctx context.Context, env Envelope, inputs map[stri
 	if len(inputs) != 0 {
 		data, err := json.Marshal(inputs)
 		if err != nil {
-			return fmt.Errorf("encode retained inputs: %w", err)
+			return nil, fmt.Errorf("encode retained inputs: %w", err)
 		}
 		row.SetInputs(data)
 	}
-	if err := row.Exec(ctx); err != nil {
-		return fmt.Errorf("journal %q: %w", env.Name, err)
-	}
-	return nil
+	return row, nil
 }
 
 // holdJournalWorkspace locks the Workspace the journal writes or replays for, until the
