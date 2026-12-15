@@ -288,8 +288,10 @@ type Inputs interface {
 	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
 	CustomFieldType(source externalapi.CustomFieldType) customfield.Type
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
-	// guesses, and only the tracker claims (ADR 0171).
+	// guesses, and only the tracker claims (ADR 0171). The customer's server vouches for the keys
+	// it sends, so they replace those of a Contact found by its subjectId (ADR 0265).
 	// goverter:map . Core
+	// goverter:map . VouchedKeys | theAPIVouches
 	// goverter:ignore GuessedTimeZone GuessedLocale Claimed Traits ServerOnly
 	ContactUpsert(source externalapi.UpsertContactInput) contacts.UpsertInput
 	// An import row: the Contact it asserts, the Tags it adds and the email, SMS and Engagement
@@ -1302,3 +1304,7 @@ func reportVersionIn(o externalapi.OptInt32) *int {
 	}
 	return new(int(v))
 }
+
+// theAPIVouches is true: goverter has no constant for a field, and a write through the API is the
+// customer's server asserting the keys (ADR 0265).
+func theAPIVouches(externalapi.UpsertContactInput) bool { return true }

@@ -702,3 +702,103 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Address change (ADR 0265): the Unsubscribes an old destination holds, which follow the Contact when its email or phone is replaced.
+- id: 2785001 # fixture: UnsubscribeFollowedEmailBroadcasts
+  channel: email
+  destination: 'old@followed.example.com'
+  sending_source: broadcasts
+  via: link
+  contact_id: 2785001
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785002 # fixture: UnsubscribeFollowedEmailWelcome
+  channel: email
+  destination: 'old@followed.example.com'
+  sending_source: automation
+  automation_id: 946980
+  via: link
+  contact_id: 2785001
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785003 # fixture: UnsubscribeFollowedEmailEverything
+  channel: email
+  destination: 'old@followed.example.com'
+  sending_source: everything
+  via: link
+  contact_id: 2785001
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785004 # fixture: UnsubscribeFollowedPhone
+  channel: sms
+  destination: '+14155572790'
+  sending_source: everything
+  via: link
+  contact_id: 2785002
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785005 # fixture: UnsubscribeFollowedTwiceA
+  channel: email
+  destination: 'a@twice.example.com'
+  sending_source: everything
+  via: link
+  contact_id: 2785003
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785006 # fixture: UnsubscribeFollowedTwiceB
+  channel: email
+  destination: 'b@twice.example.com'
+  sending_source: everything
+  via: link
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785007 # fixture: UnsubscribeFollowedOnly
+  channel: email
+  destination: 'only@nothing.example.com'
+  sending_source: everything
+  via: link
+  contact_id: 2785004
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785011 # fixture: UnsubscribeVouched7
+  channel: email
+  destination: 'old.vouch7@example.com'
+  sending_source: everything
+  via: link
+  contact_id: 2785017
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785012 # fixture: UnsubscribeCarry1
+  channel: email
+  destination: 'old.carry1@example.com'
+  sending_source: broadcasts
+  via: link
+  contact_id: 2785032
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785021 # fixture: UnsubscribeStarkMoverBroadcasts
+  channel: email
+  destination: 'mover@stark.test'
+  sending_source: broadcasts
+  via: link
+  contact_id: 2785041
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2785022 # fixture: UnsubscribeStarkMoverEverything
+  channel: email
+  destination: 'mover@stark.test'
+  sending_source: everything
+  via: link
+  contact_id: 2785041
+  workspace_id: 87
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'

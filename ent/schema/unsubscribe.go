@@ -68,12 +68,12 @@ func (Unsubscribe) Fields() []ent.Field {
 		// unsubscribe button or link (on email the page a message's link leads to), a mailbox
 		// provider's one-click request (`List-Unsubscribe-Post`, email only), a blocked bot, a send
 		// the provider refused because the number had opted out at the provider, by hand through
-		// the app or the API (an off-channel opt-out), or by an import from another platform (ADR
-		// 0138). Every write sets it (unsubscribes.Add); it is not personal data, so it outlives an
-		// Erasure with the row (ADR 0213). Display only: the opt-out means the same whatever way it
-		// was made.
+		// the app or the API (an off-channel opt-out), by an import from another platform (ADR 0138),
+		// or by following a Contact's changed email or phone (ADR 0265). Every write sets it
+		// (unsubscribes.Add); it is not personal data, so it outlives an Erasure with the row (ADR
+		// 0213). Display only: the opt-out means the same whatever way it was made.
 		field.Enum("via").
-			Values("keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported").
+			Values("keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported", "address_change").
 			Optional().
 			Nillable(),
 		// The contact this destination belongs to, when known. Display only;

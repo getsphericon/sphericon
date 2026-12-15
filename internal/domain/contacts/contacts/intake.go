@@ -58,8 +58,10 @@ const (
 	// and the consent recorded as given now (ADR 0138).
 	WarningConsentTimeInFuture Warning = "consent_time_in_future"
 	// WarningKeysNameTwoContacts: the row's alias keys named two Contacts, and it was written to the
-	// one their rank picks without the keys of the other (ADR 0138). Only a CSV import's rows carry
-	// it (Import); the API's batch upsert refuses such an item as a key taken.
+	// one their rank picks without the keys of the other (ADR 0138). A CSV import's rows carry it
+	// (Import), and so does a write whose VouchedKeys would replace a Contact's email or phone with
+	// one another Contact holds (ADR 0265); the API's batch upsert otherwise refuses an item whose
+	// keys name two Contacts as a key taken.
 	WarningKeysNameTwoContacts Warning = "keys_name_two_contacts"
 )
 
@@ -176,10 +178,11 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		if err := m.addTagsIn(ctx, ts, res.Contact.ID, in.Tags); err != nil {
 			return err
 		}
-		if err := m.confirm(ctx, ts, res, in); err != nil {
+		row := in.withoutLeftOut(res.leftOut)
+		if err := m.confirm(ctx, ts, res, row); err != nil {
 			return err
 		}
-		return m.recordTracking(ctx, ts, res, in)
+		return m.recordTracking(ctx, ts, res, row)
 	})
 	if err != nil {
 		return Result{}, err
@@ -246,6 +249,19 @@ func admitAddress(ctx context.Context, s *ent.Scoped, email *string, mail map[st
 		return nil
 	}
 	return ErrEmailDomainNoMail
+}
+
+// withoutLeftOut is the row without the consent it carries for an email or a phone the write left
+// out as another Contact's (ADR 0265): the evidence was collected for that destination, which the
+// Contact does not hold, so it is recorded for none.
+func (in IntakeInput) withoutLeftOut(left keysLeftOut) IntakeInput {
+	if left.email {
+		in.Email, in.EmailConsent, in.EngagementTracking.Email = nil, nil, nil
+	}
+	if left.phone {
+		in.Phone, in.SMSConsent, in.EngagementTracking.SMS = nil, nil, nil
+	}
+	return in
 }
 
 // confirm records the email and SMS consent a row carries (confirmations, ADR 0077, ADR 0138)

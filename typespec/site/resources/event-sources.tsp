@@ -26,7 +26,7 @@ model SiteEventSourceResource {
   /** When the Key it holds was issued; null while it is disconnected */
   keyIssuedAt: Timestamp | null;
 
-  /** Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an Identify is a claim */
+  /** Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
   serverOnly: boolean;
 
   /** Creation timestamp: the platform's first connect */
@@ -78,7 +78,7 @@ namespace SiteEventSources {
     @path platform: EventSourcePlatform,
   ): NoContentResponse | Problem;
 
-  /** Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and fills alias keys); through any other it is a claim. The change is in the Audit log. A platform that never connected is 404. Owners and admins only */
+  /** Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and replaces the email and phone of the Contact its `userId` finds: send the new `email` beside the `userId` to change an address); through any other it is a claim. The change is in the Audit log. A platform that never connected is 404. Owners and admins only */
   @patch
   @route("/{platform}")
   @requiresPermissions(#[Permission.eventSourcesManage])

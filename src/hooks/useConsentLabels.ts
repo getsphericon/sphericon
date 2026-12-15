@@ -18,6 +18,7 @@ export function useOptOutVias(): Record<OptOutVia, string> {
     one_click: t(($) => $.consentLabels.vias.one_click),
     manual: t(($) => $.consentLabels.vias.manual),
     imported: t(($) => $.consentLabels.vias.imported),
+    address_change: t(($) => $.consentLabels.vias.address_change),
     keyword: t(($) => $.consentLabels.vias.keyword),
     button: t(($) => $.consentLabels.vias.button),
     block: t(($) => $.consentLabels.vias.block),

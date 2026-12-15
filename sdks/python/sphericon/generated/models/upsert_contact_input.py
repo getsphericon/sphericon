@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 @dataclass
 class UpsertContactInput(BackedModel, Parsable):
     """
-    One contact to upsert, matched by its alias keys (subject id, email, phone). An alias key fillsonly a contact that has none; every other attribute given replaces the contact's, and null clearsit.
+    One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fillsonly a contact that has none. `email` and `phone` fill a contact that has none, and replace thoseof a contact found by its `subjectId`: a new address or phone another contact holds is left out,the rest of the item is written and the item carries the `keys_name_two_contacts` warning. A null`email` or `phone` clears nothing. Every other attribute given replaces the contact's, and nullclears it.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

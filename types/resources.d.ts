@@ -1318,6 +1318,7 @@ export default interface Resources {
         "page": "Recorded by the person on the preference page"
       },
       "vias": {
+        "address_change": "Followed an address change",
         "block": "Blocked the bot",
         "button": "Unsubscribe button",
         "imported": "Imported",
@@ -2224,6 +2225,7 @@ export default interface Resources {
       "contactCreated": "Became a contact",
       "contactErased": "Was erased",
       "contactFieldChanged": "Had a custom field changed",
+      "contactOptOutsCarried": "Opt-outs moved to the new address or number",
       "contactTagged": "Was tagged",
       "contactUntagged": "Was untagged",
       "emailBounced": "Bounced",

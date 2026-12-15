@@ -368,6 +368,7 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	// contactsUpsertInput.Traits: ignore
 	// contactsUpsertInput.ServerOnly: ignore
 	// contactsUpsertInput.Claimed: ignore
+	contactsUpsertInput.VouchedKeys = theAPIVouches(source)
 	return contactsUpsertInput
 }
 func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.PageInput {

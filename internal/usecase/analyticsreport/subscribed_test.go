@@ -8,8 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -176,4 +179,28 @@ func TestTheCurrentNumberLeavesOutTheBindingsOfADisabledBot(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, 1, currentOf(report)[channels.Telegram])
+}
+
+// An address change carries the Contact's Unsubscribes to the new address, which is no unsubscribe:
+// Subscribed people counts no one as unsubscribing (ADR 0265). Fixtures: Stark's Contact whose
+// address holds opt-outs.
+func TestACarriedUnsubscribeIsNotCountedAsAnUnsubscribe(t *testing.T) {
+	env := testhelper.Setup(t)
+	now := time.Now()
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.StarkID)
+	id := int64(fixtures.ContactFollowedEmailID)
+	unsubscribedIn := func() int {
+		part := subscribedOn(subscribedAt(t, env, fixtures.StarkID, analyticsreport.Window7Days, now.Add(time.Hour)), channels.Email)
+		return lo.SumBy(part.Series, func(p analyticsreport.SubscribedPoint) int { return p.Unsubscribed })
+	}
+	before := unsubscribedIn()
+
+	// test writes: the address change is the operation under test: it carries the opt-outs and must count none
+	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, s, id, contacts.UpdateInput{
+		Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)), Email: patch.Set("moved@followed.example.com"),
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, before, unsubscribedIn())
 }

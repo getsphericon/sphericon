@@ -82,6 +82,10 @@ await identify({ email: 'ada@example.com', subjectId: 'user_42', traits: { first
 | `reset()`                                                           | Call on sign-out: forgets the identity token and starts a new visitor id.                                                       |
 | `telegramStartLink()`                                               | A Telegram start link for the current visitor, or `null` when the workspace has no default Telegram bot.                        |
 
+To change the address of a person whose `subjectId` the token signs, sign the new `email` (or `phone`)
+in the `identityToken`: the contact takes it and its opt-outs follow it. Without a token an identify
+never replaces an address.
+
 Every function, its parameters and the fields of its types are in the
 [browser SDK reference](https://getsphericon.com/docs/sdk/analytics/), generated from this
 package's doc comments.

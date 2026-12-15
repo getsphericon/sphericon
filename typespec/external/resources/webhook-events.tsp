@@ -419,6 +419,34 @@ model ConsentSupersededWebhookData {
   observedAt: Timestamp;
 }
 
+/** A Sending source whose Unsubscribe was carried */
+model CarriedSourceWebhookData {
+  kind: SendingSourceKind;
+
+  /** The Automation of an `automation` source; null on every other kind */
+  automationId: EntityId | null;
+}
+
+/** The data of `contact.opt_outs_carried` */
+model OptOutsCarriedWebhookData {
+  contactId: EntityId;
+  channel: EngagementTrackingChannel;
+
+  /** The Contact's new address, on email */
+  email: string | null;
+
+  /** The Contact's new number, on sms */
+  phone: string | null;
+
+  /** The Sending sources whose Unsubscribes were carried to the new destination */
+  sources: CarriedSourceWebhookData[];
+
+  /** How they came: `address_change` */
+  via: string;
+
+  observedAt: Timestamp;
+}
+
 /** The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.` and `telegram.` siblings */
 model EngagementTrackingWebhookData {
   contactId: EntityId | null;
@@ -613,6 +641,10 @@ model ContactConsentSupersededWebhookEvent is WebhookEventOf<
   "contact.consent_superseded",
   ConsentSupersededWebhookData
 >;
+model ContactOptOutsCarriedWebhookEvent is WebhookEventOf<
+  "contact.opt_outs_carried",
+  OptOutsCarriedWebhookData
+>;
 model AuditEntryWebhookEvent is WebhookEventOf<
   "audit.entry",
   AuditEntryWebhookData
@@ -674,6 +706,7 @@ union WebhookEvent {
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedWebhookEvent,
   `email.resubscribed`: EmailResubscribedWebhookEvent,
   `contact.consent_superseded`: ContactConsentSupersededWebhookEvent,
+  `contact.opt_outs_carried`: ContactOptOutsCarriedWebhookEvent,
   `audit.entry`: AuditEntryWebhookEvent,
   `needs_attention.opened`: AttentionOpenedWebhookEvent,
   `needs_attention.resolved`: AttentionResolvedWebhookEvent,

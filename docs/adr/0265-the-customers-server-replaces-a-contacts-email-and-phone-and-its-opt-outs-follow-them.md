@@ -57,6 +57,9 @@ who opted out of marketing receives it again.
   same transaction. An opt-out is the person's will, not the mailbox's. The old destination keeps
   its own. A Confirmation and a Suppression do not follow: a Confirmation proves the person controls
   that mailbox or number, and a bounce or a complaint is a fact of that mailbox.
+  The carried opt-outs are recorded as one `contact.opt_outs_carried` Event per Channel, which is
+  not an unsubscribe: no `<channel>.unsubscribed` is written, no unsubscribe figure counts it and no
+  Automation starts on it.
 - **No event says an alias key changed.** No consumer needs one yet.
 
 ## Considered options
