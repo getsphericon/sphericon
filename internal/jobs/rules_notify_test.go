@@ -1,6 +1,8 @@
 package jobs_test
 
 import (
+	"errors"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -24,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -118,8 +121,17 @@ func TestWhatAContactSuppliedIsInertInTheNotice(t *testing.T) {
 	assert.NotContains(t, text, "\nforged", "no line of the frame can be forged")
 }
 
+// notifyCapShown is whether the Workspace's Needs attention lists the Notify cap now.
+func notifyCapShown(t *testing.T, env *testhelper.TestEnv) bool {
+	t.Helper()
+	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	require.NoError(t, err)
+	return slices.ContainsFunc(items, func(i needsattentionreport.Item) bool { return i.Kind == needsattentionreport.KindNotifyCapReached })
+}
+
 func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.NotifyCapPerHour = 2 }))
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.NotifyCapPerHour = 2 }))
 	notifyRule(t, env, notifyMembers[:1], "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 
@@ -132,6 +144,13 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 		lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status }))
 	assert.Equal(t, string(notify.SkipReasonNotifyCap), results[2].Detail)
 	assert.Equal(t, []string{ownerAddress, ownerAddress}, recipients(env), "the skipped one sent nothing")
+	shown := notifyCapShown(t, env)
+	assert.True(t, shown, "Needs attention shows the cap while a skip lies in the last hour")
+
+	clock.Set(clock.Now().Add(time.Hour + time.Minute))
+
+	gone := notifyCapShown(t, env)
+	assert.False(t, gone, "and stops showing it an hour later")
 }
 
 // A Notify whose text goes past the render's budget with this Contact's data is skipped, as a Step's
@@ -173,6 +192,21 @@ func TestAMemberWhoLeavesBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
 
 	assert.Empty(t, env.SystemMail.To("mary@acme.test"))
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
+}
+
+// A Notice that cannot be delivered is the mail job's to retry: the Firing is done and its Action
+// succeeded, whatever the System sender did.
+func TestARulesNoticeWhoseDeliveryFailsLeavesTheFiringDone(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers[:1], "hello")
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+	env.SystemMail.SetErr(errors.New("the System sender is down"))
+
+	f := fireNotify(t, env, contactID, "evt-1", nil)
+
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Succeeded}}, f.Results)
+	assert.NotNil(t, f.CompletedAt, "the Firing is done")
+	assert.Empty(t, env.SystemMail.Messages(), "nothing went out")
 }
 
 func TestARunAgainOfTheSameFiringNotifiesOnce(t *testing.T) {
