@@ -27,7 +27,7 @@ func factRecipients(n int) []string {
 // facts is an event-publishing Bounce of n recipients.
 func facts(n int) string {
 	recipients := lo.Map(factRecipients(n), func(address string, _ int) string { return `{"emailAddress":"` + address + `"}` })
-	return `{"eventType":"Bounce","eventId":"many","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[` + strings.Join(recipients, ",") + `]}}`
+	return eventBridge("many", `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[`+strings.Join(recipients, ",")+`]}}`)
 }
 
 func TestAStoreFailureAnswers5xxAndRecordsNothing(t *testing.T) {

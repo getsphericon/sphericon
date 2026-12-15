@@ -12,11 +12,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/ses"
 )
 
-// The event-publishing form of the SES adapter (ADR 0254): the SES event posted as it is, verified
-// by HTTP basic auth against the user name and the password the Integration holds.
+// The event-publishing form of the SES adapter (ADR 0254): the EventBridge event that carries the
+// SES event, verified by HTTP basic auth against the user name and the password the Integration holds.
 
-const bounceEvent = `{"eventType":"Bounce","eventId":"evt-1","mail":{"source":"hello@codebasics.dev","messageId":"m-1"},
-"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"alice@example.com"}]}}`
+const bounceEvent = `{"id":"evt-1","detail":{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev","messageId":"m-1"},
+"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"alice@example.com"}]}}}`
 
 func handle(t *testing.T, settings inbound.SESEventPublishingForm, user, pass, body string) (inbound.Result, error) {
 	t.Helper()
@@ -68,9 +68,12 @@ func TestEventPublishingFormAcceptsBothPasswordsWhileRotating(t *testing.T) {
 	require.NoError(t, oldErr)
 }
 
-func TestEventPublishingFormRefusesABodyWithoutAnEventID(t *testing.T) {
-	_, err := handle(t, creds("pw"), "hook", "pw", `{"eventType":"Bounce","mail":{}}`)
-	require.ErrorIs(t, err, inbound.ErrMalformed)
+func TestEventPublishingFormRefusesABodyThatIsNoEventBridgeEvent(t *testing.T) {
+	_, err := handle(t, creds("pw"), "hook", "pw", `{"detail":{"eventType":"Bounce","mail":{}}}`)
+	require.ErrorIs(t, err, inbound.ErrMalformed, "no id to dedupe a retry by")
+
+	_, err = handle(t, creds("pw"), "hook", "pw", `{"eventType":"Bounce","mail":{}}`)
+	require.ErrorIs(t, err, inbound.ErrMalformed, "an SES event on its own carries no id")
 
 	_, err = handle(t, creds("pw"), "hook", "pw", `not json`)
 	require.ErrorIs(t, err, inbound.ErrMalformed)
@@ -81,7 +84,7 @@ func TestEventPublishingFormRefusesABodyWithoutAnEventID(t *testing.T) {
 
 func TestEventPublishingFormAnswersTheOtherEventTypesWithNothing(t *testing.T) {
 	for _, kind := range []string{"Send", "Open", "Click", "Subscription"} {
-		res, err := handle(t, creds("pw"), "hook", "pw", `{"eventType":"`+kind+`","eventId":"e","mail":{}}`)
+		res, err := handle(t, creds("pw"), "hook", "pw", `{"id":"e","detail":{"eventType":"`+kind+`","mail":{}}}`)
 		require.NoError(t, err, kind)
 		assert.True(t, res.Empty(), kind)
 	}

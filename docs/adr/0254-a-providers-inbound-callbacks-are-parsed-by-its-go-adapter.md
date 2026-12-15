@@ -11,6 +11,9 @@ build: [2687, 2688, 2689, 2690, 2691, 2692, 2694, 2695]
 > still holds is restated below; the project is greenfield, so no Preset file, no loader and no
 > compatibility layer is kept.
 
+> **Amended:** SES's event-publishing form reads the whole EventBridge event, not the SES event alone. This
+> record first took the event's id from an `eventId` of the SES event, a field that SES does not send.
+
 ## Context
 
 ADR 0037 made a provider a Preset (YAML with a `verify` block and a gojq `transform`) so a Self-hoster
@@ -50,11 +53,13 @@ SES transform.
   provider's event id plus the Destination. Limits on body size and event count hold, and Go
   validates every fact (a closed type, a parsed address, bounded strings).
 - **SES is one adapter, `ses`, with a form chosen on the Integration** (`sns` or `eventPublishing`; the contract's `inbound` is a union on the adapter and, for SES, a nested one on the form, each arm declaring only its own settings). SNS notifications: the signature and the one
-  configured topic, as now. Or SES event-publishing JSON posted directly over HTTP (by an EventBridge
-  API destination, or the operator's forwarder), verified by HTTP basic auth with a secret the
+  configured topic, as now. Or the Amazon EventBridge event that carries the SES event as its `detail`,
+  posted over HTTP (by an EventBridge API destination, or the operator's forwarder), verified by HTTP basic auth with a secret the
   Integration holds. Both forms map Bounce, Complaint, Delivery, DeliveryDelay, Reject and Rendering
   Failure to the same notices; Send, Open, Click and Subscription are acknowledged and ignored. The
-  event id is the SNS `MessageId` or the event's `eventId`.
+  event id is the SNS `MessageId` or the EventBridge event's `id`: the SES event itself carries none
+  ([AWS's example](https://docs.aws.amazon.com/ses/latest/dg/monitoring-eventbridge.html)), so a body that is
+  the SES event alone is refused.
 - **Out of scope**, as in ADR 0037: a bare MTA with no provider (VERP return paths, a mailbox parsing
   DSNs). Correlating a failure with a message is by the provider's message id already stored.
 

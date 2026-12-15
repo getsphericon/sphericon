@@ -20,11 +20,18 @@ import (
 )
 
 // The hook over HTTP for an Integration on the `ses` Inbound adapter, event-publishing form (ADR
-// 0254): the SES event posted as it is, verified by HTTP basic auth against the user name and the
+// 0254): the EventBridge event that carries the SES event, verified by HTTP basic auth against the user name and the
 // password the Integration holds. The mapping is the SNS form's.
 
 func sesEvent(eventType, id, extra string) string {
-	return `{"eventType":"` + eventType + `","eventId":"` + id + `","mail":{"source":"News <hello@codebasics.dev>","messageId":"m-` + id + `"}` + extra + `}`
+	return eventBridge(id, `{"eventType":"`+eventType+`","mail":{"source":"News <hello@codebasics.dev>","messageId":"m-`+id+`"}`+extra+`}`)
+}
+
+// eventBridge is the body an EventBridge API destination posts for an SES event: the whole EventBridge
+// event, its shape and fields AWS's documented example's, with the SES event as its detail.
+func eventBridge(id, event string) string {
+	return `{"version":"0","id":"` + id + `","detail-type":"Email Bounced","source":"aws.ses","account":"123456789012",` +
+		`"time":"2026-10-01T10:00:00Z","region":"us-east-1","resources":["arn:aws:ses:us-east-1:123456789012:identity/codebasics.dev"],"detail":` + event + `}`
 }
 
 func postEvent(t *testing.T, env *testhelper.TestEnv, key, user, pass, body string) *httptest.ResponseRecorder {
@@ -91,13 +98,13 @@ func TestSESEventPublishingHookRefusesBadCredentialsAndBodies(t *testing.T) {
 		"no credentials": postEvent(t, env, key, "", "", good).Code,
 		"wrong password": postEvent(t, env, key, "hook", "wrong", good).Code,
 		"wrong user":     postEvent(t, env, key, "other", "pw", good).Code,
-		"no eventId":     postEvent(t, env, key, "hook", "pw", `{"eventType":"Bounce","mail":{}}`).Code,
+		"no envelope":    postEvent(t, env, key, "hook", "pw", `{"eventType":"Bounce","mail":{}}`).Code,
 		"not JSON":       postEvent(t, env, key, "hook", "pw", `nope`).Code,
 	}
 
 	assert.Equal(t, map[string]int{
 		"no credentials": http.StatusForbidden, "wrong password": http.StatusForbidden, "wrong user": http.StatusForbidden,
-		"no eventId": http.StatusBadRequest, "not JSON": http.StatusBadRequest,
+		"no envelope": http.StatusBadRequest, "not JSON": http.StatusBadRequest,
 	}, statuses)
 	recorded := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
 	assert.Empty(t, recorded)
@@ -135,7 +142,7 @@ func TestSESHooksRefuseTheOtherFormsBody(t *testing.T) {
 	sns := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", snsNotification(t, "hard-bounce"))
 	raw := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, sesEvent("Bounce", "e1", bounceExtra))
 
-	assert.Equal(t, http.StatusBadRequest, sns.Code, "an SNS envelope has no eventId")
+	assert.Equal(t, http.StatusBadRequest, sns.Code, "an SNS envelope is no EventBridge event")
 	assert.Equal(t, http.StatusForbidden, raw.Code, "a raw event is no signed SNS message")
 }
 
@@ -153,8 +160,7 @@ func noticesOf(t *testing.T, env *testhelper.TestEnv) []notice {
 	})
 }
 
-// eventOf is the SES event a signed SNS sample of testdata/sns carries, as event publishing posts it:
-// the same event under an event id.
+// eventOf is the SES event a signed SNS sample of testdata/sns carries, as EventBridge posts it.
 func eventOf(t *testing.T, sample, id string) string {
 	t.Helper()
 	var envelope struct {
@@ -163,13 +169,7 @@ func eventOf(t *testing.T, sample, id string) string {
 	raw := snsNotification(t, sample)
 	err := json.Unmarshal([]byte(raw), &envelope)
 	require.NoError(t, err)
-	var event map[string]any
-	err = json.Unmarshal([]byte(envelope.Message), &event)
-	require.NoError(t, err)
-	event["eventId"] = id
-	body, err := json.Marshal(event)
-	require.NoError(t, err)
-	return string(body)
+	return eventBridge(id, envelope.Message)
 }
 
 func TestSESEventPublishingHookRecordsTheSameNoticesAsTheSNSFormForTheSameEvent(t *testing.T) {
@@ -202,8 +202,8 @@ func TestSESEventPublishingHookRecordsTheSameNoticesAsTheSNSFormForTheSameEvent(
 func TestSESEventPublishingHookRecordsARenderingFailureAndARejectAsDrops(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
-	rendering := `{"eventType":"Rendering Failure","eventId":"r1","mail":{"source":"hello@codebasics.dev","destination":["bob@example.com","cy@example.com"]},"failure":{"errorMessage":"Missing variable: name"}}`
-	reject := `{"eventType":"Reject","eventId":"r2","mail":{"source":"hello@codebasics.dev","destination":["dee@example.com"]},"reject":{"reason":"Bad content"}}`
+	rendering := eventBridge("r1", `{"eventType":"Rendering Failure","mail":{"source":"hello@codebasics.dev","destination":["bob@example.com","cy@example.com"]},"failure":{"errorMessage":"Missing variable: name"}}`)
+	reject := eventBridge("r2", `{"eventType":"Reject","mail":{"source":"hello@codebasics.dev","destination":["dee@example.com"]},"reject":{"reason":"Bad content"}}`)
 
 	failure := postEvent(t, env, key, "hook", "pw", rendering)
 	rejected := postEvent(t, env, key, "hook", "pw", reject)
@@ -222,7 +222,7 @@ func TestSESEventPublishingHookReadsATransientBouncesSubTypeAsItsStatusCode(t *t
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
 	transient := func(id, subType, address string) string {
-		return `{"eventType":"Bounce","eventId":"` + id + `","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Transient","bounceSubType":"` + subType + `","bouncedRecipients":[{"emailAddress":"` + address + `"}]}}`
+		return eventBridge(id, `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Transient","bounceSubType":"`+subType+`","bouncedRecipients":[{"emailAddress":"`+address+`"}]}}`)
 	}
 
 	statuses := []int{
@@ -245,7 +245,7 @@ func TestSESEventPublishingHookReadsATransientBouncesSubTypeAsItsStatusCode(t *t
 func TestSESEventPublishingHookRecordsOneNoticePerRecipientOnceAcrossRedeliveries(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
-	body := `{"eventType":"Bounce","eventId":"two","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"a@example.com"},{"emailAddress":"b@example.com"}]}}`
+	body := eventBridge("two", `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"a@example.com"},{"emailAddress":"b@example.com"}]}}`)
 
 	first := postEvent(t, env, key, "hook", "pw", body)
 	second := postEvent(t, env, key, "hook", "pw", body)
@@ -259,8 +259,8 @@ func TestSESEventPublishingHookRecordsOneNoticePerRecipientOnceAcrossRedeliverie
 
 func TestSESEventPublishingHookRecognizesATestSendByTagOrHeaderWithoutAMessageID(t *testing.T) {
 	bodies := map[string]string{
-		"by tag":    `{"eventType":"Bounce","eventId":"o1","mail":{"tags":{"sphericon-origin":["test"]}},"bounce":{"bounceType":"Transient","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"preview@example.com"}]}}`,
-		"by header": `{"eventType":"Bounce","eventId":"o2","mail":{"headers":[{"name":"X-Sphericon-Origin","value":"test"}]},"bounce":{"bounceType":"Transient","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"preview@example.com"}]}}`,
+		"by tag":    eventBridge("o1", `{"eventType":"Bounce","mail":{"tags":{"sphericon-origin":["test"]}},"bounce":{"bounceType":"Transient","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"preview@example.com"}]}}`),
+		"by header": eventBridge("o2", `{"eventType":"Bounce","mail":{"headers":[{"name":"X-Sphericon-Origin","value":"test"}]},"bounce":{"bounceType":"Transient","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"preview@example.com"}]}}`),
 	}
 	for name, body := range bodies {
 		t.Run(name, func(t *testing.T) {
@@ -278,7 +278,7 @@ func TestSESEventPublishingHookRecognizesATestSendByTagOrHeaderWithoutAMessageID
 
 func TestSESEventPublishingHookLinksANoticeToTheOutboundMessageItNames(t *testing.T) {
 	env := setupHooks(t)
-	body := `{"eventType":"Bounce","eventId":"link","mail":{"source":"hello@codebasics.dev","messageId":"ses-msg-alice-1"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"alice@example.com"}]}}`
+	body := eventBridge("link", `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev","messageId":"ses-msg-alice-1"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"alice@example.com"}]}}`)
 
 	rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
 

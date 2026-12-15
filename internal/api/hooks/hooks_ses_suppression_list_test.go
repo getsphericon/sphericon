@@ -28,9 +28,9 @@ func TestSESRefusalFromItsSuppressionListIsADropInBothForms(t *testing.T) {
 			t.Helper()
 			return postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, signer.notification(t, id, event)).Code
 		},
-		"event publishing": func(t *testing.T, env *testhelper.TestEnv, _ *snsSigner, _, event string) int {
+		"event publishing": func(t *testing.T, env *testhelper.TestEnv, _ *snsSigner, id, event string) int {
 			t.Helper()
-			return postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", event).Code
+			return postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", eventBridge(id, event)).Code
 		},
 	}
 	for form, post := range forms {
@@ -39,7 +39,7 @@ func TestSESRefusalFromItsSuppressionListIsADropInBothForms(t *testing.T) {
 				signer := newSNSSigner(t)
 				clock := testhelper.NewClock(hookClock)
 				env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithSNSCertificates(signer))
-				event := `{"eventType":"Bounce","notificationType":"Bounce","eventId":"evt-1","mail":{"source":"News <hello@codebasics.dev>","messageId":"m-1"},` +
+				event := `{"eventType":"Bounce","notificationType":"Bounce","mail":{"source":"News <hello@codebasics.dev>","messageId":"m-1"},` +
 					`"bounce":{"bounceType":"Permanent","bounceSubType":"` + subType + `","bouncedRecipients":[{"emailAddress":"` + address + `","status":"5.1.1","diagnosticCode":"` + reason + `"}]}}`
 
 				code := post(t, env, signer, "evt-1", event)

@@ -1,8 +1,8 @@
 // Package ses is the Inbound adapter of Amazon SES (ADR 0254): the bounces, complaints, deliveries,
 // delays and rejections of the mail an SES Integration sent, as the facts the core reads. It reads
 // two forms, each with its own settings: SNS (a signed SNS notification of one configured topic,
-// which carries the SES event as its Message) and event publishing (the SES event posted as it is,
-// verified by HTTP basic auth). The event itself is read by readEvent, so both forms take the same
+// which carries the SES event as its Message) and event publishing (the Amazon EventBridge
+// event whose detail is the SES event, verified by HTTP basic auth). The event itself is read by readEvent, so both forms take the same
 // mapping.
 package ses
 
