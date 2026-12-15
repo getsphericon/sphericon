@@ -6288,6 +6288,7 @@
   provider_message_id: 'SM00000000000000000000000000022001'
   window_zones: one_zone
   delivered_at: '{{hoursAgo 47}}'
+  clicked_at: '{{hoursAgo 46}}'
   workspace_id: 20
   created_at: '{{hoursAgo 48}}'
   updated_at: '{{hoursAgo 47}}'
@@ -6326,6 +6327,7 @@
   integration_id: 22002
   claimed_at: '{{hoursAgo 24}}'
   sent_at: '{{hoursAgo 24}}'
+  clicked_at: '{{hoursAgo 22}}'
   workspace_id: 20
   created_at: '{{hoursAgo 24}}'
   updated_at: '{{hoursAgo 24}}'
@@ -6343,6 +6345,7 @@
   integration_id: 22002
   claimed_at: '{{hoursAgo 24}}'
   sent_at: '{{hoursAgo 24}}'
+  clicked_at: '{{hoursAgo 20}}'
   workspace_id: 20
   created_at: '{{hoursAgo 24}}'
   updated_at: '{{hoursAgo 24}}'

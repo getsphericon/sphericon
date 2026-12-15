@@ -779,3 +779,158 @@
   workspace_id: 1120010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Brightpath (workspace 20, Reporting currency USD): demo Orders, so the overview shows revenue,
+# per Channel too. Thirteen are credited to clicks on its Broadcasts (outbound_messages.yml): ten
+# on email, two in the previous 30 days and eight in the current ones, one on SMS and two on
+# Telegram; BP-1011 is credited to none.
+- id: 20100
+  order_id: BP-1001
+  contact_id: 20020
+  currency: USD
+  broadcast_id: 20003
+  credited_click_at: '{{hoursAgo 793}}'
+  credited_message_id: 30053
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 780}}'
+  updated_at: '{{hoursAgo 780}}'
+- id: 20101
+  order_id: BP-1002
+  contact_id: 20025
+  currency: USD
+  broadcast_id: 20003
+  credited_click_at: '{{hoursAgo 787}}'
+  credited_message_id: 30058
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 770}}'
+  updated_at: '{{hoursAgo 770}}'
+- id: 20102
+  order_id: BP-1003
+  contact_id: 20039
+  currency: USD
+  broadcast_id: 20004
+  credited_click_at: '{{hoursAgo 447}}'
+  credited_message_id: 30102
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 430}}'
+  updated_at: '{{hoursAgo 430}}'
+- id: 20103
+  order_id: BP-1004
+  contact_id: 20027
+  currency: USD
+  broadcast_id: 20004
+  credited_click_at: '{{hoursAgo 452}}'
+  credited_message_id: 30090
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 450}}'
+  updated_at: '{{hoursAgo 450}}'
+- id: 20104
+  order_id: BP-1005
+  contact_id: 20018
+  currency: USD
+  broadcast_id: 20004
+  credited_click_at: '{{hoursAgo 454}}'
+  credited_message_id: 30081
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 440}}'
+  updated_at: '{{hoursAgo 440}}'
+- id: 20105
+  order_id: BP-1006
+  contact_id: 20020
+  currency: USD
+  broadcast_id: 20005
+  credited_click_at: '{{hoursAgo 217}}'
+  credited_message_id: 30119
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 215}}'
+  updated_at: '{{hoursAgo 215}}'
+- id: 20106
+  order_id: BP-1007
+  contact_id: 20032
+  currency: USD
+  broadcast_id: 20005
+  credited_click_at: '{{hoursAgo 213}}'
+  credited_message_id: 30131
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 200}}'
+  updated_at: '{{hoursAgo 150}}'
+- id: 20107
+  order_id: BP-1008
+  contact_id: 20038
+  currency: USD
+  broadcast_id: 20005
+  credited_click_at: '{{hoursAgo 209}}'
+  credited_message_id: 30137
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 20108
+  order_id: BP-1009
+  contact_id: 20044
+  currency: USD
+  broadcast_id: 20006
+  credited_click_at: '{{hoursAgo 70}}'
+  credited_message_id: 30185
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 66}}'
+  updated_at: '{{hoursAgo 66}}'
+- id: 20109
+  order_id: BP-1010
+  contact_id: 20030
+  currency: USD
+  broadcast_id: 20006
+  credited_click_at: '{{hoursAgo 67}}'
+  credited_message_id: 30171
+  credited_channel: email
+  workspace_id: 20
+  created_at: '{{hoursAgo 65}}'
+  updated_at: '{{hoursAgo 65}}'
+- id: 20110
+  order_id: BP-1011
+  contact_id: 20021
+  currency: USD
+  workspace_id: 20
+  created_at: '{{hoursAgo 100}}'
+  updated_at: '{{hoursAgo 100}}'
+- id: 20111
+  order_id: BP-1012
+  contact_id: 20012
+  currency: USD
+  broadcast_id: 22001
+  credited_click_at: '{{hoursAgo 46}}'
+  credited_message_id: 22001
+  credited_channel: sms
+  workspace_id: 20
+  created_at: '{{hoursAgo 44}}'
+  updated_at: '{{hoursAgo 44}}'
+- id: 20112
+  order_id: BP-1013
+  contact_id: 20012
+  currency: USD
+  broadcast_id: 22002
+  credited_click_at: '{{hoursAgo 22}}'
+  credited_message_id: 22003
+  credited_channel: telegram
+  workspace_id: 20
+  created_at: '{{hoursAgo 21}}'
+  updated_at: '{{hoursAgo 21}}'
+- id: 20113
+  order_id: BP-1014
+  contact_id: 20015
+  currency: USD
+  broadcast_id: 22002
+  credited_click_at: '{{hoursAgo 20}}'
+  credited_message_id: 22004
+  credited_channel: telegram
+  workspace_id: 20
+  created_at: '{{hoursAgo 18}}'
+  updated_at: '{{hoursAgo 18}}'

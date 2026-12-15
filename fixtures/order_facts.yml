@@ -1094,3 +1094,156 @@
   workspace_id: 1120010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Brightpath (workspace 20): the shop inputs of its demo Orders.
+- id: 20100
+  order_key: 0d8e8ac2e2c906f7e6b9679ed605928c1fe01f2eef7a95eca64e24a561540e51
+  kind: completed
+  amount: 9900
+  currency: USD
+  event_key: 0d8e8ac2e2c906f7e6b9679ed605928c1fe01f2eef7a95eca64e24a561540e51
+  occurred_at: '{{hoursAgo 780}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 780}}'
+  updated_at: '{{hoursAgo 780}}'
+- id: 20101
+  order_key: 7018ace1529f315a1ec9264c1ebfad2b1f175279d45ec6b8a4752a383acecfcd
+  kind: completed
+  amount: 6900
+  currency: USD
+  event_key: 7018ace1529f315a1ec9264c1ebfad2b1f175279d45ec6b8a4752a383acecfcd
+  occurred_at: '{{hoursAgo 770}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 770}}'
+  updated_at: '{{hoursAgo 770}}'
+- id: 20102
+  order_key: c2899549f46cb6957199deb9e11a256ef7324fb71d4c3a0aad1d0c6a1263c9d5
+  kind: completed
+  amount: 14900
+  currency: USD
+  event_key: c2899549f46cb6957199deb9e11a256ef7324fb71d4c3a0aad1d0c6a1263c9d5
+  occurred_at: '{{hoursAgo 430}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 430}}'
+  updated_at: '{{hoursAgo 430}}'
+- id: 20103
+  order_key: bca7bfa5d9db9cdec8b369c0a76fb38a699b4565fd9e8ea2a99a14478f4543d4
+  kind: completed
+  amount: 3900
+  currency: USD
+  event_key: bca7bfa5d9db9cdec8b369c0a76fb38a699b4565fd9e8ea2a99a14478f4543d4
+  occurred_at: '{{hoursAgo 450}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 450}}'
+  updated_at: '{{hoursAgo 450}}'
+- id: 20104
+  order_key: 44ff9d4c68c5dccf809d941926a86751df9550b50c65187c32c6eeecd7875074
+  kind: completed
+  amount: 7900
+  currency: USD
+  event_key: 44ff9d4c68c5dccf809d941926a86751df9550b50c65187c32c6eeecd7875074
+  occurred_at: '{{hoursAgo 440}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 440}}'
+  updated_at: '{{hoursAgo 440}}'
+- id: 20105
+  order_key: 8deb60fbafe6ada017e2ae4acc6486532dcb6a6d8f0a629104aee84fbf749ac5
+  kind: completed
+  amount: 19900
+  currency: USD
+  event_key: 8deb60fbafe6ada017e2ae4acc6486532dcb6a6d8f0a629104aee84fbf749ac5
+  occurred_at: '{{hoursAgo 215}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 215}}'
+  updated_at: '{{hoursAgo 215}}'
+- id: 20106
+  order_key: e60fab2e5abc30f4e1465ec34fed475c495b9456bb93cb82dda780b0eb6a0c94
+  kind: completed
+  amount: 8900
+  currency: USD
+  event_key: e60fab2e5abc30f4e1465ec34fed475c495b9456bb93cb82dda780b0eb6a0c94
+  occurred_at: '{{hoursAgo 200}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 200}}'
+  updated_at: '{{hoursAgo 200}}'
+- id: 20107
+  order_key: e60fab2e5abc30f4e1465ec34fed475c495b9456bb93cb82dda780b0eb6a0c94
+  kind: refunded
+  amount: 2000
+  currency: USD
+  event_key: 0241382e651dc9dab4a6f1c8d715f16ac53a7fb66a91d8a8496de12932a58666
+  refund_key: 0241382e651dc9dab4a6f1c8d715f16ac53a7fb66a91d8a8496de12932a58666
+  occurred_at: '{{hoursAgo 150}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 150}}'
+  updated_at: '{{hoursAgo 150}}'
+- id: 20108
+  order_key: d2014aeca4877940acc6e976411e9ed9dbb13ab4aee1c78ff5014930fd109adb
+  kind: completed
+  amount: 5900
+  currency: USD
+  event_key: d2014aeca4877940acc6e976411e9ed9dbb13ab4aee1c78ff5014930fd109adb
+  occurred_at: '{{hoursAgo 190}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 20109
+  order_key: b9ccd3ddaec7ae8a8e655b075d68b7bea1215d9254d63704dec00cf0bd95e049
+  kind: completed
+  amount: 4900
+  currency: USD
+  event_key: b9ccd3ddaec7ae8a8e655b075d68b7bea1215d9254d63704dec00cf0bd95e049
+  occurred_at: '{{hoursAgo 66}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 66}}'
+  updated_at: '{{hoursAgo 66}}'
+- id: 20110
+  order_key: 66bf12682376e38b3b168623615530646e2198202f78e4bc7a0c0f4aa601334a
+  kind: completed
+  amount: 12900
+  currency: USD
+  event_key: 66bf12682376e38b3b168623615530646e2198202f78e4bc7a0c0f4aa601334a
+  occurred_at: '{{hoursAgo 65}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 65}}'
+  updated_at: '{{hoursAgo 65}}'
+- id: 20111
+  order_key: f9c71017f45ef4dd0bd7411c6719d8456e1ed6750474431ea37428554812d646
+  kind: completed
+  amount: 4500
+  currency: USD
+  event_key: f9c71017f45ef4dd0bd7411c6719d8456e1ed6750474431ea37428554812d646
+  occurred_at: '{{hoursAgo 100}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 100}}'
+  updated_at: '{{hoursAgo 100}}'
+- id: 20112
+  order_key: 2f75a2c100da79415aa35ae1caeb38be23f40474b51d59a540d332994b9d37c5
+  kind: completed
+  amount: 7900
+  currency: USD
+  event_key: 2f75a2c100da79415aa35ae1caeb38be23f40474b51d59a540d332994b9d37c5
+  occurred_at: '{{hoursAgo 44}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 44}}'
+  updated_at: '{{hoursAgo 44}}'
+- id: 20113
+  order_key: ecc8418be6a4ba31a5b0b1358074210a8fed03cb52d003cea9ebfc3646e7f5bd
+  kind: completed
+  amount: 5900
+  currency: USD
+  event_key: ecc8418be6a4ba31a5b0b1358074210a8fed03cb52d003cea9ebfc3646e7f5bd
+  occurred_at: '{{hoursAgo 21}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 21}}'
+  updated_at: '{{hoursAgo 21}}'
+- id: 20114
+  order_key: f11b93634f07725e2be2ddb537045324166ee3b07235c2d0e6091c4e11d1371f
+  kind: completed
+  amount: 9900
+  currency: USD
+  event_key: f11b93634f07725e2be2ddb537045324166ee3b07235c2d0e6091c4e11d1371f
+  occurred_at: '{{hoursAgo 18}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 18}}'
+  updated_at: '{{hoursAgo 18}}'
