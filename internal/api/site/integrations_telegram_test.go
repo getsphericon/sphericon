@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -58,7 +59,7 @@ func saveCredentials(t *testing.T, c *siteapi.Client, id siteapi.EntityId, cfg *
 
 func updateTelegram(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *siteapi.SiteUpdateIntegrationInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
-	// test writes: the Telegram Integration update is the operation under test: every caller asserts the webhook it follows or the preset it fixes
+	// test writes: the Telegram Integration update is the operation under test: every caller asserts the webhook it follows or the adapter it fixes
 	return c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 }
 
@@ -100,7 +101,8 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 	assert.Equal(t, int64(acmeBotID), cfg.BotId)
 	assert.Equal(t, siteapi.IntegrationChannelTelegram, row.Channel)
 	assert.Equal(t, siteapi.IntegrationProviderTelegram, row.Provider)
-	assert.Equal(t, "telegram", row.Preset.Or(""))
+	_, ok = row.Inbound.Value.OneOf.GetSiteTelegramInbound()
+	require.True(t, ok, "inbound is the telegram adapter, got %v", row.Inbound.Value.OneOf.Type)
 	assert.Equal(t, siteapi.NewNilInt32(30), row.ProviderLimit.PerSecond.Limit)
 	assert.Equal(t, siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider), row.ProviderLimit.PerSecond.Source)
 	assert.True(t, row.ProviderLimit.PerDay.Limit.Null, "no 24-hour value")
@@ -115,6 +117,33 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 	assert.NotEmpty(t, hook.String("secret_token"))
 	assert.Equal(t, []string{"message", "callback_query", "my_chat_member"}, hook.Strings("allowed_updates"))
 	assert.True(t, hook.Bool("drop_pending_updates"), "the first connect clears another tool's backlog")
+}
+
+// The secret token sphericon generates is the one it registers with setWebhook: Telegram sends it
+// back with every update, and the hook takes only an update that carries it. Regenerating the key
+// moves the webhook and keeps the secret.
+func TestSiteTelegramHookTakesTheSecretItRegisteredWithTheWebhook(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	row, _ := connectedTelegram(t, env, c)
+	hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
+	require.True(t, ok)
+	secret := hook.String("secret_token")
+	update := `{"update_id":10000,"message":{"message_id":1,"date":1767225600,"chat":{"id":42,"type":"private"},"from":{"id":42,"is_bot":false},"text":"hello"}}`
+	post := func(hookURL, secret string) int {
+		bot := testhelper.TelegramBot{HookPath: strings.TrimPrefix(hookURL, env.AppURL), Secret: secret}
+		return env.PostTelegramUpdate(t, bot, update).Code
+	}
+
+	assert.Equal(t, http.StatusOK, post(row.HookUrl, secret))
+	assert.Equal(t, http.StatusForbidden, post(row.HookUrl, secret+"x"))
+
+	regenerated, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
+	require.NoError(t, err)
+	again, ok := env.Telegram.Last(telegramtest.SetWebhook)
+	require.True(t, ok)
+	assert.Equal(t, secret, again.String("secret_token"), "the new webhook carries the same secret")
+	assert.Equal(t, http.StatusOK, post(regenerated.HookUrl, secret))
 }
 
 func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
@@ -308,36 +337,42 @@ func TestSiteTelegramHookChecksTheSecret(t *testing.T) {
 	assert.Equal(t, http.StatusOK, accepted.Code)
 }
 
-func TestSiteTelegramPresetIsFixed(t *testing.T) {
+func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeTelegramID)
+	telegram := siteapi.SiteTelegramInboundInput{Adapter: siteapi.SiteTelegramInboundInputAdapterTelegram}
 
-	t.Run("a Telegram integration takes no other Preset", func(t *testing.T) {
-		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Preset: siteapi.NewOptNilString("generic")})
+	t.Run("a Telegram integration takes no other adapter", func(t *testing.T) {
+		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: snsInboundUpdate("arn:aws:sns:eu-west-1:123456789012:acme")})
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "/preset")
+		assert.Contains(t, problem, "/inbound/adapter")
 	})
 
-	t.Run("no other integration takes the telegram Preset", func(t *testing.T) {
+	t.Run("it cannot lose its adapter", func(t *testing.T) {
+		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: siteapi.OptNilSiteInboundInput{Set: true, Null: true}})
+
+		problem := problemOf(t, err)
+		assert.Contains(t, problem, "/inbound")
+	})
+
+	t.Run("sending the adapter back as read changes nothing", func(t *testing.T) {
+		row, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Inbound: updateWith(siteapi.NewSiteTelegramInboundInputSiteInboundInputSum(telegram))})
+
+		require.NoError(t, err)
+		_, ok := row.Inbound.Value.OneOf.GetSiteTelegramInbound()
+		assert.True(t, ok)
+	})
+
+	t.Run("no other integration takes the telegram adapter", func(t *testing.T) {
 		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Name: siteapi.NewOptName("SMTP"), Config: smtpInput("smtp.acme.test", "pw"), Preset: siteapi.NewOptNilString("telegram"),
+			Name: siteapi.NewOptName("SMTP"), Config: smtpInput("smtp.acme.test", "pw"),
+			Inbound: createWith(siteapi.NewSiteTelegramInboundInputSiteCreateInboundInputSum(telegram)),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "/preset")
-	})
-
-	t.Run("the Presets offered leave it out", func(t *testing.T) {
-		presets, err := c.SitePresetsList(ctx)
-		require.NoError(t, err)
-
-		names := make([]string, 0, len(presets))
-		for _, p := range presets {
-			names = append(names, p.Name)
-		}
-		assert.NotContains(t, names, "telegram")
+		assert.Contains(t, problem, "/inbound/adapter")
 	})
 }

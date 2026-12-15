@@ -24,7 +24,7 @@ SES transform.
 ## Decision
 
 - **Each provider's adapter, in Go, parses and verifies its own callbacks**, next to its outbound
-  side. The built-in providers are `ses`, `postmark`, `mailgun`, `telegram`, `twilio` and `generic`.
+  side. The built-in providers are Amazon SES, `postmark`, `mailgun`, `telegram`, `twilio` and `generic`.
   A Workspace never supplies one.
 - **The extension point for an unsupported provider is `generic`**: it reads Delivery notices already
   in the app's shape, signed with Standard Webhooks, fed by a small forwarder the operator writes.
@@ -49,10 +49,10 @@ SES transform.
   side 5xx so the provider retries; the fact is stored before the 2xx. Redeliveries dedupe on the
   provider's event id plus the Destination. Limits on body size and event count hold, and Go
   validates every fact (a closed type, a parsed address, bounded strings).
-- **SES accepts two forms, chosen on the Integration.** SNS notifications: the signature and the one
+- **SES is one adapter, `ses`, with a form chosen on the Integration** (`sns` or `eventPublishing`; the contract's `inbound` is a union on the adapter and, for SES, a nested one on the form, each arm declaring only its own settings). SNS notifications: the signature and the one
   configured topic, as now. Or SES event-publishing JSON posted directly over HTTP (by an EventBridge
   API destination, or the operator's forwarder), verified by HTTP basic auth with a secret the
-  Integration holds. Both map Bounce, Complaint, Delivery, DeliveryDelay, Reject and Rendering
+  Integration holds. Both forms map Bounce, Complaint, Delivery, DeliveryDelay, Reject and Rendering
   Failure to the same notices; Send, Open, Click and Subscription are acknowledged and ignored. The
   event id is the SNS `MessageId` or the event's `eventId`.
 - **Out of scope**, as in ADR 0037: a bare MTA with no provider (VERP return paths, a mailbox parsing

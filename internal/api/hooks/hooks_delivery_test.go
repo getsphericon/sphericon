@@ -19,7 +19,7 @@ import (
 
 // Delivery notices end to end for an SES Integration (ADR 0053): the notices in
 // testdata/sns name the provider message id of fixtures OutboundMessageSesAlice, and the hook
-// links each Event to that message and stamps its delivery result. The Preset's own `tests`
+// links each Event to that message and stamps its delivery result. The adapter's own tests
 // hold the mapping of each kind.
 
 // deliveryNames are every action a Delivery notice becomes.

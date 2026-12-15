@@ -5,6 +5,7 @@ import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { siteAnalyticsRevenueOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
@@ -14,6 +15,7 @@ import type {
   SiteAnalyticsOverviewChannel,
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
+  RevenuePerRecipient,
 } from '../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -25,8 +27,9 @@ import { clickRateChange, usePeriodComparison } from './analytics/periodChange.t
 const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsChannel) =>
   period.creditedByChannel.find((part) => part.channel === channel)?.credited ?? 0
 
-// The counts of a row, which the totals row sums too; the click rate is a row's alone.
-type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate'>
+// The counts of a row, which the totals row sums too; the click rate and the Revenue per recipient
+// are a row's alone.
+type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate' | 'revenuePerRecipient'>
 
 // PeriodFigure is one figure of the table: its value in the range, and under it its value in the
 // period before with the change since, as a report's card shows it (usePeriodComparison), but
@@ -54,11 +57,35 @@ function PeriodFigure({
   )
 }
 
+// PerRecipientFigure is a Channel's Revenue per recipient in the table: the period's, and the
+// previous period's under it, each as every screen shows the figure (RevenuePerRecipientFigure).
+// It has no change since: a hyphen on either side would have none to show.
+function PerRecipientFigure({
+  current,
+  previous,
+}: {
+  current: RevenuePerRecipient
+  previous: RevenuePerRecipient
+}) {
+  return (
+    <Stack gap={0} align="flex-end">
+      <Text component="div" size="sm" fw={500} ta="end">
+        <RevenuePerRecipientFigure figure={current} />
+      </Text>
+      <Text component="div" size="xs" c="dimmed" ta="end">
+        <RevenuePerRecipientFigure figure={previous} />
+      </Text>
+    </Stack>
+  )
+}
+
 // ChannelTable is the overview's table of Channels (ADR 0211): a row per Channel with what every
 // Channel has, each figure with the previous period under it, and the totals of the counts with no
 // rate, since a rate over several Channels moves with their mix. Each Channel's name leads to its
-// report. Once the Workspace has sent its first Order, the last column is the revenue credited
-// through each Channel (the split RevenueBlock reads too), with the credited total under it.
+// report. Once the Workspace has sent its first Order, the row leads with its revenue (ADR 0262):
+// the revenue credited through the Channel (the split RevenueBlock reads too), with the credited
+// total under it, and the Revenue per recipient of its send cohort, which has no total. The send
+// cohort's size, tracked, is the Channel report's: the table shows no column of it.
 export function ChannelTable({
   overview,
   workspaceId,
@@ -99,6 +126,17 @@ export function ChannelTable({
                 previous={revenue.previous.credited}
                 range={range}
                 formatValue={(amount) => formatMoney(amount, currency)}
+              />
+            ),
+          },
+          {
+            id: 'revenuePerRecipient',
+            header: t(($) => $.messageRevenue.perRecipient),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => (
+              <PerRecipientFigure
+                current={row.current.revenuePerRecipient}
+                previous={row.previous.revenuePerRecipient}
               />
             ),
           },
@@ -147,13 +185,10 @@ export function ChannelTable({
             ),
             footer: t(($) => $.overview.channels.total),
           },
+          ...revenueColumns,
           countColumn(
             'sent',
             t(($) => $.analytics.report.sent),
-          ),
-          countColumn(
-            'tracked',
-            t(($) => $.analytics.report.tracked),
           ),
           countColumn(
             'clicked',
@@ -171,12 +206,16 @@ export function ChannelTable({
             'unsubscribed',
             t(($) => $.analytics.report.unsubscribed),
           ),
-          ...revenueColumns,
         ]}
       />
       <Text size="xs" c="dimmed">
         {t(($) => $.overview.channels.note)}
       </Text>
+      {revenueColumns.length > 0 && (
+        <Text size="xs" c="dimmed">
+          {t(($) => $.overview.channels.revenueNote)}
+        </Text>
+      )}
     </Stack>
   )
 }

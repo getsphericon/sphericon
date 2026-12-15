@@ -108,10 +108,10 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	}
 	archivedIntegration := lo.ContainsBy(integrationRows, func(row *ent.Integration) bool { return row.ID == fixtures.IntegrationAcmeArchivedID })
 	assert.True(t, archivedIntegration, "the archived Integration is re-encrypted too")
-	withParams := lo.Filter(integrationRows, func(row *ent.Integration, _ int) bool { return row.ParamsEncrypted != "" })
-	for _, row := range withParams {
-		_, err := retired.Decrypt(row.ParamsEncrypted)
-		require.NoError(t, err, "integration %d params", row.ID)
+	withSettings := lo.Filter(integrationRows, func(row *ent.Integration, _ int) bool { return row.InboundSettingsEncrypted != "" })
+	for _, row := range withSettings {
+		_, err := retired.Decrypt(row.InboundSettingsEncrypted)
+		require.NoError(t, err, "integration %d inbound settings", row.ID)
 	}
 	webhooks, err := env.Unscoped.WebhookEndpoint.Query().All(ctx)
 	require.NoError(t, err)

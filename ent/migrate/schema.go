@@ -2546,8 +2546,9 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "inbox", "telegram", "twilio"}},
 		{Name: "config_encrypted", Type: field.TypeString},
-		{Name: "preset", Type: field.TypeString, Nullable: true},
-		{Name: "params_encrypted", Type: field.TypeString, Nullable: true},
+		{Name: "inbound_adapter", Type: field.TypeEnum, Nullable: true, Enums: []string{"ses", "postmark", "mailgun", "telegram", "twilio", "generic"}},
+		{Name: "inbound_form", Type: field.TypeEnum, Nullable: true, Enums: []string{"sns", "eventPublishing"}},
+		{Name: "inbound_settings_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "ingest_key", Type: field.TypeString, Unique: true},
 		{Name: "enabled", Type: field.TypeBool},
 		{Name: "is_default", Type: field.TypeBool, Default: false},
@@ -2563,7 +2564,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integrations_workspaces_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[16]},
+				Columns:    []*schema.Column{IntegrationsColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2572,12 +2573,12 @@ var (
 			{
 				Name:    "integration_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[16], IntegrationsColumns[1], IntegrationsColumns[0]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[1], IntegrationsColumns[0]},
 			},
 			{
 				Name:    "integration_workspace_id_channel",
 				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[16], IntegrationsColumns[6]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "is_default AND discarded_at IS NULL",
 				},
@@ -2585,7 +2586,7 @@ var (
 			{
 				Name:    "integrations_one_inbox_per_workspace",
 				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[16], IntegrationsColumns[7]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "provider = 'inbox' AND discarded_at IS NULL",
 				},

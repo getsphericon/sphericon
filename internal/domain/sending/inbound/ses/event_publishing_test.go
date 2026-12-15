@@ -1,0 +1,88 @@
+package ses_test
+
+import (
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/ses"
+)
+
+// The event-publishing form of the SES adapter (ADR 0254): the SES event posted as it is, verified
+// by HTTP basic auth against the user name and the password the Integration holds.
+
+const bounceEvent = `{"eventType":"Bounce","eventId":"evt-1","mail":{"source":"hello@codebasics.dev","messageId":"m-1"},
+"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"alice@example.com"}]}}`
+
+func handle(t *testing.T, settings inbound.SESEventPublishingForm, user, pass, body string) (inbound.Result, error) {
+	t.Helper()
+	req := inbound.Request{Method: http.MethodPost, Header: http.Header{}, Body: []byte(body)}
+	if user != "" || pass != "" {
+		r, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "http://x", http.NoBody)
+		require.NoError(t, err)
+		r.SetBasicAuth(user, pass)
+		req.Header = r.Header
+	}
+	return ses.New(inbound.NewTestCertificates()).Handle(t.Context(), inbound.Input{Request: req, Now: time.Now()}, inbound.SESSettings{Form: settings})
+}
+
+func creds(password string) inbound.SESEventPublishingForm {
+	return inbound.SESEventPublishingForm{User: "hook", Secret: inbound.NewSecret(password)}
+}
+
+func TestEventPublishingFormReadsABounceWithTheRightCredentials(t *testing.T) {
+	res, err := handle(t, creds("pw"), "hook", "pw", bounceEvent)
+
+	require.NoError(t, err)
+	type got struct {
+		ID, Destination string
+		Kind            inbound.Kind
+	}
+	notices := make([]got, 0, len(res.Notices))
+	for _, n := range res.Notices {
+		notices = append(notices, got{n.ID, n.Destination, n.Kind})
+	}
+	assert.Equal(t, []got{{"evt-1", "alice@example.com", inbound.Bounce}}, notices)
+}
+
+func TestEventPublishingFormRefusesWrongOrMissingCredentials(t *testing.T) {
+	for name, c := range map[string][2]string{"none": {"", ""}, "wrong password": {"hook", "nope"}, "wrong user": {"other", "pw"}} {
+		t.Run(name, func(t *testing.T) {
+			_, err := handle(t, creds("pw"), c[0], c[1], bounceEvent)
+			require.ErrorIs(t, err, inbound.ErrUnauthentic)
+		})
+	}
+}
+
+func TestEventPublishingFormAcceptsBothPasswordsWhileRotating(t *testing.T) {
+	values := inbound.SESEventPublishingForm{User: "hook", Secret: inbound.Secret{Current: "new", Retiring: "old"}}
+
+	_, newErr := handle(t, values, "hook", "new", bounceEvent)
+	_, oldErr := handle(t, values, "hook", "old", bounceEvent)
+
+	require.NoError(t, newErr)
+	require.NoError(t, oldErr)
+}
+
+func TestEventPublishingFormRefusesABodyWithoutAnEventID(t *testing.T) {
+	_, err := handle(t, creds("pw"), "hook", "pw", `{"eventType":"Bounce","mail":{}}`)
+	require.ErrorIs(t, err, inbound.ErrMalformed)
+
+	_, err = handle(t, creds("pw"), "hook", "pw", `not json`)
+	require.ErrorIs(t, err, inbound.ErrMalformed)
+
+	_, err = handle(t, creds("pw"), "hook", "pw", `{"Type":"Notification","MessageId":"x","Message":"{}"}`)
+	require.ErrorIs(t, err, inbound.ErrMalformed, "an SNS envelope is no SES event")
+}
+
+func TestEventPublishingFormAnswersTheOtherEventTypesWithNothing(t *testing.T) {
+	for _, kind := range []string{"Send", "Open", "Click", "Subscription"} {
+		res, err := handle(t, creds("pw"), "hook", "pw", `{"eventType":"`+kind+`","eventId":"e","mail":{}}`)
+		require.NoError(t, err, kind)
+		assert.True(t, res.Empty(), kind)
+	}
+}

@@ -42,12 +42,12 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	preset "github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -73,6 +73,7 @@ import (
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -188,8 +189,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
 		externalapiAttentionKind = external.AttentionKindEnrollmentsFailed
-	case needsattentionreport.KindIntegrationNoPreset:
-		externalapiAttentionKind = external.AttentionKindIntegrationNoPreset
+	case needsattentionreport.KindIntegrationNoInboundAdapter:
+		externalapiAttentionKind = external.AttentionKindIntegrationNoInboundAdapter
 	case needsattentionreport.KindIntegrationProviderProbation:
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderProbation
 	case needsattentionreport.KindIntegrationProviderRefused:
@@ -1930,6 +1931,26 @@ func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) e
 	externalapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return externalapiFrequencyCap
 }
+func (c *ConverterImpl) GenericReportToResource(source inbound.Report) external.GenericReport {
+	var externalapiGenericReport external.GenericReport
+	switch source {
+	case inbound.ReportComplaint:
+		externalapiGenericReport = external.GenericReportComplaint
+	case inbound.ReportDelivery:
+		externalapiGenericReport = external.GenericReportDelivery
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiGenericReport
+}
+func (c *ConverterImpl) GenericReportsToResource(source []inbound.Report) []external.GenericReport {
+	var externalapiGenericReportList []external.GenericReport
+	externalapiGenericReportList = make([]external.GenericReport, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiGenericReportList[i] = c.GenericReportToResource(source[i])
+	}
+	return externalapiGenericReportList
+}
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
 	var externalapiHoldReason external.HoldReason
 	switch source {
@@ -1982,6 +2003,26 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	externalapiHttpStep.Secret = blank()
 	externalapiHttpStep.HasSecret = source.HasSecret
 	return externalapiHttpStep
+}
+func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) external.InboundAdapterName {
+	var externalapiInboundAdapterName external.InboundAdapterName
+	switch source {
+	case inboundadapter.Generic:
+		externalapiInboundAdapterName = external.InboundAdapterNameGeneric
+	case inboundadapter.Mailgun:
+		externalapiInboundAdapterName = external.InboundAdapterNameMailgun
+	case inboundadapter.Postmark:
+		externalapiInboundAdapterName = external.InboundAdapterNamePostmark
+	case inboundadapter.SES:
+		externalapiInboundAdapterName = external.InboundAdapterNameSes
+	case inboundadapter.Telegram:
+		externalapiInboundAdapterName = external.InboundAdapterNameTelegram
+	case inboundadapter.Twilio:
+		externalapiInboundAdapterName = external.InboundAdapterNameTwilio
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiInboundAdapterName
 }
 func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) external.IntegrationChannel {
 	var externalapiIntegrationChannel external.IntegrationChannel
@@ -2101,16 +2142,11 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 		return externalapiIntegrationResource, err
 	}
 	externalapiIntegrationResource.Config = externalapiIntegrationConfig
-	var pString2 *string
-	if source.Row != nil {
-		pString2 = source.Row.Preset
-	}
-	externalapiIntegrationResource.Preset = external.NewNilStringFromPtr(pString2)
-	externalapiIntegrationResource.Params = maskedParams(source)
-	if source.SecretsRetiring != nil {
-		externalapiIntegrationResource.SecretsRetiring = make([]string, len(source.SecretsRetiring))
-		for i := 0; i < len(source.SecretsRetiring); i++ {
-			externalapiIntegrationResource.SecretsRetiring[i] = source.SecretsRetiring[i]
+	externalapiIntegrationResource.Inbound = inboundResource(c, source.Inbound)
+	if source.InboundAdapters != nil {
+		externalapiIntegrationResource.InboundAdapters = make([]external.InboundAdapterName, len(source.InboundAdapters))
+		for i := 0; i < len(source.InboundAdapters); i++ {
+			externalapiIntegrationResource.InboundAdapters[i] = c.InboundAdapterNameToResource(source.InboundAdapters[i])
 		}
 	}
 	externalapiIntegrationResource.HookUrl = source.HookURL
@@ -2526,23 +2562,6 @@ func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.Presence
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiPresenceOperator
-}
-func (c *ConverterImpl) PresetList(source pagination.NewestPage[*preset.Preset]) *external.PresetList {
-	var externalapiPresetList external.PresetList
-	externalapiPresetList.Items = make([]external.PresetResource, len(source.Items))
-	for i := 0; i < len(source.Items); i++ {
-		externalapiPresetList.Items[i] = c.PresetToResource(source.Items[i])
-	}
-	return &externalapiPresetList
-}
-func (c *ConverterImpl) PresetToResource(source *preset.Preset) external.PresetResource {
-	var externalapiPresetResource external.PresetResource
-	if source != nil {
-		externalapiPresetResource.Name = (*source).Name()
-		externalapiPresetResource.Description = (*source).Description()
-		externalapiPresetResource.ParamsSchema = presetParamsSchema((*source).ParamsSchema())
-	}
-	return externalapiPresetResource
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) external.ProviderLimitSource {
 	var externalapiProviderLimitSource external.ProviderLimitSource

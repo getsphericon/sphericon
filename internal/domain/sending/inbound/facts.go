@@ -1,0 +1,225 @@
+// Package inbound is the seam of the Inbound adapters (ADR 0254): the closed set of three facts
+// every adapter returns (Delivery notices, Inbound messages and Reachability changes), the limits
+// and validation they all go through, the Adapter interface, the registry of the built-in adapters
+// and the helpers that verify the schemes the adapters need. An adapter parses and verifies one
+// provider's callbacks and reads no meaning into a fact: what a fact means is the core's, per
+// Channel (internal/domain/sending/callbackinterpretation). The package does no I/O beyond what a
+// verification needs (an SNS signing certificate, through an injected Certificates).
+package inbound
+
+import (
+	"errors"
+	"net/http"
+	"time"
+
+	kernelchannels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
+)
+
+// Limits on what one request may make an adapter do.
+const (
+	// MaxBodyBytes is the largest request body an adapter parses.
+	MaxBodyBytes = 1 << 20
+	// MaxFacts is the most facts (of every kind together) one request may yield.
+	// Provider cap on facts per request; not in the contract.
+	MaxFacts = 100
+)
+
+// The ways a request is refused. A caller answers 4xx for the first and the third: the request is
+// the provider's to fix, a retry would not change it. ErrUnavailable and ErrUnreadable are ours:
+// 5xx.
+var (
+	// ErrUnauthentic: the request did not come from the provider for this Integration.
+	ErrUnauthentic = errors.New("inbound: request is not authentic")
+	// ErrMalformed: the body is not what the adapter reads (not JSON, not form-encoded), or is over
+	// the limit.
+	ErrMalformed = errors.New("inbound: request is malformed")
+	// ErrUnreadable: the request was verified, yet the adapter could not read it into valid facts.
+	ErrUnreadable = errors.New("inbound: request could not be read")
+	// ErrUnavailable: the request could not be verified because something on our side failed (the
+	// signing certificate could not be fetched). It says nothing about the request, so a caller
+	// answers 5xx and the provider retries.
+	ErrUnavailable = errors.New("inbound: verification is unavailable")
+)
+
+// Kind of a Delivery notice.
+type Kind string
+
+const (
+	Bounce    Kind = "bounce"
+	Complaint Kind = "complaint"
+	Delivery  Kind = "delivery"
+	Delay     Kind = "delay"
+	Drop      Kind = "drop"
+	// Undelivered: the message did not reach the person, on a Channel other than email (an SMS the
+	// carrier could not deliver, ADR 0079). Email says bounced instead.
+	Undelivered Kind = "undelivered"
+)
+
+// MaxReasonChars caps a notice's provider reason, in characters.
+// Cap of the reason an email delivery Event keeps; not in the contract.
+const MaxReasonChars = 500
+
+// DeliveryNotice is the normalized shape of a delivery result, one of the facts an Inbound adapter
+// produces. The core interprets the result for Suppression and deliverability rates.
+type DeliveryNotice struct {
+	// ID is the provider's event id; with Destination it dedupes a redelivery.
+	ID string `json:"id"`
+	// Channel is the Channel of the message the notice is about: email when the adapter names
+	// none.
+	Channel Channel `json:"channel"`
+	// Destination is where the message went: on email the normalized (trimmed, lower-cased)
+	// address, on another Channel the trimmed value the provider sent (a phone number, as the
+	// provider wrote it; the core normalizes it).
+	Destination string `json:"destination"`
+	Kind        Kind   `json:"kind"`
+	// Hard is meaningful for a bounce only: a soft bounce is the temporary kind.
+	Hard bool `json:"hard"`
+	// SendingDomain is the lower-cased domain the message was sent from, "" when unknown.
+	SendingDomain string `json:"sending_domain,omitempty"`
+	// MessageID is the provider's id of the message the notice is about, "" when the
+	// provider returns none: it links the notice to its Outbound message.
+	MessageID string `json:"message_id,omitempty"`
+	// Reason is the provider's short explanation of a bounce, delay, drop or undelivered, capped at
+	// MaxReasonChars characters.
+	Reason string `json:"reason,omitempty"`
+	// StatusCode is the RFC 3463 enhanced status code supplied by the adapter.
+	StatusCode string `json:"status_code,omitempty"`
+	// TestSend marks a notice whose provider echoed the origin of a Test send.
+	TestSend bool `json:"test_send,omitzero"`
+	// Status is the provider's own word for the state it reports (Twilio's MessageStatus), ""
+	// when it sends none: kept as it came, so the core's reading of it loses nothing.
+	Status string `json:"status,omitempty"`
+	// ErrorCode is the provider's error code for a failure (Twilio's ErrorCode), "" when none.
+	ErrorCode string `json:"error_code,omitempty"`
+}
+
+// Channel is the Channel an Inbound message came in on: one of the Channels of ADR 0074.
+type Channel string
+
+// channels are the Channels of ADR 0074. A Channel sphericon does not build yet is still read
+// here: the Ingest hook drops a message whose Channel is not its Integration's.
+// The Channels sphericon builds are the kernel's; the others are named here until they are built.
+var channels = []Channel{
+	Channel(kernelchannels.Email), Channel(kernelchannels.SMS), "whatsapp", Channel(kernelchannels.Telegram),
+	"web_push", "mobile_push",
+}
+
+// The kinds the two facts that are not Delivery notices are named by; a Delivery notice is named
+// by its own Kind.
+const (
+	KindInboundMessage     = "inbound_message"
+	KindReachabilityChange = "reachability_change"
+)
+
+// Limits of an Inbound message's free text. Longer values are cut, not refused: the person
+// wrote them, and refusing would have the provider redeliver the request forever.
+const (
+	// MaxTextChars caps an Inbound message's text, in characters (Telegram's message limit).
+	// Cap of the text an Inbound adapter reads from an inbound message; not in the contract.
+	MaxTextChars = 4096
+	// MaxPayloadChars caps the payload of a pressed button, in characters.
+	// Cap of a button payload an Inbound adapter reads; not in the contract.
+	MaxPayloadChars = 1024
+)
+
+// InboundMessage is what a person sent on a Channel, as the Inbound adapter parsed it (ADR 0076): a text
+// they wrote or the payload of a button they pressed. What it means (a `/start` token, a STOP
+// keyword) is read by the core, per Channel, never by the adapter.
+type InboundMessage struct {
+	// ID is the provider's event id: the core keys its deduplication on it (with the Channel and
+	// the Integration), since a provider redelivers what it was not sure was received.
+	ID      string  `json:"id"`
+	Channel Channel `json:"channel"`
+	// Destination is the address the message came from, trimmed: on Telegram the user id.
+	Destination string `json:"destination"`
+	// Country is the country the provider says the sender is in (ISO 3166-1 alpha-2), where it
+	// says one: a phone number written without its country code is read with it.
+	Country string `json:"country,omitempty"`
+	// ChatID is the chat the message came in, where the Channel has one: a reply goes there.
+	ChatID string `json:"chat_id,omitempty"`
+	// Text is what the person wrote, as written, cut at MaxTextChars characters.
+	Text string `json:"text,omitempty"`
+	// Payload is the payload of a pressed button, cut at MaxPayloadChars characters.
+	Payload string `json:"payload,omitempty"`
+	// MessageID is the provider's id of the message: of the one pressed on, for a button.
+	MessageID string `json:"message_id,omitempty"`
+	// CallbackID is the provider's id of the button press, which the provider wants answered
+	// (Telegram's callback query id, for answerCallbackQuery): "" for a written message.
+	CallbackID string `json:"callback_id,omitempty"`
+	// OccurredAt is when the provider says the person sent the message, zero when it says
+	// nothing (a button press on Telegram, a text through Twilio): a consent observation is
+	// ordered by it, else by when it was received (ADR 0154).
+	OccurredAt time.Time `json:"occurred_at,omitzero"`
+}
+
+// Unreachability is why a Destination can no longer be reached.
+type Unreachability string
+
+const (
+	// Blocked: the person blocked the sender (a bot), and may unblock it.
+	Blocked Unreachability = "blocked"
+	// Deactivated: the person's account is gone.
+	Deactivated Unreachability = "deactivated"
+)
+
+// ReachabilityChange is a provider saying on its own that a Destination can or can no longer be
+// reached (ADR 0076). Reason is set exactly when it can no longer be.
+type ReachabilityChange struct {
+	// ID is the provider's event id, as on an Inbound message.
+	ID          string         `json:"id"`
+	Destination string         `json:"destination"`
+	Reachable   bool           `json:"reachable"`
+	Reason      Unreachability `json:"reason,omitempty"`
+	// OccurredAt is as an Inbound message's.
+	OccurredAt time.Time `json:"occurred_at,omitzero"`
+}
+
+// ActionKind is something the caller performs for the engine.
+type ActionKind string
+
+// ActionConfirm means fetch URL to confirm a subscription (SNS).
+const ActionConfirm ActionKind = "confirm"
+
+// Action is a side effect the engine asks of its caller, which performs it through the
+// SSRF-guarded client.
+type Action struct {
+	Kind ActionKind
+	URL  string
+}
+
+// Result of a verified request: the facts it carried, each kind in the order the adapter
+// returned it, and the action asked of the caller.
+type Result struct {
+	Notices             []DeliveryNotice
+	InboundMessages     []InboundMessage
+	ReachabilityChanges []ReachabilityChange
+	Action              *Action
+}
+
+// Empty reports whether the request carried no fact.
+func (r Result) Empty() bool {
+	return len(r.Notices) == 0 && len(r.InboundMessages) == 0 && len(r.ReachabilityChanges) == 0
+}
+
+// Request is what arrived at the hook.
+type Request struct {
+	// URL is the full URL the request was posted to (scheme, host, path and query), as the
+	// provider addressed it: a scheme that signs the URL (twilio) checks it.
+	URL    string
+	Method string
+	Header http.Header
+	// Body is the raw body, exactly as received.
+	Body []byte
+}
+
+// Reporting is what the source behind an Integration reports besides bounces (ADR 0232).
+type Reporting struct {
+	// Deliveries: it reports deliveries of email.
+	Deliveries bool
+	// Complaints: it reports complaints.
+	Complaints bool
+}
+
+// InComplaintRate says whether mail through the source counts in the Complaint rate: it reports
+// both sides, so a complaint is over the deliveries it could have come from.
+func (r Reporting) InComplaintRate() bool { return r.Deliveries && r.Complaints }

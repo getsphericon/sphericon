@@ -227,15 +227,15 @@ test('refused integrations in one row each link to their own credentials', async
     .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
 })
 
-const noPreset = (id: string, name: string) =>
-  attentionItem({ kind: 'integrationNoPreset', severity: 'degraded' }, id, name)
+const noAdapter = (id: string, name: string) =>
+  attentionItem({ kind: 'integrationNoInboundAdapter', severity: 'degraded' }, id, name)
 
-test('an integration without a preset links to its preset settings', async () => {
-  worker.use(handleSiteAttentionGet({ body: { items: [noPreset(testId(1), 'Custom SES')] } }))
+test('an integration without an inbound adapter links to its inbound settings', async () => {
+  worker.use(handleSiteAttentionGet({ body: { items: [noAdapter(testId(1), 'Custom SES')] } }))
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
-  const link = screen.getByRole('link', { name: 'Set its preset' })
+  const link = screen.getByRole('link', { name: 'Set its inbound adapter' })
   await expect.element(link).toBeInTheDocument()
   expect(linkTarget(link.element())).toEqual({
     path: '/workspaces/101/settings/email',
@@ -243,10 +243,10 @@ test('an integration without a preset links to its preset settings', async () =>
   })
 })
 
-test('integrations without a preset in one row each link to their own preset settings', async () => {
+test('integrations without an inbound adapter in one row each link to their own inbound settings', async () => {
   worker.use(
     handleSiteAttentionGet({
-      body: { items: [noPreset(testId(1), 'Custom SES'), noPreset(testId(2), 'Main SES')] },
+      body: { items: [noAdapter(testId(1), 'Custom SES'), noAdapter(testId(2), 'Main SES')] },
     }),
   )
 

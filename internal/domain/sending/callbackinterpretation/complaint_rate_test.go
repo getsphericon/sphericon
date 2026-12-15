@@ -6,8 +6,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -19,18 +20,18 @@ func newRateRun(t *testing.T, address string) *bounceRun {
 }
 
 // reportMail reports a delivery and a complaint of one message to a recipient the Complaint rate
-// counts, through the Preset named, from the Sending domain news.acme.com (no other traffic).
+// counts, through the adapter named, from the Sending domain news.acme.com (no other traffic).
 func (r *bounceRun) reportMail(t *testing.T, id string) {
 	t.Helper()
-	r.reportKinds(t, id, preset.Delivery, preset.Complaint)
+	r.reportKinds(t, id, inbound.Delivery, inbound.Complaint)
 }
 
 // reportKinds reports one notice of each kind, from news.acme.com.
-func (r *bounceRun) reportKinds(t *testing.T, id string, kinds ...preset.Kind) {
+func (r *bounceRun) reportKinds(t *testing.T, id string, kinds ...inbound.Kind) {
 	t.Helper()
 	for _, kind := range kinds {
-		notice := preset.DeliveryNotice{ID: id + string(kind), Channel: "email", Destination: r.address, Kind: kind, SendingDomain: r.domain}
-		err := r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Preset: r.preset, Result: preset.Result{Notices: []preset.DeliveryNotice{notice}}})
+		notice := inbound.DeliveryNotice{ID: id + string(kind), Channel: "email", Destination: r.address, Kind: kind, SendingDomain: r.domain}
+		err := r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}}})
 		require.NoError(t, err)
 	}
 }
@@ -61,20 +62,20 @@ func (r *bounceRun) complaintRateAt(t *testing.T, at time.Time) rateCounts {
 func TestComplaintRateCountsNoticesOfASourceThatReportedBothSidesWhenTheyArrived(t *testing.T) {
 	r := newRateRun(t, "someone@yahoo-hosted.test")
 
-	r.reportMail(t, "ses") // preset ses reports complaints and deliveries
+	r.reportMail(t, "ses") // the ses adapter reports complaints and deliveries
 	got := r.complaintRate(t)
 	require.Equal(t, rateCounts{Complaints: 1, Counted: 1}, got)
 }
 
 func TestComplaintRateKeepsTheFigureOfANoticeWhenItsSourceStopsReporting(t *testing.T) {
 	r := newGenericRun(t, "someone@yahoo-hosted.test")
-	r.declare(t, `["complaint","delivery"]`)
+	r.declare(t, siteapi.GenericReportComplaint, siteapi.GenericReportDelivery)
 	arrived := r.clock.Now()
 	r.reportMail(t, "before")
 
 	// The same Integration's source now declares nothing: notices arriving afterwards are left
 	// out, and the window of the notice that arrived before keeps its figure.
-	r.declare(t, `[]`)
+	r.declare(t)
 	later := arrived.Add(3 * day)
 	r.clock.Set(later)
 	r.reportMail(t, "after")
@@ -85,9 +86,9 @@ func TestComplaintRateKeepsTheFigureOfANoticeWhenItsSourceStopsReporting(t *test
 	require.Zero(t, afterwards)
 }
 
-func TestComplaintRateLeavesOutMailOfAnIntegrationWithNoPreset(t *testing.T) {
+func TestComplaintRateLeavesOutMailOfAnIntegrationWithNoInboundAdapter(t *testing.T) {
 	r := newRateRun(t, "someone@yahoo-hosted.test")
-	r.preset = ""
+	r.source = ""
 	r.reportMail(t, "none")
 	got := r.complaintRate(t)
 	require.Zero(t, got)

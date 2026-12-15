@@ -652,26 +652,27 @@ func auditChangeIdentitySecret(verb string, before, after *IdentitySecret) (chan
 
 // auditSensitiveIntegration lists the Integration fields whose values never reach the Audit log.
 var auditSensitiveIntegration = map[string]bool{
-	"config_encrypted": true,
-	"params_encrypted": true,
-	"ingest_key":       true,
+	"config_encrypted":           true,
+	"inbound_settings_encrypted": true,
+	"ingest_key":                 true,
 }
 
 // auditFields maps every audited field of the Integration to its value.
 func (e *Integration) auditFields() map[string]any {
 	return map[string]any{
-		"discarded_at":     derefAudit(e.DiscardedAt),
-		"name":             e.Name,
-		"channel":          e.Channel,
-		"provider":         e.Provider,
-		"config_encrypted": e.ConfigEncrypted,
-		"preset":           derefAudit(e.Preset),
-		"params_encrypted": e.ParamsEncrypted,
-		"ingest_key":       e.IngestKey,
-		"enabled":          e.Enabled,
-		"is_default":       e.IsDefault,
-		"max_per_second":   derefAudit(e.MaxPerSecond),
-		"max_per_day":      derefAudit(e.MaxPerDay),
+		"discarded_at":               derefAudit(e.DiscardedAt),
+		"name":                       e.Name,
+		"channel":                    e.Channel,
+		"provider":                   e.Provider,
+		"config_encrypted":           e.ConfigEncrypted,
+		"inbound_adapter":            derefAudit(e.InboundAdapter),
+		"inbound_form":               derefAudit(e.InboundForm),
+		"inbound_settings_encrypted": e.InboundSettingsEncrypted,
+		"ingest_key":                 e.IngestKey,
+		"enabled":                    e.Enabled,
+		"is_default":                 e.IsDefault,
+		"max_per_second":             derefAudit(e.MaxPerSecond),
+		"max_per_day":                derefAudit(e.MaxPerDay),
 	}
 }
 

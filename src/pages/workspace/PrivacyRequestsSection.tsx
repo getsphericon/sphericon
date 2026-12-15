@@ -245,14 +245,22 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
         {t(($) => $.settings.privacy.description)}
       </Text>
       <SaveForm form={form} pending={lookupMutation.isPending}>
-        <Group align="flex-end">
-          <form.AppField name="address">
-            {(f) => <f.TextField label={t(($) => $.settings.privacy.addressLabel)} miw={280} />}
-          </form.AppField>
-          <Button type="submit" loading={lookupMutation.isPending}>
-            {t(($) => $.settings.privacy.lookup)}
-          </Button>
-        </Group>
+        <form.AppField name="address">
+          {(f) => (
+            <f.TextField
+              label={t(($) => $.settings.privacy.addressLabel)}
+              miw={280}
+              inputContainer={(input) => (
+                <Group gap="xs" wrap="nowrap">
+                  <Box flex={1}>{input}</Box>
+                  <Button type="submit" loading={lookupMutation.isPending}>
+                    {t(($) => $.settings.privacy.lookup)}
+                  </Button>
+                </Group>
+              )}
+            />
+          )}
+        </form.AppField>
       </SaveForm>
       <Stack mt="md">
         {/* The lookup read again (after an Erase) and failed. */}

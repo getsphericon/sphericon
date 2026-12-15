@@ -102,7 +102,6 @@
   "github.com/getsphericon/sphericon/internal/domain/sending/messagetoken": 0,
   "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages": 14.3,
   "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement": 1.9,
-  "github.com/getsphericon/sphericon/internal/domain/sending/preset": 1,
   "github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges": 0.9,
   "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit": 3.9,
   "github.com/getsphericon/sphericon/internal/domain/sending/reputation": 0.9,

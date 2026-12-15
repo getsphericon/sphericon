@@ -1756,11 +1756,11 @@ provider's event id. It sits next to the provider's outbound side and only parse
 says; what a fact means is read by the core, by the Channel of the Integration the callback came
 to, the same for every provider (a `/start` token, a STOP keyword), never by the adapter. Adapters
 are built into the binary (ses, postmark, mailgun, telegram, twilio, generic), never supplied by a
-Workspace. `generic` is the one for a source with no adapter of its own (a provider that only
+Workspace. SES's callbacks come in one of two forms (an SNS notification, or the event posted as it is), chosen in the adapter's settings. `generic` is the one for a source with no adapter of its own (a provider that only
 publishes its events to a stream, a mail server of one's own): it reads Delivery notices already in
 the app's shape, signed with Standard Webhooks, so a small forwarder the operator writes converts
 them first. An Integration may have none; nothing of its mail then comes back.
-_Avoid_: Preset, plugin, provider (alone)
+_Avoid_: plugin, provider (alone)
 
 **Delivery notice**:
 The one normalized shape of a delivery result an Inbound adapter produces: a Destination, its kind

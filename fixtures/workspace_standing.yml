@@ -371,7 +371,7 @@
   workspace_id: 930500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Shredder through Presetless: the standing rows.
+# Shredder through NoAdapter: the standing rows.
 - id: 980010
   workspace_id: 980010
   created_at: '2026-01-01 00:00:00'

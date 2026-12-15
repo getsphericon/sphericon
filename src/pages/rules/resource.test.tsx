@@ -305,7 +305,7 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
     handleSiteAutomationsList({ body: page([automation(testId(5), 'Welcome flow')]) }),
     handleSiteRulesGet({ body: ENROLLING }),
     handleSiteRulesReview(() =>
-      problem(400, { errors: { 'actions[0].automationId': ['action 1: automation not found'] } }),
+      problem(400, { errors: { 'actions[0].automationId': ['automation not found'] } }),
     ),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
@@ -318,7 +318,7 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Automation' }))
-    .toHaveAccessibleDescription(/action 1: automation not found/)
+    .toHaveAccessibleDescription(/automation not found/)
   await expect
     .element(screen.getByRole('dialog', { name: 'Publish this rule?' }))
     .not.toBeInTheDocument()

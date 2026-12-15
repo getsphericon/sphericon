@@ -8,9 +8,10 @@ import (
 	"net/http"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
@@ -32,14 +33,13 @@ type Callback struct {
 	Body   []byte
 }
 
-// Receive reads one callback. The Integration's Preset verifies the request and turns its payload
-// into facts; a subscription the Preset asks to confirm is confirmed; the facts are interpreted in
-// one transaction of the Integration's Workspace (Interpret), acting as the ingest actor.
+// Receive reads one callback. The Integration's Inbound adapter verifies the request and turns its payload into facts; a subscription it asks to confirm is
+// confirmed; the facts are interpreted in one transaction of the Integration's Workspace
+// (Interpret), acting as the ingest actor.
 //
-// The refusals of the Preset come back as its own (preset.ErrUnauthentic, ErrUnavailable,
-// ErrMalformed, ErrTransformFailed), beside ErrNoHook and ErrUnconfirmed; any other error is our
-// own failure, and the provider retries. A valid request the Preset does not handle records
-// nothing and is no error.
+// The refusals come back as the Inbound adapters' own (inbound.ErrUnauthentic, ErrUnavailable,
+// ErrMalformed, ErrUnreadable), beside ErrNoHook and ErrUnconfirmed; any other error is our own
+// failure, and the provider retries. A valid request that carries nothing to record is no error.
 func (m *Module) Receive(ctx context.Context, in Callback) error {
 	row, err := m.integ.ByIngestKey(ctx, m.client, in.Key)
 	if errors.Is(err, integrations.ErrNotFound) {
@@ -48,46 +48,17 @@ func (m *Module) Receive(ctx context.Context, in Callback) error {
 	if err != nil {
 		return fmt.Errorf("integration lookup: %w", err)
 	}
-	name := presetNameOf(row)
-	if name == "" {
-		// An Integration with no Preset reads no callbacks.
+	// An Integration with no adapter reads no callbacks.
+	if row.InboundAdapter == nil {
 		return ErrNoHook
 	}
-	p, ok := m.integ.Presets().Get(name)
-	if !ok {
-		slog.ErrorContext(ctx, "ingest hook: the Integration's preset is not loaded", "integration_id", row.ID, "preset", name)
-		return fmt.Errorf("the preset %q of integration %d is not loaded", name, row.ID)
-	}
-	params, err := m.integ.Params(row)
+	adapter, res, err := m.readByAdapter(ctx, row, in)
 	if err != nil {
-		slog.ErrorContext(ctx, "ingest hook: open the Integration's params failed", "integration_id", row.ID, "err", err)
-		return fmt.Errorf("open the params of integration %d: %w", row.ID, err)
-	}
-	res, err := m.engine.Handle(ctx, p, preset.HandleInput{
-		Request: preset.Request{URL: m.requestURL(row, in.Query), Header: in.Header, Body: in.Body}, Params: params,
-	})
-	switch {
-	case errors.Is(err, preset.ErrUnauthentic):
-		// A forged callback (a STOP, a delivery report, a reply) is refused and left on record.
-		slog.WarnContext(ctx, "ingest hook: refused a request that is not authentic", "integration_id", row.ID, "preset", p.Name())
-		return err
-	case errors.Is(err, preset.ErrUnavailable):
-		// Our side failed (the signing certificate): the provider retries.
-		slog.ErrorContext(ctx, "ingest hook: verification unavailable", "integration_id", row.ID, "preset", p.Name(), "err", err)
-		return err
-	case errors.Is(err, preset.ErrMalformed):
-		return err
-	case errors.Is(err, preset.ErrTransformFailed):
-		// The request was verified, so the fault is the Preset's: the provider retries.
-		slog.ErrorContext(ctx, "ingest hook: preset transform failed", "integration_id", row.ID, "preset", p.Name(), "err", err)
-		return err
-	case err != nil:
-		slog.ErrorContext(ctx, "ingest hook: preset failed", "integration_id", row.ID, "preset", p.Name(), "err", err)
 		return err
 	}
 
-	// The action is the engine's request to its caller: confirm a subscription at a URL.
-	if res.Action != nil && res.Action.Kind == preset.ActionConfirm {
+	// The action is the adapter's request to its caller: confirm a subscription at a URL.
+	if res.Action != nil && res.Action.Kind == inbound.ActionConfirm {
 		if err := m.integ.ConfirmSubscription(ctx, res.Action.URL); err != nil {
 			slog.ErrorContext(ctx, "ingest hook: confirm subscription failed", "integration_id", row.ID, "err", err)
 			return fmt.Errorf("%w: %w", ErrUnconfirmed, err)
@@ -97,20 +68,48 @@ func (m *Module) Receive(ctx context.Context, in Callback) error {
 	// The Workspace comes from the ingest key, a secret of the Integration's (list item 6 of
 	// docs/architecture/workspace-scoping.md, Workspace scoping).
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	if err := m.Interpret(ctx, s, InterpretInput{Integration: row, Preset: p.Name(), Result: res}); err != nil {
+	if err := m.Interpret(ctx, s, InterpretInput{Integration: row, Adapter: adapter, Result: res}); err != nil {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return err
 	}
 	return nil
 }
 
-// presetNameOf is the Preset an Integration's callbacks are read with: the one it names, "" when
-// it reads none.
-func presetNameOf(row *ent.Integration) string {
-	if row.Preset != nil {
-		return *row.Preset
+// readByAdapter hands the request to the Integration's Inbound adapter and returns that adapter with
+// the facts it read.
+func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Callback) (inboundadapter.Adapter, inbound.Result, error) {
+	adapter := *row.InboundAdapter
+	settings, err := m.integ.InboundSettings(row)
+	if err != nil {
+		slog.ErrorContext(ctx, "ingest hook: open the Integration's inbound settings failed", "integration_id", row.ID, "err", err)
+		return adapter, inbound.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
-	return ""
+	res, err := m.integ.Adapters().Handle(ctx, inbound.Input{
+		Request: inbound.Request{URL: m.requestURL(row, in.Query), Method: http.MethodPost, Header: in.Header, Body: in.Body},
+		Now:     m.now(),
+	}, settings)
+	return adapter, res, m.refused(ctx, row, adapter, err)
+}
+
+// refused logs what a refused request is and returns err as it is: the refusals are the hook's to
+// answer, each with its status.
+func (m *Module) refused(ctx context.Context, row *ent.Integration, adapter inboundadapter.Adapter, err error) error {
+	switch {
+	case err == nil:
+	case errors.Is(err, inbound.ErrUnauthentic):
+		// A forged callback (a STOP, a delivery report, a reply) is refused and left on record.
+		slog.WarnContext(ctx, "ingest hook: refused a request that is not authentic", "integration_id", row.ID, "adapter", adapter)
+	case errors.Is(err, inbound.ErrUnavailable):
+		// Our side failed (the signing certificate): the provider retries.
+		slog.ErrorContext(ctx, "ingest hook: verification unavailable", "integration_id", row.ID, "adapter", adapter, "err", err)
+	case errors.Is(err, inbound.ErrMalformed):
+	case errors.Is(err, inbound.ErrUnreadable):
+		// The request was verified, so the fault is the adapter's: the provider retries.
+		slog.ErrorContext(ctx, "ingest hook: the request could not be read", "integration_id", row.ID, "adapter", adapter, "err", err)
+	default:
+		slog.ErrorContext(ctx, "ingest hook: reading the request failed", "integration_id", row.ID, "adapter", adapter, "err", err)
+	}
+	return err
 }
 
 // requestURL is the full URL the provider posted to: the Integration's hook URL on the public

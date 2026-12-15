@@ -30,7 +30,6 @@ use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsReq
 use Sphericon\Generated\Events\EventsRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
-use Sphericon\Generated\Presets\PresetsRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
 use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
@@ -157,13 +156,6 @@ class ApiClient extends BaseRequestBuilder
     */
     public function messages(): MessagesRequestBuilder {
         return new MessagesRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The presets property
-    */
-    public function presets(): PresetsRequestBuilder {
-        return new PresetsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

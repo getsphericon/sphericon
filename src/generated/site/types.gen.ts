@@ -168,7 +168,7 @@ export const AttentionKind = {
   BROADCAST_FAILED: 'broadcastFailed',
   WEBHOOK_DISABLED: 'webhookDisabled',
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
-  INTEGRATION_NO_PRESET: 'integrationNoPreset',
+  INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached'
 } as const;
@@ -1432,6 +1432,11 @@ export type AwaitedSourceInput = {
    */
   name: StepName;
 };
+
+/**
+ * The user name an HTTP basic auth callback is posted with
+ */
+export type BasicAuthUser = string;
 
 /**
  * The Contact's date of birth, a date field every Contact has
@@ -3797,6 +3802,38 @@ export type CreateContactInput = {
 };
 
 /**
+ * The `generic` Inbound adapter as a create writes it
+ */
+export type CreateGenericInboundInput = {
+  adapter: 'generic';
+  /**
+   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: NewSecret;
+  /**
+   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
+   */
+  reports: Array<GenericReport>;
+};
+
+/**
+ * The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+ */
+export type CreateInboundInput = ({
+  adapter: 'ses';
+} & CreateSesInboundInput) | ({
+  adapter: 'postmark';
+} & CreatePostmarkInboundInput) | ({
+  adapter: 'mailgun';
+} & CreateMailgunInboundInput) | ({
+  adapter: 'twilio';
+} & CreateTwilioInboundInput) | ({
+  adapter: 'generic';
+} & CreateGenericInboundInput) | ({
+  adapter: 'telegram';
+} & TelegramInboundInput);
+
+/**
  * Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
  */
 export type CreateIntegrationConfigInput = ({
@@ -3838,13 +3875,35 @@ export type CreateIntegrationInput = {
   maxPerDay?: MaxPerDay | null;
   config: CreateIntegrationConfigInput;
   /**
-   * Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
+   * The Inbound adapter to read provider callbacks with, and its settings.
    */
-  preset?: string | null;
+  inbound?: CreateInboundInput | null;
+};
+
+/**
+ * Mailgun's Inbound adapter as a create writes it
+ */
+export type CreateMailgunInboundInput = {
+  adapter: 'mailgun';
   /**
-   * The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out
+   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
    */
-  params?: JsonObject;
+  signingKey: NewSecret;
+};
+
+/**
+ * Postmark's Inbound adapter as a create writes it
+ */
+export type CreatePostmarkInboundInput = {
+  adapter: 'postmark';
+  /**
+   * The basic auth user name set in the webhook URL
+   */
+  user: BasicAuthUser;
+  /**
+   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: NewSecret;
 };
 
 /**
@@ -3950,6 +4009,38 @@ export type CreateSesConfigInput = {
 };
 
 /**
+ * SES's event-publishing form as a create writes it
+ */
+export type CreateSesEventPublishingFormInput = {
+  form: 'eventPublishing';
+  /**
+   * The HTTP basic auth user name the sender posts with
+   */
+  user: BasicAuthUser;
+  /**
+   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
+   */
+  secret: NewSecret;
+};
+
+/**
+ * The form SES's callbacks are read in, as a create writes it
+ */
+export type CreateSesFormInput = ({
+  form: 'sns';
+} & SesSnsFormInput) | ({
+  form: 'eventPublishing';
+} & CreateSesEventPublishingFormInput);
+
+/**
+ * Amazon SES's Inbound adapter as a create writes it
+ */
+export type CreateSesInboundInput = {
+  adapter: 'ses';
+  form: CreateSesFormInput;
+};
+
+/**
  * A Telegram bot as a create writes it: its token is required
  */
 export type CreateTelegramConfigInput = {
@@ -4030,6 +4121,17 @@ export type CreateTwilioAuthTokenConfigInput = {
    * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
    */
   from: string;
+};
+
+/**
+ * Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep
+ */
+export type CreateTwilioInboundInput = {
+  adapter: 'twilio';
+  /**
+   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
+   */
+  authToken: KeptSecret;
 };
 
 /**
@@ -5543,6 +5645,60 @@ export type FrequencyCapMaxMessages = number;
 export type FrequencyCapPeriodMinutes = number;
 
 /**
+ * The `generic` Inbound adapter as an update writes it
+ */
+export type GenericInboundInput = {
+  adapter: 'generic';
+  /**
+   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: KeptSecret;
+  /**
+   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
+   */
+  reports: Array<GenericReport>;
+};
+
+/**
+ * The `generic` Inbound adapter as saved
+ */
+export type GenericInboundResource = {
+  adapter: 'generic';
+  /**
+   * What the sender reports besides bounces, delays and drops
+   */
+  reports: Array<GenericReport>;
+  /**
+   * The secret settings that have a stored value, which no read shows
+   */
+  secretsSet: Array<GenericSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<GenericSecret>;
+};
+
+/**
+ * A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send
+ */
+export const GenericReport = { COMPLAINT: 'complaint', DELIVERY: 'delivery' } as const;
+
+/**
+ * A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send
+ */
+export type GenericReport = typeof GenericReport[keyof typeof GenericReport];
+
+/**
+ * The name of a secret setting of the `generic` adapter
+ */
+export const GenericSecret = { SECRET: 'secret' } as const;
+
+/**
+ * The name of a secret setting of the `generic` adapter
+ */
+export type GenericSecret = typeof GenericSecret[keyof typeof GenericSecret];
+
+/**
  * Scopes an OAuth client may be granted without any extra opt-in: the external
  * API's read/write vocabulary. Token management scopes are deliberately absent,
  * so a connector can never mint further credentials.
@@ -5832,6 +5988,57 @@ export type ImageType = typeof ImageType[keyof typeof ImageType];
  * The https URL of an image
  */
 export type ImageUrl = string;
+
+/**
+ * The Inbound adapter names, as an Integration's provider lists the ones it takes
+ */
+export const InboundAdapterName = {
+  SES: 'ses',
+  POSTMARK: 'postmark',
+  MAILGUN: 'mailgun',
+  TWILIO: 'twilio',
+  GENERIC: 'generic',
+  TELEGRAM: 'telegram'
+} as const;
+
+/**
+ * The Inbound adapter names, as an Integration's provider lists the ones it takes
+ */
+export type InboundAdapterName = typeof InboundAdapterName[keyof typeof InboundAdapterName];
+
+/**
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ */
+export type InboundInput = ({
+  adapter: 'ses';
+} & SesInboundInput) | ({
+  adapter: 'postmark';
+} & PostmarkInboundInput) | ({
+  adapter: 'mailgun';
+} & MailgunInboundInput) | ({
+  adapter: 'twilio';
+} & TwilioInboundInput) | ({
+  adapter: 'generic';
+} & GenericInboundInput) | ({
+  adapter: 'telegram';
+} & TelegramInboundInput);
+
+/**
+ * The Inbound adapter an Integration reads its callbacks with, as saved
+ */
+export type InboundResource = ({
+  adapter: 'ses';
+} & SesInboundResource) | ({
+  adapter: 'postmark';
+} & PostmarkInboundResource) | ({
+  adapter: 'mailgun';
+} & MailgunInboundResource) | ({
+  adapter: 'twilio';
+} & TwilioInboundResource) | ({
+  adapter: 'generic';
+} & GenericInboundResource) | ({
+  adapter: 'telegram';
+} & TelegramInboundResource);
 
 /**
  * The Test inbox has no settings
@@ -6300,6 +6507,42 @@ export type MailboxProviderFigures = {
    */
   complaintRate: RateTriple | null;
 };
+
+/**
+ * Mailgun's Inbound adapter as an update writes it
+ */
+export type MailgunInboundInput = {
+  adapter: 'mailgun';
+  /**
+   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
+   */
+  signingKey: KeptSecret;
+};
+
+/**
+ * Mailgun's Inbound adapter as saved
+ */
+export type MailgunInboundResource = {
+  adapter: 'mailgun';
+  /**
+   * The secret settings that have a stored value, which no read shows
+   */
+  secretsSet: Array<MailgunSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<MailgunSecret>;
+};
+
+/**
+ * The name of a secret setting of the Mailgun adapter
+ */
+export const MailgunSecret = { SIGNING_KEY: 'signingKey' } as const;
+
+/**
+ * The name of a secret setting of the Mailgun adapter
+ */
+export type MailgunSecret = typeof MailgunSecret[keyof typeof MailgunSecret];
 
 /**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
@@ -7163,6 +7406,50 @@ export type PostalAddressRegion = {
 };
 
 /**
+ * Postmark's Inbound adapter as an update writes it
+ */
+export type PostmarkInboundInput = {
+  adapter: 'postmark';
+  /**
+   * The basic auth user name set in the webhook URL
+   */
+  user: BasicAuthUser;
+  /**
+   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: KeptSecret;
+};
+
+/**
+ * Postmark's Inbound adapter as saved
+ */
+export type PostmarkInboundResource = {
+  adapter: 'postmark';
+  /**
+   * The basic auth user name the webhook is verified with
+   */
+  user: string;
+  /**
+   * The secret settings that have a stored value, which no read shows
+   */
+  secretsSet: Array<PostmarkSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<PostmarkSecret>;
+};
+
+/**
+ * The name of a secret setting of the Postmark adapter
+ */
+export const PostmarkSecret = { SECRET: 'secret' } as const;
+
+/**
+ * The name of a secret setting of the Postmark adapter
+ */
+export type PostmarkSecret = typeof PostmarkSecret[keyof typeof PostmarkSecret];
+
+/**
  * Whether a value is set
  */
 export const PresenceOperator = { SET: 'set', NOT_SET: 'notSet' } as const;
@@ -7192,24 +7479,6 @@ export type PresenceTestInput = {
    * Set or not set
    */
   operator: PresenceOperator;
-};
-
-/**
- * A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks
- */
-export type PresetResource = {
-  /**
-   * The name an Integration's `preset` refers to
-   */
-  name: string;
-  /**
-   * What the Preset is for
-   */
-  description: string;
-  /**
-   * JSON Schema (draft 2020-12) of the `params` an Integration of this Preset takes. A string marked `writeOnly` is a secret: it is never returned by a read.
-   */
-  paramsSchema: JsonObject;
 };
 
 /**
@@ -8584,6 +8853,106 @@ export type SesConfigurationSetName = string;
 export type SesEndpoint = string;
 
 /**
+ * SES's event-publishing form as an update writes it
+ */
+export type SesEventPublishingFormInput = {
+  form: 'eventPublishing';
+  /**
+   * The HTTP basic auth user name the sender posts with
+   */
+  user: BasicAuthUser;
+  /**
+   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
+   */
+  secret: KeptSecret;
+};
+
+/**
+ * SES's event-publishing form as saved
+ */
+export type SesEventPublishingFormResource = {
+  form: 'eventPublishing';
+  /**
+   * The HTTP basic auth user name
+   */
+  user: string;
+  /**
+   * The secret settings that have a stored value, which no read shows
+   */
+  secretsSet: Array<SesEventPublishingSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<SesEventPublishingSecret>;
+};
+
+/**
+ * The name of a secret setting of the SES adapter's event-publishing form
+ */
+export const SesEventPublishingSecret = { SECRET: 'secret' } as const;
+
+/**
+ * The name of a secret setting of the SES adapter's event-publishing form
+ */
+export type SesEventPublishingSecret = typeof SesEventPublishingSecret[keyof typeof SesEventPublishingSecret];
+
+/**
+ * The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
+ */
+export type SesFormInput = ({
+  form: 'sns';
+} & SesSnsFormInput) | ({
+  form: 'eventPublishing';
+} & SesEventPublishingFormInput);
+
+/**
+ * The form SES's callbacks are read in, as saved
+ */
+export type SesFormResource = ({
+  form: 'sns';
+} & SesSnsFormResource) | ({
+  form: 'eventPublishing';
+} & SesEventPublishingFormResource);
+
+/**
+ * Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form`
+ */
+export type SesInboundInput = {
+  adapter: 'ses';
+  form: SesFormInput;
+};
+
+/**
+ * Amazon SES's Inbound adapter as saved
+ */
+export type SesInboundResource = {
+  adapter: 'ses';
+  form: SesFormResource;
+};
+
+/**
+ * SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused
+ */
+export type SesSnsFormInput = {
+  form: 'sns';
+  /**
+   * The SNS topic your SES events are published to
+   */
+  topic: SnsTopicArn;
+};
+
+/**
+ * SES's SNS form as saved
+ */
+export type SesSnsFormResource = {
+  form: 'sns';
+  /**
+   * The topic the notifications are read from
+   */
+  topic: string;
+};
+
+/**
  * Set the Workspace's Tracking domain
  */
 export type SetTrackingDomainInput = {
@@ -8932,6 +9301,10 @@ export type SiteAnalyticsChannelFigures = {
    * People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`)
    */
   unsubscribed: number;
+  /**
+   * What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent in the period, whenever it was paid, over the same messages
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**
@@ -11198,6 +11571,40 @@ export type SiteCreateEmailBroadcastInput = {
 };
 
 /**
+ * The `generic` Inbound adapter as a create writes it: its secret is required
+ */
+export type SiteCreateGenericInboundInput = {
+  adapter: 'generic';
+  /**
+   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: NewSecret;
+  /**
+   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
+   */
+  reports: Array<GenericReport>;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
+};
+
+/**
+ * An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+ */
+export type SiteCreateInboundInput = ({
+  adapter: 'ses';
+} & SiteCreateSesInboundInput) | ({
+  adapter: 'postmark';
+} & SiteCreatePostmarkInboundInput) | ({
+  adapter: 'mailgun';
+} & SiteCreateMailgunInboundInput) | ({
+  adapter: 'twilio';
+} & SiteCreateTwilioInboundInput) | ({
+  adapter: 'generic';
+} & SiteCreateGenericInboundInput) | ({
+  adapter: 'telegram';
+} & SiteTelegramInboundInput);
+
+/**
  * An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)
  */
 export type SiteCreateIntegrationConfigInput = ({
@@ -11242,13 +11649,9 @@ export type SiteCreateIntegrationInput = {
   maxPerDay?: MaxPerDay | null;
   config: SiteCreateIntegrationConfigInput;
   /**
-   * Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
+   * The Inbound adapter to read provider callbacks with, and its settings.
    */
-  preset?: string | null;
-  /**
-   * The Preset's params, validated against its `paramsSchema`. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, which a Twilio account that sends with its Auth Token takes from its secret when blank or absent
-   */
-  params?: JsonObject;
+  inbound?: SiteCreateInboundInput | null;
 };
 
 /**
@@ -11273,6 +11676,19 @@ export type SiteCreateInvitationResponse = {
 };
 
 /**
+ * Mailgun's Inbound adapter as a create writes it: its signing key is required
+ */
+export type SiteCreateMailgunInboundInput = {
+  adapter: 'mailgun';
+  /**
+   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
+   */
+  signingKey: NewSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
+};
+
+/**
  * Mint a Personal token of the caller's own
  */
 export type SiteCreatePersonalTokenInput = {
@@ -11294,6 +11710,23 @@ export type SiteCreatePersonalTokenInput = {
 export type SiteCreatePersonalTokenResponse = {
   token: string;
   resource: SitePersonalTokenResource;
+};
+
+/**
+ * Postmark's Inbound adapter as a create writes it: its secret is required
+ */
+export type SiteCreatePostmarkInboundInput = {
+  adapter: 'postmark';
+  /**
+   * The basic auth user name set in the webhook URL
+   */
+  user: BasicAuthUser;
+  /**
+   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: NewSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
 };
 
 /**
@@ -11386,6 +11819,40 @@ export type SiteCreateSesConfigInput = {
   configurationSet: SiteSesConfigurationSet;
   accessKeyIdLast4?: unknown;
   configurationSetMissing?: unknown;
+};
+
+/**
+ * SES's event-publishing form as a create writes it: its secret is required
+ */
+export type SiteCreateSesEventPublishingFormInput = {
+  form: 'eventPublishing';
+  /**
+   * The HTTP basic auth user name the sender posts with
+   */
+  user: BasicAuthUser;
+  /**
+   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
+   */
+  secret: NewSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
+};
+
+/**
+ * The form SES's callbacks are read in, as a create writes it
+ */
+export type SiteCreateSesFormInput = ({
+  form: 'sns';
+} & SiteSesSnsFormInput) | ({
+  form: 'eventPublishing';
+} & SiteCreateSesEventPublishingFormInput);
+
+/**
+ * Amazon SES's Inbound adapter as a create writes it
+ */
+export type SiteCreateSesInboundInput = {
+  adapter: 'ses';
+  form: SiteCreateSesFormInput;
 };
 
 /**
@@ -11543,7 +12010,7 @@ export type SiteCreateTwilioAuthTokenConfigInput = {
    */
   accountSid: string;
   /**
-   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's `auth_token`
+   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting
    */
   secret: NewSecret;
   /**
@@ -11552,6 +12019,19 @@ export type SiteCreateTwilioAuthTokenConfigInput = {
   from: string;
   fromKind?: unknown;
   callbacksSet?: unknown;
+};
+
+/**
+ * Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that sends with its Auth Token, which signs the callbacks too
+ */
+export type SiteCreateTwilioInboundInput = {
+  adapter: 'twilio';
+  /**
+   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
+   */
+  authToken: KeptSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
 };
 
 /**
@@ -12206,6 +12686,46 @@ export type SiteForgotPasswordInput = {
 };
 
 /**
+ * The `generic` Inbound adapter as the console reads it
+ */
+export type SiteGenericInbound = {
+  adapter: 'generic';
+  /**
+   * Never read back: always `''`
+   */
+  secret: string;
+  /**
+   * What the sender reports besides bounces, delays and drops
+   */
+  reports: Array<GenericReport>;
+  /**
+   * The secret settings that have a stored value
+   */
+  secretsSet: Array<GenericSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<GenericSecret>;
+};
+
+/**
+ * The `generic` Inbound adapter as an update writes it: a blank secret keeps the saved one
+ */
+export type SiteGenericInboundInput = {
+  adapter: 'generic';
+  /**
+   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: KeptSecret;
+  /**
+   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
+   */
+  reports: Array<GenericReport>;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
+};
+
+/**
  * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
  */
 export type SiteHeldOptOut = {
@@ -12334,6 +12854,40 @@ export type SiteImage = {
 };
 
 /**
+ * An Integration's Inbound adapter as the console reads it, discriminated by `adapter`
+ */
+export type SiteInbound = ({
+  adapter: 'ses';
+} & SiteSesInbound) | ({
+  adapter: 'postmark';
+} & SitePostmarkInbound) | ({
+  adapter: 'mailgun';
+} & SiteMailgunInbound) | ({
+  adapter: 'twilio';
+} & SiteTwilioInbound) | ({
+  adapter: 'generic';
+} & SiteGenericInbound) | ({
+  adapter: 'telegram';
+} & SiteTelegramInbound);
+
+/**
+ * An Integration's Inbound adapter as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over
+ */
+export type SiteInboundInput = ({
+  adapter: 'ses';
+} & SiteSesInboundInput) | ({
+  adapter: 'postmark';
+} & SitePostmarkInboundInput) | ({
+  adapter: 'mailgun';
+} & SiteMailgunInboundInput) | ({
+  adapter: 'twilio';
+} & SiteTwilioInboundInput) | ({
+  adapter: 'generic';
+} & SiteGenericInboundInput) | ({
+  adapter: 'telegram';
+} & SiteTelegramInboundInput);
+
+/**
  * What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner
  * sees. The Instance's settings are the Staff console's (ADR 0063).
  */
@@ -12429,23 +12983,15 @@ export type SiteIntegrationResource = {
    */
   config: SiteIntegrationConfig;
   /**
-   * The Preset this Integration's provider callbacks are read with; null when it receives none
+   * The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none
    */
-  preset: string | null;
+  inbound: SiteInbound | null;
   /**
-   * The Preset's params as saved, without its secrets (`writeOnly` in the Preset's schema), which are never read back: an update that leaves one out keeps it
+   * The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
    */
-  params: JsonObject;
+  inboundAdapters: Array<InboundAdapterName>;
   /**
-   * Names of the secret params that have a stored value
-   */
-  secretsSet: Array<string>;
-  /**
-   * Names of the secret params that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<string>;
-  /**
-   * Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is)
+   * Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)
    */
   hookUrl: string;
   /**
@@ -12662,6 +13208,38 @@ export type SiteLoginSecondFactorInput = {
    * A current TOTP code from the authenticator app, or an unused Recovery code
    */
   code: string;
+};
+
+/**
+ * Mailgun's Inbound adapter as the console reads it
+ */
+export type SiteMailgunInbound = {
+  adapter: 'mailgun';
+  /**
+   * Never read back: always `''`
+   */
+  signingKey: string;
+  /**
+   * The secret settings that have a stored value
+   */
+  secretsSet: Array<MailgunSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<MailgunSecret>;
+};
+
+/**
+ * Mailgun's Inbound adapter as an update writes it: a blank signing key keeps the saved one
+ */
+export type SiteMailgunInboundInput = {
+  adapter: 'mailgun';
+  /**
+   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
+   */
+  signingKey: KeptSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
 };
 
 /**
@@ -13283,6 +13861,46 @@ export type SitePostalAddress = {
    * Postal code
    */
   postalCode: string;
+};
+
+/**
+ * Postmark's Inbound adapter as the console reads it
+ */
+export type SitePostmarkInbound = {
+  adapter: 'postmark';
+  /**
+   * The basic auth user name the webhook is verified with
+   */
+  user: string;
+  /**
+   * Never read back: always `''`
+   */
+  secret: string;
+  /**
+   * The secret settings that have a stored value
+   */
+  secretsSet: Array<PostmarkSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<PostmarkSecret>;
+};
+
+/**
+ * Postmark's Inbound adapter as an update writes it: a blank secret keeps the saved one
+ */
+export type SitePostmarkInboundInput = {
+  adapter: 'postmark';
+  /**
+   * The basic auth user name set in the webhook URL
+   */
+  user: BasicAuthUser;
+  /**
+   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
+   */
+  secret: KeptSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
 };
 
 /**
@@ -14195,21 +14813,13 @@ export type SiteSaveIntegrationCredentialsInput = {
    */
   providerLimit?: unknown;
   /**
-   * The resource's `preset` as read: taken and ignored
+   * The resource's `inbound` as read: taken and ignored
    */
-  preset?: unknown;
+  inbound?: unknown;
   /**
-   * The resource's `params` as read: taken and ignored
+   * The resource's `inboundAdapters` as read: taken and ignored
    */
-  params?: unknown;
-  /**
-   * The resource's `secretsSet` as read: taken and ignored
-   */
-  secretsSet?: unknown;
-  /**
-   * The resource's `secretsRetiring` as read: taken and ignored
-   */
-  secretsRetiring?: unknown;
+  inboundAdapters?: unknown;
   /**
    * The resource's `hookUrl` as read: taken and ignored
    */
@@ -14611,6 +15221,102 @@ export type SiteSesConfigInput = {
  * An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none
  */
 export type SiteSesConfigurationSet = string;
+
+/**
+ * SES's event-publishing form as the console reads it
+ */
+export type SiteSesEventPublishingForm = {
+  form: 'eventPublishing';
+  /**
+   * The HTTP basic auth user name
+   */
+  user: string;
+  /**
+   * Never read back: always `''`
+   */
+  secret: string;
+  /**
+   * The secret settings that have a stored value
+   */
+  secretsSet: Array<SesEventPublishingSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<SesEventPublishingSecret>;
+};
+
+/**
+ * SES's event-publishing form as an update writes it: a blank secret keeps the saved one
+ */
+export type SiteSesEventPublishingFormInput = {
+  form: 'eventPublishing';
+  /**
+   * The HTTP basic auth user name the sender posts with
+   */
+  user: BasicAuthUser;
+  /**
+   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
+   */
+  secret: KeptSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
+};
+
+/**
+ * The form SES's callbacks are read in, as the console reads it
+ */
+export type SiteSesForm = ({
+  form: 'sns';
+} & SiteSesSnsForm) | ({
+  form: 'eventPublishing';
+} & SiteSesEventPublishingForm);
+
+/**
+ * The form SES's callbacks are read in, as an update writes it
+ */
+export type SiteSesFormInput = ({
+  form: 'sns';
+} & SiteSesSnsFormInput) | ({
+  form: 'eventPublishing';
+} & SiteSesEventPublishingFormInput);
+
+/**
+ * Amazon SES's Inbound adapter as the console reads it
+ */
+export type SiteSesInbound = {
+  adapter: 'ses';
+  form: SiteSesForm;
+};
+
+/**
+ * Amazon SES's Inbound adapter as the console writes it
+ */
+export type SiteSesInboundInput = {
+  adapter: 'ses';
+  form: SiteSesFormInput;
+};
+
+/**
+ * SES's SNS form as the console reads it
+ */
+export type SiteSesSnsForm = {
+  form: 'sns';
+  /**
+   * The topic the notifications are read from
+   */
+  topic: string;
+};
+
+/**
+ * SES's SNS form as the console writes it
+ */
+export type SiteSesSnsFormInput = {
+  form: 'sns';
+  /**
+   * The SNS topic your SES events are published to
+   */
+  topic: SnsTopicArn;
+};
 
 /**
  * Turn confirmed opt-in on or off (ADR 0013)
@@ -15815,6 +16521,20 @@ export type SiteTelegramConfigInput = {
 };
 
 /**
+ * Telegram's Inbound adapter as the console reads it: it has no setting
+ */
+export type SiteTelegramInbound = {
+  adapter: 'telegram';
+};
+
+/**
+ * Telegram's Inbound adapter as the console writes it
+ */
+export type SiteTelegramInboundInput = {
+  adapter: 'telegram';
+};
+
+/**
  * Request body for the Test send of an email broadcast
  */
 export type SiteTestSendEmailBroadcastInput = {
@@ -16047,7 +16767,7 @@ export type SiteTwilioAuthTokenConfigInput = {
    */
   accountSid: string;
   /**
-   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's `auth_token`
+   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting
    */
   secret: KeptSecret;
   /**
@@ -16056,6 +16776,38 @@ export type SiteTwilioAuthTokenConfigInput = {
   from: string;
   fromKind?: unknown;
   callbacksSet?: unknown;
+};
+
+/**
+ * Twilio's Inbound adapter as the console reads it
+ */
+export type SiteTwilioInbound = {
+  adapter: 'twilio';
+  /**
+   * Never read back: always `''`
+   */
+  authToken: string;
+  /**
+   * The secret settings that have a stored value
+   */
+  secretsSet: Array<TwilioSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<TwilioSecret>;
+};
+
+/**
+ * Twilio's Inbound adapter as an update writes it: a blank Auth Token keeps the saved one
+ */
+export type SiteTwilioInboundInput = {
+  adapter: 'twilio';
+  /**
+   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
+   */
+  authToken: KeptSecret;
+  secretsSet?: unknown;
+  secretsRetiring?: unknown;
 };
 
 /**
@@ -16400,7 +17152,7 @@ export type SiteUpdateEventSourceInput = {
 };
 
 /**
- * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), and without its `config`, which the credentials are saved with (`saveCredentials`)
+ * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the credentials are saved with (`saveCredentials`), and with its own `inbound`
  */
 export type SiteUpdateIntegrationInput = {
   name?: Name;
@@ -16415,17 +17167,13 @@ export type SiteUpdateIntegrationInput = {
    */
   maxPerDay?: MaxPerDay | null;
   /**
-   * Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
-   */
-  preset?: string | null;
-  /**
-   * The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none
-   */
-  params?: JsonObject;
-  /**
    * Stop accepting the retiring value of every rotating secret
    */
   retireSecrets?: boolean;
+  /**
+   * The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
+   */
+  inbound?: SiteInboundInput | null;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -16447,13 +17195,9 @@ export type SiteUpdateIntegrationInput = {
    */
   config?: unknown;
   /**
-   * The resource's `secretsSet` as read: taken and ignored
+   * The resource's `inboundAdapters` as read: taken and ignored
    */
-  secretsSet?: unknown;
-  /**
-   * The resource's `secretsRetiring` as read: taken and ignored
-   */
-  secretsRetiring?: unknown;
+  inboundAdapters?: unknown;
   /**
    * The resource's `hookUrl` as read: taken and ignored
    */
@@ -17872,6 +18616,11 @@ export type SmtpConfigInput = {
 };
 
 /**
+ * The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>`
+ */
+export type SnsTopicArn = string;
+
+/**
  * A Workspace the User is the only Owner of, which blocks User deletion
  */
 export type SoleOwnedWorkspace = {
@@ -18359,6 +19108,20 @@ export type TelegramConfigInput = {
 };
 
 /**
+ * Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it
+ */
+export type TelegramInboundInput = {
+  adapter: 'telegram';
+};
+
+/**
+ * Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown
+ */
+export type TelegramInboundResource = {
+  adapter: 'telegram';
+};
+
+/**
  * A Telegram start link: the person who opens it and presses Start binds their chat to the contact it was issued for. The link works once.
  */
 export type TelegramStartLinkResource = {
@@ -18767,6 +19530,42 @@ export type TwilioAuthTokenConfigInput = {
 };
 
 /**
+ * Twilio's Inbound adapter as an update writes it
+ */
+export type TwilioInboundInput = {
+  adapter: 'twilio';
+  /**
+   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
+   */
+  authToken: KeptSecret;
+};
+
+/**
+ * Twilio's Inbound adapter as saved
+ */
+export type TwilioInboundResource = {
+  adapter: 'twilio';
+  /**
+   * The secret settings that have a stored value, which no read shows
+   */
+  secretsSet: Array<TwilioSecret>;
+  /**
+   * The secret settings that are rotating: a retiring value is still accepted beside the current one
+   */
+  secretsRetiring: Array<TwilioSecret>;
+};
+
+/**
+ * The name of a secret setting of the Twilio adapter
+ */
+export const TwilioSecret = { AUTH_TOKEN: 'authToken' } as const;
+
+/**
+ * The name of a secret setting of the Twilio adapter
+ */
+export type TwilioSecret = typeof TwilioSecret[keyof typeof TwilioSecret];
+
+/**
  * Request body for updating an automation. The name changes at once; the trigger, exit and
  * goal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live
  * version's, and only publishing makes the draft live.
@@ -18884,13 +19683,9 @@ export type UpdateIntegrationInput = {
   maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;
   /**
-   * Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
+   * The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
    */
-  preset?: string | null;
-  /**
-   * The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none
-   */
-  params?: JsonObject;
+  inbound?: InboundInput | null;
   /**
    * Stop accepting the retiring value of every rotating secret
    */
@@ -21741,36 +22536,6 @@ export type SitePostalAddressFormatsGetResponses = {
 };
 
 export type SitePostalAddressFormatsGetResponse = SitePostalAddressFormatsGetResponses[keyof SitePostalAddressFormatsGetResponses];
-
-export type SitePresetsListData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/presets';
-};
-
-export type SitePresetsListErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SitePresetsListError = SitePresetsListErrors[keyof SitePresetsListErrors];
-
-export type SitePresetsListResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: Array<PresetResource>;
-};
-
-export type SitePresetsListResponse = SitePresetsListResponses[keyof SitePresetsListResponses];
 
 export type SiteSchemaApplyMigrationsData = {
   body?: never;

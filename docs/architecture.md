@@ -69,6 +69,7 @@ database. Replace outside systems with controlled stubs; control time, jobs and 
 | Removal checks, stored Steps or Workspace locking                 | [Lifecycles](architecture/lifecycles.md)                                                  |
 | Publication, Notices, consumers, replay or job cleanup            | [Events and jobs](architecture/events-and-jobs.md), [event flow](design/domain-events.md) |
 | Outbound retries, HTTP Actions, email rendering or tracker builds | [Messaging](architecture/messaging.md)                                                    |
+| A provider's inbound callbacks or a new Inbound adapter           | [Inbound adapters](architecture/inbound-adapters.md)                                      |
 | A console route, page, form, query or list                        | [Frontend](architecture/frontend.md), [UI standards](standards/ui.md)                     |
 
 The [review rules](standards/review-rules.md) define what each change must satisfy;

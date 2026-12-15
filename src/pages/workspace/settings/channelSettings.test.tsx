@@ -4,7 +4,6 @@ import {
   handleSiteAuditList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
-  handleSitePresetsList,
   handleSiteSendingDomainsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
@@ -72,10 +71,8 @@ const telegramBot: SiteIntegrationResource = {
     warnings: [],
   },
   config: { kind: 'telegram', token: '', botId: 7000000001, username: 'acme_news_bot' },
-  preset: 'telegram',
-  params: {},
-  secretsSet: ['secret'],
-  secretsRetiring: [],
+  inbound: { adapter: 'telegram' },
+  inboundAdapters: [],
   revision: 1,
   hookUrl: 'https://app.test/hooks/omik_bot',
   ...TIMESTAMPS,
@@ -128,7 +125,7 @@ test('a direct link to a deleted integration shows the missing page', async () =
   await expect.element(screen.getByText('404', { exact: true })).toBeVisible()
 })
 
-test('a link to an Integration opens its inbound settings, where its Preset is set', async () => {
+test('a link to an Integration opens its inbound settings, where its inbound adapter is set', async () => {
   const customSes = emailIntegration(testId(1), 'Custom SES', {
     hookUrl: 'https://app.test/hooks/omik_one',
   })
@@ -137,7 +134,6 @@ test('a link to an Integration opens its inbound settings, where its Preset is s
     handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
     handleSiteIntegrationsList({ body: [other, customSes] }),
     handleSiteIntegrationsGet({ body: customSes }),
-    handleSitePresetsList({ body: [] }),
     handleSiteSendingDomainsList({ body: page([]) }),
     handleSiteAuditList(() => problem(402)),
   )

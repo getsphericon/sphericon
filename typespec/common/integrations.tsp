@@ -1,5 +1,5 @@
 // The Integration models /site and /api show and take the same way: its Channel, provider and
-// Provider limit, its config as returned and as written, its write bodies and the Presets.
+// Provider limit, its config as returned and as written, its write bodies.
 
 namespace Sphericon;
 
@@ -107,7 +107,7 @@ model TelegramConfigInput is TelegramConfigInputOf<KeptSecret>;
 /** A Telegram bot as a create writes it: its token is required */
 model CreateTelegramConfigInput is TelegramConfigInputOf<NewSecret>;
 
-/** A Workspace's own Twilio account on the `sms` channel, sending with an API key. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, required beside an API key, kept and rotated apart from these credentials */
+/** A Workspace's own Twilio account on the `sms` channel, sending with an API key. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` adapter's `authToken` setting (`inbound`), required beside an API key, kept and rotated apart from these credentials */
 model TwilioApiKeyConfigInputOf<Secret extends string> {
   kind: "twilioApiKey";
 
@@ -127,7 +127,7 @@ model TwilioApiKeyConfigInputOf<Secret extends string> {
   from: string;
 }
 
-/** A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token, which also signs the callbacks unless the `twilio` Preset's `auth_token` param names another. Saving it reads the sender with the credentials and points the sender's inbound messages at the integration's hook */
+/** A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token, which also signs the callbacks unless the `twilio` adapter's `authToken` setting (`inbound`) names another. Saving it reads the sender with the credentials and points the sender's inbound messages at the integration's hook */
 model TwilioAuthTokenConfigInputOf<Secret extends string> {
   kind: "twilioAuthToken";
 
@@ -225,11 +225,8 @@ model CreateIntegrationInput {
 
   config: CreateIntegrationConfigInput;
 
-  /** Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes */
-  preset?: string | null;
-
-  /** The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out */
-  params?: JsonObject;
+  /** The Inbound adapter to read provider callbacks with, and its settings. */
+  inbound?: CreateInboundInput | null;
 }
 
 /** Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret. */
@@ -247,11 +244,8 @@ model UpdateIntegrationInput {
 
   config?: IntegrationConfigInput;
 
-  /** Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset */
-  preset?: string | null;
-
-  /** The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none */
-  params?: JsonObject;
+  /** The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it */
+  inbound?: InboundInput | null;
 
   /** Stop accepting the retiring value of every rotating secret */
   retireSecrets?: boolean;
@@ -445,14 +439,304 @@ union IntegrationConfig {
   twilioAuthToken: TwilioAuthTokenConfig,
 }
 
-/** A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks */
-model PresetResource {
-  /** The name an Integration's `preset` refers to */
-  name: string;
+// --- Inbound adapter (ADR 0254) ---
+//
+// An Integration reads its provider's callbacks with a built-in Inbound adapter and that adapter's
+// own typed settings. They are written as an Integration's `config` is: a union on the adapter's
+// name, each arm declaring only its own settings (SES's is itself a union on its `form`), with the
+// secrets generic over `KeptSecret` (an update) and `NewSecret` (a create), ADR 0234. A provider's
+// adapter is one more arm of each union (docs/architecture/inbound-adapters.md).
 
-  /** What the Preset is for */
-  description: string;
+/** The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>` */
+@pattern("^arn:aws[a-z-]*:sns:[a-z0-9-]+:\\d+:[A-Za-z0-9_-]+$")
+scalar SnsTopicArn extends string;
 
-  /** JSON Schema (draft 2020-12) of the `params` an Integration of this Preset takes. A string marked `writeOnly` is a secret: it is never returned by a read. */
-  paramsSchema: JsonObject;
+/** The user name an HTTP basic auth callback is posted with */
+@minLength(1)
+scalar BasicAuthUser extends string;
+
+/** A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send */
+enum GenericReport {
+  /** The sender reports complaints */
+  complaint,
+
+  /** The sender reports deliveries of email */
+  delivery,
+}
+
+/** The Inbound adapter names, as an Integration's provider lists the ones it takes */
+enum InboundAdapterName {
+  ses,
+  postmark,
+  mailgun,
+  twilio,
+  generic,
+  telegram,
+}
+
+/** The name of a secret setting of the SES adapter's event-publishing form */
+enum SesEventPublishingSecret {
+  secret,
+}
+
+/** The name of a secret setting of the Postmark adapter */
+enum PostmarkSecret {
+  secret,
+}
+
+/** The name of a secret setting of the Mailgun adapter */
+enum MailgunSecret {
+  signingKey,
+}
+
+/** The name of a secret setting of the Twilio adapter */
+enum TwilioSecret {
+  authToken,
+}
+
+/** The name of a secret setting of the `generic` adapter */
+enum GenericSecret {
+  secret,
+}
+
+/** SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused */
+model SesSnsFormInput {
+  form: "sns";
+
+  /** The SNS topic your SES events are published to */
+  topic: SnsTopicArn;
+}
+
+/** SES's event-publishing form (`eventPublishing`): the SES event JSON posted straight to the hook URL (by an EventBridge API destination or your own forwarder), verified by HTTP basic auth */
+model SesEventPublishingFormInputOf<Secret extends string> {
+  form: "eventPublishing";
+
+  /** The HTTP basic auth user name the sender posts with */
+  user: BasicAuthUser;
+
+  /** The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it */
+  secret: Secret;
+}
+
+/** SES's event-publishing form as an update writes it */
+model SesEventPublishingFormInput is SesEventPublishingFormInputOf<KeptSecret>;
+
+/** SES's event-publishing form as a create writes it */
+model CreateSesEventPublishingFormInput
+  is SesEventPublishingFormInputOf<NewSecret>;
+
+/** The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
+union SesFormInput {
+  sns: SesSnsFormInput,
+  eventPublishing: SesEventPublishingFormInput,
+}
+
+/** The form SES's callbacks are read in, as a create writes it */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
+union CreateSesFormInput {
+  sns: SesSnsFormInput,
+  eventPublishing: CreateSesEventPublishingFormInput,
+}
+
+/** Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form` */
+model SesInboundInput {
+  adapter: "ses";
+  form: SesFormInput;
+}
+
+/** Amazon SES's Inbound adapter as a create writes it */
+model CreateSesInboundInput {
+  adapter: "ses";
+  form: CreateSesFormInput;
+}
+
+/** Postmark's Inbound adapter: the basic auth user name and password its webhook URL carries. Postmark does not sign webhooks, so basic auth is its documented protection */
+model PostmarkInboundInputOf<Secret extends string> {
+  adapter: "postmark";
+
+  /** The basic auth user name set in the webhook URL */
+  user: BasicAuthUser;
+
+  /** The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does */
+  secret: Secret;
+}
+
+/** Postmark's Inbound adapter as an update writes it */
+model PostmarkInboundInput is PostmarkInboundInputOf<KeptSecret>;
+
+/** Postmark's Inbound adapter as a create writes it */
+model CreatePostmarkInboundInput is PostmarkInboundInputOf<NewSecret>;
+
+/** Mailgun's Inbound adapter */
+model MailgunInboundInputOf<Secret extends string> {
+  adapter: "mailgun";
+
+  /** The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does */
+  signingKey: Secret;
+}
+
+/** Mailgun's Inbound adapter as an update writes it */
+model MailgunInboundInput is MailgunInboundInputOf<KeptSecret>;
+
+/** Mailgun's Inbound adapter as a create writes it */
+model CreateMailgunInboundInput is MailgunInboundInputOf<NewSecret>;
+
+/** Twilio's Inbound adapter. Only a Twilio integration takes it, and it takes no other adapter */
+model TwilioInboundInputOf<Secret extends string> {
+  adapter: "twilio";
+
+  /** The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out */
+  authToken: Secret;
+}
+
+/** Twilio's Inbound adapter as an update writes it */
+model TwilioInboundInput is TwilioInboundInputOf<KeptSecret>;
+
+/** Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep */
+model CreateTwilioInboundInput is TwilioInboundInputOf<KeptSecret>;
+
+/** Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it */
+model TelegramInboundInput {
+  adapter: "telegram";
+}
+
+/** The `generic` Inbound adapter: the one extension point for a provider sphericon does not ship. The sender posts Delivery notices (one, or an array) signed with Standard Webhooks */
+model GenericInboundInputOf<Secret extends string> {
+  adapter: "generic";
+
+  /** The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does */
+  secret: Secret;
+
+  /** The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty */
+  reports: GenericReport[];
+}
+
+/** The `generic` Inbound adapter as an update writes it */
+model GenericInboundInput is GenericInboundInputOf<KeptSecret>;
+
+/** The `generic` Inbound adapter as a create writes it */
+model CreateGenericInboundInput is GenericInboundInputOf<NewSecret>;
+
+/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
+union InboundInput {
+  ses: SesInboundInput,
+  postmark: PostmarkInboundInput,
+  mailgun: MailgunInboundInput,
+  twilio: TwilioInboundInput,
+  generic: GenericInboundInput,
+  telegram: TelegramInboundInput,
+}
+
+/** The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
+union CreateInboundInput {
+  ses: CreateSesInboundInput,
+  postmark: CreatePostmarkInboundInput,
+  mailgun: CreateMailgunInboundInput,
+  twilio: CreateTwilioInboundInput,
+  generic: CreateGenericInboundInput,
+  telegram: TelegramInboundInput,
+}
+
+/** SES's SNS form as saved */
+model SesSnsFormResource {
+  form: "sns";
+
+  /** The topic the notifications are read from */
+  topic: string;
+}
+
+/** SES's event-publishing form as saved */
+model SesEventPublishingFormResource {
+  form: "eventPublishing";
+
+  /** The HTTP basic auth user name */
+  user: string;
+
+  /** The secret settings that have a stored value, which no read shows */
+  secretsSet: SesEventPublishingSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: SesEventPublishingSecret[];
+}
+
+/** The form SES's callbacks are read in, as saved */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
+union SesFormResource {
+  sns: SesSnsFormResource,
+  eventPublishing: SesEventPublishingFormResource,
+}
+
+/** Amazon SES's Inbound adapter as saved */
+model SesInboundResource {
+  adapter: "ses";
+  form: SesFormResource;
+}
+
+/** Postmark's Inbound adapter as saved */
+model PostmarkInboundResource {
+  adapter: "postmark";
+
+  /** The basic auth user name the webhook is verified with */
+  user: string;
+
+  /** The secret settings that have a stored value, which no read shows */
+  secretsSet: PostmarkSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: PostmarkSecret[];
+}
+
+/** Mailgun's Inbound adapter as saved */
+model MailgunInboundResource {
+  adapter: "mailgun";
+
+  /** The secret settings that have a stored value, which no read shows */
+  secretsSet: MailgunSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: MailgunSecret[];
+}
+
+/** Twilio's Inbound adapter as saved */
+model TwilioInboundResource {
+  adapter: "twilio";
+
+  /** The secret settings that have a stored value, which no read shows */
+  secretsSet: TwilioSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: TwilioSecret[];
+}
+
+/** The `generic` Inbound adapter as saved */
+model GenericInboundResource {
+  adapter: "generic";
+
+  /** What the sender reports besides bounces, delays and drops */
+  reports: GenericReport[];
+
+  /** The secret settings that have a stored value, which no read shows */
+  secretsSet: GenericSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: GenericSecret[];
+}
+
+/** Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown */
+model TelegramInboundResource {
+  adapter: "telegram";
+}
+
+/** The Inbound adapter an Integration reads its callbacks with, as saved */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
+union InboundResource {
+  ses: SesInboundResource,
+  postmark: PostmarkInboundResource,
+  mailgun: MailgunInboundResource,
+  twilio: TwilioInboundResource,
+  generic: GenericInboundResource,
+  telegram: TelegramInboundResource,
 }

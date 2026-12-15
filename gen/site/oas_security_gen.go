@@ -171,7 +171,6 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SitePersonalTokensListOperation:                     []string{},
 	SitePostalAddressFormatsGetOperation:                []string{},
 	SitePostalAddressFormatsListCountriesOperation:      []string{},
-	SitePresetsListOperation:                            []string{},
 	SitePublicInvitationsAcceptOperation:                []string{},
 	SiteRuleFiringsListOperation:                        []string{},
 	SiteRulesCreateOperation:                            []string{},

@@ -249,7 +249,7 @@ export default interface Resources {
         "channel": "Open channel settings",
         "credentials": "Save its credentials",
         "domains": "Open domains",
-        "inbound": "Set its preset",
+        "inbound": "Set its inbound adapter",
         "postalAddress": "Set the postal address",
         "suppressions": "Review suppressions",
         "webhooks": "Open webhook endpoints"
@@ -277,9 +277,9 @@ export default interface Resources {
           "detail": "The automation lists each failed enrollment with its reason",
           "title": "{{count, number}} run of {{name}} failed this week" | "{{count, number}} runs of {{name}} failed this week"
         },
-        "integrationNoPreset": {
-          "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.",
-          "title": "{{name}} has no preset" | "{{count, number}} integrations have no preset"
+        "integrationNoInboundAdapter": {
+          "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
+          "title": "{{name}} has no inbound adapter" | "{{count, number}} integrations have no inbound adapter"
         },
         "integrationProviderProbation": {
           "detail": "It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low." | "They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
@@ -2517,13 +2517,14 @@ export default interface Resources {
       "attentionReview": "Review",
       "channels": {
         "channel": "Channel",
-        "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix",
+        "note": "A click rate and a revenue per recipient are their Channel's own: the total has neither, as an average over several Channels moves with their mix",
         "previous": {
           "30d": "Under each figure: the previous 30 days and the change since",
           "7d": "Under each figure: the previous 7 days and the change since",
           "90d": "Under each figure: the previous 90 days and the change since"
         },
         "revenue": "Revenue",
+        "revenueNote": "Revenue is what the period's payments credited through the Channel; revenue per recipient is what the messages sent in the period earned, whenever it was paid, over those of them that were tracked",
         "title": "Channels",
         "total": "Total"
       },
@@ -2696,6 +2697,7 @@ export default interface Resources {
     },
     "rules": {
       "actionAutomationLabel": "Automation",
+      "actionNumbered": "Action {{number}}",
       "actionRemove": "Remove action",
       "actionTagLabel": "Tag",
       "actionType": {
@@ -2705,7 +2707,7 @@ export default interface Resources {
         "notify": "Notify members",
         "remove_tag": "Remove tag"
       },
-      "actionTypeLabel": "Action",
+      "actionTypeLabel": "Type",
       "actions": "Rule actions",
       "actionsHint": "Run in order each time the rule fires",
       "actionsLabel": "Actions",
@@ -3200,11 +3202,28 @@ export default interface Resources {
         },
         "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
         "inbound": {
+          "adapter": "Inbound adapter",
+          "adapterGeneric": "Generic (signed Delivery notices)",
+          "adapterMailgun": "Mailgun",
+          "adapterPostmark": "Postmark",
+          "adapterSes": "Amazon SES",
+          "adapterTelegram": "Telegram",
+          "adapterTwilio": "Twilio",
           "description": "Where this provider posts bounces and complaints. Choose how its callbacks are verified and read; the secret is stored encrypted and never shown again.",
+          "genericReportComplaint": "Complaints",
+          "genericReportDelivery": "Deliveries",
+          "genericReports": "Also sends",
+          "genericReportsHint": "The kinds of notice, besides bounces, delays and drops, that this sender reports. A kind left out is stored but counts in no rate and no run of soft bounces.",
+          "genericSecret": "Signing secret",
+          "genericSecretHint": "The whsec_ secret the sender signs its Standard Webhooks requests with.",
           "hookUrl": "Hook URL",
-          "noPreset": "No inbound callbacks",
+          "mailgunSigningKey": "HTTP webhook signing key",
+          "mailgunSigningKeyHint": "The account-wide key under Settings, API Security (not an API key).",
+          "noAdapter": "No inbound adapter",
           "open": "Inbound",
-          "preset": "Preset",
+          "postmarkSecret": "Basic auth password",
+          "postmarkUser": "Basic auth user name",
+          "postmarkUserHint": "The user name set in the webhook URL.",
           "regenerate": "Regenerate URL",
           "regenerateConfirm": "The current hook URL stops working at once. Paste the new URL into the provider.",
           "regenerateConfirmTitle": "Regenerate the hook URL?",
@@ -3219,6 +3238,15 @@ export default interface Resources {
           "saved": "Inbound settings saved",
           "secretKeep": "Stored. Leave blank to keep it.",
           "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
+          "sesForm": "How SES delivers its events",
+          "sesFormEventPublishing": "Event publishing, basic auth",
+          "sesFormSns": "SNS notifications",
+          "sesSecret": "Basic auth password",
+          "sesSecretHint": "The password the sender posts with. Stored encrypted, never shown again.",
+          "sesTopic": "SNS topic ARN",
+          "sesTopicHint": "The one SNS topic your SES events are published to. A signed notification from any other topic is refused.",
+          "sesUser": "Basic auth user name",
+          "sesUserHint": "The user name the sender posts with: your EventBridge API destination's connection, or your own forwarder. Point it at the hook URL above.",
           "telegramDescription": "Telegram posts the bot's updates here. sphericon set the bot's webhook to this URL and checks its secret itself.",
           "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one",
           "title": "Inbound callbacks: {{name}}"

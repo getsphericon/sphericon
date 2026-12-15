@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/go-faster/jx"
@@ -52,11 +53,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -854,11 +855,11 @@ type Converter interface {
 	TelegramButtonToResource(source telegram.Button) externalapi.TelegramButton
 
 	// The Integration's View: the row by name, and beside it what the integrations module built (the
-	// params as /api shows them, the hook URL, the retiring secrets and the Provider limit). The
+	// Inbound adapter, the hook URL and the Provider limit). The
 	// config is a oneOf, which integrationConfig wraps.
 	// goverter:autoMap Row
 	// goverter:map Config | integrationConfig
-	// goverter:map . Params | maskedParams
+	// goverter:map Inbound | inboundResource
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
 	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
@@ -939,6 +940,14 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) externalapi.ControlGroupComparison
+	// The Inbound adapters a provider lets a caller choose among, as the contract names them.
+	// goverter:enum:transform value
+	InboundAdapterNameToResource(source inboundadapter.Adapter) externalapi.InboundAdapterName
+	// A kind of notice a generic sender declares, as the contract words it.
+	// goverter:enum:transform value
+	GenericReportToResource(source inbound.Report) externalapi.GenericReport
+	// goverter:useEmptyOnNil:slice
+	GenericReportsToResource(source []inbound.Report) []externalapi.GenericReport
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) externalapi.SendingRules
@@ -1206,14 +1215,6 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	IntegrationList(source pagination.NewestPage[integrations.View]) (*externalapi.IntegrationList, error)
-	// A bounded set answers its items in one response (ADR 0222): no cursor, no total. Its source is
-	// a NewestPage whose Next is never set, which the target has no field for.
-	// goverter:useEmptyOnNil:slice
-	PresetList(source pagination.NewestPage[*preset.Preset]) *externalapi.PresetList
-	// A Preset with its params schema (a method of the Preset each: its name, its description and its
-	// schema).
-	// goverter:map ParamsSchema | presetParamsSchema
-	PresetToResource(source *preset.Preset) externalapi.PresetResource
 	// The window is the one the request named, which the rates do not carry.
 	// goverter:context windowDays
 	// goverter:useEmptyOnNil:slice
@@ -2260,12 +2261,6 @@ func EntityKey(id externalapi.EntityId) int64 { return convert.Key(id) }
 // blank is a secret the contract never reads back: it reads blank (ADR 0206).
 func blank() string { return "" }
 
-// maskedParams is the Integration's params as /api reads them: each secret with a stored value shown
-// as its mask.
-func maskedParams(v integrations.View) externalapi.JsonObject {
-	return externalapi.JsonObject(v.MaskedParams())
-}
-
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalapi.IntegrationConfig, error) {
@@ -2356,8 +2351,4 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 // lintErrors is the one finding a message that cannot render carries, none for one that renders.
 func lintErrors(c Converter, report emailrender.Report) []externalapi.LintFinding {
 	return c.LintFindingsToResource(report.Errors())
-}
-
-func presetParamsSchema(schema map[string]any) externalapi.JsonObject {
-	return externalapi.JsonObject(integrations.RawOf(schema))
 }

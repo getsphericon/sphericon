@@ -37,6 +37,7 @@ import (
 var shared = map[string]string{
 	tier.Module + "internal/domain/orchestration/versioneddefinition.Definition": "the lifecycle every Versioned definition shares: the Automations and the Rules plug into it",
 	tier.Module + "internal/domain/orchestration/versioneddefinition.Activating": "Definition with activation, one shared lifecycle with it: the Automations plug into it, the Rules into the Definition it extends",
+	tier.Module + "internal/domain/sending/inbound.Adapter":                      "the seam every provider's Inbound adapter implements, one package each (ADR 0254)",
 	tier.Module + "internal/domain/identity/login.Store":                         "the sign-in both the User and the Staff member sign-ins implement",
 }
 

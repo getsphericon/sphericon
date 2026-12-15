@@ -9474,7 +9474,7 @@ const (
 	// IntegrationAcmeGenericAIngestKey is from fixtures/integrations.
 	IntegrationAcmeGenericAIngestKey = "omik_test_integrationacmegenerica"
 	// IntegrationAcmeGenericAName is from fixtures/integrations.
-	IntegrationAcmeGenericAName = "Relay A (generic Preset)"
+	IntegrationAcmeGenericAName = "Relay A (generic adapter)"
 	// IntegrationAcmeGenericAProvider is from fixtures/integrations.
 	IntegrationAcmeGenericAProvider = "smtp"
 	// IntegrationAcmeGenericBID is from fixtures/integrations.
@@ -9482,7 +9482,7 @@ const (
 	// IntegrationAcmeGenericBIngestKey is from fixtures/integrations.
 	IntegrationAcmeGenericBIngestKey = "omik_test_integrationacmegenericb"
 	// IntegrationAcmeGenericBName is from fixtures/integrations.
-	IntegrationAcmeGenericBName = "Relay B (generic Preset)"
+	IntegrationAcmeGenericBName = "Relay B (generic adapter)"
 	// IntegrationAcmeGenericBProvider is from fixtures/integrations.
 	IntegrationAcmeGenericBProvider = "smtp"
 	// IntegrationAcmeInboxArchivedID is from fixtures/integrations.
@@ -9557,6 +9557,22 @@ const (
 	IntegrationAcmeSecondTelegramName = "Acme second bot"
 	// IntegrationAcmeSecondTelegramProvider is from fixtures/integrations.
 	IntegrationAcmeSecondTelegramProvider = "telegram"
+	// IntegrationAcmeSesEventPublishingID is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingID = 946610
+	// IntegrationAcmeSesEventPublishingIngestKey is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingIngestKey = "omik_test_integrationacmeseseventpublishing"
+	// IntegrationAcmeSesEventPublishingName is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingName = "Amazon SES (event publishing)"
+	// IntegrationAcmeSesEventPublishingProvider is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingProvider = "ses"
+	// IntegrationAcmeSesEventPublishingRotatingID is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingRotatingID = 946611
+	// IntegrationAcmeSesEventPublishingRotatingIngestKey is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingRotatingIngestKey = "omik_test_integrationacmeseseventpublishingrotating"
+	// IntegrationAcmeSesEventPublishingRotatingName is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingRotatingName = "Amazon SES (event publishing, rotating)"
+	// IntegrationAcmeSesEventPublishingRotatingProvider is from fixtures/integrations.
+	IntegrationAcmeSesEventPublishingRotatingProvider = "ses"
 	// IntegrationAcmeSesID is from fixtures/integrations.
 	IntegrationAcmeSesID = 2
 	// IntegrationAcmeSesIngestKey is from fixtures/integrations.
@@ -9571,14 +9587,14 @@ const (
 	IntegrationAcmeSesLiveProvider = "ses"
 	// IntegrationAcmeSesName is from fixtures/integrations.
 	IntegrationAcmeSesName = "Amazon SES (disabled)"
-	// IntegrationAcmeSesNoPresetID is from fixtures/integrations.
-	IntegrationAcmeSesNoPresetID = 5
-	// IntegrationAcmeSesNoPresetIngestKey is from fixtures/integrations.
-	IntegrationAcmeSesNoPresetIngestKey = "omik_test_integrationacmesesnopreset"
-	// IntegrationAcmeSesNoPresetName is from fixtures/integrations.
-	IntegrationAcmeSesNoPresetName = "Amazon SES (names no Preset)"
-	// IntegrationAcmeSesNoPresetProvider is from fixtures/integrations.
-	IntegrationAcmeSesNoPresetProvider = "ses"
+	// IntegrationAcmeSesNoAdapterID is from fixtures/integrations.
+	IntegrationAcmeSesNoAdapterID = 5
+	// IntegrationAcmeSesNoAdapterIngestKey is from fixtures/integrations.
+	IntegrationAcmeSesNoAdapterIngestKey = "omik_test_integrationacmesesnoadapter"
+	// IntegrationAcmeSesNoAdapterName is from fixtures/integrations.
+	IntegrationAcmeSesNoAdapterName = "Amazon SES (names no Inbound adapter)"
+	// IntegrationAcmeSesNoAdapterProvider is from fixtures/integrations.
+	IntegrationAcmeSesNoAdapterProvider = "ses"
 	// IntegrationAcmeSesProvider is from fixtures/integrations.
 	IntegrationAcmeSesProvider = "ses"
 	// IntegrationAcmeSmsID is from fixtures/integrations.
@@ -10202,7 +10218,7 @@ const (
 	// IntegrationDoomedGenericIngestKey is from fixtures/integrations.
 	IntegrationDoomedGenericIngestKey = "omik_test_integrationdoomedgeneric"
 	// IntegrationDoomedGenericName is from fixtures/integrations.
-	IntegrationDoomedGenericName = "Doomed relay (generic Preset)"
+	IntegrationDoomedGenericName = "Doomed relay (generic adapter)"
 	// IntegrationDoomedGenericProvider is from fixtures/integrations.
 	IntegrationDoomedGenericProvider = "smtp"
 	// IntegrationDuffTelegramID is from fixtures/integrations.
@@ -10861,6 +10877,14 @@ const (
 	IntegrationMutedDefaultName = "Muted SMTP"
 	// IntegrationMutedDefaultProvider is from fixtures/integrations.
 	IntegrationMutedDefaultProvider = "smtp"
+	// IntegrationNoAdapterDefaultID is from fixtures/integrations.
+	IntegrationNoAdapterDefaultID = 980100
+	// IntegrationNoAdapterDefaultIngestKey is from fixtures/integrations.
+	IntegrationNoAdapterDefaultIngestKey = "omik_test_integrationnoadapterdefault"
+	// IntegrationNoAdapterDefaultName is from fixtures/integrations.
+	IntegrationNoAdapterDefaultName = "No-adapter SMTP"
+	// IntegrationNoAdapterDefaultProvider is from fixtures/integrations.
+	IntegrationNoAdapterDefaultProvider = "smtp"
 	// IntegrationNobotDefaultID is from fixtures/integrations.
 	IntegrationNobotDefaultID = 901000
 	// IntegrationNobotDefaultIngestKey is from fixtures/integrations.
@@ -11061,14 +11085,6 @@ const (
 	IntegrationPostmasterName = "Postmaster SMTP"
 	// IntegrationPostmasterProvider is from fixtures/integrations.
 	IntegrationPostmasterProvider = "smtp"
-	// IntegrationPresetlessDefaultID is from fixtures/integrations.
-	IntegrationPresetlessDefaultID = 980100
-	// IntegrationPresetlessDefaultIngestKey is from fixtures/integrations.
-	IntegrationPresetlessDefaultIngestKey = "omik_test_integrationpresetlessdefault"
-	// IntegrationPresetlessDefaultName is from fixtures/integrations.
-	IntegrationPresetlessDefaultName = "Presetless SMTP"
-	// IntegrationPresetlessDefaultProvider is from fixtures/integrations.
-	IntegrationPresetlessDefaultProvider = "smtp"
 	// IntegrationQuietSMTPID is from fixtures/integrations.
 	IntegrationQuietSMTPID = 970002
 	// IntegrationQuietSMTPIngestKey is from fixtures/integrations.
@@ -12391,6 +12407,12 @@ const (
 	NakatomiOwnerHollyName = "Holly"
 	// NakatomiOwnerHollyPassword is from fixtures/users.
 	NakatomiOwnerHollyPassword = "password"
+	// NoAdapterCollectKey is from fixtures/workspaces.
+	NoAdapterCollectKey = "omck_test_noadapter_collect_key"
+	// NoAdapterID is from fixtures/workspaces.
+	NoAdapterID = 980100
+	// NoAdapterName is from fixtures/workspaces.
+	NoAdapterName = "NoAdapter"
 	// NobotCollectKey is from fixtures/workspaces.
 	NobotCollectKey = "omck_test_nobot_collect_key"
 	// NobotID is from fixtures/workspaces.
@@ -13013,6 +13035,10 @@ const (
 	OutboundMessageReaderMailReaderID = 1000400
 	// OutboundMessageSesAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageSesAliceDestination = "alice@example.com"
+	// OutboundMessageSesAliceEventPublishingDestination is from fixtures/outbound_messages.
+	OutboundMessageSesAliceEventPublishingDestination = "alice@example.com"
+	// OutboundMessageSesAliceEventPublishingID is from fixtures/outbound_messages.
+	OutboundMessageSesAliceEventPublishingID = 947611
 	// OutboundMessageSesAliceID is from fixtures/outbound_messages.
 	OutboundMessageSesAliceID = 810
 	// OutboundMessageSesAliceLiveDestination is from fixtures/outbound_messages.
@@ -13475,12 +13501,6 @@ const (
 	PostmasterOwnerName = "Postmaster owner"
 	// PostmasterOwnerPassword is from fixtures/users.
 	PostmasterOwnerPassword = "password"
-	// PresetlessCollectKey is from fixtures/workspaces.
-	PresetlessCollectKey = "omck_test_presetless_collect_key"
-	// PresetlessID is from fixtures/workspaces.
-	PresetlessID = 980100
-	// PresetlessName is from fixtures/workspaces.
-	PresetlessName = "Presetless"
 	// PrivateRelayRangeID is from fixtures/private_relay_ranges.
 	PrivateRelayRangeID = 1
 	// PrivateRelayRangeV6ID is from fixtures/private_relay_ranges.

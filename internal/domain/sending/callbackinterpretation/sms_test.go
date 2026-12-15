@@ -16,11 +16,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// The core Interpreter for `sms` reads an Inbound message of the twilio Preset (ADR 0076): a reply
+// The core Interpreter for `sms` reads an Inbound message of the twilio adapter (ADR 0254): a reply
 // from a number a Contact has is sms.received on that Contact; any other number records nothing.
 
-// inbound is the callback Twilio posts when from texts body to the connected account's number.
-func inbound(sms testhelper.TwilioAccount, sid, from, body string) url.Values {
+// twilioInbound is the callback Twilio posts when from texts body to the connected account's number.
+func twilioInbound(sms testhelper.TwilioAccount, sid, from, body string) url.Values {
 	return url.Values{
 		"MessageSid": {sid}, "SmsSid": {sid}, "AccountSid": {sms.Account.SID}, "From": {from},
 		"To": {testhelper.TwilioNumber}, "Body": {body}, "NumMedia": {"0"}, "SmsStatus": {"received"},
@@ -33,9 +33,9 @@ func TestAReplyFromAKnownNumberIsRecordedAsSmsReceivedOnItsContact(t *testing.T)
 	sms := env.AcmeTwilio(t)
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0001", fixtures.ContactTexterPhone, "Is the sale still on?"))
+		twilioInbound(sms, "SM0001", fixtures.ContactTexterPhone, "Is the sale still on?"))
 	redelivered := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0001", fixtures.ContactTexterPhone, "Is the sale still on?"))
+		twilioInbound(sms, "SM0001", fixtures.ContactTexterPhone, "Is the sale still on?"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	require.Equal(t, http.StatusOK, redelivered.Code, redelivered.Body.String())
@@ -53,7 +53,7 @@ func TestAReplyFromAKnownNumberIsRecordedAsSmsReceivedOnItsContact(t *testing.T)
 func TestAReplyFromAKnownNumberInALocalFormatIsRecordedOnItsContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
-	form := inbound(sms, "SM0004", "(415) 555-0810", "See you at 5")
+	form := twilioInbound(sms, "SM0004", "(415) 555-0810", "See you at 5")
 	form.Set("FromCountry", "US")
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken, form)
@@ -71,9 +71,9 @@ func TestATextFromAnUnknownNumberCreatesNoContactAndNoEvent(t *testing.T) {
 	before := lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.ID })
 
 	stranger := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0002", "+14155550199", "Who is this?"))
+		twilioInbound(sms, "SM0002", "+14155550199", "Who is this?"))
 	notANumber := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0003", "ACMESHOP", "Hello"))
+		twilioInbound(sms, "SM0003", "ACMESHOP", "Hello"))
 
 	require.Equal(t, http.StatusOK, stranger.Code, stranger.Body.String())
 	require.Equal(t, http.StatusOK, notANumber.Code, notANumber.Body.String())

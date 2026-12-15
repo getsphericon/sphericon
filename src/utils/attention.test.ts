@@ -180,12 +180,12 @@ test.each<Row>([
       'It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
-    kind: 'integrationNoPreset',
+    kind: 'integrationNoInboundAdapter',
     severity: 'degraded',
     names: ['Custom SES'],
-    title: 'Custom SES has no preset',
+    title: 'Custom SES has no inbound adapter',
     detail:
-      'No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them.',
+      'No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them.',
   },
   {
     kind: 'sendingDomainNotBulkReady',
@@ -304,12 +304,12 @@ test.each<Row>([
       'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
-    kind: 'integrationNoPreset',
+    kind: 'integrationNoInboundAdapter',
     severity: 'degraded',
     names: ['Custom SES', 'Main SES'],
-    title: '2 integrations have no preset',
+    title: '2 integrations have no inbound adapter',
     detail:
-      'No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.',
+      'No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.',
   },
   {
     kind: 'broadcastFailed',

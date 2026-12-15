@@ -16,7 +16,7 @@ import (
 )
 
 // The Complaint rate counts complaints and deliveries to the Mailbox providers that report
-// complaints only (ADR 0185). The callbacks come through the Mailgun Preset, which declares
+// complaints only (ADR 0185). The callbacks come through the Mailgun adapter, which declares
 // complaints, from codebasics.dev; the recipients' domains are hosted where these MX hosts say.
 var reportingExchangers = map[string]string{
 	"yahoo-family.test":  "mta6.am0.yahoodns.net",
@@ -174,10 +174,10 @@ func TestUnderTheFloorOfCountedDeliveriesTheComplaintRateIsUndefined(t *testing.
 	assert.False(t, rates.ComplaintCoverage.Rate.Null, "the share has no floor")
 }
 
-// A Preset that declares no complaint leaves its mail out of the rate (ADR 0185, ADR 0186): the
-// generic Preset declares bounces only, so a delivery and a complaint posted through it at a Yahoo
+// An adapter that declares no complaint leaves its mail out of the rate (ADR 0185, ADR 0186): the
+// generic adapter declares bounces only, so a delivery and a complaint posted through it at a Yahoo
 // domain are in neither side of the rate, while the delivery is among those the share is over.
-func TestMailThroughAPresetThatDeclaresNoComplaintIsNotInTheRate(t *testing.T) {
+func TestMailThroughAnAdapterThatDeclaresNoComplaintIsNotInTheRate(t *testing.T) {
 	env, clock := setupComplaintRate(t, 1)
 	delivery := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_dlv",
 		`{"id":"evt_dlv","destination":"pat@yahoo-family.test","kind":"delivery","sending_domain":"codebasics.dev"}`)

@@ -1227,12 +1227,6 @@ type Handler interface {
 	//
 	// GET /postal-address-formats
 	SitePostalAddressFormatsListCountries(ctx context.Context) (*PostalAddressCountries, error)
-	// SitePresetsList implements SitePresets_list operation.
-	//
-	// List the Presets the Instance offers, with the params schema of each.
-	//
-	// GET /presets
-	SitePresetsList(ctx context.Context) ([]PresetResource, error)
 	// SitePublicConfirmationsPerform implements SitePublicConfirmations_perform operation.
 	//
 	// Perform a double opt-in confirmation (ADR 0013). The deliberate human act behind the confirmation

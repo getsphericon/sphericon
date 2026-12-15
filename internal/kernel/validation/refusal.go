@@ -208,6 +208,30 @@ func (e *detailedError) Error() string   { return e.base.text + ": " + e.detail 
 func (e *detailedError) Message() string { return e.base.Message() + ": " + e.detail }
 func (e *detailedError) Unwrap() error   { return e.base }
 
+// Reason is the refusal of the request field named field for reason, worded under the field by
+// reason alone: the field a client shows it under already says what was refused and where, so
+// neither the sentinel's message nor the place ("action 2", "step 01J… (tag)") is said again there.
+// whole is what the refusal says where no field shows it (the problem's detail, a log): "" for the
+// sentinel's message followed by reason, as With words it. It is a *FieldsError of that one field,
+// and errors.Is still matches r.
+func (r *RefusalError) Reason(field, reason, whole string) error {
+	if whole == "" {
+		whole = r.Message() + ": " + reason
+	}
+	form := &FieldsError{Summary: whole}
+	form.add(field, i18n.ID{}, r.code, []string{reason})
+	return &reasonError{form: form, base: r}
+}
+
+type reasonError struct {
+	form *FieldsError
+	base *RefusalError
+}
+
+func (e *reasonError) Error() string   { return e.base.text + ": " + e.form.Summary }
+func (e *reasonError) Message() string { return e.form.Summary }
+func (e *reasonError) Unwrap() []error { return []error{e.form, e.base} }
+
 type messaged interface {
 	error
 	Message() string

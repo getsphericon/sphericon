@@ -1,6 +1,6 @@
 // Package callbackinterpretation is the Callback interpretation (GLOSSARY), behind the Ingest
-// hook: it reads the facts a Preset parsed from an Integration's callbacks for what they mean (ADR
-// 0076): the Preset parses, the core interprets. Each Channel has one Interpreter, picked by the
+// hook: it reads the facts an Inbound adapter parsed from an Integration's callbacks for what they
+// mean (ADR 0254): the adapter parses, the core interprets. Each Channel has one Interpreter, picked by the
 // Integration's Channel in interpreterFor, the one place a Channel plugs in; the facts are written
 // in one transaction before the Ingest hook answers 2xx (ADR 0037). It is a domain module of the
 // sending context without a table (ADR 0112): the Outbound messages it stamps and the Bindings it
@@ -19,11 +19,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // Interpreter reads the facts of one Channel for what they mean there: a Delivery notice
@@ -31,9 +32,9 @@ import (
 // the request's one transaction (Tx), so whatever it writes, and every System event it
 // publishes, commits together or not at all.
 type Interpreter interface {
-	DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotice) error
-	InboundMessage(ctx context.Context, tx Tx, m preset.InboundMessage) error
-	ReachabilityChange(ctx context.Context, tx Tx, c preset.ReachabilityChange) error
+	DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice) error
+	InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMessage) error
+	ReachabilityChange(ctx context.Context, tx Tx, c inbound.ReachabilityChange) error
 }
 
 // ignore is the Interpreter that records nothing. A Channel's Interpreter embeds it and
@@ -41,28 +42,28 @@ type Interpreter interface {
 type ignore struct{}
 
 // DeliveryNotice records nothing.
-func (ignore) DeliveryNotice(context.Context, Tx, preset.DeliveryNotice) error { return nil }
+func (ignore) DeliveryNotice(context.Context, Tx, inbound.DeliveryNotice) error { return nil }
 
 // InboundMessage records nothing.
-func (ignore) InboundMessage(context.Context, Tx, preset.InboundMessage) error { return nil }
+func (ignore) InboundMessage(context.Context, Tx, inbound.InboundMessage) error { return nil }
 
 // ReachabilityChange records nothing.
-func (ignore) ReachabilityChange(context.Context, Tx, preset.ReachabilityChange) error { return nil }
+func (ignore) ReachabilityChange(context.Context, Tx, inbound.ReachabilityChange) error { return nil }
 
 // Tx is what one request's facts are interpreted with: the transaction, the Integration the
-// callback came to, the Preset that parsed it, and the hook's clock.
+// callback came to, the Inbound adapter that parsed it, and the hook's clock.
 type Tx struct {
 	// Scoped is the Integration's Workspace, inside the transaction.
 	Scoped *ent.Scoped
 	// Pub publishes System events in the transaction.
 	Pub         events.Publisher
 	Integration *ent.Integration
-	// Preset is the name of the Preset that parsed the request: the provider an email delivery
-	// Event names.
-	Preset string
-	// reporting is what the Integration's source reports, read from its Preset and params when the
-	// notice arrives (ADR 0232).
-	reporting preset.Reporting
+	// Adapter is the Inbound adapter that parsed the request: its name is the provider an email
+	// delivery Event names.
+	Adapter inboundadapter.Adapter
+	// reporting is what the Integration's source reports, read from its adapter and
+	// settings when the notice arrives (ADR 0232).
+	reporting inbound.Reporting
 	Now       time.Time
 
 	after *[]func(context.Context)
@@ -98,36 +99,34 @@ type Module struct {
 	// scope exists (docs/architecture/workspace-scoping.md, Workspace scoping).
 	client *ent.Unscoped
 	bus    *events.Bus
-	// integ is what the hook reads of an Integration besides its row: its Preset with the Preset's
-	// params, its hook URL, the confirmation of a subscription its provider asks for, and the bot
+	// integ is what the hook reads of an Integration besides its row: its Inbound adapter's settings,
+	// its hook URL, the confirmation of a subscription its provider asks for, and the bot
 	// of a Telegram Integration.
 	integ *integrations.Module
 	// out finds the Outbound message a notice or a press names and stamps its delivery result.
 	out *outboundmessages.Module
-	// engine runs a request through the Integration's Preset; chats binds, reads and unbinds the
-	// chats of a Telegram bot.
-	engine *preset.Engine
-	chats  *bindings.Chats
-	now    func() time.Time
+	// chats binds, reads and unbinds the chats of a Telegram bot.
+	chats *bindings.Chats
+	now   func() time.Time
 }
 
 // New builds the module on the raw client an ingest key is resolved with, the bus the facts'
 // System events are published through, the Integrations module, Outbound send, whose messages
-// the facts land on, the Preset engine a request runs through, the chats of the Telegram bots
+// the facts land on, the chats of the Telegram bots
 // and the Instance clock the hook reads.
-func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, engine *preset.Engine, chats *bindings.Chats, now func() time.Time) *Module {
+func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, chats *bindings.Chats, now func() time.Time) *Module {
 	return &Module{
 		client: client, bus: bus, integ: integ, out: out,
-		engine: engine, chats: chats, now: now,
+		chats: chats, now: now,
 	}
 }
 
-// InterpretInput is one Ingest hook request: the Integration the callback came to, the name of
-// the Preset that parsed it and the facts the Preset read.
+// InterpretInput is one Ingest hook request: the Integration the callback came to, the Inbound
+// adapter that parsed it and the facts it read.
 type InterpretInput struct {
 	Integration *ent.Integration
-	Preset      string
-	Result      preset.Result
+	Adapter     inboundadapter.Adapter
+	Result      inbound.Result
 }
 
 // interpreterFor is the Interpreter of a Channel. A new Channel value fails the exhaustive
@@ -146,15 +145,15 @@ func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 
 // Interpret writes what the facts of one request mean on the Integration's Channel, in one
 // transaction of s's Workspace. A Delivery notice or an Inbound message that names another
-// Channel than the Integration's (an Integration serves one Channel, ADR 0074) is the Preset's
+// Channel than the Integration's (an Integration serves one Channel, ADR 0074) is the adapter's
 // mistake: it is dropped and logged, so the rest of the request still counts and the provider
 // does not redeliver it forever.
 func (m *Module) Interpret(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
-	return m.interpret(ctx, s, in.Integration, in.Preset, in.Result, m.now(), 0)
+	return m.interpret(ctx, s, in.Integration, in.Adapter, in.Result, m.now(), 0)
 }
 
 // interpret is Interpret for the facts read for the attempt-th time before (InterpretLate).
-func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integration, presetName string, res preset.Result, now time.Time, attempt int) error {
+func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integration, adapter inboundadapter.Adapter, res inbound.Result, now time.Time, attempt int) error {
 	if res.Empty() {
 		return nil
 	}
@@ -165,31 +164,25 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	case channels.Email:
 		for i := range res.Notices {
 			n := &res.Notices[i]
-			if n.Channel == preset.Channel(channels.Email) {
+			if n.Channel == inbound.Channel(channels.Email) {
 				keys = append(keys, suppressions.EmailLockKey(s, n.Destination))
 			}
 		}
 	case channels.SMS, channels.Telegram: // Neither channel tracks email bounce runs.
 	}
-	p, known := m.integ.Presets().Get(presetName)
-	var reporting preset.Reporting
-	if known {
-		// A source may declare what it sends through a param of the Integration (ADR 0232).
-		params, err := m.integ.Params(row)
-		if err != nil {
-			return fmt.Errorf("read the params of integration %d: %w", row.ID, err)
-		}
-		reporting = p.Reporting(params)
+	reporting, err := m.reportingOf(row, adapter)
+	if err != nil {
+		return err
 	}
-	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
+	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		after = after[:0]
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
+		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
 			if string(n.Channel) != string(row.Channel) {
 				slog.WarnContext(ctx, "ingest: a Delivery notice of another Channel than its Integration's is dropped",
-					"integration_id", row.ID, "preset", presetName, "channel", n.Channel, "event_id", n.ID)
+					"integration_id", row.ID, "adapter", adapter, "channel", n.Channel, "event_id", n.ID)
 				continue
 			}
 			if err := interp.DeliveryNotice(ctx, tx, *n); err != nil {
@@ -200,7 +193,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 			msg := &res.InboundMessages[i]
 			if string(msg.Channel) != string(row.Channel) {
 				slog.WarnContext(ctx, "ingest: an Inbound message of another Channel than its Integration's is dropped",
-					"integration_id", row.ID, "preset", presetName, "channel", msg.Channel, "event_id", msg.ID)
+					"integration_id", row.ID, "adapter", adapter, "channel", msg.Channel, "event_id", msg.ID)
 				continue
 			}
 			if err := interp.InboundMessage(ctx, tx, *msg); err != nil {
@@ -223,4 +216,18 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 		cancel()
 	}
 	return nil
+}
+
+// reportingOf is what the source behind the Integration reports (ADR 0232): its Inbound adapter's
+// answer for its settings, as long as the Integration still reads with the adapter the notice came
+// through.
+func (m *Module) reportingOf(row *ent.Integration, adapter inboundadapter.Adapter) (inbound.Reporting, error) {
+	if adapter == "" || row.InboundAdapter == nil || adapter != *row.InboundAdapter {
+		return inbound.Reporting{}, nil
+	}
+	settings, err := m.integ.InboundSettings(row)
+	if err != nil {
+		return inbound.Reporting{}, fmt.Errorf("read the inbound settings of integration %d: %w", row.ID, err)
+	}
+	return m.integ.Adapters().Reporting(settings)
 }

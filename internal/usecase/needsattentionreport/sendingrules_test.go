@@ -19,5 +19,5 @@ func TestTheSendingRulesWaitsAndSkipsNeedNoAttention(t *testing.T) {
 
 	items := itemsOf(t, env, fixtures.PatientID)
 
-	assert.Equal(t, []needsattentionreport.Kind{needsattentionreport.KindAutomationCannotSend, needsattentionreport.KindIntegrationNoPreset}, kinds(items))
+	assert.Equal(t, []needsattentionreport.Kind{needsattentionreport.KindAutomationCannotSend, needsattentionreport.KindIntegrationNoInboundAdapter}, kinds(items))
 }

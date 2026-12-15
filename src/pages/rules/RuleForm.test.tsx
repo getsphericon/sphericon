@@ -132,7 +132,7 @@ test('switching an action to a URL call shows its fields and saves the headers k
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
-  await screen.getByRole('combobox', { name: 'Action' }).click()
+  await screen.getByRole('combobox', { name: 'Type' }).click()
   await screen.getByRole('option', { name: 'Call a URL' }).click()
 
   await screen.getByLabelText('URL', { exact: true }).fill('https://hooks.example.com/a')

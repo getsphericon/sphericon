@@ -57,11 +57,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -205,7 +205,7 @@ type TestEnv struct {
 
 	PrivateRelay *FakeRelayRanges
 
-	// Confirmations records the subscription URLs a Preset's confirm action fetched.
+	// Confirmations records the subscription URLs an adapter's confirm action fetched.
 	Confirmations *Confirmations
 }
 
@@ -232,8 +232,8 @@ type setup struct {
 	// licenseKey is the key WithLicenseKey loads against licensePub; a nil licensePub keeps the default license.
 	licenseKey string
 	licensePub ed25519.PublicKey
-	// certs is where an `sns` Preset gets its signing certificate; nil is the test certificate.
-	certs preset.Certificates
+	// certs is where the `ses` adapter gets its signing certificate; nil is the test certificate.
+	certs inbound.Certificates
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
 	oauthFetcher webhook.Doer
 	// receiver is the base URL every Webhook delivery goes to; empty is the production client.
@@ -371,9 +371,9 @@ func WithSystemSenderWithoutFrom() Option { return func(s *setup) { s.noSystemFr
 // test runs as a release build ("0.1.0") instead of the "dev" test build.
 func WithRunningVersion(v string) Option { return func(s *setup) { s.version = v } }
 
-// WithSNSCertificates replaces where an `sns` Preset gets its signing certificate (the
+// WithSNSCertificates replaces where the `ses` adapter gets its signing certificate (the
 // test certificate by default), so a test makes the fetch fail.
-func WithSNSCertificates(c preset.Certificates) Option { return func(s *setup) { s.certs = c } }
+func WithSNSCertificates(c inbound.Certificates) Option { return func(s *setup) { s.certs = c } }
 
 // DuringCustomerSend runs a provider action before it returns its acceptance to the sender.
 func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCustomerSend = f } }
@@ -568,7 +568,7 @@ func testConfig(base *config.Config) config.Config {
 // own transaction. What differs from production is configuration, set here and by the Options,
 // and the seams the container names, replaced here: the clock, the database, the License, the
 // password hasher, the mail senders and the provider catalog, DNS, the job queue (run inline),
-// the Presets, the Private Relay list, the OAuth fetcher and the Sign-in providers.
+// the Inbound adapters' certificates, the Private Relay list, the OAuth fetcher and the Sign-in providers.
 func Setup(t *testing.T, opts ...Option) *TestEnv {
 	t.Helper()
 	proc, err := process()
@@ -610,12 +610,10 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	case st.noSystemFrom:
 		systemSender = struct{ messaging.EmailSender }{systemMail}
 	}
-	// An `sns` Preset checks signatures against the test certificate, so a test posts a
+	// The `ses` adapter checks an SNS signature against the test certificate, so a test posts a
 	// notification signed offline; confirmations are recorded, never fetched. A test with
 	// certificates of its own checks against them.
-	presets, err := testPresets()
-	require.NoError(t, err, "load presets")
-	var certs preset.Certificates = preset.NewTestCertificates()
+	var certs inbound.Certificates = inbound.NewTestCertificates()
 	if st.certs != nil {
 		certs = st.certs
 	}
@@ -641,7 +639,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	do.OverrideValue(injector, st.mailResolver())
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
 	do.Override(injector, fixtureStorage)
-	do.OverrideValue(injector, presets)
 	do.OverrideValue(injector, migrated)
 	// No error-page button that runs the migrations: it would migrate the process's database from
 	// under the test's transaction.
@@ -946,12 +943,6 @@ func (env *TestEnv) FixturesNow() time.Time {
 // migrated template, so none is ever behind. The guard's own answers are tested on it directly
 // (internal/server), and asking the database for every test cost a query each.
 var migrated = db.WatchSchema(func(context.Context) (int, error) { return 0, nil }, time.Now)
-
-// testPresets are the built-in Presets, loaded once per process: a Registry is read-only once
-// loaded, and loading compiles every Preset's parameter schema.
-var testPresets = sync.OnceValues(func() (*preset.Registry, error) {
-	return preset.Load(nil)
-})
 
 // workerConfig is the worker client's river configuration over the container's Workspaces and the
 // hook of the orders job.

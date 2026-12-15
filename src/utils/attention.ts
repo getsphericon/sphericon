@@ -192,10 +192,10 @@ export const KINDS = {
     action: 'channel',
     say: byObjects('integrationProviderSandbox'),
   },
-  integrationNoPreset: {
+  integrationNoInboundAdapter: {
     grouped: true,
     action: 'inbound',
-    say: byObjects('integrationNoPreset'),
+    say: byObjects('integrationNoInboundAdapter'),
   },
   enrollmentsFailed: {
     grouped: false,

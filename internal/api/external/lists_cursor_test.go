@@ -203,16 +203,11 @@ func TestExternalRulesListsNewestFirst(t *testing.T) {
 	assert.IsNonIncreasing(t, times)
 }
 
-// A bounded set (an Instance catalog, an aggregate with a row per Sending domain) answers every item
+// A bounded set (an aggregate with a row per Sending domain) answers every item
 // in one response: the body holds `items` and nothing else, no nextCursor and no total (ADR 0222).
 func TestExternalBoundedListsAnswerEveryItemInOneResponse(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeSendingDomainsRead)
-
-	presets, err := c.PresetsList(t.Context())
-	require.NoError(t, err)
-	require.NotEmpty(t, presets.Items)
-	assertOnlyItems(t, presets)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
 
 	rates, err := c.SendingDomainRatesList(t.Context(), externalapi.SendingDomainRatesListParams{})
 	require.NoError(t, err)

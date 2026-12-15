@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -74,6 +75,8 @@ import (
 // goverter:extend dateOffsetDaysIn
 // goverter:extend namePtrIn
 // goverter:extend nilStringPatch
+// goverter:extend inboundPtrIn
+// goverter:extend inboundPatch
 // goverter:extend nilEmailPatch
 // goverter:extend nilTimeZonePatch
 // goverter:extend nilCountryPatch
@@ -124,8 +127,6 @@ import (
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
 // goverter:extend ruleActionsIn
-// goverter:extend objectIn
-// goverter:extend objectPatch
 // goverter:extend nilObjectIn
 // goverter:extend nilObjectPatch
 // goverter:extend customFieldTypePatch
@@ -141,6 +142,12 @@ type Inputs interface {
 	OptOut(source *externalapi.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error)
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
+	// A kind of notice a generic sender declares: the two enums hold the same members, so one added
+	// on either side alone fails generation, here or in GenericReportToResource.
+	// goverter:enum:transform value
+	GenericReportIn(source externalapi.GenericReport) inbound.Report
+	// goverter:useEmptyOnNil:slice
+	GenericReportsIn(source []externalapi.GenericReport) []inbound.Report
 
 	// A Template's content, from which the server renders its body (ADR 0218); a create without a
 	// style takes the Brand kit's (messageStyleIn).
@@ -1050,13 +1057,11 @@ func messageStyleIn(c Inputs, o externalapi.OptMessageStyleInput) *emailblocks.S
 	return convert.PtrVia(o, c.MessageStyleIn)
 }
 
-// objectIn and nilObjectIn are an opaque object of a write as plain values; nil when absent or null.
-func objectIn(o externalapi.OptJsonObject) map[string]any       { return convert.RawMap(o.Or(nil)) }
+// nilObjectIn is an opaque object of a write as plain values; nil when absent or null.
 func nilObjectIn(o externalapi.OptNilJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
-// objectPatch and nilObjectPatch are an opaque object of an update: an absent key keeps, an
+// nilObjectPatch is an opaque object of an update: an absent key keeps, an
 // explicit null clears.
-func objectPatch(o externalapi.OptJsonObject) patch.Field[map[string]any] { return convert.MapPatch(o) }
 func nilObjectPatch(o externalapi.OptNilJsonObject) patch.Field[map[string]any] {
 	return convert.MapPatch(o)
 }

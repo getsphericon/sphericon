@@ -105,7 +105,7 @@ func (Event) Fields() []ent.Field {
 		// Whether the Complaint rate counts an email.delivered or email.complained Event (ADR 0232):
 		// its notice came through a source that reported both complaints and deliveries when the
 		// notice arrived, so the same mail is on both sides of the rate. False on every other
-		// kind. Decided once, so a later change of a Preset changes no past figure.
+		// kind. Decided once, so a later change of an Inbound adapter changes no past figure.
 		field.Bool("email_in_complaint_rate").
 			Annotations(Attribute(reasonFact)).
 			Default(false).

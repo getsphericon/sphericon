@@ -64,12 +64,12 @@ import (
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
+	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	preset "github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -99,6 +99,7 @@ import (
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -108,7 +109,6 @@ import (
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-	jx "github.com/go-faster/jx"
 	"time"
 )
 
@@ -490,8 +490,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
 		siteapiAttentionKind = site.AttentionKindEnrollmentsFailed
-	case needsattentionreport.KindIntegrationNoPreset:
-		siteapiAttentionKind = site.AttentionKindIntegrationNoPreset
+	case needsattentionreport.KindIntegrationNoInboundAdapter:
+		siteapiAttentionKind = site.AttentionKindIntegrationNoInboundAdapter
 	case needsattentionreport.KindIntegrationProviderProbation:
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderProbation
 	case needsattentionreport.KindIntegrationProviderRefused:
@@ -2914,6 +2914,26 @@ func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) s
 	siteapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return siteapiFrequencyCap
 }
+func (c *ConverterImpl) GenericReportToResource(source inbound.Report) site.GenericReport {
+	var siteapiGenericReport site.GenericReport
+	switch source {
+	case inbound.ReportComplaint:
+		siteapiGenericReport = site.GenericReportComplaint
+	case inbound.ReportDelivery:
+		siteapiGenericReport = site.GenericReportDelivery
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiGenericReport
+}
+func (c *ConverterImpl) GenericReportsToResource(source []inbound.Report) []site.GenericReport {
+	var siteapiGenericReportList []site.GenericReport
+	siteapiGenericReportList = make([]site.GenericReport, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiGenericReportList[i] = c.GenericReportToResource(source[i])
+	}
+	return siteapiGenericReportList
+}
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
 	var siteapiSiteHeldOptOut site.SiteHeldOptOut
 	if source != nil {
@@ -3110,6 +3130,26 @@ func (c *ConverterImpl) ImagesListPage(source pagination.Page[*ent.Image]) *site
 	siteapiSiteImagesListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteImagesListOK
 }
+func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) site.InboundAdapterName {
+	var siteapiInboundAdapterName site.InboundAdapterName
+	switch source {
+	case inboundadapter.Generic:
+		siteapiInboundAdapterName = site.InboundAdapterNameGeneric
+	case inboundadapter.Mailgun:
+		siteapiInboundAdapterName = site.InboundAdapterNameMailgun
+	case inboundadapter.Postmark:
+		siteapiInboundAdapterName = site.InboundAdapterNamePostmark
+	case inboundadapter.SES:
+		siteapiInboundAdapterName = site.InboundAdapterNameSes
+	case inboundadapter.Telegram:
+		siteapiInboundAdapterName = site.InboundAdapterNameTelegram
+	case inboundadapter.Twilio:
+		siteapiInboundAdapterName = site.InboundAdapterNameTwilio
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiInboundAdapterName
+}
 func (c *ConverterImpl) InstanceReleaseToResource(source instancestates.Release) site.SiteInstanceRelease {
 	var siteapiSiteInstanceRelease site.SiteInstanceRelease
 	siteapiSiteInstanceRelease.LatestRelease = site.NewOptStringFromPtr(source.LatestRelease)
@@ -3207,22 +3247,11 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.Si
 		return siteapiSiteIntegrationResource, err
 	}
 	siteapiSiteIntegrationResource.Config = siteapiSiteIntegrationConfig
-	var pString2 *string
-	if source.Row != nil {
-		pString2 = source.Row.Preset
-	}
-	siteapiSiteIntegrationResource.Preset = site.NewNilStringFromPtr(pString2)
-	siteapiSiteIntegrationResource.Params = c.mapStringJxRawToSiteapiJsonObject(source.Params)
-	if source.SecretsSet != nil {
-		siteapiSiteIntegrationResource.SecretsSet = make([]string, len(source.SecretsSet))
-		for i := 0; i < len(source.SecretsSet); i++ {
-			siteapiSiteIntegrationResource.SecretsSet[i] = source.SecretsSet[i]
-		}
-	}
-	if source.SecretsRetiring != nil {
-		siteapiSiteIntegrationResource.SecretsRetiring = make([]string, len(source.SecretsRetiring))
-		for j := 0; j < len(source.SecretsRetiring); j++ {
-			siteapiSiteIntegrationResource.SecretsRetiring[j] = source.SecretsRetiring[j]
+	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
+	if source.InboundAdapters != nil {
+		siteapiSiteIntegrationResource.InboundAdapters = make([]site.InboundAdapterName, len(source.InboundAdapters))
+		for i := 0; i < len(source.InboundAdapters); i++ {
+			siteapiSiteIntegrationResource.InboundAdapters[i] = c.InboundAdapterNameToResource(source.InboundAdapters[i])
 		}
 	}
 	siteapiSiteIntegrationResource.HookUrl = source.HookURL
@@ -4140,23 +4169,6 @@ func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.Presence
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiPresenceOperator
-}
-func (c *ConverterImpl) PresetToResource(source *preset.Preset) site.PresetResource {
-	var siteapiPresetResource site.PresetResource
-	if source != nil {
-		siteapiPresetResource.Name = (*source).Name()
-		siteapiPresetResource.Description = (*source).Description()
-		siteapiPresetResource.ParamsSchema = presetParamsSchema((*source).ParamsSchema())
-	}
-	return siteapiPresetResource
-}
-func (c *ConverterImpl) PresetsToResources(source []*preset.Preset) []site.PresetResource {
-	var siteapiPresetResourceList []site.PresetResource
-	siteapiPresetResourceList = make([]site.PresetResource, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiPresetResourceList[i] = c.PresetToResource(source[i])
-	}
-	return siteapiPresetResourceList
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
@@ -6277,6 +6289,7 @@ func (c *ConverterImpl) analyticsreportChannelFiguresToSiteapiSiteAnalyticsChann
 	siteapiSiteAnalyticsChannelFigures.Clicked = count(source.Clicked)
 	siteapiSiteAnalyticsChannelFigures.ClickRate = source.ClickRate
 	siteapiSiteAnalyticsChannelFigures.Unsubscribed = count(source.Unsubscribed)
+	siteapiSiteAnalyticsChannelFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiSiteAnalyticsChannelFigures
 }
 func (c *ConverterImpl) analyticsreportChannelPointToSiteapiSiteAnalyticsChannelPoint(source analyticsreport.ChannelPoint) site.SiteAnalyticsChannelPoint {
@@ -6500,31 +6513,11 @@ func (c *ConverterImpl) automationstepIDToSiteapiStepId(source automationstep.ID
 	}
 	return siteapiStepId
 }
-func (c *ConverterImpl) jxRawToJxRaw(source jx.Raw) jx.Raw {
-	var jxRaw jx.Raw
-	if source != nil {
-		jxRaw = make(jx.Raw, len(source))
-		for i := 0; i < len(source); i++ {
-			jxRaw[i] = source[i]
-		}
-	}
-	return jxRaw
-}
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks
 	siteapiLinkClicks.URL = source.URL
 	siteapiLinkClicks.Clicks = count(source.Clicks)
 	return siteapiLinkClicks
-}
-func (c *ConverterImpl) mapStringJxRawToSiteapiJsonObject(source map[string]jx.Raw) site.JsonObject {
-	var siteapiJsonObject site.JsonObject
-	if source != nil {
-		siteapiJsonObject = make(site.JsonObject, len(source))
-		for key, value := range source {
-			siteapiJsonObject[key] = c.jxRawToJxRaw(value)
-		}
-	}
-	return siteapiJsonObject
 }
 func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(source needsattentionreport.Item) site.SiteAttentionItem {
 	var siteapiSiteAttentionItem site.SiteAttentionItem

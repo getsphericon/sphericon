@@ -70,10 +70,20 @@ func SiteSaveTwilioAuthToken(accountSID, secret, from string) siteapi.SiteIntegr
 	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum(c)}
 }
 
-// TwilioAuthToken is the params of a Twilio Integration write: the Auth Token its callbacks are
-// signed with.
-func TwilioAuthToken(token string) siteapi.JsonObject {
-	return siteapi.JsonObject{"auth_token": []byte(`"` + token + `"`)}
+// TwilioCreateInbound is the inbound adapter of a Twilio Integration create: the twilio adapter with
+// the Auth Token its callbacks are signed with.
+func TwilioCreateInbound(token string) siteapi.OptNilSiteCreateInboundInput {
+	return siteapi.NewOptNilSiteCreateInboundInput(siteapi.SiteCreateInboundInput{OneOf: siteapi.NewSiteCreateTwilioInboundInputSiteCreateInboundInputSum(siteapi.SiteCreateTwilioInboundInput{
+		Adapter: siteapi.SiteCreateTwilioInboundInputAdapterTwilio, AuthToken: siteapi.KeptSecret(token),
+	})})
+}
+
+// TwilioInbound is the inbound adapter of a Twilio Integration update: the twilio adapter with the
+// Auth Token its callbacks are signed with; blank keeps the saved one.
+func TwilioInbound(token string) siteapi.OptNilSiteInboundInput {
+	return siteapi.NewOptNilSiteInboundInput(siteapi.SiteInboundInput{OneOf: siteapi.NewSiteTwilioInboundInputSiteInboundInputSum(siteapi.SiteTwilioInboundInput{
+		Adapter: siteapi.SiteTwilioInboundInputAdapterTwilio, AuthToken: siteapi.KeptSecret(token),
+	})})
 }
 
 // The account of the fixture Integration IntegrationAcmeSms, as fixtures/integrations.yml stores

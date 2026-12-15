@@ -2,7 +2,7 @@
 // through Twilio's REST API with github.com/twilio/twilio-go at the Instance's Twilio API base URL
 // (SPHERICON_TWILIO_API_URL). Its config is the send credential (an API key and its secret, or the
 // Account SID and its Auth Token) and what messages go out from. The Auth Token that signs Twilio's
-// callbacks is not here: it is the `twilio` Preset's param, kept and rotated apart from this.
+// callbacks is not here: it is a setting of the `twilio` Inbound adapter, kept and rotated apart from this.
 package twilio
 
 import (
