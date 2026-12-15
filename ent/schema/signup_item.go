@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupitembounds"
 )
 
 // SignupItem is one thing the Instance asks or tells a person at sign-up (ADR 0062): a required
@@ -35,8 +35,8 @@ func (SignupItem) Fields() []ent.Field {
 		// The item's address: its public page is served at a fixed path of the key.
 		field.String("key").
 			NotEmpty().
-			MaxLen(bounds.SignupItemKeyMaxLength).
-			SchemaType(varchar(bounds.SignupItemKeyMaxLength)).
+			MaxLen(signupitembounds.KeyMaxLength).
+			SchemaType(varchar(signupitembounds.KeyMaxLength)).
 			Unique().
 			Immutable().
 			Annotations(UniqueOverAll{
@@ -44,8 +44,8 @@ func (SignupItem) Fields() []ent.Field {
 			}),
 		field.String("title").
 			NotEmpty().
-			MaxLen(bounds.SignupItemTitleMaxLength).
-			SchemaType(varchar(bounds.SignupItemTitleMaxLength)),
+			MaxLen(signupitembounds.TitleMaxLength).
+			SchemaType(varchar(signupitembounds.TitleMaxLength)),
 		field.Enum("kind").
 			Values("required_acceptance", "optional_consent", "notice").
 			Immutable(),

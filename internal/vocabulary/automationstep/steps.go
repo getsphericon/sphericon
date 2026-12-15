@@ -147,7 +147,7 @@ type Telegram struct {
 	UnsubscribeButton string `json:"unsubscribeButton,omitempty"`
 	// ImageURL is the https URL of the image, "" for none.
 	ImageURL string `json:"imageUrl,omitempty"`
-	// Buttons are the link buttons, one per row, at most bounds.TelegramButtonsMaxItems.
+	// Buttons are the link buttons, one per row, at most telegramrenderbounds.TelegramButtonsMaxItems.
 	Buttons []telegram.Button `json:"buttons,omitempty"`
 	// LinkPreview is whether a link in the text unfolds a preview; nil is on.
 	LinkPreview *bool `json:"linkPreview,omitempty"`

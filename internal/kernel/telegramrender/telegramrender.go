@@ -17,7 +17,7 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/telegramrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
@@ -136,17 +136,17 @@ func blockedAddr(addr netip.Addr) bool {
 }
 
 // CheckUnsubscribeButton refuses a label of an unsubscribe button longer than the contract allows
-// (bounds.TelegramUnsubscribeButtonMaxLength), trimmed, in the bound's form (validation.MaxLength)
+// (telegramrenderbounds.TelegramUnsubscribeButtonMaxLength), trimmed, in the bound's form (validation.MaxLength)
 // against the message's `unsubscribeButton`. Blank means no button.
 func CheckUnsubscribeButton(label string) error {
-	return validation.MaxLength(fieldname.UnsubscribeButton, strings.TrimSpace(label), bounds.TelegramUnsubscribeButtonMaxLength)
+	return validation.MaxLength(fieldname.UnsubscribeButton, strings.TrimSpace(label), telegramrenderbounds.TelegramUnsubscribeButtonMaxLength)
 }
 
-// CheckButtons refuses more buttons than the contract allows (bounds.TelegramButtonsMaxItems), in
+// CheckButtons refuses more buttons than the contract allows (telegramrenderbounds.TelegramButtonsMaxItems), in
 // the bound's form (validation.Items) against the message's `buttons`, then a button with no label
 // and one whose URL is not an absolute http or https URL (ErrContent).
 func CheckButtons(buttons []telegram.Button) error {
-	if err := validation.Items(fieldname.Buttons, len(buttons), 0, bounds.TelegramButtonsMaxItems); err != nil {
+	if err := validation.Items(fieldname.Buttons, len(buttons), 0, telegramrenderbounds.TelegramButtonsMaxItems); err != nil {
 		return err
 	}
 	for i, b := range buttons {

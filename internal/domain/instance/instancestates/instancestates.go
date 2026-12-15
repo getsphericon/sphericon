@@ -274,7 +274,7 @@ const diffDefaultSendCap = "default_send_cap"
 // (ADR 0146). The change is recorded in the Instance audit log with the old and the new value, in
 // the same transaction; setting the same value or clearing none is a no-op and records nothing.
 // Existing Workspaces keep their Send caps. suspension refuses it on an Instance without Send caps
-// (suspension.ErrNoSendCaps) and a Send cap outside the contract's bounds (bounds.MaxPerDay).
+// (suspension.ErrNoSendCaps) and a Send cap outside the contract's bounds (workspacebounds.MaxPerDay).
 func (m *Module) SetDefaultSendCap(ctx context.Context, by *ent.StaffMember, perDay *int) (DefaultSendCapChange, error) {
 	tx, err := m.ent.Tx(ctx)
 	if err != nil {

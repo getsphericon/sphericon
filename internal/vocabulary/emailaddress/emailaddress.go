@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/net/idna"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/emailaddressbounds"
 )
 
 var (
@@ -37,7 +37,7 @@ func Parse(raw string) (Address, error) {
 		}
 		s = s[:i+1] + domain
 	}
-	if len(s) > bounds.EmailAddressMaxLength {
+	if len(s) > emailaddressbounds.EmailAddressMaxLength {
 		return "", ErrInvalid
 	}
 	if parsed, err := mail.ParseAddress(s); err != nil || parsed.Address != s {

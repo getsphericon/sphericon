@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -80,7 +80,7 @@ type Change struct {
 
 // SetIn sets the default to perDay messages per rolling 24 hours, or clears it with nil, on tx,
 // and reports the Change: setting the same value or clearing none is a no-op. The row is locked, so two changes at once
-// each see the value the other left. A default outside the contract's bounds (bounds.MaxPerDay) is
+// each see the value the other left. A default outside the contract's bounds (workspacebounds.MaxPerDay) is
 // refused, and so is any change on an Instance without Send caps (ErrNoSendCaps). Existing
 // Workspaces keep their Send caps. The caller records the change in its Audit log, in the same
 // transaction.
@@ -89,7 +89,7 @@ func (d *DefaultSendCap) SetIn(ctx context.Context, tx *ent.Client, perDay *int)
 		return Change{}, ErrNoSendCaps
 	}
 	if perDay != nil {
-		if err := validation.Range(fieldname.PerDay, *perDay, bounds.MaxPerDayMin, bounds.MaxPerDayMax); err != nil {
+		if err := validation.Range(fieldname.PerDay, *perDay, workspacebounds.MaxPerDayMin, workspacebounds.MaxPerDayMax); err != nil {
 			return Change{}, err
 		}
 	}

@@ -11,7 +11,7 @@ import (
 	"golang.org/x/net/html"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/telegramrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -228,7 +228,7 @@ func TestCheckButtonsRefusesTooManyBlankLabelsAndBadURLs(t *testing.T) {
 }
 
 func TestCheckUnsubscribeButtonRefusesALabelOverTheBound(t *testing.T) {
-	longest := strings.Repeat("я", bounds.TelegramUnsubscribeButtonMaxLength)
+	longest := strings.Repeat("я", telegramrenderbounds.TelegramUnsubscribeButtonMaxLength)
 	require.NoError(t, telegramrender.CheckUnsubscribeButton(""))
 	require.NoError(t, telegramrender.CheckUnsubscribeButton(" "+longest+" "), "the label is measured trimmed")
 
@@ -240,7 +240,7 @@ func TestCheckUnsubscribeButtonRefusesALabelOverTheBound(t *testing.T) {
 }
 
 func make8(b telegram.Button) []telegram.Button {
-	out := make([]telegram.Button, bounds.TelegramButtonsMaxItems)
+	out := make([]telegram.Button, telegramrenderbounds.TelegramButtonsMaxItems)
 	for i := range out {
 		out[i] = b
 	}

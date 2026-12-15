@@ -19,7 +19,7 @@ import (
 
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/httpcallbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
@@ -59,7 +59,7 @@ type Opened struct {
 
 // reservedHeaders are set by sphericon itself and cannot be overridden by a call.
 // signingSecret is the contract's form of a signing secret.
-var signingSecret = regexp.MustCompile(bounds.SigningSecretPattern)
+var signingSecret = regexp.MustCompile(httpcallbounds.SigningSecretPattern)
 
 var reservedHeaders = map[string]bool{
 	"content-type": true, "content-length": true, "host": true,
@@ -188,8 +188,8 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 	if _, err := RenderBody(in.Body, nil); err != nil {
 		return out, invalid("body", "body: %s", BodyDetail(err))
 	}
-	if len(in.Headers) > bounds.HTTPCallHeadersMaxItems {
-		return out, invalid("headers", "has at most %d headers", bounds.HTTPCallHeadersMaxItems)
+	if len(in.Headers) > httpcallbounds.HeadersMaxItems {
+		return out, invalid("headers", "has at most %d headers", httpcallbounds.HeadersMaxItems)
 	}
 	kept := map[string]string{}
 	for _, h := range prev.Headers {

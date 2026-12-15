@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/emailblocksrenderbounds"
 )
 
 // The schema of the Email blocks (ADR 0218), as the one JSON Schema (draft 2020-12) of a document
@@ -275,15 +275,15 @@ func discriminated(def string, types []string) *jsonschema.Schema {
 // contract's bounds of a Brand kit's values.
 func styleSchema() *jsonschema.Schema {
 	color := func(what string) *jsonschema.Schema {
-		return &jsonschema.Schema{Type: jsonString, Pattern: bounds.HexColorPattern, Description: what + ", #rrggbb."}
+		return &jsonschema.Schema{Type: jsonString, Pattern: emailblocksrenderbounds.HexColorPattern, Description: what + ", #rrggbb."}
 	}
 	font := func(what string) *jsonschema.Schema {
 		return &jsonschema.Schema{
-			Type: jsonString, Pattern: bounds.FontFamilyPattern, MaxLength: new(bounds.FontFamilyMaxLength),
+			Type: jsonString, Pattern: emailblocksrenderbounds.FontFamilyPattern, MaxLength: new(emailblocksrenderbounds.FontFamilyMaxLength),
 			Description: what + `: a CSS font-family list of web-safe families, such as "Arial, Helvetica, sans-serif".`,
 		}
 	}
-	radius := between(jsonInteger, bounds.BrandKitButtonRadiusMin, bounds.BrandKitButtonRadiusMax)
+	radius := between(jsonInteger, emailblocksrenderbounds.BrandKitButtonRadiusMin, emailblocksrenderbounds.BrandKitButtonRadiusMax)
 	radius.Description = "The corner radius of a button, in pixels."
 	properties := []property{
 		{"backgroundColor", color("The color behind the message")},

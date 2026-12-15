@@ -9,7 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 )
 
 // A file saved by a spreadsheet with a byte order mark and semicolons is read as a comma file is,
@@ -36,7 +36,7 @@ func TestATabFileIsRead(t *testing.T) {
 func TestAFileIsRefusedWhole(t *testing.T) {
 	_, latin1 := contactimports.Inspect([]byte("email\nfran\xe7ois@example.com\n"))
 	_, empty := contactimports.Inspect([]byte("\xEF\xBB\xBF"))
-	_, wide := contactimports.Inspect([]byte(strings.Repeat("c,", bounds.ContactImportColumnsMaxItems) + "c\n"))
+	_, wide := contactimports.Inspect([]byte(strings.Repeat("c,", contactimportbounds.ColumnsMaxItems) + "c\n"))
 	_, quotes := contactimports.Inspect([]byte("email,name\na@example.com,\"Ann\n"))
 
 	require.ErrorIs(t, latin1, contactimports.ErrNotUTF8)
@@ -63,7 +63,7 @@ func FuzzAFileIsReadOrRefused(f *testing.F) {
 
 		assert.True(t, err != nil || len(file.Header) > 0, "a file read has a header")
 		assert.True(t, err == nil || file.Header == nil, "a file refused has nothing read")
-		assert.LessOrEqual(t, len(file.Header), bounds.ContactImportColumnsMaxItems)
+		assert.LessOrEqual(t, len(file.Header), contactimportbounds.ColumnsMaxItems)
 		assert.LessOrEqual(t, file.Malformed, file.Rows)
 	})
 }
