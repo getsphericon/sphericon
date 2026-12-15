@@ -19,6 +19,10 @@ not — Suppression remains the global hard floor on every send. This is why the
 layers were written with a transactional carve-out from the start; this ADR makes the surface
 that exercises it real.
 
+In practice the Transactional surface reaches an address that has opted out of marketing, which is what
+mail the sender is legally required to send (a receipt, a notice of changed terms) needs, and it never
+reaches a Suppressed one. Whether a message is of that kind, and how it is phased, is the sender's call.
+
 **Transactional binds its Template by reference, not by copy.** This is the surprising part,
 and it is the deliberate inverse of [[0003-templates-copied-not-referenced]]. Marketing sends
 copy content at author time (sent content is immutable history). A Transactional send instead
