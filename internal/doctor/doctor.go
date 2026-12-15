@@ -96,8 +96,9 @@ type Input struct {
 	Build buildinfo.Info
 	Now   func() time.Time
 
-	// DialSMTP connects to the system mail relay as the server would: EHLO, STARTTLS when
-	// offered, and AUTH when a user is set.
+	// DialSMTP connects to the system mail relay as the server would: EHLO, TLS as the SMTP
+	// provider decides (mandatory to a public address, STARTTLS when offered to a private one),
+	// and AUTH when a user is set.
 	DialSMTP func(ctx context.Context, cfg *config.Config) error
 	// HTTP fetches the Instance's own public URL.
 	HTTP *http.Client

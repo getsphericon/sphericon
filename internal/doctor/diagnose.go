@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -111,10 +112,15 @@ func openProbe(ctx context.Context, url string) (*sql.DB, error) {
 	return db, nil
 }
 
-// dialSMTP connects to the system relay the way a send does (STARTTLS when offered, AUTH when a
-// user is set) and sends nothing.
+// dialSMTP connects to the system relay the way a send does (TLS as the SMTP provider decides,
+// AUTH when a user is set) and sends nothing.
 func dialSMTP(ctx context.Context, cfg *config.Config) error {
-	opts := []mail.Option{mail.WithPort(cfg.SMTPPort), mail.WithTLSPortPolicy(mail.TLSOpportunistic)}
+	return DialSMTPWith(ctx, cfg, smtp.Connection{})
+}
+
+// DialSMTPWith is dialSMTP with the test parameters of the SMTP provider's Connection.
+func DialSMTPWith(ctx context.Context, cfg *config.Config, conn smtp.Connection) error {
+	opts := conn.Options(cfg.SMTPHost, cfg.SMTPPort, nil)
 	if cfg.SMTPUser != "" || cfg.SMTPPass != "" {
 		opts = append(opts, mail.WithSMTPAuth(mail.SMTPAuthPlain), mail.WithUsername(cfg.SMTPUser), mail.WithPassword(cfg.SMTPPass))
 	}
@@ -125,7 +131,7 @@ func dialSMTP(ctx context.Context, cfg *config.Config) error {
 	ctx, cancel := context.WithTimeout(ctx, smtpTimeout)
 	defer cancel()
 	if err := client.DialWithContext(ctx); err != nil {
-		return err
+		return smtp.ExplainDialError(err)
 	}
 	return client.Close()
 }

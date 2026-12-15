@@ -7,14 +7,17 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"net/netip"
 	"testing"
 	"time"
 
+	"code.dny.dev/ssrf"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/doctor"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -93,4 +96,39 @@ func TestDiagnoseNeverPrintsASecret(t *testing.T) {
 		assert.NotContains(t, out.String(), "DbPasswordSentinel9")
 		assert.NotContains(t, out.String(), "SmtpPasswordSentinel7")
 	}
+}
+
+// The check connects to a relay on the implicit TLS port, port 465's terms, as a send does. The
+// sink listens on a port of its own, which the connection is told to treat as 465.
+func TestDialSMTPReachesAnImplicitTLSRelay(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	sink := testhelper.NewMailSinkTLS(t, cert, true)
+	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
+
+	err := doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{ImplicitTLSPort: sink.Port, RootCAs: roots})
+	require.NoError(t, err)
+}
+
+func TestDialSMTPRefusesAPlainRelayOnTheImplicitTLSPort(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
+
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	err := doctor.DialSMTPWith(ctx, cfg, smtp.Connection{ImplicitTLSPort: sink.Port})
+	require.Error(t, err)
+}
+
+// The check fails where a send would: a public relay that offers no STARTTLS is a failed check that
+// names TLS, and a private one passes. The sink listens on loopback, which the connection is told
+// to take for public.
+func TestDialSMTPFailsAgainstAPublicRelayWithoutSTARTTLS(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
+
+	err := doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{Public: ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8")))})
+	require.ErrorContains(t, err, "does not offer TLS")
+
+	err = doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{})
+	require.NoError(t, err, "loopback is private by the real ranges")
 }

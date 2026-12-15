@@ -2,22 +2,31 @@ package smtp_test
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
+	"code.dny.dev/ssrf"
 	"github.com/emersion/go-sasl"
+	"github.com/foxcpp/go-mockdns"
 
 	gosmtp "github.com/emersion/go-smtp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/wneessen/go-mail"
 
+	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/dkimtest"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
@@ -32,10 +41,12 @@ type capture struct {
 	from, rcpt, data string
 	// username and password are what the client authenticated with, empty when it did not.
 	username, password string
+	// encrypted is whether the connection the message came over was TLS.
+	encrypted bool
 }
 
-// testServer is a go-smtp server on a loopback port. It never offers STARTTLS,
-// like a local relay, and records every accepted message.
+// testServer is a go-smtp server on a loopback port. Unless it is given a certificate, it never
+// offers STARTTLS, like a local relay, and it records every accepted message.
 type testServer struct {
 	port int
 
@@ -62,15 +73,65 @@ func newTestServer(ctx context.Context, t *testing.T, rejectData bool) *testServ
 // newTestServerOn is newTestServer listening on addr, a host and port such as "[::1]:0".
 func newTestServerOn(ctx context.Context, t *testing.T, addr string, rejectData bool) *testServer {
 	t.Helper()
+	return newTLSTestServer(ctx, t, addr, rejectData, nil, 0)
+}
+
+// tlsMode is how a test server with a certificate serves TLS.
+type tlsMode int
+
+const (
+	// startTLS offers STARTTLS on a plain connection.
+	startTLS tlsMode = iota + 1
+	// implicitTLS speaks TLS from the first byte.
+	implicitTLS
+)
+
+// newTLSServer is a test server on the loopback that serves cert the way mode says.
+func newTLSServer(ctx context.Context, t *testing.T, cert tls.Certificate, mode tlsMode) *testServer {
+	t.Helper()
+	return newTLSTestServer(ctx, t, "127.0.0.1:0", false, &cert, mode)
+}
+
+// newUnixTestServer is a test server that listens on a UNIX domain socket, and the path of it.
+func newUnixTestServer(ctx context.Context, t *testing.T) (srv *testServer, path string) {
+	t.Helper()
+	// A socket path is short (104 bytes at most on macOS), which t.TempDir's is not.
+	dir, err := os.MkdirTemp("", "smtp")
+	require.NoError(t, err)
+	t.Cleanup(func() { cleanup.Report("remove the socket directory", os.RemoveAll(dir)) })
+	path = filepath.Join(dir, "s")
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "unix", path)
+	require.NoError(t, err)
+	return serveOn(t, ln, &testServer{}, nil, 0), path
+}
+
+// newTLSTestServer listens on addr, a TCP host and port, and serves cert as mode says; without a
+// cert, mode is not read.
+func newTLSTestServer(ctx context.Context, t *testing.T, addr string, rejectData bool, cert *tls.Certificate, mode tlsMode) *testServer {
+	t.Helper()
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", addr)
 	require.NoError(t, err)
 	ts := &testServer{port: ln.Addr().(*net.TCPAddr).Port, rejectData: rejectData}
+	return serveOn(t, ln, ts, cert, mode)
+}
+
+func serveOn(t *testing.T, ln net.Listener, ts *testServer, cert *tls.Certificate, mode tlsMode) *testServer {
+	t.Helper()
 
 	srv := gosmtp.NewServer(ts)
 	srv.Domain = "localhost"
 	srv.AllowInsecureAuth = true
 	srv.ReadTimeout = 10 * time.Second
 	srv.WriteTimeout = 10 * time.Second
+	if cert != nil {
+		tlsConfig := &tls.Config{Certificates: []tls.Certificate{*cert}, MinVersion: tls.VersionTLS12}
+		switch mode {
+		case implicitTLS:
+			ln = tls.NewListener(ln, tlsConfig)
+		case startTLS:
+			srv.TLSConfig = tlsConfig
+		}
+	}
 
 	done := make(chan struct{})
 	go func() {
@@ -156,6 +217,7 @@ func (s *session) Data(r io.Reader) error {
 		return err
 	}
 	s.cur.data = string(body)
+	_, s.cur.encrypted = s.conn.TLSConnectionState()
 	if s.srv.dropAfterData {
 		return s.conn.Conn().Close()
 	}
@@ -189,9 +251,14 @@ func build(t *testing.T, cfg smtp.Config) messaging.EmailSender {
 
 func buildWith(t *testing.T, cfg smtp.Config, deps messaging.Deps) messaging.EmailSender {
 	t.Helper()
+	return buildOver(t, cfg, deps, smtp.Connection{})
+}
+
+func buildOver(t *testing.T, cfg smtp.Config, deps messaging.Deps, conn smtp.Connection) messaging.EmailSender {
+	t.Helper()
 	raw := fmt.Sprintf(`{"host":%q,"port":%d,"username":%q,"password":%q,"from":%q,"fromName":%q}`,
 		cfg.Host, cfg.Port, cfg.Username, cfg.Password, cfg.From, cfg.FromName)
-	built, err := smtp.NewDescriptor(true).Build([]byte(raw), deps)
+	built, err := smtp.NewDescriptorWith(true, conn).Build([]byte(raw), deps)
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)
 	require.True(t, ok)
@@ -217,6 +284,80 @@ func TestSendDeliversWithConfiguredDefaults(t *testing.T) {
 	assert.Contains(t, got[0].data, "plain body")
 	assert.Contains(t, got[0].data, strings.Trim(receipt.MessageID, "<>"))
 	assert.Empty(t, got[0].username, "no credentials configured means no AUTH")
+}
+
+// Port 465 expects TLS from the first byte. The test server listens on a port of its own, which
+// the sender is told to treat as 465, and trusts the server's certificate for its host.
+func TestSendDeliversOverImplicitTLS(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, implicitTLS)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, Username: "user", Password: "secret", From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{ImplicitTLSPort: srv.port, RootCAs: roots})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "Over TLS", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted, "the server saw an encrypted connection")
+	assert.Equal(t, "user", got[0].username)
+}
+
+func TestSendRefusesACertificateForAnotherName(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "mail.other.example")
+	srv := newTLSServer(t.Context(), t, cert, implicitTLS)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{ImplicitTLSPort: srv.port, RootCAs: roots})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.ErrorContains(t, err, "certificate")
+	assert.Empty(t, srv.captured())
+}
+
+// Port 465 never falls back to a plain connection: a server that speaks no TLS there gets nothing.
+func TestSendOnTheImplicitTLSPortNeverFallsBackToClear(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{ImplicitTLSPort: srv.port})
+
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	_, err := sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.Error(t, err)
+	assert.Empty(t, srv.captured())
+}
+
+// A server that offers STARTTLS gets it, on any port but 465.
+func TestSendUsesSTARTTLSWhenOffered(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, startTLS)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{RootCAs: roots})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted)
+}
+
+// Only port 465 is implicit TLS; the other mail ports are STARTTLS.
+func TestImplicitTLSIsDecidedByPort(t *testing.T) {
+	tests := []struct {
+		port     int
+		implicit bool
+	}{
+		{port: 25}, {port: 465, implicit: true}, {port: 587}, {port: 2525}, {port: 4650},
+	}
+	for _, tt := range tests {
+		implicit := smtp.Connection{}.ImplicitTLS(tt.port)
+		assert.Equal(t, tt.implicit, implicit, "port %d", tt.port)
+	}
+	testPort := smtp.Connection{ImplicitTLSPort: 40465}
+	atTestPort, atRealPort := testPort.ImplicitTLS(40465), testPort.ImplicitTLS(465)
+	assert.True(t, atTestPort)
+	assert.False(t, atRealPort)
 }
 
 // A host given as an IPv6 literal, bare as a user types it, is dialed in brackets: the message
@@ -576,4 +717,225 @@ func TestSendDerivesTheMessageIDFromTheOutboundMessage(t *testing.T) {
 	for _, c := range srv.captured() {
 		assert.Contains(t, c.data, "Message-ID: ")
 	}
+}
+
+// To an address the sender takes for public, TLS is mandatory (ADR 0271). The test server listens on
+// loopback, so the sender is told that the loopback addresses are public.
+var loopbackIsPublic = ssrf.New(ssrf.WithAnyPort(),
+	ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8")),
+	ssrf.WithAllowedV6Prefixes(netip.MustParsePrefix("::1/128")))
+
+func TestSendToAPublicAddressUsesSTARTTLS(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, startTLS)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{RootCAs: roots, Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted)
+}
+
+func TestSendToAPublicAddressWithoutSTARTTLSFailsAndSendsNothing(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+
+	require.ErrorContains(t, err, "does not offer TLS")
+	// The class of a sender that is misconfigured: no bounce, no rejection of the recipient, no retry
+	// of the message into a Destination's suppression.
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	require.NotErrorIs(t, err, messaging.ErrRecipientRejected)
+	require.NotErrorIs(t, err, messaging.ErrBusy)
+	assert.Empty(t, srv.captured())
+}
+
+// A certificate that is not for the host is refused over STARTTLS to a public address as it is over
+// implicit TLS: the send fails, and the server receives nothing.
+func TestSendToAPublicAddressRefusesACertificateForAnotherName(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "mail.other.example")
+	srv := newTLSServer(t.Context(), t, cert, startTLS)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{RootCAs: roots, Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+
+	require.ErrorContains(t, err, "certificate")
+	assert.Empty(t, srv.captured())
+}
+
+// A relay on a UNIX domain socket is on this machine: no TLS is needed, as for a loopback address.
+func TestSendToAUnixSocketWithoutSTARTTLSIsDelivered(t *testing.T) {
+	srv, path := newUnixTestServer(t.Context(), t)
+	sender := buildOver(t, smtp.Config{Host: "unix://" + path, Port: 25, From: "noreply@acme.com"}, messaging.Deps{}, smtp.Connection{})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.False(t, got[0].encrypted)
+}
+
+// Loopback is private by the real ranges, which the zero Connection holds.
+func TestSendToAPrivateAddressWithoutSTARTTLSIsDelivered(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.False(t, got[0].encrypted)
+}
+
+// The decision is made for the address connected to, not from a lookup of the name. A name that
+// resolves to a private and a public address is connected to in public when the one reached is the
+// public one: TLS is mandatory then, as the other way round it is not. The names resolve through a
+// zone of the test, so the result does not depend on the machine's own.
+func TestTheDecisionIsMadeForTheAddressConnectedTo(t *testing.T) {
+	// The server listens on 127.0.0.1; the name resolves to ::1 as well, where nothing listens, so
+	// the connection is made to 127.0.0.1 after ::1 is refused.
+	resolver := dnstest.Resolver(t, map[string]mockdns.Zone{
+		"mail.example.test.": {A: []string{"127.0.0.1"}, AAAA: []string{"::1"}},
+	})
+	tests := []struct {
+		name    string
+		public  *ssrf.Guardian
+		wantErr string
+	}{
+		{
+			name:    "the one connected to is public, the other private",
+			public:  ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8"))),
+			wantErr: "does not offer TLS",
+		},
+		{
+			name:   "the one connected to is private, the other public",
+			public: ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV6Prefixes(netip.MustParsePrefix("::1/128"))),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := newTestServer(t.Context(), t, false)
+			conn := smtp.Connection{Public: tt.public}
+			client, err := mail.NewClient("mail.example.test", conn.Options("mail.example.test", srv.port, &net.Dialer{Resolver: resolver})...)
+			require.NoError(t, err)
+
+			err = client.DialWithContext(t.Context())
+
+			testhelper.ErrorContainsOrNone(t, smtp.ExplainDialError(err), tt.wantErr)
+		})
+	}
+}
+
+func TestPublicAddressByTheRealRanges(t *testing.T) {
+	tests := []struct {
+		addr   string
+		public bool
+	}{
+		{"8.8.8.8", true},
+		{"93.184.216.34", true},
+		{"2606:4700:4700::1111", true},
+		{"127.0.0.1", false},
+		{"::1", false},
+		{"10.0.0.5", false},
+		{"172.16.3.4", false},
+		{"192.168.1.1", false},
+		{"169.254.169.254", false},
+		{"100.64.0.1", false},
+		{"0.0.0.0", false},
+		{"fd00::1", false},
+		{"fe80::1", false},
+		{"::ffff:10.0.0.1", false},
+		{"::ffff:8.8.8.8", true},
+		{"192.0.2.1", false},
+		// NAT64 (RFC 6052): a public IPv4 relay behind it is public, a private one is not.
+		{"64:ff9b::808:808", true},
+		{"64:ff9b::a00:5", false},
+		{"64:ff9b::7f00:1", false},
+		{"64:ff9b::c0a8:101", false},
+		{"64:ff9b::a9fe:a9fe", false},
+		// Local-use NAT64 (RFC 8215) holds no embedded address to judge.
+		{"64:ff9b:1::808:808", false},
+	}
+	for _, tt := range tests {
+		public := smtp.Connection{}.PublicAddress(netip.MustParseAddr(tt.addr))
+		assert.Equal(t, tt.public, public, tt.addr)
+	}
+}
+
+// A server on port 25 is dialled on port 25, and on no other: go-mail's own TLS-port policy would
+// move it to 587 and keep 25 as a fallback in clear.
+func TestThePortConfiguredIsThePortDialled(t *testing.T) {
+	for _, conn := range []smtp.Connection{{}, {Public: loopbackIsPublic}} {
+		var mu sync.Mutex
+		var dialled []string
+		dialer := &net.Dialer{Control: func(_, address string, _ syscall.RawConn) error {
+			mu.Lock()
+			defer mu.Unlock()
+			dialled = append(dialled, address)
+			return errors.New("refused by the test")
+		}}
+		client, err := mail.NewClient("127.0.0.1", conn.Options("127.0.0.1", 25, dialer)...)
+		require.NoError(t, err)
+		serverAddr := client.ServerAddr()
+		assert.Equal(t, "127.0.0.1:25", serverAddr)
+
+		dialErr := client.DialWithContext(t.Context())
+		require.Error(t, dialErr)
+		mu.Lock()
+		assert.Equal(t, []string{"127.0.0.1:25"}, dialled, "public: %v", conn.Public != nil)
+		mu.Unlock()
+	}
+}
+
+// Implicit TLS through the guarded dialer, the path of every tenant's Integration. The guard allows
+// the loopback a test server listens on, as the real one allows a public address.
+func TestImplicitTLSThroughTheGuardedDialer(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, implicitTLS)
+	sender := buildGuarded(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		smtp.Connection{ImplicitTLSPort: srv.port, RootCAs: roots, Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted)
+}
+
+// The rule holds with the guarded dialer too, and a public address that offers STARTTLS gets it.
+func TestAPublicAddressNeedsTLSThroughTheGuardedDialer(t *testing.T) {
+	plain := newTestServer(t.Context(), t, false)
+	sender := buildGuarded(t, smtp.Config{Host: "127.0.0.1", Port: plain.port, From: "noreply@acme.com"}, smtp.Connection{Public: loopbackIsPublic})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.ErrorContains(t, err, "does not offer TLS")
+	assert.Empty(t, plain.captured())
+
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, startTLS)
+	sender = buildGuarded(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"}, smtp.Connection{Public: loopbackIsPublic, RootCAs: roots})
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted)
+}
+
+// buildGuarded is a sender the way a Workspace's Integration is built: behind the guarded dialer.
+func buildGuarded(t *testing.T, cfg smtp.Config, conn smtp.Connection) messaging.EmailSender {
+	t.Helper()
+	raw := fmt.Sprintf(`{"host":%q,"port":%d,"from":%q}`, cfg.Host, cfg.Port, cfg.From)
+	built, err := smtp.NewDescriptorWith(false, conn).Build([]byte(raw), messaging.Deps{})
+	require.NoError(t, err)
+	sender, ok := built.(messaging.EmailSender)
+	require.True(t, ok)
+	return sender
 }
