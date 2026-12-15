@@ -7,7 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -33,7 +33,7 @@ func decodeChannelState(e entry) (node, error) {
 	if !slices.Contains(conditiontree.ChannelStateOperators, op) {
 		return nil, fmt.Errorf("a channel state is compared by one of %v, not %q", conditiontree.ChannelStateOperators, e.Operator)
 	}
-	if err := validation.MinItems(fieldname.States, len(e.States), bounds.ConditionChannelStatesMinItems); err != nil {
+	if err := validation.MinItems(fieldname.States, len(e.States), conditionbounds.ChannelStatesMinItems); err != nil {
 		return nil, boundError{err}
 	}
 	states := make([]eligibility.State, 0, len(e.States))

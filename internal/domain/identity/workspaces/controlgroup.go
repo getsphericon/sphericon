@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -80,7 +80,7 @@ type SetControlGroupInput struct {
 // it (ADR 0163). A period is one group, drawn by its own salt at its own share, so turning the group
 // on, a new share and a reset each end the running period, if any, and open a new one with a new
 // salt, and turning it off ends it; an ended period stays for the report. A share outside the
-// contract's bounds (bounds.ControlGroupShare) is refused; so are a reset and a new share of a group
+// contract's bounds (workspacebounds.ControlGroupShare) is refused; so are a reset and a new share of a group
 // that is off (ErrControlGroupOff: the share is chosen when it is turned on), or that the same
 // change turns off (ErrControlGroupTurnedOff). It is an edit made on in.Revision, as every
 // edit of the Workspace's settings is: a change moves the Workspace's revision and is recorded as
@@ -88,7 +88,7 @@ type SetControlGroupInput struct {
 // writes and records nothing, and is still refused on a stale revision (ErrRevisionChanged).
 func (m *Module) SetControlGroup(ctx context.Context, s *ent.Scoped, in SetControlGroupInput) (ControlGroup, error) {
 	if in.Share != nil {
-		if err := validation.Range(fieldname.Share, *in.Share, bounds.ControlGroupShareMin, bounds.ControlGroupShareMax); err != nil {
+		if err := validation.Range(fieldname.Share, *in.Share, workspacebounds.ControlGroupShareMin, workspacebounds.ControlGroupShareMax); err != nil {
 			return ControlGroup{}, err
 		}
 	}

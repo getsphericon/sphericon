@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -106,7 +106,7 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 
 // checkedMapping is mapping as SaveMapping keeps it, or its refusal.
 func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, mapping csvimport.Mapping) (csvimport.Mapping, error) {
-	if err := validation.Items(fieldname.Columns, len(mapping.Columns), 0, bounds.ContactImportColumnsMaxItems); err != nil {
+	if err := validation.Items(fieldname.Columns, len(mapping.Columns), 0, contactimportbounds.ColumnsMaxItems); err != nil {
 		return csvimport.Mapping{}, err
 	}
 	if len(mapping.Columns) != len(imp.Header) {

@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -60,8 +60,8 @@ func twilioStored(c *TwilioConfig) twilio.Config {
 // validTwilio refuses a config of the wrong shape on the field it is about.
 func validTwilio(c twilio.Config) error {
 	if err := cmp.Or(
-		requiredField(fieldname.AccountSid, c.AccountSID, bounds.TwilioAccountSidMinLength),
-		requiredField(fieldname.From, c.From, bounds.TwilioFromMinLength)); err != nil {
+		requiredField(fieldname.AccountSid, c.AccountSID, integrationsbounds.TwilioAccountSidMinLength),
+		requiredField(fieldname.From, c.From, integrationsbounds.TwilioFromMinLength)); err != nil {
 		return err
 	}
 	err := twilio.Validate(c)

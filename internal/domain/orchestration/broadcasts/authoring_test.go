@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/telegramrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -355,7 +355,7 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 	_, err := m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
 		Text:              new("{% if %}"),
 		ImageURL:          new("http://example.com/a.png"),
-		UnsubscribeButton: new(strings.Repeat("x", bounds.TelegramUnsubscribeButtonMaxLength+1)),
+		UnsubscribeButton: new(strings.Repeat("x", telegramrenderbounds.TelegramUnsubscribeButtonMaxLength+1)),
 	}})
 	form, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "%v", err)
@@ -365,9 +365,9 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 
 	// test writes: Create is the operation under test: it refuses too many buttons by the kernel's bound.
 	_, err = m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
-		Buttons: new(slices.Repeat([]telegram.Button{button}, bounds.TelegramButtonsMaxItems+1)),
+		Buttons: new(slices.Repeat([]telegram.Button{button}, telegramrenderbounds.TelegramButtonsMaxItems+1)),
 	}})
 	form, ok = errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "%v", err)
-	assert.Equal(t, map[string][]string{"content.buttons": {validation.Message(validation.ErrTooMany.Args(map[string]any{"Field": "buttons", "Max": bounds.TelegramButtonsMaxItems}))}}, form.Messages())
+	assert.Equal(t, map[string][]string{"content.buttons": {validation.Message(validation.ErrTooMany.Args(map[string]any{"Field": "buttons", "Max": telegramrenderbounds.TelegramButtonsMaxItems}))}}, form.Messages())
 }

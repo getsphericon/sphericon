@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/brandkitbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -267,13 +267,13 @@ func validate(in Input) (Input, error) {
 	for _, color := range []*string{&in.AccentColor, &in.TextColor, &in.BackgroundColor, &in.ButtonTextColor} {
 		*color = strings.ToLower(*color)
 	}
-	if err := validation.MaxLength(fieldname.LogoURL, in.LogoURL, bounds.BrandKitLogoURLMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.LogoURL, in.LogoURL, brandkitbounds.LogoURLMaxLength); err != nil {
 		return in, err
 	}
 	if !validURL(in.LogoURL, "http", "https") {
 		return in, ErrInvalidLogo
 	}
-	if err := validation.MaxLength(fieldname.WebsiteURL, in.WebsiteURL, bounds.BrandKitWebsiteURLMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.WebsiteURL, in.WebsiteURL, brandkitbounds.WebsiteURLMaxLength); err != nil {
 		return in, err
 	}
 	if !validURL(in.WebsiteURL, "https") {
