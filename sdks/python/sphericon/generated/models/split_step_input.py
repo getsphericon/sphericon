@@ -18,9 +18,11 @@ class SplitStepInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # How long after an Enrollment passes the Split its goal still counts for the Split's path, indays, 1 to 30 (ADR 0192). 7 when omitted.
+    conversion_window_days: Optional[int] = 7
     # The Step's id; omitted, the Step is given one
     id: Optional[UUID] = None
-    # The paths, in order: two to ten
+    # The paths, in order: two to ten. The first is the control every other path is compared with.
     paths: Optional[list[SplitPathInput]] = None
     # The type property
     type: Optional[SplitStepInput_type] = None
@@ -48,6 +50,7 @@ class SplitStepInput(BackedModel, Parsable):
         from .split_step_input_type import SplitStepInput_type
 
         fields: dict[str, Callable[[Any], None]] = {
+            "conversionWindowDays": lambda n : setattr(self, 'conversion_window_days', n.get_int_value()),
             "id": lambda n : setattr(self, 'id', n.get_uuid_value()),
             "paths": lambda n : setattr(self, 'paths', n.get_collection_of_object_values(SplitPathInput)),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(SplitStepInput_type)),
@@ -62,6 +65,7 @@ class SplitStepInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_int_value("conversionWindowDays", self.conversion_window_days)
         writer.write_uuid_value("id", self.id)
         writer.write_collection_of_object_values("paths", self.paths)
         writer.write_enum_value("type", self.type)

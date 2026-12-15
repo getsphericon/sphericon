@@ -121,6 +121,9 @@ type AutomationsReportParams struct {
 	ID EntityId
 	// The period the results are read over (defaults to 30d).
 	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
+	// The version whose Splits are read, by number (defaults to the live one); 404 when the automation has
+	// no such published version.
+	Version OptInt32 `json:",omitempty,omitzero"`
 }
 
 // AutomationsRevertParams is parameters of Automations_revert operation.

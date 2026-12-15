@@ -489,7 +489,31 @@ export default interface Resources {
       "captured": "Captured, not delivered",
       "clicks": "Clicks",
       "closePanel": "Close panel",
+      "comparison": {
+        "figures": {
+          "click_rate": "Click rate",
+          "goal_rate": "Goal rate",
+          "revenue_per_recipient": "Revenue per recipient"
+        },
+        "interval": "95% interval {{lower}} to {{upper}} points",
+        "intervalAmount": "95% interval {{lower}} to {{upper}} per recipient",
+        "noInterval": "No interval yet",
+        "perRecipient": "{{value}} per recipient",
+        "points": "{{value}} points",
+        "significant": {
+          "better": "Better",
+          "worse": "Worse"
+        },
+        "status": {
+          "collecting": "Collecting",
+          "not_significant": "Not significant",
+          "significant": "Significant"
+        }
+      },
       "complained": "Complained",
+      "conversionWindowHint": "How long after a Contact passes the Split a goal still counts for its path",
+      "conversionWindowLabel": "Conversion window",
+      "conversionWindowSuffix": " days",
       "cooldownHint": "The least time from the beginning of a contact's previous enrollment to the next",
       "cooldownLabel": "Cooldown, hours",
       "copyStep": "Duplicate step",
@@ -566,6 +590,7 @@ export default interface Resources {
       "fieldRequired": "{{field}} is required",
       "forkConditionError": "Path {{number}} needs a condition",
       "forkWeightError": "Path {{number}} needs a weight of at least 1%",
+      "forkWindowError": "The conversion window is {{min}} to {{max}} days",
       "goalEventAdd": "Add goal event",
       "goalEventHint": "This event ends a contact's enrollment as having reached the goal, even if it also matches an exit event",
       "goalEventLabel": "Goal event",
@@ -673,9 +698,33 @@ export default interface Resources {
         "refused": "Refused at entry",
         "refusedCount": "{{count, number}} refused" | "{{count, number}} refused",
         "seeRefused": "See the refused entries",
+        "splits": {
+          "absent": {
+            "click_rate": "Click rate",
+            "goal_rate": "Goal rate",
+            "revenue_per_recipient": "Revenue per recipient"
+          },
+          "absentNoGoal": "{{figure}} is not given: the automation has no goal. Add a goal event to compare the paths.",
+          "absentPathsUnlike": "{{figure}} is not given: the paths do not each send one message on one channel, so their messages are not comparable.",
+          "collectingNote": "A comparison is judged once each path has 100 counted samples and 10 successes: conversions, or for the message figures clicked emails and credited orders.",
+          "control": "Control",
+          "conversions": "Conversions",
+          "counted": "Counted",
+          "empty": "This version has no Split.",
+          "enrollments": "Enrollments",
+          "loadError": "The Split could not be loaded",
+          "path": "Path",
+          "restart": "Publishing a new version starts the comparison again.",
+          "title": "Split {{number}}",
+          "versionLabel": "Version",
+          "versionLive": "Version {{number}} (live)",
+          "versionOption": "Version {{number}}",
+          "window": "Conversion window: {{days}} days"
+        },
         "tabs": {
           "engagement": "Engagement · all time",
-          "liveVersion": "Live version"
+          "liveVersion": "Live version",
+          "splits": "Splits"
         }
       },
       "results": {
@@ -735,6 +784,7 @@ export default interface Resources {
         "send_locked": "The date was set by an agent that may not send"
       },
       "smsNodeDescription": "Send a text message to the contact's phone",
+      "splitControlHint": "The first path is the control: every other path is compared with it. Put a holdout first to measure what the flow earns.",
       "splitNodeDescription": "Send each contact down a path drawn by weight, as an A/B test does",
       "state": {
         "active": "Active",

@@ -8,11 +8,11 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// SiteAutomationReportsGet reads the report over the period the request names; the contract's
-// default fills it in when the request names none.
+// SiteAutomationReportsGet reads the report over the period the request names (the contract's
+// default fills it in when the request names none) and its Splits on the version it names, the
+// live one by default.
 func (h *Handlers) SiteAutomationReportsGet(ctx context.Context, params siteapi.SiteAutomationReportsGetParams) (*siteapi.AutomationReport, error) {
-	period := inputs.AutomationReportPeriod(params.Period.Value)
-	report, err := h.Automations.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.AutomationId), period)
+	report, err := h.Automations.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.AutomationId), inputs.AutomationReportInput(params))
 	if err != nil {
 		return nil, err
 	}

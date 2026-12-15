@@ -16,13 +16,19 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>How long after an Enrollment passes the Split its goal still counts for the Split&apos;s path, indays, 1 to 30 (ADR 0192). 7 when omitted.</summary>
+        public int? ConversionWindowDays
+        {
+            get { return BackingStore?.Get<int?>("conversionWindowDays"); }
+            set { BackingStore?.Set("conversionWindowDays", value); }
+        }
         /// <summary>The Step&apos;s id; omitted, the Step is given one</summary>
         public Guid? Id
         {
             get { return BackingStore?.Get<Guid?>("id"); }
             set { BackingStore?.Set("id", value); }
         }
-        /// <summary>The paths, in order: two to ten</summary>
+        /// <summary>The paths, in order: two to ten. The first is the control every other path is compared with.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.SplitPathInput>? Paths
@@ -50,6 +56,7 @@ namespace Sphericon.Generated.Models
         public SplitStepInput()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            ConversionWindowDays = 7;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -69,6 +76,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "conversionWindowDays", n => { ConversionWindowDays = n.GetIntValue(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "paths", n => { Paths = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SplitPathInput>(global::Sphericon.Generated.Models.SplitPathInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.SplitStepInput_type>(); } },
@@ -81,6 +89,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteIntValue("conversionWindowDays", ConversionWindowDays);
             writer.WriteGuidValue("id", Id);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SplitPathInput>("paths", Paths);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SplitStepInput_type>("type", Type);

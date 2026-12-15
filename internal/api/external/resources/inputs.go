@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -272,7 +273,7 @@ type Inputs interface {
 	// goverter:ignore Tags
 	ContactCreate(source *externalapi.CreateContactInput) contacts.CreateInput
 	ContactAttributes(source externalapi.CreateContactInput) contacts.Attributes
-	// goverter:ignore Tags
+	// goverter:ignore Tags Origin
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:map . Core
 	// goverter:context ifMatch
@@ -408,6 +409,10 @@ type Inputs interface {
 	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
 	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
 	AutomationReportPeriod(source externalapi.AutomationReportPeriod) automations.ReportPeriod
+	// The report's period and the version whose Splits it reads, the live one when the request names none.
+	// goverter:map Period.Value Period
+	// goverter:map Version | reportVersionIn
+	AutomationReportInput(source externalapi.AutomationsReportParams) automations.ReportInput
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
 	// goverter:enum:transform value
@@ -764,7 +769,10 @@ func branchStepIn(c Inputs, in *externalapi.BranchStepInput) (automationstep.Ste
 
 // splitStepIn maps a Split: each path with its weight and its Steps. The save checks the weights.
 func splitStepIn(c Inputs, in *externalapi.SplitStepInput) (automationstep.Step, error) {
-	sp := automationstep.Split{Paths: make([]automationstep.SplitPath, len(in.Paths))}
+	sp := automationstep.Split{
+		ConversionWindowDays: int(in.ConversionWindowDays.Or(bounds.SplitConversionWindowDefault)),
+		Paths:                make([]automationstep.SplitPath, len(in.Paths)),
+	}
 	for i := range in.Paths {
 		p := &in.Paths[i]
 		steps, err := splitPathStepsIn(c, p.Steps)
@@ -1284,4 +1292,13 @@ func segmentConditionPatch(o externalapi.OptSegmentConditionInput) (patch.Field[
 		return patch.Field[conditiontree.Segment]{}, err
 	}
 	return patch.FromPtr(def), nil
+}
+
+// reportVersionIn is the version number a report names, nil for the live version.
+func reportVersionIn(o externalapi.OptInt32) *int {
+	v, named := o.Get()
+	if !named {
+		return nil
+	}
+	return new(int(v))
 }

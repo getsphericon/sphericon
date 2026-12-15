@@ -35,7 +35,7 @@ func TestEveryWriteReadsTheCountryAsAnISOCode(t *testing.T) {
 			return err
 		},
 		"update": func() error {
-			_, err := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactAliceID)), Country: patch.Set("U5")})
+			_, err := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactAliceID)), Country: patch.Set("U5")})
 			return err
 		},
 	} {

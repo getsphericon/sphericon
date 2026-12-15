@@ -160,6 +160,12 @@ func (c *InputsImpl) AutomationPath(source site.AutomationPathInput) (automation
 	automationstepPath.Steps = automationstepStepList
 	return automationstepPath, nil
 }
+func (c *InputsImpl) AutomationReportInput(source site.SiteAutomationReportsGetParams) automations.ReportInput {
+	var automationsReportInput automations.ReportInput
+	automationsReportInput.Period = c.AutomationReportPeriod(source.Period.Value)
+	automationsReportInput.Version = reportVersionIn(source.Version)
+	return automationsReportInput
+}
 func (c *InputsImpl) AutomationReportPeriod(source site.AutomationReportPeriod) automations.ReportPeriod {
 	var automationsReportPeriod automations.ReportPeriod
 	switch source {
@@ -653,6 +659,7 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	if source != nil {
 		contactsUpdateInput.Core = c.ContactCore((*source))
 		contactsUpdateInput.Revision = noRevision((*source).Revision)
+		// contactsUpdateInput.Origin: ignore
 		// contactsUpdateInput.SubjectID: ignore
 		contactsUpdateInput.Email = emptyClears((*source).Email)
 		contactsUpdateInput.Phone = emptyClears((*source).Phone)

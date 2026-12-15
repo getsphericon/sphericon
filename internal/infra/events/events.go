@@ -78,6 +78,10 @@ func DedupKey(source string, workspaceID int64, clientEventID string) string {
 // for the caller.
 var ErrRejected = validation.Refuse("events: event rejected", i18n.ErrorsEventRejected)
 
+// ErrReservedAction is the refusal of an Event that claims an action reserved for the system; it is
+// an ErrRejected, which errors.Is still matches, that the intake counts apart (ADR 0260).
+var ErrReservedAction = ErrRejected.Args(nil)
+
 // Reject is the refusal of a customer's Event for reason.
 func Reject(reason string) error { return ErrRejected.With(reason) }
 
@@ -87,7 +91,7 @@ func CheckAction(action string) error {
 	case strings.TrimSpace(action) == "":
 		return Reject("subject id and action are required")
 	case ReservedAction(action):
-		return Reject(fmt.Sprintf("action %q is reserved for the system", action))
+		return ErrReservedAction.With(fmt.Sprintf("action %q is reserved for the system", action))
 	}
 	return nil
 }

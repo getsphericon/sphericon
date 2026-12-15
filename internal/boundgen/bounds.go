@@ -415,6 +415,10 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SplitPathInput", Property: "weight", Owners: []string{automationVersion},
 	},
 	{
+		Name: "SplitConversionWindow", Doc: "is how long after an Enrollment passes a Split its goal still counts for the Split's path, in days (ADR 0192).",
+		Spec: site, Schema: "SplitStepInput", Property: "conversionWindowDays", Owners: []string{automationVersion},
+	},
+	{
 		Name: "StepName", Doc: "is the name of a Wait for event or an HTTP step, which later Steps read what it kept by (ADR 0136, ADR 0161).",
 		Spec: site, Schema: "StepName", Owners: []string{automationVersion},
 	},

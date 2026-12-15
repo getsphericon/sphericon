@@ -14,8 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
 )
 
@@ -32,6 +34,9 @@ const (
 
 // Input is one message, and the Event source it came through.
 type Input struct {
+	// Platform is the platform of the Event source, the label its messages are counted under
+	// (ADR 0260).
+	Platform eventsources.Platform
 	// SourceID is the id of the Event source, the namespace of the message's client event id.
 	SourceID int64
 	// ServerOnly is the Event source's declaration that it receives only from server-side sources:
@@ -74,12 +79,28 @@ func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Mod
 
 // Receive handles the message in.Message as its call type says. A refusal is a message that can never
 // be valid (a reserved action, an invalid order Event); a call type without a handler is ignored.
+//
+// Every message is counted as it is read, and as stored or refused where that happens (ADR 0260), under
+// the platform of the Event source; an ignored one is received and neither.
 func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
-	handle, ok := u.calls[in.Message.Type]
-	if !ok {
-		return Result{Outcome: Ignored, Reason: "the call type " + in.Message.Type + " is not recorded"}, nil
-	}
-	return handle(ctx, s, in)
+	var res Result
+	err := events.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
+		handle, ok := u.calls[in.Message.Type]
+		if !ok {
+			res = Result{Outcome: Ignored, Reason: "the call type " + in.Message.Type + " is not recorded"}
+			return nil
+		}
+		var err error
+		res, err = handle(ctx, s, in)
+		return err
+	})
+	return res, err
+}
+
+// CountUnreadable counts a request of an Event source whose body could not be read as a message:
+// received, and refused as invalid. The request has no message to Receive.
+func (*UseCase) CountUnreadable(ctx context.Context, platform eventsources.Platform) {
+	events.Unread(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(platform)), 1)
 }
 
 // track records the Event on the Contact the userId names, which a userId the Workspace does not

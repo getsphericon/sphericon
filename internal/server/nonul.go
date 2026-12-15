@@ -19,6 +19,7 @@ func noNUL(files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
+				countRefusedRequest(r.Context(), r, nil)
 				problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "NUL characters are not allowed")
 				return
 			}
@@ -28,14 +29,17 @@ func noNUL(files Uploads) func(http.Handler) http.Handler {
 			if !binary && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
 				body, err := io.ReadAll(r.Body)
 				if err != nil {
+					countRefusedRequest(r.Context(), r, nil)
 					problem.ErrorHandler(r.Context(), w, r, err)
 					return
 				}
 				if containsNUL(body) {
+					countRefusedRequest(r.Context(), r, body)
 					problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "NUL characters are not allowed")
 					return
 				}
 				r.Body = io.NopCloser(bytes.NewReader(body))
+				r = r.WithContext(withEventsOf(r.Context(), r, body))
 			}
 			next.ServeHTTP(w, r)
 		})

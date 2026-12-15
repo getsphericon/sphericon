@@ -27,7 +27,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/report{?period}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/report{?period,version}", pathParameters);
     }
     /**
      * Instantiates a new {@link ReportRequestBuilder} and sets the default values.
@@ -35,10 +35,10 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/report{?period}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/report{?period,version}", rawUrl);
     }
     /**
-     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it. Needs the automations:read scope.
+     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
      * @return a {@link AutomationReport}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -47,7 +47,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it. Needs the automations:read scope.
+     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationReport}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -60,7 +60,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationReport::createFromDiscriminatorValue);
     }
     /**
-     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it. Needs the automations:read scope.
+     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -68,7 +68,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it. Needs the automations:read scope.
+     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -90,7 +90,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
         return new ReportRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it. Needs the automations:read scope.
+     * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
@@ -100,6 +100,11 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public AutomationReportPeriod period;
         /**
+         * The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version
+         */
+        @jakarta.annotation.Nullable
+        public Integer version;
+        /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
          */
@@ -107,6 +112,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("period", period);
+            allQueryParams.put("version", version);
             return allQueryParams;
         }
     }

@@ -81,6 +81,7 @@ import (
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	smsrender "github.com/getsphericon/sphericon/internal/kernel/smsrender"
+	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
@@ -114,6 +115,18 @@ import (
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) AbsentFigureReasonToResource(source automations.AbsentReason) site.AbsentFigureReason {
+	var siteapiAbsentFigureReason site.AbsentFigureReason
+	switch source {
+	case automations.NoGoal:
+		siteapiAbsentFigureReason = site.AbsentFigureReasonNoGoal
+	case automations.PathsUnlike:
+		siteapiAbsentFigureReason = site.AbsentFigureReasonPathsUnlike
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAbsentFigureReason
+}
 func (c *ConverterImpl) AbuseMetricToResource(source abusewarning.Metric) site.AbuseMetric {
 	var siteapiAbuseMetric site.AbuseMetric
 	switch source {
@@ -808,6 +821,12 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 			siteapiAutomationReport.NotifySteps[o] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[o])
 		}
 	}
+	if source.Splits != nil {
+		siteapiAutomationReport.Splits = make([]site.AutomationSplitFigures, len(source.Splits))
+		for p := 0; p < len(source.Splits); p++ {
+			siteapiAutomationReport.Splits[p] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[p])
+		}
+	}
 	return siteapiAutomationReport
 }
 func (c *ConverterImpl) AutomationResultsPointToResource(source automations.ResultsPoint) site.AutomationResultsPoint {
@@ -1381,6 +1400,47 @@ func (c *ConverterImpl) CnameRecordToResource(source trackingdomains.Record) sit
 	siteapiCnameRecord.Host = source.Host
 	siteapiCnameRecord.Target = source.Target
 	return siteapiCnameRecord
+}
+func (c *ConverterImpl) ComparedFigureToResource(source automations.Figure) site.ComparedFigure {
+	var siteapiComparedFigure site.ComparedFigure
+	switch source {
+	case automations.ClickRate:
+		siteapiComparedFigure = site.ComparedFigureClickRate
+	case automations.GoalRate:
+		siteapiComparedFigure = site.ComparedFigureGoalRate
+	case automations.RevenuePerRecipient:
+		siteapiComparedFigure = site.ComparedFigureRevenuePerRecipient
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiComparedFigure
+}
+func (c *ConverterImpl) ComparisonDirectionToResource(source statistics.Direction) site.ComparisonDirection {
+	var siteapiComparisonDirection site.ComparisonDirection
+	switch source {
+	case statistics.Better:
+		siteapiComparisonDirection = site.ComparisonDirectionBetter
+	case statistics.NoDirection: // ignored
+	case statistics.Worse:
+		siteapiComparisonDirection = site.ComparisonDirectionWorse
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiComparisonDirection
+}
+func (c *ConverterImpl) ComparisonStatusToResource(source statistics.Status) site.ComparisonStatus {
+	var siteapiComparisonStatus site.ComparisonStatus
+	switch source {
+	case statistics.Collecting:
+		siteapiComparisonStatus = site.ComparisonStatusCollecting
+	case statistics.NotSignificant:
+		siteapiComparisonStatus = site.ComparisonStatusNotSignificant
+	case statistics.Significant:
+		siteapiComparisonStatus = site.ComparisonStatusSignificant
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiComparisonStatus
 }
 func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) site.CustomFieldConditionTests {
 	var siteapiCustomFieldConditionTests site.CustomFieldConditionTests
@@ -3872,6 +3932,18 @@ func (c *ConverterImpl) PasskeysToResources(source []*ent.Passkey) []site.SitePa
 	}
 	return siteapiSitePasskeyList
 }
+func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparison) site.PathComparison {
+	var siteapiPathComparison site.PathComparison
+	siteapiPathComparison.Figure = c.ComparedFigureToResource(source.Figure)
+	siteapiPathComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.Control)
+	siteapiPathComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.Path)
+	siteapiPathComparison.Difference = source.Difference
+	siteapiPathComparison.Lower = optFloat64(source.Lower)
+	siteapiPathComparison.Upper = optFloat64(source.Upper)
+	siteapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
+	siteapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
+	return siteapiPathComparison
+}
 func (c *ConverterImpl) PathStepSum(source site.AutomationStepSum) site.PathStepSum {
 	var siteapiPathStepSum site.PathStepSum
 	siteapiPathStepSum.Type = c.PathStepType(source.Type)
@@ -5323,6 +5395,7 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (site.
 	var siteapiSplitStep site.SplitStep
 	siteapiSplitStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
 	siteapiSplitStep.Type = splitStepType(source.Type)
+	siteapiSplitStep.ConversionWindowDays = count(source.ConversionWindowDays)
 	if source.Paths != nil {
 		siteapiSplitStep.Paths = make([]site.SplitPath, len(source.Paths))
 		for i := 0; i < len(source.Paths); i++ {
@@ -6455,6 +6528,20 @@ func (c *ConverterImpl) analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUnde
 	siteapiSiteAnalyticsUndeliveredCode.Messages = count(source.Messages)
 	return siteapiSiteAnalyticsUndeliveredCode
 }
+func (c *ConverterImpl) automationsAbsentFigureToSiteapiAbsentFigure(source automations.AbsentFigure) site.AbsentFigure {
+	var siteapiAbsentFigure site.AbsentFigure
+	siteapiAbsentFigure.Figure = c.ComparedFigureToResource(source.Figure)
+	siteapiAbsentFigure.Reason = c.AbsentFigureReasonToResource(source.Reason)
+	return siteapiAbsentFigure
+}
+func (c *ConverterImpl) automationsComparedPathToSiteapiComparedPath(source automations.ComparedPath) site.ComparedPath {
+	var siteapiComparedPath site.ComparedPath
+	siteapiComparedPath.PathId = c.automationstepIDToSiteapiStepId(source.PathID)
+	siteapiComparedPath.Count = count(source.Count)
+	siteapiComparedPath.Successes = count(source.Successes)
+	siteapiComparedPath.Value = source.Value
+	return siteapiComparedPath
+}
 func (c *ConverterImpl) automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source automations.EnrollFigures) site.AutomationEnrollFigures {
 	var siteapiAutomationEnrollFigures site.AutomationEnrollFigures
 	siteapiAutomationEnrollFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
@@ -6525,6 +6612,39 @@ func (c *ConverterImpl) automationsSkippedCountsToSiteapiAutomationSkippedCounts
 	siteapiAutomationSkippedCounts.Missed = count(source.Missed)
 	siteapiAutomationSkippedCounts.SendLocked = count(source.SendLocked)
 	return siteapiAutomationSkippedCounts
+}
+func (c *ConverterImpl) automationsSplitFiguresToSiteapiAutomationSplitFigures(source automations.SplitFigures) site.AutomationSplitFigures {
+	var siteapiAutomationSplitFigures site.AutomationSplitFigures
+	siteapiAutomationSplitFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiAutomationSplitFigures.Version = count(source.Version)
+	siteapiAutomationSplitFigures.ConversionWindowDays = count(source.ConversionWindowDays)
+	if source.Paths != nil {
+		siteapiAutomationSplitFigures.Paths = make([]site.AutomationSplitPathFigures, len(source.Paths))
+		for i := 0; i < len(source.Paths); i++ {
+			siteapiAutomationSplitFigures.Paths[i] = c.automationsSplitPathFiguresToSiteapiAutomationSplitPathFigures(source.Paths[i])
+		}
+	}
+	if source.Comparisons != nil {
+		siteapiAutomationSplitFigures.Comparisons = make([]site.PathComparison, len(source.Comparisons))
+		for j := 0; j < len(source.Comparisons); j++ {
+			siteapiAutomationSplitFigures.Comparisons[j] = c.PathComparisonToResource(source.Comparisons[j])
+		}
+	}
+	if source.Absent != nil {
+		siteapiAutomationSplitFigures.Absent = make([]site.AbsentFigure, len(source.Absent))
+		for k := 0; k < len(source.Absent); k++ {
+			siteapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToSiteapiAbsentFigure(source.Absent[k])
+		}
+	}
+	return siteapiAutomationSplitFigures
+}
+func (c *ConverterImpl) automationsSplitPathFiguresToSiteapiAutomationSplitPathFigures(source automations.SplitPathFigures) site.AutomationSplitPathFigures {
+	var siteapiAutomationSplitPathFigures site.AutomationSplitPathFigures
+	siteapiAutomationSplitPathFigures.PathId = c.automationstepIDToSiteapiStepId(source.PathID)
+	siteapiAutomationSplitPathFigures.Enrollments = count(source.Enrollments)
+	siteapiAutomationSplitPathFigures.Counted = count(source.Counted)
+	siteapiAutomationSplitPathFigures.Conversions = optInt32(source.Conversions)
+	return siteapiAutomationSplitPathFigures
 }
 func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(source automations.StepFigures) site.AutomationStepFigures {
 	var siteapiAutomationStepFigures site.AutomationStepFigures

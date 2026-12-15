@@ -27,10 +27,12 @@ func collectEventLimit(limit int64) func(http.Handler) http.Handler {
 			}
 			raw, err := io.ReadAll(r.Body)
 			if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
+				countRefusedRequest(r.Context(), r, nil)
 				problem.WriteDetail(r.Context(), w, http.StatusRequestEntityTooLarge, err.Error())
 				return
 			}
 			if err == nil && eventOverLimit(raw, limit) {
+				countRefusedRequest(r.Context(), r, raw)
 				problem.WriteDetail(r.Context(), w, http.StatusRequestEntityTooLarge,
 					(&http.MaxBytesError{Limit: limit}).Error())
 				return

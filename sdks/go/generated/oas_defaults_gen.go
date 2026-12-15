@@ -45,3 +45,11 @@ func (s *SendTransactionalEmailInput) setDefaults() {
 		s.Track.SetTo(val)
 	}
 }
+
+// setDefaults set default value of fields.
+func (s *SplitStepInput) setDefaults() {
+	{
+		val := int32(7)
+		s.ConversionWindowDays.SetTo(val)
+	}
+}

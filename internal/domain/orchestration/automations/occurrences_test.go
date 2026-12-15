@@ -87,7 +87,7 @@ func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Cor
 	c.t.Helper()
 	held, err := c.env.Unscoped.Contact.Get(ctx, contactID)
 	require.NoError(c.t, err)
-	in := contacts.UpdateInput{Core: core, Revision: new(held.Revision)}
+	in := contacts.UpdateInput{Origin: contact.SourceManual, Core: core, Revision: new(held.Revision)}
 	if fields != nil {
 		in.CustomFields = patch.Set(fields)
 	}
@@ -505,7 +505,7 @@ func TestTheReportCountsTheOccurrencesOfADateTriggerByOutcome(t *testing.T) {
 	c.tickAt(id, at(2026, time.September, 10, 10, 5))
 
 	c.tickAt(id, at(2027, time.September, 10, 16, 0))
-	report, err := c.module.ReportOf(t.Context(), c.dated, id, automations.ReportPeriod7Days)
+	report, err := c.module.ReportOf(t.Context(), c.dated, id, automations.ReportInput{Period: automations.ReportPeriod7Days})
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, report.Results.Current.Entered)

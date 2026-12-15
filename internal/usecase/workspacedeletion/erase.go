@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
@@ -265,6 +266,21 @@ func (m *UseCase) imageStep() eraseStep {
 	return step
 }
 
+// contactStep is the erase step of the Contacts, which counts the rows it deletes as erased by the
+// Instance, once their batch committed (ADR 0260).
+func contactStep() eraseStep {
+	step := stepOf((*ent.Scoped).Contact, contact.IDIn)
+	step.remove = func(ctx context.Context, s *ent.Scoped, _ events.Enqueuer, ids []int64) error {
+		deleted, err := s.Contact().Delete().Where(contact.IDIn(ids...)).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		intakemetrics.ContactWritesIn(ctx, s, deleted, intakemetrics.OpErased, intakemetrics.OriginInstance)
+		return nil
+	}
+	return step
+}
+
 // eraseSteps is every Workspace-owned entity in dependency order (children before the
 // rows they reference): the foreign keys are not cascading. A test checks it covers every
 // entity of ent.ScopedEntities. The erase removes the rows itself, whichever module owns the
@@ -334,7 +350,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).EmailTemplate, emailtemplate.IDIn),
 		stepOf((*ent.Scoped).BrandKit, brandkit.IDIn),
 		stepOf((*ent.Scoped).ContactDate, contactdate.IDIn),
-		stepOf((*ent.Scoped).Contact, contact.IDIn),
+		contactStep(),
 		stepOf((*ent.Scoped).Tag, tag.IDIn),
 		stepOf((*ent.Scoped).CustomField, customfield.IDIn),
 		stepOf((*ent.Scoped).KnownHost, knownhost.IDIn),

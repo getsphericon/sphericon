@@ -2,13 +2,19 @@ import type {
   AutomationPathFigures,
   AutomationReport,
   AutomationStepFigures,
+  PathComparison,
 } from '../../generated/site/types.gen.ts'
 
 // What a send Step's node shows: the messages it sent and skipped, over every version that had it.
 type StepCounts = Pick<AutomationStepFigures, 'sent' | 'skipped'>
 // What a fork's path shows: the Enrollments that took it and those among them that reached the
 // goal, over every version that had it.
-type PathCounts = Pick<AutomationPathFigures, 'enrollments' | 'goalReached'>
+type PathCounts = Pick<AutomationPathFigures, 'enrollments' | 'goalReached'> & {
+  // The path against the first of its Split on the goal rate, in the version the report read (the
+  // live one on the canvas); null for the control, for a path of a fork that is no Split and while
+  // there is no goal. Drawn by PathComparisonMark, never read here.
+  comparison: PathComparison | null
+}
 
 // The report's figures as the canvas reads them: a send Step's by its id, a path's by its fork's id
 // and its own. The report lists only what something went through, so what it leaves out is zero.
@@ -18,7 +24,6 @@ export interface CanvasFigures {
 }
 
 const NO_MESSAGES: StepCounts = { sent: 0, skipped: 0 }
-const NOT_TAKEN: PathCounts = { enrollments: 0, goalReached: 0 }
 
 // A path's key: the report orders its paths by version, never by the canvas, so a path is found
 // by its fork and its own id, never by its place.
@@ -32,8 +37,23 @@ export function canvasFigures(report: AutomationReport): CanvasFigures {
   const paths = new Map(
     report.paths.map((figures) => [pathKey(figures.stepId, figures.pathId), figures]),
   )
+  const comparisons = new Map(
+    report.splits.flatMap((split) =>
+      split.comparisons
+        .filter((comparison) => comparison.figure === 'goal_rate')
+        .map((comparison) => [pathKey(split.stepId, comparison.path.pathId), comparison] as const),
+    ),
+  )
   return {
     step: (stepId) => steps.get(stepId) ?? NO_MESSAGES,
-    path: (stepId, pathId) => paths.get(pathKey(stepId, pathId)) ?? NOT_TAKEN,
+    path: (stepId, pathId) => {
+      const key = pathKey(stepId, pathId)
+      const taken = paths.get(key)
+      return {
+        enrollments: taken?.enrollments ?? 0,
+        goalReached: taken?.goalReached ?? 0,
+        comparison: comparisons.get(key) ?? null,
+      }
+    },
   }
 }

@@ -13,7 +13,14 @@ import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore, httpBefore } from './awaitedNames.ts'
 import type { BranchStep, FlowPath, ListedFork, SplitStep } from './definition.ts'
 import type { PathPatch } from './flowEdits.ts'
-import { canAddPath, canRemovePath, forkError, forkSchemas, weightSum } from './forkRules.ts'
+import {
+  CONVERSION_WINDOW,
+  canAddPath,
+  canRemovePath,
+  forkError,
+  forkSchemas,
+  weightSum,
+} from './forkRules.ts'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { PanelNode, usePanelForm } from './stepValidator.ts'
@@ -26,6 +33,7 @@ const WEIGHT = boundsOf(zSplitPathInput.shape.weight)
 export interface ForkFormProps<S extends ListedFork> {
   step: S
   onPaths: (patches: PathPatch[]) => void
+  onConversionWindow: (days: number | null) => void
   onAddPath: () => void
   onRemovePath: (pathId: string) => void
   onMovePath: (pathId: string, by: -1 | 1) => void
@@ -191,12 +199,28 @@ export function BranchForm({
 
 // A Split's panel: each path's weight, a whole percentage, with their sum, which must be 100. The
 // first path is the one the others are compared with (ADR 0192), so the paths keep their order.
-export function SplitForm({ step, onPaths, onAddPath, onRemovePath }: ForkFormProps<SplitStep>) {
+export function SplitForm({
+  step,
+  onPaths,
+  onConversionWindow,
+  onAddPath,
+  onRemovePath,
+}: ForkFormProps<SplitStep>) {
   const { t } = useTranslation()
   const form = usePanelForm({
-    draft: { paths: step.paths.map(({ id, weight }) => ({ id, weight })) },
+    draft: {
+      conversionWindowDays: step.conversionWindowDays,
+      paths: step.paths.map(({ id, weight }) => ({ id, weight })),
+    },
     schema: forkSchemas.split,
-    onEdit: (values) => onPaths(values.paths),
+    onEdit: (values) => {
+      // Each change is one edit of the flow: the window's or the paths'.
+      if (values.conversionWindowDays === step.conversionWindowDays) {
+        onPaths(values.paths)
+      } else {
+        onConversionWindow(values.conversionWindowDays)
+      }
+    },
   })
   const { shown } = useContext(PanelNode)
   const error = forkError(step)
@@ -204,6 +228,24 @@ export function SplitForm({ step, onPaths, onAddPath, onRemovePath }: ForkFormPr
 
   return (
     <Stack>
+      <form.AppField name="conversionWindowDays">
+        {(field) => (
+          <field.NumberField
+            label={t(($) => $.automations.conversionWindowLabel)}
+            description={t(($) => $.automations.conversionWindowHint)}
+            suffix={t(($) => $.automations.conversionWindowSuffix)}
+            min={CONVERSION_WINDOW.min}
+            max={CONVERSION_WINDOW.max}
+            // A value outside the range stays as typed, so the node says so (the default clamps on blur).
+            clampBehavior="none"
+            allowDecimal={false}
+            allowNegative={false}
+          />
+        )}
+      </form.AppField>
+      <Text size="sm" c="dimmed">
+        {t(($) => $.automations.splitControlHint)}
+      </Text>
       {step.paths.map((path, i) => (
         <Fieldset
           key={path.id}

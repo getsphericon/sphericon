@@ -339,6 +339,7 @@ const TREE: AutomationStep[] = [
           {
             id: stepId(22),
             type: 'split',
+            conversionWindowDays: 7,
             paths: [
               {
                 id: stepId(23),

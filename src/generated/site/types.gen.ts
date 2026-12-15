@@ -6,6 +6,24 @@ export type ClientOptions = {
 };
 
 /**
+ * A figure of a Split the comparison does not give, and why
+ */
+export type AbsentFigure = {
+  figure: ComparedFigure;
+  reason: AbsentFigureReason;
+};
+
+/**
+ * Why a figure of a Split is not given
+ */
+export const AbsentFigureReason = { NO_GOAL: 'no_goal', PATHS_UNLIKE: 'paths_unlike' } as const;
+
+/**
+ * Why a figure of a Split is not given
+ */
+export type AbsentFigureReason = typeof AbsentFigureReason[keyof typeof AbsentFigureReason];
+
+/**
  * The metric of a Sending domain that is over a warning limit of the abuse detector
  */
 export const AbuseMetric = { COMPLAINT: 'complaint', BOUNCE: 'bounce' } as const;
@@ -986,6 +1004,13 @@ export type AutomationReport = {
    * Enrollment left in the period.
    */
   notifySteps: Array<AutomationNotifyFigures>;
+  /**
+   * Each Split of the version read (the `version` query, the live one by default): its paths'
+   * figures over that version's enrollments and each path other than the first, the control,
+   * against the control (ADR 0192). Publishing a new version starts the comparison again, so an
+   * earlier version is read by its number. Empty for a version with no Split
+   */
+  splits: Array<AutomationSplitFigures>;
 };
 
 /**
@@ -1165,6 +1190,59 @@ export type AutomationSkippedCounts = {
    * occurrence within 24 hours, which then counts as entered too
    */
   sendLocked: number;
+};
+
+/**
+ * A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
+ * that version's enrollments alone
+ */
+export type AutomationSplitFigures = {
+  /**
+   * The Split's Step id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * The version's number
+   */
+  version: number;
+  /**
+   * How long after an enrollment passes the Split its goal still counts for its path, in days
+   */
+  conversionWindowDays: number;
+  /**
+   * The Split's paths in order, the control first
+   */
+  paths: Array<AutomationSplitPathFigures>;
+  /**
+   * Each path other than the first against it, on every figure given
+   */
+  comparisons: Array<PathComparison>;
+  /**
+   * The figures not given, each with its reason
+   */
+  absent: Array<AbsentFigure>;
+};
+
+/**
+ * One path of a Split over the version read
+ */
+export type AutomationSplitPathFigures = {
+  /**
+   * The path's id, the same in every version that has it
+   */
+  pathId: StepId;
+  /**
+   * Enrollments of the version that took the path
+   */
+  enrollments: number;
+  /**
+   * Enrollments among them that left the Split at least the Conversion window ago: the ones read
+   */
+  counted: number;
+  /**
+   * Counted enrollments whose contact recorded the version's goal action within the Conversion window after leaving the Split, whatever the enrollment did afterwards. Absent when the version has no goal
+   */
+  conversions?: number;
 };
 
 /**
@@ -2235,6 +2313,75 @@ export type CnameRecord = {
    */
   target: string;
 };
+
+/**
+ * What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded
+ * the goal action within the Conversion window, the share of tracked messages clicked, or the
+ * revenue per tracked message
+ */
+export const ComparedFigure = {
+  GOAL_RATE: 'goal_rate',
+  CLICK_RATE: 'click_rate',
+  REVENUE_PER_RECIPIENT: 'revenue_per_recipient'
+} as const;
+
+/**
+ * What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded
+ * the goal action within the Conversion window, the share of tracked messages clicked, or the
+ * revenue per tracked message
+ */
+export type ComparedFigure = typeof ComparedFigure[keyof typeof ComparedFigure];
+
+/**
+ * One side of a comparison: a path, its counted samples, how many of them succeeded and the
+ * figure's value over them
+ */
+export type ComparedPath = {
+  /**
+   * The path's id, the same in every version that has it
+   */
+  pathId: StepId;
+  /**
+   * Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago
+   */
+  count: number;
+  /**
+   * Samples that succeeded: conversions, clicked messages or credited orders
+   */
+  successes: number;
+  /**
+   * The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency
+   */
+  value: number;
+};
+
+/**
+ * The sign of a significant difference: the path against the control
+ */
+export const ComparisonDirection = { BETTER: 'better', WORSE: 'worse' } as const;
+
+/**
+ * The sign of a significant difference: the path against the control
+ */
+export type ComparisonDirection = typeof ComparisonDirection[keyof typeof ComparisonDirection];
+
+/**
+ * What a comparison says: `collecting` until each side holds 100 counted samples and 10
+ * successes, then `significant` when its interval at 95% (shared over every comparison of the Split)
+ * excludes zero, else `not_significant`. The reading stays valid however often it is read.
+ */
+export const ComparisonStatus = {
+  COLLECTING: 'collecting',
+  SIGNIFICANT: 'significant',
+  NOT_SIGNIFICANT: 'not_significant'
+} as const;
+
+/**
+ * What a comparison says: `collecting` until each side holds 100 counted samples and 10
+ * successes, then `significant` when its interval at 95% (shared over every comparison of the Split)
+ * excludes zero, else `not_significant`. The reading stays valid however often it is read.
+ */
+export type ComparisonStatus = typeof ComparisonStatus[keyof typeof ComparisonStatus];
 
 /**
  * How a condition group combines its entries
@@ -7248,6 +7395,38 @@ export type OrderTestInput = ({
 } & OrderRevenueTestInput) | ({
   measure: 'last';
 } & OrderLastTestInput);
+
+/**
+ * A path of a Split against the first on one figure
+ */
+export type PathComparison = {
+  figure: ComparedFigure;
+  /**
+   * The first path of the Split
+   */
+  control: ComparedPath;
+  /**
+   * The path compared with it
+   */
+  path: ComparedPath;
+  /**
+   * The path's value minus the control's, given while collecting too
+   */
+  difference: number;
+  /**
+   * The lower bound of the true difference at 95% shared over the Split's comparisons; absent while the interval has no width to give (a side with under two samples, or no variance at all)
+   */
+  lower?: number;
+  /**
+   * The upper bound of the true difference, absent as `lower` is
+   */
+  upper?: number;
+  status: ComparisonStatus;
+  /**
+   * Whether the path is better or worse than the control; present only when `status` is `significant`
+   */
+  direction?: ComparisonDirection;
+};
 
 /**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
@@ -19224,7 +19403,12 @@ export type SplitStep = {
   id: StepId;
   type: 'split';
   /**
-   * The paths, in order
+   * How long after an Enrollment passes the Split its goal still counts for the Split's path, in
+   * days (ADR 0192)
+   */
+  conversionWindowDays: number;
+  /**
+   * The paths, in order. The first is the control every other path is compared with.
    */
   paths: Array<SplitPath>;
 };
@@ -19239,7 +19423,12 @@ export type SplitStepInput = {
   id?: StepId;
   type: 'split';
   /**
-   * The paths, in order: two to ten
+   * How long after an Enrollment passes the Split its goal still counts for the Split's path, in
+   * days, 1 to 30 (ADR 0192). 7 when omitted.
+   */
+  conversionWindowDays?: number;
+  /**
+   * The paths, in order: two to ten. The first is the control every other path is compared with.
    */
   paths: Array<SplitPathInput>;
 };
@@ -24443,6 +24632,10 @@ export type SiteAutomationReportsGetData = {
      * The period the results are read over (defaults to 30d)
      */
     period?: AutomationReportPeriod;
+    /**
+     * The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version
+     */
+    version?: number;
   };
   url: '/workspaces/{workspaceId}/automations/{automationId}/report';
 };

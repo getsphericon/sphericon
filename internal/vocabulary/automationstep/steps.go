@@ -324,7 +324,10 @@ func (b Branch) WithForks(paths []Path) Fork {
 // Step and its round (Draw) lands on a path by the running total of the weights (At). An empty path
 // is a holdout, sent nothing. Its paths rejoin at the Step after it.
 type Split struct {
-	Paths []SplitPath `json:"paths"`
+	// ConversionWindowDays is how long after an Enrollment passes the Split its goal still counts for
+	// its path (ADR 0192), 1 to 30; the save checks it.
+	ConversionWindowDays int         `json:"conversionWindowDays"`
+	Paths                []SplitPath `json:"paths"`
 }
 
 // SplitPath is a path of a Split: its id, its weight, a whole share of 100, and its Steps.
@@ -347,7 +350,7 @@ func (s Split) WithForks(paths []Path) Fork {
 	for i, p := range s.Paths {
 		out[i] = SplitPath{ID: paths[i].ID, Weight: p.Weight, Steps: paths[i].Steps}
 	}
-	return Split{Paths: out}
+	return Split{ConversionWindowDays: s.ConversionWindowDays, Paths: out}
 }
 
 // At is the path a draw of 0 to 99 lands on: the first whose running total of the weights exceeds

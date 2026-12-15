@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -380,4 +381,25 @@ func TestEraseQueuesTheDeletionOfTheImageFilesAndCallsNoStorage(t *testing.T) {
 	env.PerformEnqueuedJobs(t, images.DeleteFilesArgs{})
 	_, gone := working.Open(t.Context(), fixtures.ImageRazedBannerKey)
 	assert.ErrorIs(t, gone, images.ErrNotFound)
+}
+
+// The Contacts an erase deletes are counted as erased by the Instance, as many as the rows it
+// deleted, and only once their batch committed.
+func TestEraseCountsTheContactsItDeletesAsErasedByTheInstance(t *testing.T) {
+	env := testhelper.Setup(t)
+	before, err := env.Unscoped.Contact.Query().IDs(t.Context())
+	require.NoError(t, err)
+	metricstest.StartMetrics(t)
+
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
+
+	after, err := env.Unscoped.Contact.Query().IDs(t.Context())
+	require.NoError(t, err)
+	gone := lo.Without(before, after...)
+	value := metricstest.ScrapeMetrics(t).Reader(t)
+	erased := value("contacts_writes_total", map[string]string{"op": "erased", "origin": "instance"})
+	assert.NotEmpty(t, gone, "the erase deletes Contacts")
+	// one erased write per deleted Contact
+	each := lo.Map(gone, func(int64, int) float64 { return 1 })
+	assert.InDelta(t, lo.Sum(each), erased, 0)
 }

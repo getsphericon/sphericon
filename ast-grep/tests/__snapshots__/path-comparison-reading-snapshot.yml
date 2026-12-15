@@ -1,0 +1,112 @@
+id: path-comparison-reading
+snapshots:
+  comparison.status:
+    labels:
+      - source: comparison.status
+        style: primary
+        start: 0
+        end: 17
+      - source: comparison
+        style: secondary
+        start: 0
+        end: 10
+      - source: status
+        style: secondary
+        start: 11
+        end: 17
+  comparison?.difference:
+    labels:
+      - source: comparison?.difference
+        style: primary
+        start: 0
+        end: 22
+      - source: comparison
+        style: secondary
+        start: 0
+        end: 10
+      - source: difference
+        style: secondary
+        start: 12
+        end: 22
+  "comparison['status']":
+    labels:
+      - source: comparison['status']
+        style: primary
+        start: 0
+        end: 20
+      - source: comparison
+        style: secondary
+        start: 0
+        end: 10
+      - source: "'status'"
+        style: secondary
+        start: 11
+        end: 19
+  'const { difference: gap } = split.comparisons[0]':
+    labels:
+      - source: '{ difference: gap } = split.comparisons[0]'
+        style: primary
+        start: 6
+        end: 48
+      - source: split.comparisons[0]
+        style: secondary
+        start: 28
+        end: 48
+      - source: difference
+        style: secondary
+        start: 8
+        end: 18
+      - source: 'difference: gap'
+        style: secondary
+        start: 8
+        end: 23
+      - source: '{ difference: gap }'
+        style: secondary
+        start: 6
+        end: 25
+  'const { status } = comparison':
+    labels:
+      - source: '{ status } = comparison'
+        style: primary
+        start: 6
+        end: 29
+      - source: comparison
+        style: secondary
+        start: 19
+        end: 29
+      - source: status
+        style: secondary
+        start: 8
+        end: 14
+      - source: '{ status }'
+        style: secondary
+        start: 6
+        end: 16
+  pathComparison.difference:
+    labels:
+      - source: pathComparison.difference
+        style: primary
+        start: 0
+        end: 25
+      - source: pathComparison
+        style: secondary
+        start: 0
+        end: 14
+      - source: difference
+        style: secondary
+        start: 15
+        end: 25
+  'split.comparisons[0].status':
+    labels:
+      - source: split.comparisons[0].status
+        style: primary
+        start: 0
+        end: 27
+      - source: split.comparisons[0]
+        style: secondary
+        start: 0
+        end: 20
+      - source: status
+        style: secondary
+        start: 21
+        end: 27

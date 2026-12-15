@@ -212,6 +212,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("setFieldSteps", value); }
         }
 #endif
+        /// <summary>Each Split of the version read (the `version` query, the live one by default): its paths&apos;figures over that version&apos;s enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationSplitFigures>? Splits
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationSplitFigures>?>("splits"); }
+            set { BackingStore?.Set("splits", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationSplitFigures> Splits
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationSplitFigures>>("splits"); }
+            set { BackingStore?.Set("splits", value); }
+        }
+#endif
         /// <summary>The send Steps&apos; messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation&apos;s messages was sent from or an active enrollment&apos;s send waits at now</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -317,6 +333,7 @@ namespace Sphericon.Generated.Models
                 { "revenue", n => { Revenue = n.GetObjectValue<global::Sphericon.Generated.Models.MessageRevenue>(global::Sphericon.Generated.Models.MessageRevenue.CreateFromDiscriminatorValue); } },
                 { "revenuePerRecipient", n => { RevenuePerRecipient = n.GetObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>(global::Sphericon.Generated.Models.RevenuePerRecipient.CreateFromDiscriminatorValue); } },
                 { "setFieldSteps", n => { SetFieldSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSetFieldFigures>(global::Sphericon.Generated.Models.AutomationSetFieldFigures.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "splits", n => { Splits = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSplitFigures>(global::Sphericon.Generated.Models.AutomationSplitFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "steps", n => { Steps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStepFigures>(global::Sphericon.Generated.Models.AutomationStepFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "unsubscribed", n => { Unsubscribed = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationUnsubscribed>(global::Sphericon.Generated.Models.AutomationUnsubscribed.CreateFromDiscriminatorValue); } },
                 { "versionSteps", n => { VersionSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationVersionStepFigures>(global::Sphericon.Generated.Models.AutomationVersionStepFigures.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -345,6 +362,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageRevenue>("revenue", Revenue);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>("revenuePerRecipient", RevenuePerRecipient);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSetFieldFigures>("setFieldSteps", SetFieldSteps);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSplitFigures>("splits", Splits);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStepFigures>("steps", Steps);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationUnsubscribed>("unsubscribed", Unsubscribed);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationVersionStepFigures>("versionSteps", VersionSteps);

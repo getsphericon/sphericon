@@ -146,6 +146,7 @@ var (
 	ErrorsAutomationSenderUnknown                         = ID{key: "errors.automation_sender_unknown"}
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
+	ErrorsAutomationVersionNotFound                       = ID{key: "errors.automation_version_not_found"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
 	ErrorsBotCheckFailed                                  = ID{key: "errors.bot_check_failed"}
 	ErrorsBotCheckUnavailable                             = ID{key: "errors.bot_check_unavailable"}

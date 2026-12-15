@@ -132,3 +132,55 @@ func TestExternalAutomationKeepsASplitOfTenPaths(t *testing.T) {
 
 	require.NoError(t, err)
 }
+
+// A Split's Conversion window is 1 to 30 days (ADR 0192): 1 and 30 are kept as written.
+func TestExternalAutomationKeepsASplitsConversionWindowWithinItsBounds(t *testing.T) {
+	for _, days := range []int{1, 30} {
+		t.Run(fmt.Sprintf("%d days", days), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, stepAuthorScopes...)
+
+			created, err := saveSplit(t, c, fmt.Sprintf(`{"type":"split","conversionWindowDays":%d,"paths":[%s,%s]}`, days, splitPath(50), splitPath(50)))
+
+			require.NoError(t, err)
+			assert.EqualValues(t, days, created.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays)
+		})
+	}
+}
+
+// A Conversion window outside 1 to 30 days is refused (400), naming the property.
+func TestExternalAutomationRefusesASplitsConversionWindowOutsideItsBounds(t *testing.T) {
+	for _, days := range []int{0, 31, -1, 365} {
+		t.Run(fmt.Sprintf("%d days", days), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, stepAuthorScopes...)
+
+			_, err := saveSplit(t, c, fmt.Sprintf(`{"type":"split","conversionWindowDays":%d,"paths":[%s,%s]}`, days, splitPath(50), splitPath(50)))
+
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/conversionWindowDays")
+		})
+	}
+}
+
+// A Split saved without a Conversion window reads back 7 days, and a new version of the Automation
+// keeps the window it is saved with, like the weights.
+func TestExternalAutomationDefaultsAndVersionsASplitsConversionWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	two := splitPath(50) + "," + splitPath(50)
+
+	created, err := saveSplit(t, c, `{"id":"`+splitID+`","type":"split","paths":[`+two+`]}`)
+	require.NoError(t, err)
+	omitted := created.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays
+	updated, err := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
+		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
+			testhelper.ExternalSplit(t, `{"id":"`+splitID+`","type":"split","conversionWindowDays":14,"paths":[`+two+`]}`),
+			externalapi.WaitStepInput{Seconds: 60},
+		)),
+	}, externalapi.AutomationsUpdateParams{ID: created.ID, IfMatch: testhelper.ETag(int64(created.Revision))})
+	require.NoError(t, err)
+
+	assert.EqualValues(t, 7, omitted)
+	assert.EqualValues(t, 14, updated.Response.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays)
+}

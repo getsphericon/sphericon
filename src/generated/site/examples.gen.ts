@@ -181,7 +181,8 @@ export function automationReportExample() {
     waitUntilSteps: [],
     enrollSteps: [],
     setFieldSteps: [],
-    notifySteps: []
+    notifySteps: [],
+    splits: []
   };
 }
 

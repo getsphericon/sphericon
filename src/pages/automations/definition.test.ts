@@ -134,6 +134,7 @@ const TREE: AutomationStep[] = [
           {
             id: stepId(22),
             type: 'split',
+            conversionWindowDays: 7,
             paths: [
               {
                 id: stepId(23),
@@ -220,6 +221,7 @@ test('a Step of a kind the editor does not know, inside a fork path, keeps the v
   const split: AutomationStep = {
     id: stepId(15),
     type: 'split',
+    conversionWindowDays: 7,
     paths: [
       { id: stepId(16), weight: 30, steps: [newer] },
       { id: stepId(18), weight: 70, steps: [] },

@@ -25,6 +25,7 @@ public class SplitStepInput implements BackedModel, Parsable {
      */
     public SplitStepInput() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        this.setConversionWindowDays(7);
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
@@ -45,12 +46,21 @@ public class SplitStepInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the conversionWindowDays property value. How long after an Enrollment passes the Split its goal still counts for the Split&apos;s path, indays, 1 to 30 (ADR 0192). 7 when omitted.
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getConversionWindowDays() {
+        return this.backingStore.get("conversionWindowDays");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        deserializerMap.put("conversionWindowDays", (n) -> { this.setConversionWindowDays(n.getIntegerValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
         deserializerMap.put("paths", (n) -> { this.setPaths(n.getCollectionOfObjectValues(SplitPathInput::createFromDiscriminatorValue)); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(SplitStepInputType::forValue)); });
@@ -65,7 +75,7 @@ public class SplitStepInput implements BackedModel, Parsable {
         return this.backingStore.get("id");
     }
     /**
-     * Gets the paths property value. The paths, in order: two to ten
+     * Gets the paths property value. The paths, in order: two to ten. The first is the control every other path is compared with.
      * @return a {@link java.util.List<SplitPathInput>}
      */
     @jakarta.annotation.Nullable
@@ -86,6 +96,7 @@ public class SplitStepInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeIntegerValue("conversionWindowDays", this.getConversionWindowDays());
         writer.writeUUIDValue("id", this.getId());
         writer.writeCollectionOfObjectValues("paths", this.getPaths());
         writer.writeEnumValue("type", this.getType());
@@ -99,6 +110,13 @@ public class SplitStepInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
+     * Sets the conversionWindowDays property value. How long after an Enrollment passes the Split its goal still counts for the Split&apos;s path, indays, 1 to 30 (ADR 0192). 7 when omitted.
+     * @param value Value to set for the conversionWindowDays property.
+     */
+    public void setConversionWindowDays(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("conversionWindowDays", value);
+    }
+    /**
      * Sets the id property value. The Step&apos;s id; omitted, the Step is given one
      * @param value Value to set for the id property.
      */
@@ -106,7 +124,7 @@ public class SplitStepInput implements BackedModel, Parsable {
         this.backingStore.set("id", value);
     }
     /**
-     * Sets the paths property value. The paths, in order: two to ten
+     * Sets the paths property value. The paths, in order: two to ten. The first is the control every other path is compared with.
      * @param value Value to set for the paths property.
      */
     public void setPaths(@jakarta.annotation.Nullable final java.util.List<SplitPathInput> value) {

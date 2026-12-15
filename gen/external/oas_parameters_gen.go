@@ -2030,6 +2030,9 @@ type AutomationsReportParams struct {
 	ID EntityId
 	// The period the results are read over (defaults to 30d).
 	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
+	// The version whose Splits are read, by number (defaults to the live one); 404 when the automation has
+	// no such published version.
+	Version OptInt32 `json:",omitempty,omitzero"`
 }
 
 func unpackAutomationsReportParams(packed middleware.Parameters) (params AutomationsReportParams) {
@@ -2047,6 +2050,15 @@ func unpackAutomationsReportParams(packed middleware.Parameters) (params Automat
 		}
 		if v, ok := packed[key]; ok {
 			params.Period = v.(OptAutomationReportPeriod)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "version",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Version = v.(OptInt32)
 		}
 	}
 	return params
@@ -2171,6 +2183,47 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "period",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: version.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "version",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotVersionVal int32
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt32(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVersionVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Version.SetTo(paramsDotVersionVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "version",
 			In:   "query",
 			Err:  err,
 		}

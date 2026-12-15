@@ -27,7 +27,7 @@ func splitOf(weights ...int) automationstep.Split {
 	for i, w := range weights {
 		paths[i] = automationstep.SplitPath{Weight: w}
 	}
-	return automationstep.Split{Paths: paths}
+	return automationstep.Split{ConversionWindowDays: 7, Paths: paths}
 }
 
 // A fork outside the contract's bounds (the listed paths of a Branch, the paths of a Split and the

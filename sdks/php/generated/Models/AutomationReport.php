@@ -155,6 +155,7 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
             'revenue' => fn(ParseNode $n) => $o->setRevenue($n->getObjectValue([MessageRevenue::class, 'createFromDiscriminatorValue'])),
             'revenuePerRecipient' => fn(ParseNode $n) => $o->setRevenuePerRecipient($n->getObjectValue([RevenuePerRecipient::class, 'createFromDiscriminatorValue'])),
             'setFieldSteps' => fn(ParseNode $n) => $o->setSetFieldSteps($n->getCollectionOfObjectValues([AutomationSetFieldFigures::class, 'createFromDiscriminatorValue'])),
+            'splits' => fn(ParseNode $n) => $o->setSplits($n->getCollectionOfObjectValues([AutomationSplitFigures::class, 'createFromDiscriminatorValue'])),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getCollectionOfObjectValues([AutomationStepFigures::class, 'createFromDiscriminatorValue'])),
             'unsubscribed' => fn(ParseNode $n) => $o->setUnsubscribed($n->getObjectValue([AutomationUnsubscribed::class, 'createFromDiscriminatorValue'])),
             'versionSteps' => fn(ParseNode $n) => $o->setVersionSteps($n->getCollectionOfObjectValues([AutomationVersionStepFigures::class, 'createFromDiscriminatorValue'])),
@@ -279,6 +280,20 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the splits property value. Each Split of the version read (the `version` query, the live one by default): its paths'figures over that version's enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split
+     * @return array<AutomationSplitFigures>|null
+    */
+    public function getSplits(): ?array {
+        $val = $this->getBackingStore()->get('splits');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, AutomationSplitFigures::class);
+            /** @var array<AutomationSplitFigures>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'splits'");
+    }
+
+    /**
      * Gets the steps property value. The send Steps' messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation's messages was sent from or an active enrollment's send waits at now
      * @return array<AutomationStepFigures>|null
     */
@@ -352,6 +367,7 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('revenue', $this->getRevenue());
         $writer->writeObjectValue('revenuePerRecipient', $this->getRevenuePerRecipient());
         $writer->writeCollectionOfObjectValues('setFieldSteps', $this->getSetFieldSteps());
+        $writer->writeCollectionOfObjectValues('splits', $this->getSplits());
         $writer->writeCollectionOfObjectValues('steps', $this->getSteps());
         $writer->writeObjectValue('unsubscribed', $this->getUnsubscribed());
         $writer->writeCollectionOfObjectValues('versionSteps', $this->getVersionSteps());
@@ -493,6 +509,14 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSetFieldSteps(?array $value): void {
         $this->getBackingStore()->set('setFieldSteps', $value);
+    }
+
+    /**
+     * Sets the splits property value. Each Split of the version read (the `version` query, the live one by default): its paths'figures over that version's enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split
+     * @param array<AutomationSplitFigures>|null $value Value to set for the splits property.
+    */
+    public function setSplits(?array $value): void {
+        $this->getBackingStore()->set('splits', $value);
     }
 
     /**

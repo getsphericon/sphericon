@@ -1,0 +1,114 @@
+package contacts_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+)
+
+// contactWrites reads the counter of contact writes from a scrape taken now.
+func contactWrites(t *testing.T) func(op, origin string) float64 {
+	t.Helper()
+	value := metricstest.ScrapeMetrics(t).Reader(t)
+	return func(op, origin string) float64 {
+		return value("contacts_writes_total", map[string]string{"op": op, "origin": origin})
+	}
+}
+
+// A Contact made and edited from the console is counted under the manual origin: created once,
+// updated once, and an enrichment that changes nothing is no write.
+func TestContactWritesFromTheConsoleAreCountedUnderTheManualOrigin(t *testing.T) {
+	env := testhelper.Setup(t)
+	metricstest.StartMetrics(t)
+	m := testhelper.Module[*contacts.Module](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+
+	// test writes: the Contact's creation and edit are the operations under test
+	created, err := m.Create(ctx, acme, contact.SourceManual, contacts.CreateInput{Email: new("manual-person@example.com")})
+	require.NoError(t, err)
+	_, err = m.Update(ctx, acme, created.ID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: &created.Revision, FirstName: patch.Set("Renamed")})
+	require.NoError(t, err)
+	_, err = m.Upsert(ctx, acme, contact.SourceAPI, contacts.UpsertInput{Email: new("manual-person@example.com")})
+	require.NoError(t, err)
+
+	writes := contactWrites(t)
+	assert.InDelta(t, 1, writes("created", "manual"), 0)
+	assert.InDelta(t, 1, writes("updated", "manual"), 0)
+	assert.Zero(t, writes("updated", "api"), "an upsert that adds nothing writes nothing")
+}
+
+// A Contact import counts the Contacts it creates and the ones it updates under the import origin.
+func TestAnImportCountsItsContactWritesUnderTheImportOrigin(t *testing.T) {
+	env := testhelper.Setup(t)
+	metricstest.StartMetrics(t)
+	m := testhelper.Module[*contacts.Module](env)
+
+	out, err := m.Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
+		Cause: events.Import(7),
+		Rows: []contacts.IntakeInput{
+			{Email: new("imported-one@example.com")},
+			{Email: new(fixtures.ContactAliceEmail), FirstName: patch.Set("Imported")},
+		},
+	})
+	require.NoError(t, err)
+	require.NoError(t, out.Items[0].Err)
+	require.NoError(t, out.Items[1].Err)
+
+	writes := contactWrites(t)
+	assert.InDelta(t, 1, writes("created", "import"), 0)
+	assert.InDelta(t, 1, writes("updated", "import"), 0)
+}
+
+// The Internal Contact of a User, which the Instance makes to record what the User did, is a
+// Contact created by the Instance.
+func TestAnInternalContactIsCountedCreatedByTheInstance(t *testing.T) {
+	env := testhelper.Setup(t)
+	metricstest.StartMetrics(t)
+
+	_, err := contacts.NewInternalContacts().ResolveIn(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.OwnerJohnID)
+	require.NoError(t, err)
+
+	writes := contactWrites(t)
+	assert.InDelta(t, 1, writes("created", "instance"), 0)
+}
+
+// An edit whose tag step fails is rolled back whole, so it counts no write: a Contact write is
+// counted once its transaction committed, never inside it.
+func TestAnEditThatIsRolledBackCountsNoContactWrite(t *testing.T) {
+	env := testhelper.Setup(t)
+	metricstest.StartMetrics(t)
+	m := testhelper.Module[*contacts.Module](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+
+	// test writes: the edit that fails after the Contact's row is written is the operation under test
+	_, err := m.Update(ctx, acme, fixtures.ContactAliceID, contacts.UpdateInput{
+		Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, acme, fixtures.ContactAliceID)),
+		FirstName: patch.Set("Renamed"), Tags: patch.Set([]string{strings.Repeat("t", 1000)}),
+	})
+	require.Error(t, err)
+
+	writes := contactWrites(t)
+	assert.Zero(t, writes("updated", "manual"))
+}
+
+// Every edit says where it came from: one that names no origin is refused before it writes.
+func TestAnEditWithoutAnOriginIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*contacts.Module](env)
+
+	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{FirstName: patch.Set("Renamed")})
+
+	require.Error(t, err)
+}

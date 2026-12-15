@@ -165,3 +165,11 @@ func (s *SiteRuleActionInput) setDefaults() {
 		s.HasSecret.SetTo(val)
 	}
 }
+
+// setDefaults set default value of fields.
+func (s *SplitStepInput) setDefaults() {
+	{
+		val := int32(7)
+		s.ConversionWindowDays.SetTo(val)
+	}
+}

@@ -4,6 +4,11 @@
 import * as z from 'zod';
 
 /**
+ * Why a figure of a Split is not given
+ */
+export const zAbsentFigureReason = z.enum(['no_goal', 'paths_unlike']);
+
+/**
  * The metric of a Sending domain that is over a warning limit of the abuse detector
  */
 export const zAbuseMetric = z.enum(['complaint', 'bounce']);
@@ -536,6 +541,41 @@ export const zCnameRecord = z.object({
   host: z.string(),
   target: z.string()
 });
+
+/**
+ * What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded
+ * the goal action within the Conversion window, the share of tracked messages clicked, or the
+ * revenue per tracked message
+ */
+export const zComparedFigure = z.enum([
+  'goal_rate',
+  'click_rate',
+  'revenue_per_recipient'
+]);
+
+/**
+ * A figure of a Split the comparison does not give, and why
+ */
+export const zAbsentFigure = z.object({
+  figure: zComparedFigure,
+  reason: zAbsentFigureReason
+});
+
+/**
+ * The sign of a significant difference: the path against the control
+ */
+export const zComparisonDirection = z.enum(['better', 'worse']);
+
+/**
+ * What a comparison says: `collecting` until each side holds 100 counted samples and 10
+ * successes, then `significant` when its interval at 95% (shared over every comparison of the Split)
+ * excludes zero, else `not_significant`. The reading stays valid however often it is read.
+ */
+export const zComparisonStatus = z.enum([
+  'collecting',
+  'significant',
+  'not_significant'
+]);
 
 /**
  * How a condition group combines its entries
@@ -6110,6 +6150,16 @@ export const zAutomationSetFieldFigures = z.object({
 });
 
 /**
+ * One path of a Split over the version read
+ */
+export const zAutomationSplitPathFigures = z.object({
+  pathId: zStepId,
+  enrollments: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  counted: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  conversions: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+/**
  * The lint warnings of one email step of an automation (ADR 0040)
  */
 export const zAutomationStepWarnings = z.object({
@@ -6158,6 +6208,17 @@ export const zAwaitedMessageInput = z.strictObject({
   kind: z.enum(['message']),
   step: zStepId,
   engagement: zMessageEngagement
+});
+
+/**
+ * One side of a comparison: a path, its counted samples, how many of them succeeded and the
+ * figure's value over them
+ */
+export const zComparedPath = z.object({
+  pathId: zStepId,
+  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  successes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  value: z.number()
 });
 
 /**
@@ -6241,6 +6302,33 @@ export const zNotifyStepInput = z.strictObject({
   type: z.enum(['notify']),
   membershipIds: z.array(zEntityId).min(1).max(10),
   text: z.string().max(1000)
+});
+
+/**
+ * A path of a Split against the first on one figure
+ */
+export const zPathComparison = z.object({
+  figure: zComparedFigure,
+  control: zComparedPath,
+  path: zComparedPath,
+  difference: z.number(),
+  lower: z.number().exactOptional(),
+  upper: z.number().exactOptional(),
+  status: zComparisonStatus,
+  direction: zComparisonDirection.exactOptional()
+});
+
+/**
+ * A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
+ * that version's enrollments alone
+ */
+export const zAutomationSplitFigures = z.object({
+  stepId: zStepId,
+  version: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  conversionWindowDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  paths: z.array(zAutomationSplitPathFigures),
+  comparisons: z.array(zPathComparison),
+  absent: z.array(zAbsentFigure)
 });
 
 /**
@@ -7429,7 +7517,8 @@ export const zAutomationReport = z.object({
   waitUntilSteps: z.array(zAutomationWaitUntilFigures),
   enrollSteps: z.array(zAutomationEnrollFigures),
   setFieldSteps: z.array(zAutomationSetFieldFigures),
-  notifySteps: z.array(zAutomationNotifyFigures)
+  notifySteps: z.array(zAutomationNotifyFigures),
+  splits: z.array(zAutomationSplitFigures)
 });
 
 /**
@@ -10841,6 +10930,7 @@ export const zSplitPathStepInput = z.union([
 export const zSplitStep = z.object({
   id: zStepId,
   type: z.enum(['split']),
+  conversionWindowDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   paths: z.array(zSplitPath)
 });
 
@@ -10850,6 +10940,7 @@ export const zSplitStep = z.object({
 export const zSplitStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['split']),
+  conversionWindowDays: z.int().gte(1).lte(30).optional().default(7),
   paths: z.array(zSplitPathInput).min(2).max(10)
 });
 
@@ -12219,7 +12310,8 @@ export const zSiteAutomationReportsGetPath = z.object({
 });
 
 export const zSiteAutomationReportsGetQuery = z.object({
-  period: zAutomationReportPeriod.optional().default('30d')
+  period: zAutomationReportPeriod.optional().default('30d'),
+  version: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
 });
 
 /**

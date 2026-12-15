@@ -136,3 +136,48 @@ func TestAValueIsBoundToItsTransaction(t *testing.T) {
 	_, ok = appTx(t, other).Bound(key{})
 	assert.False(t, ok)
 }
+
+// What is registered to run after the commit runs once the transaction has committed, in order,
+// and not before.
+func TestWorkAfterTheCommitRunsOnceTheTransactionCommitted(t *testing.T) {
+	ctx := t.Context()
+	client := appClient(t)
+	tx, err := client.Tx(ctx)
+	require.NoError(t, err)
+	var ran []string
+	db.AfterCommit(tx.Client(), func() { ran = append(ran, "first") })
+	db.AfterCommit(tx.Client(), func() { ran = append(ran, "second") })
+	assert.Empty(t, ran, "nothing runs before the commit")
+
+	require.NoError(t, tx.Commit())
+
+	assert.Equal(t, []string{"first", "second"}, ran)
+}
+
+// A transaction that rolls back, or whose commit fails, runs none of it.
+func TestWorkAfterTheCommitDoesNotRunForARolledBackTransaction(t *testing.T) {
+	ctx := t.Context()
+	client := appClient(t)
+	rolledBack, err := client.Tx(ctx)
+	require.NoError(t, err)
+	failed, err := client.Tx(ctx)
+	require.NoError(t, err)
+	ran := false
+	db.AfterCommit(rolledBack.Client(), func() { ran = true })
+	db.AfterCommit(failed.Client(), func() { ran = true })
+	appTx(t, failed).BeforeCommit("key", func() db.PreCommit { return &work{err: errors.New("work failed")} })
+
+	require.NoError(t, rolledBack.Rollback())
+	require.Error(t, failed.Commit())
+
+	assert.False(t, ran)
+}
+
+// Outside a transaction a write is committed already, so the work runs at once.
+func TestWorkAfterTheCommitRunsAtOnceOutsideATransaction(t *testing.T) {
+	ran := false
+
+	db.AfterCommit(appClient(t), func() { ran = true })
+
+	assert.True(t, ran)
+}

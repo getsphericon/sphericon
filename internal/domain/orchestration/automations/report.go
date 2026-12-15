@@ -70,6 +70,9 @@ type Report struct {
 	// period, by its Step id (ADR 0125), in Step id order.
 	SetFieldSteps []SetFieldFigures
 	NotifySteps   []NotifyFigures
+	// Splits is each Split of the version read: its paths' figures over that version's Enrollments,
+	// each path against the first (ADR 0192).
+	Splits []SplitFigures
 }
 
 // SetFieldFigures is what one Set field step did, over every version that had it: the Enrollments
@@ -182,25 +185,41 @@ func unsubscribedThrough(ctx context.Context, s *ent.Scoped, id int64) (Unsubscr
 }
 
 // VersionStepFigures is StepFigures for one send Step of one version; Version is the version's
-// number.
+// number. Clicked and Spread are what a comparison of a Split's paths reads of the Step beside its
+// RevenuePerRecipient (ADR 0192): both over the same tracked messages.
 type VersionStepFigures struct {
 	StepFigures
 
 	Version int
+	// Clicked is the tracked messages a person clicked (a message counts once, however often).
+	Clicked int
+	// Spread is the credited Orders of the Step's RevenuePerRecipient and the spread of its
+	// per-message revenue.
+	Spread orders.Spread
+}
+
+// ReportInput is what a report is read for: the period of its Results and the version number whose
+// Splits it reads, nil for the live one.
+type ReportInput struct {
+	Period  ReportPeriod
+	Version *int
 }
 
 // ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
 // (`email.clicked`, `telegram.clicked`, `sms.clicked`) that carry the Automation, and the clicks by link, and reads its Results
-// over the period p.
-func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod) (Report, error) {
-	if _, err := m.Get(ctx, s, id); err != nil {
+// over the period in names. Its Splits are read on the version number in names, the live one when
+// it names none.
+func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
+	p := in.Period
+	a, err := m.Get(ctx, s, id)
+	if err != nil {
 		return Report{}, err
 	}
 	var opens []struct {
 		Machine bool `json:"machine"`
 		Count   int  `json:"count"`
 	}
-	err := s.Event().Query().
+	err = s.Event().Query().
 		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id)).
 		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
 	if err != nil {
@@ -241,6 +260,10 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if err != nil {
 		return Report{}, err
 	}
+	clicked, err := clickedOf(ctx, s, id)
+	if err != nil {
+		return Report{}, err
+	}
 	results, err := m.resultsOf(ctx, s, id, p)
 	if err != nil {
 		return Report{}, err
@@ -268,7 +291,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		report.Delivered, report.Bounced, report.Complained = delivery[0].Delivered, delivery[0].Bounced, delivery[0].Complained
 		report.Captured = delivery[0].Captured
 	}
-	if err := stepFiguresOf(ctx, s, id, sent, tracked, stepAmounts, &report); err != nil {
+	if err := stepFiguresOf(ctx, s, id, sent, tracked, stepAmounts, messageSamples{clicked: clicked, spreads: earned.Spreads}, &report); err != nil {
 		return Report{}, err
 	}
 	taken, err := pathsTaken(ctx, s, id)
@@ -276,6 +299,9 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		return Report{}, err
 	}
 	if report.Paths, err = pathFiguresOf(ctx, s, id, taken); err != nil {
+		return Report{}, err
+	}
+	if report.Splits, err = m.splitsOf(ctx, s, a, in.Version, report.VersionSteps); err != nil {
 		return Report{}, err
 	}
 	period, err := m.periodOf(ctx, s, p)
@@ -697,7 +723,7 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 // messages the Step sent in that version (tracked). A Step's figure by its id is
 // that of every version that had it together.
 func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped,
-	tracked trackedSends, amounts orders.Amounts[automationstep.VersionStep], report *Report,
+	tracked trackedSends, amounts orders.Amounts[automationstep.VersionStep], samples messageSamples, report *Report,
 ) error {
 	versionIDs := lo.Uniq(lo.Map(lo.Keys(sent), func(k automationstep.VersionStep, _ int) int64 { return k.VersionID }))
 	versions, err := s.AutomationVersion().Query().
@@ -723,7 +749,9 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 		for _, k := range keys {
 			figures := sent[k].figures(k.StepID)
 			figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, k)...), k)
-			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{Version: v.Version, StepFigures: figures})
+			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{
+				Version: v.Version, StepFigures: figures, Clicked: samples.clicked[k], Spread: samples.spreads[k],
+			})
 		}
 	}
 	var order []automationstep.ID

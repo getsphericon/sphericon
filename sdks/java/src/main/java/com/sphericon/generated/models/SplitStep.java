@@ -60,12 +60,21 @@ public class SplitStep implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the conversionWindowDays property value. How long after an Enrollment passes the Split its goal still counts for the Split&apos;s path, indays (ADR 0192)
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getConversionWindowDays() {
+        return this.backingStore.get("conversionWindowDays");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        deserializerMap.put("conversionWindowDays", (n) -> { this.setConversionWindowDays(n.getIntegerValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
         deserializerMap.put("paths", (n) -> { this.setPaths(n.getCollectionOfObjectValues(SplitPath::createFromDiscriminatorValue)); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(SplitStepType::forValue)); });
@@ -80,7 +89,7 @@ public class SplitStep implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("id");
     }
     /**
-     * Gets the paths property value. The paths, in order
+     * Gets the paths property value. The paths, in order. The first is the control every other path is compared with.
      * @return a {@link java.util.List<SplitPath>}
      */
     @jakarta.annotation.Nullable
@@ -101,6 +110,7 @@ public class SplitStep implements AdditionalDataHolder, BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeIntegerValue("conversionWindowDays", this.getConversionWindowDays());
         writer.writeUUIDValue("id", this.getId());
         writer.writeCollectionOfObjectValues("paths", this.getPaths());
         writer.writeEnumValue("type", this.getType());
@@ -122,6 +132,13 @@ public class SplitStep implements AdditionalDataHolder, BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
+     * Sets the conversionWindowDays property value. How long after an Enrollment passes the Split its goal still counts for the Split&apos;s path, indays (ADR 0192)
+     * @param value Value to set for the conversionWindowDays property.
+     */
+    public void setConversionWindowDays(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("conversionWindowDays", value);
+    }
+    /**
      * Sets the id property value. The Step&apos;s id
      * @param value Value to set for the id property.
      */
@@ -129,7 +146,7 @@ public class SplitStep implements AdditionalDataHolder, BackedModel, Parsable {
         this.backingStore.set("id", value);
     }
     /**
-     * Sets the paths property value. The paths, in order
+     * Sets the paths property value. The paths, in order. The first is the control every other path is compared with.
      * @param value Value to set for the paths property.
      */
     public void setPaths(@jakarta.annotation.Nullable final java.util.List<SplitPath> value) {

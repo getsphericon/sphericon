@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .automation_path_figures import AutomationPathFigures
     from .automation_results import AutomationResults
     from .automation_set_field_figures import AutomationSetFieldFigures
+    from .automation_split_figures import AutomationSplitFigures
     from .automation_step_figures import AutomationStepFigures
     from .automation_unsubscribed import AutomationUnsubscribed
     from .automation_version_step_figures import AutomationVersionStepFigures
@@ -60,6 +61,8 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
     revenue_per_recipient: Optional[RevenuePerRecipient] = None
     # Each Set field step by its Step id, summed over every version that had it: the Enrollments itwrote for and those it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step anyEnrollment left in the period.
     set_field_steps: Optional[list[AutomationSetFieldFigures]] = None
+    # Each Split of the version read (the `version` query, the live one by default): its paths'figures over that version's enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split
+    splits: Optional[list[AutomationSplitFigures]] = None
     # The send Steps' messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation's messages was sent from or an active enrollment's send waits at now
     steps: Optional[list[AutomationStepFigures]] = None
     # The unsubscribes recorded through the automation on each Channel, over its whole history: its`<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact'sEvents, so their unsubscribes no longer count here
@@ -90,6 +93,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         from .automation_path_figures import AutomationPathFigures
         from .automation_results import AutomationResults
         from .automation_set_field_figures import AutomationSetFieldFigures
+        from .automation_split_figures import AutomationSplitFigures
         from .automation_step_figures import AutomationStepFigures
         from .automation_unsubscribed import AutomationUnsubscribed
         from .automation_version_step_figures import AutomationVersionStepFigures
@@ -104,6 +108,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         from .automation_path_figures import AutomationPathFigures
         from .automation_results import AutomationResults
         from .automation_set_field_figures import AutomationSetFieldFigures
+        from .automation_split_figures import AutomationSplitFigures
         from .automation_step_figures import AutomationStepFigures
         from .automation_unsubscribed import AutomationUnsubscribed
         from .automation_version_step_figures import AutomationVersionStepFigures
@@ -129,6 +134,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
             "revenue": lambda n : setattr(self, 'revenue', n.get_object_value(MessageRevenue)),
             "revenuePerRecipient": lambda n : setattr(self, 'revenue_per_recipient', n.get_object_value(RevenuePerRecipient)),
             "setFieldSteps": lambda n : setattr(self, 'set_field_steps', n.get_collection_of_object_values(AutomationSetFieldFigures)),
+            "splits": lambda n : setattr(self, 'splits', n.get_collection_of_object_values(AutomationSplitFigures)),
             "steps": lambda n : setattr(self, 'steps', n.get_collection_of_object_values(AutomationStepFigures)),
             "unsubscribed": lambda n : setattr(self, 'unsubscribed', n.get_object_value(AutomationUnsubscribed)),
             "versionSteps": lambda n : setattr(self, 'version_steps', n.get_collection_of_object_values(AutomationVersionStepFigures)),
@@ -159,6 +165,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("revenue", self.revenue)
         writer.write_object_value("revenuePerRecipient", self.revenue_per_recipient)
         writer.write_collection_of_object_values("setFieldSteps", self.set_field_steps)
+        writer.write_collection_of_object_values("splits", self.splits)
         writer.write_collection_of_object_values("steps", self.steps)
         writer.write_object_value("unsubscribed", self.unsubscribed)
         writer.write_collection_of_object_values("versionSteps", self.version_steps)
