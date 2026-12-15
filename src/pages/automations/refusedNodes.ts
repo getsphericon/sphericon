@@ -1,9 +1,9 @@
-import { isPlainObject } from 'es-toolkit'
+import { isPlainObject, mapKeys } from 'es-toolkit'
 import { toPath } from 'es-toolkit/compat'
 
 import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
-import { draftNameOf, isStepType } from './definition.ts'
-import type { NodeKind } from './definition.ts'
+import { draftNameOf, draftRowNameOf, isStepType } from './definition.ts'
+import type { Flow, NodeKind } from './definition.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 
 // A refused Save places each error the server lists by field (the problem's `errors`) on the node
@@ -82,6 +82,23 @@ export function refusedNodes(error: unknown, sent: unknown): Map<string, NodeRef
     placed.set(place.node, refusal)
   }
   return placed.size === 0 ? null : placed
+}
+
+// atDraftRows is the refused nodes with their messages about an exit or awaited event at its row in
+// the panel: the server counts the rows of the body, which the flow's blank ones are no part of.
+export function atDraftRows(
+  nodes: ReadonlyMap<string, NodeRefusal>,
+  flow: Flow,
+): Map<string, NodeRefusal> {
+  return new Map(
+    [...nodes].map(([node, refusal]) => [
+      node,
+      {
+        ...refusal,
+        fields: mapKeys(refusal.fields, (_, name) => draftRowNameOf(flow, node, name)),
+      },
+    ]),
+  )
 }
 
 // The message a node's refusal says of the node on the canvas: its own, else the first of its

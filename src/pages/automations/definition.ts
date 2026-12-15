@@ -646,6 +646,25 @@ function endingRead(
   return draft === null || draft.action.trim() === '' ? [] : [matcherOf(draft.action, draft.filter)]
 }
 
+// draftRowOf is the place among the drafts of the exit or awaited event a Save sent at the place
+// given: the two differ below a blank row, which is not sent (endingRead).
+function draftRowOf(drafts: EndingDraft[], sentAt: number): number {
+  const rows = [...drafts.entries()].filter(([, draft]) => endingRead(draft).length > 0)
+  return rows[sentAt]?.[0] ?? sentAt
+}
+
+// draftRowNameOf is the name of a field of the node's panel with the place of the exit or awaited
+// event in it (`exitEvents[0].action`, `matchers[0].filter`) as the panel counts the rows, given as
+// the body sent for the flow counts them; any other name is as it is.
+export function draftRowNameOf(flow: Flow, node: string, name: string): string {
+  const step = allSteps(flow.path).find(({ id }) => id === node)
+  const drafts = step?.kind === 'wait_for_event' ? step.draft.matchers : flow.trigger.exits
+  return name.replace(
+    /^(exitEvents|matchers)\[(\d+)\]/,
+    (_, list: string, at: string) => `${list}[${draftRowOf(drafts, Number(at))}]`,
+  )
+}
+
 // triggerOf reads the Trigger off its draft. An Event Trigger is its matcher (matcherOf), its
 // Entry policy, its cooldown, a blank one being the server's default, and its Enrollment key as
 // typed (the server trims it, and a blank one is none). A date Trigger is its date alone

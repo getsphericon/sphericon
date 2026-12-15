@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 )
 
 // A Wait for event (ADR 0124) holds an Enrollment until an Event it awaits arrives or its timeout
@@ -56,13 +57,13 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 			return &stepRefusalError{step: st.ID, bound: bound, boundAt: validation.Nested(fieldname.Awaits, bound.Field())}
 		}
 		var seen []eventmatcher.Matcher
-		for _, matcher := range a.Matchers {
-			if _, problem := matcherProblem(matcher); problem != "" {
-				return refuse(st, "an awaited event: "+problem)
+		for i, matcher := range a.Matchers {
+			if field, problem := matcherProblem(matcher); problem != "" {
+				return refuseAt(st, matcherField(i, field), "an awaited event: "+problem)
 			}
 			matcher = normalizeMatcher(matcher)
 			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return sameMatcher(o, matcher) }) {
-				return refuse(st, fmt.Sprintf("it awaits %q with the same filter twice", matcher.Action))
+				return refuseAt(st, matcherField(i, fieldname.Action), fmt.Sprintf("it awaits %q with the same filter twice", matcher.Action))
 			}
 			seen = append(seen, matcher)
 		}
@@ -73,15 +74,23 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 	return nil
 }
 
+// matcherField is the field of a Wait for event the key of its i-th matcher is,
+// `awaits.matchers[1].action`.
+func matcherField(i int, key string) string {
+	return validation.Nested(validation.Nested(fieldname.Awaits, fieldpath.Index(fieldname.Matchers, i)), key)
+}
+
 // checkWaits checks what each Wait for event of the tree awaits against the Workspace: a matcher's
 // filter names only the Tags, Custom fields, Broadcasts and Automations it has (checkNamed), and
 // its Condition is checked as a Branch path's is, bounded as a Rule's (condition.Module
-// .CheckWaitForEvent). A refusal names the Step; one of a Broadcast or Automation the Workspace
+// .CheckWaitForEvent). A refusal names the matcher's filter or the Condition; one of a Broadcast or Automation the Workspace
 // does not have is ErrUnknownSender (ADR 0153).
 func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	for st, w := range automationstep.WaitsForEvents(steps) {
-		for _, matcher := range w.Matchers() {
-			refusal := func(why string) error { return refuse(st, "an awaited event: "+why) }
+		for i, matcher := range w.Matchers() {
+			refusal := func(why string) error {
+				return refuseAt(st, matcherField(i, fieldname.Filter), "an awaited event: "+why)
+			}
 			at := fmt.Sprintf("step %s (%s): an awaited event: ", st.ID, st.Kind())
 			if err := m.checkNamed(ctx, s, matcher, at, refusal); err != nil {
 				return err
@@ -92,7 +101,9 @@ func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automation
 			continue
 		}
 		check := func() error { return m.conditions.CheckWaitForEvent(ctx, s, *cond) }
-		refusal := func(why string) error { return refuse(st, why) }
+		refusal := func(why string) error {
+			return refuseAt(st, validation.Nested(fieldname.Awaits, fieldname.Condition), why)
+		}
 		if err := m.checkCondition(ctx, s, st, cond.Group, check, refusal, "", "the condition: "); err != nil {
 			return err
 		}
@@ -161,7 +172,7 @@ func checkStepNamesHeld(ctx context.Context, s *ent.Scoped, automationID int64, 
 	return nil
 }
 
-// checkAwaitedEndings refuses, naming the Step, a Wait for event that awaits an action an exit or
+// checkAwaitedEndings refuses, naming its matcher, a Wait for event that awaits an action an exit or
 // the goal of the definition matches with no filter (ADR 0124 as amended by ADR 0133): every such
 // Event ends the Enrollment first, so `arrived` could never be taken. One with a filter is allowed,
 // since an Event its filter misses still arrives.
@@ -177,9 +188,9 @@ func checkAwaitedEndings(def definition) error {
 		}
 	}
 	for st, w := range automationstep.WaitsForEvents(def.steps) {
-		for _, action := range w.Actions() {
-			if unfiltered[action] {
-				return refuse(st, fmt.Sprintf("it awaits %q, which an exit or the goal ends the enrollment on with no filter, so it would never arrive", action))
+		for i, matcher := range w.Matchers() {
+			if unfiltered[matcher.Action] {
+				return refuseAt(st, matcherField(i, fieldname.Action), fmt.Sprintf("it awaits %q, which an exit or the goal ends the enrollment on with no filter, so it would never arrive", matcher.Action))
 			}
 		}
 	}

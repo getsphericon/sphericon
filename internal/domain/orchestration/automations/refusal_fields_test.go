@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -136,6 +137,22 @@ func TestAStepRefusalOfAnotherRuleNamesItsField(t *testing.T) {
 			automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100("refund"))),
 			"steps.steps[1].paths[0].condition",
 		},
+		"an awaited event that is infrastructure": {
+			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.EmailSent})),
+			"steps.steps[0].awaits.matchers[1].action",
+		},
+		"an awaited event that repeats another": {
+			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: "paid"})),
+			"steps.steps[0].awaits.matchers[1].action",
+		},
+		"an awaited event's filter of a tag the workspace lacks": {
+			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: propertyEq(t, "tag", "no-such-tag")})),
+			"steps.steps[0].awaits.matchers[1].filter",
+		},
+		"a wait for event whose condition is unreadable": {
+			automationstep.Root(waitNamed(t, purchaseID, "purchase", []string{`{"kind":"bogus"}`})),
+			"steps.steps[0].awaits.condition",
+		},
 		"an integration the workspace lacks": {
 			automationstep.Root(automationstep.New(emailVia(&missing))),
 			"steps.steps[0].integrationId",
@@ -168,6 +185,7 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 		"an exit that is blank":                {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, {Action: " "}}}, "exitEvents[1].action"},
 		"an exit that is blank after a repeat": {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, paid, {Action: " "}}}, "exitEvents[2].action"},
 		"an exit filter of a tag":              {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactTagged, Filter: unknownTag}}}, "exitEvents[0].filter"},
+		"an awaited event an exit ends on":     {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: "refunded"}}, Steps: new(automationstep.Root(awaiting(paid, eventmatcher.Matcher{Action: "refunded"})))}, "steps.steps[0].awaits.matchers[1].action"},
 		"a goal that is infrastructure":        {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelivered}}, "goalEvent.action"},
 		"a goal filter of a tag":               {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: unknownTag}}, "goalEvent.filter"},
 		"a cooldown out of its bounds":         {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, Entry: automations.Entry{Policy: "again", CooldownHours: new(0)}}, "trigger.cooldownHours"},
@@ -183,4 +201,12 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 			assert.Contains(t, fields, c.field)
 		})
 	}
+}
+
+// awaiting is a Wait for event of the matchers.
+func awaiting(matchers ...eventmatcher.Matcher) automationstep.Step {
+	return automationstep.New(automationstep.WaitForEvent{
+		Name: "purchase", TimeoutSeconds: int(waitTimeout / time.Second), Awaits: automationstep.AwaitedEvent{Matchers: matchers},
+		Arrived: automationstep.Root(), TimedOut: automationstep.Root(),
+	})
 }
