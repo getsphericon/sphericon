@@ -9,18 +9,30 @@ import {
   siteContactsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
+  handleSiteContactConsentsGet,
   handleSiteContactsCreate,
   handleSiteContactsGet,
   handleSiteContactsList,
   handleSiteContactsUpdate,
   handleSiteTagsList,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteContactFieldsAsIs, SiteContactResource } from '../../generated/site/types.gen.ts'
+import type {
+  DestinationConfirmation,
+  SiteContactFieldsAsIs,
+  SiteContactResource,
+} from '../../generated/site/types.gen.ts'
 import { zSiteContactFieldsAsIs, zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, TIMESTAMPS, testId, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
+import {
+  channelConsent,
+  contactConsent,
+  page,
+  TIMESTAMPS,
+  testId,
+  NO_CONTACT_FIELDS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -371,4 +383,57 @@ test('editing shows no form while the contact loads, then the loaded values', as
   gate.resolve(undefined)
 
   await expect.element(screen.getByLabelText('Email')).toHaveValue('ada@example.com')
+})
+
+const TEXTER_PHONE = '+14155550810'
+const CONFIRMATION: DestinationConfirmation = {
+  provenance: 'imported',
+  wording: 'Text me offers',
+  source: 'checkout form',
+  brand: 'Acme',
+  confirmedAt: TIMESTAMPS.createdAt,
+}
+
+// ADR 0274: consent to texts is for a number, so replacing a confirmed one says so before Save.
+test.each([
+  {
+    name: 'a confirmed number is replaced',
+    confirmation: CONFIRMATION,
+    typed: '+14155550811',
+    shown: '+1 (415) 555-0811',
+    warns: true,
+  },
+  {
+    name: 'a confirmed number is typed back',
+    confirmation: CONFIRMATION,
+    typed: TEXTER_PHONE,
+    shown: '+1 (415) 555-0810',
+    warns: false,
+  },
+  {
+    name: 'a number without a Confirmation is replaced',
+    confirmation: null,
+    typed: '+14155550811',
+    shown: '+1 (415) 555-0811',
+    warns: false,
+  },
+])('the phone field warns when $name: $warns', async ({ confirmation, typed, shown, warns }) => {
+  worker.use(
+    handleSiteContactsGet({ body: { ...LOADED_CONTACT, phone: TEXTER_PHONE } }),
+    handleSiteContactConsentsGet({
+      body: contactConsent([
+        channelConsent({ channel: 'sms', destination: TEXTER_PHONE, confirmation }),
+      ]),
+    }),
+  )
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByLabelText('Phone')).toHaveValue('+1 (415) 555-0810')
+
+  await screen.getByLabelText('Phone').fill(typed)
+
+  // Hidden is the other half of the check; a wait on it would pass before the warning could appear.
+  await expect.element(screen.getByLabelText('Phone')).toHaveValue(shown)
+  await expect
+    .poll(() => screen.getByText(/new number does not inherit it/).query() !== null)
+    .toBe(warns)
 })

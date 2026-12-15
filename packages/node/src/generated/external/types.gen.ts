@@ -3955,7 +3955,8 @@ export const ContactBatchWarning = {
   DISPOSABLE_EMAIL: 'disposable_email',
   ROLE_EMAIL: 'role_email',
   CONSENT_TIME_IN_FUTURE: 'consent_time_in_future',
-  KEYS_NAME_TWO_CONTACTS: 'keys_name_two_contacts'
+  KEYS_NAME_TWO_CONTACTS: 'keys_name_two_contacts',
+  PHONE_CONSENT_NOT_CARRIED: 'phone_consent_not_carried'
 } as const;
 
 /**

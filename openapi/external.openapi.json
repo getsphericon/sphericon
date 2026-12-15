@@ -21133,7 +21133,8 @@
           "disposable_email",
           "role_email",
           "consent_time_in_future",
-          "keys_name_two_contacts"
+          "keys_name_two_contacts",
+          "phone_consent_not_carried"
         ],
         "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as info"
       },

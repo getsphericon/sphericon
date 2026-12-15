@@ -6972,6 +6972,8 @@ func (s ContactBatchWarning) Validate() error {
 		return nil
 	case "keys_name_two_contacts":
 		return nil
+	case "phone_consent_not_carried":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

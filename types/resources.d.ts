@@ -2409,7 +2409,8 @@ export default interface Resources {
       "title": "Reset your password"
     },
     "form": {
-      "createTitle": "New contact"
+      "createTitle": "New contact",
+      "phoneConsentNotCarried": "This number has consent to texts, and a new number does not inherit it: texts to this contact stop until the new number is confirmed"
     },
     "holdReasons": {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",

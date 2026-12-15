@@ -1,6 +1,6 @@
 import { Button, Group, Modal, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
@@ -16,6 +16,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  siteContactConsentsGetOptions,
   siteContactsCreateMutation,
   siteContactsGetOptions,
   siteContactsUpdateMutation,
@@ -27,6 +28,7 @@ import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { channelConsent } from './channelConsent.ts'
 import { ContactFields } from './ContactFields.tsx'
 import { blankContact } from './contactSchema.ts'
 import type { ContactValues } from './contactSchema.ts'
@@ -69,7 +71,7 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
-        <ContactFields form={form} profile={false} />
+        <ContactFields form={form} profile={false} phoneNote={false} />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
             {t(($) => $.actions.cancel)}
@@ -126,6 +128,18 @@ function ContactEdit() {
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const kind = useResourceKind('contact')
+  // Consent to texts is for a number (ADR 0274): replacing one that has a Confirmation says so before
+  // Save. Clearing it, or typing a number into an empty field, loses nothing the server warns of.
+  const phone = useSelector(form.store, (state) => state.values.phone)
+  const consent = useQuery({
+    ...siteContactConsentsGetOptions({ path: { workspaceId, contactId } }),
+    enabled: contact.phone !== '',
+  })
+  const phoneNote =
+    contact.phone !== '' &&
+    phone !== '' &&
+    phone !== contact.phone &&
+    channelConsent(consent.data, 'sms')?.confirmation !== null
 
   return (
     <Stack>
@@ -140,7 +154,7 @@ function ContactEdit() {
       </PageHeader>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <ContactFields form={form} profile />
+          <ContactFields form={form} profile phoneNote={phoneNote} />
           <Group justify="flex-end">
             <ButtonLink variant="default" to={contactsRoute.to} params={{ workspaceId }}>
               {t(($) => $.actions.cancel)}

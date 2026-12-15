@@ -1142,3 +1142,27 @@
   workspace_id: 1310000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Stark: the SMS Confirmations of the numbers a write replaces (ADR 0274; phone_consent_warning_test.go, the batch upsert
+# and Identify tests of the same ADR): the one of vouch-1's phone, and the one of a number a write brings that has its own.
+- id: 2785101 # fixture: ConfirmationVouched1Phone
+  channel: sms
+  destination: '+14155572801'
+  provenance: imported
+  wording: Yes, text me offers from Stark. Reply STOP to opt out.
+  source: checkout form
+  brand: Stark
+  contact_id: 2785011
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785102 # fixture: ConfirmationVouchedOwnNumber
+  channel: sms
+  destination: '+14155572904'
+  provenance: imported
+  wording: Yes, text me offers from Stark. Reply STOP to opt out.
+  source: checkout form
+  brand: Stark
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -47,7 +47,8 @@ type Input struct {
 	Message    segmentspec.Message
 }
 
-// Result is the outcome of a message and, for an ignored one, its reason.
+// Result is the outcome of a message and its reason: why an ignored one was, or what a stored one
+// warns of (an Identify that replaced a confirmed phone, ADR 0274).
 type Result struct {
 	Outcome Outcome
 	Reason  string

@@ -124,3 +124,25 @@ func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
 	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaLink)},
 		lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
 }
+
+// ADR 0274: a batch upsert item that replaces a confirmed phone is written and warns that the new
+// number has no consent; the same item with `smsConsent` for the new number does not.
+func TestExternalUpsertWarnsWhenItReplacesAConfirmedPhoneAndNotWhenItSendsItsConsent(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := relocationClient(t, env)
+	out, err := c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
+		{SubjectId: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572951")},
+		{
+			SubjectId: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572952"),
+			SmsConsent: externalapi.NewOptImportedConsentEvidence(externalapi.ImportedConsentEvidence{Wording: "I agree", Source: "form", Brand: "Stark"}),
+		},
+	}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+
+	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningPhoneConsentNotCarried}, out.Results[0].Warnings)
+	assert.Empty(t, out.Results[1].Warnings, "consent sent with the new number is the new number's own")
+	stored, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactVouched1ID)
+	require.NoError(t, err)
+	assert.Equal(t, "+14155572952", lo.FromPtr(stored.Phone), "the item is written")
+}

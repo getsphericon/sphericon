@@ -34,6 +34,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
@@ -211,6 +212,9 @@ type Result struct {
 	// leftOut says which of the write's email and phone it left out because another Contact holds
 	// it (ADR 0265): the row's consent for it is not recorded, since the Contact does not hold it.
 	leftOut keysLeftOut
+	// replacedPhone is the phone the write replaced with another one, "" when it replaced none
+	// (a filled, cleared or kept phone replaces nothing): the one warnPhoneConsent looks at.
+	replacedPhone string
 }
 
 // keysLeftOut says which alias keys of a vouched write were left out as another Contact's.
@@ -363,7 +367,7 @@ func (m *Module) Upsert(ctx context.Context, s *ent.Scoped, src contact.Source, 
 	var res Result
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
-		res, err = m.upsertIn(ctx, ts, src, in, recordChanges)
+		res, err = m.UpsertIn(ctx, ts, src, in)
 		return err
 	})
 	if err != nil {
@@ -424,9 +428,40 @@ func fillMissing(have, given *string, set func(*string) *ent.ContactScopedUpdate
 // UpsertIn is Upsert inside a transaction the caller already owns (s is bound to a transaction
 // the module's bus opened), for flows that bind more rows to the Contact atomically — the
 // tracker's Identify. It publishes contact.created when it creates, and contact.field_changed for
-// each Custom field whose value it changes, in that transaction.
+// each Custom field whose value it changes, in that transaction. The write carries no consent, so
+// a replaced phone that had a Confirmation is warned of at once (WarningPhoneConsentNotCarried).
 func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput) (Result, error) {
-	return m.upsertIn(ctx, s, src, in, recordChanges)
+	res, err := m.upsertIn(ctx, s, src, in, recordChanges)
+	if err != nil {
+		return Result{}, err
+	}
+	if err := m.warnPhoneConsent(ctx, s, &res); err != nil {
+		return Result{}, err
+	}
+	return res, nil
+}
+
+// warnPhoneConsent adds WarningPhoneConsentNotCarried to res when the write replaced a phone that had
+// a Confirmation and the new phone has none now (ADR 0274). It reads the Confirmations once the
+// write's own consent is recorded, so consent sent with the new number counts. A Confirmation is
+// for a number, so none is carried; the old number keeps its own.
+func (m *Module) warnPhoneConsent(ctx context.Context, s *ent.Scoped, res *Result) error {
+	if res.replacedPhone == "" {
+		return nil
+	}
+	standing := func(number string) (bool, error) {
+		return s.Confirmation().Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(number)).Exist(ctx)
+	}
+	had, err := standing(res.replacedPhone)
+	if err != nil || !had {
+		return err
+	}
+	has, err := standing(*res.Contact.Phone)
+	if err != nil || has {
+		return err
+	}
+	res.Warnings = append(res.Warnings, WarningPhoneConsentNotCarried)
+	return nil
 }
 
 // importIn is UpsertIn for one row of an import (ADR 0022), inside the row's transaction of the
@@ -514,6 +549,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 			return Result{}, err
 		}
 		res := Result{Contact: c, Phone: in.Phone, leftOut: left}
+		if existing.Phone != nil && c.Phone != nil && *existing.Phone != *c.Phone {
+			res.replacedPhone = *existing.Phone
+		}
 		if left.email || left.phone {
 			res.Warnings = []Warning{WarningKeysNameTwoContacts}
 		}

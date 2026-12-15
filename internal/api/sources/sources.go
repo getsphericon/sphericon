@@ -108,6 +108,8 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 		settled.Outcome, settled.Reason = outcomeIgnored, result.Reason
 	case observation.Items[0].Duplicate:
 		settled.Outcome = outcomeDuplicate
+	default:
+		settled.Reason = result.Reason
 	}
 	for _, row := range rows {
 		if finishErr := attempt.FinishAttempt(ctx, s, row, settled); finishErr != nil {

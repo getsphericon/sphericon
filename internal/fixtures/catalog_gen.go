@@ -5111,6 +5111,14 @@ const (
 	ConfirmationVantageImportedDestination = "automation@vantage.test"
 	// ConfirmationVantageImportedID is from fixtures/confirmations.
 	ConfirmationVantageImportedID = 22328
+	// ConfirmationVouched1PhoneDestination is from fixtures/confirmations.
+	ConfirmationVouched1PhoneDestination = "+14155572801"
+	// ConfirmationVouched1PhoneID is from fixtures/confirmations.
+	ConfirmationVouched1PhoneID = 2785101
+	// ConfirmationVouchedOwnNumberDestination is from fixtures/confirmations.
+	ConfirmationVouchedOwnNumberDestination = "+14155572904"
+	// ConfirmationVouchedOwnNumberID is from fixtures/confirmations.
+	ConfirmationVouchedOwnNumberID = 2785102
 	// ConfirmingCollectKey is from fixtures/workspaces.
 	ConfirmingCollectKey = "omck_test_confirming_collect_key"
 	// ConfirmingID is from fixtures/workspaces.

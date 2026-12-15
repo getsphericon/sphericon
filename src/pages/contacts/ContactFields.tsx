@@ -19,12 +19,13 @@ import { TagSuggestions } from './TagSuggestions.tsx'
 // (ADR 0002). A text it has none of is '', an unchosen zone, country or birthday null (ADR 0203).
 // The subject id and the custom fields come from the tracker and the API, so they are not edited
 // here. The profile (zone, country, city, locale, birthday, photo) usually comes from the tracker
-// too: the create modal leaves it out (`profile={false}`), and the edit page shows it.
+// too: the create modal leaves it out (`profile={false}`), and the edit page shows it. The edit
+// page sets `phoneNote` when saving would replace a number that has a Confirmation (ADR 0274).
 export const ContactFields = withForm({
   defaultValues: blankContact,
   validators: { onDynamic: zSiteUpdateContactInput, onSubmitAsync: submitRefusals },
-  props: { profile: true },
-  render: function Render({ form, profile }) {
+  props: { profile: true, phoneNote: false },
+  render: function Render({ form, profile, phoneNote }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     const timeZone = useSelector(form.store, (state) => state.values.timeZone)
@@ -44,6 +45,7 @@ export const ContactFields = withForm({
           {(field) => (
             <field.PhoneField
               label={t(($) => $.table.phone)}
+              {...(phoneNote ? { description: t(($) => $.form.phoneConsentNotCarried) } : {})}
               {...(country ? { defaultCountry: country.toLowerCase() } : {})}
             />
           )}

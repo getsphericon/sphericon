@@ -3,8 +3,10 @@ package sources_test
 import (
 	"encoding/json"
 	"maps"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -116,4 +118,30 @@ func TestAnIdentifyWithTheNewEmailInContextTraitsReplacesTheAddress(t *testing.T
 	moved := optedOutSources(t, env, "context.moved@stark.test")
 	assert.Equal(t, "context.moved@stark.test", c.Email.String())
 	assert.ElementsMatch(t, []string{"broadcasts", "everything"}, moved)
+}
+
+// ADR 0274: consent to texts is for a number. An Identify through a server-only Event source that
+// replaces a confirmed phone is stored and says in Live Events that the new number has no consent; one
+// that replaces an unconfirmed phone says nothing.
+func TestAnIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *testing.T) {
+	for name, tc := range map[string]struct {
+		subject string
+		warned  bool
+	}{
+		// vouch-1's phone has a Confirmation (ConfirmationVouched1Phone), vouch-2's has none.
+		"a confirmed phone":  {subject: "vouch-1", warned: true},
+		"an unconfirmed one": {subject: "vouch-2", warned: false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t, mailAt(t, "stark.test"))
+			deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, tc.subject, map[string]any{"traits": map[string]any{"phone": "+14155559997"}})})
+
+			stored := starkContact(t, env, tc.subject)
+			assert.Equal(t, "+14155559997", lo.FromPtr(stored.Phone), "the message is stored")
+			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, "accepted", attempt.Outcome)
+			assert.Equal(t, tc.warned, strings.Contains(attempt.Reason, "consent to texts"), attempt.Reason)
+		})
+	}
 }

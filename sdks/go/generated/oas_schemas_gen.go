@@ -14948,10 +14948,11 @@ func (s *ContactBatchStatus) UnmarshalText(data []byte) error {
 type ContactBatchWarning string
 
 const (
-	ContactBatchWarningDisposableEmail     ContactBatchWarning = "disposable_email"
-	ContactBatchWarningRoleEmail           ContactBatchWarning = "role_email"
-	ContactBatchWarningConsentTimeInFuture ContactBatchWarning = "consent_time_in_future"
-	ContactBatchWarningKeysNameTwoContacts ContactBatchWarning = "keys_name_two_contacts"
+	ContactBatchWarningDisposableEmail        ContactBatchWarning = "disposable_email"
+	ContactBatchWarningRoleEmail              ContactBatchWarning = "role_email"
+	ContactBatchWarningConsentTimeInFuture    ContactBatchWarning = "consent_time_in_future"
+	ContactBatchWarningKeysNameTwoContacts    ContactBatchWarning = "keys_name_two_contacts"
+	ContactBatchWarningPhoneConsentNotCarried ContactBatchWarning = "phone_consent_not_carried"
 )
 
 // AllValues returns all ContactBatchWarning values.
@@ -14961,6 +14962,7 @@ func (ContactBatchWarning) AllValues() []ContactBatchWarning {
 		ContactBatchWarningRoleEmail,
 		ContactBatchWarningConsentTimeInFuture,
 		ContactBatchWarningKeysNameTwoContacts,
+		ContactBatchWarningPhoneConsentNotCarried,
 	}
 }
 
@@ -14974,6 +14976,8 @@ func (s ContactBatchWarning) MarshalText() ([]byte, error) {
 	case ContactBatchWarningConsentTimeInFuture:
 		return []byte(s), nil
 	case ContactBatchWarningKeysNameTwoContacts:
+		return []byte(s), nil
+	case ContactBatchWarningPhoneConsentNotCarried:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -14994,6 +14998,9 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactBatchWarningKeysNameTwoContacts:
 		*s = ContactBatchWarningKeysNameTwoContacts
+		return nil
+	case ContactBatchWarningPhoneConsentNotCarried:
+		*s = ContactBatchWarningPhoneConsentNotCarried
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

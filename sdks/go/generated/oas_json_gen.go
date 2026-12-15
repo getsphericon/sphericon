@@ -23762,6 +23762,8 @@ func (s *ContactBatchWarning) Decode(d *jx.Decoder) error {
 		*s = ContactBatchWarningConsentTimeInFuture
 	case ContactBatchWarningKeysNameTwoContacts:
 		*s = ContactBatchWarningKeysNameTwoContacts
+	case ContactBatchWarningPhoneConsentNotCarried:
+		*s = ContactBatchWarningPhoneConsentNotCarried
 	default:
 		*s = ContactBatchWarning(v)
 	}

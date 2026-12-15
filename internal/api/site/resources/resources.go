@@ -916,6 +916,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	// goverter:enum:map WarningConsentTimeInFuture @panic
 	// goverter:enum:map WarningKeysNameTwoContacts @panic
+	// goverter:enum:map WarningPhoneConsentNotCarried @panic
 	ContactImportWarning(source contacts.Warning) siteapi.ContactImportWarning
 	// goverter:useEmptyOnNil:slice
 	ContactImportPreviewToResource(source contactimports.Preview) siteapi.SiteContactImportPreview
