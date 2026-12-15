@@ -2552,6 +2552,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
 		externalapiContactExportOutboundMessage.OpenedAt = nilTimestamp((*source).OpenedAt)
 		externalapiContactExportOutboundMessage.ClickedAt = nilTimestamp((*source).ClickedAt)
+		externalapiContactExportOutboundMessage.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 		externalapiContactExportOutboundMessage.Captured = (*source).Captured
 		externalapiContactExportOutboundMessage.Tracked = (*source).Tracked
 		externalapiContactExportOutboundMessage.TrackingDecidedAt = nilTimestamp((*source).TrackingDecidedAt)

@@ -5903,6 +5903,14 @@ const (
 	ContactLapsedEmail = "contact@lapsed.example.com"
 	// ContactLapsedID is from fixtures/contacts.
 	ContactLapsedID = 900400
+	// ContactLedgerBoEmail is from fixtures/contacts.
+	ContactLedgerBoEmail = "bo@ledger.test"
+	// ContactLedgerBoID is from fixtures/contacts.
+	ContactLedgerBoID = 15561
+	// ContactLedgerDiEmail is from fixtures/contacts.
+	ContactLedgerDiEmail = "di@ledger.test"
+	// ContactLedgerDiID is from fixtures/contacts.
+	ContactLedgerDiID = 15562
 	// ContactLiamEmail is from fixtures/contacts.
 	ContactLiamEmail = "liam.python@codebasics.dev"
 	// ContactLiamID is from fixtures/contacts.
@@ -12961,6 +12969,22 @@ const (
 	OutboundMessageJlWithdrawalWelcomeID = 922010
 	// OutboundMessageJlWithdrawalWelcomeSubject is from fixtures/outbound_messages.
 	OutboundMessageJlWithdrawalWelcomeSubject = "Welcome"
+	// OutboundMessageLedgerAutomationEmailBoDestination is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailBoDestination = "bo@ledger.test"
+	// OutboundMessageLedgerAutomationEmailBoID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailBoID = 15560
+	// OutboundMessageLedgerAutomationEmailDiDestination is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailDiDestination = "di@ledger.test"
+	// OutboundMessageLedgerAutomationEmailDiID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailDiID = 15561
+	// OutboundMessageLedgerAutomationSmsDestination is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationSmsDestination = "+14155515564"
+	// OutboundMessageLedgerAutomationSmsID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationSmsID = 15562
+	// OutboundMessageLedgerAutomationTelegramAgainID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationTelegramAgainID = 15564
+	// OutboundMessageLedgerAutomationTelegramID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationTelegramID = 15563
 	// OutboundMessageLumonBouncedConfirmationDestination is from fixtures/outbound_messages.
 	OutboundMessageLumonBouncedConfirmationDestination = "confirmed@lumon.test"
 	// OutboundMessageLumonBouncedConfirmationID is from fixtures/outbound_messages.

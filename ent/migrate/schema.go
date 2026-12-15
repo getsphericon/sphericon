@@ -3306,6 +3306,7 @@ var (
 		{Name: "undelivered_code", Type: field.TypeString, Nullable: true},
 		{Name: "opened_at", Type: field.TypeTime, Nullable: true},
 		{Name: "clicked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "unsubscribed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "tracked", Type: field.TypeBool, Default: false},
 		{Name: "tracking_decided_at", Type: field.TypeTime, Nullable: true},
@@ -3332,55 +3333,55 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "outbound_messages_broadcasts_broadcast",
-				Columns:    []*schema.Column{OutboundMessagesColumns[37]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[38]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automations_automation",
-				Columns:    []*schema.Column{OutboundMessagesColumns[38]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[39]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automation_versions_automation_version",
-				Columns:    []*schema.Column{OutboundMessagesColumns[39]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[40]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_integrations_integration",
-				Columns:    []*schema.Column{OutboundMessagesColumns[40]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[41]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_broadcast_recipients_broadcast_recipient",
-				Columns:    []*schema.Column{OutboundMessagesColumns[41]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[42]},
 				RefColumns: []*schema.Column{BroadcastRecipientsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_automation_runs_automation_run",
-				Columns:    []*schema.Column{OutboundMessagesColumns[42]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
 				RefColumns: []*schema.Column{AutomationRunsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_contacts_contact",
-				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[44]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_email_templates_template",
-				Columns:    []*schema.Column{OutboundMessagesColumns[44]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[45]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_workspaces_outbound_messages",
-				Columns:    []*schema.Column{OutboundMessagesColumns[45]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[46]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3389,32 +3390,32 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[4]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[4]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_kind_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_integration_id_sent_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[40], OutboundMessagesColumns[21]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[41], OutboundMessagesColumns[21]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_sending_domain_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[9], OutboundMessagesColumns[1]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[9], OutboundMessagesColumns[1]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_provider_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[10]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[10]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_destination_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
 			},
 			{
 				Name:    "outboundmessage_destinations",
@@ -3428,17 +3429,17 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[43]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[44]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_broadcast_id_delivery_state",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[37], OutboundMessagesColumns[11]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[11]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[41]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_recipient_id IS NOT NULL",
 				},
@@ -3446,12 +3447,12 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[41]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id_step_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[42], OutboundMessagesColumns[34]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[43], OutboundMessagesColumns[35]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_run_id IS NOT NULL AND automation_step_id IS NOT NULL",
 				},
@@ -3459,32 +3460,32 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_id_recipient",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[37], OutboundMessagesColumns[41]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[42]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_id_run",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[38], OutboundMessagesColumns[42]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[39], OutboundMessagesColumns[43]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[42]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[43]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[39]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[40]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_template_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[44]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[45]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_sent_at_broadcast",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[21]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[21]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_recipient_id IS NOT NULL",
 				},

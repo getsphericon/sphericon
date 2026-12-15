@@ -149,30 +149,30 @@ type StepFigures struct {
 	RevenuePerRecipient orders.PerRecipient
 }
 
-// Unsubscribed is the <channel>.unsubscribed Events that name an Automation, on each Channel it
-// sends on, over its whole history: they are kept whatever their age (ADR 0019), and an Erasure
-// clears the Automation from an erased Contact's Events.
+// Unsubscribed is the opt-outs by a link in a message an Automation sent, on each Channel it sends
+// on, over its whole history. It is attribution, as a Broadcast's is: the stamp
+// (outbound_messages.unsubscribed_at) is on the anonymous delivery record, so the count survives an
+// Erasure, which anonymises the Events. An opt-out of the Automation by hand names no message and
+// counts nothing.
 type Unsubscribed struct {
 	Email, SMS, Telegram int
 }
 
-// unsubscribedThrough counts the <channel>.unsubscribed Events that name the Automation id, by
-// Channel.
+// unsubscribedThrough counts the Automation's messages stamped as answered by an opt-out, by Channel.
 func unsubscribedThrough(ctx context.Context, s *ent.Scoped, id int64) (Unsubscribed, error) {
 	var rows []struct {
-		Action string `json:"action"`
-		Count  int    `json:"count"`
+		Channel channels.Channel `json:"channel"`
+		Count   int              `json:"count"`
 	}
-	err := s.Event().Query().
-		Where(event.AutomationID(id), event.ActionIn(lo.Values(systemevent.UnsubscribedActions)...)).
-		GroupBy(event.FieldAction).Aggregate(ent.Count()).Scan(ctx, &rows)
+	err := s.OutboundMessage().Query().
+		Where(outboundmessage.AutomationID(id), outboundmessage.UnsubscribedAtNotNil()).
+		GroupBy(outboundmessage.FieldChannel).Aggregate(ent.Count()).Scan(ctx, &rows)
 	if err != nil {
 		return Unsubscribed{}, err
 	}
 	var out Unsubscribed
-	channelOf := lo.Invert(systemevent.UnsubscribedActions)
 	for _, row := range rows {
-		switch channelOf[row.Action] {
+		switch row.Channel {
 		case channels.Email:
 			out.Email = row.Count
 		case channels.SMS:

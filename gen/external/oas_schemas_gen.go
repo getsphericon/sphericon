@@ -13312,6 +13312,8 @@ type ContactExportOutboundMessage struct {
 	OpenedAt NilTimestamp `json:"openedAt"`
 	// When the contact first clicked a link of the message (a person, not a mail client).
 	ClickedAt NilTimestamp `json:"clickedAt"`
+	// When the contact first opted out by a link in the message, null when they did not.
+	UnsubscribedAt NilTimestamp `json:"unsubscribedAt"`
 	// True when the message went through a Test inbox: captured, not delivered.
 	Captured bool `json:"captured"`
 	// Whether the message went out tracked: with an open pixel and its links rewritten, or its links made
@@ -13434,6 +13436,11 @@ func (s *ContactExportOutboundMessage) GetOpenedAt() NilTimestamp {
 // GetClickedAt returns the value of ClickedAt.
 func (s *ContactExportOutboundMessage) GetClickedAt() NilTimestamp {
 	return s.ClickedAt
+}
+
+// GetUnsubscribedAt returns the value of UnsubscribedAt.
+func (s *ContactExportOutboundMessage) GetUnsubscribedAt() NilTimestamp {
+	return s.UnsubscribedAt
 }
 
 // GetCaptured returns the value of Captured.
@@ -13579,6 +13586,11 @@ func (s *ContactExportOutboundMessage) SetOpenedAt(val NilTimestamp) {
 // SetClickedAt sets the value of ClickedAt.
 func (s *ContactExportOutboundMessage) SetClickedAt(val NilTimestamp) {
 	s.ClickedAt = val
+}
+
+// SetUnsubscribedAt sets the value of UnsubscribedAt.
+func (s *ContactExportOutboundMessage) SetUnsubscribedAt(val NilTimestamp) {
+	s.UnsubscribedAt = val
 }
 
 // SetCaptured sets the value of Captured.

@@ -509,6 +509,26 @@ func (_u *OutboundMessageUpdate) ClearClickedAt() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (_u *OutboundMessageUpdate) SetUnsubscribedAt(v time.Time) *OutboundMessageUpdate {
+	_u.mutation.SetUnsubscribedAt(v)
+	return _u
+}
+
+// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetUnsubscribedAt(*v)
+	}
+	return _u
+}
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (_u *OutboundMessageUpdate) ClearUnsubscribedAt() *OutboundMessageUpdate {
+	_u.mutation.ClearUnsubscribedAt()
+	return _u
+}
+
 // SetCaptured sets the "captured" field.
 func (_u *OutboundMessageUpdate) SetCaptured(v bool) *OutboundMessageUpdate {
 	_u.mutation.SetCaptured(v)
@@ -1062,6 +1082,12 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.ClickedAtCleared() {
 		_spec.ClearField(outboundmessage.FieldClickedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.UnsubscribedAt(); ok {
+		_spec.SetField(outboundmessage.FieldUnsubscribedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UnsubscribedAtCleared() {
+		_spec.ClearField(outboundmessage.FieldUnsubscribedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Captured(); ok {
 		_spec.SetField(outboundmessage.FieldCaptured, field.TypeBool, value)
@@ -1823,6 +1849,26 @@ func (_u *OutboundMessageUpdateOne) ClearClickedAt() *OutboundMessageUpdateOne {
 	return _u
 }
 
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (_u *OutboundMessageUpdateOne) SetUnsubscribedAt(v time.Time) *OutboundMessageUpdateOne {
+	_u.mutation.SetUnsubscribedAt(v)
+	return _u
+}
+
+// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetUnsubscribedAt(*v)
+	}
+	return _u
+}
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (_u *OutboundMessageUpdateOne) ClearUnsubscribedAt() *OutboundMessageUpdateOne {
+	_u.mutation.ClearUnsubscribedAt()
+	return _u
+}
+
 // SetCaptured sets the "captured" field.
 func (_u *OutboundMessageUpdateOne) SetCaptured(v bool) *OutboundMessageUpdateOne {
 	_u.mutation.SetCaptured(v)
@@ -2406,6 +2452,12 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.ClickedAtCleared() {
 		_spec.ClearField(outboundmessage.FieldClickedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.UnsubscribedAt(); ok {
+		_spec.SetField(outboundmessage.FieldUnsubscribedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UnsubscribedAtCleared() {
+		_spec.ClearField(outboundmessage.FieldUnsubscribedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Captured(); ok {
 		_spec.SetField(outboundmessage.FieldCaptured, field.TypeBool, value)

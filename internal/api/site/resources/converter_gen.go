@@ -3881,6 +3881,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 		siteapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
 		siteapiContactExportOutboundMessage.OpenedAt = nilTimestamp((*source).OpenedAt)
 		siteapiContactExportOutboundMessage.ClickedAt = nilTimestamp((*source).ClickedAt)
+		siteapiContactExportOutboundMessage.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 		siteapiContactExportOutboundMessage.Captured = (*source).Captured
 		siteapiContactExportOutboundMessage.Tracked = (*source).Tracked
 		siteapiContactExportOutboundMessage.TrackingDecidedAt = nilTimestamp((*source).TrackingDecidedAt)

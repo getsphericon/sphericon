@@ -21352,6 +21352,23 @@ func (m *OutboundMessageMutation) OldClickedAt(ctx context.Context) (v *time.Tim
 	return oldValue.ClickedAt, nil
 }
 
+// OldUnsubscribedAt returns the old "unsubscribed_at" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldUnsubscribedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUnsubscribedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUnsubscribedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUnsubscribedAt: %w", err)
+	}
+	return oldValue.UnsubscribedAt, nil
+}
+
 // OldCaptured returns the old "captured" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -21672,6 +21689,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldOpenedAt(ctx)
 	case outboundmessage.FieldClickedAt:
 		return m.OldClickedAt(ctx)
+	case outboundmessage.FieldUnsubscribedAt:
+		return m.OldUnsubscribedAt(ctx)
 	case outboundmessage.FieldCaptured:
 		return m.OldCaptured(ctx)
 	case outboundmessage.FieldTracked:

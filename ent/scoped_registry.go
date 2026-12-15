@@ -4332,6 +4332,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ClickedAt != nil {
 					b.SetClickedAt(*src.ClickedAt)
 				}
+				if src.UnsubscribedAt != nil {
+					b.SetUnsubscribedAt(*src.UnsubscribedAt)
+				}
 				b.SetCaptured(src.Captured)
 				b.SetTracked(src.Tracked)
 				if src.TrackingDecidedAt != nil {
