@@ -7,6 +7,7 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { useResourceKind } from '../components/resourceKind.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { StatusLine } from '../components/StatusLine.tsx'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee/types.gen.ts'
@@ -18,6 +19,7 @@ import { HoldsCard } from './HoldsCard.tsx'
 import { ExemptionAction, SuspensionActions } from './SuspensionActions.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 import { WorkspaceSendCapCard } from './WorkspaceSendCapCard.tsx'
+import { WorkspaceState } from './WorkspaceState.tsx'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -140,6 +142,13 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
   return (
     <>
       <PageHeader title={workspace.name} kind={kind} />
+      {/* Its state and when it was made, on the line under the header (docs/standards/ui.md,
+          "Page header"). */}
+      <StatusLine status={<WorkspaceState record={workspace} />}>
+        <Text size="sm">
+          {t(($) => $.console.workspaces.createdAt)} {formatDateTime(workspace.createdAt)}
+        </Text>
+      </StatusLine>
       {/* Mount the Audit log when its tab opens to defer its separate request. */}
       <Tabs key={workspace.id} defaultValue="overview" keepMounted={false}>
         <Tabs.List aria-label={workspace.name}>

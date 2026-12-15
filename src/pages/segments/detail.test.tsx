@@ -87,7 +87,7 @@ test('names a matching contact as the contacts list does: the name, with the ema
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
 })
 
-test('says the segment condition in a line under its name', async () => {
+test('says the segment condition on its status line', async () => {
   const condition: SiteSegmentResource['condition'] = and({
     kind: 'tag',
     name: 'newsletter',
@@ -100,7 +100,7 @@ test('says the segment condition in a line under its name', async () => {
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
-  await expect.element(screen.getByText('Condition: Has tag "newsletter"')).toBeVisible()
+  await expect.element(screen.getByText('Condition Has tag "newsletter"')).toBeVisible()
 })
 
 test('says an empty condition matches every contact', async () => {
@@ -108,7 +108,7 @@ test('says an empty condition matches every contact', async () => {
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
-  await expect.element(screen.getByText('Condition: Every contact')).toBeVisible()
+  await expect.element(screen.getByText('Condition Every contact')).toBeVisible()
 })
 
 const PHOTO = 'https://pixel.test/vip.gif'
@@ -238,9 +238,11 @@ test('the segment actions menu archives the segment, and its archived page resto
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
   await expect.poll(() => calls).toEqual([`archive ${testId(1)}`])
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Archived', { exact: true })).toBeVisible()
 
   await screen.getByRole('button', { name: 'Segment actions' }).click()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
   await expect.poll(() => calls).toEqual([`archive ${testId(1)}`, `restore ${testId(1)}`])
   await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
+  await expect.element(screen.getByText('Archived', { exact: true })).not.toBeInTheDocument()
 })

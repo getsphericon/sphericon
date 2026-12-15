@@ -27,6 +27,7 @@ import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { pageKind } from '../components/resourceKind.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
+import { StatusLine } from '../components/StatusLine.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -356,18 +357,19 @@ function ConsoleSignupItem() {
           </ResourceActionsMenu>
         )}
       </PageHeader>
-      {/* Its status leads the line under the header, with its key (docs/standards/ui.md, "Page
-          header"). */}
-      <Group>
-        {deleted ? (
-          <Badge color="gray" variant="outline">
-            {t(($) => $.console.signupItem.deleted)}
-          </Badge>
-        ) : null}
-        <Text size="sm" c="dimmed">
-          {item.key}
-        </Text>
-      </Group>
+      {/* Its status, when it is deleted, leads the line under the header, with its key
+          (docs/standards/ui.md, "Page header"). */}
+      <StatusLine
+        status={
+          deleted ? (
+            <Badge color="gray" variant="outline">
+              {t(($) => $.console.signupItem.deleted)}
+            </Badge>
+          ) : null
+        }
+      >
+        <Text size="sm">{item.key}</Text>
+      </StatusLine>
       {item.discardedAt ? (
         <Alert color="gray" variant="light">
           {t(($) => $.console.signupItem.deletedDescription, {
