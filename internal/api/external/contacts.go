@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
@@ -51,7 +50,8 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 	if err != nil {
 		return nil, err
 	}
-	c, err := h.Contacts.Update(intakemetrics.WithOrigin(ctx, intakemetrics.OriginAPI), auth.TokenScoped(ctx), id, in)
+	in.Origin = contact.SourceAPI
+	c, err := h.Contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
 	}

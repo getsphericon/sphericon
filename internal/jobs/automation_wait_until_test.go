@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"github.com/getsphericon/sphericon/ent/contact"
 	"testing"
 	"time"
 
@@ -131,7 +132,7 @@ func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 
 	held := env.Unscoped.Contact.GetX(ctx, fixtures.ContactJlWaitUntilLiamID)
 	// test writes: the change of the Contact's time zone during the wait is the operation under test: it must not move the due moment.
-	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), held.ID, contacts.UpdateInput{Revision: new(held.Revision), TimeZone: patch.Set("Asia/Tokyo")})
+	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), held.ID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(held.Revision), TimeZone: patch.Set("Asia/Tokyo")})
 	require.NoError(t, err)
 	clock.Set(monday)
 	env.RunQueuedSteps(t, stepper)

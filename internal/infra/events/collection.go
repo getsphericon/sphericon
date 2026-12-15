@@ -52,8 +52,8 @@ func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *ent.Scoped, ev *Collec
 	if err := pub.publish(ctx, ev, ev.DedupID != ""); err != nil {
 		return err
 	}
-	// Counted as stored when published in the transaction, under the door ctx carries (none for
-	// the Instance's own Events): a rollback after it is not subtracted (ADR 0260).
-	intakemetrics.Written(ctx)
+	// Counted as stored once the transaction committed, under the entry ctx carries (none for the
+	// Instance's own Events) (ADR 0260).
+	intakemetrics.WrittenIn(ctx, s)
 	return nil
 }

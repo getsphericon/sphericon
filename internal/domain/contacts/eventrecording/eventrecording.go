@@ -298,21 +298,22 @@ func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64,
 // order of inputs; an outcome without an error is an accepted Event. A batch of fewer or more
 // Events than the contract's EventBatch is refused whole.
 func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) (batch.Result[struct{}], error) {
-	// The external API's door (ADR 0260): each Event is counted as it is read, stored or refused.
-	ctx = intakemetrics.WithDoor(ctx, intakemetrics.APIDoor)
-	intakemetrics.Received(ctx, len(inputs))
-	if err := validation.Items(fieldname.Events, len(inputs), bounds.EventBatchMinItems, bounds.EventBatchMaxItems); err != nil {
-		events.CountRefusal(ctx, len(inputs), err)
-		return batch.Result[struct{}]{}, err
-	}
-	result := batch.Result[struct{}]{Items: make([]batch.Item[struct{}], len(inputs))}
-	for i, in := range inputs {
-		result.Items[i].Err = m.record(ctx, s, []Input{in}, i)
-		if result.Items[i].Err != nil {
-			events.CountRefusal(ctx, 1, result.Items[i].Err)
+	// The external API's entry (ADR 0260): each Event is counted as it is read, stored or refused.
+	var result batch.Result[struct{}]
+	err := events.Intake(ctx, intakemetrics.APIEntry, len(inputs), func(ctx context.Context) error {
+		if err := validation.Items(fieldname.Events, len(inputs), bounds.EventBatchMinItems, bounds.EventBatchMaxItems); err != nil {
+			return err
 		}
-	}
-	return result, nil
+		result.Items = make([]batch.Item[struct{}], len(inputs))
+		for i, in := range inputs {
+			result.Items[i].Err = m.record(ctx, s, []Input{in}, i)
+			if result.Items[i].Err != nil {
+				events.RefuseEach(ctx, result.Items[i].Err)
+			}
+		}
+		return nil
+	})
+	return result, err
 }
 
 // causedBy is ctx for publishing the Event of in: a Backfill's is history (events.Backfill), and a

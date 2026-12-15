@@ -18,8 +18,8 @@ func TestEverySeriesStartsAtZero(t *testing.T) {
 	metricstest.StartMetrics(t)
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 
-	for _, door := range intakemetrics.Doors() {
-		labels := map[string]string{"channel": string(door.Channel), "platform": string(door.Platform)}
+	for _, entry := range intakemetrics.Entries() {
+		labels := map[string]string{"channel": string(entry.Channel), "platform": string(entry.Platform)}
 		assert.Zero(t, value("ingest_events_received_total", labels), "received %v", labels)
 		assert.Zero(t, value("ingest_events_written_total", labels), "written %v", labels)
 		for _, reason := range intakemetrics.Reasons.Members() {
@@ -35,7 +35,7 @@ func TestEverySeriesStartsAtZero(t *testing.T) {
 	}
 }
 
-// The channel and platform labels name the closed enums of the contract, so a platform the Event
+// The platform and origin labels name the closed enums of the schema, so a platform the Event
 // sources accept, and a Contact source, can never be missing from the counters.
 func TestEnumsFollowTheirSources(t *testing.T) {
 	platforms := lo.Without(intakemetrics.Platforms.Values(), string(intakemetrics.PlatformNone))

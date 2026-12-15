@@ -144,27 +144,23 @@ var _ = db.Declare(
 // delivery, consent and Contact lifecycle facts are the system's alone. Every Visitor of the batch
 // is marked seen at the one time the batch arrived.
 func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
-	// The tracker's door (ADR 0260): each Event is counted as it is read, stored or refused; an
+	// The tracker's entry (ADR 0260): each Event is counted as it is read, stored or refused; an
 	// Event after the one that failed is not stored either, so it counts as refused too.
-	ctx = intakemetrics.WithDoor(ctx, intakemetrics.TrackerDoor)
-	intakemetrics.Received(ctx, len(evts))
-	done, err := m.collect(ctx, s, evts)
-	if err != nil {
-		events.CountRefusal(ctx, len(evts)-done, err)
-	}
-	return err
+	return events.Intake(ctx, intakemetrics.TrackerEntry, len(evts), func(ctx context.Context) error {
+		return m.collect(ctx, s, evts)
+	})
 }
 
-// collect is Collect without the counting; done is how many Events of evts were taken in before
-// it failed, all of them when it did not.
-func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) (int, error) {
+// collect is Collect without the counting. An error after some Events were taken in is a
+// events.PartialError.
+func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
 	now := m.now()
 	for _, evt := range evts {
 		if err := checkEvent(evt); err != nil {
-			return 0, err
+			return err
 		}
 		if events.ReservedAction(evt.Action) {
-			return 0, events.CheckAction(evt.Action)
+			return events.CheckAction(evt.Action)
 		}
 	}
 	collected := make([]*events.CollectedEvent, 0, len(evts))
@@ -177,7 +173,7 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 			ev.DedupID = events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID)
 		}
 		if err := m.orders.Check(ctx, s, ev); err != nil {
-			return 0, err
+			return err
 		}
 		collected = append(collected, ev)
 	}
@@ -205,11 +201,11 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				return nil
 			})
 		}); err != nil {
-			return i, err
+			return &events.PartialError{Done: i, Err: err}
 		}
 		trackingintake.Committed(itemCtx)
 	}
-	return len(collected), nil
+	return nil
 }
 
 // Identity is the Contact a device resolves to at event-ingest time. A

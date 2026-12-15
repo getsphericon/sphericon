@@ -1,6 +1,7 @@
 package contacts_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -37,7 +37,7 @@ func TestContactWritesFromTheConsoleAreCountedUnderTheManualOrigin(t *testing.T)
 	// test writes: the Contact's creation and edit are the operations under test
 	created, err := m.Create(ctx, acme, contact.SourceManual, contacts.CreateInput{Email: new("manual-person@example.com")})
 	require.NoError(t, err)
-	_, err = m.Update(intakemetrics.WithOrigin(ctx, intakemetrics.OriginManual), acme, created.ID, contacts.UpdateInput{Revision: &created.Revision, FirstName: patch.Set("Renamed")})
+	_, err = m.Update(ctx, acme, created.ID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: &created.Revision, FirstName: patch.Set("Renamed")})
 	require.NoError(t, err)
 	_, err = m.Upsert(ctx, acme, contact.SourceAPI, contacts.UpsertInput{Email: new("manual-person@example.com")})
 	require.NoError(t, err)
@@ -81,4 +81,34 @@ func TestAnInternalContactIsCountedCreatedByTheInstance(t *testing.T) {
 
 	writes := contactWrites(t)
 	assert.InDelta(t, 1, writes("created", "instance"), 0)
+}
+
+// An edit whose tag step fails is rolled back whole, so it counts no write: a Contact write is
+// counted once its transaction committed, never inside it.
+func TestAnEditThatIsRolledBackCountsNoContactWrite(t *testing.T) {
+	env := testhelper.Setup(t)
+	metricstest.StartMetrics(t)
+	m := testhelper.Module[*contacts.Module](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+
+	// test writes: the edit that fails after the Contact's row is written is the operation under test
+	_, err := m.Update(ctx, acme, fixtures.ContactAliceID, contacts.UpdateInput{
+		Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, acme, fixtures.ContactAliceID)),
+		FirstName: patch.Set("Renamed"), Tags: patch.Set([]string{strings.Repeat("t", 1000)}),
+	})
+	require.Error(t, err)
+
+	writes := contactWrites(t)
+	assert.Zero(t, writes("updated", "manual"))
+}
+
+// Every edit says where it came from: one that names no origin is refused before it writes.
+func TestAnEditWithoutAnOriginIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*contacts.Module](env)
+
+	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{FirstName: patch.Set("Renamed")})
+
+	require.Error(t, err)
 }

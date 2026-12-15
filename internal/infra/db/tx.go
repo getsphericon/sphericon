@@ -71,6 +71,8 @@ type Tx struct {
 	work  []PreCommit
 	byKey map[any]PreCommit
 	bound map[any]any
+	// after is what runs once the commit succeeded (AfterCommit), in order.
+	after []func()
 }
 
 // entTx is the ent.Tx m runs in; ok is false for a mutation outside a transaction.
@@ -152,13 +154,50 @@ func (t *Tx) Bound(key any) (_ any, ok bool) {
 	return v, ok
 }
 
-// Commit runs the work registered before the commit, then commits. A failure of the work rolls
-// the transaction back and is returned, as database/sql leaves a transaction whose commit failed.
+// AfterCommit registers f to run once the transaction has committed, in order: a transaction that
+// rolls back, or whose commit fails, runs none of it.
+func (t *Tx) AfterCommit(f func()) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.after = append(t.after, f)
+}
+
+// Commit runs the work registered before the commit, then commits, then runs what was registered
+// to run after it (AfterCommit). A failure of the work rolls the transaction back and is returned,
+// as database/sql leaves a transaction whose commit failed.
 func (t *Tx) Commit() error {
 	if err := t.runBeforeCommit(); err != nil {
 		return errors.Join(err, t.Rollback())
 	}
-	return t.Tx.Commit()
+	if err := t.Tx.Commit(); err != nil {
+		return err
+	}
+	t.mu.Lock()
+	after := t.after
+	t.after = nil
+	t.mu.Unlock()
+	for _, f := range after {
+		f()
+	}
+	return nil
+}
+
+// InTx is a client that may run in a transaction: the *ent.Client, and the *ent.Scoped bound to it.
+type InTx interface {
+	Underlying() (dialect.Tx, bool)
+}
+
+// AfterCommit runs f once the transaction in is bound to has committed, for work that must count
+// only what committed (a counter): a rollback runs none of it. A client outside a transaction, or
+// in one that is not the application's, wrote its changes already, so f runs at once.
+func AfterCommit(in InTx, f func()) {
+	if u, ok := in.Underlying(); ok {
+		if tx, ok := u.(*Tx); ok {
+			tx.AfterCommit(f)
+			return
+		}
+	}
+	f()
 }
 
 // runBeforeCommit runs the registered work in order, including what the work itself registers; the

@@ -1,11 +1,14 @@
 package sources_test
 
 import (
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
 
@@ -29,8 +32,10 @@ func TestAnEventSourceMessageIsCountedReceivedAndWritten(t *testing.T) {
 			door := map[string]string{"channel": "source", "platform": tc.platform}
 			assert.InDelta(t, 1, value("ingest_events_received_total", door), 0)
 			assert.InDelta(t, 1, value("ingest_events_written_total", door), 0)
-			other := map[string]string{"channel": "source", "platform": map[string]string{"segment": "rudderstack", "rudderstack": "segment"}[tc.platform]}
-			assert.Zero(t, value("ingest_events_received_total", other), "no other platform counts it")
+			for _, name := range lo.Without(eventsource.Platform("").Values(), tc.platform) {
+				other := map[string]string{"channel": "source", "platform": name}
+				assert.Zero(t, value("ingest_events_received_total", other), "no other platform counts it")
+			}
 		})
 	}
 }
@@ -86,5 +91,34 @@ func TestAnUnreadableBodyIsRefusedAndAnUnrecordedCallIsNot(t *testing.T) {
 	door := map[string]string{"channel": "source", "platform": "segment"}
 	assert.InDelta(t, 2, value("ingest_events_received_total", door), 0)
 	assert.Zero(t, value("ingest_events_written_total", door))
+	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "segment", "reason": "invalid"}), 0)
+}
+
+// The platform of the Event source is the label of its messages, whichever it is: a refused
+// message of a RudderStack source is refused under rudderstack and none under segment.
+func TestARefusedRudderStackMessageIsCountedUnderItsPlatform(t *testing.T) {
+	env := setup(t)
+	metricstest.StartMetrics(t)
+
+	rec := deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "segment", "track_reserved")})
+	require.Equal(t, 400, rec.Code)
+
+	value := metricstest.ScrapeMetrics(t).Reader(t)
+	assert.InDelta(t, 1, value("ingest_events_received_total", map[string]string{"channel": "source", "platform": "rudderstack"}), 0)
+	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "rudderstack", "reason": "reserved_action"}), 0)
+	assert.Zero(t, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "segment", "reason": "reserved_action"}))
+}
+
+// A body over the cap that the server enforces is refused before the Event source's door reads it,
+// and is counted received and refused as invalid all the same.
+func TestAnOversizedEventSourceBodyIsCountedAsInvalid(t *testing.T) {
+	env := setup(t)
+	metricstest.StartMetrics(t)
+
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"track","pad":"` + strings.Repeat("a", 64<<10) + `"}`})
+	require.Equal(t, 413, rec.Code)
+
+	value := metricstest.ScrapeMetrics(t).Reader(t)
+	assert.InDelta(t, 1, value("ingest_events_received_total", map[string]string{"channel": "source", "platform": "segment"}), 0)
 	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "segment", "reason": "invalid"}), 0)
 }

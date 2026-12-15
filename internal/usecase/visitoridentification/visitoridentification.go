@@ -101,15 +101,10 @@ var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity t
 // Bindings on every Channel (ADR 0179).
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
 func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
-	// The tracker's door (ADR 0260): the call is counted as read, then stored or refused.
-	ctx = intakemetrics.WithDoor(ctx, intakemetrics.TrackerDoor)
-	intakemetrics.Received(ctx, 1)
-	if err := u.identify(ctx, s, input); err != nil {
-		events.CountRefusal(ctx, 1, err)
-		return err
-	}
-	intakemetrics.Written(ctx)
-	return nil
+	// The tracker's entry (ADR 0260): the call is counted as read, then stored or refused.
+	return events.Intake(ctx, intakemetrics.TrackerEntry, 1, func(ctx context.Context) error {
+		return u.identify(ctx, s, input)
+	})
 }
 
 func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) error {
@@ -155,10 +150,16 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		// A claim binds the Visitor and stitches its Events only while it is anonymous or already the
 		// Contact's, and hands over none of its Bindings (ADR 0171).
 		vis, err := u.visitors.BindIn(ctx, ts, visitors.BindInput{Visitor: visitors.Ref{VisitorID: visitorID}, ContactID: c.ID, Claimed: !proven})
-		if err != nil || !proven {
+		if err != nil {
 			return err
 		}
-		return u.owners.HandOver(ctx, ts, vis, c)
+		if proven {
+			if err := u.owners.HandOver(ctx, ts, vis, c); err != nil {
+				return err
+			}
+		}
+		intakemetrics.WrittenIn(ctx, ts)
+		return nil
 	})
 }
 

@@ -659,6 +659,7 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	if source != nil {
 		contactsUpdateInput.Core = c.ContactCore((*source))
 		contactsUpdateInput.Revision = noRevision((*source).Revision)
+		// contactsUpdateInput.Origin: ignore
 		// contactsUpdateInput.SubjectID: ignore
 		contactsUpdateInput.Email = emptyClears((*source).Email)
 		contactsUpdateInput.Phone = emptyClears((*source).Phone)

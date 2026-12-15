@@ -52,6 +52,8 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 			return err
 		}
 		trackingintake.Attribute(trackingintake.At(ctx, 0), res.Contact.ID)
+		// Counted as stored once the transaction committed (ADR 0260).
+		intakemetrics.WrittenIn(ctx, ts)
 		if m.UserID == "" || m.AnonymousID == "" {
 			return nil
 		}
@@ -64,7 +66,6 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	if err != nil {
 		return Result{}, err
 	}
-	intakemetrics.Written(ctx)
 	return Result{Outcome: Stored}, nil
 }
 

@@ -8,12 +8,17 @@
 //	contacts.writes         {contact}  op, origin
 //
 // No label names a Workspace, an Event source or a Contact (ADR 0018): the labels are the closed
-// enums declared here, so the series stay bounded however many customers an Instance has. The door
-// an Event came through (channel and platform) travels in the context (WithDoor), set by the
-// module that owns the door, so the code that stores an Event counts it without knowing the door.
+// enums declared here, so the series stay bounded however many customers an Instance has. The
+// entry an Event came through (channel and platform) travels in the context (WithEntry), set by the
+// module that owns the entry, so the code that stores an Event counts it without knowing the entry.
 // A repeat of a client event id is a no-op and counts neither as written nor as refused, nor
-// does a call an Event source's door deliberately leaves unrecorded, so received can exceed
+// does a call an Event source's entry deliberately leaves unrecorded, so received can exceed
 // written and refused together.
+//
+// What is stored or written is counted once its transaction committed (WrittenIn, ContactWriteIn),
+// so a rollback leaves no count. A tag change is no Contact write: a Tag on a Contact is an edge
+// to the Tag, not a field of the Contact (the writes below are of the Contact's own fields), and
+// the edit that sets a Contact's tags with its fields is counted as the update it is.
 package intakemetrics
 
 import (
@@ -23,12 +28,13 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
 const otelScope = "github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 
-// Channel is the door an Event or Identify comes in at.
+// Channel is the way an Event or Identify comes in.
 type Channel string
 
 const (
@@ -45,7 +51,8 @@ var Channels = closedset.Order[Channel]{ChannelSource: 0, ChannelAPI: 1, Channel
 
 // Platform is the platform of the Event source an Event came through, or PlatformNone on the other
 // channels. The others are the Event source platforms (ent's eventsource.Platform), which a test
-// holds to this list.
+// holds to this list: this package reads no table of a module (entityaccess, rule 5), so it keeps
+// the words of the schema's enums itself.
 type Platform string
 
 const (
@@ -88,8 +95,8 @@ const (
 // Ops is every operation.
 var Ops = closedset.Order[Op]{OpCreated: 0, OpUpdated: 1, OpMerged: 2, OpErased: 3}
 
-// Origin is the door a Contact write came through: the Contact sources of the schema
-// (ent's contact.Source), which a test holds to this list.
+// Origin is the door a Contact write came through: the Contact sources of the schema (ent's
+// contact.Source), which a test holds to this list.
 type Origin string
 
 const (
@@ -106,131 +113,113 @@ var Origins = closedset.Order[Origin]{
 	OriginManual: 0, OriginAPI: 1, OriginTracker: 2, OriginImport: 3, OriginInstance: 4, OriginEventSource: 5,
 }
 
-// Door is the channel an Event came in at and, for an Event source, its platform.
-type Door struct {
+// Entry is the channel an Event came in at and, for an Event source, the platform of the source.
+type Entry struct {
 	Channel  Channel
 	Platform Platform
 }
 
-// SourceDoor is the door of an Event source of the platform.
-func SourceDoor(platform string) Door {
-	return Door{Channel: ChannelSource, Platform: Platform(platform)}
+// SourceEntry is the entry of an Event source of the platform.
+func SourceEntry(platform Platform) Entry {
+	return Entry{Channel: ChannelSource, Platform: platform}
 }
 
-// APIDoor is the door of the external API.
-var APIDoor = Door{Channel: ChannelAPI, Platform: PlatformNone}
+// APIEntry is the entry of the external API.
+var APIEntry = Entry{Channel: ChannelAPI, Platform: PlatformNone}
 
-// TrackerDoor is the door of the first-party tracker.
-var TrackerDoor = Door{Channel: ChannelTracker, Platform: PlatformNone}
+// TrackerEntry is the entry of the first-party tracker.
+var TrackerEntry = Entry{Channel: ChannelTracker, Platform: PlatformNone}
 
-// Doors is every valid door: each platform's Event source, the API and the tracker.
-func Doors() []Door {
-	doors := []Door{APIDoor, TrackerDoor}
+// Entries is every valid entry: each platform's Event source, the API and the tracker.
+func Entries() []Entry {
+	entries := make([]Entry, 0, len(Platforms)+1)
+	entries = append(entries, APIEntry, TrackerEntry)
 	for _, p := range Platforms.Members() {
 		if p != PlatformNone {
-			doors = append(doors, Door{Channel: ChannelSource, Platform: p})
+			entries = append(entries, SourceEntry(p))
 		}
 	}
-	return doors
+	return entries
 }
 
-type doorKey struct{}
-
-type originKey struct{}
-
-// WithOrigin is ctx marked as the door a Contact write made under it comes through, for the writes
-// that take no Contact source of their own (a Contact's edit).
-func WithOrigin(ctx context.Context, o Origin) context.Context {
-	return context.WithValue(ctx, originKey{}, o)
+func (e Entry) attrs() []attribute.KeyValue {
+	return []attribute.KeyValue{attribute.String("channel", string(e.Channel)), attribute.String("platform", string(e.Platform))}
 }
 
-// OriginOf is the origin ctx carries (WithOrigin), OriginInstance for a write that names none: the
-// Instance's own work.
-func OriginOf(ctx context.Context) Origin {
-	if o, ok := ctx.Value(originKey{}).(Origin); ok {
-		return o
-	}
-	return OriginInstance
-}
+type entryKey struct{}
 
-// WithDoor is ctx marked as the door the Events counted under it came through. The Events of a
+// WithEntry is ctx marked as the entry the Events counted under it came through. The Events of a
 // context without one are none of the intake's (the Instance's own, a job's) and count nothing.
-func WithDoor(ctx context.Context, d Door) context.Context {
-	return context.WithValue(ctx, doorKey{}, d)
+func WithEntry(ctx context.Context, e Entry) context.Context {
+	return context.WithValue(ctx, entryKey{}, e)
 }
 
-func doorOf(ctx context.Context) (Door, bool) {
-	d, ok := ctx.Value(doorKey{}).(Door)
-	return d, ok
+func entryOf(ctx context.Context) (Entry, bool) {
+	e, ok := ctx.Value(entryKey{}).(Entry)
+	return e, ok
 }
 
-func (d Door) attrs() []attribute.KeyValue {
-	return []attribute.KeyValue{attribute.String("channel", string(d.Channel)), attribute.String("platform", string(d.Platform))}
-}
+// series is a counter: created on the global meter provider when it is used, as the provider may
+// be installed after the package is loaded.
+type series struct{ name, unit, description string }
 
-const (
-	nameReceived = "ingest.events.received"
-	nameWritten  = "ingest.events.written"
-	nameRefusals = "ingest.refusals"
-	nameWrites   = "contacts.writes"
+var (
+	received = series{"ingest.events.received", "{event}", "Events and Identify calls read off a call, before any check, by channel and platform."}
+	written  = series{"ingest.events.written", "{event}", "Events and Identify calls stored (a Backfill included), by channel and platform."}
+	refusals = series{"ingest.refusals", "{event}", "Events and Identify calls refused, by channel, platform and reason."}
+	writes   = series{"contacts.writes", "{contact}", "Contacts created, updated, merged or erased, by operation and origin."}
 )
 
-func counter(name, unit, description string) (metric.Int64Counter, bool) {
-	c, err := otel.Meter(otelScope).Int64Counter(name, metric.WithUnit(unit), metric.WithDescription(description))
+// add adds n to the counter under attrs.
+func (s series) add(ctx context.Context, n int64, attrs []attribute.KeyValue) {
+	c, err := otel.Meter(otelScope).Int64Counter(s.name, metric.WithUnit(s.unit), metric.WithDescription(s.description))
 	if err != nil {
 		otel.Handle(err)
-		return nil, false
+		return
 	}
-	return c, true
+	c.Add(ctx, n, metric.WithAttributes(attrs...))
 }
 
-func receivedCounter() (metric.Int64Counter, bool) {
-	return counter(nameReceived, "{event}", "Events and Identify calls read off a call, before any check, by channel and platform.")
+func refusalAttrs(e Entry, reason Reason) []attribute.KeyValue {
+	return append(e.attrs(), attribute.String("reason", string(reason)))
 }
 
-func writtenCounter() (metric.Int64Counter, bool) {
-	return counter(nameWritten, "{event}", "Events and Identify calls stored (a Backfill included), by channel and platform.")
+func writeAttrs(op Op, origin Origin) []attribute.KeyValue {
+	return []attribute.KeyValue{attribute.String("op", string(op)), attribute.String("origin", string(origin))}
 }
 
-func refusalsCounter() (metric.Int64Counter, bool) {
-	return counter(nameRefusals, "{event}", "Events and Identify calls refused, by channel, platform and reason.")
-}
-
-func writesCounter() (metric.Int64Counter, bool) {
-	return counter(nameWrites, "{contact}", "Contacts created, updated, merged or erased, by operation and origin.")
-}
-
-// Received counts n Events or Identify calls read off a call through the door ctx carries.
+// Received counts n Events or Identify calls read off a call through the entry ctx carries.
 func Received(ctx context.Context, n int) {
-	if d, ok := doorOf(ctx); ok && n > 0 {
-		if c, ok := receivedCounter(); ok {
-			c.Add(ctx, int64(n), metric.WithAttributes(d.attrs()...))
-		}
+	if e, ok := entryOf(ctx); ok && n > 0 {
+		received.add(ctx, int64(n), e.attrs())
 	}
 }
 
-// Written counts one Event or Identify call stored through the door ctx carries.
-func Written(ctx context.Context) {
-	if d, ok := doorOf(ctx); ok {
-		if c, ok := writtenCounter(); ok {
-			c.Add(ctx, 1, metric.WithAttributes(d.attrs()...))
-		}
-	}
-}
-
-// Refused counts n Events or Identify calls refused for reason through the door ctx carries.
+// Refused counts n Events or Identify calls refused for reason through the entry ctx carries.
 func Refused(ctx context.Context, n int, reason Reason) {
-	if d, ok := doorOf(ctx); ok && n > 0 {
-		if c, ok := refusalsCounter(); ok {
-			c.Add(ctx, int64(n), metric.WithAttributes(append(d.attrs(), attribute.String("reason", string(reason)))...))
-		}
+	if e, ok := entryOf(ctx); ok && n > 0 {
+		refusals.add(ctx, int64(n), refusalAttrs(e, reason))
 	}
 }
 
-// ContactWrite counts one operation on a Contact that came through origin.
-func ContactWrite(ctx context.Context, op Op, origin Origin) {
-	if c, ok := writesCounter(); ok {
-		c.Add(ctx, 1, metric.WithAttributes(attribute.String("op", string(op)), attribute.String("origin", string(origin))))
+// WrittenIn counts one Event or Identify call stored through the entry ctx carries, once the
+// transaction in is bound to has committed.
+func WrittenIn(ctx context.Context, in db.InTx) {
+	if e, ok := entryOf(ctx); ok {
+		db.AfterCommit(in, func() { written.add(ctx, 1, e.attrs()) })
+	}
+}
+
+// ContactWriteIn counts one operation on a Contact that came through origin, once the transaction
+// in is bound to has committed.
+func ContactWriteIn(ctx context.Context, in db.InTx, op Op, origin Origin) {
+	ContactWritesIn(ctx, in, 1, op, origin)
+}
+
+// ContactWritesIn counts n operations on Contacts, as ContactWriteIn counts one.
+func ContactWritesIn(ctx context.Context, in db.InTx, n int, op Op, origin Origin) {
+	if n > 0 {
+		db.AfterCommit(in, func() { writes.add(ctx, int64(n), writeAttrs(op, origin)) })
 	}
 }
 
@@ -238,30 +227,16 @@ func ContactWrite(ctx context.Context, op Op, origin Origin) {
 // received nothing reports zeros rather than no series, and an alarm tells a quiet Instance from a
 // broken exporter. Call it once the meter provider is installed.
 func Register(ctx context.Context) {
-	received, rok := receivedCounter()
-	written, wok := writtenCounter()
-	refused, fok := refusalsCounter()
-	writes, cok := writesCounter()
-	for _, d := range Doors() {
-		attrs := metric.WithAttributes(d.attrs()...)
-		if rok {
-			received.Add(ctx, 0, attrs)
-		}
-		if wok {
-			written.Add(ctx, 0, attrs)
-		}
+	for _, e := range Entries() {
+		received.add(ctx, 0, e.attrs())
+		written.add(ctx, 0, e.attrs())
 		for _, reason := range Reasons.Members() {
-			if fok {
-				refused.Add(ctx, 0, metric.WithAttributes(append(d.attrs(), attribute.String("reason", string(reason)))...))
-			}
+			refusals.add(ctx, 0, refusalAttrs(e, reason))
 		}
-	}
-	if !cok {
-		return
 	}
 	for _, op := range Ops.Members() {
 		for _, origin := range Origins.Members() {
-			writes.Add(ctx, 0, metric.WithAttributes(attribute.String("op", string(op)), attribute.String("origin", string(origin))))
+			writes.add(ctx, 0, writeAttrs(op, origin))
 		}
 	}
 }

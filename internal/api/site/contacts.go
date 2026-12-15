@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
@@ -47,7 +46,9 @@ func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpda
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	c, err := h.Contacts.Update(intakemetrics.WithOrigin(ctx, intakemetrics.OriginManual), scoped, id, inputs.ContactUpdate(req))
+	in := inputs.ContactUpdate(req)
+	in.Origin = contact.SourceManual
+	c, err := h.Contacts.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err
 	}

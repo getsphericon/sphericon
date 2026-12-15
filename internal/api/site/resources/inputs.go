@@ -442,7 +442,7 @@ type Inputs interface {
 	// An update writes the fields the console edits whole (ADR 0203): an empty text or a null clears
 	// one, and the tags are the complete set. The subject id and the custom fields are kept.
 	// goverter:map . Core
-	// goverter:ignore SubjectID CustomFields
+	// goverter:ignore SubjectID CustomFields Origin
 	// goverter:map Email | emptyClears
 	// goverter:map Phone | emptyClears
 	// goverter:map Tags | listSet
