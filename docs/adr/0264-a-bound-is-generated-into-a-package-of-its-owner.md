@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2759]
+build: [2759, 2769]
 ---
 
 # A bound is generated into a package of its owner
@@ -40,6 +40,14 @@ doing.
   of the columns they size. easement lets the vocabulary and `ent` import the bounds packages and
   nothing else of the kernel, as ADR 0253 allows `bounds` today; `check:arch` refuses any other kernel
   import from either.
+- **An owner has one package, and only an owner imports it.** An owner given by its entity and by
+  the package that writes the entity's table is one owner: the group is named by the entity, so
+  `visitorbounds` and not also `visitorsbounds`. `kernel-bounds` is one easement component, which
+  cannot say whose each package is, so two Go tests of `tools/analyzers/entityaccess`, which
+  already maps every owner, hold what easement cannot: that no owner has two packages, and that a
+  non-test file imports a package of bounds only if it is in the package of one of its owners or is
+  `ent/schema` or the vocabulary. The imports that already crossed an owner are listed in the test
+  and refused to grow; each names what removes it.
 - **`boundgen`'s golden tests** cover a group in its owner's package, a group of several owners in the
   first one's, constants without the prefix, and the unchanged TypeScript output.
 
