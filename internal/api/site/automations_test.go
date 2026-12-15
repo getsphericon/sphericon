@@ -56,6 +56,7 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	require.NoError(t, err)
 	deactRes := deact
 	assert.Equal(t, siteapi.AutomationActivityStateInactive, deactRes.ActivityState)
+	assert.Equal(t, siteapi.NewOptInt32(0), deactRes.Ended, "a new automation has no enrollment to end")
 
 	// Fetch the created automation back by id (selection by key).
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: res.ID})

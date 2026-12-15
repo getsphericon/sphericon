@@ -108,6 +108,18 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the ended property value. The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+     * @return int|null
+    */
+    public function getEnded(): ?int {
+        $val = $this->getBackingStore()->get('ended');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'ended'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -118,6 +130,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
             'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
+            'ended' => fn(ParseNode $n) => $o->setEnded($n->getIntegerValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
@@ -195,6 +208,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('archivedAt', $this->getArchivedAt());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('draft', $this->getDraft());
+        $writer->writeIntegerValue('ended', $this->getEnded());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeObjectValue('live', $this->getLive());
         $writer->writeStringValue('name', $this->getName());
@@ -249,6 +263,14 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setDraft(?AutomationVersion $value): void {
         $this->getBackingStore()->set('draft', $value);
+    }
+
+    /**
+     * Sets the ended property value. The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+     * @param int|null $value Value to set for the ended property.
+    */
+    public function setEnded(?int $value): void {
+        $this->getBackingStore()->set('ended', $value);
     }
 
     /**

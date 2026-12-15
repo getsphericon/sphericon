@@ -66,6 +66,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("draft", value); }
         }
 #endif
+        /// <summary>The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.</summary>
+        public int? Ended
+        {
+            get { return BackingStore?.Get<int?>("ended"); }
+            set { BackingStore?.Set("ended", value); }
+        }
         /// <summary>Unique identifier</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -156,6 +162,7 @@ namespace Sphericon.Generated.Models
                 { "archivedAt", n => { ArchivedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "draft", n => { Draft = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
+                { "ended", n => { Ended = n.GetIntValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -174,6 +181,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("archivedAt", ArchivedAt);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("draft", Draft);
+            writer.WriteIntValue("ended", Ended);
             writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("live", Live);
             writer.WriteStringValue("name", Name);

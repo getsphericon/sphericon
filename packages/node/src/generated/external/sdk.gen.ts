@@ -193,7 +193,7 @@ export const automationsArchive = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope.
+ * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.
  */
 export const automationsDeactivate = <ThrowOnError extends boolean = false>(options: Options<AutomationsDeactivateData, ThrowOnError>): RequestResult<AutomationsDeactivateResponses, AutomationsDeactivateErrors, ThrowOnError> => (options.client ?? client).post<AutomationsDeactivateResponses, AutomationsDeactivateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

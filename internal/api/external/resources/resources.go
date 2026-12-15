@@ -822,6 +822,8 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
+	// Only Deactivate answers the Enrollments it ended: its handler sets them.
+	// goverter:ignore Ended
 	AutomationToResource(source *ent.Automation) (externalapi.AutomationResource, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]externalapi.AutomationResource, error)

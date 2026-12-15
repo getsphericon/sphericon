@@ -96,8 +96,10 @@ type Invoker interface {
 	AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error)
 	// AutomationsDeactivate invokes Automations_deactivate operation.
 	//
-	// Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived.
-	// Needs the automations:write scope.
+	// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
+	// `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
+	// `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs
+	// automations:write. 409 when it is archived.
 	//
 	// POST /automations/{id}/deactivate
 	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
@@ -2541,8 +2543,10 @@ func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutom
 
 // AutomationsDeactivate invokes Automations_deactivate operation.
 //
-// Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived.
-// Needs the automations:write scope.
+// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
+// `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
+// `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs
+// automations:write. 409 when it is archived.
 //
 // POST /automations/{id}/deactivate
 func (c *Client) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error) {

@@ -2249,7 +2249,7 @@ export const siteAutomationsArchiveMutation = (options?: Partial<Options<SiteAut
 export const siteAutomationsDeactivateMutationKey = (options?: Partial<Options<SiteAutomationsDeactivateData>>) => createMutationKey('siteAutomationsDeactivate', options, ['Site Automations']);
 
 /**
- * Deactivate an automation (stops new enrollments). 409 when it is archived.
+ * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
  */
 export const siteAutomationsDeactivateMutation = (options?: Partial<Options<SiteAutomationsDeactivateData>>): UseMutationOptions<SiteAutomationsDeactivateResponse, SiteAutomationsDeactivateError, Options<SiteAutomationsDeactivateData>> => {
   const mutationOptions: UseMutationOptions<SiteAutomationsDeactivateResponse, SiteAutomationsDeactivateError, Options<SiteAutomationsDeactivateData>> = {

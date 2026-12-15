@@ -92,16 +92,25 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("draft");
     }
     /**
+     * Gets the ended property value. The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getEnded() {
+        return this.backingStore.get("ended");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
         deserializerMap.put("activityState", (n) -> { this.setActivityState(n.getEnumValue(AutomationActivityState::forValue)); });
         deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("draft", (n) -> { this.setDraft(n.getObjectValue(AutomationVersion::createFromDiscriminatorValue)); });
+        deserializerMap.put("ended", (n) -> { this.setEnded(n.getIntegerValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(AutomationVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
@@ -159,6 +168,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("archivedAt", this.getArchivedAt());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeObjectValue("draft", this.getDraft());
+        writer.writeIntegerValue("ended", this.getEnded());
         writer.writeStringValue("id", this.getId());
         writer.writeObjectValue("live", this.getLive());
         writer.writeStringValue("name", this.getName());
@@ -208,6 +218,13 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setDraft(@jakarta.annotation.Nullable final AutomationVersion value) {
         this.backingStore.set("draft", value);
+    }
+    /**
+     * Sets the ended property value. The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+     * @param value Value to set for the ended property.
+     */
+    public void setEnded(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("ended", value);
     }
     /**
      * Sets the id property value. Unique identifier

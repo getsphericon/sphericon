@@ -1839,9 +1839,28 @@ func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *
 	return m.life.Revert(ctx, s, id, revision)
 }
 
-// Deactivate makes the Automation inactive: it stops new Enrollments, and in-flight ones finish.
-// Its live version and draft stay. It is authoring: it can only stop sending, never start it. An
+// Deactivated is what Deactivate did: the inactive Automation and how many Enrollments it ended.
+type Deactivated struct {
+	Automation *ent.Automation
+	// Ended counts the Enrollments that were active and are now exited.
+	Ended int
+}
+
+// Deactivate makes the Automation inactive and ends the Enrollments in flight (ADR 0212): it stops
+// new Enrollments, and every active Enrollment moves to exited at the Instance clock's now, in the
+// transaction of the deactivation, as an exit does (endActive), so no waiting step of theirs sends;
+// a message already claimed goes out. A completed, goal reached, exited or failed Enrollment is left
+// as it ended. Deactivating an inactive Automation ends the Enrollments still active, if any. Its
+// live version and draft stay. It is authoring: it can only stop sending, never start it. An
 // archived Automation is read-only: ErrArchived.
-func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
-	return m.life.Deactivate(ctx, s, id)
+func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (Deactivated, error) {
+	var ended int
+	a, err := m.life.DeactivateThen(ctx, s, id, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher) (err error) {
+		ended, err = endActive(ctx, ts, pub, id, m.now())
+		return err
+	})
+	if err != nil {
+		return Deactivated{}, err
+	}
+	return Deactivated{Automation: a, Ended: ended}, nil
 }

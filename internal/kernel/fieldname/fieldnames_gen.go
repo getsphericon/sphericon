@@ -109,6 +109,7 @@ const (
 	EmailState                         = "emailState"
 	EmailVerified                      = "emailVerified"
 	Enabled                            = "enabled"
+	Ended                              = "ended"
 	Endpoint                           = "endpoint"
 	Engagement                         = "engagement"
 	EngagementTracking                 = "engagementTracking"

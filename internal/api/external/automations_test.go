@@ -147,8 +147,9 @@ func TestExternalAutomationsPublishNeedsThePublishScope(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
-// Deactivate only stops new Enrollments, so it is authoring: automations:write is enough, and the
-// publish scope alone is not. AutomationWelcomeSeries is active.
+// Deactivate ends the active Enrollments and stops new ones (ADR 0212), and it answers how many it
+// ended. It only narrows reach, so it is authoring: automations:write is enough, and the publish
+// scope alone is not. AutomationWelcomeSeries is active, with three active Enrollments.
 func TestExternalAutomationsDeactivateNeedsOnlyTheWriteScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -162,4 +163,5 @@ func TestExternalAutomationsDeactivateNeedsOnlyTheWriteScope(t *testing.T) {
 	off, err := authoring.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{ID: id})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.AutomationActivityStateInactive, off.Response.ActivityState)
+	assert.Equal(t, externalapi.NewOptInt32(3), off.Response.Ended, "the three Enrollments the fixtures hold active")
 }

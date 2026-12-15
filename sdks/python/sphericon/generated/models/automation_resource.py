@@ -29,6 +29,8 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
     created_at: Optional[datetime.datetime] = None
     # Unpublished changes, the one version above live; null when there are none
     draft: Optional[AutomationVersion] = None
+    # The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+    ended: Optional[int] = None
     # Unique identifier
     id: Optional[str] = None
     # What it does now: the version new enrollments begin on; null until first published
@@ -69,6 +71,7 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
             "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "draft": lambda n : setattr(self, 'draft', n.get_object_value(AutomationVersion)),
+            "ended": lambda n : setattr(self, 'ended', n.get_int_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "live": lambda n : setattr(self, 'live', n.get_object_value(AutomationVersion)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
@@ -89,6 +92,7 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("archivedAt", self.archived_at)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("draft", self.draft)
+        writer.write_int_value("ended", self.ended)
         writer.write_str_value("id", self.id)
         writer.write_object_value("live", self.live)
         writer.write_str_value("name", self.name)

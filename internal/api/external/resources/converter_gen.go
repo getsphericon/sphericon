@@ -590,6 +590,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 		externalapiAutomationResource.Revision = revision((*source).Revision)
 		externalapiAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		// externalapiAutomationResource.Ended: ignore
 	}
 	return externalapiAutomationResource, nil
 }

@@ -10758,7 +10758,8 @@ export const zSiteAutomationResource = z.object({
   warnings: z.array(zAutomationStepWarnings).exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,
-  updatedAt: zTimestamp
+  updatedAt: zTimestamp,
+  ended: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
 });
 
 /**
@@ -10871,7 +10872,8 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   warnings: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
-  updatedAt: z.unknown().exactOptional()
+  updatedAt: z.unknown().exactOptional(),
+  ended: z.unknown().exactOptional()
 });
 
 /**

@@ -5006,6 +5006,9 @@ type AutomationResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
+	// The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by
+	// Deactivate only.
+	Ended OptInt32 `json:"ended"`
 }
 
 // GetID returns the value of ID.
@@ -5053,6 +5056,11 @@ func (s *AutomationResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
+// GetEnded returns the value of Ended.
+func (s *AutomationResource) GetEnded() OptInt32 {
+	return s.Ended
+}
+
 // SetID sets the value of ID.
 func (s *AutomationResource) SetID(val EntityId) {
 	s.ID = val
@@ -5096,6 +5104,11 @@ func (s *AutomationResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *AutomationResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// SetEnded sets the value of Ended.
+func (s *AutomationResource) SetEnded(val OptInt32) {
+	s.Ended = val
 }
 
 // AutomationResourceHeaders wraps AutomationResource with response headers.

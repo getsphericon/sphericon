@@ -2032,7 +2032,7 @@
     "/automations/{id}/deactivate": {
       "post": {
         "operationId": "Automations_deactivate",
-        "description": "Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope.",
+        "description": "Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -17047,6 +17047,11 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Last update timestamp"
+          },
+          "ended": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only."
           }
         },
         "description": "An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside the\nlive version, and only publishing (a send-class operation) changes what it does. Created\nautomations are always inactive, with the definition as their draft.",

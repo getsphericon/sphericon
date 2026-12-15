@@ -457,6 +457,36 @@ func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactI
 	return exited, nil
 }
 
+// endActive ends every active Enrollment of the Automation at now, as an exit does (move to exited,
+// its System event published through pub in the transaction s is bound to), and counts those it
+// ended: one another writer moved out of `active` first is left to that writer. Deactivate calls it
+// after its own write of the Automation's row, which holds the row's lock to the end of the
+// transaction: an Enrollment made meanwhile holds the share lock (shareLive), so the write waits for
+// it and finds it here, and one made later finds the Automation inactive. It takes no Contact lock,
+// since the Automation's row comes before the Enrollments' rows here and a Contact's lock before
+// the Automation's in enroll; the Enrollments are ended in id order.
+func endActive(ctx context.Context, s *ent.Scoped, pub events.Publisher, automationID int64, now time.Time) (int, error) {
+	runIDs, err := s.AutomationRun().Query().
+		Where(automationrun.AutomationID(automationID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+		Order(ent.Asc(automationrun.FieldID)).
+		IDs(ctx)
+	if err != nil {
+		return 0, err
+	}
+	ended := 0
+	for _, runID := range runIDs {
+		err := move(ctx, s, pub, runID, triggerExit, now, nil)
+		if errors.Is(err, lifecycle.ErrInvalidTransition) {
+			continue // another writer moved it out of active first
+		}
+		if err != nil {
+			return 0, err
+		}
+		ended++
+	}
+	return ended, nil
+}
+
 // exitRun ends one Enrollment by run id at now, the caller's clock, and publishes its end with bus
 // in the transaction s is bound to (Bus.PublishIn). lifecycle.ErrInvalidTransition when it is no
 // longer active.

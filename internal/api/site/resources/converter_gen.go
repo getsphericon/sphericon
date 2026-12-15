@@ -890,6 +890,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		// siteapiSiteAutomationResource.Ended: ignore
 	}
 	return siteapiSiteAutomationResource, nil
 }
@@ -2403,6 +2404,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		pTimeTime3 = &source.Automation.UpdatedAt
 	}
 	siteapiSiteAutomationResource.UpdatedAt = timestampOf(pTimeTime3)
+	// siteapiSiteAutomationResource.Ended: ignore
 	return siteapiSiteAutomationResource, nil
 }
 func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) site.SiteEmailBroadcastContent {

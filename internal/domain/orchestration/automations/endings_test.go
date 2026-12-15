@@ -297,7 +297,7 @@ func TestAnUnlistedEventOrAnotherContactsEventEndsNothing(t *testing.T) {
 }
 
 // An Enrollment reads its exit and goal events from the version it stands on: a later Publish
-// that changes them, or a Deactivate, does not change what ends it.
+// that changes them does not change what ends it.
 func TestAnEnrollmentEndsByTheEventsOfTheVersionItStandsOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
@@ -310,8 +310,6 @@ func TestAnEnrollmentEndsByTheEventsOfTheVersionItStandsOn(t *testing.T) {
 	})
 	require.NoError(t, err)
 	_, err = m.Publish(ctx, s, fixtures.AutomationPaymentRecoveryID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID))
-	require.NoError(t, err)
-	_, err = m.Deactivate(ctx, s, fixtures.AutomationPaymentRecoveryID)
 	require.NoError(t, err)
 
 	handEvent(t, env, contactID, "card_removed", time.Now())

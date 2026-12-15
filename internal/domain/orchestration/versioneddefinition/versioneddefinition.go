@@ -368,12 +368,21 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 	return l.get(ctx, s, id)
 }
 
-// Deactivate makes the object inactive: it stops acting, and the work already in flight finishes.
-// Its live version and draft stay. It is authoring: it can only stop sending, never start it. A
-// discarded object is as good as absent here (NotFound); an archived one takes no owner write
-// (Archived).
+// Deactivate makes the object inactive: it stops acting, and the work already in flight finishes
+// (a Rule's Firings; an Automation's Enrollments end, DeactivateThen). Its live version and draft
+// stay. It is authoring: it can only stop sending, never start it. A discarded object is as good
+// as absent here (NotFound); an archived one takes no owner write (Archived).
 func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	if err := l.step(ctx, s, id, Deactivate); err != nil {
+	return l.DeactivateThen(ctx, s, id, nil)
+}
+
+// DeactivateThen is Deactivate for a kind whose work in flight does not finish (the Automation,
+// ADR 0212): then runs in the transaction of the move, after it and so under the row lock the move
+// took, with the scope and the publisher bound to that transaction. It runs for a deactivation that
+// changes nothing too (the object was inactive already), so an inactive object is left with nothing
+// in flight. An error of then rolls the deactivation back.
+func (l *Lifecycle[O, V, E, B]) DeactivateThen(ctx context.Context, s *ent.Scoped, id int64, then func(ctx context.Context, ts *ent.Scoped, pub events.Publisher) error) (*O, error) {
+	if err := l.stepThen(ctx, s, id, Deactivate, then); err != nil {
 		return nil, err
 	}
 	return l.get(ctx, s, id)
@@ -438,13 +447,21 @@ func (l *Lifecycle[O, V, E, B]) Discard(ctx context.Context, s *ent.Scoped, id i
 // step runs a move that asks the definition nothing: the machine ignores the move of an object
 // already where it would take it, and writes nothing.
 func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int64, event Trigger) error {
-	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return l.stepThen(ctx, s, id, event, nil)
+}
+
+// stepThen is step followed by then, in the same transaction, when it is not nil.
+func (l *Lifecycle[O, V, E, B]) stepThen(ctx context.Context, s *ent.Scoped, id int64, event Trigger, then func(ctx context.Context, ts *ent.Scoped, pub events.Publisher) error) error {
+	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		store := l.def.Store(ts)
 		st, err := l.position(ctx, store, id)
 		if err != nil {
 			return err
 		}
-		return l.move(ctx, store, st, Change{Trigger: event}, "")
+		if err := l.move(ctx, store, st, Change{Trigger: event}, ""); err != nil || then == nil {
+			return err
+		}
+		return then(ctx, ts, pub)
 	})
 }
 
