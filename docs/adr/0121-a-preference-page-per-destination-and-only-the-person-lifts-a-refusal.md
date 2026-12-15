@@ -6,6 +6,10 @@ terms: [Preference page, Public name]
 
 # A Preference page per Destination, and only the person lifts a refusal
 
+> **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** the page nests senders under their
+> Topic and lists every Topic that is not archived. **Amended by [[0278-a-customers-server-gets-a-preference-page-link-that-only-narrows]]:**
+> a customer's server gets a link to the page that narrows and is never fresh proof.
+
 > **Amended by [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]]:**
 > one exception: an API token lifts an email opt-out that an API token recorded, never one the person,
 > a Member or an import made.

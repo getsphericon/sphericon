@@ -5,6 +5,9 @@ build: [2831]
 
 # The customer's server lifts only the opt-outs it recorded
 
+> **Amended by [[0277-an-opt-out-is-an-action-and-never-a-custom-field]]:** an opt-out an Action recorded has the
+> `via` `action`; an API token does not lift it, and it takes over an `api` one.
+
 > Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (one exception to
 > "only the person lifts a refusal"), [[0016-mcp-surface-projection-of-external-api]] (the rule stays whole
 > for agents) and [[0213-a-channel-state-is-one-value-and-opt-outs-are-seen-through-the-contact]] (a new `via`).

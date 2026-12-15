@@ -4,6 +4,9 @@ status: accepted
 
 # Bulk-sender compliance: RFC 8058 one-click unsubscribe & DMARC readiness
 
+> **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** the link and the one-click
+> `POST` of a message whose sender has a Topic carry the Topic.
+
 > **Amended by [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]:** the
 > footer link is written by the author (`{{ unsubscribe_url }}`) and the system appends one only when
 > it is missing; the headers and the one-click `POST` are unchanged.

@@ -6,6 +6,9 @@ terms: [Broadcast series, series issue]
 
 # A Broadcast series makes an ordinary Broadcast at each occurrence
 
+> **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** a series may belong to a Topic,
+> whose opt-out stops it too.
+
 > **Amended by [[0233-a-send-starts-only-from-a-verified-sending-domain]]:** Publish is refused
 > while the series' From (its own, else the Integration's) is on no verified Sending domain.
 

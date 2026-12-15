@@ -394,8 +394,8 @@ Contact and the Rule's Condition holds for that Contact and Event, its Actions r
 order. No delay, no Enrollment and no message to a Contact; those belong to an Automation. Fires on every
 matching Event, only going forward, and at most once per Event (a **Firing** records what ran).
 An Event with no Contact, a machine Event, an Event caused by a Rule's own Action, and an Event
-written through an Agent connection without `mcp:send` (which enrolls no one either) trigger no Rule. Actions: apply Tag, remove Tag, **Set field**, HTTP call, **Enroll** in an Automation and
-**Notify**, the same as an Automation's Steps of those kinds. What it does is
+written through an Agent connection without `mcp:send` (which enrolls no one either) trigger no Rule. Actions: apply Tag, remove Tag, **Set field**, HTTP call, **Enroll** in an Automation,
+**Notify** and **Record opt-out**, the same as an Automation's Steps of those kinds. What it does is
 its live **Rule version**; an edit writes a draft, and only **Publish** makes it live.
 _Avoid_: Workflow, flow, hook, automation (an Automation is sequential and stateful)
 
@@ -522,8 +522,8 @@ The send path's global hard floor, checked on every send.
 _Avoid_: Blacklist, denylist, do-not-mail
 
 **Sending source** (the unsubscribe scope):
-The unit a Contact unsubscribes from — and it is automatic, never hand-authored: the source
-_is_ the sender. Each Automation is its own scope (unsubscribing from one drip leaves the
+The unit a Contact unsubscribes from. It is automatic: the source _is_ the sender, unless the
+Workspace gathers several senders under a **Topic**, the one source it authors. Each Automation is its own scope (unsubscribing from one drip leaves the
 others untouched); all Broadcasts share one scope ("broadcasts"), inside which each **Broadcast
 series** is a narrower one of its own, so leaving "broadcasts" leaves every series too; and a reserved _everything_
 scope is the deliberate "leave entirely" opt-out (kept separate so a per-source unsubscribe
@@ -532,7 +532,14 @@ never silently loses the whole contact). A source only ever _subtracts_ opt-outs
 model leaking back; targeting is always a Segment). The email's footer, written by its author (the
 system adds the link when it is missing), carries one link, to the **Preference page** ("unsubscribe
 or change your preferences"), where an Automation or a Broadcast series is shown by its **Public name**.
-_Avoid_: Topic, list, mailing list, subscription group
+_Avoid_: List, mailing list, subscription group
+
+**Topic**:
+A subject of marketing a person can leave as a whole ("Promotions"), named for them by the Workspace: a
+**Sending source** over the Automations, Broadcast series and Broadcasts that belong to it, at most one
+Topic each and none by default. Leaving it stops all of them on that Channel, the ones added later too. A
+person receives it until they leave it, and it is never an audience. It is archived, never deleted.
+_Avoid_: Category, subscription type, list, tag
 
 **Public name**:
 The name the **Preference page** shows a person for an Automation or a **Broadcast series** they
@@ -595,7 +602,7 @@ reaches the `everything` scope. The endpoint is **method-split for safety**: `GE
 **Preference page** and changes nothing, `POST` performs the opt-out — so link scanners and security
 proxies that GET every email link cannot silently unsubscribe a live subscriber. An email
 Unsubscribe keeps how the person stopped as well (`via`: `link` from the page the footer link leads
-to, `one_click` from the header's request, `api` from the customer's server, `manual`, `imported`), which `email.unsubscribed` carries;
+to, `one_click` from the header's request, `api` from the customer's server, `action` from a Rule or an Automation, `manual`, `imported`), which `email.unsubscribed` carries;
 it is not personal data and outlives an Erasure with the row (ADR 0213).
 _Avoid_: Opt-out flag, status
 

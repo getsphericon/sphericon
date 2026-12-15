@@ -6,6 +6,9 @@ terms: [Set field, Enroll step, Notify]
 
 # An Automation sets a field, enrolls elsewhere and notifies Members
 
+> **Amended by [[0277-an-opt-out-is-an-action-and-never-a-custom-field]]:** Record opt-out is a Step and an
+> Action too, and nothing lifts an opt-out.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** Notify and Notice rows are never deleted by age.
 
 > **Amended below:** a Notify is a Notice of ADR 0105: it writes a Notify row and publishes an event

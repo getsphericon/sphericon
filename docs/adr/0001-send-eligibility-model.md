@@ -7,6 +7,9 @@ status: accepted
 
 # Send-eligibility: (channel, destination)-keyed Suppression + scoped Unsubscribe, no contact status
 
+> **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** a Topic is a Sending source a
+> Workspace may author, over several senders; it is optional, and any opt-out that covers a message stops it.
+
 > **Amended by [[0186-a-run-of-soft-bounces-suppresses-a-destination]]:** a run of soft bounces is a reason of Suppression (`soft_bounce_run`).
 
 A Contact has no "subscribed/unsubscribed" status. Whether a message on channel C from
