@@ -156,12 +156,12 @@ func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
 	spec.wait = true
 	w := newAcmeSplitOf(t, spec)
 	control := w.shoppersByPath(t, 20)[0][:2]
-	// test writes: the Event enrolls them; only the Split's step is run, so each stands on the Wait
 	shop := w.env.ExternalWithToken(t, w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeEventsWrite))
 	in := &externalapi.RecordEventsInput{}
 	for _, email := range control {
 		in.Events = append(in.Events, externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: "cart_left"})
 	}
+	// test writes: the Event enrolls them; only the Split's step is run, so each stands on the Wait
 	require.NoError(t, testhelper.RecordEvents(t.Context(), shop, in))
 	w.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	w.env.RunNextStep(t, w.env.Steps())
@@ -169,6 +169,7 @@ func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
 	w.clock.Advance(oneDay)
 	for _, email := range control {
 		c := w.env.Unscoped.Contact.Query().Where(contact.Email(emailaddress.Address(email))).OnlyX(t.Context())
+		// test writes: the unsubscribe from the Automation is what exits the Enrollment
 		exited, err := w.env.ExitEnrollment(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), testhelper.Key(w.id), c.ID)
 		require.NoError(t, err)
 		require.True(t, exited)
