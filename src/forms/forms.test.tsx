@@ -82,6 +82,20 @@ test("a refusal's next change of its field takes it away", async () => {
   await expect.element(screen.getByText('Taken')).not.toBeInTheDocument()
 })
 
+test('a refusal stays under its field when the focus leaves it unchanged', async () => {
+  const writes: Write[] = [async () => refuse({ firstName: ['Taken'] })]
+  const screen = await renderWithProviders(<Probe sent={[]} writes={writes} />)
+  const name = screen.getByLabelText('First name')
+  await screen.getByRole('button', { name: SAVE }).click()
+  await expect.element(name).toHaveAccessibleDescription('Taken')
+
+  await name.click()
+  await screen.getByLabelText('Locale').click()
+
+  await expect.element(screen.getByLabelText('Locale')).toHaveFocus()
+  await expect.element(name).toHaveAccessibleDescription('Taken')
+})
+
 test('a refusal that names a path no field renders still shows the messages of the fields that are', async () => {
   const writes: Write[] = [
     async () => refuse({ firstName: ['Taken'], 'entries[1].name': ['Unknown'] }),

@@ -1,6 +1,6 @@
 import { Anchor, Input, PinInput, TextInput } from '@mantine/core'
 import type { PinInputProps } from '@mantine/core'
-import type { FocusEventHandler, ReactNode, Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -24,7 +24,6 @@ interface Props {
   onChange: (value: string) => void
   onComplete?: (value: string) => void
   inputRef?: Ref<HTMLInputElement>
-  onBlur?: FocusEventHandler
   error?: ReactNode
   gap?: PinInputProps['gap']
   // focusOnMount puts the focus on the first box when the field mounts.
@@ -45,7 +44,6 @@ export function OneTimeCodeInput({
   onChange,
   onComplete,
   inputRef,
-  onBlur,
   error,
   gap,
   focusOnMount,
@@ -83,7 +81,6 @@ export function OneTimeCodeInput({
   if (byRecoveryCode) {
     return (
       <TextInput
-        onBlur={onBlur}
         label={t(($) => $.oneTimeCode.recoveryLabel)}
         description={toggle}
         inputWrapperOrder={order}
@@ -99,7 +96,6 @@ export function OneTimeCodeInput({
 
   return (
     <Input.Wrapper
-      onBlur={onBlur}
       label={hideLabel ? null : label}
       id={`${id}-1`}
       description={hint}

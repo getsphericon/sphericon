@@ -13,7 +13,9 @@ import {
   isCountOperator,
 } from './condition.ts'
 import type { ConditionDraft } from './condition.ts'
+import { ErrorLine } from './ErrorLine.tsx'
 import { least, NUMBER_WIDTH, typed } from './numberInput.ts'
+import { ruleErrors } from './ruleErrors.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 // The least count and window the contract takes (atLeast's own floor of one is the server's), as
@@ -23,7 +25,7 @@ const leastDays = least(zEventLeafInput.shape.withinDays.unwrap().minValue)
 
 // EventCountEditor is the value editor of an event field: its count (for atLeast and atMost; a
 // preset has its own), its window in days, blank for all time, and the filter of the Events it
-// counts, edited in a modal. A blank count stays blank and is marked required.
+// counts, edited in a modal. A blank count stays blank.
 export function EventCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
@@ -37,13 +39,19 @@ export function EventCountEditor(props: MantineValueEditorProps) {
     context.eventFilterEditor === undefined || context.workspaceId === undefined
       ? undefined
       : { Editor: context.eventFilterEditor, workspaceId: context.workspaceId }
+  const counts = isCountOperator(props.operator)
+  const errors = ruleErrors(props.validation, [
+    ...(counts ? ['times'] : []),
+    'withinDays',
+    ...(filterEditing ? ['filter'] : []),
+  ])
   const tests = count.filter?.entries.length ?? 0
   return (
     <Stack gap={4}>
       {/* The row reads as a phrase: "[at least] 3 times in the last 14 days", the units beside the
           numbers, and ∞ where the window is blank. */}
       <Group gap="xs" wrap="nowrap">
-        {isCountOperator(props.operator) ? (
+        {counts ? (
           <>
             <NumberInput
               w={NUMBER_WIDTH}
@@ -54,7 +62,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
               allowDecimal={false}
               allowNegative={false}
               value={count.times ?? ''}
-              error={count.times === undefined ? t(($) => $.validation.required) : undefined}
+              error={errors.at('times')}
               onChange={(input) => change(typed(input), count.withinDays, count.filter)}
             />
             <Text size="sm" c="dimmed">
@@ -74,6 +82,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           allowDecimal={false}
           allowNegative={false}
           value={count.withinDays ?? ''}
+          error={errors.at('withinDays')}
           onChange={(input) => change(count.times, typed(input), count.filter)}
         />
         <Text size="sm" c="dimmed">
@@ -87,6 +96,9 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           </Button>
         ) : null}
       </Group>
+      <ErrorLine message={errors.rest} />
+      {/* A filter's error is behind its button until the filter is opened. */}
+      {opened ? null : <ErrorLine message={errors.at('filter')} />}
       {filterEditing ? (
         <Modal
           opened={opened}
@@ -101,6 +113,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
               action={action}
               value={count.filter ?? emptyGroup}
               onChange={(filter) => change(count.times, count.withinDays, filter)}
+              errors={errors.under('filter')}
             />
             <Group justify="flex-end">
               <Button onClick={close}>{t(($) => $.segments.eventFilterDone)}</Button>

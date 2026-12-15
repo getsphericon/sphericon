@@ -3,6 +3,7 @@ import { isRuleGroupType } from 'react-querybuilder'
 import type { RuleGroupType, RuleType } from 'react-querybuilder'
 import * as z from 'zod'
 
+import type { Refusal } from '../../forms/refusals.ts'
 import {
   ChannelState,
   ChannelStateChannel,
@@ -935,16 +936,41 @@ export function toDraft(query: RuleGroupType): ConditionDraft {
     kind: 'group',
     combinator: combinatorByName.get(query.combinator) ?? ConditionCombinator.AND,
     ...(query.not === undefined ? {} : { not: query.not }),
-    entries: query.rules.flatMap((node): NodeDraft[] => {
-      if (typeof node === 'string') {
-        return []
-      }
-      if (isRuleGroupType(node)) {
-        return [toDraft(node)]
-      }
-      return toLeaf(node)
-    }),
+    entries: query.rules.flatMap((node) => toNodes(node)),
   }
+}
+
+// toNodes reads a node of the builder's tree as the node of the draft it is, or as nothing: a
+// combinator between rules and a rule that names no leaf yet are in the builder alone.
+function toNodes(node: RuleGroupType | RuleType | string): NodeDraft[] {
+  if (typeof node === 'string') {
+    return []
+  }
+  return isRuleGroupType(node) ? [toDraft(node)] : toLeaf(node)
+}
+
+// ruleAt is the rule of the builder's tree that edits the part of its draft at the path, as the
+// contract names it (`entries[1].test.value`), by the rule's id, with the path below the rule's leaf
+// (`test.value`); none for a path that names no rule: the Condition's own, a group's. An index counts
+// the nodes the draft holds (toNodes), and the ids are the tree's own, so it is read from the tree
+// the builder shows.
+export function ruleAt(
+  query: RuleGroupType,
+  path: string,
+): { id: string; path: string } | undefined {
+  const step = /^entries\[(\d+)\]\.?/.exec(path)
+  if (step === null) {
+    return undefined
+  }
+  const node = query.rules.filter((held) => toNodes(held).length > 0)[Number(step[1])]
+  const below = path.slice(step[0].length)
+  if (node === undefined || typeof node === 'string') {
+    return undefined
+  }
+  if (isRuleGroupType(node)) {
+    return ruleAt(node, below)
+  }
+  return node.id === undefined ? undefined : { id: node.id, path: below }
 }
 
 // A rule of the builder whose result depends on an open (ADR 0189): a count of email.opened, or
@@ -990,6 +1016,61 @@ export function toCondition<P extends ConditionPlace>(
     isFilterPlace(place) ? subjectless(draft) : draft,
   )
   return parsed.success ? parsed.data : undefined
+}
+
+// What the place's schema says of a draft, at the part it is about: a blank count is missing at
+// `entries, 0, times`.
+interface DraftIssue {
+  path: PropertyKey[]
+  message: string
+}
+
+// draftIssues is what keeps a draft from being the place's Condition, each issue at the part of the
+// leaf it is about.
+function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace): DraftIssue[] {
+  return leafIssues(conditionSchemas[place].safeParse(draft).error?.issues ?? [])
+}
+
+// A Branch's entries are a union the generated schema does not tell apart by `kind`, so its issue is
+// about the entry as a whole and holds what each kind would say: the entry's own kind is the one
+// that does not refuse `kind`.
+function leafIssues(issues: readonly z.core.$ZodIssue[]): DraftIssue[] {
+  return issues.flatMap((issue): DraftIssue[] => {
+    const own =
+      issue.code === 'invalid_union'
+        ? issue.errors.find((said) => said.every(({ path }) => path[0] !== 'kind'))
+        : undefined
+    return own === undefined
+      ? [{ path: issue.path, message: issue.message }]
+      : leafIssues(own).map(({ path, message }) => ({ path: [...issue.path, ...path], message }))
+  })
+}
+
+// refuseDraft raises draftIssues in the schema of a form whose values are more than the contract's (an
+// Automation panel's), `at` the draft's place below what the schema refines, and tells whether there
+// were any.
+export function refuseDraft(
+  context: z.core.$RefinementCtx,
+  draft: AnyCondition | ConditionDraft,
+  { place, at = [] }: { place: ConditionPlace; at?: PropertyKey[] },
+): boolean {
+  const issues = draftIssues(draft, place)
+  for (const { path, message } of issues) {
+    context.addIssue({ code: 'custom', path: [...at, ...path], message })
+  }
+  return issues.length > 0
+}
+
+// draftErrors is draftIssues as the builder takes a form's errors, for a draft no form holds (the
+// Trigger's filters).
+export function draftErrors(
+  draft: AnyCondition | ConditionDraft,
+  place: ConditionPlace,
+): Refusal[] {
+  return draftIssues(draft, place).map(({ path, message }) => ({
+    path: z.core.toDotPath(path),
+    message,
+  }))
 }
 
 // subjectless is the draft with its property tests naming no subject, as an Event filter holds

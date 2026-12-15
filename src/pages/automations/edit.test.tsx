@@ -190,15 +190,18 @@ test('a filter left half-typed shows as it was left when the Trigger opens again
   await nodeButton(screen, 'Trigger').click()
 
   await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('paid')
-  await expect.element(screen.getByLabelText('Event property name')).toHaveValue('')
+  const key = screen.getByLabelText('Event property name')
+  await expect.element(key).toHaveValue('')
+  await expect.element(key).not.toHaveAccessibleDescription('This field is required')
   await save(screen)
 
   await expect.element(screen.getByText('Filter incomplete')).toBeInTheDocument()
+  await expect.element(key).toHaveAccessibleDescription('This field is required')
   expect(bodies).toEqual([])
 })
 
 // An exit event's filter is held the same way: half-typed, it is still there when the Trigger opens
-// again.
+// again, and a Save marks what it lacks.
 test("an exit event's filter left half-typed shows as it was left when the Trigger opens again", async () => {
   const { screen } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
@@ -212,7 +215,10 @@ test("an exit event's filter left half-typed shows as it was left when the Trigg
   await nodeButton(screen, 'Trigger').click()
 
   await expect.element(exit.getByRole('textbox', { name: 'Value' })).toHaveValue('cancelled')
-  await expect.element(exit.getByLabelText('Event property name')).toHaveValue('')
+  const key = exit.getByLabelText('Event property name')
+  await expect.element(key).toHaveValue('')
+  await save(screen)
+  await expect.element(key).toHaveAccessibleDescription('This field is required')
 })
 
 // An Event filter the way the server stores it: a property test of the Event's status.

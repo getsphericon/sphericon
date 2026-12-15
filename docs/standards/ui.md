@@ -265,10 +265,15 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   until the field's next change (a list's, the next submit); only a message with no field on screen
   at or above its path is the toast. A part of a
   form taken through `withForm` names `onSubmitAsync: submitRefusals` in its validators, for the type.
+- **A field does not bind its blur.** Nothing is checked then (ADR 0228), and TanStack Form takes a
+  refusal off a field at its blur, before the person has changed anything.
 - **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
   message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor
   that writes two fields) renders `<field.ErrorText />` under what edits it, and a control of a
-  page's own is bound as `ConditionField` and `ScopePickerField` are (`useBoundField`).
+  page's own is bound as `ConditionField` and `ScopePickerField` are (`useBoundField`). A field whose
+  one editor draws the parts of its value itself (the Condition builder) reads the errors of every
+  part, the schema's and a refusal's alike, as `{ path, message }` with `useRefusals`, and shows each
+  at the part it names.
 
 ## Disabled actions
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import type { MessageStep } from '../../components/conditions/branchFields.ts'
+import { refuseDraft } from '../../components/conditions/condition.ts'
 import {
   zMessageEngagement,
   zStepName,
@@ -78,16 +79,26 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
         }
         return
       }
-      // At least one row names an action (a blank row is none), and no filter is still being typed.
+      // At least one row names an action (a blank row is none), and no filter is still being typed:
+      // what one lacks is refused at its leaf too, as the Condition's is.
       const read = awaitedMatchersOf(draft.matchers)
       if (read.length === 0) {
         issue('matchers', texts.matchersRequired)
       } else if (read.some((matcher) => matcher.incomplete)) {
         issue('matchers', texts.matcherFilterIncomplete)
+        for (const [at, matcher] of draft.matchers.entries()) {
+          if (awaitedMatchersOf([matcher]).some((held) => held.incomplete)) {
+            refuseDraft(context, matcher.filter, {
+              place: 'eventFilter',
+              at: ['matchers', at, 'filter'],
+            })
+          }
+        }
       }
       // None, or a complete one.
       if (waitForEventConditionOf(draft.condition) === null) {
         issue('condition', texts.conditionIncomplete)
+        refuseDraft(context, draft.condition, { place: 'waitForEvent', at: ['condition'] })
       }
     }) satisfies z.ZodType<unknown, WaitForEventDraft>
 }

@@ -3,7 +3,7 @@ import { renderHook } from 'vitest-browser-react'
 import type * as z from 'zod'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import { stepId } from '../../test/payloads.ts'
+import { and, stepId } from '../../test/payloads.ts'
 import type { WaitForEventDraft } from './definition.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
 
@@ -92,4 +92,32 @@ test('a wait for a message names a send Step before it, and an open only of an e
   expect(
     refusals(schema.safeParse({ ...message, messageStep: NUDGE.id, engagement: 'clicked' })),
   ).toEqual([])
+})
+
+// The panel says it twice: in words under the part, and at the leaf that is blank.
+test('a Condition and a filter still being typed are refused at what they lack', async () => {
+  const schema = await schemaOf()
+  const typing = and({ kind: 'event', action: 'order.created', operator: 'atLeast' })
+  const keyless = and({ kind: 'property', test: { kind: 'text', operator: 'eq', value: 'paid' } })
+
+  const condition = refusals(schema.safeParse({ ...PURCHASE, condition: typing }))
+  const matchers = refusals(
+    schema.safeParse({
+      ...PURCHASE,
+      matchers: [...PURCHASE.matchers, { action: 'order.closed', filter: keyless }],
+    }),
+  )
+
+  expect(condition).toEqual([
+    { path: ['condition'], message: 'Finish every test of the condition: each needs a value' },
+    { path: ['condition', 'entries', 0, 'times'], message: 'This field is required' },
+  ])
+  expect(matchers).toEqual([
+    {
+      path: ['matchers'],
+      message:
+        'Finish every test of the filters of the events: each needs a property key and a value',
+    },
+    { path: ['matchers', 1, 'filter', 'entries', 0, 'key'], message: 'This field is required' },
+  ])
 })

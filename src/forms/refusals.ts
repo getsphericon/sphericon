@@ -2,6 +2,7 @@ import type { AnyFormApi } from '@tanstack/react-form'
 import { omit } from 'es-toolkit'
 
 import { getProblemFieldErrors } from '../utils/apiErrors.ts'
+import { shownError } from './fieldState.ts'
 
 // A refused write's message as it lands on a field: about the field itself (`path` ''), or about a
 // part of its value that no field of its own renders, at the path below the field (`user` of
@@ -31,7 +32,7 @@ export function placeRefusals(form: AnyFormApi, error: unknown) {
       continue
     }
     placed.push(name)
-    const path = name.slice(field.length).replace(/^\./, '')
+    const path = pathUnder(name, field) ?? ''
     refusals.set(field, [...(refusals.get(field) ?? []), { path, message }])
   }
   const fields = Object.fromEntries(
@@ -77,6 +78,67 @@ export async function refusedBy(
   } catch (error) {
     return { form: 'refused', fields: placeRefusals(form, error).fields }
   }
+}
+
+// No error: one list, so a component that takes it as a default sees the same one on each render.
+export const NO_REFUSALS: readonly Refusal[] = []
+
+// refusalsAt reads the errors of a field and of the parts of its value as refusals, whichever of the
+// form's two sources they come from. A refused write's are on the field itself, with their path
+// below it (placeRefusals). The schema's are not: TanStack Form puts each under the name of the part
+// it is about (`condition.entries[0].times`), though no field of that name is rendered. This is the
+// one place that brings the second to the shape of the first.
+export function refusalsAt(
+  fieldMeta: Partial<Record<string, { errors: readonly unknown[] }>>,
+  name: string,
+): readonly Refusal[] {
+  const found = Object.entries(fieldMeta).flatMap(([at, meta]) => {
+    const below = pathUnder(at, name)
+    return below === undefined
+      ? []
+      : (meta?.errors ?? []).flatMap((error) => {
+          const message = shownError({ errors: [error] })
+          return message === undefined
+            ? []
+            : [{ path: below === '' ? pathOf(error) : below, message }]
+        })
+  })
+  return found.length === 0 ? NO_REFUSALS : found.toSorted((a, b) => ownFirst(a, b))
+}
+
+// refusalsUnder is the refusals at a part of the value or below it, each with its path from there.
+export function refusalsUnder(refusals: readonly Refusal[], part: string): readonly Refusal[] {
+  return refusals.flatMap(({ path, message }) => {
+    const below = pathUnder(path, part)
+    return below === undefined ? [] : [{ path: below, message }]
+  })
+}
+
+export function isRefusal(value: unknown): value is Refusal {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'path' in value &&
+    typeof value.path === 'string' &&
+    'message' in value &&
+    typeof value.message === 'string'
+  )
+}
+
+// The path an error on the field itself carries: a refusal's own, and none for the schema's.
+function pathOf(error: unknown): string {
+  return isRefusal(error) ? error.path : ''
+}
+
+// The path from a part to a path at it ('') or below it, undefined for one elsewhere.
+function pathUnder(path: string, part: string): string | undefined {
+  if (!path.startsWith(part)) {
+    return undefined
+  }
+  const below = path.slice(part.length)
+  return below === '' || below.startsWith('.') || below.startsWith('[')
+    ? below.replace(/^\./, '')
+    : undefined
 }
 
 function ownFirst(a: Refusal, b: Refusal) {

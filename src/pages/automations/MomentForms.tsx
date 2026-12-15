@@ -232,7 +232,6 @@ function WeekdaysControl() {
   return (
     <Input.Wrapper
       withBlockChildren
-      onBlur={field.handleBlur}
       label={t(($) => $.automations.weekdaysLabel)}
       description={t(($) => $.automations.weekdaysHint)}
       error={error}

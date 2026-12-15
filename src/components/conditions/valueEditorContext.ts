@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 
+import type { Refusal } from '../../forms/refusals.ts'
 import type { AnyCondition, ConditionDraft } from './condition.ts'
 
 // The values offered for a property's text test, by the property's key.
@@ -14,6 +15,8 @@ export interface EventFilterEditorProps {
   action: string
   value: AnyCondition | ConditionDraft
   onChange: (filter: ConditionDraft) => void
+  // The form's errors of the filter, each at its path below it (ConditionBuilder's errors).
+  errors?: readonly Refusal[]
 }
 
 // The editor of the filter of an order test's lines (ADR 0162): the builder of a line filter, whose
@@ -24,6 +27,8 @@ export interface LineFilterEditorProps {
   label: string
   value: AnyCondition | ConditionDraft
   onChange: (filter: ConditionDraft) => void
+  // The form's errors of the filter, each at its path below it (ConditionBuilder's errors).
+  errors?: readonly Refusal[]
 }
 
 // What the builder hands its value editor through the query builder's context.

@@ -11,15 +11,17 @@ import {
 } from '@mantine/core'
 import { IconPlus, IconTrash } from '@tabler/icons-react'
 import { useState } from 'react'
-import type { FocusEventHandler, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventActionOption } from '../../components/EventActionName.tsx'
+import type { Refusal } from '../../forms/refusals.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import type { EndingDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
 import { useTriggerEventGroups } from './triggerEvents.ts'
+import { useFilterErrors } from './useFilterErrors.ts'
 
 const NO_ENDING: EndingDraft = { action: '', filter: emptyGroup }
 
@@ -30,12 +32,15 @@ function EndingEditor({
   draft,
   onChange,
   onRemove,
+  filterErrors,
 }: {
   // The event's name to assistive technology ("Exit event 2"): a list holds several alike.
   label: string
   draft: EndingDraft
   onChange: (draft: EndingDraft) => void
   onRemove: () => void
+  // What is wrong with its filter, each at its path below the filter.
+  filterErrors: readonly Refusal[]
 }) {
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
@@ -72,6 +77,7 @@ function EndingEditor({
               action={draft.action}
               value={draft.filter}
               onChange={(filter) => onChange({ ...draft, filter })}
+              errors={filterErrors}
             />
           </Input.Wrapper>
         </Stack>
@@ -89,7 +95,7 @@ export function MatcherListControl({
   description,
   addLabel,
   error,
-  onBlur,
+  filterErrorsOf,
   value: drafts,
   onChange: write,
 }: {
@@ -99,7 +105,8 @@ export function MatcherListControl({
   description: string
   addLabel: string
   error?: ReactNode
-  onBlur?: FocusEventHandler
+  // What is wrong with the filter of the event at the place given, counted from 0.
+  filterErrorsOf: (draft: EndingDraft, at: number) => readonly Refusal[]
   value: EndingDraft[]
   onChange: (drafts: EndingDraft[]) => void
 }) {
@@ -108,19 +115,14 @@ export function MatcherListControl({
   const [keys, setKeys] = useState(() => drafts.map(() => crypto.randomUUID()))
 
   return (
-    <Input.Wrapper
-      withBlockChildren
-      label={label}
-      description={description}
-      error={error}
-      onBlur={onBlur}
-    >
+    <Input.Wrapper withBlockChildren label={label} description={description} error={error}>
       <Stack gap="xs">
         {drafts.map((draft, i) => (
           <EndingEditor
             key={keys[i] ?? i}
             label={itemLabel(i + 1)}
             draft={draft}
+            filterErrors={filterErrorsOf(draft, i)}
             onChange={(next) => write(drafts.map((d, j) => (j === i ? next : d)))}
             onRemove={() => {
               setKeys(keys.filter((_, j) => j !== i))
@@ -152,12 +154,14 @@ export function ExitEventsControl({
   onChange: (drafts: EndingDraft[]) => void
 }) {
   const { t } = useTranslation()
+  const filterErrorsOf = useFilterErrors()
   return (
     <MatcherListControl
       label={t(($) => $.automations.exitEventsLabel)}
       itemLabel={(number) => t(($) => $.automations.exitEventNumbered, { number })}
       description={t(($) => $.automations.exitEventsHint)}
       addLabel={t(($) => $.automations.exitEventAdd)}
+      filterErrorsOf={filterErrorsOf}
       value={value}
       onChange={onChange}
     />
@@ -174,6 +178,7 @@ export function GoalEventControl({
   onChange: (draft: EndingDraft | null) => void
 }) {
   const { t } = useTranslation()
+  const filterErrorsOf = useFilterErrors()
 
   return (
     <Input.Wrapper
@@ -194,6 +199,7 @@ export function GoalEventControl({
           <EndingEditor
             label={t(($) => $.automations.goalEventLabel)}
             draft={draft}
+            filterErrors={filterErrorsOf(draft)}
             onChange={write}
             onRemove={() => write(null)}
           />

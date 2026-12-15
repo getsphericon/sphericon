@@ -1,5 +1,4 @@
 import { Autocomplete, Group, Select, TextInput } from '@mantine/core'
-import { MantineValueEditor } from '@react-querybuilder/mantine'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +15,8 @@ import { isPresence } from './fieldOperators.ts'
 import { OrderCountEditor } from './OrderCountEditor.tsx'
 import { OrderLastEditor } from './OrderLastEditor.tsx'
 import { OrderRevenueEditor } from './OrderRevenueEditor.tsx'
+import { PlainValueEditor } from './PlainValueEditor.tsx'
+import { ruleErrors } from './ruleErrors.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 // ConditionValueEditor is the builder's value editor, by the kind of leaf its field edits: an event
@@ -43,7 +44,7 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
     case 'stepMessage':
     case 'tag':
     case undefined:
-      editor = <MantineValueEditor {...props} />
+      editor = <PlainValueEditor {...props} error={ruleErrors(props.validation).rest} />
       break
   }
   return editor
@@ -63,7 +64,7 @@ function OrderEditor(props: MantineValueEditorProps) {
       editor = <OrderLastEditor {...props} />
       break
     case undefined:
-      editor = <MantineValueEditor {...props} />
+      editor = <PlainValueEditor {...props} error={ruleErrors(props.validation).rest} />
       break
   }
   return editor
@@ -71,13 +72,16 @@ function OrderEditor(props: MantineValueEditorProps) {
 
 // PropertyEditor edits the key of the Event's property in an input of its own, with the keys the
 // builder suggests, then the value its test compares with; a presence test compares with none. A
-// blank key stays blank and is marked required.
+// blank key stays blank. The key's error shows at its input and any other at the value's, or at the
+// key's while there is no value.
 function PropertyEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const context: ValueEditorContext = props.context ?? {}
   const { key, value } = propertyValue(props.value)
   const keyLabel = t(($) => $.segments.propertyKeyLabel)
-  const keyError = key === '' ? t(($) => $.validation.required) : undefined
+  const presence = isPresence(props.operator)
+  const errors = ruleErrors(props.validation, ['key'])
+  const keyError = errors.at('key') ?? (presence ? errors.rest : undefined)
   const keys = context.propertyKeys ?? []
   let keyEditor: ReactNode
   if (keys.length === 0) {
@@ -119,8 +123,8 @@ function PropertyEditor(props: MantineValueEditorProps) {
   return (
     <Group gap="xs" wrap="nowrap" align="flex-start">
       {keyEditor}
-      {isPresence(props.operator) ? null : (
-        <PropertyValueEditor {...props} propertyKey={key} value={value} />
+      {presence ? null : (
+        <PropertyValueEditor {...props} propertyKey={key} value={value} error={errors.rest} />
       )}
     </Group>
   )
@@ -129,8 +133,10 @@ function PropertyEditor(props: MantineValueEditorProps) {
 // PropertyValueEditor edits the value a property's test compares with: for a text test of a key the
 // builder offers values for (ValueEditorContext), free text with those values as suggestions, else
 // the Mantine editor.
-function PropertyValueEditor(props: MantineValueEditorProps & { propertyKey: string }) {
-  const { propertyKey, value, ...rest } = props
+function PropertyValueEditor(
+  props: MantineValueEditorProps & { propertyKey: string; error: string | undefined },
+) {
+  const { propertyKey, value, error, ...rest } = props
   const context: ValueEditorContext = rest.context ?? {}
   const offered = context.propertyValues?.[propertyKey]
   const change = (next: unknown) => rest.handleOnChange(propertyValueOf(propertyKey, next))
@@ -140,9 +146,10 @@ function PropertyValueEditor(props: MantineValueEditorProps & { propertyKey: str
         aria-label={rest.title}
         data={[...offered]}
         value={typeof value === 'string' ? value : ''}
+        error={error}
         onChange={change}
       />
     )
   }
-  return <MantineValueEditor {...rest} value={value} handleOnChange={change} />
+  return <PlainValueEditor {...rest} value={value} handleOnChange={change} error={error} />
 }

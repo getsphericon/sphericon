@@ -27,7 +27,6 @@ export function SetFieldLiteralInput({
         onChange={(entered) =>
           field.handleChange(typeof entered === 'number' ? entered : undefined)
         }
-        onBlur={field.handleBlur}
         error={error}
       />
     )
@@ -44,7 +43,6 @@ export function SetFieldLiteralInput({
         ]}
         value={typeof value === 'boolean' ? String(value) : null}
         onChange={(picked) => field.handleChange(picked === null ? undefined : picked === 'true')}
-        onBlur={field.handleBlur}
         error={error}
       />
     )
@@ -60,7 +58,6 @@ export function SetFieldLiteralInput({
       name={field.name}
       value={typeof value === 'string' ? value : ''}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
-      onBlur={field.handleBlur}
       error={error}
     />
   )

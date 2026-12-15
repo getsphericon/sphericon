@@ -34,7 +34,6 @@ export function TelegramUnsubscribeControl() {
           name={field.name}
           value={label}
           onChange={(e) => field.handleChange(e.currentTarget.value)}
-          onBlur={field.handleBlur}
           error={error}
         />
       )}
