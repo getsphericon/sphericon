@@ -185,10 +185,10 @@ func (c Connection) ImplicitTLS(port int) bool {
 //   - Port 465 is implicit TLS and never falls back to a plain connection.
 //   - On every other port the policy is decided once the connection is made, for the address it
 //     reached: to a public address TLS is mandatory, a server that does not offer STARTTLS is a
-//     failed connection (see ExplainDialError); to a loopback or private address, or a UNIX socket, STARTTLS is used
-//     when offered and a plain connection is accepted. The address connected to decides, not a
-//     lookup of the name, so a name that resolves to both cannot pass as private and connect in
-//     public, with the guarded dialer and without it.
+//     failed connection (see ExplainDialError); to a loopback or private address, or a UNIX socket,
+//     STARTTLS is used when offered and a plain connection is accepted. The address connected to
+//     decides, not a lookup of the name, so a name that resolves to both cannot pass as private and
+//     connect in public, with the guarded dialer and without it.
 //   - The configured port is the port dialled. WithTLSPortPolicy would move port 25 to 587 and keep
 //     25 as a fallback in clear; WithTLSPolicy leaves the port alone.
 //
@@ -242,9 +242,9 @@ func (c Connection) PublicAddress(addr netip.Addr) bool {
 	return c.guard().SafeAddr(addr) == nil
 }
 
-// ExplainDialError says what a connection that failed for want of TLS needs: a server on a public
-// address that does not offer STARTTLS, which TLS was never offered to. The sender classes it as a fault of its configuration, as it does
-// a relay that refuses to authenticate, and the doctor's check reports it in the same words.
+// ExplainDialError names the cause when a server on a public address does not offer STARTTLS. The
+// sender classes it as a fault of its configuration, as it does a relay that refuses to
+// authenticate, and the doctor's check reports it in the same words.
 func ExplainDialError(err error) error {
 	if err != nil && strings.Contains(err.Error(), "does not support STARTTLS") {
 		return fmt.Errorf("the server does not offer TLS (STARTTLS), and mail to a public address is never sent in clear: %w: %w",
