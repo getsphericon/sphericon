@@ -79,7 +79,7 @@ func boundPackages(t *testing.T) []boundsPackage {
 	t.Helper()
 	files, err := filepath.Glob(filepath.Join(boundsDir, "*", "bounds_gen.go"))
 	require.NoError(t, err)
-	var out []boundsPackage
+	out := make([]boundsPackage, 0, len(files))
 	for _, file := range files {
 		out = append(out, boundsPackage{name: filepath.Base(filepath.Dir(file)), owners: boundOwners(t, file)})
 	}
