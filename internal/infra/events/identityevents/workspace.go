@@ -81,9 +81,9 @@ func (*JoinDomainLost) EventName() string  { return NameJoinDomainLost }
 func (*JoinDomainLost) EventVersion() int  { return 1 }
 func (e *JoinDomainLost) Workspace() int64 { return e.WorkspaceID }
 
-// NameWorkspaceCreated: a Workspace and its first Owner Membership were created. Like the others it
-// is no Projected event (no Event row, no Rule, no Webhook); the Instance activity sees it (ADR
-// 0231). UserID is the User who acted, 0 for a fact the system caused.
+// NameWorkspaceCreated is the name of the event of a Workspace and its first Owner Membership
+// created. Like the others it is no Projected event (no Event row, no Rule, no Webhook); the
+// Instance activity sees it (ADR 0231). UserID is the User who acted, 0 for a fact the system caused.
 const NameWorkspaceCreated = "workspace.created"
 
 // WorkspaceCreated is a Workspace and its first Owner Membership created by the User UserID.

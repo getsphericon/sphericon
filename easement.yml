@@ -662,12 +662,15 @@ components:
   # The domain event types of the contexts (ADR 0263): one package per context under the bus's
   # directory (contactevents, identityevents, orchestrationevents, sendingevents), each holding the
   # types its context publishes, their webhook shapes and samples. The bus imports none of them, they
-  # import the bus and the vocabulary, and no one imports another (`isolated`); the packages that
+  # import the bus and the vocabulary, and none another (internal/infra/events's deps_test holds that, since a component of siblings needs a placeholder easement's `isolated` takes only for a whole segment); the packages that
   # publish or read an event import the one of its context.
   event-types:
-    in: 'internal/infra/events/*events'
+    in:
+      - internal/infra/events/contactevents
+      - internal/infra/events/identityevents
+      - internal/infra/events/orchestrationevents
+      - internal/infra/events/sendingevents
     priority: 1
-    isolated: true
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
@@ -1078,10 +1081,6 @@ examples:
     to: internal/infra/events/contactevents/contacts.go
     expect: rejected
     because: the bus names no event type but AuditEntry and CollectedEvent (ADR 0263); a context's events import the bus, never the other way round
-  - from: internal/infra/events/contactevents/contacts.go
-    to: internal/infra/events/sendingevents/email.go
-    expect: rejected
-    because: a context's event package imports no other context's (ADR 0263); a type published from two contexts belongs to the one that observes it
   - from: internal/domain/contacts/contacts/bounds.go
     to: internal/infra/events/contactevents/contacts.go
     expect: allowed

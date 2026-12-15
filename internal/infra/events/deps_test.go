@@ -86,3 +86,15 @@ func TestTheBusDeclaresNoEventTypeButAuditEntryAndCollectedEvent(t *testing.T) {
 	require.Equal(t, []string{"AuditEntry", "CollectedEvent"}, declared,
 		"an event type belongs to the <context>events package of the context that publishes it")
 }
+
+// A context's event package imports no other context's (ADR 0263): a type published from two contexts
+// belongs to the one that observes it, and a fact of its own of the other is an event of its own.
+func TestAContextsEventPackageImportsNoOtherContextsEvents(t *testing.T) {
+	const root = "github.com/getsphericon/sphericon/internal/infra/events/"
+	for _, pkg := range []string{"contactevents", "identityevents", "orchestrationevents", "sendingevents"} {
+		out, err := exec.CommandContext(t.Context(), "go", "list", "-f", `{{join .Imports "\n"}}`, root+pkg).Output()
+		require.NoError(t, err, pkg)
+		require.Empty(t, slices.DeleteFunc(strings.Fields(string(out)), func(dep string) bool { return !isEventPackage(dep) }),
+			"%s imports another context's events", pkg)
+	}
+}
