@@ -65,7 +65,7 @@ class SetFieldStepInput implements BackedModel, Parsable
             'field' => fn(ParseNode $n) => $o->setField($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(SetFieldStepInput_type::class)),
-            'value' => fn(ParseNode $n) => $o->setValue($n->getObjectValue([SetFieldValueInput::class, 'createFromDiscriminatorValue'])),
+            'value' => fn(ParseNode $n) => $o->setValue($n->getObjectValue([SetFieldStepValueInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -94,12 +94,12 @@ class SetFieldStepInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
-     * @return SetFieldValueInput|null
+     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step's response (`http`)
+     * @return SetFieldStepValueInput|null
     */
-    public function getValue(): ?SetFieldValueInput {
+    public function getValue(): ?SetFieldStepValueInput {
         $val = $this->getBackingStore()->get('value');
-        if (is_null($val) || $val instanceof SetFieldValueInput) {
+        if (is_null($val) || $val instanceof SetFieldStepValueInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'value'");
@@ -149,10 +149,10 @@ class SetFieldStepInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
-     * @param SetFieldValueInput|null $value Value to set for the value property.
+     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step's response (`http`)
+     * @param SetFieldStepValueInput|null $value Value to set for the value property.
     */
-    public function setValue(?SetFieldValueInput $value): void {
+    public function setValue(?SetFieldStepValueInput $value): void {
         $this->getBackingStore()->set('value', $value);
     }
 

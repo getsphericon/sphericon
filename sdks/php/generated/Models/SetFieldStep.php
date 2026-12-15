@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
 */
 class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -80,7 +80,7 @@ class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
             'field' => fn(ParseNode $n) => $o->setField($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(SetFieldStep_type::class)),
-            'value' => fn(ParseNode $n) => $o->setValue($n->getObjectValue([SetFieldValue::class, 'createFromDiscriminatorValue'])),
+            'value' => fn(ParseNode $n) => $o->setValue($n->getObjectValue([SetFieldStepValue::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -110,11 +110,11 @@ class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the value property value. What it writes
-     * @return SetFieldValue|null
+     * @return SetFieldStepValue|null
     */
-    public function getValue(): ?SetFieldValue {
+    public function getValue(): ?SetFieldStepValue {
         $val = $this->getBackingStore()->get('value');
-        if (is_null($val) || $val instanceof SetFieldValue) {
+        if (is_null($val) || $val instanceof SetFieldStepValue) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'value'");
@@ -174,9 +174,9 @@ class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the value property value. What it writes
-     * @param SetFieldValue|null $value Value to set for the value property.
+     * @param SetFieldStepValue|null $value Value to set for the value property.
     */
-    public function setValue(?SetFieldValue $value): void {
+    public function setValue(?SetFieldStepValue $value): void {
         $this->getBackingStore()->set('value', $value);
     }
 
