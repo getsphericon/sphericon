@@ -22,13 +22,11 @@ import { RowLink } from '../../components/RowLink.tsx'
 import {
   siteAutomationsPublishMutation,
   siteAutomationsArchiveMutation,
-  siteAutomationsDeactivateMutation,
   siteAutomationsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
@@ -38,6 +36,7 @@ import { draftState } from '../../utils/draftState.ts'
 import { automationsListQuery } from '../../utils/listQueries.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
+import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
@@ -62,12 +61,7 @@ export function AutomationsListPage() {
   // of the version it arms (ADR 0188), which the confirmation reads: the list holds none.
   const publishReview = usePublishReview()
 
-  const confirm = useConfirmation()
-  const deactivateMutation = useResourceMutation({
-    mutation: siteAutomationsDeactivateMutation(),
-    successMessage: t(($) => $.notifications.automationDeactivated),
-    errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
-  })
+  const deactivation = useDeactivateAutomation(workspaceId)
 
   const archiveMutation = useResourceMutation({
     mutation: siteAutomationsArchiveMutation(),
@@ -183,14 +177,7 @@ export function AutomationsListPage() {
         {record.activityState === 'active' ? (
           <Menu.Item
             leftSection={<IconPlayerPause size={16} />}
-            onClick={() =>
-              confirm({
-                title: t(($) => $.automations.deactivateTitle),
-                description: t(($) => $.automations.deactivateDescription),
-                confirmLabel: t(($) => $.automations.deactivate),
-                onConfirm: () => deactivateMutation.mutate({ path }),
-              })
-            }
+            onClick={() => deactivation.deactivate(record.id)}
           >
             {t(($) => $.automations.deactivate)}
           </Menu.Item>

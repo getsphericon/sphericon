@@ -484,6 +484,7 @@ export default interface Resources {
     },
     "automations": {
       "actions": "Automation actions",
+      "activeEnrollmentsLoadError": "Failed to load the active enrollments",
       "addAutomation": "Add automation",
       "addPath": "Add path",
       "applyTagNodeDescription": "Add a tag to the contact",
@@ -548,7 +549,8 @@ export default interface Resources {
         "recurrenceLabel": "Repeats"
       },
       "deactivate": "Deactivate",
-      "deactivateDescription": "New contacts stop enrolling until it is published again",
+      "deactivateDescription": "{{count, number}} active enrollment ends now and sends nothing more. New contacts stop enrolling until it is published again." | "{{count, number}} active enrollments end now and send nothing more. New contacts stop enrolling until it is published again.",
+      "deactivateDescriptionWithoutCount": "Every active enrollment ends now and sends nothing more. New contacts stop enrolling until it is published again.",
       "deactivateTitle": "Deactivate this automation?",
       "delivered": "Delivered",
       "editMessage": "Edit message",
@@ -2521,7 +2523,7 @@ export default interface Resources {
     "notifications": {
       "automationArchived": "Automation archived",
       "automationCreated": "Automation created",
-      "automationDeactivated": "Automation deactivated",
+      "automationDeactivated": "Automation deactivated, {{count, number}} enrollment ended" | "Automation deactivated, {{count, number}} enrollments ended",
       "automationPublished": "Automation published",
       "automationRestored": "Automation restored",
       "automationReverted": "Unpublished changes reverted",

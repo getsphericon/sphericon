@@ -508,6 +508,7 @@
   },
   "automations": {
     "actions": "Automation actions",
+    "activeEnrollmentsLoadError": "Failed to load the active enrollments",
     "addAutomation": "Add automation",
     "addPath": "Add path",
     "applyTagNodeDescription": "Add a tag to the contact",
@@ -573,7 +574,9 @@
       "recurrenceLabel": "Repeats"
     },
     "deactivate": "Deactivate",
-    "deactivateDescription": "New contacts stop enrolling until it is published again",
+    "deactivateDescription_one": "{{count, number}} active enrollment ends now and sends nothing more. New contacts stop enrolling until it is published again.",
+    "deactivateDescription_other": "{{count, number}} active enrollments end now and send nothing more. New contacts stop enrolling until it is published again.",
+    "deactivateDescriptionWithoutCount": "Every active enrollment ends now and sends nothing more. New contacts stop enrolling until it is published again.",
     "deactivateTitle": "Deactivate this automation?",
     "delivered": "Delivered",
     "editMessage": "Edit message",
@@ -2569,7 +2572,8 @@
   "notifications": {
     "automationArchived": "Automation archived",
     "automationCreated": "Automation created",
-    "automationDeactivated": "Automation deactivated",
+    "automationDeactivated_one": "Automation deactivated, {{count, number}} enrollment ended",
+    "automationDeactivated_other": "Automation deactivated, {{count, number}} enrollments ended",
     "automationPublished": "Automation published",
     "automationRestored": "Automation restored",
     "automationReverted": "Unpublished changes reverted",

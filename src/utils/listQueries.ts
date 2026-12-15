@@ -151,6 +151,14 @@ export const failedEnrollmentsListQuery = (
     },
   })
 
+// How many Enrollments of the Automation are active: the total of a page of one, which the
+// confirmation of its Deactivate names (ADR 0212).
+export const activeEnrollmentsCountQuery = (workspaceId: string, automationId: string) =>
+  siteEnrollmentsListOptions({
+    path: { workspaceId, automationId },
+    query: { page: 1, pageSize: 1, progressState: 'active' },
+  })
+
 export const ruleFiringsListQuery = (
   workspaceId: string,
   ruleId: string,

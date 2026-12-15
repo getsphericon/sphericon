@@ -6,16 +6,15 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import {
   siteAutomationsArchiveMutation,
-  siteAutomationsDeactivateMutation,
   siteAutomationsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 
 // The menu of an Automation's page, with the actions its row offers besides Publish and Edit
 // (docs/standards/ui.md, "Page header"): Deactivate, which asks first as a stop that Publish does
-// not undo (ADR 0212), and Archive, undone by Restore, so nothing in it is red (ADR 0100). An
+// not undo and that ends the Enrollments in flight (ADR 0212), and Archive, undone by Restore, so nothing in it is red (ADR 0100). An
 // archived Automation is read-only, and Restore is the one action of its page: the menu then
 // stands alone and shows its label.
 export function AutomationActionsMenu({
@@ -26,13 +25,8 @@ export function AutomationActionsMenu({
   automation: SiteAutomationResource
 }) {
   const { t } = useTranslation()
-  const confirm = useConfirmation()
   const path = { workspaceId, id: automation.id }
-  const deactivate = useResourceMutation({
-    mutation: siteAutomationsDeactivateMutation(),
-    successMessage: t(($) => $.notifications.automationDeactivated),
-    errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
-  })
+  const deactivate = useDeactivateAutomation(workspaceId)
   const archive = useResourceMutation({
     mutation: siteAutomationsArchiveMutation(),
     successMessage: t(($) => $.notifications.automationArchived),
@@ -64,14 +58,7 @@ export function AutomationActionsMenu({
         <Menu.Item
           leftSection={<IconPlayerPause size={16} />}
           disabled={deactivate.isPending}
-          onClick={() =>
-            confirm({
-              title: t(($) => $.automations.deactivateTitle),
-              description: t(($) => $.automations.deactivateDescription),
-              confirmLabel: t(($) => $.automations.deactivate),
-              onConfirm: () => deactivate.mutate({ path }),
-            })
-          }
+          onClick={() => deactivate.deactivate(automation.id)}
         >
           {t(($) => $.automations.deactivate)}
         </Menu.Item>
