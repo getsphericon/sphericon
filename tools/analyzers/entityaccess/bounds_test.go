@@ -72,10 +72,6 @@ func TestNoPackageImportsTheBoundsOfAnotherOwner(t *testing.T) {
 // with what removes it; a new one is a failure of TestNoPackageImportsTheBoundsOfAnotherOwner, and
 // one removed is a failure too, so the list only shrinks.
 var foreignImports = []string{
-	// The default of a split's conversion window is applied by the API's input mapping: it belongs in
-	// the automations module, which owns the field.
-	"internal/api/external/resources imports automationversionbounds",
-	"internal/api/site/resources imports automationversionbounds",
 	// A contact import checks the columns of the contacts and the consent it imports into itself:
 	// the writes should go through those modules' own checks.
 	"internal/domain/contacts/contactimports imports confirmationbounds",
