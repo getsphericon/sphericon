@@ -229,6 +229,8 @@ export function SplitForm({
             suffix={t(($) => $.automations.conversionWindowSuffix)}
             min={CONVERSION_WINDOW.min}
             max={CONVERSION_WINDOW.max}
+            // A value outside the range stays as typed, so the node says so (the default clamps on blur).
+            clampBehavior="none"
             allowDecimal={false}
             allowNegative={false}
           />
