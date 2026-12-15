@@ -2703,7 +2703,8 @@ export default interface Resources {
         "enroll": "Enroll in automation",
         "http": "Call a URL",
         "notify": "Notify members",
-        "remove_tag": "Remove tag"
+        "remove_tag": "Remove tag",
+        "set_field": "Set field"
       },
       "actionTypeLabel": "Action",
       "actions": "Rule actions",
@@ -2769,6 +2770,22 @@ export default interface Resources {
         "title": "Publish this rule?"
       },
       "searchActions": "Search actions",
+      "setField": {
+        "fieldHint": "A custom field of the workspace. A rule never creates one.",
+        "fieldLabel": "Custom field",
+        "literalDatetimeHint": "A date or a moment in ISO form, such as 2027-01-31 or 2027-01-31T09:00:00Z",
+        "literalFalse": "No",
+        "literalLabel": "Value",
+        "literalTrue": "Yes",
+        "propertyKeyHint": "The key of one property of the event the rule fired on. A property the event lacks skips the action.",
+        "propertyKeyLabel": "Event property",
+        "valueKind": {
+          "clear": "Clear the field",
+          "literal": "A value",
+          "property": "A property of the event"
+        },
+        "valueKindLabel": "Write"
+      },
       "statusActive": "Active",
       "statusDeleted": "Deleted",
       "statusInactive": "Inactive",
