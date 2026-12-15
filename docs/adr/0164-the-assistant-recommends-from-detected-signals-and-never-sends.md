@@ -10,6 +10,12 @@ build: [1467, 2737]
 > detectors are a closed list in an order of priority, each with its rule; there is no rate detector in
 > the core and no daily pass besides the one job that runs them; a Recommendation, keyed by detector and
 > object, is the only state they keep; a sent Broadcast is no longer a detector.
+>
+> **Split before it was built** (#1467, #2737): the detectors, the Recommendation and Dismiss need no
+> model and no switch, and without the model a Recommendation's text is a fixed sentence per detector
+> with its figures and report links. The switch gates only what the model writes: the text and the
+> drafts. Until the assistant is an Author (#1670, built with #2737) the job writes a Recommendation as
+> the system; #2737 makes the assistant its author.
 
 > Extends [[0139-workspace-skills-and-inline-intents-on-an-instance-configured-model]] from intents a
 > Member asks for to Recommendations the assistant makes on its own.

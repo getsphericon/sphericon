@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2609, 2628, 2629, 2630]
+build: [2609, 2628, 2629, 2630, 2683]
 ---
 
 # An owner key is declared on the edge, and the generator builds it
@@ -32,8 +32,13 @@ test says what the writers did, a key what any writer can store.
   Enrollment against its Automation. A nullable key clears only its own column (`ON DELETE SET NULL
   (x_id)`), so deleting a recipient keeps the message's Broadcast. The message's Enrollment key keeps
   `RESTRICT`: `automation_run_id` is an exported column (ADR 0246), so deleting an Enrollment a
-  message names is refused until its owner has cleared the column.
+  message names is refused until its owner has cleared the column. The Enrollment's Firing is keyed
+  against its Contact too (#2683), `ON DELETE SET NULL (firing_id)` and `ON UPDATE CASCADE`: a Contact
+  merge (ADR 0128) moves a Firing to the survivor, and its Enrollments' Contact moves with it.
 - **What stays in Go.** That a message naming a recipient also names its Broadcast is a rule about
   values, not a key (review rules, 8); the owning operation checks it. An Event's and an Order's
   version references stay checked by their single writer and a fixture test: the events table is the
-  largest, and those references are history that a key would not make truer.
+  largest, and those references are history that a key would not make truer. A skipped entry's Firing
+  against its Contact is checked by its one writer the same way, with a test: the table grows with every
+  skip and holds only history. A refresh token keeps no client of its own: its client is its API
+  token's, so there is no pair to agree.
