@@ -257,6 +257,7 @@ interface ConditionBuilderProps {
 const getInputType = (_field: string, operator: string, { fieldData }: { fieldData: Field }) =>
   inputTypeOf(operator, fieldData)
 const controlElements = {
+  fieldSelector: FieldSelector,
   valueEditor: ConditionValueEditor,
   rule: NamedRule,
   addRuleAction: AddAction,
@@ -298,6 +299,12 @@ const COMBINATOR_WIDTH = 80
 // reads as the word joining them.
 function CombinatorSelector(props: MantineValueSelectorProps) {
   return <MantineValueSelector {...props} size="xs" w={COMBINATOR_WIDTH} />
+}
+
+// The field is picked from the Contact's fields and every event the Workspace has tracked, a long
+// list: it is searched by typing, which the library's selector leaves off.
+function FieldSelector(props: MantineValueSelectorProps) {
+  return <MantineValueSelector {...props} searchable />
 }
 
 // The library's documented switch for the branch lines that tie a group's rules together: a class

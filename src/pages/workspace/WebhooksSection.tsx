@@ -45,6 +45,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { labelledActionFilter } from '../../utils/actionFilter.ts'
 import { AUDIT_TARGET_WEBHOOK_ENDPOINT } from '../../utils/auditFilter.ts'
 import { webhooksListQuery } from '../../utils/listQueries.ts'
 import {
@@ -218,6 +219,8 @@ function TestEventModal({
                 label={t(($) => $.settings.webhooks.testEventLabel)}
                 data={eventGroups(TEST_EVENT_OPTIONS)}
                 renderOption={({ option }) => <EventActionOption action={option.value} />}
+                searchable
+                filter={labelledActionFilter}
                 allowDeselect={false}
               />
             )}
@@ -490,6 +493,8 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
               description={t(($) => $.settings.webhooks.eventsHint)}
               data={eventGroups(EVENT_OPTIONS)}
               renderOption={({ option }) => <EventActionOption action={option.value} />}
+              searchable
+              filter={labelledActionFilter}
             />
           )}
         </form.AppField>

@@ -114,3 +114,11 @@ export function useSortedEventActions() {
     [groups],
   )
 }
+
+// codeGroups is the data of useEventActionGroups for a field whose value is the code itself (an
+// Autocomplete, a TagsInput): such a field puts an option's label in its value, so its options carry
+// the code alone, worded by their renderOption (EventActionOption) and searched by
+// useEventActionFilter.
+export function codeGroups(groups: EventActionGroup[]) {
+  return groups.map(({ group, items }) => ({ group, items: items.map(({ value }) => value) }))
+}

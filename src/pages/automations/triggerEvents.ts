@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { siteEventsActionsOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { SystemEventAction } from '../../generated/site/types.gen.ts'
-import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
+import { codeGroups, useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import {
   CONTACT_CHANGE_ACTIONS,
@@ -34,5 +34,5 @@ export function useTriggerEventGroups() {
   const tracked = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
   const groups = useEventActionGroups()
   const own = (tracked.data?.actions ?? []).filter((action) => !isSystemEvent(action))
-  return groups([...TRIGGER_EVENTS, ...own])
+  return codeGroups(groups([...TRIGGER_EVENTS, ...own]))
 }

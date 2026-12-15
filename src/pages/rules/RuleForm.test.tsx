@@ -268,3 +268,24 @@ test('the trigger events are offered in groups: the System events by channel and
     'purchased',
   ])
 })
+
+test('typing in the trigger events searches every group by the words and by the code', async () => {
+  serve(STORED)
+  worker.use(
+    handleSiteEventsActions({
+      body: eventActions(['email.opened', 'email.clicked', 'added_to_cart', 'opened_app']),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('combobox', { name: 'Trigger events' }).fill('open')
+  const listbox = screen.getByRole('listbox')
+  await expect.element(listbox.getByText('Custom events')).toBeVisible()
+
+  expect(
+    listbox
+      .getByRole('option')
+      .elements()
+      .map((option) => option.textContent),
+  ).toEqual(['Opened an emailemail.opened', 'opened_app'])
+})

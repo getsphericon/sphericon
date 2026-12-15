@@ -13,7 +13,11 @@ import {
   siteEventsActionsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteAutomationsListQuery, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
-import { useEventActionFilter, useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
+import {
+  codeGroups,
+  useEventActionFilter,
+  useEventActionGroups,
+} from '../../hooks/useEventActionLabel.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { ruleActionKinds, takesAutomation, takesCall, takesTag } from './actions.ts'
@@ -63,7 +67,7 @@ export const RuleFields = withForm({
               description={t(($) => $.rules.triggerEventsHint)}
               placeholder={t(($) => $.rules.triggerEventsPlaceholder)}
               withAsterisk
-              data={eventGroups(knownEvents.data?.actions ?? [])}
+              data={codeGroups(eventGroups(knownEvents.data?.actions ?? []))}
               renderOption={({ option }) => <EventActionOption action={option.value} />}
               filter={actionFilter}
             />

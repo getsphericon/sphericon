@@ -273,6 +273,11 @@ test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag teste
 
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('contact.tagged')
+  await screen.getByRole('option', { name: /contact\.tagged/ }).click()
+  // The pick puts the code in the field, not its words.
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Trigger event' }))
+    .toHaveValue('contact.tagged')
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByLabelText('Event property name').fill('tag')
   await screen.getByRole('combobox', { name: 'Value' }).click()
