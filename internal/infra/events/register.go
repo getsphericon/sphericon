@@ -6,7 +6,6 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 // variants ours and finite (no catch-all). internal/app's EventRegistry is the one caller that
 // builds the registry the composition root and the test harness share (ADR 0263); a context's
 // types move to a <context>events package with a Register of its own that the app function calls.
-//
 func Register(r *Registry) {
 	r.Register(NameWorkspaceCreated, func() DomainEvent { return &WorkspaceCreated{} })
 	r.Register(NameSendingDomainVerified, func() DomainEvent { return &SendingDomainVerified{} })
