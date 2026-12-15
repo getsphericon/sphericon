@@ -1298,6 +1298,10 @@ enum ComparedFigure {
 enum AbsentFigureReason {
   /** The version has no goal action, so no enrollment can convert */
   no_goal,
+
+  /** The paths of the Split do not each hold one send Step on one Channel, so the messages of one are
+   * not the other's to compare */
+  paths_unlike,
 }
 
 /** What a comparison says: `collecting` until each side holds 100 counted samples and 10

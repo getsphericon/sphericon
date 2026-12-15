@@ -75,6 +75,21 @@ func (env *TestEnv) ShopOrder(t *testing.T, workspaceID int64, phone, action str
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 }
 
+// ShopEmailOrder is ShopOrder for the person at the email address.
+func (env *TestEnv) ShopEmailOrder(t *testing.T, workspaceID int64, email, action string, properties map[string]string) {
+	t.Helper()
+	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}, properties)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+}
+
+// ShopEmailEvent is ShopEvent for the person at the email address.
+func (env *TestEnv) ShopEmailEvent(t *testing.T, workspaceID int64, email, action string) {
+	t.Helper()
+	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}, nil)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	env.RunQueuedSteps(t, env.unfencedSteps())
+}
+
 // ShopEvent sends an Event of the person at phone to the Workspace through /api, as a shop does, and
 // works the Automations it starts, so the messages of their first Steps go out.
 func (env *TestEnv) ShopEvent(t *testing.T, workspaceID int64, phone, action string) {
@@ -98,18 +113,20 @@ func (env *TestEnv) unfencedSteps() *automations.StepExecution {
 // as raw JSON.
 func (env *TestEnv) shopEvent(t *testing.T, workspaceID int64, phone, action string, properties map[string]string) {
 	t.Helper()
+	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectId: "shopper-" + phone, Phone: externalapi.NewOptNilString(phone), Action: action}, properties)
+}
+
+// shopEventOf sends the Event to the Workspace through /api as its shop does, with the properties as
+// raw JSON.
+func (env *TestEnv) shopEventOf(t *testing.T, workspaceID int64, ev externalapi.EventInput, properties map[string]string) {
+	t.Helper()
 	raw := make(externalapi.JsonObject, len(properties))
 	for k, v := range properties {
 		raw[k] = jx.Raw(v)
 	}
+	ev.Properties = externalapi.NewOptNilJsonObject(raw)
 	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite))
-	err := RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectId:  "shopper-" + phone,
-		Phone:      externalapi.NewOptNilString(phone),
-		Action:     action,
-		Properties: externalapi.NewOptNilJsonObject(raw),
-	}}})
-	require.NoError(t, err)
+	require.NoError(t, RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{ev}}))
 }
 
 // TurnTrackingDefaultOff has the Owner at ownerEmail turn the Workspace's Engagement tracking default

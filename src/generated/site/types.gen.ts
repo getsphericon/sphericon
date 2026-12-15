@@ -16,7 +16,7 @@ export type AbsentFigure = {
 /**
  * Why a figure of a Split is not given
  */
-export const AbsentFigureReason = { NO_GOAL: 'no_goal' } as const;
+export const AbsentFigureReason = { NO_GOAL: 'no_goal', PATHS_UNLIKE: 'paths_unlike' } as const;
 
 /**
  * Why a figure of a Split is not given

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -36,8 +37,13 @@ const (
 // AbsentReason is why a figure of a Split is not given.
 type AbsentReason string
 
-// NoGoal: the version has no goal action, so no Enrollment can convert.
-const NoGoal AbsentReason = "no_goal"
+const (
+	// NoGoal: the version has no goal action, so no Enrollment can convert.
+	NoGoal AbsentReason = "no_goal"
+	// PathsUnlike: the Split is no content variant (each path holding one send Step, all on one
+	// Channel), so no message figure of one path is the other's.
+	PathsUnlike AbsentReason = "paths_unlike"
+)
 
 // AbsentFigure is a figure the Split's comparison does not give, and why.
 type AbsentFigure struct {
@@ -126,10 +132,6 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 	return figures, nil
 }
 
-// figuresCompared is how many figures each path is compared on; the level is divided over them
-// and the paths (Bonferroni).
-const figuresCompared = 1
-
 func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split) (SplitFigures, error) {
 	window := time.Duration(split.ConversionWindowDays) * 24 * time.Hour
 	counted := m.now().Add(-window)
@@ -159,26 +161,45 @@ func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.Autom
 		}
 		out.Paths = append(out.Paths, figures)
 	}
+	// Every figure given is one more comparison the level is divided over (Bonferroni).
+	figures := map[Figure][]statistics.Arm{}
 	if v.Goal == nil {
 		out.Absent = append(out.Absent, AbsentFigure{Figure: GoalRate, Reason: NoGoal})
-		return out, nil
+	} else {
+		figures[GoalRate] = lo.Map(out.Paths, func(p SplitPathFigures, _ int) statistics.Arm {
+			return statistics.Proportion(p.Counted, *p.Conversions)
+		})
 	}
-	opts := statistics.Options{Comparisons: (len(out.Paths) - 1) * figuresCompared, Minimum: splitMinimum}
-	control := out.Paths[0]
-	for _, p := range out.Paths[1:] {
-		out.Comparisons = append(out.Comparisons, comparePaths(GoalRate, control, p, opts))
+	messages, content, err := m.messageArmsOf(ctx, s, v, split)
+	if err != nil {
+		return SplitFigures{}, err
+	}
+	if content {
+		figures[ClickRate], figures[RevenuePerRecipient] = messages[ClickRate], messages[RevenuePerRecipient]
+	} else {
+		out.Absent = append(out.Absent,
+			AbsentFigure{Figure: ClickRate, Reason: PathsUnlike}, AbsentFigure{Figure: RevenuePerRecipient, Reason: PathsUnlike})
+	}
+	opts := statistics.Options{Comparisons: (len(out.Paths) - 1) * len(figures), Minimum: splitMinimum}
+	for _, figure := range []Figure{GoalRate, ClickRate, RevenuePerRecipient} {
+		arms, ok := figures[figure]
+		if !ok {
+			continue
+		}
+		for i, p := range out.Paths[1:] {
+			out.Comparisons = append(out.Comparisons, comparePaths(figure, out.Paths[0].PathID, p.PathID, arms[0], arms[i+1], opts))
+		}
 	}
 	return out, nil
 }
 
-// comparePaths is the path p against the control on the goal rate.
-func comparePaths(figure Figure, control, p SplitPathFigures, opts statistics.Options) PathComparison {
-	c, v := statistics.Proportion(control.Counted, *control.Conversions), statistics.Proportion(p.Counted, *p.Conversions)
+// comparePaths is the path pathID against the control on one figure, from the arms of the two.
+func comparePaths(figure Figure, controlID, pathID automationstep.ID, c, v statistics.Arm, opts statistics.Options) PathComparison {
 	got := statistics.Compare(c, v, opts)
 	return PathComparison{
 		Figure:     figure,
-		Control:    ComparedPath{PathID: control.PathID, Count: c.N, Successes: c.Successes, Value: c.Mean},
-		Path:       ComparedPath{PathID: p.PathID, Count: v.N, Successes: v.Successes, Value: v.Mean},
+		Control:    ComparedPath{PathID: controlID, Count: c.N, Successes: c.Successes, Value: c.Mean},
+		Path:       ComparedPath{PathID: pathID, Count: v.N, Successes: v.Successes, Value: v.Mean},
 		Difference: got.Difference, Lower: finite(got.Lower), Upper: finite(got.Upper),
 		Status: got.Status, Direction: got.Direction,
 	}

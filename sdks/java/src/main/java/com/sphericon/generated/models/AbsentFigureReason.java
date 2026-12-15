@@ -8,7 +8,8 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AbsentFigureReason implements ValuedEnum {
-    No_goal("no_goal");
+    No_goal("no_goal"),
+    Paths_unlike("paths_unlike");
     public final String value;
     AbsentFigureReason(final String value) {
         this.value = value;
@@ -20,6 +21,7 @@ public enum AbsentFigureReason implements ValuedEnum {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
             case "no_goal": return No_goal;
+            case "paths_unlike": return Paths_unlike;
             default: return null;
         }
     }

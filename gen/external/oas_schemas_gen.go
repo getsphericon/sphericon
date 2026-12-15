@@ -48,13 +48,15 @@ func (s *AbsentFigure) SetReason(val AbsentFigureReason) {
 type AbsentFigureReason string
 
 const (
-	AbsentFigureReasonNoGoal AbsentFigureReason = "no_goal"
+	AbsentFigureReasonNoGoal      AbsentFigureReason = "no_goal"
+	AbsentFigureReasonPathsUnlike AbsentFigureReason = "paths_unlike"
 )
 
 // AllValues returns all AbsentFigureReason values.
 func (AbsentFigureReason) AllValues() []AbsentFigureReason {
 	return []AbsentFigureReason{
 		AbsentFigureReasonNoGoal,
+		AbsentFigureReasonPathsUnlike,
 	}
 }
 
@@ -62,6 +64,8 @@ func (AbsentFigureReason) AllValues() []AbsentFigureReason {
 func (s AbsentFigureReason) MarshalText() ([]byte, error) {
 	switch s {
 	case AbsentFigureReasonNoGoal:
+		return []byte(s), nil
+	case AbsentFigureReasonPathsUnlike:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -73,6 +77,9 @@ func (s *AbsentFigureReason) UnmarshalText(data []byte) error {
 	switch AbsentFigureReason(data) {
 	case AbsentFigureReasonNoGoal:
 		*s = AbsentFigureReasonNoGoal
+		return nil
+	case AbsentFigureReasonPathsUnlike:
+		*s = AbsentFigureReasonPathsUnlike
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

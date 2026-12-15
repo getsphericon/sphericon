@@ -272,7 +272,7 @@ func TestASplitOfAnAutomationWithNoGoalHasNoGoalRate(t *testing.T) {
 	got := w.report(t)
 
 	require.NotEmpty(t, got)
-	assert.Equal(t, []automations.AbsentFigure{{Figure: automations.GoalRate, Reason: automations.NoGoal}}, got[0].Absent)
+	assert.Contains(t, got[0].Absent, automations.AbsentFigure{Figure: automations.GoalRate, Reason: automations.NoGoal})
 	assert.Empty(t, got[0].Comparisons)
 	assert.Nil(t, splitPathOf(got[0], controlPathID).Conversions)
 }

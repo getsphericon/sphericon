@@ -6,7 +6,7 @@ import * as z from 'zod';
 /**
  * Why a figure of a Split is not given
  */
-export const zAbsentFigureReason = z.enum(['no_goal']);
+export const zAbsentFigureReason = z.enum(['no_goal', 'paths_unlike']);
 
 /**
  * The metric of a Sending domain that is over a warning limit of the abuse detector

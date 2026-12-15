@@ -20340,7 +20340,7 @@
       },
       "AbsentFigureReason": {
         "type": "string",
-        "enum": ["no_goal"],
+        "enum": ["no_goal", "paths_unlike"],
         "description": "Why a figure of a Split is not given"
       },
       "AbuseMetric": {

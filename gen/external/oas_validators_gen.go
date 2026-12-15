@@ -47,6 +47,8 @@ func (s AbsentFigureReason) Validate() error {
 	switch s {
 	case "no_goal":
 		return nil
+	case "paths_unlike":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

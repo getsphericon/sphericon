@@ -11,5 +11,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         No_goal,
         #pragma warning restore CS1591
+        [EnumMember(Value = "paths_unlike")]
+        #pragma warning disable CS1591
+        Paths_unlike,
+        #pragma warning restore CS1591
     }
 }

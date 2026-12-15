@@ -93,6 +93,8 @@ func (c *ConverterImpl) AbsentFigureReasonToResource(source automations.AbsentRe
 	switch source {
 	case automations.NoGoal:
 		externalapiAbsentFigureReason = external.AbsentFigureReasonNoGoal
+	case automations.PathsUnlike:
+		externalapiAbsentFigureReason = external.AbsentFigureReasonPathsUnlike
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

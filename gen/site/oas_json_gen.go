@@ -141,6 +141,8 @@ func (s *AbsentFigureReason) Decode(d *jx.Decoder) error {
 	switch AbsentFigureReason(v) {
 	case AbsentFigureReasonNoGoal:
 		*s = AbsentFigureReasonNoGoal
+	case AbsentFigureReasonPathsUnlike:
+		*s = AbsentFigureReasonPathsUnlike
 	default:
 		*s = AbsentFigureReason(v)
 	}
