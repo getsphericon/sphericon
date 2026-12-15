@@ -5,6 +5,10 @@ build: [2787, 2788, 2789]
 
 # The customer's server replaces a Contact's email and phone, and its opt-outs follow them
 
+> **Amended by [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]:**
+> an email Confirmation follows its Contact to the new address too, as `carried`; a phone's stays behind and
+> the write warns.
+
 > Amends [[0072-identify-writes-a-contacts-core-attributes]] (alias keys are not overwritten),
 > [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] (a
 > proven Identify fills alias keys) and

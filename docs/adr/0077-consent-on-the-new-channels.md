@@ -12,6 +12,9 @@ status: accepted
 
 # Consent on the new Channels
 
+> **Amended by [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]:**
+> a Confirmation of a phone never follows its Contact to a new number, and the write that changes it warns.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class: a consent Event is kept like any other.
 
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:** besides
