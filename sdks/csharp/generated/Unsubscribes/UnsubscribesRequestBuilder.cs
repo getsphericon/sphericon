@@ -70,7 +70,7 @@ namespace Sphericon.Generated.Unsubscribes
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.UnsubscribeList>(requestInfo, global::Sphericon.Generated.Models.UnsubscribeList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        /// Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.UnsubscribeResource"/></returns>
         /// <param name="body">Request body for recording an unsubscribe</param>
@@ -114,7 +114,7 @@ namespace Sphericon.Generated.Unsubscribes
             return requestInfo;
         }
         /// <summary>
-        /// Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        /// Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for recording an unsubscribe</param>

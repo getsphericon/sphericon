@@ -48930,7 +48930,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " (default), an Automation of the Workspace, archived or not, or "
+								"text": ", an Automation of the Workspace, archived or not, or "
 							},
 							{
 								"kind": "code",
@@ -48938,7 +48938,39 @@
 							},
 							{
 								"kind": "text",
-								"text": " (leave entirely). On "
+								"text": " (leave entirely). Required on "
+							},
+							{
+								"kind": "code",
+								"text": "`email`"
+							},
+							{
+								"kind": "text",
+								"text": ", with no default: a request without it is refused with a validation problem naming "
+							},
+							{
+								"kind": "code",
+								"text": "`sendingSource`"
+							},
+							{
+								"kind": "text",
+								"text": ", since "
+							},
+							{
+								"kind": "code",
+								"text": "`broadcasts`"
+							},
+							{
+								"kind": "text",
+								"text": " is too little for a person who left all marketing and "
+							},
+							{
+								"kind": "code",
+								"text": "`everything`"
+							},
+							{
+								"kind": "text",
+								"text": " too much for one who left a newsletter. Optional on "
 							},
 							{
 								"kind": "code",
@@ -48954,7 +48986,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " only "
+								"text": ", where only "
 							},
 							{
 								"kind": "code",
@@ -167495,7 +167527,23 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Record that a destination unsubscribed from a sending source (default\n"
+								"text": "Record that a destination unsubscribed from a sending source, for an opt-out that reached you\nby any route. On "
+							},
+							{
+								"kind": "code",
+								"text": "`email`"
+							},
+							{
+								"kind": "text",
+								"text": " the request names the "
+							},
+							{
+								"kind": "code",
+								"text": "`sendingSource`"
+							},
+							{
+								"kind": "text",
+								"text": " the person left, "
 							},
 							{
 								"kind": "code",
@@ -167503,7 +167551,39 @@
 							},
 							{
 								"kind": "text",
-								"text": "), for an opt-out that reached you by any route. Idempotent. Resubscribing is not\navailable through the API."
+								"text": ",\nan Automation or "
+							},
+							{
+								"kind": "code",
+								"text": "`everything`"
+							},
+							{
+								"kind": "text",
+								"text": ", and has no default; on "
+							},
+							{
+								"kind": "code",
+								"text": "`telegram`"
+							},
+							{
+								"kind": "text",
+								"text": " and "
+							},
+							{
+								"kind": "code",
+								"text": "`sms`"
+							},
+							{
+								"kind": "text",
+								"text": " it is "
+							},
+							{
+								"kind": "code",
+								"text": "`everything`"
+							},
+							{
+								"kind": "text",
+								"text": "\nand may be left out. Idempotent. Resubscribing is not available through the API."
 							}
 						]
 					},

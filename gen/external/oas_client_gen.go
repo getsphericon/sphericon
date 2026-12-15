@@ -927,8 +927,10 @@ type Invoker interface {
 	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error)
 	// UnsubscribesCreate invokes Unsubscribes_create operation.
 	//
-	// Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
-	// that reached you by any route. Idempotent. Resubscribing is not available through the API.
+	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
+	// route. On `email` the request names the `sendingSource` the person left, `broadcasts`, an Automation
+	// or `everything`, and has no default; on `telegram` and `sms` it is `everything` and may be left out.
+	// Idempotent. Resubscribing is not available through the API.
 	//
 	// POST /unsubscribes
 	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
@@ -18292,8 +18294,10 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 
 // UnsubscribesCreate invokes Unsubscribes_create operation.
 //
-// Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
-// that reached you by any route. Idempotent. Resubscribing is not available through the API.
+// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
+// route. On `email` the request names the `sendingSource` the person left, `broadcasts`, an Automation
+// or `everything`, and has no default; on `telegram` and `sms` it is `everything` and may be left out.
+// Idempotent. Resubscribing is not available through the API.
 //
 // POST /unsubscribes
 func (c *Client) UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error) {
