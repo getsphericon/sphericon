@@ -26,16 +26,12 @@ func (r *Registry) SampleWebhook(workspaceID int64, id, eventType string, at tim
 	})
 }
 
-// The placeholder values of a sample event, which a context's own samples (WebhookSampled) use as well.
+// The placeholder values of a sample event the bus itself builds (a customer's own event), which a
+// context's own samples (WebhookSampled) use as well.
 const (
-	SampleContactID   = 1001
-	SampleEmail       = "person@example.com"
-	SamplePhone       = "+15555550100"
-	SampleBroadcastID = 2001
-	SampleAutomation  = 3001
-	SampleIntegration = 4001
-	SampleMessageID   = 5001
-	SampleURL         = "https://example.com/offer"
+	SampleContactID = 1001
+	SampleEmail     = "person@example.com"
+	SamplePhone     = "+15555550100"
 )
 
 // Sample is what a type needs to build its sample event: the Workspace, the name the sample has

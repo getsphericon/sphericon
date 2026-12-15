@@ -53,7 +53,7 @@ func (e *SmsReceived) WebhookShape() any {
 func (e *SmsReceived) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = SmsReceived{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Phone: events.SamplePhone,
-		IntegrationID: events.SampleIntegration, Text: "Hello",
+		IntegrationID: sampleIntegration, Text: "Hello",
 	}
 	return e
 }
@@ -114,9 +114,9 @@ func (e *messageSent) data() messageSentData {
 
 func sampleSent(ws int64, destination string) messageSent {
 	return messageSent{
-		WorkspaceID: ws, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: events.SampleIntegration,
-		Destination: destination, BroadcastID: events.SampleBroadcastID, AutomationID: events.SampleAutomation,
-		OutboundMessageID: events.SampleMessageID, Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts,
+		WorkspaceID: ws, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: sampleIntegration,
+		Destination: destination, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation,
+		OutboundMessageID: sampleMessageID, Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts,
 	}
 }
 
@@ -281,8 +281,8 @@ func (e *LinkClick) data() linkClickData {
 
 func sampleClick(s events.Sample, destination string) LinkClick {
 	return LinkClick{
-		ObservedAt: s.At, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Destination: destination, IntegrationID: events.SampleIntegration,
-		URL: events.SampleURL, BroadcastID: events.SampleBroadcastID, AutomationID: events.SampleAutomation, OutboundMessageID: events.SampleMessageID,
+		ObservedAt: s.At, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Destination: destination, IntegrationID: sampleIntegration,
+		URL: sampleURL, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation, OutboundMessageID: sampleMessageID,
 		AutomationStep: s.Step,
 	}
 }
