@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2738]
 ---
 
 # Intake is counted where it is written, with no tenant label
