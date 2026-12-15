@@ -3704,7 +3704,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# VisitorNamespaces: a Workspace whose RudderStack Event source and tracker hold anonymous Visitors, one anonymousId in both namespaces, each with an Event, plus an Event of no Visitor: TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform (internal/api/external contacts_erase_namespace_test.go), TestExportEventsNamesTheNamespaceOfTheVisitor (export_streams_test.go) and TestExportErasuresNamesTheNamespaceOfAnErasedVisitor (export_erasures_test.go).
+# VisitorNamespaces: a Workspace whose RudderStack Event source and tracker hold anonymous Visitors, one anonymousId in both namespaces, each with an Event, plus an Event of no Visitor: TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform (internal/api/external contacts_erase_namespace_test.go).
 - id: 993000 # fixture: VisitorNamespaces
   revision: 1
   name: Visitor namespaces

@@ -278,12 +278,6 @@ type Mutation struct {
 	audit_entries                            map[int64]struct{}
 	removedaudit_entries                     map[int64]struct{}
 	clearedaudit_entries                     bool
-	erasures                                 map[int64]struct{}
-	removederasures                          map[int64]struct{}
-	clearederasures                          bool
-	removals                                 map[int64]struct{}
-	removedremovals                          map[int64]struct{}
-	clearedremovals                          bool
 	usages                                   map[int64]struct{}
 	removedusages                            map[int64]struct{}
 	clearedusages                            bool
@@ -5353,114 +5347,6 @@ func (m *Mutation) ResetAuditEntries() {
 	m.removedaudit_entries = nil
 }
 
-// AddErasureIDs adds the "erasures" edge to the Erasure entity by ids.
-func (m *Mutation) AddErasureIDs(ids ...int64) {
-	if m.erasures == nil {
-		m.erasures = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.erasures[ids[i]] = struct{}{}
-	}
-}
-
-// ClearErasures clears the "erasures" edge to the Erasure entity.
-func (m *Mutation) ClearErasures() {
-	m.clearederasures = true
-}
-
-// ErasuresCleared reports if the "erasures" edge to the Erasure entity was cleared.
-func (m *Mutation) ErasuresCleared() bool {
-	return m.clearederasures
-}
-
-// RemoveErasureIDs removes the "erasures" edge to the Erasure entity by IDs.
-func (m *Mutation) RemoveErasureIDs(ids ...int64) {
-	if m.removederasures == nil {
-		m.removederasures = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.erasures, ids[i])
-		m.removederasures[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedErasures returns the removed IDs of the "erasures" edge to the Erasure entity.
-func (m *Mutation) RemovedErasuresIDs() (ids []int64) {
-	for id := range m.removederasures {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ErasuresIDs returns the "erasures" edge IDs in the mutation.
-func (m *Mutation) ErasuresIDs() (ids []int64) {
-	for id := range m.erasures {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetErasures resets all changes to the "erasures" edge.
-func (m *Mutation) ResetErasures() {
-	m.erasures = nil
-	m.clearederasures = false
-	m.removederasures = nil
-}
-
-// AddRemovalIDs adds the "removals" edge to the Removal entity by ids.
-func (m *Mutation) AddRemovalIDs(ids ...int64) {
-	if m.removals == nil {
-		m.removals = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.removals[ids[i]] = struct{}{}
-	}
-}
-
-// ClearRemovals clears the "removals" edge to the Removal entity.
-func (m *Mutation) ClearRemovals() {
-	m.clearedremovals = true
-}
-
-// RemovalsCleared reports if the "removals" edge to the Removal entity was cleared.
-func (m *Mutation) RemovalsCleared() bool {
-	return m.clearedremovals
-}
-
-// RemoveRemovalIDs removes the "removals" edge to the Removal entity by IDs.
-func (m *Mutation) RemoveRemovalIDs(ids ...int64) {
-	if m.removedremovals == nil {
-		m.removedremovals = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.removals, ids[i])
-		m.removedremovals[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedRemovals returns the removed IDs of the "removals" edge to the Removal entity.
-func (m *Mutation) RemovedRemovalsIDs() (ids []int64) {
-	for id := range m.removedremovals {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// RemovalsIDs returns the "removals" edge IDs in the mutation.
-func (m *Mutation) RemovalsIDs() (ids []int64) {
-	for id := range m.removals {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetRemovals resets all changes to the "removals" edge.
-func (m *Mutation) ResetRemovals() {
-	m.removals = nil
-	m.clearedremovals = false
-	m.removedremovals = nil
-}
-
 // AddUsageIDs adds the "usages" edge to the Usage entity by ids.
 func (m *Mutation) AddUsageIDs(ids ...int64) {
 	if m.usages == nil {
@@ -6622,7 +6508,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 81)
+	edges := make([]string, 0, 79)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -6841,12 +6727,6 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.audit_entries != nil {
 		edges = append(edges, EdgeAuditEntries)
-	}
-	if m.erasures != nil {
-		edges = append(edges, EdgeErasures)
-	}
-	if m.removals != nil {
-		edges = append(edges, EdgeRemovals)
 	}
 	if m.usages != nil {
 		edges = append(edges, EdgeUsages)
@@ -7311,18 +7191,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeErasures:
-		ids := make([]ent.Value, 0, len(m.erasures))
-		for id := range m.erasures {
-			ids = append(ids, id)
-		}
-		return ids
-	case EdgeRemovals:
-		ids := make([]ent.Value, 0, len(m.removals))
-		for id := range m.removals {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgeUsages:
 		ids := make([]ent.Value, 0, len(m.usages))
 		for id := range m.usages {
@@ -7363,7 +7231,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 81)
+	edges := make([]string, 0, 79)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7582,12 +7450,6 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedaudit_entries != nil {
 		edges = append(edges, EdgeAuditEntries)
-	}
-	if m.removederasures != nil {
-		edges = append(edges, EdgeErasures)
-	}
-	if m.removedremovals != nil {
-		edges = append(edges, EdgeRemovals)
 	}
 	if m.removedusages != nil {
 		edges = append(edges, EdgeUsages)
@@ -8049,18 +7911,6 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeErasures:
-		ids := make([]ent.Value, 0, len(m.removederasures))
-		for id := range m.removederasures {
-			ids = append(ids, id)
-		}
-		return ids
-	case EdgeRemovals:
-		ids := make([]ent.Value, 0, len(m.removedremovals))
-		for id := range m.removedremovals {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgeUsages:
 		ids := make([]ent.Value, 0, len(m.removedusages))
 		for id := range m.removedusages {
@@ -8097,7 +7947,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 81)
+	edges := make([]string, 0, 79)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8317,12 +8167,6 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedaudit_entries {
 		edges = append(edges, EdgeAuditEntries)
 	}
-	if m.clearederasures {
-		edges = append(edges, EdgeErasures)
-	}
-	if m.clearedremovals {
-		edges = append(edges, EdgeRemovals)
-	}
 	if m.clearedusages {
 		edges = append(edges, EdgeUsages)
 	}
@@ -8494,10 +8338,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedinvitations
 	case EdgeAuditEntries:
 		return m.clearedaudit_entries
-	case EdgeErasures:
-		return m.clearederasures
-	case EdgeRemovals:
-		return m.clearedremovals
 	case EdgeUsages:
 		return m.clearedusages
 	case EdgeIntegrationProviderStates:
@@ -8747,12 +8587,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAuditEntries:
 		m.ResetAuditEntries()
-		return nil
-	case EdgeErasures:
-		m.ResetErasures()
-		return nil
-	case EdgeRemovals:
-		m.ResetRemovals()
 		return nil
 	case EdgeUsages:
 		m.ResetUsages()

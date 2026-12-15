@@ -27,16 +27,8 @@ const (
 	AcmeMemberMembershipID = 3
 	// AcmeName is from fixtures/workspaces.
 	AcmeName = "Acme"
-	// AcmeOldErasureID is from fixtures/erasures.
-	AcmeOldErasureID = 1
-	// AcmeOldRemovalID is from fixtures/removals.
-	AcmeOldRemovalID = 1
 	// AcmeOwnerMembershipID is from fixtures/memberships.
 	AcmeOwnerMembershipID = 1
-	// AcmeRecentErasureID is from fixtures/erasures.
-	AcmeRecentErasureID = 2
-	// AcmeRecentRemovalID is from fixtures/removals.
-	AcmeRecentRemovalID = 2
 	// AcmeUsageSnapshotID is from fixtures/usages.
 	AcmeUsageSnapshotID = 1
 	// ActivityDestinationCollectKey is from fixtures/workspaces.
@@ -7569,10 +7561,6 @@ const (
 	ErasedReturnID = 1080020
 	// ErasedReturnName is from fixtures/workspaces.
 	ErasedReturnName = "Erased return"
-	// ErasureErasedReturnOptedOutID is from fixtures/erasures.
-	ErasureErasedReturnOptedOutID = 1080022
-	// ErasureErasedReturnSuppressedID is from fixtures/erasures.
-	ErasureErasedReturnSuppressedID = 1080021
 	// EventAcmeReportViewNewestAction is from fixtures/events.
 	EventAcmeReportViewNewestAction = "report_view"
 	// EventAcmeReportViewNewestID is from fixtures/events.
@@ -8787,8 +8775,6 @@ const (
 	FrozenDoomedID = 902500
 	// FrozenDoomedName is from fixtures/workspaces.
 	FrozenDoomedName = "FrozenDoomed"
-	// FrozenErasureID is from fixtures/erasures.
-	FrozenErasureID = 902000
 	// FrozenID is from fixtures/workspaces.
 	FrozenID = 902000
 	// FrozenName is from fixtures/workspaces.
@@ -8803,8 +8789,6 @@ const (
 	FrozenOwnerName = "Frozen owner"
 	// FrozenOwnerPassword is from fixtures/users.
 	FrozenOwnerPassword = "password"
-	// FrozenRemovalID is from fixtures/removals.
-	FrozenRemovalID = 902000
 	// FrozenStaffCollectKey is from fixtures/workspaces.
 	FrozenStaffCollectKey = "omck_test_frozenstaff_collect_key"
 	// FrozenStaffID is from fixtures/workspaces.
@@ -8837,8 +8821,6 @@ const (
 	GlobexAuditWebhookCreateID = 4
 	// GlobexCollectKey is from fixtures/workspaces.
 	GlobexCollectKey = "omck_test_globex_collect_key"
-	// GlobexErasureID is from fixtures/erasures.
-	GlobexErasureID = 900
 	// GlobexID is from fixtures/workspaces.
 	GlobexID = 2
 	// GlobexMaryMembershipID is from fixtures/memberships.
@@ -8849,8 +8831,6 @@ const (
 	GlobexOwnerMembershipID = 2
 	// GlobexPatMembershipID is from fixtures/memberships.
 	GlobexPatMembershipID = 23
-	// GlobexRemovalID is from fixtures/removals.
-	GlobexRemovalID = 900
 	// GlobexSamMembershipID is from fixtures/memberships.
 	GlobexSamMembershipID = 9
 	// GlobexUsageSnapshotID is from fixtures/usages.

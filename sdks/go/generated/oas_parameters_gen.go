@@ -469,54 +469,6 @@ type EventsCreateParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
-// ExportAuditParams is parameters of Export_audit operation.
-type ExportAuditParams struct {
-	// Cursor from the `X-Next-Cursor` header of a previous page; empty reads from the beginning.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
-// ExportContactsParams is parameters of Export_contacts operation.
-type ExportContactsParams struct {
-	// Cursor from the `X-Next-Cursor` header of a previous page; empty reads from the beginning.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
-// ExportErasuresParams is parameters of Export_erasures operation.
-type ExportErasuresParams struct {
-	// Cursor from the `X-Next-Cursor` header of a previous page; empty reads from the beginning.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
-// ExportEventsParams is parameters of Export_events operation.
-type ExportEventsParams struct {
-	// Cursor from the `X-Next-Cursor` header of a previous page; empty reads from the beginning.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
-// ExportMessagesParams is parameters of Export_messages operation.
-type ExportMessagesParams struct {
-	// Cursor from the `X-Next-Cursor` header of a previous page; empty reads from the beginning.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
-// ExportRemovalsParams is parameters of Export_removals operation.
-type ExportRemovalsParams struct {
-	// Cursor from the `X-Next-Cursor` header of a previous page; empty reads from the beginning.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
 // IntegrationsCreateParams is parameters of Integrations_create operation.
 type IntegrationsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

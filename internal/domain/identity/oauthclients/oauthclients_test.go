@@ -35,7 +35,6 @@ func TestScopesThatStayTokenOnlyAreNotOAuthScopes(t *testing.T) {
 	for _, scope := range []externalapi.ApiTokenScope{
 		externalapi.ApiTokenScopeTokensRead, externalapi.ApiTokenScopeTokensWrite,
 		externalapi.ApiTokenScopeContactsErase, externalapi.ApiTokenScopeAuditRead,
-		externalapi.ApiTokenScopeExportRead,
 		externalapi.ApiTokenScopeCapturedMessagesRead, externalapi.ApiTokenScopeCapturedMessagesWrite,
 	} {
 		assert.NotContains(t, supported, string(scope))

@@ -17,12 +17,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
-// identifyAfterErasure answers the Identify of a returning Visitor with the address of a Contact the
-// Erasure of erasureID removed: the fresh Contact that comes of it.
-func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erasureID int64, email string) *ent.Contact {
+// The ids of the Contacts ErasedReturn's Erasures removed: the fixtures hold no row of either.
+const (
+	erasedSuppressedContactID = 1080021
+	erasedOptedOutContactID   = 1080022
+)
+
+// identifyAfterErasure answers the Identify of a returning Visitor with the address of the Contact
+// erasedContactID, which an Erasure removed: the fresh Contact that comes of it.
+func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erasedContactID int64, email string) *ent.Contact {
 	t.Helper()
 	ctx := t.Context()
-	erased := env.Unscoped.Erasure.GetX(ctx, erasureID).ContactID
 
 	// test writes: the Identify is the operation under test: it creates the Contact for the returning address
 	_, err := env.CollectWithKey(t, fixtures.ErasedReturnCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
@@ -33,7 +38,7 @@ func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erasureID int64
 
 	fresh, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.ErasedReturnID), contact.Email(emailaddress.Address(email))).Only(ctx)
 	require.NoError(t, err, "Identify created a new Contact for the returning address")
-	assert.NotEqual(t, erased, fresh.ID, "it is not the erased row")
+	assert.NotEqual(t, erasedContactID, fresh.ID, "it is not the erased row")
 	return fresh
 }
 
@@ -42,7 +47,7 @@ func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erasureID int64
 // transactional one. Fixture: ErasedReturn's Erasure and the Suppression it kept.
 func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivingSuppression(t *testing.T) {
 	env := testhelper.Setup(t)
-	identifyAfterErasure(t, env, fixtures.ErasureErasedReturnSuppressedID, fixtures.SuppressionErasedReturnDestination)
+	identifyAfterErasure(t, env, erasedSuppressedContactID, fixtures.SuppressionErasedReturnDestination)
 
 	transactional, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.ErasedReturnID),
 		eligibility.CheckInput{Channel: "email", Destination: fixtures.SuppressionErasedReturnDestination, Mode: eligibility.Transactional()})
@@ -56,7 +61,7 @@ func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivi
 // Unsubscribe it kept.
 func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivingUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
-	identifyAfterErasure(t, env, fixtures.ErasureErasedReturnOptedOutID, fixtures.UnsubscribeErasedReturnOptedOutDestination)
+	identifyAfterErasure(t, env, erasedOptedOutContactID, fixtures.UnsubscribeErasedReturnOptedOutDestination)
 
 	broadcasts, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.ErasedReturnID),
 		eligibility.CheckInput{Channel: "email", Destination: fixtures.UnsubscribeErasedReturnOptedOutDestination, Mode: eligibility.Marketing(sendingsource.Broadcasts())})

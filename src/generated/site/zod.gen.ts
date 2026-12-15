@@ -62,8 +62,7 @@ export const zApiTokenScope = z.enum([
   'captured_messages:write',
   'tokens:read',
   'tokens:write',
-  'audit:read',
-  'export:read'
+  'audit:read'
 ]);
 
 /**
@@ -174,7 +173,6 @@ export const zAuditAction = z.enum([
   'template.create',
   'template.update',
   'template.delete',
-  'template.discard',
   'hold.create',
   'hold.update',
   'hold.delete',
@@ -7912,8 +7910,7 @@ export const zTokenOnlyScope = z.enum([
   'captured_messages:write',
   'tokens:read',
   'tokens:write',
-  'audit:read',
-  'export:read'
+  'audit:read'
 ]);
 
 /**

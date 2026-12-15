@@ -169,16 +169,14 @@ func TestEveryWriteMovesTheRevision(t *testing.T) {
 	assert.Equal(t, before.Revision+2, env.Unscoped.EmailTemplate.GetX(ctx, before.ID).Revision)
 }
 
-// A sent message outlives its deleted Template: it stays and keeps the id of the Template it was
-// rendered from (ADR 0246).
-func TestDeleteLeavesTheSentMessageItsTemplate(t *testing.T) {
+// A sent message outlives its deleted Template: it stays, and no longer names the Template.
+func TestDeleteLeavesTheSentMessageWithoutATemplate(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	require.NoError(t, testhelper.Module[*emailtemplates.Module](env).Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID))
 
 	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
-	require.NotNil(t, msg.TemplateID)
-	assert.Equal(t, int64(fixtures.TemplateWelcomeID), *msg.TemplateID)
+	assert.Nil(t, msg.TemplateID)
 	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 }
 

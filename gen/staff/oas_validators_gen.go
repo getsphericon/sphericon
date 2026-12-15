@@ -1346,8 +1346,6 @@ func (s StaffLicenseFeature) Validate() error {
 		return nil
 	case "staff":
 		return nil
-	case "export":
-		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

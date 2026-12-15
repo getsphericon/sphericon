@@ -35,14 +35,11 @@ const (
 	// ADR 0063): one feature, meaningful only together. The Staff member, its sign-in and the
 	// console itself are core.
 	FeatureStaff Feature = "staff"
-	// FeatureExport unlocks the Export streams (ADR 0045): the pull API a Workspace reads its
-	// rows through into its own warehouse.
-	FeatureExport Feature = "export"
 )
 
 // declared is every Feature in the order the constants are declared: the one list of them, which
 // Features and All read.
-var declared = []Feature{FeatureAudit, FeatureRetention, FeatureStaff, FeatureExport}
+var declared = []Feature{FeatureAudit, FeatureRetention, FeatureStaff}
 
 // All lists every Feature a key can license, in the order the constants are declared.
 func All() []Feature { return slices.Clone(declared) }

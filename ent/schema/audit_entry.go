@@ -24,7 +24,7 @@ func (AuditEntry) Annotations() []schema.Annotation {
 }
 
 func (AuditEntry) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "audit_entries"}}
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "audit_entries"}}
 }
 
 func (AuditEntry) Fields() []ent.Field {
@@ -133,8 +133,6 @@ func (AuditEntry) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "entry_key").Unique().StorageKey("audit_entries_workspace_id_entry_key"),
 		index.Fields("workspace_id", "id"),
-		// Backs the Audit Export stream (ADR 0251): the keyset page over (written_xid, id).
-		index.Fields("workspace_id", "written_xid", "id"),
 		// Backs the clearing of the client details past the client window: only the entries that
 		// still hold them.
 		index.Fields("workspace_id", "occurred_at").

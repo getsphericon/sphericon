@@ -157,36 +157,6 @@ func EventActionsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/events/actions").Link()
 }
 
-// ExportAudit is the link of GET /api/export/audit (Export_audit).
-func ExportAudit() applink.Link {
-	return applink.NewEndpoint(paths.API + "/export/audit").Link()
-}
-
-// ExportContacts is the link of GET /api/export/contacts (Export_contacts).
-func ExportContacts() applink.Link {
-	return applink.NewEndpoint(paths.API + "/export/contacts").Link()
-}
-
-// ExportErasures is the link of GET /api/export/erasures (Export_erasures).
-func ExportErasures() applink.Link {
-	return applink.NewEndpoint(paths.API + "/export/erasures").Link()
-}
-
-// ExportEvents is the link of GET /api/export/events (Export_events).
-func ExportEvents() applink.Link {
-	return applink.NewEndpoint(paths.API + "/export/events").Link()
-}
-
-// ExportMessages is the link of GET /api/export/messages (Export_messages).
-func ExportMessages() applink.Link {
-	return applink.NewEndpoint(paths.API + "/export/messages").Link()
-}
-
-// ExportRemovals is the link of GET /api/export/removals (Export_removals).
-func ExportRemovals() applink.Link {
-	return applink.NewEndpoint(paths.API + "/export/removals").Link()
-}
-
 // IntegrationsGet is the link of GET /api/integrations/{id} (Integrations_get).
 func IntegrationsGet(id string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/integrations/{id}").Link(id)

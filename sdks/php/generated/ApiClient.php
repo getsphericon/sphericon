@@ -28,7 +28,6 @@ use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
 use Sphericon\Generated\EngagementTrackingConsents\EngagementTrackingConsentsRequestBuilder;
 use Sphericon\Generated\Events\EventsRequestBuilder;
-use Sphericon\Generated\Export\ExportRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
 use Sphericon\Generated\Presets\PresetsRequestBuilder;
@@ -144,13 +143,6 @@ class ApiClient extends BaseRequestBuilder
     */
     public function events(): EventsRequestBuilder {
         return new EventsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The export property
-    */
-    public function export(): ExportRequestBuilder {
-        return new ExportRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

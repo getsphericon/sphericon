@@ -427,7 +427,6 @@ export default interface Resources {
       "tagUpdate": "Changed a tag",
       "templateCreate": "Created a template",
       "templateDelete": "Deleted a template",
-      "templateDiscard": "Deleted a template",
       "templateUpdate": "Changed a template",
       "trackingDomainCreate": "Created a tracking domain",
       "trackingDomainDelete": "Deleted a tracking domain",

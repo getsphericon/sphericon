@@ -52,8 +52,7 @@ func OfDestination(channel channels.Channel, destination string) predicate.Outbo
 // whose id is above in.After, in id order, and holds their rows FOR UPDATE until the transaction s
 // is bound to ends. It records the withdrawal, now, on those not withdrawn already, whatever their
 // status (a claimed one renders untracked on its retry), and returns every message it took,
-// withdrawn now or before, as it was before the batch. updated_at moves with the record, so the
-// message export stream delivers the withdrawn messages again. Run it inside a bus transaction; the
+// withdrawn now or before, as it was before the batch. Run it inside a bus transaction; the
 // next batch starts after the last id returned, and a batch shorter than in.Limit is the last.
 func (m *Module) WithdrawTracking(ctx context.Context, s *ent.Scoped, in WithdrawalBatch) ([]*ent.OutboundMessage, error) {
 	taken, err := s.OutboundMessage().Query().

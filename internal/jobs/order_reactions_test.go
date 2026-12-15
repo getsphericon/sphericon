@@ -56,8 +56,8 @@ func requireReactionsQueued(t *testing.T, env *testhelper.TestEnv, stored []stri
 }
 
 // An order Event's Rule and Trigger jobs wait for the orders job (ADR 0235): the publish queues the
-// orders job and the Webhooks, and performing the orders job queues the rest. The Audit log's and the
-// Erasures stream's consumers want no collected Event, so none of their jobs is queued either.
+// orders job and the Webhooks, and performing the orders job queues the rest. The Audit log's consumer
+// wants no collected Event, so none of its jobs is queued either.
 func TestAnOrderEventsRuleAndTriggerJobsAreQueuedByTheOrdersJob(t *testing.T) {
 	env := testhelper.Setup(t)
 	publishEvent(t, env, orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-1", "total": 20.0, "currency": "USD"}))
@@ -66,7 +66,6 @@ func TestAnOrderEventsRuleAndTriggerJobsAreQueuedByTheOrdersJob(t *testing.T) {
 	orderJobs := queuedArgs[jobs.OrderEventArgs](t, env, jobs.OrderEventArgs{}.Kind())
 	webhooks := queuedArgs[jobs.WebhookEventArgs](t, env, jobs.WebhookEventArgs{}.Kind())
 	audit := queuedArgs[eejobs.EntryEventArgs](t, env, eejobs.EntryEventArgs{}.Kind())
-	export := queuedArgs[eejobs.ErasureEventArgs](t, env, eejobs.ErasureEventArgs{}.Kind())
 	rulesAtPublish, triggersAtPublish := ruleSources(t, env), triggerSources(t, env)
 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
@@ -74,7 +73,6 @@ func TestAnOrderEventsRuleAndTriggerJobsAreQueuedByTheOrdersJob(t *testing.T) {
 	assert.Equal(t, []string{orders.ActionCompleted}, lo.Map(orderJobs, func(a jobs.OrderEventArgs, _ int) string { return a.Action }))
 	assert.Equal(t, stored, lo.Map(webhooks, func(a jobs.WebhookEventArgs, _ int) string { return a.SourceID() }))
 	assert.Empty(t, audit)
-	assert.Empty(t, export)
 	assert.Empty(t, rulesAtPublish)
 	assert.Empty(t, triggersAtPublish)
 	requireReactionsQueued(t, env, stored)

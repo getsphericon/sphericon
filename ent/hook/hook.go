@@ -441,18 +441,6 @@ func (f EngagementTrackingConsentFunc) Mutate(ctx context.Context, m ent.Mutatio
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EngagementTrackingConsentMutation", m)
 }
 
-// The ErasureFunc type is an adapter to allow the use of ordinary
-// function as Erasure mutator.
-type ErasureFunc func(context.Context, *ent.ErasureMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f ErasureFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.ErasureMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ErasureMutation", m)
-}
-
 // The EventFunc type is an adapter to allow the use of ordinary
 // function as Event mutator.
 type EventFunc func(context.Context, *ent.EventMutation) (ent.Value, error)
@@ -883,18 +871,6 @@ func (f RecoveryCodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RecoveryCodeMutation", m)
-}
-
-// The RemovalFunc type is an adapter to allow the use of ordinary
-// function as Removal mutator.
-type RemovalFunc func(context.Context, *ent.RemovalMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f RemovalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.RemovalMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RemovalMutation", m)
 }
 
 // The RuleFunc type is an adapter to allow the use of ordinary

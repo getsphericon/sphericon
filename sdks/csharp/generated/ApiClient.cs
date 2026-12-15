@@ -21,7 +21,6 @@ using Sphericon.Generated.Destinations;
 using Sphericon.Generated.Emails;
 using Sphericon.Generated.EngagementTrackingConsents;
 using Sphericon.Generated.Events;
-using Sphericon.Generated.Export;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Messages;
 using Sphericon.Generated.Presets;
@@ -116,11 +115,6 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Events.EventsRequestBuilder Events
         {
             get => new global::Sphericon.Generated.Events.EventsRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The export property</summary>
-        public global::Sphericon.Generated.Export.ExportRequestBuilder Export
-        {
-            get => new global::Sphericon.Generated.Export.ExportRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The integrations property</summary>
         public global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder Integrations

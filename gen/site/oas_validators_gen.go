@@ -136,8 +136,6 @@ func (s ApiTokenScope) Validate() error {
 		return nil
 	case "audit:read":
 		return nil
-	case "export:read":
-		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -642,8 +640,6 @@ func (s AuditAction) Validate() error {
 	case "template.update":
 		return nil
 	case "template.delete":
-		return nil
-	case "template.discard":
 		return nil
 	case "hold.create":
 		return nil

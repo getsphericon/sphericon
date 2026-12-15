@@ -60,20 +60,6 @@ func (_c *EmailTemplateCreate) SetWorkspaceID(v int64) *EmailTemplateCreate {
 	return _c
 }
 
-// SetDiscardedAt sets the "discarded_at" field.
-func (_c *EmailTemplateCreate) SetDiscardedAt(v time.Time) *EmailTemplateCreate {
-	_c.mutation.SetDiscardedAt(v)
-	return _c
-}
-
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillableDiscardedAt(v *time.Time) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetDiscardedAt(*v)
-	}
-	return _c
-}
-
 // SetRevision sets the "revision" field.
 func (_c *EmailTemplateCreate) SetRevision(v int64) *EmailTemplateCreate {
 	_c.mutation.SetRevision(v)
@@ -349,10 +335,6 @@ func (_c *EmailTemplateCreate) createSpec() (*EmailTemplate, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(emailtemplate.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
-	}
-	if value, ok := _c.mutation.DiscardedAt(); ok {
-		_spec.SetField(emailtemplate.FieldDiscardedAt, field.TypeTime, value)
-		_node.DiscardedAt = &value
 	}
 	if value, ok := _c.mutation.Revision(); ok {
 		_spec.SetField(emailtemplate.FieldRevision, field.TypeInt64, value)

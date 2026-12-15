@@ -123,8 +123,6 @@ record the Suppression synchronously.
 | messages    | `event_message_observation`   | human engagement or an email delivery measurement                                           | updates the anonymous message report stamps with the earliest observation (ADR 0113)             |
 | activity    | `event_instance_activity`     | a fact of a Workspace's or a User's adoption of the app (ADR 0231)                          | records it as an Event of the User's Internal Contact in the Activity Workspace, once            |
 | audit (EE)  | `event_audit`                 | an Audit entry                                                                              | stores the entry, once, under the audit license (ADR 0022)                                       |
-| export (EE) | `event_export_erasure`        | `contact.erased`                                                                            | adds the Erasure to the Erasures stream under the export license (ADR 0045)                      |
-| export (EE) | `event_export_removal`        | `events.removed`                                                                            | adds a Removal per Event to the Removals stream under the export license (ADR 0246)              |
 
 The Event row is written before any consumer runs, so an Automation's exit and goal checks and a
 Rule's Condition that counts the Contact's Events see the Event that triggered them (#751).

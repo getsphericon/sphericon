@@ -31,10 +31,11 @@ func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	erased := env.Unscoped.Erasure.GetX(ctx, fixtures.AcmeOldErasureID)
+	// the id of a Contact of Acme an Erasure removed: the fixtures hold no row of it
+	const erasedContactID = 7001
 	target := linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Everything(), Destination: "erased-7001@acme.test",
-		WorkspaceID: fixtures.AcmeID, ContactID: *erased.ContactID,
+		WorkspaceID: fixtures.AcmeID, ContactID: erasedContactID,
 	}
 	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
 

@@ -29,7 +29,7 @@ func initechClient(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Sc
 
 func eraseErasable(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	// test writes: the Contact erasure through /api is the operation under test: every caller asserts the state it leaves (its rows, the Erasure and the export streams that announce it)
+	// test writes: the Contact erasure through /api is the operation under test: every caller asserts the state it leaves (its rows)
 	err := initechClient(t, env, "contacts:erase").ContactsDelete(t.Context(),
 		externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)

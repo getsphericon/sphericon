@@ -35,7 +35,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
@@ -56,7 +55,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
-	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -275,8 +273,6 @@ func (m *UseCase) eraseSteps() []eraseStep {
 	return []eraseStep{
 		stepOf((*ent.Scoped).TrackingAttempt, trackingattempt.IDIn),
 		stepOf((*ent.Scoped).AuditEntry, auditentry.IDIn),
-		stepOf((*ent.Scoped).Erasure, erasure.IDIn),
-		stepOf((*ent.Scoped).Removal, removal.IDIn),
 		stepOf((*ent.Scoped).Event, event.IDIn),
 		stepOf((*ent.Scoped).HeldOrderEvent, heldorderevent.IDIn),
 		stepOf((*ent.Scoped).OrderFact, orderfact.IDIn),
@@ -333,7 +329,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
 		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),
 		keptStepOf((*ent.Scoped).Segment, (*ent.SegmentScoped).QueryWithArchived, (*ent.SegmentScoped).Purge, segment.IDIn),
-		keptStepOf((*ent.Scoped).EmailTemplate, (*ent.EmailTemplateScoped).QueryWithDiscarded, (*ent.EmailTemplateScoped).Purge, emailtemplate.IDIn),
+		stepOf((*ent.Scoped).EmailTemplate, emailtemplate.IDIn),
 		stepOf((*ent.Scoped).BrandKit, brandkit.IDIn),
 		stepOf((*ent.Scoped).ContactDate, contactdate.IDIn),
 		stepOf((*ent.Scoped).Contact, contact.IDIn),

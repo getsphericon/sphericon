@@ -2308,68 +2308,6 @@ const (
 	RoleOf_EngagementTrackingConsent_Update               = RoleStart
 )
 
-// The types ent generates for Erasure.
-const (
-	TypeOf_Erasure             = TypeEntity
-	TypeOf_Erasures            = TypeOther
-	TypeOf_ErasureEdges        = TypeOther
-	EntityOf_ErasureEdges      = "Erasure"
-	TypeOf_ErasureMutation     = TypeOther
-	TypeOf_ErasureClient       = TypeClient
-	TypeOf_ErasureQuery        = TypeQuery
-	TypeOf_ErasureSelect       = TypeQuery
-	TypeOf_ErasureGroupBy      = TypeQuery
-	TypeOf_ErasureCreate       = TypeCreate
-	TypeOf_ErasureCreateBulk   = TypeCreate
-	TypeOf_ErasureUpdate       = TypeUpdate
-	TypeOf_ErasureUpdateOne    = TypeUpdate
-	TypeOf_ErasureDelete       = TypeDelete
-	TypeOf_ErasureDeleteOne    = TypeDelete
-	TypeOf_ErasureUpsert       = TypeUpsert
-	TypeOf_ErasureUpsertOne    = TypeUpsert
-	TypeOf_ErasureUpsertBulk   = TypeUpsert
-	EntityOf_Erasures          = "Erasure"
-	EntityOf_Erasure           = "Erasure"
-	EntityOf_ErasureMutation   = "Erasure"
-	EntityOf_ErasureClient     = "Erasure"
-	EntityOf_ErasureQuery      = "Erasure"
-	EntityOf_ErasureSelect     = "Erasure"
-	EntityOf_ErasureGroupBy    = "Erasure"
-	EntityOf_ErasureCreate     = "Erasure"
-	EntityOf_ErasureCreateBulk = "Erasure"
-	EntityOf_ErasureUpdate     = "Erasure"
-	EntityOf_ErasureUpdateOne  = "Erasure"
-	EntityOf_ErasureDelete     = "Erasure"
-	EntityOf_ErasureDeleteOne  = "Erasure"
-	EntityOf_ErasureUpsert     = "Erasure"
-	EntityOf_ErasureUpsertOne  = "Erasure"
-	EntityOf_ErasureUpsertBulk = "Erasure"
-)
-
-// The reads and the writes ent's methods for Erasure start.
-const (
-	RoleOf_ErasureClient_Create                = RoleStart
-	RoleOf_ErasureClient_CreateBulk            = RoleStart
-	RoleOf_ErasureClient_MapCreateBulk         = RoleStart
-	RoleOf_ErasureClient_Update                = RoleStart
-	RoleOf_ErasureClient_UpdateOne             = RoleStart
-	RoleOf_ErasureClient_Delete                = RoleStart
-	RoleOf_ErasureClient_Query                 = RoleRead
-	RoleOf_ErasureClient_UpdateOneID           = RoleStart
-	RoleOf_ErasureClient_DeleteOne             = RoleStart
-	RoleOf_ErasureClient_DeleteOneID           = RoleStart
-	RoleOf_ErasureClient_Get                   = RoleRead
-	RoleOf_ErasureClient_GetX                  = RoleRead
-	RoleOf_ErasureClient_QueryWorkspace        = RoleRead
-	RoleOf_Erasure_QueryWorkspace              = RoleRead
-	RoleOf_ErasureQuery_QueryWorkspace         = RoleRead
-	RoleOf_Erasure_Update                      = RoleStart
-	RoleOf_ErasureCreate_OnConflict            = RoleStart
-	RoleOf_ErasureCreate_OnConflictColumns     = RoleStart
-	RoleOf_ErasureCreateBulk_OnConflict        = RoleStart
-	RoleOf_ErasureCreateBulk_OnConflictColumns = RoleStart
-)
-
 // The types ent generates for Event.
 const (
 	TypeOf_Event             = TypeEntity
@@ -4557,68 +4495,6 @@ const (
 	RoleOf_RecoveryCode_QueryUser           = RoleRead
 	RoleOf_RecoveryCodeQuery_QueryUser      = RoleRead
 	RoleOf_RecoveryCode_Update              = RoleStart
-)
-
-// The types ent generates for Removal.
-const (
-	TypeOf_Removal             = TypeEntity
-	TypeOf_Removals            = TypeOther
-	TypeOf_RemovalEdges        = TypeOther
-	EntityOf_RemovalEdges      = "Removal"
-	TypeOf_RemovalMutation     = TypeOther
-	TypeOf_RemovalClient       = TypeClient
-	TypeOf_RemovalQuery        = TypeQuery
-	TypeOf_RemovalSelect       = TypeQuery
-	TypeOf_RemovalGroupBy      = TypeQuery
-	TypeOf_RemovalCreate       = TypeCreate
-	TypeOf_RemovalCreateBulk   = TypeCreate
-	TypeOf_RemovalUpdate       = TypeUpdate
-	TypeOf_RemovalUpdateOne    = TypeUpdate
-	TypeOf_RemovalDelete       = TypeDelete
-	TypeOf_RemovalDeleteOne    = TypeDelete
-	TypeOf_RemovalUpsert       = TypeUpsert
-	TypeOf_RemovalUpsertOne    = TypeUpsert
-	TypeOf_RemovalUpsertBulk   = TypeUpsert
-	EntityOf_Removals          = "Removal"
-	EntityOf_Removal           = "Removal"
-	EntityOf_RemovalMutation   = "Removal"
-	EntityOf_RemovalClient     = "Removal"
-	EntityOf_RemovalQuery      = "Removal"
-	EntityOf_RemovalSelect     = "Removal"
-	EntityOf_RemovalGroupBy    = "Removal"
-	EntityOf_RemovalCreate     = "Removal"
-	EntityOf_RemovalCreateBulk = "Removal"
-	EntityOf_RemovalUpdate     = "Removal"
-	EntityOf_RemovalUpdateOne  = "Removal"
-	EntityOf_RemovalDelete     = "Removal"
-	EntityOf_RemovalDeleteOne  = "Removal"
-	EntityOf_RemovalUpsert     = "Removal"
-	EntityOf_RemovalUpsertOne  = "Removal"
-	EntityOf_RemovalUpsertBulk = "Removal"
-)
-
-// The reads and the writes ent's methods for Removal start.
-const (
-	RoleOf_RemovalClient_Create                = RoleStart
-	RoleOf_RemovalClient_CreateBulk            = RoleStart
-	RoleOf_RemovalClient_MapCreateBulk         = RoleStart
-	RoleOf_RemovalClient_Update                = RoleStart
-	RoleOf_RemovalClient_UpdateOne             = RoleStart
-	RoleOf_RemovalClient_Delete                = RoleStart
-	RoleOf_RemovalClient_Query                 = RoleRead
-	RoleOf_RemovalClient_UpdateOneID           = RoleStart
-	RoleOf_RemovalClient_DeleteOne             = RoleStart
-	RoleOf_RemovalClient_DeleteOneID           = RoleStart
-	RoleOf_RemovalClient_Get                   = RoleRead
-	RoleOf_RemovalClient_GetX                  = RoleRead
-	RoleOf_RemovalClient_QueryWorkspace        = RoleRead
-	RoleOf_Removal_QueryWorkspace              = RoleRead
-	RoleOf_RemovalQuery_QueryWorkspace         = RoleRead
-	RoleOf_Removal_Update                      = RoleStart
-	RoleOf_RemovalCreate_OnConflict            = RoleStart
-	RoleOf_RemovalCreate_OnConflictColumns     = RoleStart
-	RoleOf_RemovalCreateBulk_OnConflict        = RoleStart
-	RoleOf_RemovalCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for Rule.
@@ -7013,12 +6889,6 @@ const (
 	RoleOf_WorkspaceClient_QueryAuditEntries                   = RoleRead
 	RoleOf_Workspace_QueryAuditEntries                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryAuditEntries                    = RoleRead
-	RoleOf_WorkspaceClient_QueryErasures                       = RoleRead
-	RoleOf_Workspace_QueryErasures                             = RoleRead
-	RoleOf_WorkspaceQuery_QueryErasures                        = RoleRead
-	RoleOf_WorkspaceClient_QueryRemovals                       = RoleRead
-	RoleOf_Workspace_QueryRemovals                             = RoleRead
-	RoleOf_WorkspaceQuery_QueryRemovals                        = RoleRead
 	RoleOf_WorkspaceClient_QueryUsages                         = RoleRead
 	RoleOf_Workspace_QueryUsages                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryUsages                          = RoleRead

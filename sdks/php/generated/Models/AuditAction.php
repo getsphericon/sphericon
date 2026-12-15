@@ -68,7 +68,6 @@ class AuditAction extends Enum {
     public const TEMPLATE_CREATE = "template.create";
     public const TEMPLATE_UPDATE = "template.update";
     public const TEMPLATE_DELETE = "template.delete";
-    public const TEMPLATE_DISCARD = "template.discard";
     public const HOLD_CREATE = "hold.create";
     public const HOLD_UPDATE = "hold.update";
     public const HOLD_DELETE = "hold.delete";

@@ -40,7 +40,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
@@ -77,7 +76,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
-	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -582,8 +580,8 @@ func init() {
 	contactMixin := schema.Contact{}.Mixin()
 	contactMixinFields0 := contactMixin[0].Fields()
 	_ = contactMixinFields0
-	contactMixinFields3 := contactMixin[3].Fields()
-	_ = contactMixinFields3
+	contactMixinFields2 := contactMixin[2].Fields()
+	_ = contactMixinFields2
 	contactFields := schema.Contact{}.Fields()
 	_ = contactFields
 	// contactDescCreatedAt is the schema descriptor for created_at field.
@@ -597,7 +595,7 @@ func init() {
 	// contact.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	contact.UpdateDefaultUpdatedAt = contactDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// contactDescRevision is the schema descriptor for revision field.
-	contactDescRevision := contactMixinFields3[0].Descriptor()
+	contactDescRevision := contactMixinFields2[0].Descriptor()
 	// contact.DefaultRevision holds the default value on creation for the revision field.
 	contact.DefaultRevision = contactDescRevision.Default.(func() int64)
 	// contact.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
@@ -828,8 +826,8 @@ func init() {
 	emailtemplateMixin := schema.EmailTemplate{}.Mixin()
 	emailtemplateMixinFields0 := emailtemplateMixin[0].Fields()
 	_ = emailtemplateMixinFields0
-	emailtemplateMixinFields3 := emailtemplateMixin[3].Fields()
-	_ = emailtemplateMixinFields3
+	emailtemplateMixinFields2 := emailtemplateMixin[2].Fields()
+	_ = emailtemplateMixinFields2
 	emailtemplateFields := schema.EmailTemplate{}.Fields()
 	_ = emailtemplateFields
 	// emailtemplateDescCreatedAt is the schema descriptor for created_at field.
@@ -843,7 +841,7 @@ func init() {
 	// emailtemplate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	emailtemplate.UpdateDefaultUpdatedAt = emailtemplateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// emailtemplateDescRevision is the schema descriptor for revision field.
-	emailtemplateDescRevision := emailtemplateMixinFields3[0].Descriptor()
+	emailtemplateDescRevision := emailtemplateMixinFields2[0].Descriptor()
 	// emailtemplate.DefaultRevision holds the default value on creation for the revision field.
 	emailtemplate.DefaultRevision = emailtemplateDescRevision.Default.(func() int64)
 	// emailtemplate.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
@@ -913,29 +911,6 @@ func init() {
 	engagementtrackingconsentDescDestination := engagementtrackingconsentFields[2].Descriptor()
 	// engagementtrackingconsent.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	engagementtrackingconsent.DestinationValidator = engagementtrackingconsentDescDestination.Validators[0].(func(string) error)
-	erasureMixin := schema.Erasure{}.Mixin()
-	erasureMixinFields0 := erasureMixin[0].Fields()
-	_ = erasureMixinFields0
-	erasureFields := schema.Erasure{}.Fields()
-	_ = erasureFields
-	// erasureDescCreatedAt is the schema descriptor for created_at field.
-	erasureDescCreatedAt := erasureMixinFields0[0].Descriptor()
-	// erasure.DefaultCreatedAt holds the default value on creation for the created_at field.
-	erasure.DefaultCreatedAt = erasureDescCreatedAt.Default.(func() time.Time)
-	// erasureDescUpdatedAt is the schema descriptor for updated_at field.
-	erasureDescUpdatedAt := erasureMixinFields0[1].Descriptor()
-	// erasure.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	erasure.DefaultUpdatedAt = erasureDescUpdatedAt.Default.(func() time.Time)
-	// erasure.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	erasure.UpdateDefaultUpdatedAt = erasureDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// erasureDescErasureKey is the schema descriptor for erasure_key field.
-	erasureDescErasureKey := erasureFields[1].Descriptor()
-	// erasure.ErasureKeyValidator is a validator for the "erasure_key" field. It is called by the builders before save.
-	erasure.ErasureKeyValidator = erasureDescErasureKey.Validators[0].(func(string) error)
-	// erasureDescSubjectID is the schema descriptor for subject_id field.
-	erasureDescSubjectID := erasureFields[3].Descriptor()
-	// erasure.DefaultSubjectID holds the default value on creation for the subject_id field.
-	erasure.DefaultSubjectID = erasureDescSubjectID.Default.(string)
 	eventMixin := schema.Event{}.Mixin()
 	eventMixinFields0 := eventMixin[0].Fields()
 	_ = eventMixinFields0
@@ -1810,25 +1785,6 @@ func init() {
 	recoverycodeDescCodeHash := recoverycodeFields[2].Descriptor()
 	// recoverycode.CodeHashValidator is a validator for the "code_hash" field. It is called by the builders before save.
 	recoverycode.CodeHashValidator = recoverycodeDescCodeHash.Validators[0].(func(string) error)
-	removalMixin := schema.Removal{}.Mixin()
-	removalMixinFields0 := removalMixin[0].Fields()
-	_ = removalMixinFields0
-	removalFields := schema.Removal{}.Fields()
-	_ = removalFields
-	// removalDescCreatedAt is the schema descriptor for created_at field.
-	removalDescCreatedAt := removalMixinFields0[0].Descriptor()
-	// removal.DefaultCreatedAt holds the default value on creation for the created_at field.
-	removal.DefaultCreatedAt = removalDescCreatedAt.Default.(func() time.Time)
-	// removalDescUpdatedAt is the schema descriptor for updated_at field.
-	removalDescUpdatedAt := removalMixinFields0[1].Descriptor()
-	// removal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	removal.DefaultUpdatedAt = removalDescUpdatedAt.Default.(func() time.Time)
-	// removal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	removal.UpdateDefaultUpdatedAt = removalDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// removalDescStream is the schema descriptor for stream field.
-	removalDescStream := removalFields[1].Descriptor()
-	// removal.StreamValidator is a validator for the "stream" field. It is called by the builders before save.
-	removal.StreamValidator = removalDescStream.Validators[0].(func(string) error)
 	ruleMixin := schema.Rule{}.Mixin()
 	ruleMixinFields0 := ruleMixin[0].Fields()
 	_ = ruleMixinFields0

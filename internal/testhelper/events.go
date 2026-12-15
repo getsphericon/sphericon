@@ -216,9 +216,9 @@ func (env *TestEnv) RetryJobs(t *testing.T, only ...river.JobArgs) {
 	}
 }
 
-// EditionJobs are the jobs of the Enterprise Edition's consumers, the Audit log's, the Erasures
-// stream's and the Removals stream's, for PerformEnqueuedJobs.
-var EditionJobs = []river.JobArgs{eejobs.EntryEventArgs{}, eejobs.ErasureEventArgs{}, eejobs.RemovalEventArgs{}}
+// EditionJobs are the jobs of the Enterprise Edition's consumers, the Audit log's, for
+// PerformEnqueuedJobs.
+var EditionJobs = []river.JobArgs{eejobs.EntryEventArgs{}}
 
 // QueuedDeliveries are the queued webhook deliveries, oldest first.
 func (env *TestEnv) QueuedDeliveries(t *testing.T) []jobs.DeliverWebhookArgs {

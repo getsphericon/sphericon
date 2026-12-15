@@ -112,7 +112,6 @@ enum TokenOnlyScope {
   tokensRead: "tokens:read",
   tokensWrite: "tokens:write",
   auditRead: "audit:read",
-  exportRead: "export:read",
 }
 
 /** Every API token scope: the one vocabulary of the external API */

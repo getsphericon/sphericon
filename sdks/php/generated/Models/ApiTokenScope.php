@@ -45,5 +45,4 @@ class ApiTokenScope extends Enum {
     public const TOKENS_READ = "tokens:read";
     public const TOKENS_WRITE = "tokens:write";
     public const AUDIT_READ = "audit:read";
-    public const EXPORT_READ = "export:read";
 }

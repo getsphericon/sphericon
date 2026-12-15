@@ -170,7 +170,7 @@ hold no domain rule (a filtered count takes its rule as a caller's predicate), s
 infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints`, and the
 rest of the context but the Removal check and its readers is `domain-orchestration`. Insights, above orchestration, is
 one component (`domain-insights`): the read packages `setupchecklist`, `auditlog`,
-`abusewarning` and `exportstream` (the spec's list), with `dataexport`, the Data export of one
+and `abusewarning` (the spec's list), with `dataexport`, the Data export of one
 Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration.
 Instance, the top context (`domain-instance`), is `instancestates` and `instanceauditentries`,
 which hold the raw client, `upgrade`, `upgradenote` and `activityfacts` (which events tell the
@@ -222,7 +222,7 @@ the Event log (`ListLog`, `DistinctActions`); the Login
 throttle the attempts; `internal/infra/db` the schema state the migrations keep); a hook package owns
 the log it keeps (`usertombstones` the User tombstones, `trackinghostchanges` the Tracking host changes); the
 Enterprise Edition owns its own tables in its domain modules (`ee/domain/insights/auditentries` the Audit
-entries, `ee/domain/insights/erasures` the Erasures rows, `ee/domain/insights/usages` the Usage rows,
+entries, `ee/domain/insights/usages` the Usage rows,
 `ee/domain/identity/servicecredentials` the Service credentials). The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it
 deletes the rows of a Workspace past its deletion window itself, through the scoped client, since no
@@ -250,7 +250,7 @@ another Workspace), is unexported and caught there with `errors.Is` instead.
 its own context, lower contexts and infrastructure. The same order applies within the Edition.
 Infrastructure reads its own tables. Every tier may read the Workspace row, including its lifecycle
 moments and lock. A use case composes reads across domain contexts. An HTTP handler calls a module
-or use case for its reads. The core's Audit and Erasure Export streams delegate to Edition readers.
+or use case for its reads.
 Workspace erase may name either edition's Workspace-owned tables to delete their rows.
 
 ## Shapes under the call contract

@@ -235,10 +235,6 @@ const (
 	EdgeInvitations = "invitations"
 	// EdgeAuditEntries holds the string denoting the audit_entries edge name in mutations.
 	EdgeAuditEntries = "audit_entries"
-	// EdgeErasures holds the string denoting the erasures edge name in mutations.
-	EdgeErasures = "erasures"
-	// EdgeRemovals holds the string denoting the removals edge name in mutations.
-	EdgeRemovals = "removals"
 	// EdgeUsages holds the string denoting the usages edge name in mutations.
 	EdgeUsages = "usages"
 	// EdgeIntegrationProviderStates holds the string denoting the integration_provider_states edge name in mutations.
@@ -771,20 +767,6 @@ const (
 	AuditEntriesInverseTable = "audit_entries"
 	// AuditEntriesColumn is the table column denoting the audit_entries relation/edge.
 	AuditEntriesColumn = "workspace_id"
-	// ErasuresTable is the table that holds the erasures relation/edge.
-	ErasuresTable = "erasures"
-	// ErasuresInverseTable is the table name for the Erasure entity.
-	// It exists in this package in order to avoid circular dependency with the "erasure" package.
-	ErasuresInverseTable = "erasures"
-	// ErasuresColumn is the table column denoting the erasures relation/edge.
-	ErasuresColumn = "workspace_id"
-	// RemovalsTable is the table that holds the removals relation/edge.
-	RemovalsTable = "removals"
-	// RemovalsInverseTable is the table name for the Removal entity.
-	// It exists in this package in order to avoid circular dependency with the "removal" package.
-	RemovalsInverseTable = "removals"
-	// RemovalsColumn is the table column denoting the removals relation/edge.
-	RemovalsColumn = "workspace_id"
 	// UsagesTable is the table that holds the usages relation/edge.
 	UsagesTable = "usages"
 	// UsagesInverseTable is the table name for the Usage entity.
@@ -2205,34 +2187,6 @@ func ByAuditEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByErasuresCount orders the results by erasures count.
-func ByErasuresCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newErasuresStep(), opts...)
-	}
-}
-
-// ByErasures orders the results by erasures terms.
-func ByErasures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newErasuresStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByRemovalsCount orders the results by removals count.
-func ByRemovalsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newRemovalsStep(), opts...)
-	}
-}
-
-// ByRemovals orders the results by removals terms.
-func ByRemovals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newRemovalsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByUsagesCount orders the results by usages count.
 func ByUsagesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2827,20 +2781,6 @@ func newAuditEntriesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AuditEntriesTable, AuditEntriesColumn),
 	)
 }
-func newErasuresStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ErasuresInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ErasuresTable, ErasuresColumn),
-	)
-}
-func newRemovalsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(RemovalsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, RemovalsTable, RemovalsColumn),
-	)
-}
 func newUsagesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3183,14 +3123,6 @@ const (
 	ReadsOf_HasAuditEntriesWith                   = "AuditEntry"
 	ReadsOf_ByAuditEntriesCount                   = "AuditEntry"
 	ReadsOf_ByAuditEntries                        = "AuditEntry"
-	ReadsOf_HasErasures                           = "Erasure"
-	ReadsOf_HasErasuresWith                       = "Erasure"
-	ReadsOf_ByErasuresCount                       = "Erasure"
-	ReadsOf_ByErasures                            = "Erasure"
-	ReadsOf_HasRemovals                           = "Removal"
-	ReadsOf_HasRemovalsWith                       = "Removal"
-	ReadsOf_ByRemovalsCount                       = "Removal"
-	ReadsOf_ByRemovals                            = "Removal"
 	ReadsOf_HasUsages                             = "Usage"
 	ReadsOf_HasUsagesWith                         = "Usage"
 	ReadsOf_ByUsagesCount                         = "Usage"

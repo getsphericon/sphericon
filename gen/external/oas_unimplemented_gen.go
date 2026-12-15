@@ -746,69 +746,6 @@ func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsI
 	return r, ht.ErrNotImplemented
 }
 
-// ExportAudit implements Export_audit operation.
-//
-// Read the Workspace's Audit entries, oldest first (Enterprise; needs the `export:read` scope and the
-// `audit` feature). Each line of the body is an `ExportAuditRow`; every key is always present. The
-// Audit log list is the human read; this is the machine stream.
-//
-// GET /export/audit
-func (UnimplementedHandler) ExportAudit(ctx context.Context, params ExportAuditParams) (r *ExportAuditOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ExportContacts implements Export_contacts operation.
-//
-// Read the Workspace's Contacts, oldest change first (Enterprise; needs the `export:read` scope). Each
-// line of the body is an `ExportContactRow`; every key is always present.
-//
-// GET /export/contacts
-func (UnimplementedHandler) ExportContacts(ctx context.Context, params ExportContactsParams) (r *ExportContactsOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ExportErasures implements Export_erasures operation.
-//
-// Read the Workspace's Erasures, oldest first (Enterprise; needs the `export:read` scope). Each line
-// of the body is an `ExportErasureRow`; every key is always present. A row is never deleted for its
-// age, so a consumer resumes from its cursor however long it was away.
-//
-// GET /export/erasures
-func (UnimplementedHandler) ExportErasures(ctx context.Context, params ExportErasuresParams) (r *ExportErasuresOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ExportEvents implements Export_events operation.
-//
-// Read the Workspace's Events, oldest change first (Enterprise; needs the `export:read` scope). Each
-// line of the body is an `ExportEventRow`; every key is always present.
-//
-// GET /export/events
-func (UnimplementedHandler) ExportEvents(ctx context.Context, params ExportEventsParams) (r *ExportEventsOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ExportMessages implements Export_messages operation.
-//
-// Read the Workspace's Outbound messages, oldest change first (Enterprise; needs the `export:read`
-// scope). Each line of the body is an `ExportMessageRow`; every key is always present.
-//
-// GET /export/messages
-func (UnimplementedHandler) ExportMessages(ctx context.Context, params ExportMessagesParams) (r *ExportMessagesOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ExportRemovals implements Export_removals operation.
-//
-// Read the Workspace's Removals, oldest first (Enterprise; needs the `export:read` scope). Each line
-// of the body is an `ExportRemovalRow`; every key is always present. A row is never deleted for its
-// age, so a consumer resumes from its cursor however long it was away.
-//
-// GET /export/removals
-func (UnimplementedHandler) ExportRemovals(ctx context.Context, params ExportRemovalsParams) (r *ExportRemovalsOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // IntegrationsCreate implements Integrations_create operation.
 //
 // Create an integration.

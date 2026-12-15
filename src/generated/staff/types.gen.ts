@@ -773,8 +773,7 @@ export type StaffLicense = {
 export const StaffLicenseFeature = {
   AUDIT: 'audit',
   RETENTION: 'retention',
-  STAFF: 'staff',
-  EXPORT: 'export'
+  STAFF: 'staff'
 } as const;
 
 /**

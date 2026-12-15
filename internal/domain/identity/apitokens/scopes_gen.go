@@ -48,7 +48,6 @@ const (
 	ScopeTokensRead            Scope = "tokens:read"
 	ScopeTokensWrite           Scope = "tokens:write"
 	ScopeAuditRead             Scope = "audit:read"
-	ScopeExportRead            Scope = "export:read"
 )
 
 // Scopes is the whole vocabulary: a token is minted with scopes from it only.
@@ -93,5 +92,4 @@ var Scopes = []Scope{
 	ScopeTokensRead,
 	ScopeTokensWrite,
 	ScopeAuditRead,
-	ScopeExportRead,
 }

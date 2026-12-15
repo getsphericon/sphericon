@@ -12,10 +12,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/erasures"
-	"github.com/getsphericon/sphericon/ee/domain/insights/removals"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-
 	entgo "entgo.io/ent"
 
 	staffhandlers "github.com/getsphericon/sphericon/ee/api/staff"
@@ -40,39 +36,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
-// ExportStreams is the Enterprise side of the Export streams (ADR 0045): the `export` license
-// gate core asks before it serves a stream. The paging, the cursor and the row encoding are core
-// (internal/domain/insights/exportstream); the Audit entries and Erasures modules fetch their own rows.
-type ExportStreams struct {
-	lic *licensekey.License
-}
-
-// Licensed reports whether the `export` feature is licensed; unlicensed, every stream
-// answers 404 like the /staff surface (ADR 0045).
-func (s *ExportStreams) Licensed() bool { return s != nil && s.lic.Has(licensekey.FeatureExport) }
-
 // Edition is the Enterprise surface of one running instance.
 type Edition struct {
 	lic    *licensekey.License
 	client *ent.Client
-	// unscoped is the access across Workspaces the wiring built, which the Secret re-encryption sweeps with.
-	unscoped *ent.Unscoped
 
 	// Audit is the Audit log: its consumer, which the Enterprise jobs run, and its read side
 	// (auditlog.Reader), which auditlog.Log serves the surfaces over; unlicensed, it reports so and
 	// the Log refuses as unlicensed (402).
 	Audit *auditentries.Log
-	// Erasures is the Erasures stream's store (ADR 0045), which the Enterprise jobs fill and prune;
-	// unlicensed, it stores and removes nothing.
-	Erasures *erasures.Module
-	// Removals is the Removals stream's store (ADR 0246), which the Enterprise jobs fill; unlicensed,
-	// it stores nothing.
-	Removals *removals.Module
 	// Usage is the Usage of every Workspace (ADR 0009), which the Enterprise jobs refresh and the
 	// Staff module reads; unlicensed, the refresh does nothing.
 	Usage *usages.Module
-	// Export is the seat of the Export streams (ADR 0045); unlicensed, every stream answers 404.
-	Export *ExportStreams
 	// Staff is the module of the console's Enterprise sections and of the service endpoints
 	// (ADR 0026); every call refuses without the `staff` license.
 	Staff *workspaceoversight.Module
@@ -93,8 +68,7 @@ type Edition struct {
 type Deps struct {
 	// Client is the raw ent client, for the entities of no Workspace and a bus transaction.
 	Client *ent.Client
-	// Unscoped reaches the Workspace-owned entities across Workspaces (the Audit log's and the
-	// Erasures' consumers).
+	// Unscoped reaches the Workspace-owned entities across Workspaces (the Audit log's consumer).
 	Unscoped *ent.Unscoped
 	// Bus is the domain-event bus every write of the Edition goes through. It is built
 	// before the Edition, over clients that carry the Edition's ent hooks (Hooks).
@@ -111,8 +85,6 @@ type Deps struct {
 	// Reputation computes a Workspace's rates, which the console shows and the abuse detector
 	// judges.
 	Reputation *reputation.Module
-	// Cipher seals the hashes the Erasures stream stores (ADR 0045).
-	Cipher *secrets.Cipher
 	// Memberships names the Owners of the Workspaces of the service feed.
 	Memberships *memberships.Module
 	// ConsentRecords is the Users' consent to the operator's mailings in the service feed.
@@ -134,16 +106,12 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 	e := &Edition{
 		lic:        lic,
 		client:     deps.Client,
-		unscoped:   deps.Unscoped,
 		bus:        deps.Bus,
 		suspend:    deps.Suspender,
 		workspaces: deps.Workspaces,
 		now:        now,
 		Audit:      auditLog,
-		Erasures:   erasures.New(deps.Unscoped, lic, deps.Cipher),
-		Removals:   removals.New(deps.Unscoped, lic),
 		Usage:      usage,
-		Export:     &ExportStreams{lic: lic},
 
 		ServiceCredentials: servicecredentials.New(deps.Client, lic, now),
 	}
@@ -166,13 +134,6 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 // without the `staff` license.
 func Hooks(lic *licensekey.License, now func() time.Time) []entgo.Hook {
 	return []entgo.Hook{usages.Hook(lic, now)}
-}
-
-// SecretSweeps are the Edition's columns of stored secrets, which the Secret re-encryption sweeps
-// with the core's: the Erasures' sealed hashes (ADR 0045), whatever the License key, since a row
-// stored under a license outlives it.
-func (e *Edition) SecretSweeps() []secrets.Sweep {
-	return erasures.SecretSweeps(e.unscoped)
 }
 
 // StaffSections is the Enterprise part of the /staff API (ADR 0026, ADR 0063) for the

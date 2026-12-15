@@ -248,10 +248,6 @@ type WorkspaceEdges struct {
 	Invitations []*Invitation `json:"invitations,omitempty"`
 	// AuditEntries holds the value of the audit_entries edge.
 	AuditEntries []*AuditEntry `json:"audit_entries,omitempty"`
-	// Erasures holds the value of the erasures edge.
-	Erasures []*Erasure `json:"erasures,omitempty"`
-	// Removals holds the value of the removals edge.
-	Removals []*Removal `json:"removals,omitempty"`
 	// Usages holds the value of the usages edge.
 	Usages []*Usage `json:"usages,omitempty"`
 	// IntegrationProviderStates holds the value of the integration_provider_states edge.
@@ -266,7 +262,7 @@ type WorkspaceEdges struct {
 	Standing *WorkspaceStanding `json:"standing,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [82]bool
+	loadedTypes [80]bool
 }
 
 // ContactsOrErr returns the Contacts value or an error if the edge
@@ -935,28 +931,10 @@ func (e WorkspaceEdges) AuditEntriesOrErr() ([]*AuditEntry, error) {
 	return nil, &NotLoadedError{edge: "audit_entries"}
 }
 
-// ErasuresOrErr returns the Erasures value or an error if the edge
-// was not loaded in eager-loading.
-func (e WorkspaceEdges) ErasuresOrErr() ([]*Erasure, error) {
-	if e.loadedTypes[74] {
-		return e.Erasures, nil
-	}
-	return nil, &NotLoadedError{edge: "erasures"}
-}
-
-// RemovalsOrErr returns the Removals value or an error if the edge
-// was not loaded in eager-loading.
-func (e WorkspaceEdges) RemovalsOrErr() ([]*Removal, error) {
-	if e.loadedTypes[75] {
-		return e.Removals, nil
-	}
-	return nil, &NotLoadedError{edge: "removals"}
-}
-
 // UsagesOrErr returns the Usages value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) UsagesOrErr() ([]*Usage, error) {
-	if e.loadedTypes[76] {
+	if e.loadedTypes[74] {
 		return e.Usages, nil
 	}
 	return nil, &NotLoadedError{edge: "usages"}
@@ -965,7 +943,7 @@ func (e WorkspaceEdges) UsagesOrErr() ([]*Usage, error) {
 // IntegrationProviderStatesOrErr returns the IntegrationProviderStates value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) IntegrationProviderStatesOrErr() ([]*IntegrationProviderState, error) {
-	if e.loadedTypes[77] {
+	if e.loadedTypes[75] {
 		return e.IntegrationProviderStates, nil
 	}
 	return nil, &NotLoadedError{edge: "integration_provider_states"}
@@ -974,7 +952,7 @@ func (e WorkspaceEdges) IntegrationProviderStatesOrErr() ([]*IntegrationProvider
 // SendingDomainEnvelopesOrErr returns the SendingDomainEnvelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[78] {
+	if e.loadedTypes[76] {
 		return e.SendingDomainEnvelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "sending_domain_envelopes"}
@@ -983,7 +961,7 @@ func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope,
 // WebhookAttemptsOrErr returns the WebhookAttempts value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
-	if e.loadedTypes[79] {
+	if e.loadedTypes[77] {
 		return e.WebhookAttempts, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_attempts"}
@@ -992,7 +970,7 @@ func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[80] {
+	if e.loadedTypes[78] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -1003,7 +981,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[81] {
+	} else if e.loadedTypes[79] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1668,16 +1646,6 @@ func (_m *Workspace) QueryInvitations() *InvitationQuery {
 // QueryAuditEntries queries the "audit_entries" edge of the Workspace entity.
 func (_m *Workspace) QueryAuditEntries() *AuditEntryQuery {
 	return NewWorkspaceClient(_m.config).QueryAuditEntries(_m)
-}
-
-// QueryErasures queries the "erasures" edge of the Workspace entity.
-func (_m *Workspace) QueryErasures() *ErasureQuery {
-	return NewWorkspaceClient(_m.config).QueryErasures(_m)
-}
-
-// QueryRemovals queries the "removals" edge of the Workspace entity.
-func (_m *Workspace) QueryRemovals() *RemovalQuery {
-	return NewWorkspaceClient(_m.config).QueryRemovals(_m)
 }
 
 // QueryUsages queries the "usages" edge of the Workspace entity.

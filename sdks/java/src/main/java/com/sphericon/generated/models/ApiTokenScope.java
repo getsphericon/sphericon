@@ -47,8 +47,7 @@ public enum ApiTokenScope implements ValuedEnum {
     Captured_messagesWrite("captured_messages:write"),
     TokensRead("tokens:read"),
     TokensWrite("tokens:write"),
-    AuditRead("audit:read"),
-    ExportRead("export:read");
+    AuditRead("audit:read");
     public final String value;
     ApiTokenScope(final String value) {
         this.value = value;
@@ -99,7 +98,6 @@ public enum ApiTokenScope implements ValuedEnum {
             case "tokens:read": return TokensRead;
             case "tokens:write": return TokensWrite;
             case "audit:read": return AuditRead;
-            case "export:read": return ExportRead;
             default: return null;
         }
     }

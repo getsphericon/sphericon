@@ -32,7 +32,6 @@ var Kinds = map[string]Kind{
 		{{- if $e.Discardable }}Discardable: true, {{ end }}
 		{{- if $e.Versioned }}Versioned: true, {{ end }}
 		{{- if $e.Revised }}Revised: true, {{ end }}
-		{{- if $e.Streamed }}Streamed: true, {{ end }}
 		{{- if $e.Singleton }}Singleton: true, {{ end }}}},
 {{- end }}
 }

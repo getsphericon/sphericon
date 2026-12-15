@@ -78,8 +78,7 @@ export const ApiTokenScope = {
   CAPTURED_MESSAGES_WRITE: 'captured_messages:write',
   TOKENS_READ: 'tokens:read',
   TOKENS_WRITE: 'tokens:write',
-  AUDIT_READ: 'audit:read',
-  EXPORT_READ: 'export:read'
+  AUDIT_READ: 'audit:read'
 } as const;
 
 /**
@@ -295,7 +294,6 @@ export const AuditAction = {
   TEMPLATE_CREATE: 'template.create',
   TEMPLATE_UPDATE: 'template.update',
   TEMPLATE_DELETE: 'template.delete',
-  TEMPLATE_DISCARD: 'template.discard',
   HOLD_CREATE: 'hold.create',
   HOLD_UPDATE: 'hold.update',
   HOLD_DELETE: 'hold.delete',
@@ -18318,8 +18316,7 @@ export const TokenOnlyScope = {
   CAPTURED_MESSAGES_WRITE: 'captured_messages:write',
   TOKENS_READ: 'tokens:read',
   TOKENS_WRITE: 'tokens:write',
-  AUDIT_READ: 'audit:read',
-  EXPORT_READ: 'export:read'
+  AUDIT_READ: 'audit:read'
 } as const;
 
 /**

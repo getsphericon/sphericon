@@ -20381,8 +20381,7 @@
           "captured_messages:write",
           "tokens:read",
           "tokens:write",
-          "audit:read",
-          "export:read"
+          "audit:read"
         ],
         "description": "Every API token scope: the one vocabulary of the external API"
       },
@@ -20622,7 +20621,6 @@
           "template.create",
           "template.update",
           "template.delete",
-          "template.discard",
           "hold.create",
           "hold.update",
           "hold.delete",
@@ -44792,8 +44790,7 @@
           "captured_messages:write",
           "tokens:read",
           "tokens:write",
-          "audit:read",
-          "export:read"
+          "audit:read"
         ],
         "description": "Scopes only an API token can hold, never an OAuth grant"
       },

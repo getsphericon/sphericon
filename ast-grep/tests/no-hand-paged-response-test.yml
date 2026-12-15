@@ -32,17 +32,6 @@ valid:
     	}
     	return pagination.Cursor(rows, limit, cursor, changeCursor), nil
     }
-  - |
-    func (h *Handlers) ExportContacts(ctx context.Context, params externalapi.ExportContactsParams) (externalapi.ExportContactsRes, error) {
-    	page, err := exportstream.Contacts(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), int(params.Limit.Value))
-    	if err != nil {
-    		return nil, err
-    	}
-    	return &externalapi.ExportContactsOKHeaders{
-    		XNextCursor: page.Cursor,
-    		Response:    externalapi.ExportContactsOK{Data: page.Body},
-    	}, nil
-    }
 invalid:
   - |
     func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteContactsListParams) (siteapi.SiteContactsListRes, error) {

@@ -9,7 +9,6 @@ import (
 
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -29,8 +28,7 @@ var oldEvents = []int64{
 }
 
 // No fact is deleted for being old (ADR 0215): with the clock a thousand days ahead and the daily
-// prunes run, the Events of every action, the Rule Firings, the Skipped entries and the Erasures
-// stream rows are all still there.
+// prunes run, the Events of every action, the Rule Firings and the Skipped entries are all still there.
 func TestTheDailyJobsKeepEveryFactWhateverItsAge(t *testing.T) {
 	later := time.Now().Add(1000 * 24 * time.Hour)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
@@ -52,6 +50,4 @@ func TestTheDailyJobsKeepEveryFactWhateverItsAge(t *testing.T) {
 	assert.ElementsMatch(t, []int64{fixtures.RuleFiringOldID, fixtures.RuleFiringDoneID}, firings)
 	skipped := env.Unscoped.AutomationSkippedEntry.Query().Where(automationskippedentry.ID(fixtures.SkippedEntryOldID)).IDsX(ctx)
 	assert.Equal(t, []int64{fixtures.SkippedEntryOldID}, skipped)
-	erasures := env.Unscoped.Erasure.Query().Where(erasure.IDIn(fixtures.AcmeOldErasureID, fixtures.AcmeRecentErasureID)).IDsX(ctx)
-	assert.ElementsMatch(t, []int64{fixtures.AcmeOldErasureID, fixtures.AcmeRecentErasureID}, erasures)
 }

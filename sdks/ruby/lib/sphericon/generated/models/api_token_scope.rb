@@ -44,8 +44,7 @@ module Sphericon
         Captured_messagesWrite: "captured_messages:write",
         TokensRead: "tokens:read",
         TokensWrite: "tokens:write",
-        AuditRead: "audit:read",
-        ExportRead: "export:read"
+        AuditRead: "audit:read"
       }.freeze
     end
   end

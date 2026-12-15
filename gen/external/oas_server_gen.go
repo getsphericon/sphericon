@@ -543,51 +543,6 @@ type Handler interface {
 	//
 	// POST /events
 	EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (*RecordEventsResult, error)
-	// ExportAudit implements Export_audit operation.
-	//
-	// Read the Workspace's Audit entries, oldest first (Enterprise; needs the `export:read` scope and the
-	// `audit` feature). Each line of the body is an `ExportAuditRow`; every key is always present. The
-	// Audit log list is the human read; this is the machine stream.
-	//
-	// GET /export/audit
-	ExportAudit(ctx context.Context, params ExportAuditParams) (*ExportAuditOKHeaders, error)
-	// ExportContacts implements Export_contacts operation.
-	//
-	// Read the Workspace's Contacts, oldest change first (Enterprise; needs the `export:read` scope). Each
-	// line of the body is an `ExportContactRow`; every key is always present.
-	//
-	// GET /export/contacts
-	ExportContacts(ctx context.Context, params ExportContactsParams) (*ExportContactsOKHeaders, error)
-	// ExportErasures implements Export_erasures operation.
-	//
-	// Read the Workspace's Erasures, oldest first (Enterprise; needs the `export:read` scope). Each line
-	// of the body is an `ExportErasureRow`; every key is always present. A row is never deleted for its
-	// age, so a consumer resumes from its cursor however long it was away.
-	//
-	// GET /export/erasures
-	ExportErasures(ctx context.Context, params ExportErasuresParams) (*ExportErasuresOKHeaders, error)
-	// ExportEvents implements Export_events operation.
-	//
-	// Read the Workspace's Events, oldest change first (Enterprise; needs the `export:read` scope). Each
-	// line of the body is an `ExportEventRow`; every key is always present.
-	//
-	// GET /export/events
-	ExportEvents(ctx context.Context, params ExportEventsParams) (*ExportEventsOKHeaders, error)
-	// ExportMessages implements Export_messages operation.
-	//
-	// Read the Workspace's Outbound messages, oldest change first (Enterprise; needs the `export:read`
-	// scope). Each line of the body is an `ExportMessageRow`; every key is always present.
-	//
-	// GET /export/messages
-	ExportMessages(ctx context.Context, params ExportMessagesParams) (*ExportMessagesOKHeaders, error)
-	// ExportRemovals implements Export_removals operation.
-	//
-	// Read the Workspace's Removals, oldest first (Enterprise; needs the `export:read` scope). Each line
-	// of the body is an `ExportRemovalRow`; every key is always present. A row is never deleted for its
-	// age, so a consumer resumes from its cursor however long it was away.
-	//
-	// GET /export/removals
-	ExportRemovals(ctx context.Context, params ExportRemovalsParams) (*ExportRemovalsOKHeaders, error)
 	// IntegrationsCreate implements Integrations_create operation.
 	//
 	// Create an integration.

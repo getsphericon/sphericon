@@ -6285,8 +6285,6 @@ func (s *StaffLicenseFeature) Decode(d *jx.Decoder) error {
 		*s = StaffLicenseFeatureRetention
 	case StaffLicenseFeatureStaff:
 		*s = StaffLicenseFeatureStaff
-	case StaffLicenseFeatureExport:
-		*s = StaffLicenseFeatureExport
 	default:
 		*s = StaffLicenseFeature(v)
 	}

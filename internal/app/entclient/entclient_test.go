@@ -3,20 +3,16 @@ package entclient_test
 import (
 	"context"
 	"encoding/json"
-	"slices"
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
-	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
-	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -311,31 +307,4 @@ func seal(t *testing.T, plaintext string) string {
 	sealed, err := testhelper.Cipher(t).Encrypt([]byte(plaintext))
 	require.NoError(t, err)
 	return sealed
-}
-
-// A bulk create of a streamed type outside a transaction is one statement, so one transaction
-// writes every row, and each row's written_xid is that transaction's id (ADR 0251): a page that
-// passes the oldest running transaction cannot pass a row that has yet to commit. The id of a
-// transaction that wrote nothing on a row would let it.
-func TestABulkCreateOutsideATransactionStampsEveryRowWithTheOneWritingTransaction(t *testing.T) {
-	sqlDB := testhelper.RealDB(t)
-	client := entclient.Core.New(sqlDB)
-	ctx := t.Context()
-
-	unscoped := testhelper.UnscopedOf(client)
-
-	creates := make([]*ent.RemovalCreate, 5)
-	for i := range creates {
-		// test writes: the bulk create stamping its rows is the subject
-		creates[i] = unscoped.Removal.Create().SetWorkspaceID(fixtures.AcmeID).SetStream("events").SetRowID(int64(9000 + i)).SetRemovedAt(time.Now())
-	}
-	// test writes: the bulk create stamping its rows is the subject
-	unscoped.Removal.CreateBulk(creates...).ExecX(ctx)
-
-	rows, err := unscoped.Removal.Query().Where(removal.RowIDGTE(9000)).Order(ent.Asc(removal.FieldRowID)).All(ctx)
-	require.NoError(t, err)
-	require.NotEmpty(t, rows)
-	xids := lo.Map(rows, func(r *ent.Removal, _ int) uint64 { return r.WrittenXid })
-	assert.NotZero(t, xids[0], "the rows carry a transaction's id")
-	assert.Equal(t, slices.Repeat(xids[:1], 5), xids, "one transaction wrote the five rows")
 }

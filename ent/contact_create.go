@@ -60,12 +60,6 @@ func (_c *ContactCreate) SetNillableUpdatedAt(v *time.Time) *ContactCreate {
 	return _c
 }
 
-// SetWrittenXid sets the "written_xid" field.
-func (_c *ContactCreate) SetWrittenXid(v uint64) *ContactCreate {
-	_c.mutation.SetWrittenXid(v)
-	return _c
-}
-
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *ContactCreate) SetWorkspaceID(v int64) *ContactCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -507,10 +501,6 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 		_spec.SetField(contact.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.WrittenXid(); ok {
-		_spec.SetField(contact.FieldWrittenXid, field.TypeUint64, value)
-		_node.WrittenXid = value
-	}
 	if value, ok := _c.mutation.Revision(); ok {
 		_spec.SetField(contact.FieldRevision, field.TypeInt64, value)
 		_node.Revision = value
@@ -774,24 +764,6 @@ func (u *ContactUpsert) SetUpdatedAt(v time.Time) *ContactUpsert {
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *ContactUpsert) UpdateUpdatedAt() *ContactUpsert {
 	u.SetExcluded(contact.FieldUpdatedAt)
-	return u
-}
-
-// SetWrittenXid sets the "written_xid" field.
-func (u *ContactUpsert) SetWrittenXid(v uint64) *ContactUpsert {
-	u.Set(contact.FieldWrittenXid, v)
-	return u
-}
-
-// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
-func (u *ContactUpsert) UpdateWrittenXid() *ContactUpsert {
-	u.SetExcluded(contact.FieldWrittenXid)
-	return u
-}
-
-// AddWrittenXid adds v to the "written_xid" field.
-func (u *ContactUpsert) AddWrittenXid(v uint64) *ContactUpsert {
-	u.Add(contact.FieldWrittenXid, v)
 	return u
 }
 
@@ -1100,27 +1072,6 @@ func (u *ContactUpsertOne) SetUpdatedAt(v time.Time) *ContactUpsertOne {
 func (u *ContactUpsertOne) UpdateUpdatedAt() *ContactUpsertOne {
 	return u.Update(func(s *ContactUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWrittenXid sets the "written_xid" field.
-func (u *ContactUpsertOne) SetWrittenXid(v uint64) *ContactUpsertOne {
-	return u.Update(func(s *ContactUpsert) {
-		s.SetWrittenXid(v)
-	})
-}
-
-// AddWrittenXid adds v to the "written_xid" field.
-func (u *ContactUpsertOne) AddWrittenXid(v uint64) *ContactUpsertOne {
-	return u.Update(func(s *ContactUpsert) {
-		s.AddWrittenXid(v)
-	})
-}
-
-// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
-func (u *ContactUpsertOne) UpdateWrittenXid() *ContactUpsertOne {
-	return u.Update(func(s *ContactUpsert) {
-		s.UpdateWrittenXid()
 	})
 }
 
@@ -1634,27 +1585,6 @@ func (u *ContactUpsertBulk) SetUpdatedAt(v time.Time) *ContactUpsertBulk {
 func (u *ContactUpsertBulk) UpdateUpdatedAt() *ContactUpsertBulk {
 	return u.Update(func(s *ContactUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWrittenXid sets the "written_xid" field.
-func (u *ContactUpsertBulk) SetWrittenXid(v uint64) *ContactUpsertBulk {
-	return u.Update(func(s *ContactUpsert) {
-		s.SetWrittenXid(v)
-	})
-}
-
-// AddWrittenXid adds v to the "written_xid" field.
-func (u *ContactUpsertBulk) AddWrittenXid(v uint64) *ContactUpsertBulk {
-	return u.Update(func(s *ContactUpsert) {
-		s.AddWrittenXid(v)
-	})
-}
-
-// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
-func (u *ContactUpsertBulk) UpdateWrittenXid() *ContactUpsertBulk {
-	return u.Update(func(s *ContactUpsert) {
-		s.UpdateWrittenXid()
 	})
 }
 

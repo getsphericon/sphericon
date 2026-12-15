@@ -11,7 +11,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags/tagsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
@@ -28,8 +27,8 @@ type UseCase struct {
 
 // New builds the Tag deletion use case over the Removal check and the catalogue, whose unchecked
 // removal it builds: no other kind of package may import it (ADR 0110).
-func New(bus *events.Bus, check *removalcheck.Module, catalogue *tags.Module, people *contacts.Module) *UseCase {
-	return &UseCase{bus: bus, check: check, unchecked: tagsunchecked.New(catalogue, people)}
+func New(bus *events.Bus, check *removalcheck.Module, catalogue *tags.Module) *UseCase {
+	return &UseCase{bus: bus, check: check, unchecked: tagsunchecked.New(catalogue)}
 }
 
 // Delete removes a Tag from the catalogue, and from every Contact that has it, unless it is in

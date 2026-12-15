@@ -130,10 +130,10 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		t.Helper()
 		coveredAs(dto, columns, nil, left...)
 	}
-	// The revision counts the row's writes for editors (ADR 0119). The writing transaction is the Export stream's cursor (ADR 0251).
+	// The revision counts the row's writes for editors (ADR 0119).
 	// The User an Internal Contact refers to is the Instance's own, never shown to a customer's API
 	// or export (ADR 0231).
-	covered(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, "workspace_id", contact.FieldRevision, contact.FieldUserID, contact.FieldWrittenXid)
+	covered(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, "workspace_id", contact.FieldRevision, contact.FieldUserID)
 	// The name's key is the name lower-cased (tagname): the name itself is exported.
 	covered(reflect.TypeFor[externalapi.ContactExportTag](), tag.Columns, "workspace_id", "updated_at", tag.FieldNameKey)
 	// The Event source a Visitor belongs to is shown as its namespace: tracker, segment or rudderstack.
@@ -149,7 +149,7 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		"workspace_id", "contact_id", "updated_at",
 		event.FieldEmailInComplaintRate,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
-		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt, event.FieldWrittenXid)
+		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
 	// The Automation an opt-out names is exported inside its sendingSource, not as a field of its own.
 	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at",
 		unsubscribe.FieldAutomationID)
@@ -169,9 +169,7 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		// The attempt number and the lease end of a claim (ADR 0245) are the send's machinery.
 		outboundmessage.FieldAttempt, outboundmessage.FieldLeaseEndsAt,
 		// When a send was handed to the provider (ADR 0245) is the send's machinery, as the claim is.
-		outboundmessage.FieldHandedOverAt,
-		// The writing transaction is the Export stream's cursor (ADR 0251), nothing about the person.
-		outboundmessage.FieldWrittenXid)
+		outboundmessage.FieldHandedOverAt)
 	covered(reflect.TypeFor[externalapi.ContactExportBroadcastRecipient](), broadcastrecipient.Columns,
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
 		broadcastrecipient.FieldDeferredSince)

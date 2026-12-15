@@ -100,21 +100,3 @@ func TestTheAuditLogReadsAPersonalTokenAsItself(t *testing.T) {
 		ClientHost: externalapi.NilString{Null: true},
 	}), got)
 }
-
-// The Audit stream carries the credential as columns of the row, so a machine reading the log
-// tells an Agent connection from a person too.
-func TestTheAuditStreamCarriesTheCredential(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
-	renameContact(t, env, lenas, fixtures.ContactLacunaAdaID)
-
-	page := readExportAudit(t, exportClient(t, env, fixtures.LacunaID), "", 0)
-
-	row, found := lo.Find(page.rows, func(r map[string]any) bool { return r["action"] == "contact.update" })
-	require.True(t, found)
-	assert.Equal(t, "agent_connection", row["credentialKind"])
-	assert.Equal(t, testhelper.ID(fixtures.LacunaOwnerAgentConnectionID), row["credentialTokenId"])
-	assert.Equal(t, fixtures.LacunaOwnerAgentConnectionName, row["credentialTokenName"])
-	assert.Equal(t, "Example Agent", row["credentialClientName"])
-	assert.Equal(t, "agent.example", row["credentialClientHost"])
-}

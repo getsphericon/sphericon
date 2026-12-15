@@ -26,8 +26,8 @@ import (
 // only — never the rendered content (PII + volume); the one exception is the subject line,
 // kept for the feeds (see `subject`). It references the surface's
 // own records by foreign keys (review rule 8): RESTRICT for a Broadcast, an
-// Automation, an Integration and a Template, which are discarded and never deleted (ADR 0049, 0246), SET NULL
-// for a Contact, an Automation run and a Broadcast recipient, which a physical delete or an
+// Automation and an Integration, which are discarded and never deleted (ADR 0049), SET NULL
+// for a Contact, a Template, an Automation run and a Broadcast recipient, which a physical delete or an
 // Erasure removes while the message stays as a delivery record.
 type OutboundMessage struct {
 	ent.Schema
@@ -38,7 +38,7 @@ func (OutboundMessage) Annotations() []schema.Annotation {
 }
 
 func (OutboundMessage) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "outbound_messages"}}
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "outbound_messages"}}
 }
 
 func (OutboundMessage) Fields() []ent.Field {
@@ -265,14 +265,12 @@ func (OutboundMessage) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("broadcast_recipient", BroadcastRecipient.Type).Field("broadcast_recipient_id").Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull), OwnerKey{Field: "broadcast_id"}),
-		// RESTRICT (ADR 0246): both are exported columns, so the Erasure clears them through ent
-		// before it deletes the Contact and its Enrollments, and each message is written and delivered again.
 		edge.To("automation_run", AutomationRun.Type).Field("automation_run_id").Unique().
-			Annotations(entsql.OnDelete(entsql.Restrict), OwnerKey{Field: "automation_id"}),
+			Annotations(entsql.OnDelete(entsql.SetNull), OwnerKey{Field: "automation_id"}),
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().
-			Annotations(entsql.OnDelete(entsql.Restrict)),
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("template", EmailTemplate.Type).Field("template_id").Unique().
-			Annotations(entsql.OnDelete(entsql.Restrict)),
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }
 
@@ -290,8 +288,6 @@ func (OutboundMessage) Indexes() []ent.Index {
 		// A Delivery notice reaches its message by the provider's message id (ADR 0053).
 		index.Fields("workspace_id", "provider_message_id").
 			StorageKey("outbound_messages_workspace_id_provider_message_id"),
-		// The Outbound messages Export stream's cursor (ADR 0251).
-		index.Fields("workspace_id", "written_xid", "id"),
 		// A refusal of tracking reaches back to its Destination's messages, in id order, a batch at
 		// a time (ADR 0120).
 		index.Fields("workspace_id", "destination", "id"),

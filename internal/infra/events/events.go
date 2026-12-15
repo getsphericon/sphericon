@@ -373,7 +373,6 @@ var registry = map[string]func() DomainEvent{
 	NameAttentionResolved:                         func() DomainEvent { return &AttentionChange{} },
 	NameAuditEntry:                                func() DomainEvent { return &AuditEntry{} },
 	NameTrackingDomainChanged:                     func() DomainEvent { return &TrackingDomainChanged{} },
-	NameEventsRemoved:                             func() DomainEvent { return &EventsRemoved{} },
 
 	NameUserVerificationRequested:  func() DomainEvent { return &LinkRequested{} },
 	NameUserPasswordResetRequested: func() DomainEvent { return &LinkRequested{} },
@@ -440,7 +439,7 @@ func (e *ContactCreated) Project() Projection {
 // SubjectID is the Contact's own subject_id, or its sphericon id when it had none. It
 // exists only in this message (so the webhook payload carries it): Project() leaves
 // it, and any Contact reference or address, off the stored Event. The keys below it
-// are for the Erasures Export stream and stay off the stored Event too.
+// are for the webhook receiver and stay off the stored Event too.
 type ContactErased struct {
 	WorkspaceID    int64  `json:"workspaceId"`
 	SubjectID      string `json:"subjectId"`
@@ -448,7 +447,7 @@ type ContactErased struct {
 	RequesterKind  string `json:"requesterKind"`  // user|api_token
 	RequesterID    int64  `json:"requesterId"`
 
-	// The keys Erasure matched on (ADR 0045), for the Erasures Export stream: the erased
+	// The keys Erasure matched on (ADR 0261), for the webhook receiver: the erased
 	// Contact's id (the row is gone, so the id points at nothing), the anonymous devices
 	// erased with it (each with its namespace), and SHA-256 (hex) of the lowercased address and of the phone, computed
 	// before publishing so no address or phone reaches an event job. Empty when there was none.

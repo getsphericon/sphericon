@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
-	"time"
 
 	"github.com/samber/lo"
 
@@ -76,12 +75,11 @@ func refuseFooterTags(purpose templatepurpose.Purpose, w emailrender.Written) er
 // colors of text and footer the lint reads.
 type Module struct {
 	kits *brandkits.Module
-	now  func() time.Time
 }
 
-// New builds the templates module; now is the Instance clock a discard is stamped by.
-func New(now func() time.Time) *Module {
-	return &Module{kits: brandkits.New(), now: now}
+// New builds the templates module.
+func New() *Module {
+	return &Module{kits: brandkits.New()}
 }
 
 // LintInput is a message to lint without a save: its subject, preview text, style and document
@@ -336,9 +334,7 @@ var _ = db.Declare(
 		schema.AuthorsUnapprovedFault),
 )
 
-// Delete discards a Template (ADR 0246, 0049): it leaves every list, is never restored and cannot be
-// read, edited or sent; a message rendered from it keeps its id. A Template already deleted is
-// ErrNotFound.
+// Delete removes a Template.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return db.NotFoundAs(s.EmailTemplate().Discard(ctx, id, m.now()), ErrNotFound)
+	return db.NotFoundAs(s.EmailTemplate().DeleteOneID(id).Exec(ctx), ErrNotFound)
 }

@@ -81,7 +81,6 @@
   "github.com/getsphericon/sphericon/internal/domain/identity/workspaces": 1,
   "github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked": 0.7,
   "github.com/getsphericon/sphericon/internal/domain/insights/auditlog": 0.7,
-  "github.com/getsphericon/sphericon/internal/domain/insights/exportstream": 0.4,
   "github.com/getsphericon/sphericon/internal/domain/instance/instancestates": 1.2,
   "github.com/getsphericon/sphericon/internal/domain/instance/upgrade": 0.4,
   "github.com/getsphericon/sphericon/internal/domain/orchestration/automations": 18.1,

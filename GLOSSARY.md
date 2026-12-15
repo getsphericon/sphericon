@@ -292,7 +292,7 @@ _Avoid_: Upload, bulk create, migration
 A streamed download of a Segment's Contacts, or all, with the columns a Member chooses, each
 **Channel state** among them, so a Workspace
 that leaves takes its refusals with it. Its headers are a CSV import's own, so a file it writes
-imports into another Workspace as it is. Distinct from a Data export (one Contact) and Export streams (a warehouse).
+imports into another Workspace as it is. Distinct from a Data export (one Contact).
 _Avoid_: Backup, dump
 
 **Erasure**:
@@ -1224,7 +1224,7 @@ _Avoid_: Recurring campaign, newsletter, RSS campaign, drip (that is an Automati
 A workspace-scoped, named, reusable piece of email content — a **starting point copied at
 author time**. Email only: on the other Channels a message is written where it is sent, and
 WhatsApp's library is its WhatsApp templates. A Broadcast or Automation step takes a _copy_ of the template's content with no
-reference back, so editing or deleting (discarding) a Template never changes any already-authored or sent
+reference back, so editing or deleting a Template never changes any already-authored or sent
 message. A content library, not a live layout that propagates.
 
 This copy-at-author-time rule is for **marketing** sends (Broadcast, Automation send step). A
@@ -1298,7 +1298,7 @@ _Avoid_: Delete, Discard, soft delete, hide
 
 **Discard**:
 What Delete does to a row of a kind other rows may refer to (an Integration, a Sending domain, a
-Rule, a Sign-up item, a Template, which a Transactional message names, a Workspace): the row leaves every list and every new work for good, yet is
+Rule, a Sign-up item, a Workspace): the row leaves every list and every new work for good, yet is
 kept, so what refers to it still shows its name and reports still count it. It is never restored,
 except a Workspace within its window. A row in **Live use** cannot be discarded. A kind nothing can
 refer to (a Brand kit, a Webhook endpoint, a Membership, an Invitation) is deleted
@@ -1718,24 +1718,6 @@ to event types (empty = all) and signs each delivery (HMAC). It remembers its ow
 **disables itself** on a 410 or after persistent failure (a 429 is not a failure), and its owners
 are told by email. Outbound only; the opposite of an Ingest hook.
 _Avoid_: Webhook (unqualified), callback
-
-**Export stream** (Enterprise):
-A Workspace's rows of one kind (Events, Outbound messages, Contacts, Erasures, Removals, Audit
-entries) that an external consumer reads page by page with a cursor, to keep its own copy in a
-warehouse such as ClickHouse. A row changes only by a write of its own, and a changed row is delivered
-again, so the consumer keeps the latest version by id; an Outbound message is carried once it has an
-Outcome. A page stops before the oldest transaction still running, so no row appears behind a cursor
-and the consumer never re-reads. A row that was removed is announced, never by silence: by the
-**Erasures** stream for a subject's Erasure, by a **Removal** for an Event a tracking refusal deleted;
-rows pruned by retention are not announced. Pull, the opposite direction from a Webhook endpoint,
-which pushes.
-_Avoid_: Sync, replication, feed, data export (that is one Contact's subject access bundle)
-
-**Removal**:
-The tombstone of one row of an **Export stream** removed for a reason other than an Erasure: the
-stream, the row's id and when it was removed. Today, an open or click Event a refusal of Engagement
-tracking deleted.
-_Avoid_: Deletion event, Erasure (that is a subject's)
 
 **Reply handling**:
 An option of a Sending domain under which its emails carry a `Reply-To` on `reply.<domain>` with the
@@ -2201,8 +2183,8 @@ through the service endpoints with a **Service credential** to keep its own copy
 Workspaces with their Owners, the Users with their consent to mailings, and the hosts of the
 Tracking domains, one **Tracking host change** per host a Tracking domain starts or stops serving. A
 deleted User stays in the Users' feed as a **User tombstone**, so the service learns of the
-removal. Not an **Export stream**, which is one Workspace's rows for its own warehouse.
-_Avoid_: Sync, Export stream
+removal.
+_Avoid_: Sync
 
 **Live usage**:
 The same per-(Workspace, metric) figures for the Usage period still open: not final, with the
@@ -2278,7 +2260,7 @@ _Avoid_: Licence, serial, activation code
 
 **License feature**:
 One of the Enterprise features a **License key** switches on, each on its own: audit, retention,
-staff, export.
+staff.
 _Avoid_: Edition (for one feature), module, add-on
 
 **Release check**:
