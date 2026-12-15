@@ -68,7 +68,7 @@ var AttentionReportKinds = Table{
 }
 
 var AttentionWebhookKinds = Table{
-	Spec: externalSpec, Out: "internal/infra/events/attention_kinds_gen.go", Package: "events",
+	Spec: externalSpec, Out: "internal/infra/events/orchestrationevents/attention_kinds_gen.go", Package: "orchestrationevents",
 	Decls: Enums(
 		Enum{Schema: "AttentionWebhookKind", Type: "AttentionKind", Prefix: "Attention"},
 		Enum{Schema: "AttentionWebhookObjectType", Type: "AttentionObjectType", Prefix: "AttentionObject"},

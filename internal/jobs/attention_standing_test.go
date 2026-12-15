@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -95,14 +95,14 @@ func TestSuspendedWorkspaceDeliversItsStanding(t *testing.T) {
 	start := env.FixturesNow()
 	suspendWorkspace(t, env, fixtures.JcAttentionID) // the suspension opening and lifting an attention episode is what the test checks
 	deliveries := tick()
-	d := deliveryFor(t, deliveries, events.NameAttentionOpened, "workspaceSuspended", testhelper.ID(fixtures.JcAttentionID))
+	d := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "workspaceSuspended", testhelper.ID(fixtures.JcAttentionID))
 	require.Equal(t, "workspace", d.Data.Object.Type)
 	require.Equal(t, testhelper.ID(fixtures.JcAttentionID), d.Data.Object.ID)
 	require.True(t, start.UTC().Truncate(time.Microsecond).Equal(d.Data.StartedAt), "the episode began at the suspension")
 	require.Nil(t, d.Data.ResolvedAt)
 	unsuspendWorkspace(t, env, fixtures.JcAttentionID) // lifting it closes the episode: the transition is what the test checks
 	deliveries = tick()
-	d = deliveryFor(t, deliveries, events.NameAttentionResolved, "workspaceSuspended", testhelper.ID(fixtures.JcAttentionID))
+	d = deliveryFor(t, deliveries, orchestrationevents.NameAttentionResolved, "workspaceSuspended", testhelper.ID(fixtures.JcAttentionID))
 	require.True(t, start.UTC().Truncate(time.Microsecond).Equal(d.Data.StartedAt), "the episode keeps the moment it began")
 	require.NotNil(t, d.Data.ResolvedAt)
 }
@@ -119,7 +119,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	// The fixture holds apply inside their window: the clock moves there between two observations.
 	clock.Set(now.Add(-testhelper.StaffHoldWindowAgo))
 	deliveries := tick()
-	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.ThawingID))
+	opened := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.ThawingID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
 	require.Equal(t, testhelper.ID(fixtures.ThawingID), opened.Data.Object.ID)
 	require.True(t, now.UTC().Truncate(time.Second).AddDate(0, 0, -3).Equal(opened.Data.StartedAt), "the older hold began the episode")
@@ -134,7 +134,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	_, err = h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldThawingFirstKey})
 	require.NoError(t, err)
 	deliveries = tick()
-	resolved := deliveryFor(t, deliveries, events.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.ThawingID))
+	resolved := deliveryFor(t, deliveries, orchestrationevents.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.ThawingID))
 	require.True(t, opened.Data.StartedAt.Equal(resolved.Data.StartedAt))
 	require.NotNil(t, resolved.Data.ResolvedAt)
 }
@@ -156,14 +156,14 @@ func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	clock.Advance(20 * time.Minute)
 	renew() // Extending the active hold before the observation preserves its start.
 	firstTick := tick()
-	first := deliveryFor(t, firstTick, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.RenewalID))
+	first := deliveryFor(t, firstTick, orchestrationevents.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.RenewalID))
 	require.True(t, firstStart.Equal(first.Data.StartedAt))
 	clock.Advance(2 * time.Hour)
 	resolutionTick := tick()
-	deliveryFor(t, resolutionTick, events.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.RenewalID))
+	deliveryFor(t, resolutionTick, orchestrationevents.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.RenewalID))
 	renew()
 	secondTick := tick()
-	second := deliveryFor(t, secondTick, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.RenewalID))
+	second := deliveryFor(t, secondTick, orchestrationevents.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.RenewalID))
 	require.NotEqual(t, first.ID, second.ID)
 	require.True(t, clock.Now().Truncate(time.Microsecond).Equal(second.Data.StartedAt))
 }

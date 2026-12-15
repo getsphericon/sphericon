@@ -1,4 +1,4 @@
-package events
+package orchestrationevents
 
 import "time"
 

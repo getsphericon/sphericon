@@ -74,15 +74,6 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 		return own.WebhookSample(Sample{WorkspaceID: ws, Name: name, At: at, Step: step})
 	}
 	switch ev := sampled.(type) {
-	case *AttentionChange:
-		*ev = AttentionChange{
-			WorkspaceID: ws, Kind: AttentionBroadcastHeld, ObjectType: AttentionObjectBroadcast,
-			ObjectID: "2001", StartedAt: at.Add(-time.Hour),
-		}
-		if name == NameAttentionResolved {
-			ev.ResolvedAt = &at
-		}
-		return ev
 	case *AuditEntry:
 		*ev = AuditEntry{
 			WorkspaceID: ws,

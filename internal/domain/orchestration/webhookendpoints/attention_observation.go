@@ -6,7 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
 
 var _ = db.Declare(
@@ -16,15 +16,15 @@ var _ = db.Declare(
 
 // attentionIdentity distinguishes items by the kind and the object they describe.
 type attentionIdentity struct {
-	kind       events.AttentionKind
-	objectType events.AttentionObjectType
+	kind       orchestrationevents.AttentionKind
+	objectType orchestrationevents.AttentionObjectType
 	objectID   string
 }
 
 // BlockedItem is a current source observation. A zero StartedAt means the source does not record it.
 type BlockedItem struct {
-	Kind       events.AttentionKind
-	ObjectType events.AttentionObjectType
+	Kind       orchestrationevents.AttentionKind
+	ObjectType orchestrationevents.AttentionObjectType
 	ObjectID   string
 	StartedAt  time.Time
 }
@@ -42,7 +42,7 @@ func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, bl
 	}
 	prior := make(map[attentionIdentity]*ent.AttentionItem, len(stored))
 	for _, row := range stored {
-		prior[attentionIdentity{events.AttentionKind(row.Kind), events.AttentionObjectType(row.ObjectType), row.ObjectID}] = row
+		prior[attentionIdentity{orchestrationevents.AttentionKind(row.Kind), orchestrationevents.AttentionObjectType(row.ObjectType), row.ObjectID}] = row
 	}
 	// PostgreSQL keeps microseconds. Publish exactly the start that a later resolution will read.
 	now := m.now().UTC().Truncate(time.Microsecond)
@@ -60,14 +60,14 @@ func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, bl
 			return err
 		}
 		if baseline {
-			change := events.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: item.Kind, ObjectType: item.ObjectType, ObjectID: item.ObjectID, StartedAt: item.StartedAt}
+			change := orchestrationevents.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: item.Kind, ObjectType: item.ObjectType, ObjectID: item.ObjectID, StartedAt: item.StartedAt}
 			if err := m.bus.PublishIn(ctx, l.Scope(), &change); err != nil {
 				return err
 			}
 		}
 	}
 	for _, gone := range prior {
-		change := events.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: events.AttentionKind(gone.Kind), ObjectType: events.AttentionObjectType(gone.ObjectType), ObjectID: gone.ObjectID, StartedAt: gone.StartedAt.UTC(), ResolvedAt: &now}
+		change := orchestrationevents.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: orchestrationevents.AttentionKind(gone.Kind), ObjectType: orchestrationevents.AttentionObjectType(gone.ObjectType), ObjectID: gone.ObjectID, StartedAt: gone.StartedAt.UTC(), ResolvedAt: &now}
 		if err := m.bus.PublishIn(ctx, l.Scope(), &change); err != nil {
 			return err
 		}

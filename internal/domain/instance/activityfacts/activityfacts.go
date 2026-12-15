@@ -51,7 +51,7 @@ func Of(ev events.DomainEvent, envID string) *Fact {
 	case *identityevents.UserEmailConfirmed:
 		kind := systemevent.InstanceActivityEmailConfirmed
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
-	case *events.WorkspaceCreated:
+	case *identityevents.WorkspaceCreated:
 		kind := systemevent.InstanceActivityWorkspaceCreated
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: string(kind) + ":" + id(e.WorkspaceID),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID)}}

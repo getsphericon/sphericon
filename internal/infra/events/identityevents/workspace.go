@@ -80,3 +80,19 @@ type JoinDomainLost struct {
 func (*JoinDomainLost) EventName() string  { return NameJoinDomainLost }
 func (*JoinDomainLost) EventVersion() int  { return 1 }
 func (e *JoinDomainLost) Workspace() int64 { return e.WorkspaceID }
+
+// NameWorkspaceCreated: a Workspace and its first Owner Membership were created. Like the others it
+// is no Projected event (no Event row, no Rule, no Webhook); the Instance activity sees it (ADR
+// 0231). UserID is the User who acted, 0 for a fact the system caused.
+const NameWorkspaceCreated = "workspace.created"
+
+// WorkspaceCreated is a Workspace and its first Owner Membership created by the User UserID.
+type WorkspaceCreated struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	UserID      int64     `json:"userId,omitempty"`
+	OccurredAt  time.Time `json:"occurredAt"`
+}
+
+func (*WorkspaceCreated) EventName() string  { return NameWorkspaceCreated }
+func (*WorkspaceCreated) EventVersion() int  { return 1 }
+func (e *WorkspaceCreated) Workspace() int64 { return e.WorkspaceID }

@@ -1,10 +1,12 @@
-package events
+package orchestrationevents
 
 import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // Needs attention changes are opt-in webhook events (ADR 0187).
@@ -43,3 +45,35 @@ func (e *AttentionChange) EventID() string {
 
 // WebhookOptIn marks the change as an event an endpoint receives only when its filter names it.
 func (*AttentionChange) WebhookOptIn() {}
+
+type attentionObjectData struct {
+	Type AttentionObjectType `json:"type"`
+	ID   string              `json:"id"`
+}
+
+type attentionData struct {
+	Kind       AttentionKind       `json:"kind"`
+	Object     attentionObjectData `json:"object"`
+	StartedAt  time.Time           `json:"startedAt"`
+	ResolvedAt *time.Time          `json:"resolvedAt"`
+}
+
+// WebhookShape is the `data` of the Needs attention webhook payload (events.WebhookShaped).
+func (e *AttentionChange) WebhookShape() any {
+	return attentionData{
+		Kind: e.Kind, Object: attentionObjectData{Type: e.ObjectType, ID: e.ObjectID},
+		StartedAt: e.StartedAt, ResolvedAt: e.ResolvedAt,
+	}
+}
+
+// WebhookSample is a sample event of the type s.Name, a test delivery's (events.WebhookSampled).
+func (*AttentionChange) WebhookSample(s events.Sample) events.DomainEvent {
+	ev := &AttentionChange{
+		WorkspaceID: s.WorkspaceID, Kind: AttentionBroadcastHeld, ObjectType: AttentionObjectBroadcast,
+		ObjectID: "2001", StartedAt: s.At.Add(-time.Hour),
+	}
+	if s.Name == NameAttentionResolved {
+		ev.ResolvedAt = &s.At
+	}
+	return ev
+}
