@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -324,7 +325,7 @@ func (c *Chats) person(ctx context.Context, s *ent.Scoped, contactID *int64) (*e
 // the Integration integrationID, deduplicated by dedup: the one shape of a BindingChange, whichever
 // role moved the Binding.
 func publishChange(ctx context.Context, bus *events.Bus, s *ent.Scoped, action string, person *ent.Contact, integrationID int64, dedup string) error {
-	return bus.PublishIn(ctx, s, &events.BindingChange{
+	return bus.PublishIn(ctx, s, &contactevents.BindingChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email).String(),
 		IntegrationID: integrationID, DedupID: dedup,
 	})
@@ -351,7 +352,7 @@ func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64,
 	if err != nil || person == nil {
 		return err
 	}
-	return c.bus.PublishIn(ctx, s, &events.TelegramReceived{
+	return c.bus.PublishIn(ctx, s, &contactevents.TelegramReceived{
 		WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email).String(), IntegrationID: integrationID,
 		Text: events.ReceivedText(m.Text), DedupID: m.DedupKey,
 	})

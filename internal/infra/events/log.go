@@ -87,7 +87,7 @@ func TagNameOf(e *ent.Event) (string, bool) {
 	if e.Action != systemevent.ContactTagged && e.Action != systemevent.ContactUntagged {
 		return "", false
 	}
-	return textOf(e, tagProperty)
+	return textOf(e, TagProperty)
 }
 
 // FieldKeyOf is the key of the Custom field a field change (ContactFieldChanged) recorded; false
@@ -97,7 +97,7 @@ func FieldKeyOf(e *ent.Event) (string, bool) {
 	if e.Action != systemevent.ContactFieldChanged {
 		return "", false
 	}
-	return textOf(e, fieldKeyProperty)
+	return textOf(e, FieldKeyProperty)
 }
 
 // textOf is the Event's property key as text; false when it is absent, empty or not text.

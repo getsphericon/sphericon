@@ -16,13 +16,6 @@ type ErasureKept interface {
 	KeptOnErasure()
 }
 
-func (*ContactCreated) KeptOnErasure()           {}
-func (*BindingChange) KeptOnErasure()            {}
-func (*TelegramUnsubscribed) KeptOnErasure()     {}
-func (*SmsUnsubscribed) KeptOnErasure()          {}
-func (*ConsentSuperseded) KeptOnErasure()        {}
-func (*EngagementTrackingDenied) KeptOnErasure() {}
-
 // KeptOnErasure reports whether a Contact's Erasure keeps an Event of action as an anonymous row
 // (ErasureKept) rather than deleting it; a customer's own action is never kept.
 func KeptOnErasure(action string) bool {

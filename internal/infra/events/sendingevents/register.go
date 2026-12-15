@@ -27,7 +27,6 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.EmailSent, func() events.DomainEvent { return &EmailEngagement{} })
 	r.Register(systemevent.EmailOpened, func() events.DomainEvent { return &EmailEngagement{} })
 	r.Register(systemevent.EmailClicked, func() events.DomainEvent { return &EmailEngagement{} })
-	r.Register(systemevent.EmailUnsubscribed, func() events.DomainEvent { return &EmailEngagement{} })
 	r.Register(systemevent.EmailDelivered, func() events.DomainEvent { return &EmailDelivery{} })
 	r.Register(systemevent.EmailDelayed, func() events.DomainEvent { return &EmailDelivery{} })
 	r.Register(systemevent.EmailDropped, func() events.DomainEvent { return &EmailDelivery{} })

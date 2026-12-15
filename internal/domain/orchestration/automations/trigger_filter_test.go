@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -50,8 +51,8 @@ func handStoredAs(t *testing.T, env *testhelper.TestEnv, contactID int64, action
 }
 
 // tagged is contact.tagged of the Tag for the Contact.
-func tagged(contactID int64, tag string) *events.ContactTagChange {
-	return &events.ContactTagChange{Action: systemevent.ContactTagged, WorkspaceID: fixtures.OrScenariosID, ContactID: contactID, Tag: tag}
+func tagged(contactID int64, tag string) *contactevents.ContactTagChange {
+	return &contactevents.ContactTagChange{Action: systemevent.ContactTagged, WorkspaceID: fixtures.OrScenariosID, ContactID: contactID, Tag: tag}
 }
 
 // A Trigger on contact.tagged where tag is trial enrolls on that Tag only: another Tag enrolls no

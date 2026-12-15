@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,8 +20,8 @@ import (
 // creation and a Tag added to it.
 func aliceCreatedAndTagged() []events.DomainEvent {
 	return []events.DomainEvent{
-		&events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail},
-		&events.ContactTagChange{
+		&contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail},
+		&contactevents.ContactTagChange{
 			Action: systemevent.ContactTagged, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 			Email: fixtures.ContactAliceEmail, Tag: "Imported",
 		},

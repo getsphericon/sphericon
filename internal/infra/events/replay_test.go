@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -162,7 +163,7 @@ func TestReplayMeasurementsSurviveContactErasureAndNeverRestoreIdentity(t *testi
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 			s := env.DB.Scoped(fixtures.InitechID)
 			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, Email: fixtures.ContactErasableEmail, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID}))
-			require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: at}))
+			require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: at}))
 			removeReportJobs(t, env.Bus, s, jobs.MessageObservationArgs{}, jobs.BroadcastUnsubscribeEventArgs{})
 			erase := func() {
 				client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
@@ -202,7 +203,7 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 	at := time.Date(2026, 11, 8, 2, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	for _, ws := range []int64{fixtures.AcmeID, fixtures.InitechID} {
-		require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: ws, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
+		require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: ws, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
 	}
 	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, Email: "private@example.com"}))
 	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(t.Context(), func(_ *ent.Client, purger events.WorkspacePurger) error {
@@ -211,7 +212,7 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 	erased := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).IDsX(t.Context())
 	assert.Empty(t, erased)
 	acme := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).AllX(t.Context())
-	assert.Contains(t, lo.Map(acme, func(e *ent.EventJournalEntry, _ int) string { return e.Name }), events.NameMessageUnsubscribed)
+	assert.Contains(t, lo.Map(acme, func(e *ent.EventJournalEntry, _ int) string { return e.Name }), contactevents.NameMessageUnsubscribed)
 	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(identityevents.NameUserPasskeyAdded)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, instance.WorkspaceID)
@@ -245,7 +246,7 @@ func TestReplayBroadcastAttributionConvergesAcrossDistinctFactsInEitherOrder(t *
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 			s := env.DB.Scoped(fixtures.InitechID)
 			for _, observed := range []time.Time{at.Add(-time.Minute), at} {
-				require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: observed}))
+				require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: observed}))
 			}
 			removeReportJobs(t, env.Bus, s, jobs.BroadcastUnsubscribeEventArgs{})
 			for range 2 {

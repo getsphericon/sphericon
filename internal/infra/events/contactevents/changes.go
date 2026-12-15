@@ -1,9 +1,7 @@
-package events
+package contactevents
 
 import (
-	"context"
-	"unicode/utf8"
-
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -25,10 +23,10 @@ type ContactTagChange struct {
 func (e *ContactTagChange) EventName() string { return e.Action }
 func (*ContactTagChange) EventVersion() int   { return 1 }
 func (e *ContactTagChange) Workspace() int64  { return e.WorkspaceID }
-func (e *ContactTagChange) Project() Projection {
-	return Projection{
+func (e *ContactTagChange) Project() events.Projection {
+	return events.Projection{
 		Subject: e.Email, Action: e.Action, Email: e.Email, ContactID: e.ContactID,
-		Properties: map[string]any{tagProperty: e.Tag},
+		Properties: map[string]any{events.TagProperty: e.Tag},
 	}
 }
 
@@ -46,12 +44,12 @@ type ContactFieldChanged struct {
 func (*ContactFieldChanged) EventName() string  { return systemevent.ContactFieldChanged }
 func (*ContactFieldChanged) EventVersion() int  { return 1 }
 func (e *ContactFieldChanged) Workspace() int64 { return e.WorkspaceID }
-func (e *ContactFieldChanged) Project() Projection {
-	props := map[string]any{fieldKeyProperty: e.Key}
+func (e *ContactFieldChanged) Project() events.Projection {
+	props := map[string]any{events.FieldKeyProperty: e.Key}
 	if e.Value != nil {
 		props["value"] = e.Value
 	}
-	return Projection{
+	return events.Projection{
 		Subject: e.Email, Action: systemevent.ContactFieldChanged, Email: e.Email, ContactID: e.ContactID,
 		Properties: props,
 	}
@@ -76,43 +74,11 @@ func (e *BindingChange) EventName() string { return e.Action }
 func (*BindingChange) EventVersion() int   { return 1 }
 func (e *BindingChange) Workspace() int64  { return e.WorkspaceID }
 func (e *BindingChange) EventID() string   { return e.DedupID }
-func (e *BindingChange) Project() Projection {
-	return Projection{
+func (e *BindingChange) Project() events.Projection {
+	return events.Projection{
 		Subject: e.Email, Action: e.Action, Email: e.Email, ContactID: e.ContactID,
 		Properties: map[string]any{"integrationId": e.IntegrationID},
 	}
-}
-
-// MaxReceivedText is the most of a message a received Event (TelegramReceived, SmsReceived)
-// keeps, in bytes (1 KiB).
-const MaxReceivedText = 1024
-
-// tagProperty is the key of the property naming the Tag of a ContactTagChange, by its name.
-const tagProperty = "tag"
-
-// fieldKeyProperty is the key of the property naming the Custom field of a ContactFieldChanged, by
-// its key.
-const fieldKeyProperty = "key"
-
-// OutboundMessageIDProperty is the key of the Event property naming the Outbound message an Event
-// of a send is about.
-const OutboundMessageIDProperty = "outboundMessageId"
-
-// SendingSourceProperty is the key of the Event property naming the kind of the Sending source a
-// send was made under, or an email opt-out left.
-const SendingSourceProperty = "sendingSource"
-
-// ReceivedText is a message's text as a received Event keeps it: cut at MaxReceivedText bytes,
-// never inside a character.
-func ReceivedText(s string) string {
-	n := MaxReceivedText
-	if len(s) <= n {
-		return s
-	}
-	for n > 0 && !utf8.RuneStart(s[n]) {
-		n--
-	}
-	return s[:n]
 }
 
 // TelegramReceived is a message a Contact sent a bot from a chat Bound to it (telegram.received),
@@ -132,36 +98,12 @@ func (*TelegramReceived) EventName() string  { return systemevent.TelegramReceiv
 func (*TelegramReceived) EventVersion() int  { return 1 }
 func (e *TelegramReceived) Workspace() int64 { return e.WorkspaceID }
 func (e *TelegramReceived) EventID() string  { return e.DedupID }
-func (e *TelegramReceived) Project() Projection {
-	return Projection{
+func (e *TelegramReceived) Project() events.Projection {
+	return events.Projection{
 		Subject: e.Email, Action: systemevent.TelegramReceived, Email: e.Email, ContactID: e.ContactID,
 		Properties: map[string]any{"integrationId": e.IntegrationID, "text": e.Text},
 	}
 }
-
-// Ways a Contact stops marketing on a Channel, the `via` property of email.unsubscribed,
-// telegram.unsubscribed and sms.unsubscribed.
-const (
-	// UnsubscribedByKeyword is `/stop` or a STOP keyword.
-	UnsubscribedByKeyword = "keyword"
-	// UnsubscribedByButton is a press on a message's unsubscribe button.
-	UnsubscribedByButton = "button"
-	// UnsubscribedByBlock is the person blocking the bot, which Telegram reported by an update or
-	// by refusing a send.
-	UnsubscribedByBlock = "block"
-	// UnsubscribedByLink is a click on the `unsubscribe_url` link of a message, scoped to its source:
-	// on email the opt-out made on the page that link leads to.
-	UnsubscribedByLink = "link"
-	// UnsubscribedByOneClick is a mailbox provider's one-click request on an email's
-	// `List-Unsubscribe` link (`List-Unsubscribe-Post`, RFC 8058).
-	UnsubscribedByOneClick = "one_click"
-	// UnsubscribedByManual is an opt-out recorded by hand, through the app or the API.
-	UnsubscribedByManual = "manual"
-	// UnsubscribedByImported is an opt-out an import brought from another platform (ADR 0138).
-	UnsubscribedByImported = "imported"
-	// UnsubscribedByRefusedSend is a provider refusing a send because the number opted out.
-	UnsubscribedByRefusedSend = "refused_send"
-)
 
 // TelegramUnsubscribed is a Contact's Channel-wide Telegram opt-out (telegram.unsubscribed), recorded
 // with the opt-out in one transaction. Via says how, IntegrationID names the bot it came through (a
@@ -185,12 +127,12 @@ func (*TelegramUnsubscribed) EventName() string  { return systemevent.TelegramUn
 func (*TelegramUnsubscribed) EventVersion() int  { return 1 }
 func (e *TelegramUnsubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *TelegramUnsubscribed) EventID() string  { return e.DedupID }
-func (e *TelegramUnsubscribed) Project() Projection {
-	props := map[string]any{"via": e.Via, DestinationProperty: e.Destination}
-	SetNonZero(props, "integrationId", e.IntegrationID)
-	SetNonZero(props, "broadcastId", e.BroadcastID)
-	SetNonZero(props, "automationId", e.AutomationID)
-	return Projection{
+func (e *TelegramUnsubscribed) Project() events.Projection {
+	props := map[string]any{"via": e.Via, events.DestinationProperty: e.Destination}
+	events.SetNonZero(props, "integrationId", e.IntegrationID)
+	events.SetNonZero(props, "broadcastId", e.BroadcastID)
+	events.SetNonZero(props, "automationId", e.AutomationID)
+	return events.Projection{
 		Subject: e.Email, Action: systemevent.TelegramUnsubscribed, Email: e.Email, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
 	}
@@ -217,45 +159,12 @@ func (*SmsUnsubscribed) EventName() string  { return systemevent.SmsUnsubscribed
 func (*SmsUnsubscribed) EventVersion() int  { return 1 }
 func (e *SmsUnsubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *SmsUnsubscribed) EventID() string  { return e.DedupID }
-func (e *SmsUnsubscribed) Project() Projection {
+func (e *SmsUnsubscribed) Project() events.Projection {
 	props := map[string]any{"via": e.Via}
-	SetNonZero(props, "broadcastId", e.BroadcastID)
-	SetNonZero(props, "automationId", e.AutomationID)
-	return Projection{
+	events.SetNonZero(props, "broadcastId", e.BroadcastID)
+	events.SetNonZero(props, "automationId", e.AutomationID)
+	return events.Projection{
 		Subject: e.Email, Action: systemevent.SmsUnsubscribed, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
 	}
-}
-
-type causeKey struct{}
-
-// CausedBy returns ctx for the work of a Rule's Action: an event published in it carries cause
-// as its envelope's CausedBy, and the Rules consumer skips it, so Rules never chain (ADR 0054).
-// It is not carried into the jobs the work queues: the steps of an Enrollment a Rule made are the
-// Automation's, not the Rule's.
-func CausedBy(ctx context.Context, cause string) context.Context {
-	return context.WithValue(ctx, causeKey{}, cause)
-}
-
-// causeOf is the cause ctx carries, "" outside the work of a Rule's Action.
-func causeOf(ctx context.Context) string {
-	cause, _ := ctx.Value(causeKey{}).(string)
-	return cause
-}
-
-type sendLockKey struct{}
-
-// SendLocked returns ctx for a write made through an Agent connection without mcp:send (ADR 0132): an
-// event published in it carries the mark on its envelope (Envelope.SendLocked), and a marked Event
-// enrolls no one and fires no Rule, so what such an Agent connection writes starts nothing that sends. Like
-// CausedBy, it is not carried into the jobs the write queues.
-func SendLocked(ctx context.Context) context.Context {
-	return context.WithValue(ctx, sendLockKey{}, true)
-}
-
-// IsSendLocked reports whether ctx is that of a write made through an Agent connection without mcp:send
-// (SendLocked): what is written in it is marked, the Contact as the events it publishes.
-func IsSendLocked(ctx context.Context) bool {
-	locked, _ := ctx.Value(sendLockKey{}).(bool)
-	return locked
 }

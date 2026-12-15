@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -35,7 +36,7 @@ func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publi
 	if err != nil || !changed {
 		return err
 	}
-	return pub.Publish(ctx, &events.EmailSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Email: address.String(), Reason: string(reason), ObservedAt: observedAt})
+	return pub.Publish(ctx, &contactevents.EmailSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Email: address.String(), Reason: string(reason), ObservedAt: observedAt})
 }
 
 // softBounceRun reads only the recipient's marked Events, ordered by the send time captured at

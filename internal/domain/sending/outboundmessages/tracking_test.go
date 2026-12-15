@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -65,7 +65,7 @@ func TestAnUnsubscribeStampsTheMessageAtItsEarliestObservation(t *testing.T) {
 	first := time.Now().Add(-time.Hour).Truncate(time.Microsecond)
 
 	for _, at := range []time.Time{first.Add(time.Minute), first, first.Add(time.Hour)} {
-		require.NoError(t, m.RecordObservation(t.Context(), s, outboundmessages.Observation{MessageID: id, Action: events.NameMessageUnsubscribed, ObservedAt: at}))
+		require.NoError(t, m.RecordObservation(t.Context(), s, outboundmessages.Observation{MessageID: id, Action: contactevents.NameMessageUnsubscribed, ObservedAt: at}))
 	}
 
 	msg, err := s.OutboundMessage().Get(t.Context(), id)

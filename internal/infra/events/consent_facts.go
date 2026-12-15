@@ -163,8 +163,8 @@ var confirmedChannels = map[string]channels.Channel{
 func actionFact(action string) (channels.Channel, ConsentFactKind, bool) {
 	for kind, actions := range map[ConsentFactKind]map[channels.Channel]string{
 		ConsentOptedOut:        systemevent.UnsubscribedActions,
-		ConsentTrackingGranted: grantedActions,
-		ConsentTrackingDenied:  deniedActions,
+		ConsentTrackingGranted: systemevent.EngagementTrackingGrantedActions,
+		ConsentTrackingDenied:  systemevent.EngagementTrackingDeniedActions,
 	} {
 		for ch, a := range actions {
 			if a == action {
@@ -199,3 +199,19 @@ func integerOf(e *ent.Event, key string) int64 {
 	}
 	return 0
 }
+
+// The ways a Consent observation went (contactevents.ConsentSuperseded.Observation).
+const (
+	// ObservationStop stopped consent: a STOP, a block, a button, a link, a refused send.
+	ObservationStop = "stop"
+	// ObservationStart gave it again: a START, an unblock, a bot started.
+	ObservationStart = "start"
+	// ObservationTrackingDenied refused Engagement tracking consent, ObservationTrackingGranted
+	// gave it (ADR 0120).
+	ObservationTrackingDenied  = "tracking_denied"
+	ObservationTrackingGranted = "tracking_granted"
+)
+
+// ResubscribedViaConfirmation is how an email address returned to everything: by confirming a fresh
+// confirmation link (ADR 0013). The Preference page adds its own way when it is built (ADR 0121).
+const ResubscribedViaConfirmation = "confirmation"

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -33,7 +34,10 @@ func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
 	unblock := sync.OnceFunc(func() { close(release) })
 	t.Cleanup(unblock)
 	env.Bus.UseSubscribers(events.Subscriber{
-		Wants: func(_ events.Envelope, e events.DomainEvent) bool { _, ok := e.(*events.ContactErased); return ok },
+		Wants: func(_ events.Envelope, e events.DomainEvent) bool {
+			_, ok := e.(*contactevents.ContactErased)
+			return ok
+		},
 		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
 			close(entered)
 			<-release

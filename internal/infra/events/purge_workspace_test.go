@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -64,7 +65,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 func TestPurgeWorkspaceJobsRemovesTheDeliveriesTheWebhooksConsumerQueued(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	deliveryBody(t, env, &events.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID})
+	deliveryBody(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID})
 	queued := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	require.Equal(t, []int64{fixtures.InitechID}, queued, "the delivery names its Workspace")
 

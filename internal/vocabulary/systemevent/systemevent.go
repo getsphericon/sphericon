@@ -67,6 +67,18 @@ var UnsubscribedActions = map[channels.Channel]string{
 	channels.Email: EmailUnsubscribed, channels.SMS: SmsUnsubscribed, channels.Telegram: TelegramUnsubscribed,
 }
 
+// EngagementTrackingGrantedActions and EngagementTrackingDeniedActions are the Event of an Engagement
+// tracking decision on each Channel: `<channel>.engagement_tracking_granted` and
+// `<channel>.engagement_tracking_denied`.
+var (
+	EngagementTrackingGrantedActions = map[channels.Channel]string{
+		channels.Email: EmailEngagementTrackingGranted, channels.SMS: SmsEngagementTrackingGranted, channels.Telegram: TelegramEngagementTrackingGranted,
+	}
+	EngagementTrackingDeniedActions = map[channels.Channel]string{
+		channels.Email: EmailEngagementTrackingDenied, channels.SMS: SmsEngagementTrackingDenied, channels.Telegram: TelegramEngagementTrackingDenied,
+	}
+)
+
 // ConsentFactActions are the actions of the evidentiary consent Events a Destination's Consent
 // history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
 // decisions, and the observations that changed nothing (ADR 0154). The partial indexes that find

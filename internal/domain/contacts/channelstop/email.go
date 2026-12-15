@@ -13,11 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // EmailStop is an opt-out of an email address from a sending source, with the ids of the link it
@@ -69,7 +68,7 @@ func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (Em
 		return EmailStopped{}, err
 	}
 	if change.Superseded {
-		return EmailStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Email, st.Destination.String()), events.ConsentSuperseded{
+		return EmailStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Email, st.Destination.String()), contactevents.ConsentSuperseded{
 			Observation: events.ObservationStop, Via: st.Via, ObservedAt: st.At,
 		})
 	}
@@ -95,8 +94,8 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 	}
 	st := d.stop
 	automationID, _ := st.Source.AutomationID()
-	return m.bus.PublishIn(ctx, s, &sendingevents.EmailEngagement{
-		Action: systemevent.EmailUnsubscribed, WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
+	return m.bus.PublishIn(ctx, s, &contactevents.EmailUnsubscribed{
+		WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
 		Email: st.Destination.String(), BroadcastID: st.BroadcastID, SendingSource: st.Source.Kind(), AutomationID: automationID,
 		OutboundMessageID: st.OutboundMessageID, Via: st.Via, ObservedAt: st.At,
 	})

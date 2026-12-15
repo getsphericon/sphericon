@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -156,8 +157,8 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	assert.Equal(t, []erasedMessage{{}, {}}, anonymous, "the texts keep no Contact, number or Twilio SID")
 	followed := follow(t, env, paths[0], browserUA)
 	leadsNowhere(t, followed, "the short link leads nowhere")
-	erased := testhelper.Queued[*events.ContactErased](t, env, systemevent.ContactErased)
-	erasedContacts := lo.Map(erased, func(e *events.ContactErased, _ int) int64 { return e.ContactID })
+	erased := testhelper.Queued[*contactevents.ContactErased](t, env, systemevent.ContactErased)
+	erasedContacts := lo.Map(erased, func(e *contactevents.ContactErased, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactJcSmsTessID}, erasedContacts)
 	hash := erased[0].PhoneHash
 	sum := sha256.Sum256([]byte(number))

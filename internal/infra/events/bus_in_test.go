@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -30,7 +31,7 @@ var (
 // publishAndEnqueueIn publishes a ContactCreated for email and queues a send job for recipient in
 // the transaction in is bound to.
 func publishAndEnqueueIn(ctx context.Context, bus *events.Bus, in events.InTx, email string, recipient int64) error {
-	if err := bus.PublishIn(ctx, in, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}); err != nil {
+	if err := bus.PublishIn(ctx, in, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}); err != nil {
 		return err
 	}
 	return bus.EnqueueIn(ctx, in, jobs.SendRecipientArgs{WorkspaceID: fixtures.AcmeID, RecipientID: recipient, BroadcastID: 1}, nil)
@@ -72,7 +73,7 @@ func TestPublishInAndEnqueueInJoinTheScopesTransaction(t *testing.T) {
 		return publishAndEnqueueIn(ctx, env.Bus, ts, "in-committed@example.com", 902)
 	}))
 	committedCreated := createdFor(t, env, "in-committed@example.com")
-	assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "in-committed@example.com"}}, committedCreated, "the event commits with the transaction")
+	assert.Equal(t, []*contactevents.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "in-committed@example.com"}}, committedCreated, "the event commits with the transaction")
 	committedBroadcasts := queuedBroadcastsFor(t, env, 902)
 	assert.Equal(t, []float64{1}, committedBroadcasts, "and so does the job")
 }
@@ -101,7 +102,7 @@ func TestPublishInReachesEveryClientOfABusTransaction(t *testing.T) {
 		"in-client@example.com": 911, "in-to@example.com": 912, "in-from@example.com": 913, "in-locked@example.com": 914,
 	} {
 		committedCreated := createdFor(t, env, email)
-		assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}}, committedCreated, email)
+		assert.Equal(t, []*contactevents.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}}, committedCreated, email)
 		committedBroadcasts := queuedBroadcastsFor(t, env, recipient)
 		assert.Equal(t, []float64{1}, committedBroadcasts, email)
 	}
@@ -114,13 +115,13 @@ func TestPublishInRunsOnStoredAfterTheCommit(t *testing.T) {
 	ctx := t.Context()
 	var stored []string
 	env.Bus.OnStored(func(_ context.Context, ev events.DomainEvent) {
-		if c, ok := ev.(*events.ContactCreated); ok {
+		if c, ok := ev.(*contactevents.ContactCreated); ok {
 			stored = append(stored, c.Email)
 		}
 	})
 
 	require.NoError(t, env.Bus.WithinScopedTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
-		require.NoError(t, env.Bus.PublishIn(ctx, ts, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "in-stored@example.com"}))
+		require.NoError(t, env.Bus.PublishIn(ctx, ts, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "in-stored@example.com"}))
 		assert.Empty(t, stored, "nothing runs before the commit")
 		return nil
 	}))

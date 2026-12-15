@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -151,14 +152,14 @@ func TestAnUnsubscribeIsJournaledAtItsObservation(t *testing.T) {
 	at := time.Date(2026, 11, 8, 4, 0, 0, 0, time.UTC)
 	observed := at.Add(-time.Minute)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{
+	require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{
 		WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
 	}))
 
-	page, err := env.Bus.WorkspaceJournal(t.Context(), fixtures.AcmeID, events.JournalQuery{Name: events.NameMessageUnsubscribed})
+	page, err := env.Bus.WorkspaceJournal(t.Context(), fixtures.AcmeID, events.JournalQuery{Name: contactevents.NameMessageUnsubscribed})
 	require.NoError(t, err)
 	names := journalNames(page)
-	require.Equal(t, []string{events.NameMessageUnsubscribed}, names)
+	require.Equal(t, []string{contactevents.NameMessageUnsubscribed}, names)
 	assert.WithinDuration(t, observed, page.Entries[0].OccurredAt, 0)
 	assert.WithinDuration(t, at, page.Entries[0].RecordedAt, 0)
 }

@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -82,8 +83,8 @@ func optedOut(t *testing.T, env *testhelper.TestEnv, user int64) bool {
 // unsubscribedContacts are the Contacts of the telegram.unsubscribed Events queued, in their order.
 func unsubscribedContacts(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
-	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
-	return lo.Map(unsubscribed, func(e *events.TelegramUnsubscribed, _ int) int64 { return e.ContactID })
+	unsubscribed := testhelper.Queued[*contactevents.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
+	return lo.Map(unsubscribed, func(e *contactevents.TelegramUnsubscribed, _ int) int64 { return e.ContactID })
 }
 
 // requestParams are the values of the parameter name of the requests, in their order.
@@ -236,8 +237,8 @@ func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
 // resubscribed are the telegram.resubscribed Events queued, as the Contact and the bot each names.
 func resubscribed(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	queued := testhelper.Queued[*events.TelegramResubscribed](t, env, systemevent.TelegramResubscribed)
-	return lo.Map(queued, func(e *events.TelegramResubscribed, _ int) string {
+	queued := testhelper.Queued[*contactevents.TelegramResubscribed](t, env, systemevent.TelegramResubscribed)
+	return lo.Map(queued, func(e *contactevents.TelegramResubscribed, _ int) string {
 		return fmt.Sprintf("contact:%d bot:%d user:%s", e.ContactID, e.IntegrationID, e.Destination)
 	})
 }
@@ -631,7 +632,7 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 	// test writes: the link click is the operation under test: the telegram.unsubscribed it records must name the bot the message went out through
 	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), link))
 
-	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
-	bots := lo.Map(unsubscribed, func(e *events.TelegramUnsubscribed, _ int) int64 { return e.IntegrationID })
+	unsubscribed := testhelper.Queued[*contactevents.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
+	bots := lo.Map(unsubscribed, func(e *contactevents.TelegramUnsubscribed, _ int) int64 { return e.IntegrationID })
 	assert.Equal(t, []int64{testhelper.Key(bot.Integration.ID)}, bots)
 }
