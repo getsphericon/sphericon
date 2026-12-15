@@ -7207,6 +7207,8 @@ func (s ContactBatchWarning) Validate() error {
 		return nil
 	case "consent_time_in_future":
 		return nil
+	case "keys_name_two_contacts":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -18744,6 +18746,8 @@ func (s OptOutVia) Validate() error {
 	case "manual":
 		return nil
 	case "imported":
+		return nil
+	case "address_change":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

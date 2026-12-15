@@ -856,9 +856,10 @@ type Invoker interface {
 	// SiteEventSourcesUpdate invokes SiteEventSources_update operation.
 	//
 	// Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
-	// Identify through a declared one is proven (it overwrites core attributes and fills alias keys);
-	// through any other it is a claim. The change is in the Audit log. A platform that never connected is
-	// 404. Owners and admins only.
+	// Identify through a declared one is proven (it overwrites core attributes and replaces the email and
+	// phone of the Contact its `userId` finds: send the new `email` beside the `userId` to change an
+	// address); through any other it is a claim. The change is in the Audit log. A platform that never
+	// connected is 404. Owners and admins only.
 	//
 	// PATCH /workspaces/{workspaceId}/event-sources/{platform}
 	SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error)
@@ -18420,9 +18421,10 @@ func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteE
 // SiteEventSourcesUpdate invokes SiteEventSources_update operation.
 //
 // Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
-// Identify through a declared one is proven (it overwrites core attributes and fills alias keys);
-// through any other it is a claim. The change is in the Audit log. A platform that never connected is
-// 404. Owners and admins only.
+// Identify through a declared one is proven (it overwrites core attributes and replaces the email and
+// phone of the Contact its `userId` finds: send the new `email` beside the `userId` to change an
+// address); through any other it is a claim. The change is in the Audit log. A platform that never
+// connected is 404. Owners and admins only.
 //
 // PATCH /workspaces/{workspaceId}/event-sources/{platform}
 func (c *Client) SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error) {

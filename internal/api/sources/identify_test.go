@@ -128,9 +128,10 @@ func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThrou
 		path, key string
 		firstName string
 		city      *string
+		email     string
 	}{
-		"not declared": {segmentPath, segmentKey, "Clear", new("Berlin")},
-		"declared":     {rudderPath, rudderKey, "Overwritten", new("Berlin")},
+		"not declared": {segmentPath, segmentKey, "Clear", new("Berlin"), fixtures.ContactStarkFullEmail},
+		"declared":     {rudderPath, rudderKey, "Overwritten", new("Berlin"), "other-address@stark.test"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
@@ -139,7 +140,7 @@ func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThrou
 			c := starkContact(t, env, "user-1")
 			assert.Equal(t, tc.firstName, *c.FirstName)
 			assert.Equal(t, tc.city, c.City)
-			assert.Equal(t, fixtures.ContactStarkFullEmail, c.Email.String(), "a set alias key is never replaced")
+			assert.Equal(t, tc.email, c.Email.String(), "a proven identify replaces the email (ADR 0265); a claim never")
 		})
 	}
 }

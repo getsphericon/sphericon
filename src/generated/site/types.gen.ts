@@ -7163,7 +7163,7 @@ export type OptOutMessage = {
 };
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
@@ -7173,11 +7173,12 @@ export const OptOutVia = {
   ONE_CLICK: 'one_click',
   REFUSED_SEND: 'refused_send',
   MANUAL: 'manual',
-  IMPORTED: 'imported'
+  IMPORTED: 'imported',
+  ADDRESS_CHANGE: 'address_change'
 } as const;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -13236,7 +13237,7 @@ export type SiteEventSourceResource = {
    */
   keyIssuedAt: Timestamp | null;
   /**
-   * Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an Identify is a claim
+   * Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim
    */
   serverOnly: boolean;
   /**
@@ -19170,7 +19171,7 @@ export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
  */
 export type SmsOptOut = {
   /**
-   * How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link), a send Twilio refused because the number had texted STOP to the sender there (refused_send), recorded by hand (manual), or brought by an import (imported)
+   * How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link), a send Twilio refused because the number had texted STOP to the sender there (refused_send), recorded by hand (manual), brought by an import (imported), or carried over when the Contact's phone changed (address_change)
    */
   via: OptOutVia;
   /**
@@ -19630,7 +19631,8 @@ export const SystemEventAction = {
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
-  CONTACT_CONSENT_SUPERSEDED: 'contact.consent_superseded'
+  CONTACT_CONSENT_SUPERSEDED: 'contact.consent_superseded',
+  CONTACT_OPT_OUTS_CARRIED: 'contact.opt_outs_carried'
 } as const;
 
 /**

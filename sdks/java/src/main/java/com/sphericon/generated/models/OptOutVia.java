@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message&apos;s unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider&apos;s one-click request on an email&apos;s `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message&apos;s unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider&apos;s one-click request on an email&apos;s `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact&apos;s previous email or phone when it changed (address_change)
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum OptOutVia implements ValuedEnum {
@@ -15,7 +15,8 @@ public enum OptOutVia implements ValuedEnum {
     One_click("one_click"),
     Refused_send("refused_send"),
     Manual("manual"),
-    Imported("imported");
+    Imported("imported"),
+    Address_change("address_change");
     public final String value;
     OptOutVia(final String value) {
         this.value = value;
@@ -34,6 +35,7 @@ public enum OptOutVia implements ValuedEnum {
             case "refused_send": return Refused_send;
             case "manual": return Manual;
             case "imported": return Imported;
+            case "address_change": return Address_change;
             default: return null;
         }
     }

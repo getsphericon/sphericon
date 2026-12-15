@@ -16,7 +16,7 @@ import (
 var deletedOnErasure = []string{
 	events.NameCollected, systemevent.MarketingConfirmed, systemevent.SmsConfirmed,
 	systemevent.TelegramReceived, systemevent.SmsReceived, systemevent.ContactErased,
-	systemevent.ContactTagged, systemevent.ContactUntagged, systemevent.ContactFieldChanged,
+	systemevent.ContactTagged, systemevent.ContactUntagged, systemevent.ContactFieldChanged, systemevent.ContactOptOutsCarried,
 	systemevent.AutomationEnrolled, systemevent.AutomationCompleted, systemevent.AutomationGoalReached,
 	systemevent.AutomationExited,
 	systemevent.EmailResubscribed, systemevent.TelegramResubscribed,

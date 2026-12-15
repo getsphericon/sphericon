@@ -9,4 +9,5 @@ class OptOutVia(str, Enum):
     Refused_send = "refused_send",
     Manual = "manual",
     Imported = "imported",
+    Address_change = "address_change",
 

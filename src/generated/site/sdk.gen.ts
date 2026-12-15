@@ -3572,7 +3572,7 @@ export const siteEventSourcesList = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and fills alias keys); through any other it is a claim. The change is in the Audit log. A platform that never connected is 404. Owners and admins only
+ * Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and replaces the email and phone of the Contact its `userId` finds: send the new `email` beside the `userId` to change an address); through any other it is a claim. The change is in the Audit log. A platform that never connected is 404. Owners and admins only
  */
 export const siteEventSourcesUpdate = <ThrowOnError extends boolean = false>(options: Options<SiteEventSourcesUpdateData, ThrowOnError>): RequestResult<SiteEventSourcesUpdateResponses, SiteEventSourcesUpdateErrors, ThrowOnError> => (options.client ?? client).patch<SiteEventSourcesUpdateResponses, SiteEventSourcesUpdateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

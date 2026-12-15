@@ -6474,3 +6474,159 @@
   workspace_id: 1555
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Address change (ADR 0265), in Stark: Contacts whose email or phone a write replaces, and the Unsubscribes their old destination holds
+# (internal/domain/contacts/contacts followed_test.go and vouched_keys_test.go, the Identify and API tests of the same ADR).
+- id: 2785001 # fixture: ContactFollowedEmail
+  source: manual
+  revision: 1
+  email: old@followed.example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785002 # fixture: ContactFollowedPhone
+  source: manual
+  revision: 1
+  phone: '+14155572790'
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785003 # fixture: ContactFollowedTwice
+  source: manual
+  revision: 1
+  email: a@twice.example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785004 # fixture: ContactFollowedOnly
+  source: manual
+  revision: 1
+  email: only@nothing.example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785011 # fixture: ContactVouched1
+  source: manual
+  revision: 1
+  subject_id: vouch-1
+  email: old.vouch1@example.com
+  phone: '+14155572801'
+  country: US
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785012 # fixture: ContactVouched2
+  source: manual
+  revision: 1
+  subject_id: vouch-2
+  email: keep.vouch2@example.com
+  phone: '+14155572811'
+  country: US
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785013 # fixture: ContactVouched3
+  source: manual
+  revision: 1
+  subject_id: vouch-3
+  email: keep.vouch3@example.com
+  phone: '+14155572821'
+  country: US
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785014 # fixture: ContactVouched4
+  source: manual
+  revision: 1
+  subject_id: vouch-4
+  email: mine.vouch4@example.com
+  phone: '+14155572831'
+  country: US
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785016 # fixture: ContactVouched6
+  source: manual
+  revision: 1
+  subject_id: vouch-6
+  email: same.vouch6@example.com
+  phone: '+14155572841'
+  country: US
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785017 # fixture: ContactVouched7
+  source: manual
+  revision: 1
+  subject_id: vouch-7
+  email: old.vouch7@example.com
+  phone: '+14155572861'
+  country: US
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785018 # fixture: ContactVouched8
+  source: manual
+  revision: 1
+  subject_id: vouch-8
+  email: old.vouch8@example.com
+  phone: '+14155572871'
+  country: US
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785015 # fixture: ContactVouched5
+  source: manual
+  revision: 1
+  subject_id: vouch-5
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785021 # fixture: ContactAddress1
+  source: manual
+  revision: 1
+  subject_id: address-1
+  email: old.address1@example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785022 # fixture: ContactAddress2
+  source: manual
+  revision: 1
+  subject_id: address-2
+  email: old.address2@example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785023 # fixture: ContactAddress2Other
+  source: manual
+  revision: 1
+  subject_id: address-2-other
+  email: taken.address2@example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785031 # fixture: ContactReplace1
+  source: manual
+  revision: 1
+  subject_id: replace-1
+  email: old.replace1@example.com
+  phone: '+14155572851'
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785032 # fixture: ContactCarry1
+  source: manual
+  revision: 1
+  subject_id: carry-1
+  email: old.carry1@example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785041 # fixture: ContactStarkMover
+  source: manual
+  revision: 1
+  subject_id: mover-1
+  email: mover@stark.test
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

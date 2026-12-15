@@ -3992,7 +3992,7 @@ export const siteEventSourcesListOptions = (options: Options<SiteEventSourcesLis
 export const siteEventSourcesUpdateMutationKey = (options?: Partial<Options<SiteEventSourcesUpdateData>>) => createMutationKey('siteEventSourcesUpdate', options, ['Site Event Sources']);
 
 /**
- * Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and fills alias keys); through any other it is a claim. The change is in the Audit log. A platform that never connected is 404. Owners and admins only
+ * Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and replaces the email and phone of the Contact its `userId` finds: send the new `email` beside the `userId` to change an address); through any other it is a claim. The change is in the Audit log. A platform that never connected is 404. Owners and admins only
  */
 export const siteEventSourcesUpdateMutation = (options?: Partial<Options<SiteEventSourcesUpdateData>>): UseMutationOptions<SiteEventSourcesUpdateResponse, SiteEventSourcesUpdateError, Options<SiteEventSourcesUpdateData>> => {
   const mutationOptions: UseMutationOptions<SiteEventSourcesUpdateResponse, SiteEventSourcesUpdateError, Options<SiteEventSourcesUpdateData>> = {

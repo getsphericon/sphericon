@@ -6,7 +6,8 @@ package events
 // engagement figures count. Every other Event is deleted: a customer's own (tracked, not ours to
 // keep), marketing.confirmed and sms.confirmed (consent proof for a person who is gone), the
 // returns email.resubscribed and telegram.resubscribed (proof like a Confirmation's),
-// telegram.received and sms.received (the person's own words) and the Contact's own changes. The
+// telegram.received and sms.received (the person's own words), the Contact's own changes and
+// contact.opt_outs_carried (the new destination of a changed address). The
 // other telegram.* System events are kept like email's, bound and unbound included: they say a
 // Contact's chat came and went, and with the Contact and the Destination dropped they are counts; the sms.*
 // ones are kept like their email twins, and contact.consent_superseded like an unsubscribe. An

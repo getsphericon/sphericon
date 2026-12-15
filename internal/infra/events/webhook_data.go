@@ -430,6 +430,32 @@ func (e *ConsentSuperseded) webhookShape() any {
 	}
 }
 
+type optOutsCarriedData struct {
+	ContactID  string              `json:"contactId"`
+	Channel    string              `json:"channel"`
+	Email      *string             `json:"email"`
+	Phone      *string             `json:"phone"`
+	Sources    []carriedSourceData `json:"sources"`
+	Via        string              `json:"via"`
+	ObservedAt time.Time           `json:"observedAt"`
+}
+
+type carriedSourceData struct {
+	Kind         sendingsource.Kind `json:"kind"`
+	AutomationID *string            `json:"automationId"`
+}
+
+func (e *OptOutsCarried) webhookShape() any {
+	sources := make([]carriedSourceData, len(e.Sources))
+	for i, src := range e.Sources {
+		sources[i] = carriedSourceData{Kind: src.Kind, AutomationID: publicIDOrNull(src.AutomationID)}
+	}
+	return optOutsCarriedData{
+		ContactID: publicID(e.ContactID), Channel: e.Channel, Email: textOrNull(e.Email), Phone: textOrNull(e.Phone),
+		Sources: sources, Via: e.Via, ObservedAt: e.ObservedAt,
+	}
+}
+
 type engagementTrackingData struct {
 	ContactID   *string          `json:"contactId"`
 	Channel     channels.Channel `json:"channel"`

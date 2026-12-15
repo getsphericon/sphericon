@@ -4911,6 +4911,18 @@ const (
 	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
 	// ContactActivityOrdinaryID is from fixtures/contacts.
 	ContactActivityOrdinaryID = 1110000
+	// ContactAddress1Email is from fixtures/contacts.
+	ContactAddress1Email = "old.address1@example.com"
+	// ContactAddress1ID is from fixtures/contacts.
+	ContactAddress1ID = 2785021
+	// ContactAddress2Email is from fixtures/contacts.
+	ContactAddress2Email = "old.address2@example.com"
+	// ContactAddress2ID is from fixtures/contacts.
+	ContactAddress2ID = 2785022
+	// ContactAddress2OtherEmail is from fixtures/contacts.
+	ContactAddress2OtherEmail = "taken.address2@example.com"
+	// ContactAddress2OtherID is from fixtures/contacts.
+	ContactAddress2OtherID = 2785023
 	// ContactAliceEmail is from fixtures/contacts.
 	ContactAliceEmail = "alice@example.com"
 	// ContactAliceID is from fixtures/contacts.
@@ -5117,6 +5129,10 @@ const (
 	ContactCarolEmail = "carol@example.com"
 	// ContactCarolID is from fixtures/contacts.
 	ContactCarolID = 3
+	// ContactCarry1Email is from fixtures/contacts.
+	ContactCarry1Email = "old.carry1@example.com"
+	// ContactCarry1ID is from fixtures/contacts.
+	ContactCarry1ID = 2785032
 	// ContactCartwheelAdaID is from fixtures/contacts.
 	ContactCartwheelAdaID = 996100
 	// ContactCartwheelAdaPhone is from fixtures/contacts.
@@ -5435,6 +5451,22 @@ const (
 	ContactExportSubjectID = 800
 	// ContactExportSubjectPhone is from fixtures/contacts.
 	ContactExportSubjectPhone = "+14155550800"
+	// ContactFollowedEmailEmail is from fixtures/contacts.
+	ContactFollowedEmailEmail = "old@followed.example.com"
+	// ContactFollowedEmailID is from fixtures/contacts.
+	ContactFollowedEmailID = 2785001
+	// ContactFollowedOnlyEmail is from fixtures/contacts.
+	ContactFollowedOnlyEmail = "only@nothing.example.com"
+	// ContactFollowedOnlyID is from fixtures/contacts.
+	ContactFollowedOnlyID = 2785004
+	// ContactFollowedPhoneID is from fixtures/contacts.
+	ContactFollowedPhoneID = 2785002
+	// ContactFollowedPhonePhone is from fixtures/contacts.
+	ContactFollowedPhonePhone = "+14155572790"
+	// ContactFollowedTwiceEmail is from fixtures/contacts.
+	ContactFollowedTwiceEmail = "a@twice.example.com"
+	// ContactFollowedTwiceID is from fixtures/contacts.
+	ContactFollowedTwiceID = 2785003
 	// ContactForkingBobEmail is from fixtures/contacts.
 	ContactForkingBobEmail = "bob@forking.test"
 	// ContactForkingBobID is from fixtures/contacts.
@@ -6583,6 +6615,12 @@ const (
 	ContactRefuserID = 302
 	// ContactRefuserPhone is from fixtures/contacts.
 	ContactRefuserPhone = "+14155550302"
+	// ContactReplace1Email is from fixtures/contacts.
+	ContactReplace1Email = "old.replace1@example.com"
+	// ContactReplace1ID is from fixtures/contacts.
+	ContactReplace1ID = 2785031
+	// ContactReplace1Phone is from fixtures/contacts.
+	ContactReplace1Phone = "+14155572851"
 	// ContactSegLinesAttrsAliceEmail is from fixtures/contacts.
 	ContactSegLinesAttrsAliceEmail = "alice@seglinesattrs.test"
 	// ContactSegLinesAttrsAliceID is from fixtures/contacts.
@@ -6767,6 +6805,10 @@ const (
 	ContactStarkManualEmail = "same-person@stark.test"
 	// ContactStarkManualID is from fixtures/contacts.
 	ContactStarkManualID = 7503
+	// ContactStarkMoverEmail is from fixtures/contacts.
+	ContactStarkMoverEmail = "mover@stark.test"
+	// ContactStarkMoverID is from fixtures/contacts.
+	ContactStarkMoverID = 2785041
 	// ContactStarkPhoneOnlyID is from fixtures/contacts.
 	ContactStarkPhoneOnlyID = 7501
 	// ContactStarkPhoneOnlyPhone is from fixtures/contacts.
@@ -6849,6 +6891,50 @@ const (
 	ContactVehementVicEmail = "vic@vehement.test"
 	// ContactVehementVicID is from fixtures/contacts.
 	ContactVehementVicID = 7600
+	// ContactVouched1Email is from fixtures/contacts.
+	ContactVouched1Email = "old.vouch1@example.com"
+	// ContactVouched1ID is from fixtures/contacts.
+	ContactVouched1ID = 2785011
+	// ContactVouched1Phone is from fixtures/contacts.
+	ContactVouched1Phone = "+14155572801"
+	// ContactVouched2Email is from fixtures/contacts.
+	ContactVouched2Email = "keep.vouch2@example.com"
+	// ContactVouched2ID is from fixtures/contacts.
+	ContactVouched2ID = 2785012
+	// ContactVouched2Phone is from fixtures/contacts.
+	ContactVouched2Phone = "+14155572811"
+	// ContactVouched3Email is from fixtures/contacts.
+	ContactVouched3Email = "keep.vouch3@example.com"
+	// ContactVouched3ID is from fixtures/contacts.
+	ContactVouched3ID = 2785013
+	// ContactVouched3Phone is from fixtures/contacts.
+	ContactVouched3Phone = "+14155572821"
+	// ContactVouched4Email is from fixtures/contacts.
+	ContactVouched4Email = "mine.vouch4@example.com"
+	// ContactVouched4ID is from fixtures/contacts.
+	ContactVouched4ID = 2785014
+	// ContactVouched4Phone is from fixtures/contacts.
+	ContactVouched4Phone = "+14155572831"
+	// ContactVouched5ID is from fixtures/contacts.
+	ContactVouched5ID = 2785015
+	// ContactVouched6Email is from fixtures/contacts.
+	ContactVouched6Email = "same.vouch6@example.com"
+	// ContactVouched6ID is from fixtures/contacts.
+	ContactVouched6ID = 2785016
+	// ContactVouched6Phone is from fixtures/contacts.
+	ContactVouched6Phone = "+14155572841"
+	// ContactVouched7Email is from fixtures/contacts.
+	ContactVouched7Email = "old.vouch7@example.com"
+	// ContactVouched7ID is from fixtures/contacts.
+	ContactVouched7ID = 2785017
+	// ContactVouched7Phone is from fixtures/contacts.
+	ContactVouched7Phone = "+14155572861"
+	// ContactVouched8Email is from fixtures/contacts.
+	ContactVouched8Email = "old.vouch8@example.com"
+	// ContactVouched8ID is from fixtures/contacts.
+	ContactVouched8ID = 2785018
+	// ContactVouched8Phone is from fixtures/contacts.
+	ContactVouched8Phone = "+14155572871"
 	// ContactWindowedAdaID is from fixtures/contacts.
 	ContactWindowedAdaID = 992000
 	// ContactWindowedAdaPhone is from fixtures/contacts.
@@ -9241,6 +9327,10 @@ const (
 	IdentitySecretGuestOrdersID = 1120010
 	// IdentitySecretGuestOrdersSecret is from fixtures/identity_secrets.
 	IdentitySecretGuestOrdersSecret = "idsec_guestorders-fixture-identity-secret"
+	// IdentitySecretStarkID is from fixtures/identity_secrets.
+	IdentitySecretStarkID = 2785000
+	// IdentitySecretStarkSecret is from fixtures/identity_secrets.
+	IdentitySecretStarkSecret = "idsec_stark-fixture-identity-secret"
 	// ImageAcmeLogoID is from fixtures/images.
 	ImageAcmeLogoID = 3
 	// ImageAcmeLogoKey is from fixtures/images.
@@ -17163,6 +17253,10 @@ const (
 	UnsubscribeAutomationLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationLeoID is from fixtures/unsubscribes.
 	UnsubscribeAutomationLeoID = 103
+	// UnsubscribeCarry1Destination is from fixtures/unsubscribes.
+	UnsubscribeCarry1Destination = "old.carry1@example.com"
+	// UnsubscribeCarry1ID is from fixtures/unsubscribes.
+	UnsubscribeCarry1ID = 2785012
 	// UnsubscribeDispatchBobDestination is from fixtures/unsubscribes.
 	UnsubscribeDispatchBobDestination = "bob@dispatch.example.com"
 	// UnsubscribeDispatchBobID is from fixtures/unsubscribes.
@@ -17191,6 +17285,34 @@ const (
 	UnsubscribeEverythingNoContactDestination = "optout@example.com"
 	// UnsubscribeEverythingNoContactID is from fixtures/unsubscribes.
 	UnsubscribeEverythingNoContactID = 5700
+	// UnsubscribeFollowedEmailBroadcastsDestination is from fixtures/unsubscribes.
+	UnsubscribeFollowedEmailBroadcastsDestination = "old@followed.example.com"
+	// UnsubscribeFollowedEmailBroadcastsID is from fixtures/unsubscribes.
+	UnsubscribeFollowedEmailBroadcastsID = 2785001
+	// UnsubscribeFollowedEmailEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeFollowedEmailEverythingDestination = "old@followed.example.com"
+	// UnsubscribeFollowedEmailEverythingID is from fixtures/unsubscribes.
+	UnsubscribeFollowedEmailEverythingID = 2785003
+	// UnsubscribeFollowedEmailWelcomeDestination is from fixtures/unsubscribes.
+	UnsubscribeFollowedEmailWelcomeDestination = "old@followed.example.com"
+	// UnsubscribeFollowedEmailWelcomeID is from fixtures/unsubscribes.
+	UnsubscribeFollowedEmailWelcomeID = 2785002
+	// UnsubscribeFollowedOnlyDestination is from fixtures/unsubscribes.
+	UnsubscribeFollowedOnlyDestination = "only@nothing.example.com"
+	// UnsubscribeFollowedOnlyID is from fixtures/unsubscribes.
+	UnsubscribeFollowedOnlyID = 2785007
+	// UnsubscribeFollowedPhoneDestination is from fixtures/unsubscribes.
+	UnsubscribeFollowedPhoneDestination = "+14155572790"
+	// UnsubscribeFollowedPhoneID is from fixtures/unsubscribes.
+	UnsubscribeFollowedPhoneID = 2785004
+	// UnsubscribeFollowedTwiceADestination is from fixtures/unsubscribes.
+	UnsubscribeFollowedTwiceADestination = "a@twice.example.com"
+	// UnsubscribeFollowedTwiceAID is from fixtures/unsubscribes.
+	UnsubscribeFollowedTwiceAID = 2785005
+	// UnsubscribeFollowedTwiceBDestination is from fixtures/unsubscribes.
+	UnsubscribeFollowedTwiceBDestination = "b@twice.example.com"
+	// UnsubscribeFollowedTwiceBID is from fixtures/unsubscribes.
+	UnsubscribeFollowedTwiceBID = 2785006
 	// UnsubscribeGlobexDestination is from fixtures/unsubscribes.
 	UnsubscribeGlobexDestination = "pat@globex.test"
 	// UnsubscribeGlobexID is from fixtures/unsubscribes.
@@ -17247,6 +17369,14 @@ const (
 	UnsubscribeSqConfirmerLeftDestination = "left@sqconfirmer.test"
 	// UnsubscribeSqConfirmerLeftID is from fixtures/unsubscribes.
 	UnsubscribeSqConfirmerLeftID = 974030
+	// UnsubscribeStarkMoverBroadcastsDestination is from fixtures/unsubscribes.
+	UnsubscribeStarkMoverBroadcastsDestination = "mover@stark.test"
+	// UnsubscribeStarkMoverBroadcastsID is from fixtures/unsubscribes.
+	UnsubscribeStarkMoverBroadcastsID = 2785021
+	// UnsubscribeStarkMoverEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeStarkMoverEverythingDestination = "mover@stark.test"
+	// UnsubscribeStarkMoverEverythingID is from fixtures/unsubscribes.
+	UnsubscribeStarkMoverEverythingID = 2785022
 	// UnsubscribeTexterConfirmedBroadcastsDestination is from fixtures/unsubscribes.
 	UnsubscribeTexterConfirmedBroadcastsDestination = "+13125557504"
 	// UnsubscribeTexterConfirmedBroadcastsID is from fixtures/unsubscribes.
@@ -17267,6 +17397,10 @@ const (
 	UnsubscribeVantageBroadcastsByHandDestination = "broadcasts@vantage.test"
 	// UnsubscribeVantageBroadcastsByHandID is from fixtures/unsubscribes.
 	UnsubscribeVantageBroadcastsByHandID = 22324
+	// UnsubscribeVouched7Destination is from fixtures/unsubscribes.
+	UnsubscribeVouched7Destination = "old.vouch7@example.com"
+	// UnsubscribeVouched7ID is from fixtures/unsubscribes.
+	UnsubscribeVouched7ID = 2785011
 	// UnsubscribingCollectKey is from fixtures/workspaces.
 	UnsubscribingCollectKey = "omck_test_unsubscribing_collect_key"
 	// UnsubscribingID is from fixtures/workspaces.
