@@ -65,6 +65,7 @@ func TestAttentionGetShowsMissingPostalAddress(t *testing.T) {
 	assert.Contains(t, report.Items, externalapi.AttentionItem{
 		Kind: externalapi.AttentionKindPostalAddressMissing, Severity: externalapi.AttentionSeverityBlocked,
 		Object: externalapi.NilAttentionObject{Null: true}, Since: externalapi.NilTimestamp{Null: true},
+		Count: 1, MailboxProvider: externalapi.NilMailboxProvider{Null: true}, StatusCode: externalapi.NilString{Null: true},
 	})
 }
 

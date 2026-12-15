@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { handleSiteAttentionGet } from '../../generated/site/msw.gen.ts'
-import { BroadcastChannel } from '../../generated/site/types.gen.ts'
+import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { attentionItem, testId } from '../../test/payloads.ts'
@@ -559,4 +559,58 @@ test("an Integration's item opens its Channel's settings", async () => {
   await expect
     .element(screen.getByRole('link', { name: 'Open channel settings' }))
     .toHaveAttribute('href', '/workspaces/101/settings/sms')
+})
+
+// rejection is an item about a Sending domain that a Mailbox provider rejects the mail of.
+const rejection = (provider: MailboxProvider) => ({
+  ...attentionItem(
+    { kind: 'mailboxProviderRejectsSendingDomain', severity: 'degraded' },
+    testId(6),
+    'mail.acme.com',
+  ),
+  count: 31,
+  mailboxProvider: provider,
+  statusCode: '5.7.26',
+  providerAnswer: '550 5.7.26 unauthenticated',
+})
+
+test('a provider rejecting a Sending domain says the provider, the domain, the code and the answer, and opens Domains', async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: { items: [rejection('gmail'), rejection('yahoo'), rejection('other')] },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect
+    .element(
+      screen.getByText('Mail from mail.acme.com is rejected by Gmail and Google Workspace', {
+        exact: true,
+      }),
+    )
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByText('Mail from mail.acme.com is rejected by Yahoo and AOL', { exact: true }),
+    )
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByText('Mail from mail.acme.com is rejected by other providers', { exact: true }),
+    )
+    .toBeVisible()
+  await expect
+    .element(
+      screen
+        .getByText(
+          'The addresses are not suppressed. 31 messages were rejected; the most frequent code is 5.7.26 and the latest answer is: 550 5.7.26 unauthenticated. Check the DNS records of the domain.',
+          { exact: true },
+        )
+        .first(),
+    )
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open domains' }).first())
+    .toHaveAttribute('href', '/workspaces/101/settings/domains')
 })

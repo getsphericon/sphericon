@@ -410,6 +410,7 @@ type Converter interface {
 	// goverter:map SendingDomainID SendingDomainId
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
+	// goverter:map SenderRejection SenderRejectionRate
 	AnalyticsDomainRatesToResource(source analyticsreport.DomainRates) siteapi.SiteSendingDomainRates
 	AnalyticsRateToResource(source reputation.Rate) siteapi.RateTriple
 	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the

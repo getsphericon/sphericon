@@ -69,7 +69,7 @@ model SiteAnalyticsEmailReport {
   timeseries: SiteAnalyticsEmailPoint[];
 }
 
-/** The Complaint and Bounce rates of one Sending domain over a window */
+/** The Complaint, Bounce and sender rejection rates of one Sending domain over a window */
 model SiteSendingDomainRates {
   /** Sending domain id */
   sendingDomainId: EntityId;
@@ -87,6 +87,11 @@ model SiteSendingDomainRates {
 
   /** Hard bounces over sent */
   bounceRate: RateTriple;
+
+  /** Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving side
+   * refused because of the sender or the message, not the address. They are in no Bounce rate. The
+   * rate is null only when nothing was sent. */
+  senderRejectionRate: RateTriple;
 }
 
 /** The Sending domains' deliverability over a window: one entry per domain that had sends or

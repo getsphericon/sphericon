@@ -98,3 +98,22 @@ test('Needs attention is current on its page', async () => {
     .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
     .toHaveAttribute('aria-current', 'page')
 })
+
+// rejection is an item about a Sending domain that a Mailbox provider rejects the mail of.
+const rejection = (provider: 'gmail' | 'yahoo') => ({
+  ...attentionItem(
+    { kind: 'mailboxProviderRejectsSendingDomain', severity: 'degraded' },
+    testId(1),
+    'mail.acme.com',
+  ),
+  mailboxProvider: provider,
+})
+
+test('two providers rejecting one domain are two rows in the count', async () => {
+  worker.use(handleSiteAttentionGet({ body: { items: [rejection('gmail'), rejection('yahoo')] } }))
+  const { screen } = await renderWithRouter(<AttentionNavLink workspaceId="1" />)
+
+  const entry = screen.getByRole('link', { name: /^Needs attention/ })
+
+  await expect.element(entry.getByText('2', { exact: true })).toBeVisible()
+})

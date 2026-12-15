@@ -404,11 +404,12 @@ test('a click names its link without the scheme, the whole one on hover, and the
     .toBeVisible()
 })
 
-test('a bounce says whether it was hard or soft, and one of no known kind only that it bounced', async () => {
+test('a bounce says whether it was hard, soft or a rejection of the sender, and one of no known kind only that it bounced', async () => {
   serve(
     emailEvent(testId(1), 'email.bounced', { broadcastId: testId(5), bounceKind: 'hard' }),
     emailEvent(testId(2), 'email.bounced', { broadcastId: testId(5), bounceKind: 'soft' }),
     emailEvent(testId(3), 'email.bounced', { broadcastId: testId(5) }),
+    emailEvent(testId(4), 'email.bounced', { broadcastId: testId(5), bounceKind: 'sender' }),
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
@@ -420,6 +421,9 @@ test('a bounce says whether it was hard or soft, and one of no known kind only t
     .toBeVisible()
   await expect
     .element(screen.getByRole('row', { name: /Bounced: "Welcome to Hexlet"/ }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('row', { name: /Sender or message rejected: "Welcome to Hexlet"/ }))
     .toBeVisible()
 })
 

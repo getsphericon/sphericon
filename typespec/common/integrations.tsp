@@ -601,7 +601,7 @@ model TelegramInboundInput {
   adapter: "telegram";
 }
 
-/** The `generic` Inbound adapter: the one extension point for a provider sphericon does not ship. The sender posts Delivery notices (one, or an array) signed with Standard Webhooks */
+/** The `generic` Inbound adapter: the one extension point for a provider sphericon does not ship. The sender posts Delivery notices (one, or an array) signed with Standard Webhooks. A bounce reported as `hard` with a status code of a Sender rejection (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`, such as `5.7.1`) is read as a Sender rejection and suppresses no one: the code overrides `hard`. A bounce with no code keeps the verdict the sender sent */
 model GenericInboundInputOf<Secret extends string> {
   adapter: "generic";
 

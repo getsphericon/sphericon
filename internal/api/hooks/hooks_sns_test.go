@@ -2,9 +2,16 @@ package hooks_test
 
 import (
 	"context"
+	"crypto"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/sha256"
 	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -40,6 +47,59 @@ func snsNotification(t *testing.T, name string) string {
 	b, err := os.ReadFile(filepath.Join("testdata", "sns", name+".json"))
 	require.NoError(t, err)
 	return string(b)
+}
+
+// snsSigner signs SNS notifications with a key made for the test, and is the Certificates the
+// test Instance trusts (testhelper.WithSNSCertificates), so a test posts any SES message through the
+// SNS form without a signed fixture.
+type snsSigner struct {
+	key  *rsa.PrivateKey
+	cert *x509.Certificate
+}
+
+const (
+	snsTestCertURL = "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-signer.pem"
+	// snsAcmeTopic is the topic the Acme SES Integration of the fixtures names.
+	snsAcmeTopic = "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"
+)
+
+func newSNSSigner(t *testing.T) *snsSigner {
+	t.Helper()
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	require.NoError(t, err)
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "sns.eu-west-1.amazonaws.com"},
+		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(24 * time.Hour),
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	require.NoError(t, err)
+	cert, err := x509.ParseCertificate(der)
+	require.NoError(t, err)
+	return &snsSigner{key: key, cert: cert}
+}
+
+// Certificate serves the signer's certificate.
+func (s *snsSigner) Certificate(context.Context, string) (*x509.Certificate, error) {
+	return s.cert, nil
+}
+
+// notification is the SNS body (signature version 2) of message, the SES event as JSON, for the
+// Acme SES Integration's topic.
+func (s *snsSigner) notification(t *testing.T, id, message string) string {
+	t.Helper()
+	n := map[string]string{
+		"Message": message, "MessageId": id, "SignatureVersion": "2", "SigningCertURL": snsTestCertURL,
+		"Timestamp": "2026-01-01T00:00:00.000Z", "TopicArn": snsAcmeTopic, "Type": "Notification",
+	}
+	toSign := "Message\n" + n["Message"] + "\nMessageId\n" + n["MessageId"] + "\nTimestamp\n" + n["Timestamp"] +
+		"\nTopicArn\n" + n["TopicArn"] + "\nType\n" + n["Type"] + "\n"
+	digest := sha256.Sum256([]byte(toSign))
+	sig, err := rsa.SignPKCS1v15(rand.Reader, s.key, crypto.SHA256, digest[:])
+	require.NoError(t, err)
+	n["Signature"] = base64.StdEncoding.EncodeToString(sig)
+	out, err := json.Marshal(n)
+	require.NoError(t, err)
+	return string(out)
 }
 
 func postSNS(t *testing.T, env *testhelper.TestEnv, key, body string) *httptest.ResponseRecorder {

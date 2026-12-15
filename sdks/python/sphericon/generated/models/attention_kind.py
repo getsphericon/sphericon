@@ -20,4 +20,5 @@ class AttentionKind(str, Enum):
     IntegrationNoInboundAdapter = "integrationNoInboundAdapter",
     PostalAddressMissing = "postalAddressMissing",
     NotifyCapReached = "notifyCapReached",
+    MailboxProviderRejectsSendingDomain = "mailboxProviderRejectsSendingDomain",
 

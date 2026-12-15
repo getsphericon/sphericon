@@ -240,6 +240,18 @@ export type AttentionItem = {
    * When the problem began, when known.
    */
   since: Timestamp | null;
+  /**
+   * How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+   */
+  count: number;
+  /**
+   * The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only.
+   */
+  mailboxProvider: MailboxProvider | null;
+  /**
+   * The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address.
+   */
+  statusCode: string | null;
 };
 
 /**
@@ -264,7 +276,8 @@ export const AttentionKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
-  NOTIFY_CAP_REACHED: 'notifyCapReached'
+  NOTIFY_CAP_REACHED: 'notifyCapReached',
+  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain'
 } as const;
 
 /**
@@ -465,6 +478,7 @@ export const AttentionWebhookKind = {
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
+  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
   WORKSPACE_SUSPENDED: 'workspaceSuspended',
   STAFF_HOLD: 'staffHold'
 } as const;
@@ -6334,7 +6348,7 @@ export type EmailDeliveryWebhookData = {
    */
   statusCode: string | null;
   /**
-   * `hard` or `soft`, on a bounce
+   * `hard`, `soft` or `sender`, on a bounce. `sender` is a Sender rejection: the receiving side refused the sender or the message, not the address, as its status code says (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`); it suppresses no one and counts in no Bounce rate. The address is fine: do not delete it
    */
   bounceKind: string | null;
   /**
@@ -8858,7 +8872,7 @@ export type MailboxProviderFigures = {
    */
   delivered: RateTriple;
   /**
-   * Messages the provider reported bounced, soft or hard, over the messages sent
+   * Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent
    */
   bounced: RateTriple;
   /**
@@ -11228,7 +11242,7 @@ export type SendingDomainRatesList = {
  * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).
  * Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints
  * (Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the
- * volume floor; bounce rate is hard bounces / sent.
+ * volume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
  */
 export type SendingDomainRatesResource = {
   /**
@@ -11257,6 +11271,12 @@ export type SendingDomainRatesResource = {
    * Hard bounces over sent
    */
   bounceRate: RateTriple;
+  /**
+   * Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving side
+   * refused because of the sender or the message, not the address. They are in no bounce rate. The
+   * rate is null only when nothing was sent.
+   */
+  senderRejectionRate: RateTriple;
 };
 
 /**

@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -55,8 +56,13 @@ type DomainRates struct {
 	// ComplaintCoverage is the share of the window's deliveries the Complaint rate counts: its
 	// denominator over every delivery. Undefined with no delivery.
 	ComplaintCoverage Rate
-	// Bounce is hard bounces / sent. Soft bounces are not counted.
+	// Bounce is hard bounces / sent. Soft bounces and Sender rejections are not counted.
 	Bounce Rate
+	// SenderRejection is Sender rejections / sent (ADR 0267): temporary and permanent alike, the
+	// same window as Bounce, undefined only when nothing was sent. They are not in Bounce. Unlike
+	// Bounce, a Test send's rejection is left out: a Test send has no email.sent Event, so it is no
+	// part of what the figure is over.
+	SenderRejection Rate
 }
 
 // Window is the span the rates are over: events from Since up to, not including, Until.
@@ -118,6 +124,10 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 	if err != nil {
 		return nil, err
 	}
+	rejected, err := count(systemevent.EmailBounced, senderRejection())
+	if err != nil {
+		return nil, err
+	}
 	delivered, err := count(systemevent.EmailDelivered)
 	if err != nil {
 		return nil, err
@@ -136,6 +146,7 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 			Complaint:         newRate(complaints[d.Domain], counted[d.Domain], m.floor),
 			ComplaintCoverage: newRate(counted[d.Domain], delivered[d.Domain], 0),
 			Bounce:            newRate(hard[d.Domain], sent[d.Domain], 0),
+			SenderRejection:   newRate(rejected[d.Domain], sent[d.Domain], 0),
 		})
 	}
 	return out, nil
@@ -204,5 +215,18 @@ func sendingDomainOf(sel *sql.Selector) string {
 func hardBounce() predicate.Event {
 	return func(s *sql.Selector) {
 		s.Where(sqljson.ValueEQ(event.FieldProperties, systemevent.BounceKindHard, sqljson.Path(systemevent.BounceKindProperty)))
+	}
+}
+
+// senderRejection selects the bounces in which the receiving side refused the sender or the
+// message, not the address (ADR 0267), except a Test send's: a Test send has no email.sent Event
+// for it to count against, and testing changes no figure. Rates and RejectedBy both count through it.
+func senderRejection() predicate.Event {
+	return func(s *sql.Selector) {
+		s.Where(sqljson.ValueEQ(event.FieldProperties, systemevent.BounceKindSender, sqljson.Path(systemevent.BounceKindProperty)))
+		var b sql.Builder
+		b.SetDialect(s.Dialect())
+		surface := b.Join(sqljson.ValuePath(s.C(event.FieldProperties), sqljson.Path(systemevent.SurfaceProperty), sqljson.Unquote(true))).String()
+		s.Where(sql.Or(sql.IsNull(surface), sql.NEQ(surface, string(messaging.SurfaceTest))))
 	}
 }

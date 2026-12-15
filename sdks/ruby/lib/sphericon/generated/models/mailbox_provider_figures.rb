@@ -23,7 +23,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # Messages the provider reported bounced, soft or hard, over the messages sent
+        # Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent
         def bounced
           @backing_store.get("bounced")
         end

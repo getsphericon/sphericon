@@ -68,6 +68,13 @@ enum AttentionKind {
    * hourly cap of Notifies (ADR 0125): its Members were not mailed. The item is about the
    * Workspace and ends an hour after the last skip. */
   notifyCapReached,
+
+  /** A Mailbox provider rejects a Sending domain's mail: over the last 7 days the domain has at
+   * least 20 Sender rejections from recipient domains at that provider, and they are at least 10%
+   * of what it sent there (ADR 0267). The addresses are not suppressed. The item is about the
+   * Sending domain; `mailboxProvider`, `count` (the rejections) and `statusCode` (the most
+   * frequent) say the rest, and it has no `since`. It is never sent to a Webhook endpoint. */
+  mailboxProviderRejectsSendingDomain,
 }
 
 /**

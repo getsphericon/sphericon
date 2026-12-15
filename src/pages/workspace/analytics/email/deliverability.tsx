@@ -74,6 +74,12 @@ function DeliverabilityReport() {
             cell: ({ row: { original: record } }) => record.bounceRate.numerator,
           },
           {
+            id: 'senderRejections',
+            header: t(($) => $.analytics.deliverability.senderRejections),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => record.senderRejectionRate.numerator,
+          },
+          {
             id: 'complaints',
             header: t(($) => $.analytics.deliverability.complaints),
             meta: { align: 'end' },
@@ -101,6 +107,12 @@ function DeliverabilityReport() {
             header: t(($) => $.analytics.deliverability.bounceRate),
             meta: { align: 'end' },
             cell: ({ row: { original: record } }) => formatRate(record.bounceRate.rate),
+          },
+          {
+            id: 'senderRejectionRate',
+            header: t(($) => $.analytics.deliverability.senderRejectionRate),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => formatRate(record.senderRejectionRate.rate),
           },
         ]}
       />

@@ -20465,7 +20465,8 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
-          "notifyCapReached"
+          "notifyCapReached",
+          "mailboxProviderRejectsSendingDomain"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -29715,7 +29716,7 @@
           },
           "bounced": {
             "$ref": "#/components/schemas/RateTriple",
-            "description": "Messages the provider reported bounced, soft or hard, over the messages sent"
+            "description": "Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent"
           },
           "clicked": {
             "$ref": "#/components/schemas/RateTriple",
@@ -35026,6 +35027,9 @@
           "since",
           "holdReason",
           "abuse",
+          "mailboxProvider",
+          "statusCode",
+          "providerAnswer",
           "estimatedCompletionAt"
         ],
         "properties": {
@@ -35049,7 +35053,7 @@
           "count": {
             "type": "integer",
             "format": "int32",
-            "description": "How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` Broadcast, 1 for every other kind"
+            "description": "How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a\n`mailboxProviderRejectsSendingDomain` item, 1 for every other kind"
           },
           "since": {
             "anyOf": [
@@ -35083,6 +35087,39 @@
               }
             ],
             "description": "The rate behind a deliverability warning"
+          },
+          "mailboxProvider": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxProvider"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Mailbox provider that rejects the Sending domain's mail, set on a\n`mailboxProviderRejectsSendingDomain` item only"
+          },
+          "statusCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most frequent enhanced status code of the rejections, set on a\n`mailboxProviderRejectsSendingDomain` item only"
+          },
+          "providerAnswer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider's latest answer, set on a `mailboxProviderRejectsSendingDomain` item only. It\ncan quote the recipient's address, so `/api` and MCP do not carry it"
           },
           "estimatedCompletionAt": {
             "anyOf": [
@@ -42176,7 +42213,8 @@
           "domain",
           "complaintRate",
           "complaintCoverage",
-          "bounceRate"
+          "bounceRate",
+          "senderRejectionRate"
         ],
         "properties": {
           "sendingDomainId": {
@@ -42198,9 +42236,13 @@
           "bounceRate": {
             "$ref": "#/components/schemas/RateTriple",
             "description": "Hard bounces over sent"
+          },
+          "senderRejectionRate": {
+            "$ref": "#/components/schemas/RateTriple",
+            "description": "Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving side\nrefused because of the sender or the message, not the address. They are in no Bounce rate. The\nrate is null only when nothing was sent."
           }
         },
-        "description": "The Complaint and Bounce rates of one Sending domain over a window"
+        "description": "The Complaint, Bounce and sender rejection rates of one Sending domain over a window"
       },
       "SiteSendingRulesResource": {
         "type": "object",

@@ -19,7 +19,7 @@ class MailboxProviderFigures(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # Messages the provider reported bounced, soft or hard, over the messages sent
+    # Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent
     bounced: Optional[RateTriple] = None
     # Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them
     clicked: Optional[RateTriple] = None

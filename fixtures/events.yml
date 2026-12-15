@@ -5582,6 +5582,101 @@
   created_at: '{{hoursAgo 1153}}'
 # {{end}}
 
+# day 51, Sender rejections (ADR 0267): Vandelay sent 40 (30 to Gmail's google-hosted.test, 10 to
+# yahoo-hosted.test) and 26 of its mail bounced as Sender rejections, 24 at Gmail (22 with 5.7.26, then
+# 2 with 5.7.1, the last one the latest answer) and 2 at Yahoo (5.7.1, and one with no code); one more
+# at Gmail is a Test send's, which no figure counts. As hard bounces they would pass the default
+# freeze limit; they count in no Bounce rate, so nothing is judged.
+# {{range $i := seq 44000 44029}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@google-hosted.test'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1225}}'
+  created_at: '{{hoursAgo 1225}}'
+# {{end}}
+# {{range $i := seq 44030 44039}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@yahoo-hosted.test'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1225}}'
+  created_at: '{{hoursAgo 1225}}'
+# {{end}}
+# {{range $i := seq 44040 44061}}
+- id: '{{$i}}'
+  email: 'rejected-{{$i}}@google-hosted.test'
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.vandelay.test","bounceKind":"sender","statusCode":"5.7.26","reason":"550 5.7.26 unauthenticated"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1225}}'
+  created_at: '{{hoursAgo 1225}}'
+# {{end}}
+# {{range $i := seq 44062 44063}}
+- id: '{{$i}}'
+  email: 'rejected-{{$i}}@google-hosted.test'
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.vandelay.test","bounceKind":"sender","statusCode":"5.7.1","reason":"550 5.7.1 policy {{$i}}"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1225}}'
+  created_at: '{{hoursAgo 1225}}'
+# {{end}}
+- id: 44064
+  email: 'rejected-44064@yahoo-hosted.test'
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.vandelay.test","bounceKind":"sender","statusCode":"5.7.1","reason":"554 5.7.1 refused"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1225}}'
+  created_at: '{{hoursAgo 1225}}'
+- id: 44065
+  email: 'rejected-44065@yahoo-hosted.test'
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.vandelay.test","bounceKind":"sender","reason":"554 refused, no code"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1225}}'
+  created_at: '{{hoursAgo 1225}}'
+- id: 44066
+  email: 'preview@google-hosted.test'
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.vandelay.test","bounceKind":"sender","statusCode":"5.7.1","reason":"550 5.7.1 a Test send","surface":"test"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1225}}'
+  created_at: '{{hoursAgo 1225}}'
+
+# day 100, Acme's mail to recipient domains at Gmail and at Yahoo (ADR 0267), the sends the Sender
+# rejection figure and the Needs attention item are over, an hour before the clock the hook tests
+# put there: codebasics.dev sent 200 to gmail-hosted.test (20 rejections are 10% of them) and 20 to
+# yahoo-hosted.test; mail.acme.com sent 201 to gmail-hosted.test (20 rejections are under 10%).
+# {{range $i := seq 46000 46199}}
+- id: '{{$i}}'
+  email: 'u{{$i}}@gmail-hosted.test'
+  action: email.sent
+  properties: '{"sendingDomain":"codebasics.dev"}'
+  workspace_id: 1
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# {{range $i := seq 46200 46219}}
+- id: '{{$i}}'
+  email: 'y{{$i}}@yahoo-hosted.test'
+  action: email.sent
+  properties: '{"sendingDomain":"codebasics.dev"}'
+  workspace_id: 1
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# {{range $i := seq 46220 46420}}
+- id: '{{$i}}'
+  email: 'v{{$i}}@gmail-hosted.test'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.acme.com"}'
+  workspace_id: 1
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+
 # day 0 (Kramerica, whose exemption the test lifts), a clearance: over the freeze limit an hour ago; then, after the Staff member clears the
 # suspension, 19 sent with 3 complaints an hour ahead (under the floor) and the 20th send two hours ahead
 # {{range $i := seq 30728 30767}}

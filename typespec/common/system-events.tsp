@@ -35,7 +35,7 @@ enum SystemEventAction {
   /** The Contact unsubscribed from email */
   emailUnsubscribed: "email.unsubscribed",
 
-  /** An email bounced, hard or soft */
+  /** An email bounced: hard, soft, or a Sender rejection */
   emailBounced: "email.bounced",
 
   /** The Contact marked an email as spam */

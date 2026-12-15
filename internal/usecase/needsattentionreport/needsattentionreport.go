@@ -29,10 +29,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -93,6 +95,13 @@ type Item struct {
 	Abuse *abusewarning.Warning
 	// EstimatedCompletionAt is when the Send cap is expected to have let a Broadcast over it out.
 	EstimatedCompletionAt *time.Time
+	// MailboxProvider is who rejects the Sending domain's mail, StatusCode the most frequent code
+	// of the rejections and ProviderAnswer the provider's latest one: set on a
+	// KindMailboxProviderRejectsSendingDomain item only. The answer can quote the recipient's
+	// address, so the console's read alone carries it.
+	MailboxProvider *mailboxprovider.Provider
+	StatusCode      *string
+	ProviderAnswer  *string
 }
 
 // severityOnMXFailure is the severity of a broken envelope, by what SES does with mail while its
@@ -112,7 +121,8 @@ func severitiesOf(kind Kind) []Severity {
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
-		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter:
+		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
+		KindMailboxProviderRejectsSendingDomain:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
 		return []Severity{SeverityNotice}
@@ -142,16 +152,18 @@ type UseCase struct {
 	domains      *sendingdomains.Module
 	integrations *integrations.Module
 	notifies     *notifies.Module
+	reputation   *reputation.Module
 }
 
 // New is the use case: watch is the abuse detector's warning tier, nil where the detector does not
 // run; out is the send path, which says which Send cap applies (ADR 0067) and whether marketing
 // email lacks its postal address (ADR 0156); catalogue, senders, domains and integs answer what of
 // the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; notifier
-// reads when the Workspace's Notify cap was reached; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
+// reads when the Workspace's Notify cap was reached; rates reads the Sender rejections of the Sending
+// domains by Mailbox provider; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with endpoints in a transaction of the bus.
-func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, now func() time.Time) *UseCase {
-	return &UseCase{notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
+func New(rates *reputation.Module, watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, now func() time.Time) *UseCase {
+	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
@@ -202,6 +214,7 @@ func (m *UseCase) readers() []reader {
 		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
 		{m.notifyCap, []Kind{KindNotifyCapReached}},
+		{m.providerRejections, []Kind{KindMailboxProviderRejectsSendingDomain}},
 	}
 }
 
@@ -482,4 +495,34 @@ func (m *UseCase) notifyCap(ctx context.Context, s *ent.Scoped, _ at) ([]Item, e
 		return nil, err
 	}
 	return []Item{{Kind: KindNotifyCapReached, Count: 1, Since: since}}, nil
+}
+
+// The limits of a Mailbox provider's rejection of a Sending domain (ADR 0267): over the trailing
+// rejectionWindow the domain has at least minRejections Sender rejections from recipient domains at
+// the provider, and they are at least minRejectionShare of what it sent there. Our choice, not a
+// provider's figure, and not a setting. The window outlasts a week between two Broadcasts.
+const (
+	rejectionWindow   = recent
+	minRejections     = 20
+	minRejectionShare = 0.10
+)
+
+// providerRejections reads, per kept Sending domain and Mailbox provider, whether the provider
+// rejects the domain's mail: an item about the domain, which carries the number of rejections, the
+// provider, the most frequent code and its latest answer. A recipient domain not yet looked up is at
+// no provider until the job has run. Nothing dates it: the window does not say when it began.
+func (m *UseCase) providerRejections(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	rejections, err := m.reputation.RejectedBy(ctx, s, reputation.Trailing(rejectionWindow, report.now), func(rejected, sent int) bool {
+		return rejected >= minRejections && float64(rejected) >= minRejectionShare*float64(sent)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(rejections, func(r reputation.Rejections, _ int) Item {
+		return Item{
+			Kind: KindMailboxProviderRejectsSendingDomain, Count: r.Count,
+			Subject:         &Subject{Type: ObjectSendingDomain, ID: r.Domain.ID, Name: r.Domain.Domain},
+			MailboxProvider: &r.Provider, StatusCode: lo.EmptyableToPtr(r.Code), ProviderAnswer: lo.EmptyableToPtr(r.Answer),
+		}
+	}), nil
 }

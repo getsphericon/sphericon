@@ -925,6 +925,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindPostalAddressMissing
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
+	case AttentionKindMailboxProviderRejectsSendingDomain:
+		*s = AttentionKindMailboxProviderRejectsSendingDomain
 	default:
 		*s = AttentionKind(v)
 	}
@@ -72148,20 +72150,35 @@ func (s *SiteAttentionItem) encodeFields(e *jx.Encoder) {
 		s.Abuse.Encode(e)
 	}
 	{
+		e.FieldStart("mailboxProvider")
+		s.MailboxProvider.Encode(e)
+	}
+	{
+		e.FieldStart("statusCode")
+		s.StatusCode.Encode(e)
+	}
+	{
+		e.FieldStart("providerAnswer")
+		s.ProviderAnswer.Encode(e)
+	}
+	{
 		e.FieldStart("estimatedCompletionAt")
 		s.EstimatedCompletionAt.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSiteAttentionItem = [8]string{
-	0: "kind",
-	1: "severity",
-	2: "subject",
-	3: "count",
-	4: "since",
-	5: "holdReason",
-	6: "abuse",
-	7: "estimatedCompletionAt",
+var jsonFieldsNameOfSiteAttentionItem = [11]string{
+	0:  "kind",
+	1:  "severity",
+	2:  "subject",
+	3:  "count",
+	4:  "since",
+	5:  "holdReason",
+	6:  "abuse",
+	7:  "mailboxProvider",
+	8:  "statusCode",
+	9:  "providerAnswer",
+	10: "estimatedCompletionAt",
 }
 
 // Decode decodes SiteAttentionItem from json.
@@ -72169,7 +72186,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteAttentionItem to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -72245,8 +72262,38 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"abuse\"")
 			}
-		case "estimatedCompletionAt":
+		case "mailboxProvider":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.MailboxProvider.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"mailboxProvider\"")
+			}
+		case "statusCode":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.StatusCode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"statusCode\"")
+			}
+		case "providerAnswer":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.ProviderAnswer.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"providerAnswer\"")
+			}
+		case "estimatedCompletionAt":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.EstimatedCompletionAt.Decode(d); err != nil {
 					return err
@@ -72264,8 +72311,9 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -106256,14 +106304,19 @@ func (s *SiteSendingDomainRates) encodeFields(e *jx.Encoder) {
 		e.FieldStart("bounceRate")
 		s.BounceRate.Encode(e)
 	}
+	{
+		e.FieldStart("senderRejectionRate")
+		s.SenderRejectionRate.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteSendingDomainRates = [5]string{
+var jsonFieldsNameOfSiteSendingDomainRates = [6]string{
 	0: "sendingDomainId",
 	1: "domain",
 	2: "complaintRate",
 	3: "complaintCoverage",
 	4: "bounceRate",
+	5: "senderRejectionRate",
 }
 
 // Decode decodes SiteSendingDomainRates from json.
@@ -106327,6 +106380,16 @@ func (s *SiteSendingDomainRates) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"bounceRate\"")
 			}
+		case "senderRejectionRate":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.SenderRejectionRate.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderRejectionRate\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -106337,7 +106400,7 @@ func (s *SiteSendingDomainRates) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

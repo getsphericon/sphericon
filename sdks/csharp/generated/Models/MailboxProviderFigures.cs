@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Messages the provider reported bounced, soft or hard, over the messages sent</summary>
+        /// <summary>Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.RateTriple? Bounced

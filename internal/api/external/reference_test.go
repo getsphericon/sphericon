@@ -103,8 +103,8 @@ func TestExternalSendingDomainsList(t *testing.T) {
 func ratesByDomain(t *testing.T, res *externalapi.SendingDomainRatesList) map[string]externalapi.SendingDomainRatesResource {
 	t.Helper()
 	out := map[string]externalapi.SendingDomainRatesResource{}
-	for _, r := range res.Items {
-		out[r.Domain] = r
+	for i := range res.Items {
+		out[res.Items[i].Domain] = res.Items[i]
 	}
 	return out
 }

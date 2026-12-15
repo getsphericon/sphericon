@@ -24,4 +24,5 @@ class AttentionKind extends Enum {
     public const INTEGRATION_NO_INBOUND_ADAPTER = "integrationNoInboundAdapter";
     public const POSTAL_ADDRESS_MISSING = "postalAddressMissing";
     public const NOTIFY_CAP_REACHED = "notifyCapReached";
+    public const MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN = "mailboxProviderRejectsSendingDomain";
 }

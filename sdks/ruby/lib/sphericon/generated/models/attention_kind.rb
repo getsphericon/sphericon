@@ -23,7 +23,8 @@ module Sphericon
         SendingDomainNotBulkReady: "sendingDomainNotBulkReady",
         IntegrationNoInboundAdapter: "integrationNoInboundAdapter",
         PostalAddressMissing: "postalAddressMissing",
-        NotifyCapReached: "notifyCapReached"
+        NotifyCapReached: "notifyCapReached",
+        MailboxProviderRejectsSendingDomain: "mailboxProviderRejectsSendingDomain"
       }.freeze
     end
   end

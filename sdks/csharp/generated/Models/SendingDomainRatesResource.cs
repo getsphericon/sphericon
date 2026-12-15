@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent.
+    /// Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SendingDomainRatesResource : IAdditionalDataHolder, IBackedModel, IParsable
@@ -86,6 +86,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("domain", value); }
         }
 #endif
+        /// <summary>Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving siderefused because of the sender or the message, not the address. They are in no bounce rate. Therate is null only when nothing was sent.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.RateTriple? SenderRejectionRate
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple?>("senderRejectionRate"); }
+            set { BackingStore?.Set("senderRejectionRate", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.RateTriple SenderRejectionRate
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple>("senderRejectionRate"); }
+            set { BackingStore?.Set("senderRejectionRate", value); }
+        }
+#endif
         /// <summary>Sending domain id</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -138,6 +154,7 @@ namespace Sphericon.Generated.Models
                 { "complaintCoverage", n => { ComplaintCoverage = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
                 { "complaintRate", n => { ComplaintRate = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
                 { "domain", n => { Domain = n.GetStringValue(); } },
+                { "senderRejectionRate", n => { SenderRejectionRate = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple>(global::Sphericon.Generated.Models.RateTriple.CreateFromDiscriminatorValue); } },
                 { "sendingDomainId", n => { SendingDomainId = n.GetStringValue(); } },
                 { "windowDays", n => { WindowDays = n.GetIntValue(); } },
             };
@@ -153,6 +170,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("complaintCoverage", ComplaintCoverage);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("complaintRate", ComplaintRate);
             writer.WriteStringValue("domain", Domain);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple>("senderRejectionRate", SenderRejectionRate);
             writer.WriteStringValue("sendingDomainId", SendingDomainId);
             writer.WriteIntValue("windowDays", WindowDays);
             writer.WriteAdditionalData(AdditionalData);

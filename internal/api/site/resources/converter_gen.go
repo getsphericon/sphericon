@@ -265,6 +265,7 @@ func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.Do
 	siteapiSiteSendingDomainRates.ComplaintRate = c.AnalyticsRateToResource(source.Complaint)
 	siteapiSiteSendingDomainRates.ComplaintCoverage = c.AnalyticsRateToResource(source.ComplaintCoverage)
 	siteapiSiteSendingDomainRates.BounceRate = c.AnalyticsRateToResource(source.Bounce)
+	siteapiSiteSendingDomainRates.SenderRejectionRate = c.AnalyticsRateToResource(source.SenderRejection)
 	return siteapiSiteSendingDomainRates
 }
 func (c *ConverterImpl) AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) site.SiteAnalyticsEmailPeriod {
@@ -513,6 +514,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
+		siteapiAttentionKind = site.AttentionKindMailboxProviderRejectsSendingDomain
 	case needsattentionreport.KindNotifyCapReached:
 		siteapiAttentionKind = site.AttentionKindNotifyCapReached
 	case needsattentionreport.KindPostalAddressMissing:
@@ -6704,6 +6707,9 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
 	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
 	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
+	siteapiSiteAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
+	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)
+	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
 	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
 	return siteapiSiteAttentionItem
 }

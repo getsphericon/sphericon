@@ -48,15 +48,21 @@ func postMailgun(t *testing.T, env *testhelper.TestEnv, event, id, address strin
 // apiCodebasicsRates is codebasics.dev's rates on /api over the last day.
 func apiCodebasicsRates(t *testing.T, env *testhelper.TestEnv) externalapi.SendingDomainRatesResource {
 	t.Helper()
+	return apiRatesOf(t, env, fixtures.SendingDomainCodebasicsDomain)
+}
+
+// apiRatesOf is domain's rates on /api over the last day.
+func apiRatesOf(t *testing.T, env *testhelper.TestEnv, domain string) externalapi.SendingDomainRatesResource {
+	t.Helper()
 	res, err := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).SendingDomainRatesList(t.Context(),
 		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	for _, r := range res.Items {
-		if r.Domain == fixtures.SendingDomainCodebasicsDomain {
-			return r
+	for i := range res.Items {
+		if res.Items[i].Domain == domain {
+			return res.Items[i]
 		}
 	}
-	require.Failf(t, "domain not listed", "%s", fixtures.SendingDomainCodebasicsDomain)
+	require.Failf(t, "domain not listed", "%s", domain)
 	return externalapi.SendingDomainRatesResource{}
 }
 
@@ -64,15 +70,21 @@ func apiCodebasicsRates(t *testing.T, env *testhelper.TestEnv) externalapi.Sendi
 // over the last 7 days.
 func siteCodebasicsRates(t *testing.T, env *testhelper.TestEnv) siteapi.SiteSendingDomainRates {
 	t.Helper()
+	return siteRatesOf(t, env, fixtures.SendingDomainCodebasicsDomain)
+}
+
+// siteRatesOf is domain's rates on the /site email report's Deliverability page.
+func siteRatesOf(t *testing.T, env *testhelper.TestEnv, domain string) siteapi.SiteSendingDomainRates {
+	t.Helper()
 	report, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
 		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	for _, d := range report.Domains {
-		if d.Domain == fixtures.SendingDomainCodebasicsDomain {
-			return d
+	for i := range report.Domains {
+		if report.Domains[i].Domain == domain {
+			return report.Domains[i]
 		}
 	}
-	require.Failf(t, "domain not listed", "%s", fixtures.SendingDomainCodebasicsDomain)
+	require.Failf(t, "domain not listed", "%s", domain)
 	return siteapi.SiteSendingDomainRates{}
 }
 
