@@ -86,7 +86,7 @@ func TestAnEnrollStepNamingADateTriggeredAutomationIsRefusedOnSaveAndPublish(t *
 	_, saveErr := m.Update(ctx, s, source, automations.UpdateInput{Steps: enrollingIn(dated)})
 
 	require.ErrorIs(t, saveErr, automations.ErrInvalidStep)
-	assert.ErrorContains(t, saveErr, "Enroll TargetDated")
+	require.ErrorContains(t, saveErr, "Enroll TargetDated")
 
 	// The draft of the target holds a date Trigger; its live version is still an Event Trigger.
 	_, err := m.Update(ctx, s, target, automations.UpdateInput{Trigger: automations.DateTrigger{Date: birthday(0, "10:00")}})
@@ -106,7 +106,7 @@ func TestAnEnrollStepNamingADateTriggeredAutomationIsRefusedOnSaveAndPublish(t *
 	_, publishErr := m.Publish(ctx, s, source, drafted.Revision)
 
 	require.ErrorIs(t, publishErr, automations.ErrInvalidStep)
-	assert.ErrorContains(t, publishErr, "Enroll Target")
+	require.ErrorContains(t, publishErr, "Enroll Target")
 }
 
 // Publishing a date Trigger on an Automation an active Automation's live version enrolls into is
@@ -126,7 +126,7 @@ func TestAnAutomationAnActiveAutomationEnrollsInIsRefusedItsDateTrigger(t *testi
 
 	require.ErrorIs(t, refused, automations.ErrDateTriggerEnrolledInto)
 	for _, name := range []string{"Enroll Source", "Enroll SourceSecond", "Enroll SourceThird"} {
-		assert.ErrorContains(t, refused, name)
+		require.ErrorContains(t, refused, name)
 	}
 	for _, holder := range holders {
 		// test writes: an inactive Automation holds nothing

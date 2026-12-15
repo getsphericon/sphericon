@@ -1607,20 +1607,20 @@ func (v versioned) checkEnrollTargetsKept(ctx context.Context, ts *ent.Scoped, s
 // Archive refusal reads them, under the Workspace lock, so a Rule's or an Enroll step's Publish,
 // which refuses a date-triggered Automation under the same lock, cannot slip past it.
 func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) error {
-	rules, err := m.rules.ActiveEnrollingInto(ctx, l, automationID)
+	enrollingRules, err := m.rules.ActiveEnrollingInto(ctx, l, automationID)
 	if err != nil {
 		return err
 	}
-	automations, err := m.automationsEnrollingInto(ctx, l, automationID)
+	enrollingAutomations, err := m.automationsEnrollingInto(ctx, l, automationID)
 	if err != nil {
 		return err
 	}
 	var named []string
-	if len(rules) > 0 {
-		named = append(named, "the active rules "+strings.Join(lo.Map(rules, func(r *ent.Rule, _ int) string { return fmt.Sprintf("%q", r.Name) }), ", "))
+	if len(enrollingRules) > 0 {
+		named = append(named, "the active rules "+strings.Join(lo.Map(enrollingRules, func(r *ent.Rule, _ int) string { return fmt.Sprintf("%q", r.Name) }), ", "))
 	}
-	if len(automations) > 0 {
-		named = append(named, "the active automations "+strings.Join(lo.Map(automations, func(a *ent.Automation, _ int) string { return fmt.Sprintf("%q", a.Name) }), ", "))
+	if len(enrollingAutomations) > 0 {
+		named = append(named, "the active automations "+strings.Join(lo.Map(enrollingAutomations, func(a *ent.Automation, _ int) string { return fmt.Sprintf("%q", a.Name) }), ", "))
 	}
 	if len(named) == 0 {
 		return nil
