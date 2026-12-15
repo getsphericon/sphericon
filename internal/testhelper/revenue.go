@@ -85,7 +85,19 @@ func (env *TestEnv) ShopEmailOrder(t *testing.T, workspaceID int64, email, actio
 // ShopEmailEvent is ShopEvent for the person at the email address.
 func (env *TestEnv) ShopEmailEvent(t *testing.T, workspaceID int64, email, action string) {
 	t.Helper()
-	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}, nil)
+	env.ShopEmailEvents(t, workspaceID, []string{email}, action)
+}
+
+// ShopEmailEvents is ShopEmailEvent for each person at the email addresses, sent to /api as one
+// request and worked together, so the Automations they start run once over all of them.
+func (env *TestEnv) ShopEmailEvents(t *testing.T, workspaceID int64, emails []string, action string) {
+	t.Helper()
+	events := make([]externalapi.EventInput, len(emails))
+	for i, email := range emails {
+		events[i] = externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}
+	}
+	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite))
+	require.NoError(t, RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: events}))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	env.RunQueuedSteps(t, env.unfencedSteps())
 }
