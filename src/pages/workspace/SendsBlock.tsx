@@ -4,6 +4,7 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { BroadcastHoldBadge } from '../../components/BroadcastHoldBadge.tsx'
 import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
@@ -70,16 +71,17 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
     )
   }
 
-  // recipients is how many a Broadcast is for; while it sends, how far it is; before it starts,
-  // nothing, as the audience is counted at the send.
+  // recipients is how many a Broadcast is for; while it sends, how far it is; before its audience
+  // is counted, nothing. The audience is counted when the send is planned, which comes after the
+  // move to sending and waits out a hold, so a sending Broadcast has no recipients until then.
   const recipients = (b: SiteBroadcastSummary) => {
-    if (b.sendState === 'sending') {
+    if (b.sendState === 'sending' && b.stats.recipientsTotal > 0) {
       return t(($) => $.overview.sends.progress, {
         sent: b.stats.sentCount,
         total: b.stats.recipientsTotal,
       })
     }
-    return b.sendState === 'scheduled' ? '-' : formatNumber(b.stats.recipientsTotal)
+    return b.sendState === 'sent' ? formatNumber(b.stats.recipientsTotal) : '-'
   }
 
   return (
@@ -106,8 +108,12 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
             {
               accessorKey: 'sendState',
               header: t(($) => $.overview.sends.status),
+              // A held Broadcast is marked as the list marks it: "Sending" alone would read as busy.
               cell: ({ row: { original: b } }) => (
-                <BroadcastSendStateBadge sendState={b.sendState} size="sm" />
+                <Group gap="xs" wrap="nowrap">
+                  <BroadcastSendStateBadge sendState={b.sendState} size="sm" />
+                  {b.holdReason && <BroadcastHoldBadge size="sm" />}
+                </Group>
               ),
             },
             {

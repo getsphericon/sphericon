@@ -289,6 +289,43 @@ test('one table lists what is going out soonest first, then what went out last w
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
 
+test('a Broadcast sending to an audience not counted yet shows no count, and a held one says so', async () => {
+  const noRecipients = { ...SUMMARY_FIGURES, recipientsTotal: 0, sentCount: 0 }
+  const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
+    ['sentLatest', []],
+    [
+      'scheduledSoonest',
+      [
+        broadcast({ id: testId(3), name: 'Flash sale', sendState: 'sending', stats: noRecipients }),
+        broadcast({
+          id: testId(4),
+          name: 'Held sale',
+          sendState: 'sending',
+          holdReason: 'no_integration',
+          stats: noRecipients,
+        }),
+      ],
+    ],
+  ])
+  worker.use(
+    handleSiteBroadcastsList(({ request }) => {
+      const order = new URL(request.url).searchParams.get('order')
+      return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: 2 })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const rows = screen.getByRole('row')
+  await expect
+    .poll(() => rows.elements().map((tr) => tr.querySelector('td')?.textContent.trim() ?? null))
+    .toEqual([null, 'Flash sale', 'Held sale'])
+  const cells = (index: number) =>
+    [...(rows.elements()[index]?.querySelectorAll('td') ?? [])].map((td) => td.textContent.trim())
+  expect(cells(1)).toEqual(['Flash sale', 'Email', 'Sending', '-', '-', '-'])
+  expect(cells(2)).toEqual(['Held sale', 'Email', 'SendingOn hold', '-', '-', '-'])
+})
+
 test('a Broadcast going or gone out links to the report of its Channel, whichever it is', async () => {
   const channels = Object.values(BroadcastChannel)
   // One sent and one sending Broadcast of each Channel, named after it.

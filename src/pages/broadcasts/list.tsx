@@ -5,6 +5,7 @@ import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@t
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { BroadcastHoldBadge } from '../../components/BroadcastHoldBadge.tsx'
 import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
@@ -22,7 +23,6 @@ import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/b
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
-import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
