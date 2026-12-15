@@ -11069,8 +11069,8 @@ func (s BirthdayTestInputSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 			{
-				e.FieldStart("at")
-				s.At.Encode(e)
+				e.FieldStart("day")
+				json.EncodeDate(e, s.Day)
 			}
 		}
 	case WithinLastTestInputBirthdayTestInputSum:
@@ -11175,8 +11175,8 @@ func (s BirthdayTestSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 			{
-				e.FieldStart("at")
-				s.At.Encode(e)
+				e.FieldStart("day")
+				json.EncodeDate(e, s.Day)
 			}
 		}
 	case WithinLastTestBirthdayTestSum:
@@ -28239,8 +28239,8 @@ func (s CustomFieldTestInputSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 			{
-				e.FieldStart("at")
-				s.At.Encode(e)
+				e.FieldStart("day")
+				json.EncodeDate(e, s.Day)
 			}
 		}
 	case WithinLastTestInputCustomFieldTestInputSum:
@@ -28404,8 +28404,8 @@ func (s CustomFieldTestSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 			{
-				e.FieldStart("at")
-				s.At.Encode(e)
+				e.FieldStart("day")
+				json.EncodeDate(e, s.Day)
 			}
 		}
 	case WithinLastTestCustomFieldTestSum:
@@ -42624,15 +42624,15 @@ func (s *MomentTest) encodeFields(e *jx.Encoder) {
 		s.Operator.Encode(e)
 	}
 	{
-		e.FieldStart("at")
-		s.At.Encode(e)
+		e.FieldStart("day")
+		json.EncodeDate(e, s.Day)
 	}
 }
 
 var jsonFieldsNameOfMomentTest = [3]string{
 	0: "kind",
 	1: "operator",
-	2: "at",
+	2: "day",
 }
 
 // Decode decodes MomentTest from json.
@@ -42664,15 +42664,17 @@ func (s *MomentTest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"operator\"")
 			}
-		case "at":
+		case "day":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.At.Decode(d); err != nil {
+				v, err := json.DecodeDate(d)
+				s.Day = v
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"at\"")
+				return errors.Wrap(err, "decode field \"day\"")
 			}
 		default:
 			return d.Skip()
@@ -42748,15 +42750,15 @@ func (s *MomentTestInput) encodeFields(e *jx.Encoder) {
 		s.Operator.Encode(e)
 	}
 	{
-		e.FieldStart("at")
-		s.At.Encode(e)
+		e.FieldStart("day")
+		json.EncodeDate(e, s.Day)
 	}
 }
 
 var jsonFieldsNameOfMomentTestInput = [3]string{
 	0: "kind",
 	1: "operator",
-	2: "at",
+	2: "day",
 }
 
 // Decode decodes MomentTestInput from json.
@@ -42788,15 +42790,17 @@ func (s *MomentTestInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"operator\"")
 			}
-		case "at":
+		case "day":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.At.Decode(d); err != nil {
+				v, err := json.DecodeDate(d)
+				s.Day = v
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"at\"")
+				return errors.Wrap(err, "decode field \"day\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -50748,8 +50752,8 @@ func (s OrderLastWhenInputSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 			{
-				e.FieldStart("at")
-				s.At.Encode(e)
+				e.FieldStart("day")
+				json.EncodeDate(e, s.Day)
 			}
 		}
 	case WithinLastTestInputOrderLastWhenInputSum:
@@ -50854,8 +50858,8 @@ func (s OrderLastWhenSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 			{
-				e.FieldStart("at")
-				s.At.Encode(e)
+				e.FieldStart("day")
+				json.EncodeDate(e, s.Day)
 			}
 		}
 	case WithinLastTestOrderLastWhenSum:

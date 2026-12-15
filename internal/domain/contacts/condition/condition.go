@@ -39,6 +39,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"entgo.io/ent/dialect/sql"
@@ -304,12 +305,12 @@ func (c *compiler) attribute(l attributeLeaf) (predicate.Contact, error) {
 	}
 }
 
-// birthday places the Contact's date of birth: before or after a moment, or within the last days
-// up to now, the tests decode reads for it.
+// birthday places the Contact's date of birth: before or after a day, a date compared with a date in
+// no time zone, or within the last days up to now, the tests decode reads for it.
 func (c *compiler) birthday(l birthdayLeaf) (predicate.Contact, error) {
 	switch t := l.test.(type) {
 	case momentTest:
-		return t.side.birthday(t.at.UTC()), nil
+		return t.side.birthday(t.bound.Midnight()), nil
 	case withinLastTest:
 		since := c.since(t.days)
 		return contact.And(contact.BirthdayGTE(since.UTC()), contact.BirthdayLTE(c.now.UTC())), nil
@@ -364,7 +365,7 @@ func propertiesDocument(props map[string]any) (json.RawMessage, error) {
 }
 
 // location is the Workspace time zone, in which a datetime Custom field's value without an offset
-// is read (ADR 0087); it is loaded the first time a moment test needs it.
+// (ADR 0087) and a moment test's day (ADR 0206) are read; it is loaded the first time a test needs it.
 func (c *compiler) location(ctx context.Context) (*time.Location, error) {
 	ws, err := c.workspace(ctx)
 	if err != nil {
@@ -693,14 +694,26 @@ func (l customFieldLeaf) fits(t customfield.Type) error {
 	return nil
 }
 
-// customMoment places a datetime Custom field's moment: which side of a bound it is on.
-func (c *compiler) customMoment(ctx context.Context, key string, t momentTest) (predicate.Contact, error) {
+// startOf is the moment the date begins in the Workspace time zone: where a daylight-saving change
+// skips its midnight, the first moment after the gap.
+func (c *compiler) startOf(ctx context.Context, d localcalendar.Date) (time.Time, error) {
 	loc, err := c.location(ctx)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return d.At(0, loc), nil
+}
+
+// customMoment places a datetime Custom field's moment: which side of a day it is on. A value with an
+// offset is compared with the moment the bound's date begins, and one without, read on the
+// Workspace's clock, with that date's 00:00, which a bare date of it equals.
+func (c *compiler) customMoment(ctx context.Context, key string, t momentTest) (predicate.Contact, error) {
+	at, err := c.startOf(ctx, t.bound)
 	if err != nil {
 		return nil, err
 	}
 	return jsonPath(key, asMoment, readAsMoment(t.side.filter), map[string]any{
-		"at": t.at.UTC().Format(momentLayout), "atLocal": t.at.In(loc).Format(localLayout),
+		"at": at.UTC().Format(momentLayout), "atLocal": t.bound.Midnight().Format(localLayout),
 	})
 }
 

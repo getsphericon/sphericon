@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // place is what the tree of one place admits (ADR 0181): the kinds of entry, the contract's union
@@ -131,11 +132,12 @@ type numberTest struct {
 	value   float64
 }
 
-// momentTest places a moment on the side op of at.
+// momentTest places a moment before or after a calendar day, which is whole on both sides: bound is
+// the date whose start splits time, the day itself for before and the next one for after.
 type momentTest struct {
-	op   conditiontree.MomentOperator
-	side side
-	at   time.Time
+	op    conditiontree.MomentOperator
+	side  side
+	bound localcalendar.Date
 }
 
 // withinLastTest asks for a moment in the window that reaches days back from now.
@@ -253,7 +255,7 @@ type storedTest struct {
 	Kind     conditiontree.TestKind `json:"kind"`
 	Operator string                 `json:"operator"`
 	Value    json.RawMessage        `json:"value"`
-	At       *time.Time             `json:"at"`
+	Day      *string                `json:"day"`
 	Days     *int                   `json:"days"`
 }
 
@@ -452,10 +454,15 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		if err != nil {
 			return nil, err
 		}
-		if t.At == nil {
-			return nil, errors.New("moment test at is required")
+		if t.Day == nil {
+			return nil, errors.New("moment test day is required")
 		}
-		return momentTest{op: op, side: s, at: *t.At}, nil
+		day, err := time.Parse(time.DateOnly, *t.Day)
+		if err != nil {
+			return nil, fmt.Errorf("moment test day %q is no calendar date", *t.Day)
+		}
+		bound := localcalendar.DateOf(day).AddDays(s.daysToBound)
+		return momentTest{op: op, side: s, bound: bound}, nil
 	case conditiontree.TestWithinLast:
 		if t.Days == nil {
 			return nil, errors.New("withinLast test days is required")

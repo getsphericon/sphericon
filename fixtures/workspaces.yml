@@ -4955,3 +4955,19 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Beirut: a zone whose clocks skip the midnight that begins 29 March 2026, so that day starts at 01:00, 22:00 UTC of the
+# 28th: the days a Condition's moment tests are bounded by (compare_test.go in condition).
+- id: 1160000 # fixture: DomBeirut
+  revision: 1
+  name: DomBeirut
+  collect_key: omck_test_dombeirut_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: Asia/Beirut
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

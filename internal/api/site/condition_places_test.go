@@ -20,7 +20,7 @@ const (
 	segmentConditionOfEveryLeaf = `{"kind":"group","combinator":"and","entries":[
 		{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@acme.test"}},
 		{"kind":"attribute","attribute":"phone","test":{"kind":"presence","operator":"set"}},
-		{"kind":"birthday","test":{"kind":"moment","operator":"before","at":"2000-01-02T03:04:05Z"}},
+		{"kind":"birthday","test":{"kind":"moment","operator":"before","day":"2000-01-02"}},
 		{"kind":"tag","name":"vip","operator":"has"},
 		{"kind":"group","combinator":"or","not":true,"entries":[
 			{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]},
@@ -33,7 +33,7 @@ const (
 		]},
 		{"kind":"event","action":"order.placed","operator":"atLeast","times":2,"withinDays":7},
 		{"kind":"order","test":{"measure":"count","operator":"atMost","times":0,"withinDays":90}},
-		{"kind":"order","test":{"measure":"last","when":{"kind":"moment","operator":"before","at":"2000-01-02T03:04:05Z"}}},
+		{"kind":"order","test":{"measure":"last","when":{"kind":"moment","operator":"before","day":"2000-01-02"}}},
 		{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":30}}}
 	]}`
 	ruleConditionOfEveryLeaf = `{"kind":"group","combinator":"or","entries":[
@@ -127,6 +127,11 @@ func TestSiteConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T) {
 			"a text operator on a number test",
 			`{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"contains","value":1}}`,
 			"/condition/entries/1/entries/1/test/operator",
+		},
+		{
+			"an instant where a moment test takes a day",
+			`{"kind":"birthday","test":{"kind":"moment","operator":"before","day":"2000-01-02T03:04:05Z"}}`,
+			"/condition/entries/1/entries/1/test/day",
 		},
 		{
 			"an unknown attribute",

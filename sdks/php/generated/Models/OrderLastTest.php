@@ -96,7 +96,7 @@ class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the when property value. Before or after a moment, or within the last days, of the placement of the last Order
+     * Gets the when property value. Before or after a day, or within the last days, of the placement of the last Order
      * @return OrderLastWhen|null
     */
     public function getWhen(): ?OrderLastWhen {
@@ -151,7 +151,7 @@ class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the when property value. Before or after a moment, or within the last days, of the placement of the last Order
+     * Sets the when property value. Before or after a day, or within the last days, of the placement of the last Order
      * @param OrderLastWhen|null $value Value to set for the when property.
     */
     public function setWhen(?OrderLastWhen $value): void {

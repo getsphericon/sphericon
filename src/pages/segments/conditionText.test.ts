@@ -14,7 +14,6 @@ const WORDS: ConditionWords = {
   formatDay: (day) => day,
   formatNumber: String,
   formatMoney: (minorUnits, currency) => `${currency} ${minorUnits / 100}`,
-  timeZone: 'UTC',
 }
 
 const CASES: [string, SegmentCondition, string][] = [
@@ -29,7 +28,7 @@ const CASES: [string, SegmentCondition, string][] = [
         kind: 'order',
         test: {
           measure: 'last',
-          when: { kind: 'moment', operator: 'before', at: '2026-03-01T00:00:00Z' },
+          when: { kind: 'moment', operator: 'before', day: '2026-03-01' },
         },
       },
       { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 } } },

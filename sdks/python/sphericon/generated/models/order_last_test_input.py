@@ -22,7 +22,7 @@ class OrderLastTestInput(BackedModel, Parsable):
     line: Optional[LineFilterInput] = None
     # The measure property
     measure: Optional[OrderLastTestInput_measure] = None
-    # Before or after a moment, or within the last days, of the placement of the last Order
+    # Before or after a day, or within the last days, of the placement of the last Order
     when: Optional[OrderLastWhenInput] = None
     
     @staticmethod

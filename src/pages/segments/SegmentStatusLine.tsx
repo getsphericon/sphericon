@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
-import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { conditionText } from './conditionText.ts'
 
 // A Segment's status line, on its page and its edit page (docs/standards/ui.md, "Page header"):
@@ -19,9 +19,8 @@ export function SegmentStatusLine({
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
   const { formatDay, formatNumber, formatMoney } = useFormat()
-  const timeZone = useTimeZone()
   const text = conditionText(
-    { t, labelOf, formatDay, formatNumber, formatMoney, timeZone },
+    { t, labelOf, formatDay, formatNumber, formatMoney },
     segment.condition,
   )
   return (

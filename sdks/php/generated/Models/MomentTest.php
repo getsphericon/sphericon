@@ -2,7 +2,6 @@
 
 namespace Sphericon\Generated\Models;
 
-use DateTime;
 use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
@@ -10,9 +9,10 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\Date;
 
 /**
- * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: amissing value, a date without a time, a date-time without an offset or a value that is not adate-time fails it.
+ * A test of a moment: before or after a calendar day. The day begins and ends in the workspace'stime zone, where a date without a time, or a date-time without a UTC offset, is read too; abirthday is a date, compared with the day as one. A missing value, or one that is neither a datenor a date-time, fails it.
 */
 class MomentTest implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -52,23 +52,23 @@ class MomentTest implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the at property value. The moment compared with
-     * @return DateTime|null
-    */
-    public function getAt(): ?DateTime {
-        $val = $this->getBackingStore()->get('at');
-        if (is_null($val) || $val instanceof DateTime) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'at'");
-    }
-
-    /**
      * Gets the BackingStore property value. Stores model information.
      * @return BackingStore
     */
     public function getBackingStore(): BackingStore {
         return $this->backingStore;
+    }
+
+    /**
+     * Gets the day property value. The calendar day compared with
+     * @return Date|null
+    */
+    public function getDay(): ?Date {
+        $val = $this->getBackingStore()->get('day');
+        if (is_null($val) || $val instanceof Date) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'day'");
     }
 
     /**
@@ -78,7 +78,7 @@ class MomentTest implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'at' => fn(ParseNode $n) => $o->setAt($n->getDateTimeValue()),
+            'day' => fn(ParseNode $n) => $o->setDay($n->getDateValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(MomentTest_kind::class)),
             'operator' => fn(ParseNode $n) => $o->setOperator($n->getEnumValue(MomentOperator::class)),
         ];
@@ -97,7 +97,7 @@ class MomentTest implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the operator property value. Which side of `at` the moment is on
+     * Gets the operator property value. Which side of `day` the moment is on
      * @return MomentOperator|null
     */
     public function getOperator(): ?MomentOperator {
@@ -113,7 +113,7 @@ class MomentTest implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeDateTimeValue('at', $this->getAt());
+        $writer->writeDateValue('day', $this->getDay());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeEnumValue('operator', $this->getOperator());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -128,19 +128,19 @@ class MomentTest implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the at property value. The moment compared with
-     * @param DateTime|null $value Value to set for the at property.
-    */
-    public function setAt(?DateTime $value): void {
-        $this->getBackingStore()->set('at', $value);
-    }
-
-    /**
      * Sets the BackingStore property value. Stores model information.
      * @param BackingStore $value Value to set for the BackingStore property.
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the day property value. The calendar day compared with
+     * @param Date|null $value Value to set for the day property.
+    */
+    public function setDay(?Date $value): void {
+        $this->getBackingStore()->set('day', $value);
     }
 
     /**
@@ -152,7 +152,7 @@ class MomentTest implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the operator property value. Which side of `at` the moment is on
+     * Sets the operator property value. Which side of `day` the moment is on
      * @param MomentOperator|null $value Value to set for the operator property.
     */
     public function setOperator(?MomentOperator $value): void {

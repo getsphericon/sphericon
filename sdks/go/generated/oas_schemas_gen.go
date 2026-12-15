@@ -31188,8 +31188,8 @@ func (s *MessageStyleInput) SetButtonRadius(val int32) {
 
 type MinuteOfDay int32
 
-// Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two
-// split time at `at`.
+// Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is on neither:
+// before is earlier than the start of the day, after is from the start of the next day.
 // Ref: #/components/schemas/MomentOperator
 type MomentOperator string
 
@@ -31356,16 +31356,17 @@ func (s *MomentScheduleKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a missing
-// value, a date without a time, a date-time without an offset or a value that is not a date-time fails
-// it.
+// A test of a moment: before or after a calendar day. The day begins and ends in the workspace's time
+// zone, where a date without a time, or a date-time without a UTC offset, is read too; a birthday is a
+// date, compared with the day as one. A missing value, or one that is neither a date nor a date-time,
+// fails it.
 // Ref: #/components/schemas/MomentTest
 type MomentTest struct {
 	Kind MomentTestKind `json:"kind"`
-	// Which side of `at` the moment is on.
+	// Which side of `day` the moment is on.
 	Operator MomentOperator `json:"operator"`
-	// The moment compared with.
-	At Timestamp `json:"at"`
+	// The calendar day compared with.
+	Day time.Time `json:"day"`
 }
 
 // GetKind returns the value of Kind.
@@ -31378,9 +31379,9 @@ func (s *MomentTest) GetOperator() MomentOperator {
 	return s.Operator
 }
 
-// GetAt returns the value of At.
-func (s *MomentTest) GetAt() Timestamp {
-	return s.At
+// GetDay returns the value of Day.
+func (s *MomentTest) GetDay() time.Time {
+	return s.Day
 }
 
 // SetKind sets the value of Kind.
@@ -31393,21 +31394,22 @@ func (s *MomentTest) SetOperator(val MomentOperator) {
 	s.Operator = val
 }
 
-// SetAt sets the value of At.
-func (s *MomentTest) SetAt(val Timestamp) {
-	s.At = val
+// SetDay sets the value of Day.
+func (s *MomentTest) SetDay(val time.Time) {
+	s.Day = val
 }
 
-// A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a missing
-// value, a date without a time, a date-time without an offset or a value that is not a date-time fails
-// it.
+// A test of a moment: before or after a calendar day. The day begins and ends in the workspace's time
+// zone, where a date without a time, or a date-time without a UTC offset, is read too; a birthday is a
+// date, compared with the day as one. A missing value, or one that is neither a date nor a date-time,
+// fails it.
 // Ref: #/components/schemas/MomentTestInput
 type MomentTestInput struct {
 	Kind MomentTestInputKind `json:"kind"`
-	// Which side of `at` the moment is on.
+	// Which side of `day` the moment is on.
 	Operator MomentOperator `json:"operator"`
-	// The moment compared with.
-	At Timestamp `json:"at"`
+	// The calendar day compared with.
+	Day time.Time `json:"day"`
 }
 
 // GetKind returns the value of Kind.
@@ -31420,9 +31422,9 @@ func (s *MomentTestInput) GetOperator() MomentOperator {
 	return s.Operator
 }
 
-// GetAt returns the value of At.
-func (s *MomentTestInput) GetAt() Timestamp {
-	return s.At
+// GetDay returns the value of Day.
+func (s *MomentTestInput) GetDay() time.Time {
+	return s.Day
 }
 
 // SetKind sets the value of Kind.
@@ -31435,9 +31437,9 @@ func (s *MomentTestInput) SetOperator(val MomentOperator) {
 	s.Operator = val
 }
 
-// SetAt sets the value of At.
-func (s *MomentTestInput) SetAt(val Timestamp) {
-	s.At = val
+// SetDay sets the value of Day.
+func (s *MomentTestInput) SetDay(val time.Time) {
+	s.Day = val
 }
 
 type MomentTestInputKind string
@@ -41409,7 +41411,7 @@ func (s *OrderCountTestMeasure) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/OrderLastTest
 type OrderLastTest struct {
 	Measure OrderLastTestMeasure `json:"measure"`
-	// Before or after a moment, or within the last days, of the placement of the last Order.
+	// Before or after a day, or within the last days, of the placement of the last Order.
 	When OrderLastWhen `json:"when"`
 	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
 	// 0162, ADR 0180). An Order without lines matches none; the last Order is the last of those that pass.
@@ -41451,7 +41453,7 @@ func (s *OrderLastTest) SetLine(val OptLineFilter) {
 // Ref: #/components/schemas/OrderLastTestInput
 type OrderLastTestInput struct {
 	Measure OrderLastTestInputMeasure `json:"measure"`
-	// Before or after a moment, or within the last days, of the placement of the last Order.
+	// Before or after a day, or within the last days, of the placement of the last Order.
 	When OrderLastWhenInput `json:"when"`
 	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
 	// 0162, ADR 0180). An Order without lines matches none; the last Order is the last of those that pass.
@@ -41556,8 +41558,8 @@ func (s *OrderLastTestMeasure) UnmarshalText(data []byte) error {
 	}
 }
 
-// When the last Order was placed, as a moment test or a window: before or after a moment, or within
-// the last days, by `kind`.
+// When the last Order was placed, as a moment test or a window: before or after a day, or within the
+// last days, by `kind`.
 // Ref: #/components/schemas/OrderLastWhen
 type OrderLastWhen struct {
 	OneOf OrderLastWhenSum

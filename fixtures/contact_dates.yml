@@ -750,3 +750,31 @@
   written_at: '2026-01-01 00:00:00'
   send_locked: false
   workspace_id: 60
+# Beirut: the Contacts' seen_at.
+- id: 1160000
+  contact_id: 1160000
+  kind: customField
+  key: 'seen_at'
+  date: '2026-03-28'
+  month_day: 328
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 1160000
+- id: 1160001
+  contact_id: 1160001
+  kind: customField
+  key: 'seen_at'
+  date: '2026-03-28'
+  month_day: 328
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 1160000
+- id: 1160002
+  contact_id: 1160002
+  kind: customField
+  key: 'seen_at'
+  date: '2026-03-29'
+  month_day: 329
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 1160000

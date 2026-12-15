@@ -3,13 +3,14 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions.Store;
+using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
 using System.IO;
 using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: amissing value, a date without a time, a date-time without an offset or a value that is not adate-time fails it.
+    /// A test of a moment: before or after a calendar day. The day begins and ends in the workspace&apos;stime zone, where a date without a time, or a date-time without a UTC offset, is read too; abirthday is a date, compared with the day as one. A missing value, or one that is neither a datenor a date-time, fails it.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class MomentTest : IAdditionalDataHolder, IBackedModel, IParsable
@@ -20,21 +21,21 @@ namespace Sphericon.Generated.Models
             get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
             set { BackingStore.Set("AdditionalData", value); }
         }
-        /// <summary>The moment compared with</summary>
-        public DateTimeOffset? At
-        {
-            get { return BackingStore?.Get<DateTimeOffset?>("at"); }
-            set { BackingStore?.Set("at", value); }
-        }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The calendar day compared with</summary>
+        public Date? Day
+        {
+            get { return BackingStore?.Get<Date?>("day"); }
+            set { BackingStore?.Set("day", value); }
+        }
         /// <summary>The kind property</summary>
         public global::Sphericon.Generated.Models.MomentTest_kind? Kind
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.MomentTest_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>Which side of `at` the moment is on</summary>
+        /// <summary>Which side of `day` the moment is on</summary>
         public global::Sphericon.Generated.Models.MomentOperator? Operator
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.MomentOperator?>("operator"); }
@@ -66,7 +67,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "at", n => { At = n.GetDateTimeOffsetValue(); } },
+                { "day", n => { Day = n.GetDateValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.MomentTest_kind>(); } },
                 { "operator", n => { Operator = n.GetEnumValue<global::Sphericon.Generated.Models.MomentOperator>(); } },
             };
@@ -78,7 +79,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteDateTimeOffsetValue("at", At);
+            writer.WriteDateValue("day", Day);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.MomentTest_kind>("kind", Kind);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.MomentOperator>("operator", Operator);
             writer.WriteAdditionalData(AdditionalData);

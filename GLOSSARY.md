@@ -1553,7 +1553,7 @@ pooled across Channels)
 **Workspace time zone**:
 The IANA time zone a Workspace reads its reports in (UTC until set). It decides where a **Report day**
 begins and ends and which hour an event falls in, and it places a date written without an offset in a
-datetime Custom field. Not a Contact's own time zone, which is about
+datetime Custom field and the day a Condition's test compares a moment with. Not a Contact's own time zone, which is about
 where that person is, nor the **User time zone**, which only moves where a time is shown.
 _Avoid_: Locale, region
 

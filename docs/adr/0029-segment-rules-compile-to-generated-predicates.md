@@ -26,6 +26,10 @@ status: accepted
 > Custom field only the operators of its type, a table the compiler holds once and the API lists as
 > each Custom field's `ruleOperators`.
 
+> **Amended by [[0206-the-site-contract-takes-a-console-forms-values-as-they-are]]:** before and after
+> compare with a calendar `day` read in the Workspace time zone, not a moment `at`; a value without
+> an offset is read there too ([[0087-a-date-without-an-offset-is-read-in-the-workspace-time-zone]]).
+
 A Segment's Condition is compiled into ent's generated predicates (`contact.EmailEQ`,
 `contact.HasTagsWith`, `contact.HasEventsWith`), not into SQL assembled from table and column
 names. The compiler takes the Workspace's scoped client, so a Condition can only name what that

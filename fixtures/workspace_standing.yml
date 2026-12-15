@@ -1487,3 +1487,8 @@
   workspace_id: 920730
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Beirut: the standing row.
+- id: 1160000
+  workspace_id: 1160000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

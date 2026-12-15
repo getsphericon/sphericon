@@ -46,7 +46,6 @@ import {
   zSiteBroadcastsListQuery,
 } from '../../generated/site/zod.gen.ts'
 import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
-import { useTimeZone } from '../../hooks/useFormat.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
 import {
@@ -373,8 +372,6 @@ export function ConditionBuilder({
 }: ConditionBuilderProps) {
   const { t } = useTranslation()
   const eventGroups = useEventActionGroups()
-  // The days of before and after are days in the User time zone (ADR 0068).
-  const timeZone = useTimeZone()
   // The builder's own tree of the last draft it handed out, which holds what a draft cannot: the
   // preset a count was picked as ("at least 1" on the way to 15 is not "performed"), a rule not
   // complete enough to be a leaf yet (a sent-by test before its sender is picked) and the rows' ids.
@@ -383,7 +380,7 @@ export function ConditionBuilder({
   // hands back none, whatever its combinator. Any other value (the form's start, a reset, a newer
   // Condition read) is loaded as it is.
   const [edited, setEdited] = useState<{ draft: ConditionDraft; query: RuleGroupType }>()
-  const loaded = useMemo(() => toQuery(value, timeZone), [value, timeZone])
+  const loaded = useMemo(() => toQuery(value), [value])
   const echoed =
     edited !== undefined &&
     (isEqual(edited.draft, value) || (testsNothing(edited.draft) && testsNothing(value)))
@@ -475,7 +472,7 @@ export function ConditionBuilder({
             translations={translations}
             context={context}
             onQueryChange={(next) => {
-              const read = toDraft(next, timeZone)
+              const read = toDraft(next)
               const draft = isFilterPlace(place) ? subjectless(read) : read
               setEdited({ draft, query: next })
               onChange(draft)

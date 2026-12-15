@@ -29567,7 +29567,7 @@
       "MomentOperator": {
         "type": "string",
         "enum": ["before", "after"],
-        "description": "Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two\nsplit time at `at`"
+        "description": "Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is on\nneither: before is earlier than the start of the day, after is from the start of the next day"
       },
       "MomentSchedule": {
         "type": "object",
@@ -29602,7 +29602,7 @@
       },
       "MomentTest": {
         "type": "object",
-        "required": ["kind", "operator", "at"],
+        "required": ["kind", "operator", "day"],
         "properties": {
           "kind": {
             "type": "string",
@@ -29610,18 +29610,19 @@
           },
           "operator": {
             "$ref": "#/components/schemas/MomentOperator",
-            "description": "Which side of `at` the moment is on"
+            "description": "Which side of `day` the moment is on"
           },
-          "at": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "The moment compared with"
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "The calendar day compared with"
           }
         },
-        "description": "A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a\nmissing value, a date without a time, a date-time without an offset or a value that is not a\ndate-time fails it."
+        "description": "A test of a moment: before or after a calendar day. The day begins and ends in the workspace's\ntime zone, where a date without a time, or a date-time without a UTC offset, is read too; a\nbirthday is a date, compared with the day as one. A missing value, or one that is neither a date\nnor a date-time, fails it."
       },
       "MomentTestInput": {
         "type": "object",
-        "required": ["kind", "operator", "at"],
+        "required": ["kind", "operator", "day"],
         "properties": {
           "kind": {
             "type": "string",
@@ -29629,14 +29630,15 @@
           },
           "operator": {
             "$ref": "#/components/schemas/MomentOperator",
-            "description": "Which side of `at` the moment is on"
+            "description": "Which side of `day` the moment is on"
           },
-          "at": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "The moment compared with"
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "The calendar day compared with"
           }
         },
-        "description": "A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a\nmissing value, a date without a time, a date-time without an offset or a value that is not a\ndate-time fails it.",
+        "description": "A test of a moment: before or after a calendar day. The day begins and ends in the workspace's\ntime zone, where a date without a time, or a date-time without a UTC offset, is read too; a\nbirthday is a date, compared with the day as one. A missing value, or one that is neither a date\nnor a date-time, fails it.",
         "additionalProperties": false
       },
       "MxFailureBehavior": {
@@ -30011,7 +30013,7 @@
           },
           "when": {
             "$ref": "#/components/schemas/OrderLastWhen",
-            "description": "Before or after a moment, or within the last days, of the placement of the last Order"
+            "description": "Before or after a day, or within the last days, of the placement of the last Order"
           },
           "line": {
             "$ref": "#/components/schemas/LineFilter",
@@ -30030,7 +30032,7 @@
           },
           "when": {
             "$ref": "#/components/schemas/OrderLastWhenInput",
-            "description": "Before or after a moment, or within the last days, of the placement of the last Order"
+            "description": "Before or after a day, or within the last days, of the placement of the last Order"
           },
           "line": {
             "$ref": "#/components/schemas/LineFilterInput",
@@ -30057,7 +30059,7 @@
             "withinLast": "#/components/schemas/WithinLastTest"
           }
         },
-        "description": "When the last Order was placed, as a moment test or a window: before or after a moment, or\nwithin the last days, by `kind`"
+        "description": "When the last Order was placed, as a moment test or a window: before or after a day, or\nwithin the last days, by `kind`"
       },
       "OrderLastWhenInput": {
         "type": "object",

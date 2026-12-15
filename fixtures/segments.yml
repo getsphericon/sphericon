@@ -166,7 +166,7 @@
 - id: 7700 # fixture: SegmentDuffEndsSoon
   revision: 1
   name: Ends soon
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"ends_on","test":{"kind":"moment","operator":"after","at":"2026-01-01T00:00:00Z"}}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"ends_on","test":{"kind":"moment","operator":"after","day":"2025-12-31"}}]}'
   workspace_id: 94
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

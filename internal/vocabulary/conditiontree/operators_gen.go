@@ -40,7 +40,7 @@ var NumberOperators = []NumberOperator{
 	NumberLte,
 }
 
-// MomentOperator is which side of its moment a moment test asks for.
+// MomentOperator is which side of its day a moment test asks for.
 type MomentOperator string
 
 // The values of the contract's MomentOperator enum, in its order.

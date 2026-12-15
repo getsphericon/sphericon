@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the twosplit time at `at`</summary>
+    /// <summary>Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is onneither: before is earlier than the start of the day, after is from the start of the next day</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum MomentOperator
     {

@@ -7008,14 +7008,14 @@ export type MessageStyleInput = {
 export type MinuteOfDay = number;
 
 /**
- * Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two
- * split time at `at`
+ * Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is on
+ * neither: before is earlier than the start of the day, after is from the start of the next day
  */
 export const MomentOperator = { BEFORE: 'before', AFTER: 'after' } as const;
 
 /**
- * Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two
- * split time at `at`
+ * Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is on
+ * neither: before is earlier than the start of the day, after is from the start of the next day
  */
 export type MomentOperator = typeof MomentOperator[keyof typeof MomentOperator];
 
@@ -7042,37 +7042,39 @@ export type MomentScheduleInput = {
 };
 
 /**
- * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
- * missing value, a date without a time, a date-time without an offset or a value that is not a
- * date-time fails it.
+ * A test of a moment: before or after a calendar day. The day begins and ends in the workspace's
+ * time zone, where a date without a time, or a date-time without a UTC offset, is read too; a
+ * birthday is a date, compared with the day as one. A missing value, or one that is neither a date
+ * nor a date-time, fails it.
  */
 export type MomentTest = {
   kind: 'moment';
   /**
-   * Which side of `at` the moment is on
+   * Which side of `day` the moment is on
    */
   operator: MomentOperator;
   /**
-   * The moment compared with
+   * The calendar day compared with
    */
-  at: Timestamp;
+  day: string;
 };
 
 /**
- * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
- * missing value, a date without a time, a date-time without an offset or a value that is not a
- * date-time fails it.
+ * A test of a moment: before or after a calendar day. The day begins and ends in the workspace's
+ * time zone, where a date without a time, or a date-time without a UTC offset, is read too; a
+ * birthday is a date, compared with the day as one. A missing value, or one that is neither a date
+ * nor a date-time, fails it.
  */
 export type MomentTestInput = {
   kind: 'moment';
   /**
-   * Which side of `at` the moment is on
+   * Which side of `day` the moment is on
    */
   operator: MomentOperator;
   /**
-   * The moment compared with
+   * The calendar day compared with
    */
-  at: Timestamp;
+  day: string;
 };
 
 /**
@@ -7342,7 +7344,7 @@ export type OrderCountTestInput = {
 export type OrderLastTest = {
   measure: 'last';
   /**
-   * Before or after a moment, or within the last days, of the placement of the last Order
+   * Before or after a day, or within the last days, of the placement of the last Order
    */
   when: OrderLastWhen;
   /**
@@ -7359,7 +7361,7 @@ export type OrderLastTest = {
 export type OrderLastTestInput = {
   measure: 'last';
   /**
-   * Before or after a moment, or within the last days, of the placement of the last Order
+   * Before or after a day, or within the last days, of the placement of the last Order
    */
   when: OrderLastWhenInput;
   /**
@@ -7370,7 +7372,7 @@ export type OrderLastTestInput = {
 };
 
 /**
- * When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * When the last Order was placed, as a moment test or a window: before or after a day, or
  * within the last days, by `kind`
  */
 export type OrderLastWhen = ({

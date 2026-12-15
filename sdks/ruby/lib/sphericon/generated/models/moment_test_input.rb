@@ -6,22 +6,22 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: amissing value, a date without a time, a date-time without an offset or a value that is not adate-time fails it.
+      # A test of a moment: before or after a calendar day. The day begins and ends in the workspace'stime zone, where a date without a time, or a date-time without a UTC offset, is read too; abirthday is a date, compared with the day as one. A missing value, or one that is neither a datenor a date-time, fails it.
       class MomentTestInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
-        # The moment compared with
-        def at
-          @backing_store.get("at")
-        end
-
-        def at=(value)
-          @backing_store.set("at", value)
-        end
-
         # Stores model information.
         attr_accessor :backing_store
+
+        # The calendar day compared with
+        def day
+          @backing_store.get("day")
+        end
+
+        def day=(value)
+          @backing_store.set("day", value)
+        end
 
         # The kind property
         def kind
@@ -32,7 +32,7 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # Which side of `at` the moment is on
+        # Which side of `day` the moment is on
         def operator
           @backing_store.get("operator")
         end
@@ -60,7 +60,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "at" => ->(n) { @backing_store.set("at", n.get_date_time_value) },
+            "day" => ->(n) { @backing_store.set("day", n.get_date_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::MomentTestInputKind)) },
             "operator" => ->(n) { @backing_store.set("operator", n.get_enum_value(Sphericon::Generated::Models::MomentOperator)) }
           }
@@ -72,7 +72,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_date_time_value("at", @backing_store.get("at"))
+          writer.write_date_value("day", @backing_store.get("day"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_enum_value("operator", @backing_store.get("operator"))
         end

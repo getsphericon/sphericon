@@ -2701,6 +2701,18 @@ const (
 	BcZonedReaderPrefix = "bczonedrd001"
 	// BcZonedReaderSecret is from fixtures/api_tokens.
 	BcZonedReaderSecret = "bczoned-reader-secret-000000000000000000"
+	// BeirutBareEmail is from fixtures/contacts.
+	BeirutBareEmail = "bare@beirut.test"
+	// BeirutBareID is from fixtures/contacts.
+	BeirutBareID = 1160002
+	// BeirutEveningEmail is from fixtures/contacts.
+	BeirutEveningEmail = "evening@beirut.test"
+	// BeirutEveningID is from fixtures/contacts.
+	BeirutEveningID = 1160000
+	// BeirutMorningEmail is from fixtures/contacts.
+	BeirutMorningEmail = "morning@beirut.test"
+	// BeirutMorningID is from fixtures/contacts.
+	BeirutMorningID = 1160001
 	// BenchedCollectKey is from fixtures/workspaces.
 	BenchedCollectKey = "omck_test_benched_collect_key"
 	// BenchedID is from fixtures/workspaces.
@@ -7135,6 +7147,12 @@ const (
 	CustomFieldAcmeTrialEndsAtKey = "trial_ends_at"
 	// CustomFieldAcmeTrialEndsAtName is from fixtures/custom_fields.
 	CustomFieldAcmeTrialEndsAtName = "Trial ends at"
+	// CustomFieldBeirutSeenAtID is from fixtures/custom_fields.
+	CustomFieldBeirutSeenAtID = 1160000
+	// CustomFieldBeirutSeenAtKey is from fixtures/custom_fields.
+	CustomFieldBeirutSeenAtKey = "seen_at"
+	// CustomFieldBeirutSeenAtName is from fixtures/custom_fields.
+	CustomFieldBeirutSeenAtName = "Seen at"
 	// CustomFieldDefinitionsEndingFlagID is from fixtures/custom_fields.
 	CustomFieldDefinitionsEndingFlagID = 930105
 	// CustomFieldDefinitionsEndingFlagKey is from fixtures/custom_fields.
@@ -7401,6 +7419,12 @@ const (
 	DmTexterName = "DmTexter"
 	// DmTexterOwnerMembershipID is from fixtures/memberships.
 	DmTexterOwnerMembershipID = 955100
+	// DomBeirutCollectKey is from fixtures/workspaces.
+	DomBeirutCollectKey = "omck_test_dombeirut_collect_key"
+	// DomBeirutID is from fixtures/workspaces.
+	DomBeirutID = 1160000
+	// DomBeirutName is from fixtures/workspaces.
+	DomBeirutName = "DomBeirut"
 	// DomBrokenOptOutCollectKey is from fixtures/workspaces.
 	DomBrokenOptOutCollectKey = "omck_test_brokenoptout_collect_key"
 	// DomBrokenOptOutID is from fixtures/workspaces.

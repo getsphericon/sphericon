@@ -79148,15 +79148,11 @@
 					},
 					{
 						"kind": "code",
-						"text": "`at`"
+						"text": "`day`"
 					},
 					{
 						"kind": "text",
-						"text": " a moment is on: before is strictly earlier, after is at or later, so the two\nsplit time at "
-					},
-					{
-						"kind": "code",
-						"text": "`at`"
+						"text": " a moment is on. The day is whole on both sides, so a moment on it is on\nneither: before is earlier than the start of the day, after is from the start of the next day"
 					}
 				]
 			},
@@ -79312,22 +79308,14 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "A test of a moment: before or after "
-					},
-					{
-						"kind": "code",
-						"text": "`at`"
-					},
-					{
-						"kind": "text",
-						"text": ". Only a date-time with a UTC offset is a moment: a\nmissing value, a date without a time, a date-time without an offset or a value that is not a\ndate-time fails it."
+						"text": "A test of a moment: before or after a calendar day. The day begins and ends in the workspace's\ntime zone, where a date without a time, or a date-time without a UTC offset, is read too; a\nbirthday is a date, compared with the day as one. A missing value, or one that is neither a date\nnor a date-time, fails it."
 					}
 				]
 			},
 			"children": [
 				{
 					"id": 4934,
-					"name": "at",
+					"name": "day",
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {},
@@ -79335,15 +79323,13 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "The moment compared with"
+								"text": "The calendar day compared with"
 							}
 						]
 					},
 					"type": {
-						"type": "reference",
-						"target": 7333,
-						"name": "Timestamp",
-						"package": "@sphericon/node"
+						"type": "intrinsic",
+						"name": "string"
 					}
 				},
 				{
@@ -79371,7 +79357,7 @@
 							},
 							{
 								"kind": "code",
-								"text": "`at`"
+								"text": "`day`"
 							},
 							{
 								"kind": "text",
@@ -79408,22 +79394,14 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "A test of a moment: before or after "
-					},
-					{
-						"kind": "code",
-						"text": "`at`"
-					},
-					{
-						"kind": "text",
-						"text": ". Only a date-time with a UTC offset is a moment: a\nmissing value, a date without a time, a date-time without an offset or a value that is not a\ndate-time fails it."
+						"text": "A test of a moment: before or after a calendar day. The day begins and ends in the workspace's\ntime zone, where a date without a time, or a date-time without a UTC offset, is read too; a\nbirthday is a date, compared with the day as one. A missing value, or one that is neither a date\nnor a date-time, fails it."
 					}
 				]
 			},
 			"children": [
 				{
 					"id": 4939,
-					"name": "at",
+					"name": "day",
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {},
@@ -79431,15 +79409,13 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "The moment compared with"
+								"text": "The calendar day compared with"
 							}
 						]
 					},
 					"type": {
-						"type": "reference",
-						"target": 7333,
-						"name": "Timestamp",
-						"package": "@sphericon/node"
+						"type": "intrinsic",
+						"name": "string"
 					}
 				},
 				{
@@ -79467,7 +79443,7 @@
 							},
 							{
 								"kind": "code",
-								"text": "`at`"
+								"text": "`day`"
 							},
 							{
 								"kind": "text",
@@ -81309,7 +81285,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Before or after a moment, or within the last days, of the placement of the last Order"
+								"text": "Before or after a day, or within the last days, of the placement of the last Order"
 							}
 						]
 					},
@@ -81399,7 +81375,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Before or after a moment, or within the last days, of the placement of the last Order"
+								"text": "Before or after a day, or within the last days, of the placement of the last Order"
 							}
 						]
 					},
@@ -81432,7 +81408,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "When the last Order was placed, as a moment test or a window: before or after a moment, or\nwithin the last days, by "
+						"text": "When the last Order was placed, as a moment test or a window: before or after a day, or\nwithin the last days, by "
 					},
 					{
 						"kind": "code",
@@ -148986,15 +148962,11 @@
 					},
 					{
 						"kind": "code",
-						"text": "`at`"
+						"text": "`day`"
 					},
 					{
 						"kind": "text",
-						"text": " a moment is on: before is strictly earlier, after is at or later, so the two\nsplit time at "
-					},
-					{
-						"kind": "code",
-						"text": "`at`"
+						"text": " a moment is on. The day is whole on both sides, so a moment on it is on\nneither: before is earlier than the start of the day, after is from the start of the next day"
 					}
 				]
 			},
@@ -192640,7 +192612,7 @@
 		"4934": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__type.at"
+			"qualifiedName": "__type.day"
 		},
 		"4935": {
 			"packageName": "@sphericon/node",
@@ -192660,7 +192632,7 @@
 		"4939": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__type.at"
+			"qualifiedName": "__type.day"
 		},
 		"4940": {
 			"packageName": "@sphericon/node",
