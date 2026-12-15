@@ -438,6 +438,8 @@ var infraPackage = do.Package(
 	// it, here, and the container hands out these same ones.
 	do.Lazy(func(i do.Injector) (*consentBus, error) {
 		clock := do.MustInvoke[Clock](i)
+		// Decode and the readers of the event types find the registry installed here.
+		events.Install(EventRegistry())
 		bus := events.New(do.MustInvoke[*ent.Client](i), clock)
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
 		unsubs := unsubscribes.New()

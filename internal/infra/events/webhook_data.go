@@ -16,10 +16,10 @@ import (
 // value is null, and an id is a decimal string. An event's own bookkeeping (its Workspace, which
 // the payload names once, its dedupe id, the action its type already says) stays off it.
 
-// webhookShaped is a DomainEvent capability of an event a Webhook endpoint receives: the `data` of
+// WebhookShaped is a DomainEvent capability of an event a Webhook endpoint receives: the `data` of
 // its payload.
-type webhookShaped interface {
-	webhookShape() any
+type WebhookShaped interface {
+	WebhookShape() any
 }
 
 // publicID is a row id as the API writes it.
@@ -67,7 +67,7 @@ type contactCreatedData struct {
 	Email     string `json:"email"`
 }
 
-func (e *ContactCreated) webhookShape() any {
+func (e *ContactCreated) WebhookShape() any {
 	return contactCreatedData{ContactID: publicID(e.ContactID), Email: e.Email}
 }
 
@@ -82,7 +82,7 @@ type contactErasedData struct {
 	PhoneHash      *string                    `json:"phoneHash"`
 }
 
-func (e *ContactErased) webhookShape() any {
+func (e *ContactErased) WebhookShape() any {
 	visitors := e.Visitors
 	if visitors == nil {
 		visitors = []visitornamespace.Visitor{}
@@ -112,7 +112,7 @@ type emailEngagementData struct {
 	Via               *string             `json:"via"`
 }
 
-func (e *EmailEngagement) webhookShape() any {
+func (e *EmailEngagement) WebhookShape() any {
 	return emailEngagementData{
 		ObservedAt: timeOrNull(e.ObservedAt), ContactID: publicIDOrNull(e.ContactID), Email: e.Email,
 		BroadcastID: publicIDOrNull(e.BroadcastID), AutomationID: publicIDOrNull(e.AutomationID),
@@ -141,7 +141,7 @@ type emailDeliveryData struct {
 	Captured          bool                `json:"captured"`
 }
 
-func (e *EmailDelivery) webhookShape() any {
+func (e *EmailDelivery) WebhookShape() any {
 	return emailDeliveryData{
 		ObservedAt: timeOrNull(e.ObservedAt), ContactID: publicIDOrNull(e.ContactID), Email: e.Email,
 		StatusCode: textOrNull(e.StatusCode), BounceKind: textOrNull(e.BounceKind), Provider: textOrNull(e.Provider),
@@ -162,7 +162,7 @@ type marketingConfirmedData struct {
 	Brand      *string `json:"brand"`
 }
 
-func (e *MarketingConfirmed) webhookShape() any {
+func (e *MarketingConfirmed) WebhookShape() any {
 	return marketingConfirmedData{
 		ContactID: publicIDOrNull(e.ContactID), Email: e.Email, Provenance: e.Provenance, IP: textOrNull(e.IP),
 		Wording: textOrNull(e.Wording), Source: textOrNull(e.Source), Brand: textOrNull(e.Brand),
@@ -178,7 +178,7 @@ type smsConfirmedData struct {
 	Brand      *string `json:"brand"`
 }
 
-func (e *SmsConfirmed) webhookShape() any {
+func (e *SmsConfirmed) WebhookShape() any {
 	return smsConfirmedData{
 		ContactID: publicIDOrNull(e.ContactID), Phone: e.Phone, Provenance: e.Provenance,
 		Wording: textOrNull(e.Wording), Source: textOrNull(e.Source), Brand: textOrNull(e.Brand),
@@ -196,7 +196,7 @@ type customerEventData struct {
 	Properties       map[string]any              `json:"properties"`
 }
 
-func (e *CollectedEvent) webhookShape() any {
+func (e *CollectedEvent) WebhookShape() any {
 	props := e.Properties
 	if props == nil {
 		props = map[string]any{}
@@ -222,7 +222,7 @@ type contactTagChangeData struct {
 	Tag       string  `json:"tag"`
 }
 
-func (e *ContactTagChange) webhookShape() any {
+func (e *ContactTagChange) WebhookShape() any {
 	return contactTagChangeData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Tag: e.Tag}
 }
 
@@ -233,7 +233,7 @@ type contactFieldChangedData struct {
 	Value     any     `json:"value"`
 }
 
-func (e *ContactFieldChanged) webhookShape() any {
+func (e *ContactFieldChanged) WebhookShape() any {
 	return contactFieldChangedData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Key: e.Key, Value: e.Value}
 }
 
@@ -243,7 +243,7 @@ type enrollmentChangeData struct {
 	AutomationID string  `json:"automationId"`
 }
 
-func (e *EnrollmentChange) webhookShape() any {
+func (e *EnrollmentChange) WebhookShape() any {
 	return enrollmentChangeData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), AutomationID: publicID(e.AutomationID)}
 }
 
@@ -253,7 +253,7 @@ type bindingChangeData struct {
 	IntegrationID string  `json:"integrationId"`
 }
 
-func (e *BindingChange) webhookShape() any {
+func (e *BindingChange) WebhookShape() any {
 	return bindingChangeData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), IntegrationID: publicID(e.IntegrationID)}
 }
 
@@ -264,7 +264,7 @@ type telegramReceivedData struct {
 	Text          string  `json:"text"`
 }
 
-func (e *TelegramReceived) webhookShape() any {
+func (e *TelegramReceived) WebhookShape() any {
 	return telegramReceivedData{
 		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), IntegrationID: publicID(e.IntegrationID), Text: e.Text,
 	}
@@ -278,7 +278,7 @@ type smsReceivedData struct {
 	Text          string  `json:"text"`
 }
 
-func (e *SmsReceived) webhookShape() any {
+func (e *SmsReceived) WebhookShape() any {
 	return smsReceivedData{
 		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Phone: e.Phone,
 		IntegrationID: publicID(e.IntegrationID), Text: e.Text,
@@ -307,8 +307,8 @@ func (e *messageSent) data() messageSentData {
 	}
 }
 
-func (e *TelegramSent) webhookShape() any { return (*messageSent)(e).data() }
-func (e *SmsSent) webhookShape() any      { return (*messageSent)(e).data() }
+func (e *TelegramSent) WebhookShape() any { return (*messageSent)(e).data() }
+func (e *SmsSent) WebhookShape() any      { return (*messageSent)(e).data() }
 
 type smsDeliveryData struct {
 	messageSentData
@@ -316,7 +316,7 @@ type smsDeliveryData struct {
 	ErrorCode *string `json:"errorCode"`
 }
 
-func (e *SmsDelivery) webhookShape() any {
+func (e *SmsDelivery) WebhookShape() any {
 	sent := messageSent{
 		ContactID: e.ContactID, Email: e.Email, IntegrationID: e.IntegrationID, Destination: e.Destination,
 		BroadcastID: e.BroadcastID, AutomationID: e.AutomationID, OutboundMessageID: e.OutboundMessageID,
@@ -347,8 +347,8 @@ func (e *LinkClick) data() linkClickData {
 	}
 }
 
-func (e *SmsClicked) webhookShape() any      { return (*LinkClick)(e).data() }
-func (e *TelegramClicked) webhookShape() any { return (*LinkClick)(e).data() }
+func (e *SmsClicked) WebhookShape() any      { return (*LinkClick)(e).data() }
+func (e *TelegramClicked) WebhookShape() any { return (*LinkClick)(e).data() }
 
 type telegramUnsubscribedData struct {
 	ContactID     string  `json:"contactId"`
@@ -359,7 +359,7 @@ type telegramUnsubscribedData struct {
 	AutomationID  *string `json:"automationId"`
 }
 
-func (e *TelegramUnsubscribed) webhookShape() any {
+func (e *TelegramUnsubscribed) WebhookShape() any {
 	return telegramUnsubscribedData{
 		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), IntegrationID: publicIDOrNull(e.IntegrationID),
 		Via: e.Via, BroadcastID: publicIDOrNull(e.BroadcastID), AutomationID: publicIDOrNull(e.AutomationID),
@@ -375,7 +375,7 @@ type smsUnsubscribedData struct {
 	AutomationID *string `json:"automationId"`
 }
 
-func (e *SmsUnsubscribed) webhookShape() any {
+func (e *SmsUnsubscribed) WebhookShape() any {
 	return smsUnsubscribedData{
 		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Phone: e.Phone, Via: e.Via,
 		BroadcastID: publicIDOrNull(e.BroadcastID), AutomationID: publicIDOrNull(e.AutomationID),
@@ -390,7 +390,7 @@ type emailResubscribedData struct {
 	ObservedAt time.Time          `json:"observedAt"`
 }
 
-func (e *EmailResubscribed) webhookShape() any {
+func (e *EmailResubscribed) WebhookShape() any {
 	return emailResubscribedData{
 		ContactID: publicID(e.ContactID), Email: e.Email, Source: e.Source, Via: e.Via, ObservedAt: e.ObservedAt,
 	}
@@ -403,7 +403,7 @@ type telegramResubscribedData struct {
 	ObservedAt    time.Time `json:"observedAt"`
 }
 
-func (e *TelegramResubscribed) webhookShape() any {
+func (e *TelegramResubscribed) WebhookShape() any {
 	return telegramResubscribedData{
 		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email),
 		IntegrationID: publicIDOrNull(e.IntegrationID), ObservedAt: e.ObservedAt,
@@ -422,7 +422,7 @@ type consentSupersededData struct {
 	ObservedAt    time.Time `json:"observedAt"`
 }
 
-func (e *ConsentSuperseded) webhookShape() any {
+func (e *ConsentSuperseded) WebhookShape() any {
 	return consentSupersededData{
 		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Phone: textOrNull(e.Phone),
 		Channel: e.Channel, Observation: e.Observation, Via: textOrNull(e.Via), Provenance: textOrNull(e.Provenance),
@@ -445,8 +445,8 @@ func (e *EngagementTracking) data() engagementTrackingData {
 	}
 }
 
-func (e *EngagementTrackingGranted) webhookShape() any { return e.data() }
-func (e *EngagementTrackingDenied) webhookShape() any  { return e.data() }
+func (e *EngagementTrackingGranted) WebhookShape() any { return e.data() }
+func (e *EngagementTrackingDenied) WebhookShape() any  { return e.data() }
 
 type attentionObjectData struct {
 	Type AttentionObjectType `json:"type"`
@@ -460,7 +460,7 @@ type attentionData struct {
 	ResolvedAt *time.Time          `json:"resolvedAt"`
 }
 
-func (e *AttentionChange) webhookShape() any {
+func (e *AttentionChange) WebhookShape() any {
 	return attentionData{
 		Kind: e.Kind, Object: attentionObjectData{Type: e.ObjectType, ID: e.ObjectID},
 		StartedAt: e.StartedAt, ResolvedAt: e.ResolvedAt,
@@ -498,11 +498,11 @@ type auditEntryData struct {
 	UserAgent  *string              `json:"userAgent"`
 }
 
-// webhookShape is the entry an endpoint receives, as the API's Audit log shows it: a staff actor
+// WebhookShape is the entry an endpoint receives, as the API's Audit log shows it: a staff actor
 // (a Staff member or a Service credential) masked as the customer-facing label, without the staff
 // id or credential, as on every surface that leaves the platform (ADR 0022). The stored entry keeps
 // the real identity.
-func (e *AuditEntry) webhookShape() any {
+func (e *AuditEntry) WebhookShape() any {
 	actor := auditActorData{Kind: e.Actor.Kind, ID: textOrNull(e.Actor.ID), Name: textOrNull(e.Actor.Name)}
 	var credential *auditCredentialData
 	if IsStaff(e.Actor.Kind) {
