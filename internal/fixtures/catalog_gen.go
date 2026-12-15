@@ -379,6 +379,12 @@ const (
 	AutomationDefinitionsOnTriggerTagName = "On a tag"
 	// AutomationDefinitionsOnTriggerTagVersionID is from fixtures/automation_versions.
 	AutomationDefinitionsOnTriggerTagVersionID = 930107
+	// AutomationDefinitionsSetsFieldID is from fixtures/automations.
+	AutomationDefinitionsSetsFieldID = 930121
+	// AutomationDefinitionsSetsFieldName is from fixtures/automations.
+	AutomationDefinitionsSetsFieldName = "Sets the field"
+	// AutomationDefinitionsSetsFieldVersionID is from fixtures/automation_versions.
+	AutomationDefinitionsSetsFieldVersionID = 930121
 	// AutomationDefinitionsTrialEndingID is from fixtures/automations.
 	AutomationDefinitionsTrialEndingID = 930106
 	// AutomationDefinitionsTrialEndingName is from fixtures/automations.
@@ -479,6 +485,66 @@ const (
 	AutomationEndingTagGoalName = "Qualify after onboarding"
 	// AutomationEndingTagGoalVersionID is from fixtures/automation_versions.
 	AutomationEndingTagGoalVersionID = 930021
+	// AutomationEnrollRingFirstID is from fixtures/automations.
+	AutomationEnrollRingFirstID = 1777007
+	// AutomationEnrollRingFirstName is from fixtures/automations.
+	AutomationEnrollRingFirstName = "Enroll RingFirst"
+	// AutomationEnrollRingFirstVersionID is from fixtures/automation_versions.
+	AutomationEnrollRingFirstVersionID = 1777007
+	// AutomationEnrollRingSecondID is from fixtures/automations.
+	AutomationEnrollRingSecondID = 1777008
+	// AutomationEnrollRingSecondName is from fixtures/automations.
+	AutomationEnrollRingSecondName = "Enroll RingSecond"
+	// AutomationEnrollRingSecondVersionID is from fixtures/automation_versions.
+	AutomationEnrollRingSecondVersionID = 1777008
+	// AutomationEnrollSourceDatedID is from fixtures/automations.
+	AutomationEnrollSourceDatedID = 1777010
+	// AutomationEnrollSourceDatedName is from fixtures/automations.
+	AutomationEnrollSourceDatedName = "Enroll SourceDated"
+	// AutomationEnrollSourceDatedVersionID is from fixtures/automation_versions.
+	AutomationEnrollSourceDatedVersionID = 1777010
+	// AutomationEnrollSourceID is from fixtures/automations.
+	AutomationEnrollSourceID = 1777001
+	// AutomationEnrollSourceInactiveID is from fixtures/automations.
+	AutomationEnrollSourceInactiveID = 1777005
+	// AutomationEnrollSourceInactiveName is from fixtures/automations.
+	AutomationEnrollSourceInactiveName = "Enroll SourceInactive"
+	// AutomationEnrollSourceInactiveVersionID is from fixtures/automation_versions.
+	AutomationEnrollSourceInactiveVersionID = 1777005
+	// AutomationEnrollSourceName is from fixtures/automations.
+	AutomationEnrollSourceName = "Enroll Source"
+	// AutomationEnrollSourceSecondID is from fixtures/automations.
+	AutomationEnrollSourceSecondID = 1777002
+	// AutomationEnrollSourceSecondName is from fixtures/automations.
+	AutomationEnrollSourceSecondName = "Enroll SourceSecond"
+	// AutomationEnrollSourceSecondVersionID is from fixtures/automation_versions.
+	AutomationEnrollSourceSecondVersionID = 1777002
+	// AutomationEnrollSourceThirdID is from fixtures/automations.
+	AutomationEnrollSourceThirdID = 1777003
+	// AutomationEnrollSourceThirdName is from fixtures/automations.
+	AutomationEnrollSourceThirdName = "Enroll SourceThird"
+	// AutomationEnrollSourceThirdVersionID is from fixtures/automation_versions.
+	AutomationEnrollSourceThirdVersionID = 1777003
+	// AutomationEnrollSourceVersionID is from fixtures/automation_versions.
+	AutomationEnrollSourceVersionID = 1777001
+	// AutomationEnrollTargetDatedID is from fixtures/automations.
+	AutomationEnrollTargetDatedID = 1777009
+	// AutomationEnrollTargetDatedName is from fixtures/automations.
+	AutomationEnrollTargetDatedName = "Enroll TargetDated"
+	// AutomationEnrollTargetDatedVersionID is from fixtures/automation_versions.
+	AutomationEnrollTargetDatedVersionID = 1777009
+	// AutomationEnrollTargetID is from fixtures/automations.
+	AutomationEnrollTargetID = 1777004
+	// AutomationEnrollTargetInactiveID is from fixtures/automations.
+	AutomationEnrollTargetInactiveID = 1777006
+	// AutomationEnrollTargetInactiveName is from fixtures/automations.
+	AutomationEnrollTargetInactiveName = "Enroll TargetInactive"
+	// AutomationEnrollTargetInactiveVersionID is from fixtures/automation_versions.
+	AutomationEnrollTargetInactiveVersionID = 1777006
+	// AutomationEnrollTargetName is from fixtures/automations.
+	AutomationEnrollTargetName = "Enroll Target"
+	// AutomationEnrollTargetVersionID is from fixtures/automation_versions.
+	AutomationEnrollTargetVersionID = 1777004
 	// AutomationEnrollingCouponArrayID is from fixtures/automations.
 	AutomationEnrollingCouponArrayID = 1000100
 	// AutomationEnrollingCouponArrayName is from fixtures/automations.
@@ -5321,6 +5387,10 @@ const (
 	ContactEmmaEmail = "emma.sql@codebasics.dev"
 	// ContactEmmaID is from fixtures/contacts.
 	ContactEmmaID = 101
+	// ContactEnrollStepUmaEmail is from fixtures/contacts.
+	ContactEnrollStepUmaEmail = "uma@enrollstep.example"
+	// ContactEnrollStepUmaID is from fixtures/contacts.
+	ContactEnrollStepUmaID = 1777001
 	// ContactEnrollingEliEmail is from fixtures/contacts.
 	ContactEnrollingEliEmail = "eli@enrolling.test"
 	// ContactEnrollingEliID is from fixtures/contacts.
@@ -5833,6 +5903,14 @@ const (
 	ContactLapsedEmail = "contact@lapsed.example.com"
 	// ContactLapsedID is from fixtures/contacts.
 	ContactLapsedID = 900400
+	// ContactLedgerBoEmail is from fixtures/contacts.
+	ContactLedgerBoEmail = "bo@ledger.test"
+	// ContactLedgerBoID is from fixtures/contacts.
+	ContactLedgerBoID = 15561
+	// ContactLedgerDiEmail is from fixtures/contacts.
+	ContactLedgerDiEmail = "di@ledger.test"
+	// ContactLedgerDiID is from fixtures/contacts.
+	ContactLedgerDiID = 15562
 	// ContactLiamEmail is from fixtures/contacts.
 	ContactLiamEmail = "liam.python@codebasics.dev"
 	// ContactLiamID is from fixtures/contacts.
@@ -6859,6 +6937,12 @@ const (
 	CustomFieldDefinitionsPlanKey = "plan"
 	// CustomFieldDefinitionsPlanName is from fixtures/custom_fields.
 	CustomFieldDefinitionsPlanName = "Plan"
+	// CustomFieldDefinitionsSetByDefinitionsID is from fixtures/custom_fields.
+	CustomFieldDefinitionsSetByDefinitionsID = 930108
+	// CustomFieldDefinitionsSetByDefinitionsKey is from fixtures/custom_fields.
+	CustomFieldDefinitionsSetByDefinitionsKey = "set_by_definitions"
+	// CustomFieldDefinitionsSetByDefinitionsName is from fixtures/custom_fields.
+	CustomFieldDefinitionsSetByDefinitionsName = "Set by definitions"
 	// CustomFieldDefinitionsTierID is from fixtures/custom_fields.
 	CustomFieldDefinitionsTierID = 930102
 	// CustomFieldDefinitionsTierKey is from fixtures/custom_fields.
@@ -7507,6 +7591,12 @@ const (
 	EmporiumWithdrawnID = 1040000
 	// EmporiumWithdrawnName is from fixtures/workspaces.
 	EmporiumWithdrawnName = "Emporium withdrawn"
+	// EnrollStepCollectKey is from fixtures/workspaces.
+	EnrollStepCollectKey = "omck_test_enrollstep_collect_key"
+	// EnrollStepID is from fixtures/workspaces.
+	EnrollStepID = 1777000
+	// EnrollStepName is from fixtures/workspaces.
+	EnrollStepName = "Enroll step"
 	// EnrolledCollectKey is from fixtures/workspaces.
 	EnrolledCollectKey = "omck_test_enrolled_collect_key"
 	// EnrolledID is from fixtures/workspaces.
@@ -12365,6 +12455,10 @@ const (
 	NoticingID = 980060
 	// NoticingName is from fixtures/workspaces.
 	NoticingName = "Noticing"
+	// NotifyGlobexID is from fixtures/notifies.
+	NotifyGlobexID = 900
+	// NotifyQueuedID is from fixtures/notifies.
+	NotifyQueuedID = 100
 	// OAuthCodeAcmeCode is from fixtures/oauth_codes.
 	OAuthCodeAcmeCode = "acme-oauth-code"
 	// OAuthCodeAcmeID is from fixtures/oauth_codes.
@@ -12875,6 +12969,22 @@ const (
 	OutboundMessageJlWithdrawalWelcomeID = 922010
 	// OutboundMessageJlWithdrawalWelcomeSubject is from fixtures/outbound_messages.
 	OutboundMessageJlWithdrawalWelcomeSubject = "Welcome"
+	// OutboundMessageLedgerAutomationEmailBoDestination is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailBoDestination = "bo@ledger.test"
+	// OutboundMessageLedgerAutomationEmailBoID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailBoID = 15560
+	// OutboundMessageLedgerAutomationEmailDiDestination is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailDiDestination = "di@ledger.test"
+	// OutboundMessageLedgerAutomationEmailDiID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationEmailDiID = 15561
+	// OutboundMessageLedgerAutomationSmsDestination is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationSmsDestination = "+14155515564"
+	// OutboundMessageLedgerAutomationSmsID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationSmsID = 15562
+	// OutboundMessageLedgerAutomationTelegramAgainID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationTelegramAgainID = 15564
+	// OutboundMessageLedgerAutomationTelegramID is from fixtures/outbound_messages.
+	OutboundMessageLedgerAutomationTelegramID = 15563
 	// OutboundMessageLumonBouncedConfirmationDestination is from fixtures/outbound_messages.
 	OutboundMessageLumonBouncedConfirmationDestination = "confirmed@lumon.test"
 	// OutboundMessageLumonBouncedConfirmationID is from fixtures/outbound_messages.
@@ -13699,6 +13809,12 @@ const (
 	RuleBabelHookName = "Call the partner"
 	// RuleBabelHookVersionID is from fixtures/rule_versions.
 	RuleBabelHookVersionID = 8410
+	// RuleDefinitionsSetsFieldID is from fixtures/rules.
+	RuleDefinitionsSetsFieldID = 930100
+	// RuleDefinitionsSetsFieldName is from fixtures/rules.
+	RuleDefinitionsSetsFieldName = "Sets the field"
+	// RuleDefinitionsSetsFieldVersionID is from fixtures/rule_versions.
+	RuleDefinitionsSetsFieldVersionID = 930100
 	// RuleEnrollArchivedDraftID is from fixtures/rules.
 	RuleEnrollArchivedDraftID = 7320
 	// RuleEnrollArchivedDraftName is from fixtures/rules.

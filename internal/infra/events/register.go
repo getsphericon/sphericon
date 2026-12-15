@@ -94,4 +94,5 @@ func Register(r *Registry) {
 	r.Register(NameTrackingDomainReplaced, func() DomainEvent { return &TrackingDomainReplaced{} })
 	r.Register(NameTrackingDomainRemoved, func() DomainEvent { return &TrackingDomainRemoved{} })
 	r.Register(NameWebhookEndpointDisabled, func() DomainEvent { return &WebhookEndpointDisabled{} })
+	r.Register(NameNotifyQueued, func() DomainEvent { return &NotifyQueued{} })
 }

@@ -1,5 +1,6 @@
 package com.sphericon.generated.models;
 
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
 import com.microsoft.kiota.serialization.SerializationWriter;
@@ -10,10 +11,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+ * Composed type wrapper for classes {@link ApplyTagActionInput}, {@link EnrollActionInput}, {@link HttpActionInput}, {@link NotifyActionInput}, {@link RemoveTagActionInput}, {@link SetFieldActionInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class RuleActionInput implements BackedModel, Parsable {
+public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable {
     /**
      * Stores model information.
      */
@@ -33,15 +34,33 @@ public class RuleActionInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public static RuleActionInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        return new RuleActionInput();
+        final RuleActionInput result = new RuleActionInput();
+        final ParseNode mappingValueNode = parseNode.getChildNode("type");
+        if (mappingValueNode != null) {
+            final String mappingValue = mappingValueNode.getStringValue();
+            if ("apply_tag".equalsIgnoreCase(mappingValue)) {
+                result.setApplyTagActionInput(new ApplyTagActionInput());
+            } else if ("enroll".equalsIgnoreCase(mappingValue)) {
+                result.setEnrollActionInput(new EnrollActionInput());
+            } else if ("http".equalsIgnoreCase(mappingValue)) {
+                result.setHttpActionInput(new HttpActionInput());
+            } else if ("notify".equalsIgnoreCase(mappingValue)) {
+                result.setNotifyActionInput(new NotifyActionInput());
+            } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
+                result.setRemoveTagActionInput(new RemoveTagActionInput());
+            } else if ("set_field".equalsIgnoreCase(mappingValue)) {
+                result.setSetFieldActionInput(new SetFieldActionInput());
+            }
+        }
+        return result;
     }
     /**
-     * Gets the automationId property value. Automation to enroll the Contact in, once ever (enroll_automation)
-     * @return a {@link String}
+     * Gets the ApplyTagActionInput property value. Composed type representation for type {@link ApplyTagActionInput}
+     * @return a {@link ApplyTagActionInput}
      */
     @jakarta.annotation.Nullable
-    public String getAutomationId() {
-        return this.backingStore.get("automationId");
+    public ApplyTagActionInput getApplyTagActionInput() {
+        return this.backingStore.get("applyTagActionInput");
     }
     /**
      * Gets the backingStore property value. Stores model information.
@@ -52,20 +71,12 @@ public class RuleActionInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the body property value. Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-     * @return a {@link String}
+     * Gets the EnrollActionInput property value. Composed type representation for type {@link EnrollActionInput}
+     * @return a {@link EnrollActionInput}
      */
     @jakarta.annotation.Nullable
-    public String getBody() {
-        return this.backingStore.get("body");
-    }
-    /**
-     * Gets the clearSecret property value. Remove the signing secret on save (http actions)
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getClearSecret() {
-        return this.backingStore.get("clearSecret");
+    public EnrollActionInput getEnrollActionInput() {
+        return this.backingStore.get("enrollActionInput");
     }
     /**
      * The deserialization information for the current model
@@ -73,74 +84,52 @@ public class RuleActionInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
-        deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getStringValue()); });
-        deserializerMap.put("body", (n) -> { this.setBody(n.getStringValue()); });
-        deserializerMap.put("clearSecret", (n) -> { this.setClearSecret(n.getBooleanValue()); });
-        deserializerMap.put("hasSecret", (n) -> { this.setHasSecret(n.getBooleanValue()); });
-        deserializerMap.put("headers", (n) -> { this.setHeaders(n.getCollectionOfObjectValues(AutomationHttpHeaderInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("secret", (n) -> { this.setSecret(n.getStringValue()); });
-        deserializerMap.put("tag", (n) -> { this.setTag(n.getStringValue()); });
-        deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(RuleActionType::forValue)); });
-        deserializerMap.put("url", (n) -> { this.setUrl(n.getStringValue()); });
-        return deserializerMap;
+        if (this.getApplyTagActionInput() != null) {
+            return this.getApplyTagActionInput().getFieldDeserializers();
+        } else if (this.getEnrollActionInput() != null) {
+            return this.getEnrollActionInput().getFieldDeserializers();
+        } else if (this.getHttpActionInput() != null) {
+            return this.getHttpActionInput().getFieldDeserializers();
+        } else if (this.getNotifyActionInput() != null) {
+            return this.getNotifyActionInput().getFieldDeserializers();
+        } else if (this.getRemoveTagActionInput() != null) {
+            return this.getRemoveTagActionInput().getFieldDeserializers();
+        } else if (this.getSetFieldActionInput() != null) {
+            return this.getSetFieldActionInput().getFieldDeserializers();
+        }
+        return new HashMap<String, java.util.function.Consumer<ParseNode>>();
     }
     /**
-     * Gets the hasSecret property value. Whether a signing secret is stored (http actions, read only)
-     * @return a {@link Boolean}
+     * Gets the HttpActionInput property value. Composed type representation for type {@link HttpActionInput}
+     * @return a {@link HttpActionInput}
      */
     @jakarta.annotation.Nullable
-    public Boolean getHasSecret() {
-        return this.backingStore.get("hasSecret");
+    public HttpActionInput getHttpActionInput() {
+        return this.backingStore.get("httpActionInput");
     }
     /**
-     * Gets the headers property value. Up to 5 request headers (http actions). On read, only the names are returned.
-     * @return a {@link java.util.List<AutomationHttpHeaderInput>}
+     * Gets the NotifyActionInput property value. Composed type representation for type {@link NotifyActionInput}
+     * @return a {@link NotifyActionInput}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<AutomationHttpHeaderInput> getHeaders() {
-        return this.backingStore.get("headers");
+    public NotifyActionInput getNotifyActionInput() {
+        return this.backingStore.get("notifyActionInput");
     }
     /**
-     * Gets the id property value. Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-     * @return a {@link String}
+     * Gets the RemoveTagActionInput property value. Composed type representation for type {@link RemoveTagActionInput}
+     * @return a {@link RemoveTagActionInput}
      */
     @jakarta.annotation.Nullable
-    public String getId() {
-        return this.backingStore.get("id");
+    public RemoveTagActionInput getRemoveTagActionInput() {
+        return this.backingStore.get("removeTagActionInput");
     }
     /**
-     * Gets the secret property value. Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-     * @return a {@link String}
+     * Gets the SetFieldActionInput property value. Composed type representation for type {@link SetFieldActionInput}
+     * @return a {@link SetFieldActionInput}
      */
     @jakarta.annotation.Nullable
-    public String getSecret() {
-        return this.backingStore.get("secret");
-    }
-    /**
-     * Gets the tag property value. Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getTag() {
-        return this.backingStore.get("tag");
-    }
-    /**
-     * Gets the type property value. Action kind
-     * @return a {@link RuleActionType}
-     */
-    @jakarta.annotation.Nullable
-    public RuleActionType getType() {
-        return this.backingStore.get("type");
-    }
-    /**
-     * Gets the url property value. URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getUrl() {
-        return this.backingStore.get("url");
+    public SetFieldActionInput getSetFieldActionInput() {
+        return this.backingStore.get("setFieldActionInput");
     }
     /**
      * Serializes information the current object
@@ -148,23 +137,26 @@ public class RuleActionInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("automationId", this.getAutomationId());
-        writer.writeStringValue("body", this.getBody());
-        writer.writeBooleanValue("clearSecret", this.getClearSecret());
-        writer.writeBooleanValue("hasSecret", this.getHasSecret());
-        writer.writeCollectionOfObjectValues("headers", this.getHeaders());
-        writer.writeStringValue("id", this.getId());
-        writer.writeStringValue("secret", this.getSecret());
-        writer.writeStringValue("tag", this.getTag());
-        writer.writeEnumValue("type", this.getType());
-        writer.writeStringValue("url", this.getUrl());
+        if (this.getApplyTagActionInput() != null) {
+            writer.writeObjectValue(null, this.getApplyTagActionInput());
+        } else if (this.getEnrollActionInput() != null) {
+            writer.writeObjectValue(null, this.getEnrollActionInput());
+        } else if (this.getHttpActionInput() != null) {
+            writer.writeObjectValue(null, this.getHttpActionInput());
+        } else if (this.getNotifyActionInput() != null) {
+            writer.writeObjectValue(null, this.getNotifyActionInput());
+        } else if (this.getRemoveTagActionInput() != null) {
+            writer.writeObjectValue(null, this.getRemoveTagActionInput());
+        } else if (this.getSetFieldActionInput() != null) {
+            writer.writeObjectValue(null, this.getSetFieldActionInput());
+        }
     }
     /**
-     * Sets the automationId property value. Automation to enroll the Contact in, once ever (enroll_automation)
-     * @param value Value to set for the automationId property.
+     * Sets the ApplyTagActionInput property value. Composed type representation for type {@link ApplyTagActionInput}
+     * @param value Value to set for the ApplyTagActionInput property.
      */
-    public void setAutomationId(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("automationId", value);
+    public void setApplyTagActionInput(@jakarta.annotation.Nullable final ApplyTagActionInput value) {
+        this.backingStore.set("applyTagActionInput", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -175,66 +167,38 @@ public class RuleActionInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the body property value. Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-     * @param value Value to set for the body property.
+     * Sets the EnrollActionInput property value. Composed type representation for type {@link EnrollActionInput}
+     * @param value Value to set for the EnrollActionInput property.
      */
-    public void setBody(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("body", value);
+    public void setEnrollActionInput(@jakarta.annotation.Nullable final EnrollActionInput value) {
+        this.backingStore.set("enrollActionInput", value);
     }
     /**
-     * Sets the clearSecret property value. Remove the signing secret on save (http actions)
-     * @param value Value to set for the clearSecret property.
+     * Sets the HttpActionInput property value. Composed type representation for type {@link HttpActionInput}
+     * @param value Value to set for the HttpActionInput property.
      */
-    public void setClearSecret(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("clearSecret", value);
+    public void setHttpActionInput(@jakarta.annotation.Nullable final HttpActionInput value) {
+        this.backingStore.set("httpActionInput", value);
     }
     /**
-     * Sets the hasSecret property value. Whether a signing secret is stored (http actions, read only)
-     * @param value Value to set for the hasSecret property.
+     * Sets the NotifyActionInput property value. Composed type representation for type {@link NotifyActionInput}
+     * @param value Value to set for the NotifyActionInput property.
      */
-    public void setHasSecret(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("hasSecret", value);
+    public void setNotifyActionInput(@jakarta.annotation.Nullable final NotifyActionInput value) {
+        this.backingStore.set("notifyActionInput", value);
     }
     /**
-     * Sets the headers property value. Up to 5 request headers (http actions). On read, only the names are returned.
-     * @param value Value to set for the headers property.
+     * Sets the RemoveTagActionInput property value. Composed type representation for type {@link RemoveTagActionInput}
+     * @param value Value to set for the RemoveTagActionInput property.
      */
-    public void setHeaders(@jakarta.annotation.Nullable final java.util.List<AutomationHttpHeaderInput> value) {
-        this.backingStore.set("headers", value);
+    public void setRemoveTagActionInput(@jakarta.annotation.Nullable final RemoveTagActionInput value) {
+        this.backingStore.set("removeTagActionInput", value);
     }
     /**
-     * Sets the id property value. Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-     * @param value Value to set for the id property.
+     * Sets the SetFieldActionInput property value. Composed type representation for type {@link SetFieldActionInput}
+     * @param value Value to set for the SetFieldActionInput property.
      */
-    public void setId(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("id", value);
-    }
-    /**
-     * Sets the secret property value. Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-     * @param value Value to set for the secret property.
-     */
-    public void setSecret(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("secret", value);
-    }
-    /**
-     * Sets the tag property value. Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-     * @param value Value to set for the tag property.
-     */
-    public void setTag(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("tag", value);
-    }
-    /**
-     * Sets the type property value. Action kind
-     * @param value Value to set for the type property.
-     */
-    public void setType(@jakarta.annotation.Nullable final RuleActionType value) {
-        this.backingStore.set("type", value);
-    }
-    /**
-     * Sets the url property value. URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-     * @param value Value to set for the url property.
-     */
-    public void setUrl(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("url", value);
+    public void setSetFieldActionInput(@jakarta.annotation.Nullable final SetFieldActionInput value) {
+        this.backingStore.set("setFieldActionInput", value);
     }
 }

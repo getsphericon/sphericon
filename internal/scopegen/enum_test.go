@@ -111,6 +111,7 @@ func TestGenerateConditionKindsListsWhatEachUnionAdmitsInItsOrder(t *testing.T) 
 	 "EngagementTrackingTest":{"oneOf":[{"$ref":"#/components/schemas/PresenceTest"}],"discriminator":{"propertyName":"kind","mapping":{"presence":"#/components/schemas/PresenceTest"}}},
 	 "RulePropertySource":{"oneOf":[{"$ref":"#/components/schemas/TriggerSource"}],"discriminator":{"propertyName":"kind","mapping":{"trigger":"#/components/schemas/TriggerSource"}}},
 	 "BranchPropertySource":{"oneOf":[{"$ref":"#/components/schemas/TriggerSource"}],"discriminator":{"propertyName":"kind","mapping":{"trigger":"#/components/schemas/TriggerSource"}}},
+	 "StepPropertySource":{"oneOf":[{"$ref":"#/components/schemas/TriggerSource"}],"discriminator":{"propertyName":"kind","mapping":{"trigger":"#/components/schemas/TriggerSource"}}},
 	 "WaitForEventPropertySource":{"oneOf":[{"$ref":"#/components/schemas/TriggerSource"}],"discriminator":{"propertyName":"kind","mapping":{"trigger":"#/components/schemas/TriggerSource"}}}}}}`))
 	require.NoError(t, err)
 
@@ -129,6 +130,7 @@ func TestGenerateConditionKindsListsWhatEachUnionAdmitsInItsOrder(t *testing.T) 
 	require.Regexp(t, `var RuleSources = \[\]Source\{\s+SourceTrigger,\s+\}`, out)
 	require.Regexp(t, `var BranchKinds = \[\]Kind\{\s+KindGroup,\s+KindTag,\s+KindProperty,\s+\}`, out)
 	require.Regexp(t, `var BranchSources = \[\]Source\{\s+SourceTrigger,\s+\}`, out)
+	require.Regexp(t, `var StepSources = \[\]Source\{\s+SourceTrigger,\s+\}`, out)
 	require.Regexp(t, `var WaitForEventKinds = \[\]Kind\{\s+KindGroup,\s+KindProperty,\s+\}`, out)
 	require.Regexp(t, `var WaitForEventSources = \[\]Source\{\s+SourceTrigger,\s+\}`, out)
 }

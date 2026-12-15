@@ -18,7 +18,7 @@ type Observation struct {
 	ObservedAt time.Time `json:"observedAt"`
 }
 
-// ObservationOf selects lasting report measurements, excluding machine engagement and SMS's
+// ObservationOf selects lasting report measurements (an unsubscribe by a message's link among them), excluding machine engagement and SMS's
 // final-state transition. It reads only the typed event, never mutable rows.
 func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, bool) {
 	o := Observation{ObservedAt: env.OccurredAt}
@@ -43,6 +43,13 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, systemevent.TelegramClicked
+	case *events.MessageUnsubscribed:
+		o.MessageID, o.Action = e.OutboundMessageID, events.NameMessageUnsubscribed
+		// The publisher's own moment of the opt-out (a Telegram stop carries the button press's);
+		// the envelope holds the same one when it is set, the moment of recording when it is not.
+		if !e.ObservedAt.IsZero() {
+			o.ObservedAt = e.ObservedAt
+		}
 	default:
 		return o, false
 	}
@@ -58,6 +65,9 @@ func (m *Module) RecordObservation(ctx context.Context, s *ent.Scoped, o Observa
 		return err
 	case systemevent.EmailClicked, systemevent.SmsClicked, systemevent.TelegramClicked:
 		_, err := m.StampClicked(ctx, s, o.MessageID, o.ObservedAt)
+		return err
+	case events.NameMessageUnsubscribed:
+		_, err := m.StampUnsubscribed(ctx, s, o.MessageID, o.ObservedAt)
 		return err
 	case systemevent.EmailDelivered:
 		return stampDelivery(ctx, s, o.MessageID, ResultDelivered, o.ObservedAt)

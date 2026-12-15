@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // AutomationStepRecordUpdate is the builder for updating AutomationStepRecord entities.
@@ -80,13 +79,13 @@ func (_u *AutomationStepRecordUpdate) ClearOutcome() *AutomationStepRecordUpdate
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (_u *AutomationStepRecordUpdate) SetSkipReason(v skipreason.Reason) *AutomationStepRecordUpdate {
+func (_u *AutomationStepRecordUpdate) SetSkipReason(v automationstep.SkipReason) *AutomationStepRecordUpdate {
 	_u.mutation.SetSkipReason(v)
 	return _u
 }
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableSkipReason(v *skipreason.Reason) *AutomationStepRecordUpdate {
+func (_u *AutomationStepRecordUpdate) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordUpdate {
 	if v != nil {
 		_u.SetSkipReason(*v)
 	}
@@ -516,13 +515,13 @@ func (_u *AutomationStepRecordUpdateOne) ClearOutcome() *AutomationStepRecordUpd
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (_u *AutomationStepRecordUpdateOne) SetSkipReason(v skipreason.Reason) *AutomationStepRecordUpdateOne {
+func (_u *AutomationStepRecordUpdateOne) SetSkipReason(v automationstep.SkipReason) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetSkipReason(v)
 	return _u
 }
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableSkipReason(v *skipreason.Reason) *AutomationStepRecordUpdateOne {
+func (_u *AutomationStepRecordUpdateOne) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordUpdateOne {
 	if v != nil {
 		_u.SetSkipReason(*v)
 	}

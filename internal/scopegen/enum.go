@@ -398,6 +398,7 @@ var ConditionKinds = Table{
 			Unions: []Union{
 				{Schema: "RulePropertySource", List: "RuleSources", Doc: []string{"RuleSources is every Source a Rule's property leaf reads."}},
 				{Schema: "BranchPropertySource", List: "BranchSources", Doc: []string{"BranchSources is every Source a Branch path's property leaf reads."}},
+				{Schema: "StepPropertySource", List: "StepSources", Doc: []string{"StepSources is every Source a Set field Step copies a property of."}},
 				{Schema: "WaitForEventPropertySource", List: "WaitForEventSources", Doc: []string{
 					"WaitForEventSources is every Source a Wait for event's property leaf reads.",
 				}},

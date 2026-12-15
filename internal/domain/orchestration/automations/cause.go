@@ -11,12 +11,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
 // cause is what caused an entry, which enrolls a Contact in an Automation once (ADR 0127): the
 // Event whose Trigger it is, by its source id (byEvent), the Rule Firing whose Enroll Action it is
-// (byFiring), or an occurrence of a date Trigger (byOccurrence, ADR 0126). An Enrollment no Event,
+// (byFiring), an Enroll step of an Enrollment (byStep, ADR 0125) or an occurrence of a date Trigger (byOccurrence, ADR 0126). An Enrollment no Event,
 // Firing or occurrence caused (a Firing run without its stored Event's source id) is noCause's, and
 // nothing makes it once only. Each kind writes its Enrollment and its skipped entry on its own
 // unique index.
@@ -42,6 +43,13 @@ type byFiring struct{ firingID int64 }
 // byOccurrence is an occurrence of a date Trigger: it enrolls once per Automation and Contact, and
 // records one deciding skipped entry and one `send_locked` one (schema.OccurrenceSkipWhere).
 type byOccurrence struct{ occurrence datetrigger.Occurrence }
+
+// byStep is an Enroll step (ADR 0125) of an Enrollment: it enrolls once per Automation, enrolling
+// Enrollment and Step.
+type byStep struct {
+	runID int64
+	step  automationstep.ID
+}
 
 // noCause is an entry nothing makes once only.
 type noCause struct{}
@@ -78,6 +86,10 @@ func (c byOccurrence) made(run *ent.AutomationRun) bool {
 	return run.Occurrence != nil && run.Occurrence.Occurrence() == c.occurrence
 }
 
+func (c byStep) made(run *ent.AutomationRun) bool {
+	return lo.FromPtr(run.EnrollingRunID) == c.runID && lo.FromPtr(run.EnrollingStepID) == c.step
+}
+
 func (noCause) made(*ent.AutomationRun) bool { return false }
 
 func (c byEvent) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
@@ -96,6 +108,12 @@ func (c byOccurrence) insertRun(ctx context.Context, create *ent.AutomationRunSc
 	return create.SetOccurrence(datetrigger.Stored(c.occurrence)).
 		OnConflictColumnsWhere(sql.NotNull(automationrun.FieldOccurrence),
 			automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldOccurrence).
+		DoNothing().ID(ctx)
+}
+
+func (c byStep) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
+	return create.SetEnrollingRunID(c.runID).SetEnrollingStepID(c.step).
+		OnConflictColumns(automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldEnrollingRunID, automationrun.FieldEnrollingStepID).
 		DoNothing().ID(ctx)
 }
 
@@ -124,6 +142,13 @@ func (c byOccurrence) insertSkip(ctx context.Context, create *ent.AutomationSkip
 		OnConflictColumnsWhere(occurrenceSkipIndexOf(reason),
 			automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID,
 			automationskippedentry.FieldContactID, automationskippedentry.FieldOccurrence).
+		DoNothing().Exec(ctx)
+}
+
+func (c byStep) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationskippedentry.Reason) error {
+	return create.SetEnrollingRunID(c.runID).SetEnrollingStepID(c.step).
+		OnConflictColumns(automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID,
+			automationskippedentry.FieldEnrollingRunID, automationskippedentry.FieldEnrollingStepID).
 		DoNothing().Exec(ctx)
 }
 

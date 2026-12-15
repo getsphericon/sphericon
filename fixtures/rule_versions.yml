@@ -92,7 +92,7 @@
   rule_id: 106
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":5560}]'
+  actions: '[{"type":"enroll","automationId":5560}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
@@ -100,7 +100,7 @@
   rule_id: 107
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":5566}]'
+  actions: '[{"type":"enroll","automationId":5566}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
@@ -108,7 +108,7 @@
   rule_id: 108
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":5561}]'
+  actions: '[{"type":"enroll","automationId":5561}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
@@ -116,7 +116,7 @@
   rule_id: 109
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":5562}]'
+  actions: '[{"type":"enroll","automationId":5562}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
@@ -124,7 +124,7 @@
   rule_id: 112
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":108}]'
+  actions: '[{"type":"enroll","automationId":108}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
@@ -166,7 +166,7 @@
   rule_id: 21002
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":20001}]'
+  actions: '[{"type":"enroll","automationId":20001}]'
   workspace_id: 20
   created_at: '{{daysAgo 50}}'
   updated_at: '{{daysAgo 50}}'
@@ -219,7 +219,7 @@
   rule_id: 7320
   version: 1
   publication_state: draft
-  actions: '[{"type":"enroll_automation","automation_id":7320}]'
+  actions: '[{"type":"enroll","automationId":7320}]'
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
@@ -287,7 +287,7 @@
   rule_id: 15530
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":15537}]'
+  actions: '[{"type":"enroll","automationId":15537}]'
   workspace_id: 928103
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -324,7 +324,7 @@
   rule_id: 930024
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll_automation","automation_id":930024}]'
+  actions: '[{"type":"enroll","automationId":930024}]'
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -424,3 +424,11 @@
   workspace_id: 1130000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+- id: 930100 # fixture: RuleDefinitionsSetsFieldVersion
+  rule_id: 930100
+  version: 1
+  publication_state: draft
+  actions: '[{"type":"set_field","field":"set_by_definitions","value":{"kind":"clear"}}]'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

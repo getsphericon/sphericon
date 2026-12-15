@@ -67,9 +67,7 @@ func fieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[stri
 func refuseFieldTypes(kv map[string]any, defined map[string]customfield.Type) error {
 	for _, key := range slices.Sorted(maps.Keys(defined)) {
 		if t := defined[key]; !TypeReads(t, kv[key]) {
-			return ErrCustomFieldType.
-				Args(map[string]any{"Field": key, "Type": string(t)}).
-				On(validation.Nested(fieldname.CustomFields, key))
+			return refuseType(key, t)
 		}
 	}
 	return nil

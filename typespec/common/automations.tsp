@@ -5,6 +5,7 @@ import "./engagement.tsp";
 import "./open-figures.tsp";
 import "./local-calendar.tsp";
 import "./segments.tsp";
+import "./rules.tsp";
 
 namespace Sphericon;
 
@@ -438,6 +439,126 @@ model EndStepInput {
   type: "end";
 }
 
+/** A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on. */
+model EnrollStep {
+  /** The Step's id */
+  id: StepId;
+
+  type: "enroll";
+
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+/** A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived. */
+model EnrollStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+
+  type: "enroll";
+
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+/** A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`. */
+model SetFieldStepProperty {
+  kind: "property";
+
+  /** Whose property it is */
+  subject: StepPropertySource;
+
+  /** The property's key */
+  key: string;
+}
+
+/** A Set field Step's copy of one property, as a request writes it */
+model SetFieldStepPropertyInput {
+  kind: "property";
+
+  /** Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise) */
+  subject: StepPropertySourceInput;
+
+  /** The property's key */
+  key: string;
+}
+
+/** What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SetFieldStepValue {
+  literal: SetFieldLiteral,
+  clear: SetFieldClear,
+  property: SetFieldStepProperty,
+}
+
+/** What a Set field Step writes, by `kind`, as a request writes it */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SetFieldStepValueInput {
+  literal: SetFieldLiteralInput,
+  clear: SetFieldClearInput,
+  property: SetFieldStepPropertyInput,
+}
+
+/** A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, the Event a Wait for event arrived on, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case. */
+model SetFieldStep {
+  /** The Step's id */
+  id: StepId;
+
+  type: "set_field";
+
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+
+  /** What it writes */
+  value: SetFieldStepValue;
+}
+
+/** A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused. */
+model SetFieldStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+
+  type: "set_field";
+
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+
+  /** What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`) */
+  value: SetFieldStepValueInput;
+}
+
+/** A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`; where the text cannot be rendered with the Contact's data (it goes past what a render may do), with `render_failed`. The Enrollment goes on in every case. */
+model NotifyStep {
+  /** The Step's id */
+  id: StepId;
+
+  type: "notify";
+
+  /** The Memberships to mail, one to ten, as saved: one of a Member who left is still listed */
+  membershipIds: EntityId[];
+
+  /** The author's text, Liquid in plain text that names the Contact's fields and `event` */
+  @untrusted
+  text: string;
+}
+
+/** A Step that notifies Members, as a request writes it */
+model NotifyStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+
+  type: "notify";
+
+  /** The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it is saved again. */
+  @minItems(1)
+  @maxItems(10)
+  membershipIds: EntityId[];
+
+  /** The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never a link. */
+  @maxLength(1000)
+  text: string;
+}
+
 /** A path of a Branch: the Condition that sends an Enrollment down it and its Steps */
 model BranchPath {
   /** The path's id */
@@ -728,6 +849,9 @@ union AutomationStep {
   branch: BranchStep,
   split: SplitStep,
   wait_for_event: WaitForEventStep,
+  enroll: EnrollStep,
+  set_field: SetFieldStep,
+  notify: NotifyStep,
 }
 
 /** One Step of an automation, by `type`, as a request writes it. A field of another kind is refused. */
@@ -745,6 +869,9 @@ union AutomationStepInput {
   branch: BranchStepInput,
   split: SplitStepInput,
   wait_for_event: WaitForEventStepInput,
+  enroll: EnrollStepInput,
+  set_field: SetFieldStepInput,
+  notify: NotifyStepInput,
 }
 
 // A fork's listed paths hold their Steps through a union of their own, the same arms as
@@ -767,6 +894,9 @@ union PathStep {
   branch: BranchStep,
   split: SplitStep,
   wait_for_event: WaitForEventStep,
+  enroll: EnrollStep,
+  set_field: SetFieldStep,
+  notify: NotifyStep,
 }
 
 /** One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput */
@@ -784,6 +914,9 @@ union PathStepInput {
   branch: BranchStepInput,
   split: SplitStepInput,
   wait_for_event: WaitForEventStepInput,
+  enroll: EnrollStepInput,
+  set_field: SetFieldStepInput,
+  notify: NotifyStepInput,
 }
 
 /** One Step of a Split's path, by `type`: the arms of AutomationStep */
@@ -801,6 +934,9 @@ union SplitPathStep {
   branch: BranchStep,
   split: SplitStep,
   wait_for_event: WaitForEventStep,
+  enroll: EnrollStep,
+  set_field: SetFieldStep,
+  notify: NotifyStep,
 }
 
 /** One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput */
@@ -818,6 +954,9 @@ union SplitPathStepInput {
   branch: BranchStepInput,
   split: SplitStepInput,
   wait_for_event: WaitForEventStepInput,
+  enroll: EnrollStepInput,
+  set_field: SetFieldStepInput,
+  notify: NotifyStepInput,
 }
 
 /** A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path. */
@@ -1215,6 +1354,9 @@ model AutomationUnsubscribed {
   versionSteps: #[],
   paths: #[],
   waitUntilSteps: #[],
+  enrollSteps: #[],
+  setFieldSteps: #[],
+  notifySteps: #[],
   splits: #[],
 })
 model AutomationReport {
@@ -1278,11 +1420,128 @@ model AutomationReport {
    * every enrollment waited on has none */
   waitUntilSteps: AutomationWaitUntilFigures[];
 
+  /** Each Enroll step by its Step id, summed over every version that had it: the Enrollments it
+   * made and the entries it skipped, by reason, counted in the current period on the moment the
+   * Enrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any
+   * Enrollment left in the period. */
+  enrollSteps: AutomationEnrollFigures[];
+
+  /** Each Set field step by its Step id, summed over every version that had it: the Enrollments it
+   * wrote for and those it skipped, by reason, counted in the current period on the moment the
+   * Enrollment left the Step (ADR 0125). In Step id order: one entry per Set field step any
+   * Enrollment left in the period. */
+  setFieldSteps: AutomationSetFieldFigures[];
+
+  /** Each Notify step by its Step id, summed over every version that had it: the Enrollments whose
+   * Notice it queued and those it skipped, by reason, counted in the current period on the moment
+   * the Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any
+   * Enrollment left in the period. */
+  notifySteps: AutomationNotifyFigures[];
+
   /** Each Split of the version read (the `version` query, the live one by default): its paths'
    * figures over that version's enrollments and each path other than the first, the control,
    * against the control (ADR 0192). Publishing a new version starts the comparison again, so an
    * earlier version is read by its number. Empty for a version with no Split */
   splits: AutomationSplitFigures[];
+}
+
+/** What one Set field step did in the current period, over every version that had it */
+model AutomationSetFieldFigures {
+  /** The Set field step's id, the same in every version */
+  stepId: StepId;
+
+  /** Enrollments the Step wrote the field for, or cleared it */
+  done: int32;
+
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: int32;
+
+  /** The skips by reason */
+  skipped: AutomationSetFieldSkippedCounts;
+}
+
+/** How many times a Set field step was skipped, by reason */
+model AutomationSetFieldSkippedCounts {
+  /** The `event` the Enrollment began with lacked the property */
+  noProperty: int32;
+
+  /** The field's type does not read the value copied */
+  typeMismatch: int32;
+
+  /** The field is gone from the catalogue, or its type changed since the version was published */
+  noField: int32;
+}
+
+/** What one Notify step did in the current period, over every version that had it */
+model AutomationNotifyFigures {
+  /** The Notify step's id, the same in every version */
+  stepId: StepId;
+
+  /** Enrollments whose Notice the Step queued */
+  done: int32;
+
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: int32;
+
+  /** The skips by reason */
+  skipped: AutomationNotifySkippedCounts;
+}
+
+/** How many times a Notify step was skipped, by reason */
+model AutomationNotifySkippedCounts {
+  /** Every Member the Step names had left the Workspace */
+  noMembers: int32;
+
+  /** The Workspace's hourly cap of Notices was reached */
+  notifyCap: int32;
+
+  /** The Instance has no outbound mail, so no System sender */
+  noSystemSender: int32;
+
+  /** The text could not be rendered with the Contact's data */
+  renderFailed: int32;
+}
+
+/** What one Enroll step did in the current period, over every version that had it */
+model AutomationEnrollFigures {
+  /** The Enroll step's id, the same in every version */
+  stepId: StepId;
+
+  /** Enrollments the Step made in the target */
+  done: int32;
+
+  /** Entries the Step skipped, the sum of `skipped` */
+  skippedTotal: int32;
+
+  /** The skipped entries by reason */
+  skipped: AutomationEnrollSkippedCounts;
+}
+
+/** How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target. */
+model AutomationEnrollSkippedCounts {
+  /** The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names */
+  noEnrollmentKey: int32;
+
+  /** The enrolling Enrollment's chain already passed through the target */
+  cycle: int32;
+
+  /** The Contact had an active Enrollment in the target */
+  activeEnrollment: int32;
+
+  /** The Contact had been enrolled in the target before, under its `once` Entry policy */
+  once: int32;
+
+  /** The Contact's previous Enrollment in the target began sooner than its cooldown */
+  cooldown: int32;
+
+  /** The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day */
+  enrollmentCeiling: int32;
+
+  /** The target was inactive or archived, so no entry check was made */
+  inactiveTarget: int32;
+
+  /** The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made */
+  dateTrigger: int32;
 }
 
 /** What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded

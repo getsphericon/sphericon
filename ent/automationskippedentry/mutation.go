@@ -10,30 +10,34 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
 // Mutation represents an operation that mutates the AutomationSkippedEntry nodes in the graph.
 type Mutation struct {
-	op                ent.Op
-	typ               string
-	created_at        *time.Time
-	updated_at        *time.Time
-	source_id         *string
-	occurrence        *datetrigger.StoredOccurrence
-	addoccurrence     *datetrigger.StoredOccurrence
-	reason            *Reason
-	occurred_at       *time.Time
-	clearedFields     map[string]struct{}
-	workspace         *int64
-	clearedworkspace  bool
-	automation        *int64
-	clearedautomation bool
-	contact           *int64
-	clearedcontact    bool
-	firing            *int64
-	clearedfiring     bool
-	predicates        []predicate.AutomationSkippedEntry
+	op                  ent.Op
+	typ                 string
+	created_at          *time.Time
+	updated_at          *time.Time
+	source_id           *string
+	enrolling_run_id    *int64
+	addenrolling_run_id *int64
+	enrolling_step_id   *automationstep.ID
+	occurrence          *datetrigger.StoredOccurrence
+	addoccurrence       *datetrigger.StoredOccurrence
+	reason              *Reason
+	occurred_at         *time.Time
+	clearedFields       map[string]struct{}
+	workspace           *int64
+	clearedworkspace    bool
+	automation          *int64
+	clearedautomation   bool
+	contact             *int64
+	clearedcontact      bool
+	firing              *int64
+	clearedfiring       bool
+	predicates          []predicate.AutomationSkippedEntry
 }
 
 // NewMutation creates a new Mutation for the AutomationSkippedEntry entity.
@@ -207,6 +211,91 @@ func (m *Mutation) FiringIDCleared() bool {
 func (m *Mutation) ResetFiringID() {
 	m.firing = nil
 	delete(m.clearedFields, FieldFiringID)
+}
+
+// SetEnrollingRunID sets the "enrolling_run_id" field.
+func (m *Mutation) SetEnrollingRunID(i int64) {
+	m.enrolling_run_id = &i
+	m.addenrolling_run_id = nil
+}
+
+// EnrollingRunID returns the value of the "enrolling_run_id" field in the mutation.
+func (m *Mutation) EnrollingRunID() (r int64, exists bool) {
+	v := m.enrolling_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddEnrollingRunID adds i to the "enrolling_run_id" field.
+func (m *Mutation) AddEnrollingRunID(i int64) {
+	if m.addenrolling_run_id != nil {
+		*m.addenrolling_run_id += i
+	} else {
+		m.addenrolling_run_id = &i
+	}
+}
+
+// AddedEnrollingRunID returns the value that was added to the "enrolling_run_id" field in this mutation.
+func (m *Mutation) AddedEnrollingRunID() (r int64, exists bool) {
+	v := m.addenrolling_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEnrollingRunID clears the value of the "enrolling_run_id" field.
+func (m *Mutation) ClearEnrollingRunID() {
+	m.enrolling_run_id = nil
+	m.addenrolling_run_id = nil
+	m.clearedFields[FieldEnrollingRunID] = struct{}{}
+}
+
+// EnrollingRunIDCleared returns if the "enrolling_run_id" field was cleared in this mutation.
+func (m *Mutation) EnrollingRunIDCleared() bool {
+	_, ok := m.clearedFields[FieldEnrollingRunID]
+	return ok
+}
+
+// ResetEnrollingRunID resets all changes to the "enrolling_run_id" field.
+func (m *Mutation) ResetEnrollingRunID() {
+	m.enrolling_run_id = nil
+	m.addenrolling_run_id = nil
+	delete(m.clearedFields, FieldEnrollingRunID)
+}
+
+// SetEnrollingStepID sets the "enrolling_step_id" field.
+func (m *Mutation) SetEnrollingStepID(a automationstep.ID) {
+	m.enrolling_step_id = &a
+}
+
+// EnrollingStepID returns the value of the "enrolling_step_id" field in the mutation.
+func (m *Mutation) EnrollingStepID() (r automationstep.ID, exists bool) {
+	v := m.enrolling_step_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEnrollingStepID clears the value of the "enrolling_step_id" field.
+func (m *Mutation) ClearEnrollingStepID() {
+	m.enrolling_step_id = nil
+	m.clearedFields[FieldEnrollingStepID] = struct{}{}
+}
+
+// EnrollingStepIDCleared returns if the "enrolling_step_id" field was cleared in this mutation.
+func (m *Mutation) EnrollingStepIDCleared() bool {
+	_, ok := m.clearedFields[FieldEnrollingStepID]
+	return ok
+}
+
+// ResetEnrollingStepID resets all changes to the "enrolling_step_id" field.
+func (m *Mutation) ResetEnrollingStepID() {
+	m.enrolling_step_id = nil
+	delete(m.clearedFields, FieldEnrollingStepID)
 }
 
 // SetOccurrence sets the "occurrence" field.
@@ -442,7 +531,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -463,6 +552,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.firing != nil {
 		fields = append(fields, FieldFiringID)
+	}
+	if m.enrolling_run_id != nil {
+		fields = append(fields, FieldEnrollingRunID)
+	}
+	if m.enrolling_step_id != nil {
+		fields = append(fields, FieldEnrollingStepID)
 	}
 	if m.occurrence != nil {
 		fields = append(fields, FieldOccurrence)
@@ -495,6 +590,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SourceID()
 	case FieldFiringID:
 		return m.FiringID()
+	case FieldEnrollingRunID:
+		return m.EnrollingRunID()
+	case FieldEnrollingStepID:
+		return m.EnrollingStepID()
 	case FieldOccurrence:
 		return m.Occurrence()
 	case FieldReason:
@@ -566,6 +665,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetFiringID(v)
 		return nil
+	case FieldEnrollingRunID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnrollingRunID(v)
+		return nil
+	case FieldEnrollingStepID:
+		v, ok := value.(automationstep.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnrollingStepID(v)
+		return nil
 	case FieldOccurrence:
 		v, ok := value.(datetrigger.StoredOccurrence)
 		if !ok {
@@ -595,6 +708,9 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.addenrolling_run_id != nil {
+		fields = append(fields, FieldEnrollingRunID)
+	}
 	if m.addoccurrence != nil {
 		fields = append(fields, FieldOccurrence)
 	}
@@ -606,6 +722,8 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldEnrollingRunID:
+		return m.AddedEnrollingRunID()
 	case FieldOccurrence:
 		return m.AddedOccurrence()
 	}
@@ -617,6 +735,13 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldEnrollingRunID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEnrollingRunID(v)
+		return nil
 	case FieldOccurrence:
 		v, ok := value.(datetrigger.StoredOccurrence)
 		if !ok {
@@ -637,6 +762,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldFiringID) {
 		fields = append(fields, FieldFiringID)
+	}
+	if m.FieldCleared(FieldEnrollingRunID) {
+		fields = append(fields, FieldEnrollingRunID)
+	}
+	if m.FieldCleared(FieldEnrollingStepID) {
+		fields = append(fields, FieldEnrollingStepID)
 	}
 	if m.FieldCleared(FieldOccurrence) {
 		fields = append(fields, FieldOccurrence)
@@ -660,6 +791,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldFiringID:
 		m.ClearFiringID()
+		return nil
+	case FieldEnrollingRunID:
+		m.ClearEnrollingRunID()
+		return nil
+	case FieldEnrollingStepID:
+		m.ClearEnrollingStepID()
 		return nil
 	case FieldOccurrence:
 		m.ClearOccurrence()
@@ -692,6 +829,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldFiringID:
 		m.ResetFiringID()
+		return nil
+	case FieldEnrollingRunID:
+		m.ResetEnrollingRunID()
+		return nil
+	case FieldEnrollingStepID:
+		m.ResetEnrollingStepID()
 		return nil
 	case FieldOccurrence:
 		m.ResetOccurrence()

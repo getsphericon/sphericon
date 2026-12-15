@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -65,7 +66,7 @@ func (h *httpRuleHarness) reload() *ent.RuleFiring {
 }
 
 func (h *httpRuleHarness) worker(client webhook.Doer) *jobs.RunRuleHTTPWorker {
-	return jobs.NewRunRuleHTTPWorker(h.env.Unscoped, rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), testhelper.Module[*knownhosts.Module](h.env), client, func() time.Time { return h.clock }), lowestDraw)
+	return jobs.NewRunRuleHTTPWorker(h.env.Unscoped, rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), testhelper.Module[*knownhosts.Module](h.env), testhelper.Module[*notifies.Module](h.env), client, func() time.Time { return h.clock }), lowestDraw)
 }
 
 func (h *httpRuleHarness) allowing() *jobs.RunRuleHTTPWorker {
@@ -101,7 +102,7 @@ func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 	quahog := env.DB.Scoped(fixtures.QuahogID)
 
 	// test writes: running the firing's actions is the operation under test: the HTTP action stays pending while the actions after it run
-	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
+	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
 
 	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)
 	results := f.Results

@@ -78,6 +78,10 @@ var (
 	EmailIdentityLinkedSubject                            = ID{key: "email.identity_linked.subject"}
 	EmailJoinDomainUnverifiedBody                         = ID{key: "email.join_domain_unverified.body"}
 	EmailJoinDomainUnverifiedSubject                      = ID{key: "email.join_domain_unverified.subject"}
+	EmailNotifyAutomationBody                             = ID{key: "email.notify_automation.body"}
+	EmailNotifyAutomationSubject                          = ID{key: "email.notify_automation.subject"}
+	EmailNotifyRuleBody                                   = ID{key: "email.notify_rule.body"}
+	EmailNotifyRuleSubject                                = ID{key: "email.notify_rule.subject"}
 	EmailPasskeyAddedIntro                                = ID{key: "email.passkey_added.intro"}
 	EmailPasskeyAddedSubject                              = ID{key: "email.passkey_added.subject"}
 	EmailPasskeyChangedNotMe                              = ID{key: "email.passkey_changed.not_me"}
@@ -227,6 +231,7 @@ var (
 	ErrorsCustomFieldNotFound                             = ID{key: "errors.custom_field_not_found"}
 	ErrorsCustomFieldRevisionChanged                      = ID{key: "errors.custom_field_revision_changed"}
 	ErrorsCustomFieldTypeMismatch                         = ID{key: "errors.custom_field_type_mismatch"}
+	ErrorsCustomFieldWriteUnknown                         = ID{key: "errors.custom_field_write_unknown"}
 	ErrorsDeleteUserEmailMismatch                         = ID{key: "errors.delete_user_email_mismatch"}
 	ErrorsDeleteUserOnlyOwner                             = ID{key: "errors.delete_user_only_owner"}
 	ErrorsDeleteUserProofStale                            = ID{key: "errors.delete_user_proof_stale"}
@@ -335,6 +340,10 @@ var (
 	ErrorsNewEmailMustDiffer                              = ID{key: "errors.new_email_must_differ"}
 	ErrorsNotFound                                        = ID{key: "errors.not_found"}
 	ErrorsNotMeLinkInvalid                                = ID{key: "errors.not_me_link_invalid"}
+	ErrorsNotifyMembersRepeated                           = ID{key: "errors.notify_members_repeated"}
+	ErrorsNotifyNoSystemSender                            = ID{key: "errors.notify_no_system_sender"}
+	ErrorsNotifyNotAMember                                = ID{key: "errors.notify_not_a_member"}
+	ErrorsNotifyTextUnparsable                            = ID{key: "errors.notify_text_unparsable"}
 	ErrorsOauthClientUnknown                              = ID{key: "errors.oauth_client_unknown"}
 	ErrorsOauthGrantInvalid                               = ID{key: "errors.oauth_grant_invalid"}
 	ErrorsOauthRedirectUriInvalid                         = ID{key: "errors.oauth_redirect_uri_invalid"}

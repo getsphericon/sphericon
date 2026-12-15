@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
@@ -36,6 +37,10 @@ type AutomationSkippedEntry struct {
 	SourceID *string `json:"source_id,omitempty"`
 	// FiringID holds the value of the "firing_id" field.
 	FiringID *int64 `json:"firing_id,omitempty"`
+	// EnrollingRunID holds the value of the "enrolling_run_id" field.
+	EnrollingRunID *int64 `json:"enrolling_run_id,omitempty"`
+	// EnrollingStepID holds the value of the "enrolling_step_id" field.
+	EnrollingStepID *automationstep.ID `json:"enrolling_step_id,omitempty"`
 	// Occurrence holds the value of the "occurrence" field.
 	Occurrence *datetrigger.StoredOccurrence `json:"occurrence,omitempty"`
 	// Reason holds the value of the "reason" field.
@@ -112,7 +117,9 @@ func (*AutomationSkippedEntry) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case automationskippedentry.FieldID, automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldContactID, automationskippedentry.FieldFiringID, automationskippedentry.FieldOccurrence:
+		case automationskippedentry.FieldEnrollingStepID:
+			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
+		case automationskippedentry.FieldID, automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldContactID, automationskippedentry.FieldFiringID, automationskippedentry.FieldEnrollingRunID, automationskippedentry.FieldOccurrence:
 			values[i] = new(sql.NullInt64)
 		case automationskippedentry.FieldSourceID, automationskippedentry.FieldReason:
 			values[i] = new(sql.NullString)
@@ -182,6 +189,20 @@ func (_m *AutomationSkippedEntry) assignValues(columns []string, values []any) e
 			} else if value.Valid {
 				_m.FiringID = new(int64)
 				*_m.FiringID = value.Int64
+			}
+		case automationskippedentry.FieldEnrollingRunID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field enrolling_run_id", values[i])
+			} else if value.Valid {
+				_m.EnrollingRunID = new(int64)
+				*_m.EnrollingRunID = value.Int64
+			}
+		case automationskippedentry.FieldEnrollingStepID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field enrolling_step_id", values[i])
+			} else if value.Valid {
+				_m.EnrollingStepID = new(automationstep.ID)
+				*_m.EnrollingStepID = *value.S.(*automationstep.ID)
 			}
 		case automationskippedentry.FieldOccurrence:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -280,6 +301,16 @@ func (_m *AutomationSkippedEntry) String() string {
 	builder.WriteString(", ")
 	if v := _m.FiringID; v != nil {
 		builder.WriteString("firing_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EnrollingRunID; v != nil {
+		builder.WriteString("enrolling_run_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EnrollingStepID; v != nil {
+		builder.WriteString("enrolling_step_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

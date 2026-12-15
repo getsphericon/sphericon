@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
@@ -20,7 +21,7 @@ type PathView struct {
 
 // StepView is a stored Step as the API shows it, one type per kind (EmailView, TelegramView,
 // SMSView, WaitView, WaitUntilView, TagView, HTTPView, EndView, BranchView, SplitView,
-// WaitForEventView): each holds
+// WaitForEventView, EnrollView, SetFieldView, NotifyView): each holds
 // its kind's fields only, the defaults it was stored without filled in. An HTTP step is masked: its
 // URL, header values and signing secret never leave the server, only the header names and whether
 // a secret is set.
@@ -97,6 +98,30 @@ type EndView struct {
 	Type automationstep.Kind
 }
 
+// EnrollView is an Enroll step: the Automation it enrolls the Contact in (ADR 0125).
+type EnrollView struct {
+	ID           automationstep.ID
+	Type         automationstep.Kind
+	AutomationID int64
+}
+
+// SetFieldView is a Set field step: the Custom field it sets and what it writes (ADR 0125).
+type SetFieldView struct {
+	ID    automationstep.ID
+	Type  automationstep.Kind
+	Field string
+	Value ruleaction.Value
+}
+
+// NotifyView is a Notify step: the Memberships it mails, as saved (one of a Member who left is still
+// listed), and the author's text (ADR 0125).
+type NotifyView struct {
+	ID            automationstep.ID
+	Type          automationstep.Kind
+	MembershipIDs []int64
+	Text          string
+}
+
 // BranchView is a Branch: its listed paths, each with its Condition, its otherwise and its unknown
 // path, nil for none; each path's Steps are views too.
 type BranchView struct {
@@ -153,6 +178,9 @@ func (WaitUntilView) stepView()    {}
 func (TagView) stepView()          {}
 func (HTTPView) stepView()         {}
 func (EndView) stepView()          {}
+func (EnrollView) stepView()       {}
+func (SetFieldView) stepView()     {}
+func (NotifyView) stepView()       {}
 
 // HeaderName is a header of an HTTP step without its value.
 type HeaderName struct {
@@ -260,6 +288,12 @@ func leafView(st *automationstep.Step) StepView {
 		return WaitUntilView{ID: st.ID, Type: st.Kind(), Until: s.Until}
 	case automationstep.End:
 		return EndView{ID: st.ID, Type: st.Kind()}
+	case automationstep.Enroll:
+		return EnrollView{ID: st.ID, Type: st.Kind(), AutomationID: s.AutomationID}
+	case automationstep.SetField:
+		return SetFieldView{ID: st.ID, Type: st.Kind(), Field: s.Field, Value: s.Value}
+	case automationstep.Notify:
+		return NotifyView{ID: st.ID, Type: st.Kind(), MembershipIDs: s.MembershipIDs, Text: s.Text}
 	case automationstep.Tagging:
 		return TagView{ID: st.ID, Type: st.Kind(), Tag: s.TagName()}
 	case automationstep.HTTP:

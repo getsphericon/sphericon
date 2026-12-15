@@ -40,6 +40,7 @@ func actionEdit(in siteapi.SiteRuleActionInput) siteapi.SiteRuleActionEdit {
 		Type: in.Type, Tag: in.Tag.Or(""), AutomationId: automation, ID: in.ID.Or(""), URL: in.URL.Or(""),
 		Headers: headers, Body: in.Body.Or(""), Secret: in.Secret.Or(""),
 		ClearSecret: in.ClearSecret.Or(false), HasSecret: in.HasSecret.Or(false),
+		Field: in.Field.Or(""), ValueKind: in.ValueKind.Or(siteapi.SetFieldValueKindLiteral), Literal: in.Literal, PropertyKey: in.PropertyKey.Or(""),
 	}
 }
 

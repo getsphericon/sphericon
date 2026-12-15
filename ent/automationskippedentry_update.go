@@ -114,6 +114,12 @@ func (_u *AutomationSkippedEntryUpdate) sqlSave(ctx context.Context) (_node int,
 	if _u.mutation.SourceIDCleared() {
 		_spec.ClearField(automationskippedentry.FieldSourceID, field.TypeString)
 	}
+	if _u.mutation.EnrollingRunIDCleared() {
+		_spec.ClearField(automationskippedentry.FieldEnrollingRunID, field.TypeInt64)
+	}
+	if _u.mutation.EnrollingStepIDCleared() {
+		_spec.ClearField(automationskippedentry.FieldEnrollingStepID, field.TypeUUID)
+	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationskippedentry.FieldOccurrence, field.TypeInt)
 	}
@@ -253,6 +259,12 @@ func (_u *AutomationSkippedEntryUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if _u.mutation.SourceIDCleared() {
 		_spec.ClearField(automationskippedentry.FieldSourceID, field.TypeString)
+	}
+	if _u.mutation.EnrollingRunIDCleared() {
+		_spec.ClearField(automationskippedentry.FieldEnrollingRunID, field.TypeInt64)
+	}
+	if _u.mutation.EnrollingStepIDCleared() {
+		_spec.ClearField(automationskippedentry.FieldEnrollingStepID, field.TypeUUID)
 	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationskippedentry.FieldOccurrence, field.TypeInt)

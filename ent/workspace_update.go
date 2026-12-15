@@ -59,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1435,6 +1436,21 @@ func (_u *WorkspaceUpdate) AddAutomationSkippedEntries(v ...*AutomationSkippedEn
 		ids[i] = v[i].ID
 	}
 	return _u.AddAutomationSkippedEntryIDs(ids...)
+}
+
+// AddNotifyIDs adds the "notifies" edge to the Notify entity by IDs.
+func (_u *WorkspaceUpdate) AddNotifyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddNotifyIDs(ids...)
+	return _u
+}
+
+// AddNotifies adds the "notifies" edges to the Notify entity.
+func (_u *WorkspaceUpdate) AddNotifies(v ...*Notify) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddNotifyIDs(ids...)
 }
 
 // AddAutomationOccurrenceCursorIDs adds the "automation_occurrence_cursors" edge to the AutomationOccurrenceCursor entity by IDs.
@@ -2899,6 +2915,27 @@ func (_u *WorkspaceUpdate) RemoveAutomationSkippedEntries(v ...*AutomationSkippe
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAutomationSkippedEntryIDs(ids...)
+}
+
+// ClearNotifies clears all "notifies" edges to the Notify entity.
+func (_u *WorkspaceUpdate) ClearNotifies() *WorkspaceUpdate {
+	_u.mutation.ClearNotifies()
+	return _u
+}
+
+// RemoveNotifyIDs removes the "notifies" edge to Notify entities by IDs.
+func (_u *WorkspaceUpdate) RemoveNotifyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveNotifyIDs(ids...)
+	return _u
+}
+
+// RemoveNotifies removes "notifies" edges to Notify entities.
+func (_u *WorkspaceUpdate) RemoveNotifies(v ...*Notify) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveNotifyIDs(ids...)
 }
 
 // ClearAutomationOccurrenceCursors clears all "automation_occurrence_cursors" edges to the AutomationOccurrenceCursor entity.
@@ -5983,6 +6020,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.NotifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.NotifiesTable,
+			Columns: []string{workspace.NotifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(notify.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedNotifiesIDs(); len(nodes) > 0 && !_u.mutation.NotifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.NotifiesTable,
+			Columns: []string{workspace.NotifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(notify.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.NotifiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.NotifiesTable,
+			Columns: []string{workspace.NotifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(notify.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.AutomationOccurrenceCursorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -8846,6 +8928,21 @@ func (_u *WorkspaceUpdateOne) AddAutomationSkippedEntries(v ...*AutomationSkippe
 	return _u.AddAutomationSkippedEntryIDs(ids...)
 }
 
+// AddNotifyIDs adds the "notifies" edge to the Notify entity by IDs.
+func (_u *WorkspaceUpdateOne) AddNotifyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddNotifyIDs(ids...)
+	return _u
+}
+
+// AddNotifies adds the "notifies" edges to the Notify entity.
+func (_u *WorkspaceUpdateOne) AddNotifies(v ...*Notify) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddNotifyIDs(ids...)
+}
+
 // AddAutomationOccurrenceCursorIDs adds the "automation_occurrence_cursors" edge to the AutomationOccurrenceCursor entity by IDs.
 func (_u *WorkspaceUpdateOne) AddAutomationOccurrenceCursorIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddAutomationOccurrenceCursorIDs(ids...)
@@ -10308,6 +10405,27 @@ func (_u *WorkspaceUpdateOne) RemoveAutomationSkippedEntries(v ...*AutomationSki
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAutomationSkippedEntryIDs(ids...)
+}
+
+// ClearNotifies clears all "notifies" edges to the Notify entity.
+func (_u *WorkspaceUpdateOne) ClearNotifies() *WorkspaceUpdateOne {
+	_u.mutation.ClearNotifies()
+	return _u
+}
+
+// RemoveNotifyIDs removes the "notifies" edge to Notify entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveNotifyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveNotifyIDs(ids...)
+	return _u
+}
+
+// RemoveNotifies removes "notifies" edges to Notify entities.
+func (_u *WorkspaceUpdateOne) RemoveNotifies(v ...*Notify) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveNotifyIDs(ids...)
 }
 
 // ClearAutomationOccurrenceCursors clears all "automation_occurrence_cursors" edges to the AutomationOccurrenceCursor entity.
@@ -13415,6 +13533,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationskippedentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.NotifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.NotifiesTable,
+			Columns: []string{workspace.NotifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(notify.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedNotifiesIDs(); len(nodes) > 0 && !_u.mutation.NotifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.NotifiesTable,
+			Columns: []string{workspace.NotifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(notify.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.NotifiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.NotifiesTable,
+			Columns: []string{workspace.NotifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(notify.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

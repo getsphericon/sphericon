@@ -72,6 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
@@ -248,6 +249,8 @@ type Client struct {
 	LegalDocumentVersion *LegalDocumentVersionClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
+	// Notify is the client for interacting with the Notify builders.
+	Notify *NotifyClient
 	// OAuthClient is the client for interacting with the OAuthClient builders.
 	OAuthClient *OAuthClientClient
 	// OAuthCode is the client for interacting with the OAuthCode builders.
@@ -422,6 +425,7 @@ func (c *Client) init() {
 	c.LegalDocumentDraft = NewLegalDocumentDraftClient(c.config)
 	c.LegalDocumentVersion = NewLegalDocumentVersionClient(c.config)
 	c.Membership = NewMembershipClient(c.config)
+	c.Notify = NewNotifyClient(c.config)
 	c.OAuthClient = NewOAuthClientClient(c.config)
 	c.OAuthCode = NewOAuthCodeClient(c.config)
 	c.OAuthRefreshToken = NewOAuthRefreshTokenClient(c.config)
@@ -624,6 +628,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
 		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
 		Membership:                    NewMembershipClient(cfg),
+		Notify:                        NewNotifyClient(cfg),
 		OAuthClient:                   NewOAuthClientClient(cfg),
 		OAuthCode:                     NewOAuthCodeClient(cfg),
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
@@ -753,6 +758,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
 		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
 		Membership:                    NewMembershipClient(cfg),
+		Notify:                        NewNotifyClient(cfg),
 		OAuthClient:                   NewOAuthClientClient(cfg),
 		OAuthCode:                     NewOAuthCodeClient(cfg),
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
@@ -849,12 +855,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret,
 		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
-		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
-		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
-		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
-		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact,
+		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
+		c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
 		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
 		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
@@ -885,12 +891,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret,
 		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
-		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
-		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
-		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
-		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact,
+		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
+		c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
 		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
 		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
@@ -1020,6 +1026,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.LegalDocumentVersion.mutate(ctx, m)
 	case *MembershipMutation:
 		return c.Membership.mutate(ctx, m)
+	case *NotifyMutation:
+		return c.Notify.mutate(ctx, m)
 	case *OAuthClientMutation:
 		return c.OAuthClient.mutate(ctx, m)
 	case *OAuthCodeMutation:
@@ -10926,6 +10934,187 @@ func (c *MembershipClient) mutate(ctx context.Context, m *MembershipMutation) (V
 	}
 }
 
+// NotifyClient is a client for the Notify schema.
+type NotifyClient struct {
+	config
+}
+
+// NewNotifyClient returns a client for the Notify from the given config.
+func NewNotifyClient(c config) *NotifyClient {
+	return &NotifyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `notify.Hooks(f(g(h())))`.
+func (c *NotifyClient) Use(hooks ...Hook) {
+	c.hooks.Notify = append(c.hooks.Notify, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `notify.Intercept(f(g(h())))`.
+func (c *NotifyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Notify = append(c.inters.Notify, interceptors...)
+}
+
+// Create returns a builder for creating a Notify entity.
+func (c *NotifyClient) Create() *NotifyCreate {
+	mutation := newNotifyMutation(c.config, OpCreate)
+	return &NotifyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Notify entities.
+func (c *NotifyClient) CreateBulk(builders ...*NotifyCreate) *NotifyCreateBulk {
+	return &NotifyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NotifyClient) MapCreateBulk(slice any, setFunc func(*NotifyCreate, int)) *NotifyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NotifyCreateBulk{err: fmt.Errorf("calling to NotifyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NotifyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NotifyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Notify.
+func (c *NotifyClient) Update() *NotifyUpdate {
+	mutation := newNotifyMutation(c.config, OpUpdate)
+	return &NotifyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NotifyClient) UpdateOne(_m *Notify) *NotifyUpdateOne {
+	mutation := newNotifyMutation(c.config, OpUpdateOne, withNotify(_m))
+	return &NotifyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NotifyClient) UpdateOneID(id int64) *NotifyUpdateOne {
+	mutation := newNotifyMutation(c.config, OpUpdateOne, withNotifyID(id))
+	return &NotifyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Notify.
+func (c *NotifyClient) Delete() *NotifyDelete {
+	mutation := newNotifyMutation(c.config, OpDelete)
+	return &NotifyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NotifyClient) DeleteOne(_m *Notify) *NotifyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NotifyClient) DeleteOneID(id int64) *NotifyDeleteOne {
+	builder := c.Delete().Where(notify.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &NotifyDeleteOne{builder}
+}
+
+// Query returns a query builder for Notify.
+func (c *NotifyClient) Query() *NotifyQuery {
+	return &NotifyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNotify},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Notify entity by its id.
+func (c *NotifyClient) Get(ctx context.Context, id int64) (*Notify, error) {
+	return c.Query().Where(notify.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NotifyClient) GetX(ctx context.Context, id int64) *Notify {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a Notify.
+func (c *NotifyClient) QueryWorkspace(_m *Notify) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(notify.Table, notify.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, notify.WorkspaceTable, notify.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryContact queries the contact edge of a Notify.
+func (c *NotifyClient) QueryContact(_m *Notify) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(notify.Table, notify.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, notify.ContactTable, notify.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFiring queries the firing edge of a Notify.
+func (c *NotifyClient) QueryFiring(_m *Notify) *RuleFiringQuery {
+	query := (&RuleFiringClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(notify.Table, notify.FieldID, id),
+			sqlgraph.To(rulefiring.Table, rulefiring.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, notify.FiringTable, notify.FiringColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *NotifyClient) Hooks() []Hook {
+	return c.hooks.Notify
+}
+
+// Interceptors returns the client interceptors.
+func (c *NotifyClient) Interceptors() []Interceptor {
+	return c.inters.Notify
+}
+
+func (c *NotifyClient) mutate(ctx context.Context, m *NotifyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NotifyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NotifyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NotifyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NotifyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Notify mutation op: %q", m.Op())
+	}
+}
+
 // OAuthClientClient is a client for the OAuthClient schema.
 type OAuthClientClient struct {
 	config
@@ -20345,6 +20534,22 @@ func (c *WorkspaceClient) QueryAutomationSkippedEntries(_m *Workspace) *Automati
 	return query
 }
 
+// QueryNotifies queries the notifies edge of a Workspace.
+func (c *WorkspaceClient) QueryNotifies(_m *Workspace) *NotifyQuery {
+	query := (&NotifyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(notify.Table, notify.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.NotifiesTable, workspace.NotifiesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAutomationOccurrenceCursors queries the automation_occurrence_cursors edge of a Workspace.
 func (c *WorkspaceClient) QueryAutomationOccurrenceCursors(_m *Workspace) *AutomationOccurrenceCursorQuery {
 	query := (&AutomationOccurrenceCursorClient{config: c.config}).Query()
@@ -21078,17 +21283,17 @@ type (
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
-		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
-		PendingSignup, PrivateRelayRange, ProviderLimiter, RecipientDomain,
-		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
-		StartToken, Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Hook
+		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
+		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
+		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -21103,17 +21308,18 @@ type (
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
-		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
-		PendingSignup, PrivateRelayRange, ProviderLimiter, RecipientDomain,
-		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
-		StartToken, Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Interceptor
+		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
+		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
+		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
+		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

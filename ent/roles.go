@@ -3596,6 +3596,74 @@ const (
 	RoleOf_MembershipCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for Notify.
+const (
+	TypeOf_Notify             = TypeEntity
+	TypeOf_Notifies           = TypeOther
+	TypeOf_NotifyEdges        = TypeOther
+	EntityOf_NotifyEdges      = "Notify"
+	TypeOf_NotifyMutation     = TypeOther
+	TypeOf_NotifyClient       = TypeClient
+	TypeOf_NotifyQuery        = TypeQuery
+	TypeOf_NotifySelect       = TypeQuery
+	TypeOf_NotifyGroupBy      = TypeQuery
+	TypeOf_NotifyCreate       = TypeCreate
+	TypeOf_NotifyCreateBulk   = TypeCreate
+	TypeOf_NotifyUpdate       = TypeUpdate
+	TypeOf_NotifyUpdateOne    = TypeUpdate
+	TypeOf_NotifyDelete       = TypeDelete
+	TypeOf_NotifyDeleteOne    = TypeDelete
+	TypeOf_NotifyUpsert       = TypeUpsert
+	TypeOf_NotifyUpsertOne    = TypeUpsert
+	TypeOf_NotifyUpsertBulk   = TypeUpsert
+	EntityOf_Notifies         = "Notify"
+	EntityOf_Notify           = "Notify"
+	EntityOf_NotifyMutation   = "Notify"
+	EntityOf_NotifyClient     = "Notify"
+	EntityOf_NotifyQuery      = "Notify"
+	EntityOf_NotifySelect     = "Notify"
+	EntityOf_NotifyGroupBy    = "Notify"
+	EntityOf_NotifyCreate     = "Notify"
+	EntityOf_NotifyCreateBulk = "Notify"
+	EntityOf_NotifyUpdate     = "Notify"
+	EntityOf_NotifyUpdateOne  = "Notify"
+	EntityOf_NotifyDelete     = "Notify"
+	EntityOf_NotifyDeleteOne  = "Notify"
+	EntityOf_NotifyUpsert     = "Notify"
+	EntityOf_NotifyUpsertOne  = "Notify"
+	EntityOf_NotifyUpsertBulk = "Notify"
+)
+
+// The reads and the writes ent's methods for Notify start.
+const (
+	RoleOf_NotifyClient_Create                = RoleStart
+	RoleOf_NotifyClient_CreateBulk            = RoleStart
+	RoleOf_NotifyClient_MapCreateBulk         = RoleStart
+	RoleOf_NotifyClient_Update                = RoleStart
+	RoleOf_NotifyClient_UpdateOne             = RoleStart
+	RoleOf_NotifyClient_Delete                = RoleStart
+	RoleOf_NotifyClient_Query                 = RoleRead
+	RoleOf_NotifyClient_UpdateOneID           = RoleStart
+	RoleOf_NotifyClient_DeleteOne             = RoleStart
+	RoleOf_NotifyClient_DeleteOneID           = RoleStart
+	RoleOf_NotifyClient_Get                   = RoleRead
+	RoleOf_NotifyClient_GetX                  = RoleRead
+	RoleOf_NotifyClient_QueryWorkspace        = RoleRead
+	RoleOf_Notify_QueryWorkspace              = RoleRead
+	RoleOf_NotifyQuery_QueryWorkspace         = RoleRead
+	RoleOf_NotifyClient_QueryContact          = RoleRead
+	RoleOf_Notify_QueryContact                = RoleRead
+	RoleOf_NotifyQuery_QueryContact           = RoleRead
+	RoleOf_NotifyClient_QueryFiring           = RoleRead
+	RoleOf_Notify_QueryFiring                 = RoleRead
+	RoleOf_NotifyQuery_QueryFiring            = RoleRead
+	RoleOf_Notify_Update                      = RoleStart
+	RoleOf_NotifyCreate_OnConflict            = RoleStart
+	RoleOf_NotifyCreate_OnConflictColumns     = RoleStart
+	RoleOf_NotifyCreateBulk_OnConflict        = RoleStart
+	RoleOf_NotifyCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for OAuthClient.
 const (
 	TypeOf_OAuthClient             = TypeEntity
@@ -6805,6 +6873,9 @@ const (
 	RoleOf_WorkspaceClient_QueryAutomationSkippedEntries       = RoleRead
 	RoleOf_Workspace_QueryAutomationSkippedEntries             = RoleRead
 	RoleOf_WorkspaceQuery_QueryAutomationSkippedEntries        = RoleRead
+	RoleOf_WorkspaceClient_QueryNotifies                       = RoleRead
+	RoleOf_Workspace_QueryNotifies                             = RoleRead
+	RoleOf_WorkspaceQuery_QueryNotifies                        = RoleRead
 	RoleOf_WorkspaceClient_QueryAutomationOccurrenceCursors    = RoleRead
 	RoleOf_Workspace_QueryAutomationOccurrenceCursors          = RoleRead
 	RoleOf_WorkspaceQuery_QueryAutomationOccurrenceCursors     = RoleRead

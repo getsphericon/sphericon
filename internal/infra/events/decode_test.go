@@ -50,6 +50,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		events.NameTrackingDomainReplaced,
 		events.NameTrackingDomainRemoved,
 		events.NameWebhookEndpointDisabled,
+		events.NameNotifyQueued,
 	} {
 		ev, err := events.Decode(events.Envelope{Name: name, Data: []byte(`{"action":"` + name + `"}`)})
 		require.NoError(t, err, name)

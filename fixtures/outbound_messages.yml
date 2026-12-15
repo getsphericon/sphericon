@@ -9528,3 +9528,89 @@
   workspace_id: 998010
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Ledger (workspace 1555): the messages of its Automation. Four were answered by an opt-out by their link
+# (stamped: one email, one text, two Telegram), and one email, Di's, was not. The Automation's Events record the same opt-outs.
+- id: 15560 # fixture: OutboundMessageLedgerAutomationEmailBo
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:ledger:15560'
+  channel: email
+  destination: bo@ledger.test
+  contact_id: 15561
+  automation_id: 15560
+  automation_version_id: 15560
+  automation_version_number: 1
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 29}}'
+  claimed_at: '{{daysAgo 29}}'
+  unsubscribed_at: '{{daysAgo 29}}'
+  workspace_id: 1555
+  created_at: '{{daysAgo 29}}'
+  updated_at: '{{daysAgo 29}}'
+- id: 15561 # fixture: OutboundMessageLedgerAutomationEmailDi
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:ledger:15561'
+  channel: email
+  destination: di@ledger.test
+  contact_id: 15562
+  automation_id: 15560
+  automation_version_id: 15560
+  automation_version_number: 1
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 29}}'
+  claimed_at: '{{daysAgo 29}}'
+  workspace_id: 1555
+  created_at: '{{daysAgo 29}}'
+  updated_at: '{{daysAgo 29}}'
+- id: 15562 # fixture: OutboundMessageLedgerAutomationSms
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:ledger:15562'
+  channel: sms
+  destination: '+14155515564'
+  automation_id: 15560
+  automation_version_id: 15560
+  automation_version_number: 1
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 29}}'
+  claimed_at: '{{daysAgo 29}}'
+  unsubscribed_at: '{{daysAgo 29}}'
+  workspace_id: 1555
+  created_at: '{{daysAgo 29}}'
+  updated_at: '{{daysAgo 29}}'
+- id: 15563 # fixture: OutboundMessageLedgerAutomationTelegram
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:ledger:15563'
+  channel: telegram
+  automation_id: 15560
+  automation_version_id: 15560
+  automation_version_number: 1
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 29}}'
+  claimed_at: '{{daysAgo 29}}'
+  unsubscribed_at: '{{daysAgo 29}}'
+  workspace_id: 1555
+  created_at: '{{daysAgo 29}}'
+  updated_at: '{{daysAgo 29}}'
+- id: 15564 # fixture: OutboundMessageLedgerAutomationTelegramAgain
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:ledger:15564'
+  channel: telegram
+  automation_id: 15560
+  automation_version_id: 15560
+  automation_version_number: 1
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 29}}'
+  claimed_at: '{{daysAgo 29}}'
+  unsubscribed_at: '{{daysAgo 29}}'
+  workspace_id: 1555
+  created_at: '{{daysAgo 29}}'
+  updated_at: '{{daysAgo 29}}'

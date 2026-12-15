@@ -177,6 +177,9 @@ type LegalDocumentVersion func(*sql.Selector)
 // Membership is the predicate function for membership builders.
 type Membership func(*sql.Selector)
 
+// Notify is the predicate function for notify builders.
+type Notify func(*sql.Selector)
+
 // OAuthClient is the predicate function for oauthclient builders.
 type OAuthClient func(*sql.Selector)
 

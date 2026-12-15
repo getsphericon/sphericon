@@ -9,7 +9,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // ID filters vertices based on their ID field.
@@ -403,19 +402,19 @@ func OutcomeNotNil() predicate.AutomationStepRecord {
 }
 
 // SkipReasonEQ applies the EQ predicate on the "skip_reason" field.
-func SkipReasonEQ(v skipreason.Reason) predicate.AutomationStepRecord {
+func SkipReasonEQ(v automationstep.SkipReason) predicate.AutomationStepRecord {
 	vc := v
 	return predicate.AutomationStepRecord(sql.FieldEQ(FieldSkipReason, vc))
 }
 
 // SkipReasonNEQ applies the NEQ predicate on the "skip_reason" field.
-func SkipReasonNEQ(v skipreason.Reason) predicate.AutomationStepRecord {
+func SkipReasonNEQ(v automationstep.SkipReason) predicate.AutomationStepRecord {
 	vc := v
 	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldSkipReason, vc))
 }
 
 // SkipReasonIn applies the In predicate on the "skip_reason" field.
-func SkipReasonIn(vs ...skipreason.Reason) predicate.AutomationStepRecord {
+func SkipReasonIn(vs ...automationstep.SkipReason) predicate.AutomationStepRecord {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -424,7 +423,7 @@ func SkipReasonIn(vs ...skipreason.Reason) predicate.AutomationStepRecord {
 }
 
 // SkipReasonNotIn applies the NotIn predicate on the "skip_reason" field.
-func SkipReasonNotIn(vs ...skipreason.Reason) predicate.AutomationStepRecord {
+func SkipReasonNotIn(vs ...automationstep.SkipReason) predicate.AutomationStepRecord {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

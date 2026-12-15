@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"uuid"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
@@ -38,6 +40,12 @@ const (
 	KindSplit     Kind = "split"
 	// KindWaitForEvent holds an Enrollment until an awaited Event or its timeout (ADR 0124).
 	KindWaitForEvent Kind = "wait_for_event"
+	// KindEnroll enrolls the Contact in another Automation while the Enrollment goes on (ADR 0125).
+	KindEnroll Kind = "enroll"
+	// KindSetField gives one Custom field of the Contact a value, or clears it (ADR 0125).
+	KindSetField Kind = "set_field"
+	// KindNotify mails chosen Members of the Workspace a Notice about the Contact (ADR 0125).
+	KindNotify Kind = "notify"
 )
 
 // Channel is the Channel a send step of the kind sends on (ADR 0081: the step's kind fixes its
@@ -89,7 +97,7 @@ type Step struct {
 func New(p Payload) Step { return Step{Payload: p} }
 
 // Payload is what a Step does, one type per kind: Email, Telegram, SMS, Wait, WaitUntil, ApplyTag,
-// RemoveTag, HTTP, End, Branch, Split and WaitForEvent.
+// RemoveTag, HTTP, End, Branch, Split, WaitForEvent, Enroll, SetField and Notify.
 type Payload interface {
 	Kind() Kind
 	// Stored is the payload as a version stores it: tag names, a Telegram step's image and
@@ -190,6 +198,21 @@ type Tagging interface {
 
 func (p ApplyTag) TagName() string  { return p.Tag }
 func (p RemoveTag) TagName() string { return p.Tag }
+
+// Enroll enrolls the Contact in the Automation AutomationID, by its live version, while the
+// Enrollment goes on to its next Step (ADR 0125). It is no fork and holds no path. It is the Rule
+// Action's member of the same name, the Step's id beside it.
+type Enroll ruleaction.EnrollMember
+
+// SetField gives the Custom field Field of the Contact the Value, or clears it, as the Enrollment
+// goes on (ADR 0125). It is the Rule Action's member of the same name with the Step's id beside it:
+// the Value is the Action's (ruleaction.Value), whose property reads the Enrollment's `event`.
+type SetField ruleaction.SetFieldMember
+
+// Notify mails the Memberships MembershipIDs a Notice about the Contact, with the author's Text,
+// as the Enrollment goes on (ADR 0125). It is the Rule Action's member of the same name with the
+// Step's id beside it.
+type Notify ruleaction.NotifyMember
 
 // HTTP calls a hook (ADR 0039): the call, stored beside Name. In a step being saved, the call's
 // empty URL, header value or secret keeps the stored value of the step with the same id. Name is
@@ -387,7 +410,16 @@ func (p HTTP) Stored() Payload {
 	p.ClearSecret = false
 	return p
 }
-func (p End) Stored() Payload { return p }
+func (p End) Stored() Payload    { return p }
+func (p Enroll) Stored() Payload { return p }
+
+// Stored is the SetField with the fields of its value that do not belong to its kind dropped.
+func (p SetField) Stored() Payload { return SetField(ruleaction.SetFieldMember(p).Stored()) }
+
+// Stored is the Notify with its Members as given.
+func (p Notify) Stored() Payload {
+	return Notify{MembershipIDs: slices.Clone(p.MembershipIDs), Text: p.Text}
+}
 
 // Stored is the Branch as it is: the walker stores the Steps of its paths (Rewrite).
 func (b Branch) Stored() Payload { return b }
@@ -403,6 +435,9 @@ func (ApplyTag) Kind() Kind  { return KindApplyTag }
 func (RemoveTag) Kind() Kind { return KindRemoveTag }
 func (HTTP) Kind() Kind      { return KindHTTP }
 func (End) Kind() Kind       { return KindEnd }
+func (Enroll) Kind() Kind    { return KindEnroll }
+func (SetField) Kind() Kind  { return KindSetField }
+func (Notify) Kind() Kind    { return KindNotify }
 func (Branch) Kind() Kind    { return KindBranch }
 func (Split) Kind() Kind     { return KindSplit }
 
@@ -420,6 +455,9 @@ var decoders = map[Kind]func([]byte) (Payload, error){
 	KindBranch:       decodeAs[Branch],
 	KindSplit:        decodeAs[Split],
 	KindWaitForEvent: decodeAs[WaitForEvent],
+	KindEnroll:       decodeAs[Enroll],
+	KindSetField:     decodeAs[SetField],
+	KindNotify:       decodeAs[Notify],
 }
 
 func decodeAs[P Payload](b []byte) (Payload, error) {

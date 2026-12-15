@@ -42,6 +42,10 @@ const (
 	FieldFiringID = "firing_id"
 	// FieldOccurrence holds the string denoting the occurrence field in the database.
 	FieldOccurrence = "occurrence"
+	// FieldEnrollingRunID holds the string denoting the enrolling_run_id field in the database.
+	FieldEnrollingRunID = "enrolling_run_id"
+	// FieldEnrollingStepID holds the string denoting the enrolling_step_id field in the database.
+	FieldEnrollingStepID = "enrolling_step_id"
 	// FieldChain holds the string denoting the chain field in the database.
 	FieldChain = "chain"
 	// FieldOrdinal holds the string denoting the ordinal field in the database.
@@ -138,6 +142,8 @@ var Columns = []string{
 	FieldTriggerSourceID,
 	FieldFiringID,
 	FieldOccurrence,
+	FieldEnrollingRunID,
+	FieldEnrollingStepID,
 	FieldChain,
 	FieldOrdinal,
 	FieldKeyValue,
@@ -302,6 +308,16 @@ func ByFiringID(opts ...sql.OrderTermOption) OrderOption {
 // ByOccurrence orders the results by the occurrence field.
 func ByOccurrence(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOccurrence, opts...).ToFunc()
+}
+
+// ByEnrollingRunID orders the results by the enrolling_run_id field.
+func ByEnrollingRunID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEnrollingRunID, opts...).ToFunc()
+}
+
+// ByEnrollingStepID orders the results by the enrolling_step_id field.
+func ByEnrollingStepID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEnrollingStepID, opts...).ToFunc()
 }
 
 // ByOrdinal orders the results by the ordinal field.

@@ -280,6 +280,9 @@ model ContactExportOutboundMessage {
   /** When the contact first clicked a link of the message (a person, not a mail client) */
   clickedAt: Timestamp | null;
 
+  /** When the contact first opted out by a link in the message, null when they did not */
+  unsubscribedAt: Timestamp | null;
+
   /** True when the message went through a Test inbox: captured, not delivered */
   captured: boolean;
 

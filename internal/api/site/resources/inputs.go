@@ -512,6 +512,7 @@ type Inputs interface {
 	WeekdayIn(source siteapi.Weekday) localcalendar.Weekday
 	ApplyTagStepIn(source siteapi.ApplyTagStepInput) automationstep.ApplyTag
 	RemoveTagStepIn(source siteapi.RemoveTagStepInput) automationstep.RemoveTag
+	EnrollStepIn(source siteapi.EnrollStepInput) automationstep.Enroll
 	// goverter:map . Call
 	HttpStepIn(source siteapi.HttpStepInput) automationstep.HTTP
 	TelegramButton(source siteapi.TelegramButtonInput) telegram.Button
@@ -529,11 +530,15 @@ type Inputs interface {
 	// An Action carries the fields of every kind; the rules module reads its kind's (ADR 0206).
 	RuleActions(source []siteapi.SiteRuleActionInput) []ruleaction.Action
 	// goverter:map . Call
-	// goverter:map AutomationId AutomationID | ruleAutomationIn
+	// goverter:map . EnrollMember | ruleEnrollIn
+	// goverter:map . NotifyMember | ruleNotifyIn
+	// goverter:map . SetFieldMember | ruleSetFieldIn
 	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
 	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
 	// goverter:map . Call
-	// goverter:map AutomationId AutomationID | ruleAutomationEditIn
+	// goverter:map . EnrollMember | ruleEnrollEditIn
+	// goverter:map . NotifyMember | ruleNotifyEditIn
+	// goverter:map . SetFieldMember | ruleSetFieldEditIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
@@ -838,6 +843,12 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return automationstep.Step{ID: stepIDIn(s.RemoveTagStepInput.ID), Payload: c.RemoveTagStepIn(s.RemoveTagStepInput)}, nil
 	case siteapi.HttpStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.HttpStepInput.ID), Payload: c.HttpStepIn(s.HttpStepInput)}, nil
+	case siteapi.EnrollStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.EnrollStepInput.ID), Payload: c.EnrollStepIn(s.EnrollStepInput)}, nil
+	case siteapi.SetFieldStepInputAutomationStepInputSum:
+		return setFieldStepIn(s.SetFieldStepInput), nil
+	case siteapi.NotifyStepInputAutomationStepInputSum:
+		return notifyStepIn(s.NotifyStepInput), nil
 	case siteapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case siteapi.BranchStepInputAutomationStepInputSum:
@@ -970,6 +981,53 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 		return nil, err
 	}
 	return automationstep.AwaitedEvent{Matchers: matchers, Condition: cond}, nil
+}
+
+// The members of a flat Action of a request, each read by the type the console chose; the rules
+// module reads one only for its type. A request names no Automation, Member or field for another type
+// than its own, which the Action's type decides.
+
+// ruleEnrollIn is what an enroll Action of a request does: the Automation it names, 0, none, while the
+// request names none, which the rules module refuses for an enroll Action and ignores for another kind.
+func ruleEnrollIn(a siteapi.SiteRuleActionInput) ruleaction.EnrollMember {
+	return ruleaction.EnrollMember{AutomationID: ruleAutomationIn(a.AutomationId)}
+}
+
+// ruleEnrollEditIn is ruleEnrollIn for an update, which gives every field: null names none.
+func ruleEnrollEditIn(a siteapi.SiteRuleActionEdit) ruleaction.EnrollMember {
+	return ruleaction.EnrollMember{AutomationID: ruleAutomationEditIn(a.AutomationId)}
+}
+
+// ruleNotifyIn is what a notify Action of a request does.
+func ruleNotifyIn(a siteapi.SiteRuleActionInput) ruleaction.NotifyMember {
+	return ruleaction.NotifyMember{MembershipIDs: convert.Keys(a.MembershipIds), Text: a.Text.Or("")}
+}
+
+// ruleNotifyEditIn is ruleNotifyIn for an update.
+func ruleNotifyEditIn(a siteapi.SiteRuleActionEdit) ruleaction.NotifyMember {
+	return ruleaction.NotifyMember{MembershipIDs: convert.Keys(a.MembershipIds), Text: a.Text}
+}
+
+// ruleSetFieldIn is what a set_field Action of a request writes, by the kind the console chose. The
+// console copies from the Event the Rule fired on, the one subject a Rule has.
+func ruleSetFieldIn(a siteapi.SiteRuleActionInput) ruleaction.SetFieldMember {
+	return ruleaction.SetFieldMember{Field: a.Field.Or(""), Value: setValueIn(a.ValueKind.Or(siteapi.SetFieldValueKindLiteral), a.Literal, a.PropertyKey.Or(""))}
+}
+
+// ruleSetFieldEditIn is ruleSetFieldIn for an update, which gives every field.
+func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember {
+	return ruleaction.SetFieldMember{Field: a.Field, Value: setValueIn(a.ValueKind, a.Literal, a.PropertyKey)}
+}
+
+func setValueIn(kind siteapi.SetFieldValueKind, literal jx.Raw, key string) ruleaction.Value {
+	switch kind {
+	case siteapi.SetFieldValueKindClear:
+		return ruleaction.Value{Kind: ruleaction.Clear}
+	case siteapi.SetFieldValueKindProperty:
+		return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: key}
+	case siteapi.SetFieldValueKindLiteral:
+	}
+	return ruleaction.Value{Kind: ruleaction.Literal, Literal: convert.RawValue(literal)}
 }
 
 // ruleActionsPtrIn is the Actions an update replaces, all of them: none removes every one.

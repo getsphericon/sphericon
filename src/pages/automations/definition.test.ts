@@ -784,3 +784,25 @@ test('the Steps before a Step are those an Enrollment may have passed when it re
   expect(ids(40)).toEqual([])
   expect(stepsBefore(flow.path, stepId(99))).toEqual([])
 })
+
+// A Set field, an Enroll and a Notify (ADR 0125) are edited steps: they open as drafts, hold no kept
+// Step, and save as they were stored, whatever the kind of write a Set field holds.
+test('a Set field, an Enroll and a Notify round-trip, each kind of write as stored', () => {
+  const steps: AutomationStep[] = [
+    { id: stepId(21), type: 'set_field', field: 'plan', value: { kind: 'literal', value: 'pro' } },
+    { id: stepId(22), type: 'set_field', field: 'plan', value: { kind: 'clear' } },
+    {
+      id: stepId(23),
+      type: 'set_field',
+      field: 'plan',
+      value: { kind: 'property', subject: { kind: 'trigger' }, key: 'tier' },
+    },
+    { id: stepId(24), type: 'enroll', automationId: testId(7) },
+    { id: stepId(25), type: 'notify', membershipIds: [testId(3)], text: 'Hi {{ first_name }}' },
+  ]
+
+  const flow = flowOf(version(steps))
+
+  expect(holdsKept(flow)).toBe(false)
+  expect(pathInputOf(flow)).toEqual({ id: ROOT, steps })
+})

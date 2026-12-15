@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // The kept Events (ADR 0136) and responses (ADR 0161): a Wait for event that took `arrived` on an
@@ -197,6 +198,21 @@ func checkAwaitedTests(steps automationstep.Path) error {
 					return refuse(st, fmt.Sprintf("path %d: %s", i+1, why))
 				}
 			}
+		case automationstep.SetField:
+			if p.Value.Kind != ruleaction.Property {
+				continue
+			}
+			switch p.Value.Source {
+			case conditiontree.SourceAwaited:
+				if why := awaitedNamesProblem(steps, st.ID, []string{p.Value.Name}, "the awaited event the set field step copies from", "it"); why != "" {
+					return refuse(st, why)
+				}
+			case conditiontree.SourceHttp:
+				if !httpBefore(steps, st.ID, p.Value.Name) {
+					return refuse(st, fmt.Sprintf("the set field step copies from %q, which is no http step before it", p.Value.Name))
+				}
+			case conditiontree.SourceTrigger:
+			}
 		case automationstep.WaitForEvent:
 			cond := p.Condition()
 			if cond == nil {
@@ -215,7 +231,12 @@ func checkAwaitedTests(steps automationstep.Path) error {
 // event that can come before the Step, or by one on an open or a click, which keeps none; "" when
 // every test can.
 func awaitedProblem(steps automationstep.Path, at automationstep.ID, g conditiontree.Group, before string) string {
-	names := condition.AwaitedNames(g)
+	return awaitedNamesProblem(steps, at, condition.AwaitedNames(g), "the awaited event test", before)
+}
+
+// awaitedNamesProblem is why the first of names, which what (a test, a Set field's source) reads, is
+// no Wait for event that keeps a copy before the Step at in steps: "" when each is one.
+func awaitedNamesProblem(steps automationstep.Path, at automationstep.ID, names []string, what, before string) string {
 	if len(names) == 0 {
 		return ""
 	}
@@ -230,12 +251,20 @@ func awaitedProblem(steps automationstep.Path, at automationstep.ID, g condition
 		onEvent, found := keeps[name]
 		switch {
 		case !found:
-			return fmt.Sprintf("the awaited event test names %q, which is no wait for event before %s", name, before)
+			return fmt.Sprintf("%s names %q, which is no wait for event before %s", what, name, before)
 		case !onEvent:
-			return fmt.Sprintf("the awaited event test names %q, a wait for an open or a click, which keeps no event", name)
+			return fmt.Sprintf("%s names %q, a wait for an open or a click, which keeps no event", what, name)
 		}
 	}
 	return ""
+}
+
+// httpBefore reports whether an HTTP step named name can come before the Step at in steps.
+func httpBefore(steps automationstep.Path, at automationstep.ID, name string) bool {
+	return lo.ContainsBy(automationstep.Before(steps, at), func(st *automationstep.Step) bool {
+		h, ok := st.Payload.(automationstep.HTTP)
+		return ok && h.Name == name
+	})
 }
 
 // responseProblem is why the first test of an HTTP step's response in g, a Condition of the Branch

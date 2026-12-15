@@ -187,7 +187,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(29);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(30);
         deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("automationStepId", (n) -> { this.setAutomationStepId(n.getObjectValue(StepId::createFromDiscriminatorValue)); });
         deserializerMap.put("bouncedAt", (n) -> { this.setBouncedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
@@ -217,6 +217,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         deserializerMap.put("trackingWithdrawnAt", (n) -> { this.setTrackingWithdrawnAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("undeliveredAt", (n) -> { this.setUndeliveredAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("undeliveredCode", (n) -> { this.setUndeliveredCode(n.getObjectValue(ContactExportOutboundMessageUndeliveredCode::createFromDiscriminatorValue)); });
+        deserializerMap.put("unsubscribedAt", (n) -> { this.setUnsubscribedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -332,6 +333,14 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         return this.backingStore.get("undeliveredCode");
     }
     /**
+     * Gets the unsubscribedAt property value. When the contact first opted out by a link in the message, null when they did not
+     * @return a {@link Timestamp}
+     */
+    @jakarta.annotation.Nullable
+    public Timestamp getUnsubscribedAt() {
+        return this.backingStore.get("unsubscribedAt");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -366,6 +375,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         writer.writeObjectValue("trackingWithdrawnAt", this.getTrackingWithdrawnAt());
         writer.writeObjectValue("undeliveredAt", this.getUndeliveredAt());
         writer.writeObjectValue("undeliveredCode", this.getUndeliveredCode());
+        writer.writeObjectValue("unsubscribedAt", this.getUnsubscribedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -585,6 +595,13 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
      */
     public void setUndeliveredCode(@jakarta.annotation.Nullable final ContactExportOutboundMessageUndeliveredCode value) {
         this.backingStore.set("undeliveredCode", value);
+    }
+    /**
+     * Sets the unsubscribedAt property value. When the contact first opted out by a link in the message, null when they did not
+     * @param value Value to set for the unsubscribedAt property.
+     */
+    public void setUnsubscribedAt(@jakarta.annotation.Nullable final Timestamp value) {
+        this.backingStore.set("unsubscribedAt", value);
     }
     /**
      * Composed type wrapper for classes {@link ContactExportOutboundMessageDestinationsMember1}, {@link java.util.List<String>}

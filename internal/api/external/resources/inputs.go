@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -126,6 +127,7 @@ import (
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
+// goverter:extend ruleActionsIn
 // goverter:extend nilObjectIn
 // goverter:extend nilObjectPatch
 // goverter:extend customFieldTypePatch
@@ -361,6 +363,7 @@ type Inputs interface {
 	MessageEngagementIn(source externalapi.MessageEngagement) conditiontree.Engagement
 	ApplyTagStepIn(source externalapi.ApplyTagStepInput) automationstep.ApplyTag
 	RemoveTagStepIn(source externalapi.RemoveTagStepInput) automationstep.RemoveTag
+	EnrollStepIn(source externalapi.EnrollStepInput) automationstep.Enroll
 	// goverter:map . Call
 	HttpStepIn(source externalapi.HttpStepInput) automationstep.HTTP
 	TelegramButton(source externalapi.TelegramButtonInput) telegram.Button
@@ -377,9 +380,8 @@ type Inputs interface {
 	// goverter:context ifMatch
 	AutomationUpdate(source *externalapi.UpdateAutomationInput, ifMatch string) (automations.UpdateInput, error)
 
-	RuleActions(source []externalapi.RuleActionInput) []ruleaction.Action
-	// goverter:map . Call
-	RuleAction(source externalapi.RuleActionInput) ruleaction.Action
+	// The call of an http Action: its URL, headers, body and signing secret.
+	HttpActionCall(source externalapi.HttpActionInput) httpspec.Call
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
@@ -411,8 +413,6 @@ type Inputs interface {
 	// goverter:map Period.Value Period
 	// goverter:map Version | reportVersionIn
 	AutomationReportInput(source externalapi.AutomationsReportParams) automations.ReportInput
-	// goverter:enum:transform value
-	RuleActionType(source externalapi.RuleActionType) ruleaction.Type
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
 	// goverter:enum:transform value
@@ -704,6 +704,12 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.RemoveTagStepInput.ID), Payload: c.RemoveTagStepIn(s.RemoveTagStepInput)}, nil
 	case externalapi.HttpStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.HttpStepInput.ID), Payload: c.HttpStepIn(s.HttpStepInput)}, nil
+	case externalapi.EnrollStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.EnrollStepInput.ID), Payload: c.EnrollStepIn(s.EnrollStepInput)}, nil
+	case externalapi.SetFieldStepInputAutomationStepInputSum:
+		return setFieldStepIn(s.SetFieldStepInput), nil
+	case externalapi.NotifyStepInputAutomationStepInputSum:
+		return notifyStepIn(s.NotifyStepInput), nil
 	case externalapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case externalapi.BranchStepInputAutomationStepInputSum:
@@ -843,8 +849,65 @@ func ruleActionsPtrIn(c Inputs, actions []externalapi.RuleActionInput) *[]ruleac
 	if actions == nil {
 		return nil
 	}
-	out := c.RuleActions(actions)
+	out := ruleActionsIn(c, actions)
 	return &out
+}
+
+// ruleActionsIn maps a Rule's Actions, each by the member of the union its `type` selects.
+func ruleActionsIn(c Inputs, in []externalapi.RuleActionInput) []ruleaction.Action {
+	if in == nil {
+		return nil
+	}
+	out := make([]ruleaction.Action, len(in))
+	for i := range in {
+		out[i] = ruleActionIn(c, in[i].OneOf)
+	}
+	return out
+}
+
+func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action {
+	switch a.Type {
+	case externalapi.ApplyTagActionInputRuleActionInputSum:
+		return ruleaction.Action{Type: ruleaction.ApplyTag, Tag: a.ApplyTagActionInput.Tag}
+	case externalapi.RemoveTagActionInputRuleActionInputSum:
+		return ruleaction.Action{Type: ruleaction.RemoveTag, Tag: a.RemoveTagActionInput.Tag}
+	case externalapi.EnrollActionInputRuleActionInputSum:
+		return ruleaction.Action{Type: ruleaction.Enroll, AutomationID: convert.Key(a.EnrollActionInput.AutomationId)}
+	case externalapi.HttpActionInputRuleActionInputSum:
+		h := a.HttpActionInput
+		return ruleaction.Action{Type: ruleaction.HTTP, ID: stringIn(h.ID), Call: c.HttpActionCall(h)}
+	case externalapi.NotifyActionInputRuleActionInputSum:
+		n := a.NotifyActionInput
+		return ruleaction.Action{Type: ruleaction.Notify, MembershipIDs: convert.Keys(n.MembershipIds), Text: n.Text}
+	case externalapi.SetFieldActionInputRuleActionInputSum:
+		f := a.SetFieldActionInput
+		return ruleaction.Action{Type: ruleaction.SetField, Field: f.Field, Value: setFieldValueIn(f.Value)}
+	}
+	panic(fmt.Sprintf("unexpected rule action type: %v", a.Type))
+}
+
+// setFieldValueIn is what a Set field writes, by the member of the union its `kind` selects. A
+// subject is the Event the Rule fired on, the only one the contract takes of a Rule.
+func setFieldValueIn(v externalapi.SetFieldValueInput) ruleaction.Value {
+	switch v.OneOf.Type {
+	case externalapi.SetFieldLiteralInputSetFieldValueInputSum:
+		return ruleaction.Value{Kind: ruleaction.Literal, Literal: convert.RawValue(v.OneOf.SetFieldLiteralInput.Value)}
+	case externalapi.SetFieldClearInputSetFieldValueInputSum:
+		return ruleaction.Value{Kind: ruleaction.Clear}
+	case externalapi.SetFieldPropertyInputSetFieldValueInputSum:
+		p := v.OneOf.SetFieldPropertyInput
+		return ruleaction.Value{Kind: ruleaction.Property, Source: ruleSourceIn(p.Subject), Key: p.Key}
+	}
+	panic(fmt.Sprintf("unexpected set field value kind: %v", v.OneOf.Type))
+}
+
+// ruleSourceIn is whose properties a Rule reads, by the member of the union its `kind` selects: the
+// Event it fired on, the one subject the contract takes of a Rule.
+func ruleSourceIn(s externalapi.RulePropertySourceInput) conditiontree.Source {
+	if s.OneOf.Type == externalapi.TriggerSourceInputRulePropertySourceInputSum {
+		return conditiontree.SourceTrigger
+	}
+	panic(fmt.Sprintf("unexpected rule property source: %v", s.OneOf.Type))
 }
 
 // segmentConditionIn is a Segment's Condition the request may leave out; nil when it is absent.

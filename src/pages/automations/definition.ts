@@ -21,6 +21,9 @@ import type {
   EventMatcherInput,
   MessageEngagement,
   MessageStyle,
+  SetFieldStepPropertyInput,
+  SetFieldStepValue,
+  SetFieldStepValueInput,
   TelegramButton,
   WaitForEventAwaitsInput,
   WaitForEventConditionInput,
@@ -107,6 +110,23 @@ export interface StepDrafts {
   }
   apply_tag: { tag: string }
   remove_tag: { tag: string }
+  // The Automation to enroll the Contact in ('' while none is picked).
+  enroll: { automationId: string }
+  // The Custom field's key ('' while none is picked), and what it writes (ADR 0125): the kind of
+  // write, and each kind's own draft, so that switching keeps the other's. A literal is as the
+  // field's type reads it (a number, a boolean, a string) and undefined while unset (the form never
+  // sends `"42"` for a number); a property's source is where it is read from (`trigger`, the Event
+  // the Enrollment began with) and its key as typed.
+  set_field: {
+    field: string
+    write: SetFieldStepValueInput['kind']
+    literal: unknown
+    source: SetFieldStepPropertyInput['subject']
+    key: string
+  }
+  // The Memberships to mail (none while blank; one who left stays listed until the Step is saved
+  // without them) and the text of the Notice.
+  notify: { membershipIds: string[]; text: string }
 }
 
 // The kinds the side panel edits in a form of their own: those it has a draft of.
@@ -333,9 +353,39 @@ function flowStepOf(step: AutomationStep): FlowStep {
       }
     case 'wait_for_event':
       return waitForEventOf(step)
+    case 'enroll':
+      return { id, kind: 'enroll', draft: { automationId: step.automationId } }
+    case 'set_field':
+      return { id, kind: 'set_field', draft: setFieldDraftOf(step.field, step.value) }
+    case 'notify':
+      return {
+        id,
+        kind: 'notify',
+        draft: { membershipIds: step.membershipIds, text: step.text },
+      }
     default:
       return { id, kind: 'kept', step }
   }
+}
+
+// The draft of a Set field's stored write: its own kind's, and the other kinds' new.
+function setFieldDraftOf(field: string, value: SetFieldStepValue): StepDrafts['set_field'] {
+  const blank = { ...newSetFieldDraft(), field, write: value.kind }
+  switch (value.kind) {
+    case 'literal':
+      return { ...blank, literal: value.value }
+    case 'property':
+      return { ...blank, source: value.subject, key: value.key }
+    case 'clear':
+    default:
+      return blank
+  }
+}
+
+// A new Set field: no Custom field picked, writing a value of the field's type, read from the
+// Event the Enrollment began with where it copies a property.
+export function newSetFieldDraft(): StepDrafts['set_field'] {
+  return { field: '', write: 'literal', literal: undefined, source: { kind: 'trigger' }, key: '' }
 }
 
 // The draft of each form of what a new Wait for event awaits: an Event, a row of which it asks for,
@@ -644,10 +694,29 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
       const until = waitUntilMomentOf(step.draft)
       return until === null ? null : { id, type: 'wait_until', until }
     }
+    case 'enroll':
+      return { id, type: 'enroll', automationId: step.draft.automationId }
+    case 'set_field':
+      return { id, type: 'set_field', field: step.draft.field, value: setFieldValueOf(step.draft) }
+    case 'notify':
+      return { id, type: 'notify', ...step.draft }
     case 'apply_tag':
     case 'remove_tag':
     default:
       return { id, type: step.kind, tag: step.draft.tag }
+  }
+}
+
+// What a Set field's draft writes, by its kind of write: the other kinds' drafts are not sent.
+function setFieldValueOf(draft: StepDrafts['set_field']): SetFieldStepValueInput {
+  switch (draft.write) {
+    case 'literal':
+      return { kind: 'literal', value: draft.literal }
+    case 'property':
+      return { kind: 'property', subject: draft.source, key: draft.key }
+    case 'clear':
+    default:
+      return { kind: 'clear' }
   }
 }
 

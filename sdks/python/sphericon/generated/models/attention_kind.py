@@ -19,4 +19,5 @@ class AttentionKind(str, Enum):
     SendingDomainNotBulkReady = "sendingDomainNotBulkReady",
     IntegrationNoInboundAdapter = "integrationNoInboundAdapter",
     PostalAddressMissing = "postalAddressMissing",
+    NotifyCapReached = "notifyCapReached",
 

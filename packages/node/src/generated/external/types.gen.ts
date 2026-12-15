@@ -137,6 +137,28 @@ export type ApiVersionHeader = {
 };
 
 /**
+ * An Action that applies a Tag to the Contact
+ */
+export type ApplyTagAction = {
+  type: 'apply_tag';
+  /**
+   * The Tag's name
+   */
+  tag: string;
+};
+
+/**
+ * An Action that applies a Tag, as a request writes it
+ */
+export type ApplyTagActionInput = {
+  type: 'apply_tag';
+  /**
+   * The Tag's name, trimmed: a name blank once trimmed is refused
+   */
+  tag: string;
+};
+
+/**
  * Request body for applying a tag to a contact
  */
 export type ApplyTagInput = {
@@ -241,7 +263,8 @@ export const AttentionKind = {
   WEBHOOK_DISABLED: 'webhookDisabled',
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
-  POSTAL_ADDRESS_MISSING: 'postalAddressMissing'
+  POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  NOTIFY_CAP_REACHED: 'notifyCapReached'
 } as const;
 
 /**
@@ -441,6 +464,7 @@ export const AttentionWebhookKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  NOTIFY_CAP_REACHED: 'notifyCapReached',
   WORKSPACE_SUSPENDED: 'workspaceSuspended',
   STAFF_HOLD: 'staffHold'
 } as const;
@@ -984,6 +1008,66 @@ export type AutomationDraftReview = {
 };
 
 /**
+ * What one Enroll step did in the current period, over every version that had it
+ */
+export type AutomationEnrollFigures = {
+  /**
+   * The Enroll step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments the Step made in the target
+   */
+  done: number;
+  /**
+   * Entries the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skipped entries by reason
+   */
+  skipped: AutomationEnrollSkippedCounts;
+};
+
+/**
+ * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target.
+ */
+export type AutomationEnrollSkippedCounts = {
+  /**
+   * The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names
+   */
+  noEnrollmentKey: number;
+  /**
+   * The enrolling Enrollment's chain already passed through the target
+   */
+  cycle: number;
+  /**
+   * The Contact had an active Enrollment in the target
+   */
+  activeEnrollment: number;
+  /**
+   * The Contact had been enrolled in the target before, under its `once` Entry policy
+   */
+  once: number;
+  /**
+   * The Contact's previous Enrollment in the target began sooner than its cooldown
+   */
+  cooldown: number;
+  /**
+   * The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day
+   */
+  enrollmentCeiling: number;
+  /**
+   * The target was inactive or archived, so no entry check was made
+   */
+  inactiveTarget: number;
+  /**
+   * The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+   */
+  dateTrigger: number;
+};
+
+/**
  * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
  */
 export type AutomationEnrolledWebhookEvent = {
@@ -1133,6 +1217,50 @@ export type AutomationList = {
    * Pass as `cursor` for the next page; null on the last page
    */
   nextCursor: string | null;
+};
+
+/**
+ * What one Notify step did in the current period, over every version that had it
+ */
+export type AutomationNotifyFigures = {
+  /**
+   * The Notify step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments whose Notice the Step queued
+   */
+  done: number;
+  /**
+   * Enrollments the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skips by reason
+   */
+  skipped: AutomationNotifySkippedCounts;
+};
+
+/**
+ * How many times a Notify step was skipped, by reason
+ */
+export type AutomationNotifySkippedCounts = {
+  /**
+   * Every Member the Step names had left the Workspace
+   */
+  noMembers: number;
+  /**
+   * The Workspace's hourly cap of Notices was reached
+   */
+  notifyCap: number;
+  /**
+   * The Instance has no outbound mail, so no System sender
+   */
+  noSystemSender: number;
+  /**
+   * The text could not be rendered with the Contact's data
+   */
+  renderFailed: number;
 };
 
 /**
@@ -1330,6 +1458,27 @@ export type AutomationReport = {
    */
   waitUntilSteps: Array<AutomationWaitUntilFigures>;
   /**
+   * Each Enroll step by its Step id, summed over every version that had it: the Enrollments it
+   * made and the entries it skipped, by reason, counted in the current period on the moment the
+   * Enrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any
+   * Enrollment left in the period.
+   */
+  enrollSteps: Array<AutomationEnrollFigures>;
+  /**
+   * Each Set field step by its Step id, summed over every version that had it: the Enrollments it
+   * wrote for and those it skipped, by reason, counted in the current period on the moment the
+   * Enrollment left the Step (ADR 0125). In Step id order: one entry per Set field step any
+   * Enrollment left in the period.
+   */
+  setFieldSteps: Array<AutomationSetFieldFigures>;
+  /**
+   * Each Notify step by its Step id, summed over every version that had it: the Enrollments whose
+   * Notice it queued and those it skipped, by reason, counted in the current period on the moment
+   * the Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any
+   * Enrollment left in the period.
+   */
+  notifySteps: Array<AutomationNotifyFigures>;
+  /**
    * Each Split of the version read (the `version` query, the live one by default): its paths'
    * figures over that version's enrollments and each path other than the first, the control,
    * against the control (ADR 0192). Publishing a new version starts the comparison again, so an
@@ -1479,6 +1628,46 @@ export type AutomationResultsPoint = {
 };
 
 /**
+ * What one Set field step did in the current period, over every version that had it
+ */
+export type AutomationSetFieldFigures = {
+  /**
+   * The Set field step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments the Step wrote the field for, or cleared it
+   */
+  done: number;
+  /**
+   * Enrollments the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skips by reason
+   */
+  skipped: AutomationSetFieldSkippedCounts;
+};
+
+/**
+ * How many times a Set field step was skipped, by reason
+ */
+export type AutomationSetFieldSkippedCounts = {
+  /**
+   * The `event` the Enrollment began with lacked the property
+   */
+  noProperty: number;
+  /**
+   * The field's type does not read the value copied
+   */
+  typeMismatch: number;
+  /**
+   * The field is gone from the catalogue, or its type changed since the version was published
+   */
+  noField: number;
+};
+
+/**
  * How many entries into an automation were skipped, by reason
  */
 export type AutomationSkippedCounts = {
@@ -1601,7 +1790,13 @@ export type AutomationStep = ({
   type: 'split';
 } & SplitStep) | ({
   type: 'wait_for_event';
-} & WaitForEventStep);
+} & WaitForEventStep) | ({
+  type: 'enroll';
+} & EnrollStep) | ({
+  type: 'set_field';
+} & SetFieldStep) | ({
+  type: 'notify';
+} & NotifyStep);
 
 /**
  * The messages of one send Step, over every version that had it
@@ -1675,7 +1870,13 @@ export type AutomationStepInput = ({
   type: 'split';
 } & SplitStepInput) | ({
   type: 'wait_for_event';
-} & WaitForEventStepInput);
+} & WaitForEventStepInput) | ({
+  type: 'enroll';
+} & EnrollStepInput) | ({
+  type: 'set_field';
+} & SetFieldStepInput) | ({
+  type: 'notify';
+} & NotifyStepInput);
 
 /**
  * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
@@ -3989,6 +4190,10 @@ export type ContactExportOutboundMessage = {
    * When the contact first clicked a link of the message (a person, not a mail client)
    */
   clickedAt: Timestamp | null;
+  /**
+   * When the contact first opted out by a link in the message, null when they did not
+   */
+  unsubscribedAt: Timestamp | null;
   /**
    * True when the message went through a Test inbox: captured, not delivered
    */
@@ -6785,6 +6990,58 @@ export type EngagementTrackingWebhookData = {
 };
 
 /**
+ * An Action that enrolls the Contact in an Automation's live version, once ever
+ */
+export type EnrollAction = {
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
+ * An Action that enrolls the Contact in an Automation, as a request writes it
+ */
+export type EnrollActionInput = {
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
+ * A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on.
+ */
+export type EnrollStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
+ * A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived.
+ */
+export type EnrollStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
  * What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
  */
 export type EnrollmentFailure = {
@@ -7607,6 +7864,61 @@ export const HostUse = {
  * What uses a host: a message's link or image, or an HTTP call
  */
 export type HostUse = typeof HostUse[keyof typeof HostUse];
+
+/**
+ * An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret
+ * are secrets: never read back.
+ */
+export type HttpAction = {
+  type: 'http';
+  /**
+   * Action id. Send it back on edit so the Action keeps its secrets.
+   */
+  id: string;
+  /**
+   * Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped
+   */
+  body: string;
+  /**
+   * The request headers, only the names are returned
+   */
+  headers: Array<AutomationHttpHeader>;
+  /**
+   * Whether a signing secret is stored
+   */
+  hasSecret: boolean;
+};
+
+/**
+ * An Action that POSTs a JSON body to a URL, as a request writes it
+ */
+export type HttpActionInput = {
+  type: 'http';
+  /**
+   * Action id. Assigned on save; send it back on edit so the Action keeps its secrets.
+   */
+  id?: string;
+  /**
+   * URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+   */
+  url?: string;
+  /**
+   * Up to 5 request headers
+   */
+  headers?: Array<AutomationHttpHeaderInput>;
+  /**
+   * Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
+   */
+  body?: string;
+  /**
+   * Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
+   */
+  secret?: SigningSecret;
+  /**
+   * Remove the signing secret on save
+   */
+  clearSecret?: boolean;
+};
 
 /**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
@@ -8823,6 +9135,84 @@ export type Name = string;
 export type NewSecret = string;
 
 /**
+ * An Action that mails chosen Members of the Workspace a Notice about the Contact, from the
+ * System sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The
+ * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+ * Over the Workspace's hourly cap, with no Member left, with no System sender or with a text that
+ * cannot be rendered with the Contact's data, the Action is skipped, with `notify_cap`,
+ * `no_members`, `no_system_sender` or `render_failed`.
+ */
+export type NotifyAction = {
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, as saved: one of a Member who left is still listed
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text that names the Contact's fields and `event`
+   */
+  text: string;
+};
+
+/**
+ * An Action that notifies Members, as a request writes it
+ */
+export type NotifyActionInput = {
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A
+   * Membership that is not the Workspace's is refused, so a draft naming a Member who left must
+   * drop them before it is saved again.
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's
+   * fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is
+   * refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never
+   * a link.
+   */
+  text: string;
+};
+
+/**
+ * A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`; where the text cannot be rendered with the Contact's data (it goes past what a render may do), with `render_failed`. The Enrollment goes on in every case.
+ */
+export type NotifyStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, as saved: one of a Member who left is still listed
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text that names the Contact's fields and `event`
+   */
+  text: string;
+};
+
+/**
+ * A Step that notifies Members, as a request writes it
+ */
+export type NotifyStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it is saved again.
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never a link.
+   */
+  text: string;
+};
+
+/**
  * How a number test compares the value with its own: greater than, greater than or equal, less
  * than, or less than or equal
  */
@@ -9205,7 +9595,13 @@ export type PathStep = ({
   type: 'split';
 } & SplitStep) | ({
   type: 'wait_for_event';
-} & WaitForEventStep);
+} & WaitForEventStep) | ({
+  type: 'enroll';
+} & EnrollStep) | ({
+  type: 'set_field';
+} & SetFieldStep) | ({
+  type: 'notify';
+} & NotifyStep);
 
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -9234,7 +9630,13 @@ export type PathStepInput = ({
   type: 'split';
 } & SplitStepInput) | ({
   type: 'wait_for_event';
-} & WaitForEventStepInput);
+} & WaitForEventStepInput) | ({
+  type: 'enroll';
+} & EnrollStepInput) | ({
+  type: 'set_field';
+} & SetFieldStepInput) | ({
+  type: 'notify';
+} & NotifyStepInput);
 
 /**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
@@ -9780,6 +10182,28 @@ export type RecordedEngagementTrackingConsent = {
 export type RegionalFormat = string;
 
 /**
+ * An Action that removes a Tag from the Contact
+ */
+export type RemoveTagAction = {
+  type: 'remove_tag';
+  /**
+   * The Tag's name
+   */
+  tag: string;
+};
+
+/**
+ * An Action that removes a Tag, as a request writes it
+ */
+export type RemoveTagActionInput = {
+  type: 'remove_tag';
+  /**
+   * The Tag's name, trimmed: a name blank once trimmed is refused
+   */
+  tag: string;
+};
+
+/**
  * A Step that removes a Tag from the enrolled Contact
  */
 export type RemoveTagStep = {
@@ -9884,96 +10308,38 @@ export type RevisionInput = {
 };
 
 /**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+ * One Action of a Rule, run in order when the Rule fires, by `type`
  */
-export type RuleAction = {
-  /**
-   * Action kind
-   */
-  type: RuleActionType;
-  /**
-   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-   */
-  tag?: string;
-  /**
-   * Automation to enroll the Contact in, once ever (enroll_automation)
-   */
-  automationId?: EntityId;
-  /**
-   * Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-   */
-  id?: string;
-  /**
-   * URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-   */
-  url?: string;
-  /**
-   * Up to 5 request headers (http actions). On read, only the names are returned.
-   */
-  headers?: Array<AutomationHttpHeader>;
-  /**
-   * Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-   */
-  body?: string;
-  /**
-   * Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-   */
-  secret?: SigningSecret;
-  /**
-   * Remove the signing secret on save (http actions)
-   */
-  clearSecret?: boolean;
-  /**
-   * Whether a signing secret is stored (http actions, read only)
-   */
-  hasSecret?: boolean;
-};
+export type RuleAction = ({
+  type: 'apply_tag';
+} & ApplyTagAction) | ({
+  type: 'remove_tag';
+} & RemoveTagAction) | ({
+  type: 'enroll';
+} & EnrollAction) | ({
+  type: 'http';
+} & HttpAction) | ({
+  type: 'notify';
+} & NotifyAction) | ({
+  type: 'set_field';
+} & SetFieldAction);
 
 /**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+ * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
  */
-export type RuleActionInput = {
-  /**
-   * Action kind
-   */
-  type: RuleActionType;
-  /**
-   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-   */
-  tag?: string;
-  /**
-   * Automation to enroll the Contact in, once ever (enroll_automation)
-   */
-  automationId?: EntityId;
-  /**
-   * Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-   */
-  id?: string;
-  /**
-   * URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-   */
-  url?: string;
-  /**
-   * Up to 5 request headers (http actions). On read, only the names are returned.
-   */
-  headers?: Array<AutomationHttpHeaderInput>;
-  /**
-   * Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-   */
-  body?: string;
-  /**
-   * Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-   */
-  secret?: SigningSecret;
-  /**
-   * Remove the signing secret on save (http actions)
-   */
-  clearSecret?: boolean;
-  /**
-   * Whether a signing secret is stored (http actions, read only)
-   */
-  hasSecret?: boolean;
-};
+export type RuleActionInput = ({
+  type: 'apply_tag';
+} & ApplyTagActionInput) | ({
+  type: 'remove_tag';
+} & RemoveTagActionInput) | ({
+  type: 'enroll';
+} & EnrollActionInput) | ({
+  type: 'http';
+} & HttpActionInput) | ({
+  type: 'notify';
+} & NotifyActionInput) | ({
+  type: 'set_field';
+} & SetFieldActionInput);
 
 /**
  * What one Action did when a Rule fired
@@ -10014,8 +10380,10 @@ export type RuleActionStatus = typeof RuleActionStatus[keyof typeof RuleActionSt
 export const RuleActionType = {
   APPLY_TAG: 'apply_tag',
   REMOVE_TAG: 'remove_tag',
-  ENROLL_AUTOMATION: 'enroll_automation',
-  HTTP: 'http'
+  ENROLL: 'enroll',
+  HTTP: 'http',
+  NOTIFY: 'notify',
+  SET_FIELD: 'set_field'
 } as const;
 
 /**
@@ -11143,6 +11511,223 @@ export type SetBroadcastSegmentInput = {
 };
 
 /**
+ * An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
+ * Custom field and never writes a core attribute.
+ */
+export type SetFieldAction = {
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes
+   */
+  value: SetFieldValue;
+};
+
+/**
+ * An Action that sets a Custom field, as a request writes it. A key the catalogue has no field
+ * of, and a literal the field's type does not read, are refused.
+ */
+export type SetFieldActionInput = {
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes
+   */
+  value: SetFieldValueInput;
+};
+
+/**
+ * A Set field that removes the Custom field's value from the Contact
+ */
+export type SetFieldClear = {
+  kind: 'clear';
+};
+
+/**
+ * A Set field that removes the value, as a request writes it
+ */
+export type SetFieldClearInput = {
+  kind: 'clear';
+};
+
+/**
+ * A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a
+ * boolean, a number field a number, a string field a string and a datetime field a string in an
+ * ISO form; a value of another type, an object, a list and null are refused on save.
+ */
+export type SetFieldLiteral = {
+  kind: 'literal';
+  /**
+   * The value to write, as the author saved it
+   */
+  value: unknown;
+};
+
+/**
+ * A Set field's literal, as a request writes it
+ */
+export type SetFieldLiteralInput = {
+  kind: 'literal';
+  /**
+   * The value to write: a JSON value the Custom field's type reads, with no coercion (`"42"` is
+   * no number)
+   */
+  value: unknown;
+};
+
+/**
+ * A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
+ * of its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where
+ * the Event lacks the property, the Action is skipped with `no_property`; where the Custom
+ * field's type does not read the value, with `type_mismatch`; where the field is gone from the
+ * catalogue, with `no_field`.
+ */
+export type SetFieldProperty = {
+  kind: 'property';
+  /**
+   * Whose property it is
+   */
+  subject: RulePropertySource;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * A Set field that copies one property of an Event, as a request writes it
+ */
+export type SetFieldPropertyInput = {
+  kind: 'property';
+  /**
+   * Whose property it is: a Rule admits only `trigger`, the Event it fired on
+   */
+  subject: RulePropertySourceInput;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, the Event a Wait for event arrived on, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ */
+export type SetFieldStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes
+   */
+  value: SetFieldStepValue;
+};
+
+/**
+ * A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.
+ */
+export type SetFieldStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`)
+   */
+  value: SetFieldStepValueInput;
+};
+
+/**
+ * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
+ */
+export type SetFieldStepProperty = {
+  kind: 'property';
+  /**
+   * Whose property it is
+   */
+  subject: StepPropertySource;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * A Set field Step's copy of one property, as a request writes it
+ */
+export type SetFieldStepPropertyInput = {
+  kind: 'property';
+  /**
+   * Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
+   */
+  subject: StepPropertySourceInput;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property
+ */
+export type SetFieldStepValue = ({
+  kind: 'literal';
+} & SetFieldLiteral) | ({
+  kind: 'clear';
+} & SetFieldClear) | ({
+  kind: 'property';
+} & SetFieldStepProperty);
+
+/**
+ * What a Set field Step writes, by `kind`, as a request writes it
+ */
+export type SetFieldStepValueInput = ({
+  kind: 'literal';
+} & SetFieldLiteralInput) | ({
+  kind: 'clear';
+} & SetFieldClearInput) | ({
+  kind: 'property';
+} & SetFieldStepPropertyInput);
+
+/**
+ * What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
+ */
+export type SetFieldValue = ({
+  kind: 'literal';
+} & SetFieldLiteral) | ({
+  kind: 'clear';
+} & SetFieldClear) | ({
+  kind: 'property';
+} & SetFieldProperty);
+
+/**
+ * What a Set field writes, by `kind`, as a request writes it
+ */
+export type SetFieldValueInput = ({
+  kind: 'literal';
+} & SetFieldLiteralInput) | ({
+  kind: 'clear';
+} & SetFieldClearInput) | ({
+  kind: 'property';
+} & SetFieldPropertyInput);
+
+/**
  * Set the Workspace's Tracking domain
  */
 export type SetTrackingDomainInput = {
@@ -11974,7 +12559,13 @@ export type SplitPathStep = ({
   type: 'split';
 } & SplitStep) | ({
   type: 'wait_for_event';
-} & WaitForEventStep);
+} & WaitForEventStep) | ({
+  type: 'enroll';
+} & EnrollStep) | ({
+  type: 'set_field';
+} & SetFieldStep) | ({
+  type: 'notify';
+} & NotifyStep);
 
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -12003,7 +12594,13 @@ export type SplitPathStepInput = ({
   type: 'split';
 } & SplitStepInput) | ({
   type: 'wait_for_event';
-} & WaitForEventStepInput);
+} & WaitForEventStepInput) | ({
+  type: 'enroll';
+} & EnrollStepInput) | ({
+  type: 'set_field';
+} & SetFieldStepInput) | ({
+  type: 'notify';
+} & NotifyStepInput);
 
 /**
  * A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the
@@ -12139,6 +12736,30 @@ export type StepMessageLeafInput = {
  * other Wait for event or HTTP step there holds it.
  */
 export type StepName = string;
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
+ */
+export type StepPropertySource = ({
+  kind: 'trigger';
+} & TriggerSource) | ({
+  kind: 'awaited';
+} & AwaitedSource) | ({
+  kind: 'http';
+} & HttpSource);
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
+ */
+export type StepPropertySourceInput = ({
+  kind: 'trigger';
+} & TriggerSourceInput) | ({
+  kind: 'awaited';
+} & AwaitedSourceInput) | ({
+  kind: 'http';
+} & HttpSourceInput);
 
 /**
  * A Channel a destination can be suppressed on

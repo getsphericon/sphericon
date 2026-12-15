@@ -189,6 +189,12 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 		return externalapi.NewHttpStepAutomationStepSum(c.HttpStepToResource(v)), nil
 	case automations.EndView:
 		return externalapi.NewEndStepAutomationStepSum(c.EndStepToResource(v)), nil
+	case automations.EnrollView:
+		return externalapi.NewEnrollStepAutomationStepSum(c.EnrollStepToResource(v)), nil
+	case automations.SetFieldView:
+		return setFieldStepSum(v), nil
+	case automations.NotifyView:
+		return notifyStepSum(v), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {
@@ -266,7 +272,10 @@ func removeTagStepType(automationstep.Kind) externalapi.RemoveTagStepType {
 	return externalapi.RemoveTagStepTypeRemoveTag
 }
 func httpStepType(automationstep.Kind) externalapi.HttpStepType { return externalapi.HttpStepTypeHTTP }
-func endStepType(automationstep.Kind) externalapi.EndStepType   { return externalapi.EndStepTypeEnd }
+func enrollStepType(automationstep.Kind) externalapi.EnrollStepType {
+	return externalapi.EnrollStepTypeEnroll
+}
+func endStepType(automationstep.Kind) externalapi.EndStepType { return externalapi.EndStepTypeEnd }
 func branchStepType(automationstep.Kind) externalapi.BranchStepType {
 	return externalapi.BranchStepTypeBranch
 }
@@ -414,6 +423,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend removeTagStepType
 // goverter:extend httpStepType
 // goverter:extend endStepType
+// goverter:extend enrollStepType
 // goverter:extend branchStepType
 // goverter:extend splitStepType
 // goverter:extend waitForEventStepType
@@ -842,6 +852,7 @@ type Converter interface {
 	// goverter:map Secret | blank
 	HttpStepToResource(source automations.HTTPView) externalapi.HttpStep
 	EndStepToResource(source automations.EndView) externalapi.EndStep
+	EnrollStepToResource(source automations.EnrollView) externalapi.EnrollStep
 	BranchStepToResource(source automations.BranchView) (externalapi.BranchStep, error)
 	BranchPathToResource(source automations.BranchPathView) (externalapi.BranchPath, error)
 	// A Step of the root's union as a Step of a fork's path: the two unions have the same arms, so
@@ -1888,26 +1899,50 @@ func optNonEmpty(s string) externalapi.OptString {
 	return convert.OptNonZero[externalapi.OptString](s)
 }
 
-// ruleActions decodes a Rule's stored Actions into the typed DTO. Stored text the module cannot
-// decode (only ever written by the module itself) yields none, and is logged: a converter has
-// no way to fail a response, and no caller can act on it.
-func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAction {
+// ruleActions maps a Rule's stored Actions into the union, each by its type. Stored text the module
+// cannot decode is only ever written by the module itself.
+func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAction {
 	return lo.Map(actions, func(a ruleaction.Action, _ int) externalapi.RuleAction {
-		out := externalapi.RuleAction{Type: c.RuleActionTypeToResource(a.Type), Tag: optNonEmpty(a.Tag)}
-		if a.Type == ruleaction.Enroll {
-			out.AutomationId = externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](a.AutomationID))
+		switch a.Type {
+		case ruleaction.HTTP:
+			// Masked below.
+		case ruleaction.ApplyTag:
+			return externalapi.RuleAction{OneOf: externalapi.NewApplyTagActionRuleActionSum(externalapi.ApplyTagAction{Type: externalapi.ApplyTagActionTypeApplyTag, Tag: a.Tag})}
+		case ruleaction.RemoveTag:
+			return externalapi.RuleAction{OneOf: externalapi.NewRemoveTagActionRuleActionSum(externalapi.RemoveTagAction{Type: externalapi.RemoveTagActionTypeRemoveTag, Tag: a.Tag})}
+		case ruleaction.Enroll:
+			return externalapi.RuleAction{OneOf: externalapi.NewEnrollActionRuleActionSum(externalapi.EnrollAction{
+				Type: externalapi.EnrollActionTypeEnroll, AutomationId: convert.ID[externalapi.EntityId](a.AutomationID)})}
+		case ruleaction.Notify:
+			return externalapi.RuleAction{OneOf: externalapi.NewNotifyActionRuleActionSum(externalapi.NotifyAction{
+				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](a.MembershipIDs), Text: a.Text})}
+		case ruleaction.SetField:
+			return externalapi.RuleAction{OneOf: externalapi.NewSetFieldActionRuleActionSum(externalapi.SetFieldAction{
+				Type: externalapi.SetFieldActionTypeSetField, Field: a.Field, Value: setFieldValue(a.Value)})}
 		}
-		if a.Type == ruleaction.HTTP {
-			// Masked: the URL, header values and signing secret never leave the server.
-			out.ID = optNonEmpty(a.ID)
-			out.Body = optNonEmpty(a.Body)
-			out.HasSecret = externalapi.NewOptBool(a.Secret != "")
-			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) externalapi.AutomationHttpHeader {
+		// Masked: the URL, header values and signing secret never leave the server.
+		return externalapi.RuleAction{OneOf: externalapi.NewHttpActionRuleActionSum(externalapi.HttpAction{
+			Type: externalapi.HttpActionTypeHTTP, ID: a.ID, Body: a.Body, HasSecret: a.Secret != "",
+			Headers: lo.Map(a.Headers, func(h httpspec.Header, _ int) externalapi.AutomationHttpHeader {
 				return externalapi.AutomationHttpHeader{Name: h.Name}
-			})
-		}
-		return out
+			}),
+		})}
 	})
+}
+
+// setFieldValue is what a Set field writes in the arm of its kind: a oneOf is beyond goverter.
+func setFieldValue(v ruleaction.Value) externalapi.SetFieldValue {
+	switch v.Kind {
+	case ruleaction.Literal:
+		return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldLiteralSetFieldValueSum(externalapi.SetFieldLiteral{
+			Kind: externalapi.SetFieldLiteralKindLiteral, Value: convert.RawOf(v.Literal)})}
+	case ruleaction.Property:
+		return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldPropertySetFieldValueSum(externalapi.SetFieldProperty{
+			Kind: externalapi.SetFieldPropertyKindProperty, Key: v.Key,
+			Subject: externalapi.RulePropertySource{OneOf: externalapi.NewTriggerSourceRulePropertySourceSum(externalapi.TriggerSource{Kind: externalapi.TriggerSourceKindTrigger})}})}
+	case ruleaction.Clear:
+	}
+	return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldClearSetFieldValueSum(externalapi.SetFieldClear{Kind: externalapi.SetFieldClearKindClear})}
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {

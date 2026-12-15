@@ -1,10 +1,13 @@
 import * as z from 'zod'
 
+import { SetFieldValueKind } from '../../generated/site/types.gen.ts'
 import {
   zApplyTagStepInput,
   zAutomationHttpHeader,
+  zNotifyStepInput,
   zRemoveTagStepInput,
   zSigningSecret,
+  zStepPropertySourceInput,
   zStepName,
   zWaitStepInput,
 } from '../../generated/site/zod.gen.ts'
@@ -48,6 +51,32 @@ export const stepSchemas = {
   wait: z.object({ seconds: z.union([z.null(), z.number()]).pipe(zWaitStepInput.shape.seconds) }),
   apply_tag: zApplyTagStepInput.pick({ tag: true }),
   remove_tag: zRemoveTagStepInput.pick({ tag: true }),
+  // An Enroll needs its Automation; the server refuses this Automation itself and one the Workspace
+  // does not have, which a picker never offers.
+  enroll: z.object({ automationId: z.string().min(1) }),
+  // A Set field needs its Custom field, and what its kind of write needs: a value, or an Event
+  // property's key. The server checks the value against the field's type (ADR 0206).
+  set_field: z
+    .object({
+      field: z.string(),
+      write: z.enum(SetFieldValueKind),
+      literal: z.unknown(),
+      source: zStepPropertySourceInput,
+      key: z.string(),
+    })
+    .superRefine((draft, context) => {
+      if (draft.field === '') {
+        context.addIssue({ code: 'custom', path: ['field'], input: '' })
+      }
+      if (draft.write === 'literal' && (draft.literal === undefined || draft.literal === '')) {
+        context.addIssue({ code: 'custom', path: ['literal'], input: '' })
+      }
+      if (draft.write === 'property' && draft.key.trim() === '') {
+        context.addIssue({ code: 'custom', path: ['key'], input: '' })
+      }
+    }),
+  // A Notify names one to ten Members and a text of at most 1,000 characters, as the contract has it.
+  notify: zNotifyStepInput.pick({ membershipIds: true, text: true }),
 } satisfies { [K in EditedKind]?: z.ZodType<unknown, StepDrafts[K]> }
 
 // The kinds of Step whose panel has rules of its own here.

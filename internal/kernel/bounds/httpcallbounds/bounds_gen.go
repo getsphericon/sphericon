@@ -4,7 +4,7 @@
 package httpcallbounds
 
 // Headers are the headers of an http Action or step.
-// From site SiteRuleActionInput.headers, site SiteRuleActionEdit.headers, external RuleActionInput.headers, site HttpStepInput.headers.
+// From site SiteRuleActionInput.headers, site SiteRuleActionEdit.headers, external HttpActionInput.headers, site HttpStepInput.headers.
 const (
 	HeadersMaxItems = 5
 )

@@ -436,6 +436,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("undeliveredCode", value); }
         }
 #endif
+        /// <summary>When the contact first opted out by a link in the message, null when they did not</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.Timestamp? UnsubscribedAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("unsubscribedAt"); }
+            set { BackingStore?.Set("unsubscribedAt", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.Timestamp UnsubscribedAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("unsubscribedAt"); }
+            set { BackingStore?.Set("unsubscribedAt", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage"/> and sets the default values.
         /// </summary>
@@ -491,6 +507,7 @@ namespace Sphericon.Generated.Models
                 { "trackingWithdrawnAt", n => { TrackingWithdrawnAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "undeliveredAt", n => { UndeliveredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "undeliveredCode", n => { UndeliveredCode = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode.CreateFromDiscriminatorValue); } },
+                { "unsubscribedAt", n => { UnsubscribedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -529,6 +546,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("trackingWithdrawnAt", TrackingWithdrawnAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("undeliveredAt", UndeliveredAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode>("undeliveredCode", UndeliveredCode);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("unsubscribedAt", UnsubscribedAt);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>
