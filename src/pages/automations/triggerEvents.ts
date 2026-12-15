@@ -16,7 +16,7 @@ import {
 
 // The built-in events a Trigger, an exit or a goal suggests, beside the Workspace's own actions;
 // any other action is typed in.
-export const TRIGGER_EVENTS = [
+const TRIGGER_EVENTS = [
   SystemEventAction.CONTACT_CREATED,
   ...CONTACT_CHANGE_ACTIONS,
   ...EMAIL_ENGAGEMENT_ACTIONS,
