@@ -7,9 +7,12 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/textproto"
 	"slices"
 	"strings"
@@ -43,11 +46,16 @@ func Descriptor() messaging.ProviderDescriptor { return NewDescriptor(false) }
 // the host resolves to a loopback, private, link-local or otherwise non-public address, so
 // the stored password cannot be sent to an internal service nor the server used to probe one.
 func NewDescriptor(allowPrivate bool) messaging.ProviderDescriptor {
+	return NewDescriptorWith(allowPrivate, Connection{})
+}
+
+// NewDescriptorWith is NewDescriptor with the test parameters of Connection.
+func NewDescriptorWith(allowPrivate bool, conn Connection) messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
 		Provider: providers.SMTP,
 		Validate: func(raw []byte) error { return validate(raw, allowPrivate) },
 		Build: func(raw []byte, _ messaging.Deps) (any, error) {
-			return build(raw, allowPrivate)
+			return build(raw, allowPrivate, conn)
 		},
 	}
 }
@@ -72,12 +80,12 @@ func validate(raw []byte, allowPrivate bool) error {
 	return nil
 }
 
-func build(raw []byte, allowPrivate bool) (any, error) {
+func build(raw []byte, allowPrivate bool, conn Connection) (any, error) {
 	cfg, err := parse(raw)
 	if err != nil {
 		return nil, err
 	}
-	return &sender{cfg: cfg, allowPrivate: allowPrivate}, nil
+	return &sender{cfg: cfg, allowPrivate: allowPrivate, conn: conn}, nil
 }
 
 func parse(raw []byte) (Config, error) {
@@ -93,6 +101,7 @@ func parse(raw []byte) (Config, error) {
 type sender struct {
 	cfg          Config
 	allowPrivate bool
+	conn         Connection
 }
 
 // DefaultFrom reports the integration's configured From (see messaging.DefaultFromer).
@@ -111,16 +120,11 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		return messaging.Receipt{}, err
 	}
 
-	// Opportunistic STARTTLS: encrypt when the server offers it (prod SMTP),
-	// fall back to plaintext for local relays like mailpit that don't advertise
-	// it. go-mail defaults to mandatory STARTTLS, which would break dev sends.
-	opts := []mail.Option{
-		mail.WithPort(s.cfg.Port),
-		mail.WithTLSPortPolicy(mail.TLSOpportunistic),
-	}
+	var dialer *net.Dialer
 	if !s.allowPrivate {
-		opts = append(opts, mail.WithDialContextFunc(publicDialer().DialContext))
+		dialer = publicDialer()
 	}
+	opts := s.conn.Options(s.cfg.Host, s.cfg.Port, dialer)
 	// Authenticate whenever a credential is set; an empty pair means an open relay.
 	if s.cfg.Username != "" || s.cfg.Password != "" {
 		opts = append(opts,
@@ -146,6 +150,50 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		return messaging.Receipt{}, err
 	}
 	return messaging.Receipt{MessageID: wire.MessageID}, nil
+}
+
+// implicitTLSPort is the port of SMTPS: the server speaks TLS from the first byte.
+const implicitTLSPort = 465
+
+// Connection holds what differs from production in a test. Its zero value is what runs: port 465
+// is the implicit TLS port and a server's certificate is checked against the system roots. The
+// fields exist so that a test server on a port of its own can stand in for port 465 and a test
+// can trust its own certificate; no setting, contract field or environment variable reaches them.
+type Connection struct {
+	// ImplicitTLSPort, when not zero, is the port treated as 465 is.
+	ImplicitTLSPort int
+	// RootCAs, when not nil, are the roots a server's certificate is checked against.
+	RootCAs *x509.CertPool
+}
+
+// ImplicitTLS reports whether a server on port speaks TLS from the first byte.
+func (c Connection) ImplicitTLS(port int) bool {
+	return port == cmp.Or(c.ImplicitTLSPort, implicitTLSPort)
+}
+
+// Options is the one place that decides how a connection to host on port is secured; the sender
+// and the doctor's check both take it from here. Port 465 is implicit TLS and never falls back to
+// a plain connection; every other port is STARTTLS when the server offers it. dialer, when not
+// nil, makes the connections (the guarded dialer); the options carry it for the TLS of port 465
+// too, since go-mail dials with a custom dialer as it is given and would leave that connection
+// in clear.
+func (c Connection) Options(host string, port int, dialer *net.Dialer) []mail.Option {
+	tlsConfig := &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12, RootCAs: c.RootCAs}
+	opts := []mail.Option{mail.WithPort(port), mail.WithTLSConfig(tlsConfig)}
+	switch {
+	case c.ImplicitTLS(port):
+		tlsDialer := &tls.Dialer{NetDialer: cmp.Or(dialer, &net.Dialer{}), Config: tlsConfig}
+		opts = append(opts, mail.WithSSL(), mail.WithDialContextFunc(tlsDialer.DialContext))
+	default:
+		// Opportunistic STARTTLS: encrypt when the server offers it (prod SMTP), fall back to
+		// plaintext for local relays like mailpit that don't advertise it. go-mail defaults to
+		// mandatory STARTTLS, which would break dev sends.
+		opts = append(opts, mail.WithTLSPortPolicy(mail.TLSOpportunistic))
+		if dialer != nil {
+			opts = append(opts, mail.WithDialContextFunc(dialer.DialContext))
+		}
+	}
+	return opts
 }
 
 // deliver connects as client is configured to (dialer, TLS policy, auth) and sends the bytes of

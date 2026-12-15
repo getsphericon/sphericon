@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"bytes"
+	"crypto/tls"
 	"errors"
 	"io"
 	"net"
@@ -37,6 +38,18 @@ type SunkMail struct {
 // NewMailSink starts a sink that stops when the test ends.
 func NewMailSink(t *testing.T) *MailSink {
 	t.Helper()
+	return newMailSink(t, nil, false)
+}
+
+// NewMailSinkTLS starts a sink that serves cert: from the first byte when implicit, otherwise
+// as STARTTLS on a plain connection.
+func NewMailSinkTLS(t *testing.T, cert tls.Certificate, implicit bool) *MailSink {
+	t.Helper()
+	return newMailSink(t, &cert, implicit)
+}
+
+func newMailSink(t *testing.T, cert *tls.Certificate, implicit bool) *MailSink {
+	t.Helper()
 	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	addr, ok := ln.Addr().(*net.TCPAddr)
@@ -47,6 +60,14 @@ func NewMailSink(t *testing.T) *MailSink {
 	srv.Domain = "localhost"
 	srv.ReadTimeout = 10 * time.Second
 	srv.WriteTimeout = 10 * time.Second
+	if cert != nil {
+		tlsConfig := &tls.Config{Certificates: []tls.Certificate{*cert}, MinVersion: tls.VersionTLS12}
+		if implicit {
+			ln = tls.NewListener(ln, tlsConfig)
+		} else {
+			srv.TLSConfig = tlsConfig
+		}
+	}
 	done := make(chan struct{})
 	go func() {
 		defer close(done)

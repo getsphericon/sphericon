@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/doctor"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -93,4 +94,25 @@ func TestDiagnoseNeverPrintsASecret(t *testing.T) {
 		assert.NotContains(t, out.String(), "DbPasswordSentinel9")
 		assert.NotContains(t, out.String(), "SmtpPasswordSentinel7")
 	}
+}
+
+// The check connects to a relay on the implicit TLS port, port 465's terms, as a send does. The
+// sink listens on a port of its own, which the connection is told to treat as 465.
+func TestDialSMTPReachesAnImplicitTLSRelay(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	sink := testhelper.NewMailSinkTLS(t, cert, true)
+	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
+
+	err := doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{ImplicitTLSPort: sink.Port, RootCAs: roots})
+	require.NoError(t, err)
+}
+
+func TestDialSMTPRefusesAPlainRelayOnTheImplicitTLSPort(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
+
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	err := doctor.DialSMTPWith(ctx, cfg, smtp.Connection{ImplicitTLSPort: sink.Port})
+	require.Error(t, err)
 }
