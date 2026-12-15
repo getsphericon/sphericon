@@ -1,8 +1,44 @@
 import { describe, expect, it } from 'vitest'
 
-import { failingTests, isTransient, mainVerdict, nextAction, reportNow } from './pr-wait.ts'
+import {
+  currentRuns,
+  failingTests,
+  isTransient,
+  mainVerdict,
+  nextAction,
+  reportNow,
+} from './pr-wait.ts'
 
 const check = (bucket: string) => ({ name: 'n', bucket, link: '', workflow: 'CI' })
+
+const jobOf = (workflow: string, run: number) => (name: string, bucket: string) => ({
+  name,
+  bucket,
+  workflow,
+  link: `https://github.com/o/r/actions/runs/${run}/job/1`,
+})
+
+describe('currentRuns', () => {
+  it('drops the jobs of a run that a newer run of its workflow replaced', () => {
+    const cla = {
+      name: 'license/cla',
+      bucket: 'pass',
+      workflow: '',
+      link: 'https://cla.example.com',
+    }
+    const body = jobOf('Pull request', 10)('pull-request', 'pass')
+    const shard = jobOf('CI', 12)('test (1)', 'pass')
+    expect(
+      currentRuns([cla, body, jobOf('CI', 11)('test (${{ matrix.shard }})', 'cancel'), shard]),
+    ).toEqual([cla, body, shard])
+  })
+
+  it('keeps the red checks of the newest run', () => {
+    const red = jobOf('CI', 12)('lint', 'fail')
+    const cancelled = jobOf('CI', 12)('test (1)', 'cancel')
+    expect(currentRuns([red, cancelled])).toEqual([red, cancelled])
+  })
+})
 
 describe('failingTests', () => {
   it('finds Go and vitest failures anywhere in the log, once each', () => {

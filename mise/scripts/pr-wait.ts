@@ -72,7 +72,24 @@ function checks(): Check[] {
   if (r.out === '') {
     return []
   }
-  return checkList.parse(JSON.parse(r.out))
+  return currentRuns(checkList.parse(JSON.parse(r.out)))
+}
+
+// The workflow run a check belongs to; undefined for a commit status, such as the CLA's.
+function runOf(c: Check): number | undefined {
+  const id = /\/actions\/runs\/(\d+)/.exec(c.link)?.[1]
+  return id === undefined ? undefined : Number(id)
+}
+
+// The checks without those of a run that a newer run of its workflow replaced. Two events on one
+// commit (a push, then "ready for review") start CI twice and cancel the first run, and gh still
+// lists the cancelled jobs whose names the second run does not repeat: an unexpanded matrix's.
+export function currentRuns(list: Check[]): Check[] {
+  const newest = new Map<string, number>()
+  for (const c of list) {
+    newest.set(c.workflow, Math.max(newest.get(c.workflow) ?? 0, runOf(c) ?? 0))
+  }
+  return list.filter((c) => (runOf(c) ?? newest.get(c.workflow)) === newest.get(c.workflow))
 }
 
 // The checks the ruleset requires of main. A fast workflow (the body's) can be all done while CI has not
