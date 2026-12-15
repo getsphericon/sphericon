@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -63,13 +64,13 @@ func (smsChannel) unreachable(ctx context.Context, s *ent.Scoped, pub events.Pub
 	if err != nil {
 		return "", err
 	}
-	err = pub.Publish(ctx, &events.SmsDestinationUnreachable{WorkspaceID: s.WorkspaceID(), Phone: to.dest, ContactID: contactID, DedupID: fmt.Sprintf("sms-send:%d/unreachable", messageID)})
+	err = pub.Publish(ctx, &sendingevents.SmsDestinationUnreachable{WorkspaceID: s.WorkspaceID(), Phone: to.dest, ContactID: contactID, DedupID: fmt.Sprintf("sms-send:%d/unreachable", messageID)})
 	return skipreason.Suppressed, err
 }
 
 // optedOut reports the provider's semantic verdict without attributing a prior stop to this send.
 func (smsChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ *ent.Integration, msg *ent.OutboundMessage, to target, at time.Time) error {
-	return pub.Publish(ctx, &events.SmsStopObserved{WorkspaceID: s.WorkspaceID(), Phone: to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("sms-send:%d/opted-out", msg.ID), ObservedAt: at})
+	return pub.Publish(ctx, &sendingevents.SmsStopObserved{WorkspaceID: s.WorkspaceID(), Phone: to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("sms-send:%d/opted-out", msg.ID), ObservedAt: at})
 }
 
 // smsMessage is a rendered text, as the provider takes it.
@@ -185,7 +186,7 @@ func classifySMS(err error) error {
 
 // publishSent publishes sms.sent, with the Broadcast or Automation the message came from.
 func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
-	e := &events.SmsSent{
+	e := &sendingevents.SmsSent{
 		WorkspaceID:       f.workspaceID,
 		ContactID:         f.contactID,
 		Destination:       f.dest,

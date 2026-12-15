@@ -27,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -235,25 +234,13 @@ func ProjectionOf(ev DomainEvent) (p Projection, ok bool) {
 	return Projection{}, false
 }
 
-// setNonZero sets props[key] to v unless v is its type's zero value: a property an event does not
+// SetNonZero sets props[key] to v unless v is its type's zero value: a property an event does not
 // have is left out of its Event row, never written as 0, "" or false.
-func setNonZero[T comparable](props map[string]any, key string, v T) {
+func SetNonZero[T comparable](props map[string]any, key string, v T) {
 	var zero T
 	if v != zero {
 		props[key] = v
 	}
-}
-
-// setAutomationStep names on an Event's properties the version, by its number, and the Step id of
-// the Automation message it is about (ADR 0122), and returns the version and Step its row keeps:
-// none for any other message.
-func setAutomationStep(props map[string]any, sent *automationstep.Sent) *automationstep.VersionStep {
-	if sent == nil {
-		return nil
-	}
-	props[systemevent.AutomationVersionProperty] = sent.Version
-	props[systemevent.AutomationStepIDProperty] = sent.StepID.String()
-	return &sent.VersionStep
 }
 
 // IsUnprojected reports whether name is the bus type of events that are not Projected (an Audit
@@ -350,144 +337,6 @@ func (e *ContactErased) Project() Projection {
 	}}
 }
 
-// EmailEngagement is emitted when one of our emails is sent to a recipient, or
-// when the recipient opens, clicks, or unsubscribes from a broadcast email.
-// Action is the specific name; URL is set for clicks only. DedupID, when set,
-// makes a second publish of the same send a repeat that is dropped — the
-// send path sets it (a deterministic per-recipient/per-step key) so a job retry
-// can't write a second email.sent row; open/click/unsubscribe leave it empty and
-// fall back to the envelope ULID.
-type EmailEngagement struct {
-	ObservedAt  time.Time `json:"observedAt,omitzero"`
-	Action      string    `json:"action"` // email.sent|email.opened|email.clicked|email.unsubscribed
-	WorkspaceID int64     `json:"workspaceId"`
-	ContactID   int64     `json:"contactId"`
-	Email       string    `json:"email"`
-	BroadcastID int64     `json:"broadcastId"`
-	URL         string    `json:"url,omitempty"`
-	DedupID     string    `json:"dedupId,omitempty"`
-	// Machine is set on an open or click made by software (ADR 0053): it stays in the Event log
-	// and only a machine open figure counts it. It sets no rollup and starts no Automation.
-	Machine bool `json:"machine,omitempty"`
-
-	// The envelope an Outbound send stamps on email.sent (ADR 0015, ADR 0011):
-	// which surface sent it, under which Sending source and Sending domain, and the
-	// ids that tie the Event back to the Outbound message and the provider's copy.
-	Surface           string             `json:"surface,omitempty"`
-	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
-	SendingDomain     string             `json:"sendingDomain,omitempty"`
-	AutomationID      int64              `json:"automationId,omitempty"`
-	OutboundMessageID int64              `json:"outboundMessageId,omitempty"`
-	ProviderMessageID string             `json:"providerMessageId,omitempty"`
-	// The version and the Step of the Automation message an open or a click is about (ADR 0122),
-	// as the message holds them: a credit the click earns names its Step (ADR 0191).
-	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
-	// Captured is set when the send went through a sender that delivers nowhere outside (a
-	// Test inbox): Activity says "captured, not delivered".
-	Captured bool `json:"captured,omitempty"`
-	// Via is how the person unsubscribed, on email.unsubscribed: one of UnsubscribedBy*, as the
-	// opt-out's row says.
-	Via string `json:"via,omitempty"`
-}
-
-func (e *EmailEngagement) EventName() string { return e.Action }
-func (*EmailEngagement) EventVersion() int   { return 1 }
-func (e *EmailEngagement) Workspace() int64  { return e.WorkspaceID }
-func (e *EmailEngagement) EventID() string   { return e.DedupID }
-func (e *EmailEngagement) Project() Projection {
-	props := map[string]any{}
-	// Automation sends carry no broadcast, so omit broadcastId rather than write 0 —
-	// otherwise a "broadcastId = 0" segment filter would select every automation send.
-	setNonZero(props, "broadcastId", e.BroadcastID)
-	setNonZero(props, "url", e.URL)
-	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, sendingSourceProperty, e.SendingSource)
-	setNonZero(props, "sendingDomain", e.SendingDomain)
-	setNonZero(props, "providerMessageId", e.ProviderMessageID)
-	setNonZero(props, "automationId", e.AutomationID)
-	step := setAutomationStep(props, e.AutomationStep)
-	setNonZero(props, outboundMessageIDProperty, e.OutboundMessageID)
-	setNonZero(props, CapturedProperty, e.Captured)
-	setNonZero(props, MachineProperty, e.Machine)
-	setNonZero(props, "via", e.Via)
-	return Projection{
-		OccurredAt: e.ObservedAt,
-		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, AutomationStep: step,
-		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Captured: e.Captured,
-	}
-}
-
-// EmailDelivery is emitted when a provider reports what became of one of our sends: a
-// Delivery notice (ADR 0053) ingested from a provider callback, e.g. SES via SNS. Action is
-// the specific name. BounceKind distinguishes a hard bounce from a soft one and is empty for
-// the other kinds. EmailRunAt orders the evidence of a Soft bounce run (ADR 0186). ContactID is 0 when
-// the address has no contact in the workspace; OutboundMessageID is 0 when the notice named no
-// message or none matched, and the Event then stays at the level of the address.
-type EmailDelivery struct {
-	EmailRunAt time.Time `json:"emailRunAt,omitzero"`
-	// InComplaintRate says whether the Complaint rate counts the Event: its source reported both
-	// complaints and deliveries when the notice arrived (ADR 0232). Only a delivery or a
-	// complaint is ever counted.
-	InComplaintRate bool      `json:"inComplaintRate,omitempty"`
-	ObservedAt      time.Time `json:"observedAt,omitzero"`
-	Action          string    `json:"action"` // email.delivered|email.delayed|email.dropped|email.bounced|email.complained
-	WorkspaceID     int64     `json:"workspaceId"`
-	ContactID       int64     `json:"contactId,omitempty"`
-	Email           string    `json:"email"`
-	StatusCode      string    `json:"statusCode,omitempty"` // RFC 3463 (bounces only)
-	BounceKind      string    `json:"bounceKind,omitempty"` // hard|soft (bounces only)
-	Provider        string    `json:"provider,omitempty"`   // ses, ...
-	// SendingDomain is the domain the failed message was sent from (ADR 0011), so the
-	// complaint/bounce rate can be grained per Sending domain.
-	SendingDomain string `json:"sendingDomain,omitempty"`
-	// Reason is the provider's short explanation of a bounce, delay or drop, at most
-	// 500 characters.
-	Reason string `json:"reason,omitempty"`
-	// ProviderMessageID is the id the notice named, kept even when no Outbound message
-	// matched it.
-	ProviderMessageID string `json:"providerMessageId,omitempty"`
-	// The Outbound message the notice was linked to, and where that message came from.
-	OutboundMessageID int64              `json:"outboundMessageId,omitempty"`
-	Surface           string             `json:"surface,omitempty"`
-	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
-	BroadcastID       int64              `json:"broadcastId,omitempty"`
-	AutomationID      int64              `json:"automationId,omitempty"`
-	// DedupID is the stable upstream id (e.g. SNS messageId + recipient) used as
-	// part of the Event's namespaced source identity, so a provider redelivery is a repeat.
-	DedupID string `json:"dedupId,omitempty"`
-	// Captured is set when the message went through a sender that delivers nowhere outside.
-	Captured bool `json:"captured,omitempty"`
-}
-
-func (e *EmailDelivery) EventName() string { return e.Action }
-func (*EmailDelivery) EventVersion() int   { return 1 }
-func (e *EmailDelivery) Workspace() int64  { return e.WorkspaceID }
-func (e *EmailDelivery) EventID() string   { return e.DedupID }
-func (e *EmailDelivery) Project() Projection {
-	props := map[string]any{}
-	setNonZero(props, systemevent.BounceKindProperty, e.BounceKind)
-	setNonZero(props, systemevent.StatusCodeProperty, e.StatusCode)
-	setNonZero(props, systemevent.ProviderProperty, e.Provider)
-	setNonZero(props, "sendingDomain", e.SendingDomain)
-	setNonZero(props, "reason", e.Reason)
-	setNonZero(props, "providerMessageId", e.ProviderMessageID)
-	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, sendingSourceProperty, e.SendingSource)
-	setNonZero(props, outboundMessageIDProperty, e.OutboundMessageID)
-	setNonZero(props, "broadcastId", e.BroadcastID)
-	setNonZero(props, "automationId", e.AutomationID)
-	setNonZero(props, CapturedProperty, e.Captured)
-	// A notice of delivery is never a trigger nor an end of an Automation (ADR 0053), so its
-	// AutomationID only marks whose email it was.
-	return Projection{
-		EmailRunAt: e.EmailRunAt, EmailInComplaintRate: e.InComplaintRate,
-		OccurredAt: e.ObservedAt,
-		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Captured: e.Captured,
-	}
-}
-
 // MarketingConfirmed is emitted when an email address confirms its subscription
 // (double opt-in, ADR 0013). It is the immutable source of truth for the
 // confirmation — the derived Confirmation row is the read-model — and carries the
@@ -515,11 +364,11 @@ func (*MarketingConfirmed) EventVersion() int  { return 1 }
 func (e *MarketingConfirmed) Workspace() int64 { return e.WorkspaceID }
 func (e *MarketingConfirmed) Project() Projection {
 	props := map[string]any{}
-	setNonZero(props, "provenance", e.Provenance)
-	setNonZero(props, "ip", e.IP)
-	setNonZero(props, "wording", e.Wording)
-	setNonZero(props, "source", e.Source)
-	setNonZero(props, "brand", e.Brand)
+	SetNonZero(props, "provenance", e.Provenance)
+	SetNonZero(props, "ip", e.IP)
+	SetNonZero(props, "wording", e.Wording)
+	SetNonZero(props, "source", e.Source)
+	SetNonZero(props, "brand", e.Brand)
 	return Projection{Subject: e.Email, Action: systemevent.MarketingConfirmed, Email: e.Email, Properties: props, ContactID: e.ContactID}
 }
 
@@ -546,10 +395,10 @@ func (*SmsConfirmed) EventVersion() int  { return 1 }
 func (e *SmsConfirmed) Workspace() int64 { return e.WorkspaceID }
 func (e *SmsConfirmed) Project() Projection {
 	props := map[string]any{}
-	setNonZero(props, "provenance", e.Provenance)
-	setNonZero(props, "wording", e.Wording)
-	setNonZero(props, "source", e.Source)
-	setNonZero(props, "brand", e.Brand)
+	SetNonZero(props, "provenance", e.Provenance)
+	SetNonZero(props, "wording", e.Wording)
+	SetNonZero(props, "source", e.Source)
+	SetNonZero(props, "brand", e.Brand)
 	return Projection{Action: systemevent.SmsConfirmed, Phone: e.Phone, Properties: props, ContactID: e.ContactID}
 }
 

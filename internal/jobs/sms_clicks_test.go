@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -128,8 +128,8 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	report, err := testhelper.Module[*broadcasts.Module](env).Report(ctx, env.DB.Scoped(fixtures.LacunaID), id)
 	require.NoError(t, err)
 	assert.Equal(t, 1, report.Clicked, "the SMS report shows clicked")
-	clicks := testhelper.Queued[*events.SmsClicked](t, env, systemevent.SmsClicked)
-	clickedURLs := lo.Map(clicks, func(c *events.SmsClicked, _ int) string { return c.URL })
+	clicks := testhelper.Queued[*sendingevents.SmsClicked](t, env, systemevent.SmsClicked)
+	clickedURLs := lo.Map(clicks, func(c *sendingevents.SmsClicked, _ int) string { return c.URL })
 	require.Equal(t, []string{smsOffer, smsOffer, smsCart}, clickedURLs)
 	assert.True(t, clicks[0].Machine)
 	assert.True(t, clicks[1].Machine)
@@ -229,7 +229,7 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	require.NoError(t, err)
 	assert.Equal(t, systemevent.SmsClicked, *run.EventAction)
 	assert.Equal(t, smsCart, run.EventProperties["url"])
-	clicks := testhelper.Queued[*events.SmsClicked](t, env, systemevent.SmsClicked)
+	clicks := testhelper.Queued[*sendingevents.SmsClicked](t, env, systemevent.SmsClicked)
 	last := clicks[len(clicks)-1]
 	assert.Equal(t, sender, last.AutomationID)
 }

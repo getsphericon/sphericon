@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -281,7 +282,7 @@ func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.P
 	if err != nil {
 		return err
 	}
-	return pub.Publish(ctx, &events.TelegramStopObserved{
+	return pub.Publish(ctx, &sendingevents.TelegramStopObserved{
 		WorkspaceID: s.WorkspaceID(),
 		Destination: to.dest, IntegrationID: integrationID, Via: events.UnsubscribedByBlock,
 		OutboundMessageID: msg.ID, ContactID: contactID, BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),
@@ -291,7 +292,7 @@ func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.P
 
 // publishSent publishes telegram.sent, with the Broadcast or Automation the message came from.
 func (telegramAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
-	e := &events.TelegramSent{
+	e := &sendingevents.TelegramSent{
 		WorkspaceID:       f.workspaceID,
 		ContactID:         f.contactID,
 		Destination:       f.dest,

@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -166,12 +167,12 @@ func issuerOf(ev events.DomainEvent) issuer {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailJoinDomainUnverifiedSubject, i18n.EmailJoinDomainUnverifiedBody,
 				map[string]any{"Domain": e.Domain, "Record": e.Record})
 		}
-	case *events.SendingDomainVerificationLost:
+	case *sendingevents.SendingDomainVerificationLost:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailSendingDomainUnverifiedSubject, i18n.EmailSendingDomainUnverifiedBody,
 				map[string]any{"Domain": e.Domain, "Record": e.Record})
 		}
-	case *events.TrackingDomainChanged:
+	case *sendingevents.TrackingDomainChanged:
 		// Only a current host that fell back is told of; any other move of a Tracking host is not.
 		if !e.Regressed {
 			return nil
@@ -180,12 +181,12 @@ func issuerOf(ev events.DomainEvent) issuer {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRegressedSubject, i18n.EmailTrackingDomainRegressedBody,
 				map[string]any{"Host": e.Host, "From": e.From, "To": e.To, "Target": u.cfg.TrackingTarget})
 		}
-	case *events.TrackingDomainReplaced:
+	case *sendingevents.TrackingDomainReplaced:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainReplacedSubject, i18n.EmailTrackingDomainReplacedBody,
 				map[string]any{"Host": e.Host, "Old": e.Old, "Target": u.cfg.TrackingTarget})
 		}
-	case *events.TrackingDomainRemoved:
+	case *sendingevents.TrackingDomainRemoved:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRetiredGoneSubject, i18n.EmailTrackingDomainRetiredGoneBody,
 				map[string]any{"Host": e.Host, "Target": u.cfg.TrackingTarget})

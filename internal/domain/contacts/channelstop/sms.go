@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -52,7 +53,7 @@ func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via 
 // only on the Event of the Contact the text was sent to: a number that has moved to another Contact
 // since records that Contact's opt-out, naming none. A STOP, a refused send or an opt-out by hand
 // names none either.
-func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop *events.SmsStopObserved, number string, optOutID int64) error {
+func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop *sendingevents.SmsStopObserved, number string, optOutID int64) error {
 	c, err := contactlock.New().Reference(ctx, s, contact.Phone(number))
 	if ent.IsNotFound(err) {
 		return nil
@@ -72,7 +73,7 @@ func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop
 
 // attributesSMSStop reports whether the stop is a person's action on a text they received: only
 // that attributes the opt-out to the text's Broadcast or Automation (ADR 0115).
-func attributesSMSStop(stop *events.SmsStopObserved) bool {
+func attributesSMSStop(stop *sendingevents.SmsStopObserved) bool {
 	return stop.Via == events.UnsubscribedByLink && stop.OutboundMessageID != 0
 }
 
@@ -135,7 +136,7 @@ func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop)
 	if !AcceptsHand(channels.SMS, in.Source, in.Via) {
 		return nil, ErrSMSSource
 	}
-	stop := &events.SmsStopObserved{Phone: number, Via: in.Via, ObservedAt: in.At}
+	stop := &sendingevents.SmsStopObserved{Phone: number, Via: in.Via, ObservedAt: in.At}
 	if stop.ObservedAt.IsZero() {
 		stop.ObservedAt = m.now()
 	}

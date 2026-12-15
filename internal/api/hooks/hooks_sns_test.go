@@ -21,7 +21,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -279,7 +279,7 @@ func TestSESAndGenericIntegrationsRefuseEachOthersCallbacks(t *testing.T) {
 	genericAtGeneric := signedPost(t, env, generic, secretA, "msg_2", failureBody("evt_2", fixtures.ContactAliceEmail, true))
 	require.Equal(t, http.StatusOK, genericAtGeneric.Code)
 	accepted := failuresFor(t, env, fixtures.ContactAliceEmail)
-	providers := lo.Map(accepted, func(e events.EmailDelivery, _ int) string { return e.Provider })
+	providers := lo.Map(accepted, func(e sendingevents.EmailDelivery, _ int) string { return e.Provider })
 	assert.ElementsMatch(t, []string{"ses", "generic"}, providers)
 }
 

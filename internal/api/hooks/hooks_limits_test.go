@@ -11,7 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -68,8 +68,8 @@ func TestARequestOfMoreFactsThanTheLimitIsRefusedWholeAndOneAtTheLimitIsTaken(t 
 		rec := postEvent(t, env, key, "hook", "pw", facts(inbound.MaxFacts))
 
 		assert.Equal(t, http.StatusOK, rec.Code)
-		recorded := testhelper.Queued[*events.EmailDelivery](t, env, deliveryNames...)
-		recipients := lo.Map(recorded, func(e *events.EmailDelivery, _ int) string { return e.Email })
+		recorded := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
+		recipients := lo.Map(recorded, func(e *sendingevents.EmailDelivery, _ int) string { return e.Email })
 		assert.ElementsMatch(t, factRecipients(inbound.MaxFacts), recipients)
 	})
 	t.Run("over the limit", func(t *testing.T) {

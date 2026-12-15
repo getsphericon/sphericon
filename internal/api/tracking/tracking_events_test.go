@@ -11,7 +11,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -58,8 +58,8 @@ func TestEveryOpenIsAnEventAndTheRollupIsStampedOnce(t *testing.T) {
 		assert.Equal(t, http.StatusOK, rec.Code)
 	}
 
-	opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	messageIDs := lo.Map(opened, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+	opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	messageIDs := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
 	sample := int64(fixtures.OutboundMessageTrackingSampleID)
 	require.Equal(t, []int64{sample, sample, sample}, messageIDs, "one email.opened Event per open")
 	for _, got := range opened {
@@ -103,8 +103,8 @@ func TestEveryClickIsAnEventWithItsURLAndTheReportListsTheLinks(t *testing.T) {
 		assert.Equal(t, dest, resp.Header().Get("Location"))
 	}
 
-	clicked := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
-	clickedURLs := lo.Map(clicked, func(e *events.EmailEngagement, _ int) string { return e.URL })
+	clicked := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
+	clickedURLs := lo.Map(clicked, func(e *sendingevents.EmailEngagement, _ int) string { return e.URL })
 	require.Equal(t, []string{linkA, linkA, linkB}, clickedURLs, "one email.clicked Event per click")
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)

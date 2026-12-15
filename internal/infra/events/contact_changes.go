@@ -2,11 +2,8 @@ package events
 
 import (
 	"context"
-	"time"
 	"unicode/utf8"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -118,13 +115,13 @@ const tagProperty = "tag"
 // its key.
 const fieldKeyProperty = "key"
 
-// outboundMessageIDProperty is the key of the Event property naming the Outbound message an Event
+// OutboundMessageIDProperty is the key of the Event property naming the Outbound message an Event
 // of a send is about.
-const outboundMessageIDProperty = "outboundMessageId"
+const OutboundMessageIDProperty = "outboundMessageId"
 
-// sendingSourceProperty is the key of the Event property naming the kind of the Sending source a
+// SendingSourceProperty is the key of the Event property naming the kind of the Sending source a
 // send was made under, or an email opt-out left.
-const sendingSourceProperty = "sendingSource"
+const SendingSourceProperty = "sendingSource"
 
 // ReceivedText is a message's text as a received Event keeps it: cut at MaxReceivedText bytes,
 // never inside a character.
@@ -161,167 +158,6 @@ func (e *TelegramReceived) Project() Projection {
 		Subject: e.Email, Action: systemevent.TelegramReceived, Email: e.Email, ContactID: e.ContactID,
 		Properties: map[string]any{"integrationId": e.IntegrationID, "text": e.Text},
 	}
-}
-
-// messageSent is an Outbound send a Channel's provider accepted, recorded with the Outbound message
-// in one transaction. Destination is where the Channel sent it; the Broadcast or Automation it came
-// from is named when there is one. Each Channel's send is its own Event on these facts: SmsSent,
-// TelegramSent.
-type messageSent struct {
-	WorkspaceID       int64              `json:"workspaceId"`
-	ContactID         int64              `json:"contactId"`
-	Email             string             `json:"email,omitempty"`
-	IntegrationID     int64              `json:"integrationId,omitempty"`
-	Destination       string             `json:"destination"`
-	BroadcastID       int64              `json:"broadcastId,omitempty"`
-	AutomationID      int64              `json:"automationId,omitempty"`
-	OutboundMessageID int64              `json:"outboundMessageId"`
-	Surface           string             `json:"surface,omitempty"`
-	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
-	DedupID           string             `json:"dedupId,omitempty"`
-}
-
-// project is the send's Event row, as the action names it.
-func (e *messageSent) project(action string) Projection {
-	props := map[string]any{"destination": e.Destination, outboundMessageIDProperty: e.OutboundMessageID}
-	setNonZero(props, "integrationId", e.IntegrationID)
-	setNonZero(props, "broadcastId", e.BroadcastID)
-	setNonZero(props, "automationId", e.AutomationID)
-	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, sendingSourceProperty, e.SendingSource)
-	return Projection{
-		Subject: e.Email, Action: action, Email: e.Email, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
-	}
-}
-
-// TelegramSent is an Outbound send a bot's Telegram accepted (telegram.sent). Destination is the
-// Telegram user id of the first Binding that accepted it.
-type TelegramSent messageSent
-
-func (*TelegramSent) EventName() string  { return systemevent.TelegramSent }
-func (*TelegramSent) EventVersion() int  { return 1 }
-func (e *TelegramSent) Workspace() int64 { return e.WorkspaceID }
-func (e *TelegramSent) EventID() string  { return e.DedupID }
-func (e *TelegramSent) Project() Projection {
-	return (*messageSent)(e).project(systemevent.TelegramSent)
-}
-
-// SmsSent is an Outbound send the SMS provider accepted (sms.sent). Destination is the number in
-// E.164.
-type SmsSent messageSent
-
-func (*SmsSent) EventName() string     { return systemevent.SmsSent }
-func (*SmsSent) EventVersion() int     { return 1 }
-func (e *SmsSent) Workspace() int64    { return e.WorkspaceID }
-func (e *SmsSent) EventID() string     { return e.DedupID }
-func (e *SmsSent) Project() Projection { return (*messageSent)(e).project(systemevent.SmsSent) }
-
-// SmsDelivery is the SMS provider's final report of a text it accepted (sms.delivered,
-// sms.undelivered, ADR 0079), recorded in the transaction of the Ingest request that stamped the
-// Outbound message: only the report that moved the message records one, so a redelivered or late
-// report records nothing. Destination is the number in E.164; ErrorCode is the provider's code of
-// an undelivered text (Twilio's ErrorCode), "" when it gave none. The Broadcast or Automation the
-// text came from is named when there is one.
-type SmsDelivery struct {
-	Action            string             `json:"action"` // sms.delivered|sms.undelivered
-	WorkspaceID       int64              `json:"workspaceId"`
-	ContactID         int64              `json:"contactId"`
-	Email             string             `json:"email,omitempty"`
-	IntegrationID     int64              `json:"integrationId,omitempty"`
-	Destination       string             `json:"destination"`
-	ErrorCode         string             `json:"errorCode,omitempty"`
-	BroadcastID       int64              `json:"broadcastId,omitempty"`
-	AutomationID      int64              `json:"automationId,omitempty"`
-	OutboundMessageID int64              `json:"outboundMessageId"`
-	Surface           string             `json:"surface,omitempty"`
-	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
-	DedupID           string             `json:"dedupId,omitempty"`
-}
-
-func (e *SmsDelivery) EventName() string { return e.Action }
-func (*SmsDelivery) EventVersion() int   { return 1 }
-func (e *SmsDelivery) Workspace() int64  { return e.WorkspaceID }
-func (e *SmsDelivery) EventID() string   { return e.DedupID }
-func (e *SmsDelivery) Project() Projection {
-	props := map[string]any{"destination": e.Destination, outboundMessageIDProperty: e.OutboundMessageID}
-	setNonZero(props, "errorCode", e.ErrorCode)
-	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, sendingSourceProperty, e.SendingSource)
-	setNonZero(props, "integrationId", e.IntegrationID)
-	setNonZero(props, "broadcastId", e.BroadcastID)
-	setNonZero(props, "automationId", e.AutomationID)
-	return Projection{
-		Subject: e.Email, Action: e.Action, Email: e.Email, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
-	}
-}
-
-// LinkClick is a click on a short tracked link of a message that is not an email (ADR 0083): the
-// URL it led to and the Broadcast or Automation and Outbound message it came from, with an
-// Automation message's version and Step id (ADR 0122). Machine is set on
-// a hit made by software (a messaging app fetching the link for its preview, a carrier's filter):
-// it stays in the log and counts toward no figure, no rollup, no Trigger and no Attribution.
-// Destination is the one the message went to, as the Outbound message holds it (the number in
-// E.164, the Telegram user id), never the Contact's current address (ADR 0120). Each Channel's
-// click is its own Event on these facts: SmsClicked, TelegramClicked.
-type LinkClick struct {
-	ObservedAt        time.Time `json:"observedAt,omitzero"`
-	WorkspaceID       int64     `json:"workspaceId"`
-	ContactID         int64     `json:"contactId"`
-	Destination       string    `json:"destination"`
-	IntegrationID     int64     `json:"integrationId,omitempty"`
-	URL               string    `json:"url"`
-	BroadcastID       int64     `json:"broadcastId,omitempty"`
-	AutomationID      int64     `json:"automationId,omitempty"`
-	OutboundMessageID int64     `json:"outboundMessageId"`
-	Machine           bool      `json:"machine,omitempty"`
-	DedupID           string    `json:"dedupId,omitempty"`
-	// The version and the Step of the Automation message, as EmailEngagement's.
-	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
-}
-
-// project is the click's Event row, as the action names it.
-func (e *LinkClick) project(action string) Projection {
-	props := map[string]any{"url": e.URL, "destination": e.Destination, outboundMessageIDProperty: e.OutboundMessageID}
-	setNonZero(props, "integrationId", e.IntegrationID)
-	setNonZero(props, "broadcastId", e.BroadcastID)
-	setNonZero(props, "automationId", e.AutomationID)
-	step := setAutomationStep(props, e.AutomationStep)
-	setNonZero(props, MachineProperty, e.Machine)
-	return Projection{
-		OccurredAt: e.ObservedAt,
-		Action:     action, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, AutomationStep: step,
-		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Properties: props,
-	}
-}
-
-// SmsClicked is a click on a short tracked link of an SMS (sms.clicked).
-type SmsClicked LinkClick
-
-func (*SmsClicked) EventName() string  { return systemevent.SmsClicked }
-func (*SmsClicked) EventVersion() int  { return 1 }
-func (e *SmsClicked) Workspace() int64 { return e.WorkspaceID }
-func (e *SmsClicked) EventID() string  { return e.DedupID }
-
-// Project is the click's Event row, its number as the row's phone, as an SMS Event's.
-func (e *SmsClicked) Project() Projection {
-	p := (*LinkClick)(e).project(systemevent.SmsClicked)
-	p.Phone = e.Destination
-	return p
-}
-
-// TelegramClicked is a click on a short tracked link of a Telegram message (telegram.clicked);
-// Telegram's link-preview fetcher is among the machine hits.
-type TelegramClicked LinkClick
-
-func (*TelegramClicked) EventName() string  { return systemevent.TelegramClicked }
-func (*TelegramClicked) EventVersion() int  { return 1 }
-func (e *TelegramClicked) Workspace() int64 { return e.WorkspaceID }
-func (e *TelegramClicked) EventID() string  { return e.DedupID }
-func (e *TelegramClicked) Project() Projection {
-	return (*LinkClick)(e).project(systemevent.TelegramClicked)
 }
 
 // Ways a Contact stops marketing on a Channel, the `via` property of email.unsubscribed,
@@ -372,9 +208,9 @@ func (e *TelegramUnsubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *TelegramUnsubscribed) EventID() string  { return e.DedupID }
 func (e *TelegramUnsubscribed) Project() Projection {
 	props := map[string]any{"via": e.Via, DestinationProperty: e.Destination}
-	setNonZero(props, "integrationId", e.IntegrationID)
-	setNonZero(props, "broadcastId", e.BroadcastID)
-	setNonZero(props, "automationId", e.AutomationID)
+	SetNonZero(props, "integrationId", e.IntegrationID)
+	SetNonZero(props, "broadcastId", e.BroadcastID)
+	SetNonZero(props, "automationId", e.AutomationID)
 	return Projection{
 		Subject: e.Email, Action: systemevent.TelegramUnsubscribed, Email: e.Email, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
@@ -404,8 +240,8 @@ func (e *SmsUnsubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *SmsUnsubscribed) EventID() string  { return e.DedupID }
 func (e *SmsUnsubscribed) Project() Projection {
 	props := map[string]any{"via": e.Via}
-	setNonZero(props, "broadcastId", e.BroadcastID)
-	setNonZero(props, "automationId", e.AutomationID)
+	SetNonZero(props, "broadcastId", e.BroadcastID)
+	SetNonZero(props, "automationId", e.AutomationID)
 	return Projection{
 		Subject: e.Email, Action: systemevent.SmsUnsubscribed, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,

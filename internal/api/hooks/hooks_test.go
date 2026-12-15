@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -117,7 +118,7 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 	acceptedB := signedPost(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretB, "msg_2", body)
 	require.Equal(t, http.StatusOK, acceptedB.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	dedupIDs := lo.Map(got, func(event events.EmailDelivery, _ int) string { return event.DedupID })
+	dedupIDs := lo.Map(got, func(event sendingevents.EmailDelivery, _ int) string { return event.DedupID })
 	require.ElementsMatch(t, []string{
 		fmt.Sprintf("email:%d:evt_1/%s", fixtures.IntegrationAcmeGenericAID, fixtures.ContactAliceEmail),
 		fmt.Sprintf("email:%d:evt_1/%s", fixtures.IntegrationAcmeGenericBID, fixtures.ContactAliceEmail),
@@ -170,8 +171,8 @@ func TestAnEmailIntegrationRecordsNothingOfADeliveryNoticeOnAnotherChannel(t *te
 	rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", body)
 
 	assert.Equal(t, http.StatusOK, rec.Code)
-	deliveries := testhelper.Queued[*events.EmailDelivery](t, env, deliveryNames...)
-	recipients := lo.Map(deliveries, func(event *events.EmailDelivery, _ int) string { return event.Email })
+	deliveries := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
+	recipients := lo.Map(deliveries, func(event *sendingevents.EmailDelivery, _ int) string { return event.Email })
 	require.Equal(t, []string{fixtures.ContactAliceEmail}, recipients)
 	assert.Equal(t, systemevent.EmailBounced, deliveries[0].Action)
 }

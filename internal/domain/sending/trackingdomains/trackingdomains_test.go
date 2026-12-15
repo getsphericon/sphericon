@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -115,8 +115,8 @@ func logged(t *testing.T, env *testhelper.TestEnv, host string) []trackinghostch
 }
 
 // changedDomains are the Tracking domains of the published changes, in the order they were published.
-func changedDomains(changes []*events.TrackingDomainChanged) []int64 {
-	return lo.Map(changes, func(c *events.TrackingDomainChanged, _ int) int64 { return c.TrackingDomainID })
+func changedDomains(changes []*sendingevents.TrackingDomainChanged) []int64 {
+	return lo.Map(changes, func(c *sendingevents.TrackingDomainChanged, _ int) int64 { return c.TrackingDomainID })
 }
 
 // --- the host a Workspace may set ---
@@ -356,7 +356,7 @@ func TestAnAnsweringProbeMakesTheHostServingAndPublishesTheChange(t *testing.T) 
 	assert.Equal(t, trackingdomain.ServingStateServing, row.Domain.ServingState)
 	assert.True(t, clock.Equal(*row.Domain.ServedAt))
 
-	changes := testhelper.Queued[*events.TrackingDomainChanged](t, env, events.NameTrackingDomainChanged)
+	changes := testhelper.Queued[*sendingevents.TrackingDomainChanged](t, env, sendingevents.NameTrackingDomainChanged)
 	require.Equal(t, []int64{fixtures.TrackingDomainDNSVerifiedID}, changedDomains(changes))
 	change := changes[0]
 	assert.Equal(t, fixtures.TrackingDomainDNSVerifiedHost, change.Host)
@@ -381,7 +381,7 @@ func TestNoSuccessfulProbeNeverServes(t *testing.T) {
 				Verify(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.TrackingDomainDNSVerifiedID)
 			require.NoError(t, err)
 			assert.Equal(t, trackingdomain.ServingStateDNSVerified, row.Domain.ServingState)
-			changes := env.QueuedEvents(t, events.NameTrackingDomainChanged)
+			changes := env.QueuedEvents(t, sendingevents.NameTrackingDomainChanged)
 			assert.Empty(t, changes)
 		})
 	}
@@ -663,7 +663,7 @@ func TestEveryEdgeOfTheStateLifecycle(t *testing.T) {
 			assert.Equal(t, c.to, got.Domain.ServingState)
 			assert.True(t, clock.Equal(*got.Domain.ServingStateChangedAt))
 
-			changes := testhelper.Queued[*events.TrackingDomainChanged](t, env, events.NameTrackingDomainChanged)
+			changes := testhelper.Queued[*sendingevents.TrackingDomainChanged](t, env, sendingevents.NameTrackingDomainChanged)
 			require.Equal(t, []int64{c.row.id}, changedDomains(changes))
 			assert.Equal(t, string(c.from), changes[0].From)
 			assert.Equal(t, string(c.to), changes[0].To)

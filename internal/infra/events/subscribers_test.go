@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -89,13 +90,16 @@ func TestSimultaneousDuplicateSTOPRunsItsReactionOnce(t *testing.T) {
 	t.Cleanup(unblock)
 	var wait sync.Once
 	env.Bus.UseSubscribers(events.Subscriber{
-		Wants: func(_ events.Envelope, ev events.DomainEvent) bool { _, ok := ev.(*events.SmsStopObserved); return ok },
+		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
+			_, ok := ev.(*sendingevents.SmsStopObserved)
+			return ok
+		},
 		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ events.Envelope, _ events.DomainEvent) error {
 			wait.Do(func() { close(entered); <-release })
 			return pub.Publish(ctx, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "stop.handled"})
 		},
 	})
-	fact := &events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: "simultaneous-stop"}
+	fact := &sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: "simultaneous-stop"}
 	first := make(chan error, 1)
 	go func() { first <- env.Bus.Publish(t.Context(), fact) }()
 	testhelper.Receive(t, entered, "the first STOP enters its reaction")
@@ -113,11 +117,14 @@ func TestSimultaneousDuplicateSTOPRunsItsReactionOnce(t *testing.T) {
 func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheError(t *testing.T) {
 	env := testhelper.Setup(t)
 	number := fixtures.ContactTexterPhone
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: number}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: number}))
 	boom := errors.New("subscriber after consent failed")
 	fail := true
 	env.Bus.UseSubscribers(events.Subscriber{
-		Wants: func(_ events.Envelope, ev events.DomainEvent) bool { _, ok := ev.(*events.SmsStopObserved); return ok },
+		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
+			_, ok := ev.(*sendingevents.SmsStopObserved)
+			return ok
+		},
 		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
 			if fail {
 				return boom
@@ -125,7 +132,7 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 			return nil
 		},
 	})
-	fact := &events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "retry-stop"}
+	fact := &sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "retry-stop"}
 	err := env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
 		require.ErrorIs(t, pub.Publish(t.Context(), fact), boom)
 		return nil
@@ -151,8 +158,8 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 func TestDistinctSemanticFactsMayShareAnExternalSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	source := "one-external-source"
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: source}))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, DedupID: source}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: source}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, DedupID: source}))
 	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
 	require.NoError(t, err)
 	require.NotNil(t, consent.Confirmation)
@@ -162,7 +169,7 @@ func TestDistinctSemanticFactsMayShareAnExternalSource(t *testing.T) {
 func TestDistinctProjectedFactsMayShareAnExternalSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, action := range []string{systemevent.EmailDelivered, systemevent.EmailBounced} {
-		fact := &events.EmailDelivery{Action: action, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, DedupID: "shared-notification"}
+		fact := &sendingevents.EmailDelivery{Action: action, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, DedupID: "shared-notification"}
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	}

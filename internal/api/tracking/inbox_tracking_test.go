@@ -11,7 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -42,11 +42,11 @@ func TestOpeningAndFollowingALinkOfACapturedMessageIsTrackedLikeAnyOther(t *test
 
 	assert.Equal(t, http.StatusFound, followed.Code)
 	assert.NotEmpty(t, followed.Header().Get("Location"))
-	opens := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	openedBy := lo.Map(opens, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	openedBy := lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
 	assert.Equal(t, []int64{lo.FromPtr(message.ContactID), lo.FromPtr(message.ContactID)}, openedBy, "one email.opened Event per hit")
-	clicks := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
-	clickedURLs := lo.Map(clicks, func(e *events.EmailEngagement, _ int) string { return e.URL })
+	clicks := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
+	clickedURLs := lo.Map(clicks, func(e *sendingevents.EmailEngagement, _ int) string { return e.URL })
 	assert.Equal(t, []string{clickDest}, clickedURLs)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, env.DB.Scoped(message.WorkspaceID), broadcastID)

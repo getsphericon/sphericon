@@ -13,7 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -27,14 +27,14 @@ func TestMessageProjectionsKeepEarliestObservationsDespiteHandlingOrderAndWorker
 	publish := func(observed time.Time) {
 		t.Helper()
 		for _, action := range []string{systemevent.EmailOpened, systemevent.EmailClicked} {
-			require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{
+			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{
 				Action: action, WorkspaceID: fixtures.AcmeID,
 				ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
 				OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
 			}))
 		}
 		for _, action := range []string{systemevent.EmailDelivered, systemevent.EmailBounced, systemevent.EmailComplained} {
-			require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailDelivery{
+			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailDelivery{
 				Action: action, WorkspaceID: fixtures.AcmeID,
 				ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
 				OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
@@ -76,11 +76,11 @@ func TestAnonymousObservationsSurviveErasureInEitherHandlingOrder(t *testing.T) 
 			for _, id := range ids {
 				msg := env.Unscoped.OutboundMessage.GetX(t.Context(), id)
 				contactID := lo.FromPtr(msg.ContactID)
-				require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{
+				require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{
 					Action: systemevent.EmailOpened, WorkspaceID: fixtures.InitechID, ContactID: contactID,
 					Email: msg.Destination, OutboundMessageID: id,
 				}))
-				require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailDelivery{
+				require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailDelivery{
 					Action: systemevent.EmailBounced, WorkspaceID: fixtures.InitechID, ContactID: contactID,
 					Email: msg.Destination, OutboundMessageID: id,
 				}))
@@ -112,7 +112,7 @@ func TestAnonymousObservationsSurviveErasureInEitherHandlingOrder(t *testing.T) 
 
 func TestMessageObservationCannotUpdateAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{
 		Action: systemevent.EmailOpened, WorkspaceID: fixtures.GlobexID,
 		OutboundMessageID: fixtures.OutboundMessageTrackingSampleID,
 	}))

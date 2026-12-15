@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -72,7 +73,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 		return err
 	}
 	if result == outboundmessages.ResultUndelivered && deadNumber(tx.Integration.Provider, code) {
-		err := tx.Pub.Publish(ctx, &events.SmsDestinationUnreachable{
+		err := tx.Pub.Publish(ctx, &sendingevents.SmsDestinationUnreachable{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: msg.Destination, ContactID: *msg.ContactID,
 			DedupID: tx.DedupKey(n.ID), ObservedAt: tx.Now,
 		})
@@ -84,7 +85,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	if err != nil {
 		return fmt.Errorf("ingest: the contact of sms message %d: %w", msg.ID, err)
 	}
-	return tx.Pub.Publish(ctx, &events.SmsDelivery{
+	return tx.Pub.Publish(ctx, &sendingevents.SmsDelivery{
 		Action: action, WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(),
 		IntegrationID: tx.Integration.ID, Destination: msg.Destination, ErrorCode: code,
 		BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID), OutboundMessageID: msg.ID,
@@ -111,12 +112,12 @@ func (sms) InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMessage) 
 	}
 	switch {
 	case channelstop.IsStopKeyword(m.Text):
-		return tx.Pub.Publish(ctx, &events.SmsStopObserved{
+		return tx.Pub.Publish(ctx, &sendingevents.SmsStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, Via: events.UnsubscribedByKeyword,
 			DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
 		})
 	case channelstop.IsStartKeyword(m.Text):
-		return tx.Pub.Publish(ctx, &events.SmsStartObserved{
+		return tx.Pub.Publish(ctx, &sendingevents.SmsStartObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
 		})
 	}
@@ -127,7 +128,7 @@ func (sms) InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMessage) 
 	if err != nil {
 		return fmt.Errorf("lookup contact by phone: %w", err)
 	}
-	return tx.Pub.Publish(ctx, &events.SmsReceived{
+	return tx.Pub.Publish(ctx, &sendingevents.SmsReceived{
 		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		IntegrationID: tx.Integration.ID, Text: events.ReceivedText(m.Text), DedupID: tx.DedupKey(m.ID),
 	})

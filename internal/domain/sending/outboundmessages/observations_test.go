@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -30,20 +31,20 @@ func checkObservationSelection(t *rapid.T) {
 		humanOnly bool
 	}
 	cases := []sample{
-		{&events.EmailEngagement{Action: systemevent.EmailOpened, OutboundMessageID: id, Machine: machine}, systemevent.EmailOpened, true},
-		{&events.EmailEngagement{Action: systemevent.EmailClicked, OutboundMessageID: id, Machine: machine}, systemevent.EmailClicked, true},
-		{&events.SmsClicked{OutboundMessageID: id, Machine: machine}, systemevent.SmsClicked, true},
-		{&events.TelegramClicked{OutboundMessageID: id, Machine: machine}, systemevent.TelegramClicked, true},
-		{&events.EmailDelivery{Action: systemevent.EmailDelivered, OutboundMessageID: id}, systemevent.EmailDelivered, false},
-		{&events.EmailDelivery{Action: systemevent.EmailBounced, OutboundMessageID: id}, systemevent.EmailBounced, false},
-		{&events.EmailDelivery{Action: systemevent.EmailComplained, OutboundMessageID: id}, systemevent.EmailComplained, false},
+		{&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, OutboundMessageID: id, Machine: machine}, systemevent.EmailOpened, true},
+		{&sendingevents.EmailEngagement{Action: systemevent.EmailClicked, OutboundMessageID: id, Machine: machine}, systemevent.EmailClicked, true},
+		{&sendingevents.SmsClicked{OutboundMessageID: id, Machine: machine}, systemevent.SmsClicked, true},
+		{&sendingevents.TelegramClicked{OutboundMessageID: id, Machine: machine}, systemevent.TelegramClicked, true},
+		{&sendingevents.EmailDelivery{Action: systemevent.EmailDelivered, OutboundMessageID: id}, systemevent.EmailDelivered, false},
+		{&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, OutboundMessageID: id}, systemevent.EmailBounced, false},
+		{&sendingevents.EmailDelivery{Action: systemevent.EmailComplained, OutboundMessageID: id}, systemevent.EmailComplained, false},
 		{&events.MessageUnsubscribed{OutboundMessageID: id}, events.NameMessageUnsubscribed, false},
-		{&events.EmailEngagement{Action: noise, OutboundMessageID: id}, "", false},
-		{&events.EmailDelivery{Action: noise, OutboundMessageID: id}, "", false},
-		{&events.EmailDelivery{Action: systemevent.EmailDelayed, OutboundMessageID: id}, "", false},
-		{&events.EmailDelivery{Action: systemevent.EmailDropped, OutboundMessageID: id}, "", false},
-		{&events.SmsDelivery{Action: systemevent.SmsDelivered, OutboundMessageID: id}, "", false},
-		{&events.SmsStopObserved{OutboundMessageID: id}, "", false},
+		{&sendingevents.EmailEngagement{Action: noise, OutboundMessageID: id}, "", false},
+		{&sendingevents.EmailDelivery{Action: noise, OutboundMessageID: id}, "", false},
+		{&sendingevents.EmailDelivery{Action: systemevent.EmailDelayed, OutboundMessageID: id}, "", false},
+		{&sendingevents.EmailDelivery{Action: systemevent.EmailDropped, OutboundMessageID: id}, "", false},
+		{&sendingevents.SmsDelivery{Action: systemevent.SmsDelivered, OutboundMessageID: id}, "", false},
+		{&sendingevents.SmsStopObserved{OutboundMessageID: id}, "", false},
 	}
 	selected := rapid.SampledFrom(cases).Draw(t, "event")
 	got, accepted := outboundmessages.ObservationOf(events.Envelope{OccurredAt: at}, selected.event)

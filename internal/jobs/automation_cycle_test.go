@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -141,8 +142,8 @@ func TestARulesEnrollBackIntoTheAutomationItsEventCameFromIsSkippedAsACycle(t *t
 func TestAClickOnTheAutomationsOwnEmailIsBoundedByTheEntryChecks(t *testing.T) {
 	env := testhelper.Setup(t)
 	onClick := int64(fixtures.AutomationOuroborosOnClickID)
-	click := func(at time.Time) *events.EmailEngagement {
-		return &events.EmailEngagement{
+	click := func(at time.Time) *sendingevents.EmailEngagement {
+		return &sendingevents.EmailEngagement{
 			Action: systemevent.EmailClicked, WorkspaceID: fixtures.JcClickID, ContactID: fixtures.ContactJcClickUmaID,
 			Email: fixtures.ContactJcClickUmaEmail, AutomationID: onClick, ObservedAt: at,
 		}

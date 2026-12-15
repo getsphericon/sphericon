@@ -9,7 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -35,8 +35,8 @@ func clickToken(t *testing.T, env *testhelper.TestEnv, messageID int64, dest str
 }
 
 // engagedMessages are the Outbound messages of the engagements, in the order they were published.
-func engagedMessages(got []*events.EmailEngagement) []int64 {
-	return lo.Map(got, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+func engagedMessages(got []*sendingevents.EmailEngagement) []int64 {
+	return lo.Map(got, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
 }
 
 func person(host int64) engagement.Hit {
@@ -49,7 +49,7 @@ func TestAnOpenPublishesTheOpenOfItsMessage(t *testing.T) {
 	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), openToken(t, env, fixtures.OutboundMessageTrackingSampleID), person(0))
 
 	require.NoError(t, err)
-	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
+	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
 	require.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, engagedMessages(got))
 	e := got[0]
 	assert.Equal(t, int64(fixtures.AcmeID), e.WorkspaceID)
@@ -65,7 +65,7 @@ func TestAnOpenByAScannerIsAMachineOpen(t *testing.T) {
 	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), token, hit)
 	require.NoError(t, err)
 
-	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
+	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
 	require.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, engagedMessages(got))
 	e := got[0]
 	assert.True(t, e.Machine)
@@ -88,7 +88,7 @@ func TestAnOpenOnItsOwnWorkspacesTrackingHostIsRecorded(t *testing.T) {
 	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), openToken(t, env, fixtures.OutboundMessageTrackingSampleID), person(fixtures.AcmeID))
 
 	require.NoError(t, err)
-	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
+	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
 	assert.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, engagedMessages(got))
 }
 
@@ -127,8 +127,8 @@ func TestAClickPublishesTheClickAndReturnsTheLinkItSigns(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "https://dest.test/a", dest)
-	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
-	clicked := lo.Map(got, func(e *events.EmailEngagement, _ int) string { return e.URL })
+	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
+	clicked := lo.Map(got, func(e *sendingevents.EmailEngagement, _ int) string { return e.URL })
 	require.Equal(t, []string{"https://dest.test/a"}, clicked)
 	assert.Equal(t, int64(fixtures.OutboundMessageTrackingSampleID), got[0].OutboundMessageID)
 }
@@ -149,7 +149,7 @@ func TestAShortLinkPublishesTheClickOfItsMessageAndReturnsItsURL(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TrackedLinkAcmeURL, dest)
-	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
+	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
 	require.Equal(t, []int64{fixtures.OutboundMessageWelcomeID}, engagedMessages(got), "the click of the link's email is published")
 	e := got[0]
 	assert.Equal(t, fixtures.TrackedLinkAcmeURL, e.URL)

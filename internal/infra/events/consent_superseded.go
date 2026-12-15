@@ -64,9 +64,9 @@ func (e *ConsentSuperseded) EventID() string            { return e.DedupID }
 func (e *ConsentSuperseded) ObservationTime() time.Time { return e.ObservedAt }
 func (e *ConsentSuperseded) Project() Projection {
 	props := map[string]any{"channel": e.Channel, "observation": e.Observation}
-	setNonZero(props, "via", e.Via)
-	setNonZero(props, "provenance", e.Provenance)
-	setNonZero(props, "integrationId", e.IntegrationID)
+	SetNonZero(props, "via", e.Via)
+	SetNonZero(props, "provenance", e.Provenance)
+	SetNonZero(props, "integrationId", e.IntegrationID)
 	return Projection{
 		Subject: e.Email, Action: systemevent.ContactConsentSuperseded, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
 		OccurredAt: e.ObservedAt, Properties: props,

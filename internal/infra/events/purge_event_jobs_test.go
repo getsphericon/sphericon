@@ -10,14 +10,15 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // hardBounce is a hard bounce of email in the Workspace, as a provider's notice publishes it.
-func hardBounce(workspaceID, contactID int64, email, dedupID string) *events.EmailDelivery {
-	return &events.EmailDelivery{
+func hardBounce(workspaceID, contactID int64, email, dedupID string) *sendingevents.EmailDelivery {
+	return &sendingevents.EmailDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: workspaceID, ContactID: contactID, Email: email,
 		BounceKind: systemevent.BounceKindHard, DedupID: dedupID,
 	}
@@ -64,7 +65,7 @@ func TestPurgeEventJobsLeavesAnInvitationToTheContactsAddress(t *testing.T) {
 	ctx := t.Context()
 	const address = "erasable@example.com"
 	publishAlone(t, env, &events.InvitationCreated{WorkspaceID: fixtures.InitechID, InvitationID: 1, Email: address, Token: "invite"})
-	publishAlone(t, env, &events.SmsStopObserved{WorkspaceID: fixtures.InitechID, Phone: "+14155550123", Via: events.UnsubscribedByKeyword, DedupID: "stop"})
+	publishAlone(t, env, &sendingevents.SmsStopObserved{WorkspaceID: fixtures.InitechID, Phone: "+14155550123", Via: events.UnsubscribedByKeyword, DedupID: "stop"})
 	publishAlone(t, env, hardBounce(fixtures.InitechID, fixtures.ContactErasableID, address, "bounce"))
 
 	scope := env.DB.Scoped(fixtures.InitechID)

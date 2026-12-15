@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -124,7 +125,7 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 
 	// A domain event's job, which carries the event's Workspace and Contact address in its args. No enabled
 	// endpoint in Acme subscribes to bounces, so the fan-out sends no delivery.
-	data, err := json.Marshal(&events.EmailDelivery{
+	data, err := json.Marshal(&sendingevents.EmailDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 		Email: contactEmail, BounceKind: systemevent.BounceKindSoft,
 	})

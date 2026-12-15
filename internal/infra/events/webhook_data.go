@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
@@ -22,44 +21,31 @@ type WebhookShaped interface {
 	WebhookShape() any
 }
 
-// publicID is a row id as the API writes it.
-func publicID(id int64) string { return strconv.FormatInt(id, 10) }
+// PublicID is a row id as the API writes it.
+func PublicID(id int64) string { return strconv.FormatInt(id, 10) }
 
-// publicIDOrNull is a row id as the API writes it, nil for none (0).
-func publicIDOrNull(id int64) *string {
+// PublicIDOrNull is a row id as the API writes it, nil for none (0).
+func PublicIDOrNull(id int64) *string {
 	if id == 0 {
 		return nil
 	}
-	return new(publicID(id))
+	return new(PublicID(id))
 }
 
-// textOrNull is s, nil when empty.
-func textOrNull[T ~string](s T) *T {
+// TextOrNull is s, nil when empty.
+func TextOrNull[T ~string](s T) *T {
 	if s == "" {
 		return nil
 	}
 	return &s
 }
 
-// timeOrNull is t, nil when zero.
-func timeOrNull(t time.Time) *time.Time {
+// TimeOrNull is t, nil when zero.
+func TimeOrNull(t time.Time) *time.Time {
 	if t.IsZero() {
 		return nil
 	}
 	return &t
-}
-
-// automationStepData is the version and the Step of the Automation message an Event is about.
-type automationStepData struct {
-	Version int               `json:"version"`
-	StepID  automationstep.ID `json:"stepId"`
-}
-
-func automationStepOrNull(s *automationstep.Sent) *automationStepData {
-	if s == nil {
-		return nil
-	}
-	return &automationStepData{Version: s.Version, StepID: s.StepID}
 }
 
 type contactCreatedData struct {
@@ -68,7 +54,7 @@ type contactCreatedData struct {
 }
 
 func (e *ContactCreated) WebhookShape() any {
-	return contactCreatedData{ContactID: publicID(e.ContactID), Email: e.Email}
+	return contactCreatedData{ContactID: PublicID(e.ContactID), Email: e.Email}
 }
 
 type contactErasedData struct {
@@ -89,66 +75,8 @@ func (e *ContactErased) WebhookShape() any {
 	}
 	return contactErasedData{
 		SubjectID: e.SubjectID, IdentifierKind: e.IdentifierKind, RequesterKind: e.RequesterKind,
-		RequesterID: publicID(e.RequesterID), ContactID: publicIDOrNull(e.ContactID), Visitors: visitors,
-		EmailHash: textOrNull(e.EmailHash), PhoneHash: textOrNull(e.PhoneHash),
-	}
-}
-
-type emailEngagementData struct {
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Email             string              `json:"email"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	AutomationStep    *automationStepData `json:"automationStep"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	URL               *string             `json:"url"`
-	Machine           bool                `json:"machine"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	Captured          bool                `json:"captured"`
-	Via               *string             `json:"via"`
-}
-
-func (e *EmailEngagement) WebhookShape() any {
-	return emailEngagementData{
-		ObservedAt: timeOrNull(e.ObservedAt), ContactID: publicIDOrNull(e.ContactID), Email: e.Email,
-		BroadcastID: publicIDOrNull(e.BroadcastID), AutomationID: publicIDOrNull(e.AutomationID),
-		AutomationStep: automationStepOrNull(e.AutomationStep), OutboundMessageID: publicIDOrNull(e.OutboundMessageID),
-		ProviderMessageID: textOrNull(e.ProviderMessageID), URL: textOrNull(e.URL), Machine: e.Machine,
-		Surface: textOrNull(e.Surface), SendingSource: textOrNull(e.SendingSource),
-		SendingDomain: textOrNull(e.SendingDomain), Captured: e.Captured, Via: textOrNull(e.Via),
-	}
-}
-
-type emailDeliveryData struct {
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Email             string              `json:"email"`
-	StatusCode        *string             `json:"statusCode"`
-	BounceKind        *string             `json:"bounceKind"`
-	Provider          *string             `json:"provider"`
-	Reason            *string             `json:"reason"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	Captured          bool                `json:"captured"`
-}
-
-func (e *EmailDelivery) WebhookShape() any {
-	return emailDeliveryData{
-		ObservedAt: timeOrNull(e.ObservedAt), ContactID: publicIDOrNull(e.ContactID), Email: e.Email,
-		StatusCode: textOrNull(e.StatusCode), BounceKind: textOrNull(e.BounceKind), Provider: textOrNull(e.Provider),
-		Reason: textOrNull(e.Reason), ProviderMessageID: textOrNull(e.ProviderMessageID),
-		OutboundMessageID: publicIDOrNull(e.OutboundMessageID), BroadcastID: publicIDOrNull(e.BroadcastID),
-		AutomationID: publicIDOrNull(e.AutomationID), Surface: textOrNull(e.Surface),
-		SendingSource: textOrNull(e.SendingSource), SendingDomain: textOrNull(e.SendingDomain), Captured: e.Captured,
+		RequesterID: PublicID(e.RequesterID), ContactID: PublicIDOrNull(e.ContactID), Visitors: visitors,
+		EmailHash: TextOrNull(e.EmailHash), PhoneHash: TextOrNull(e.PhoneHash),
 	}
 }
 
@@ -164,8 +92,8 @@ type marketingConfirmedData struct {
 
 func (e *MarketingConfirmed) WebhookShape() any {
 	return marketingConfirmedData{
-		ContactID: publicIDOrNull(e.ContactID), Email: e.Email, Provenance: e.Provenance, IP: textOrNull(e.IP),
-		Wording: textOrNull(e.Wording), Source: textOrNull(e.Source), Brand: textOrNull(e.Brand),
+		ContactID: PublicIDOrNull(e.ContactID), Email: e.Email, Provenance: e.Provenance, IP: TextOrNull(e.IP),
+		Wording: TextOrNull(e.Wording), Source: TextOrNull(e.Source), Brand: TextOrNull(e.Brand),
 	}
 }
 
@@ -180,8 +108,8 @@ type smsConfirmedData struct {
 
 func (e *SmsConfirmed) WebhookShape() any {
 	return smsConfirmedData{
-		ContactID: publicIDOrNull(e.ContactID), Phone: e.Phone, Provenance: e.Provenance,
-		Wording: textOrNull(e.Wording), Source: textOrNull(e.Source), Brand: textOrNull(e.Brand),
+		ContactID: PublicIDOrNull(e.ContactID), Phone: e.Phone, Provenance: e.Provenance,
+		Wording: TextOrNull(e.Wording), Source: TextOrNull(e.Source), Brand: TextOrNull(e.Brand),
 	}
 }
 
@@ -202,8 +130,8 @@ func (e *CollectedEvent) WebhookShape() any {
 		props = map[string]any{}
 	}
 	return customerEventData{
-		ContactID: publicIDOrNull(e.ContactID), VisitorID: textOrNull(e.VisitorID), VisitorNamespace: e.visitorNamespaceOrNull(), SubjectID: textOrNull(e.SubjectID),
-		Email: textOrNull(e.Email), Phone: textOrNull(e.Phone), Properties: props,
+		ContactID: PublicIDOrNull(e.ContactID), VisitorID: TextOrNull(e.VisitorID), VisitorNamespace: e.visitorNamespaceOrNull(), SubjectID: TextOrNull(e.SubjectID),
+		Email: TextOrNull(e.Email), Phone: TextOrNull(e.Phone), Properties: props,
 	}
 }
 
@@ -223,7 +151,7 @@ type contactTagChangeData struct {
 }
 
 func (e *ContactTagChange) WebhookShape() any {
-	return contactTagChangeData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Tag: e.Tag}
+	return contactTagChangeData{ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), Tag: e.Tag}
 }
 
 type contactFieldChangedData struct {
@@ -234,7 +162,7 @@ type contactFieldChangedData struct {
 }
 
 func (e *ContactFieldChanged) WebhookShape() any {
-	return contactFieldChangedData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Key: e.Key, Value: e.Value}
+	return contactFieldChangedData{ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), Key: e.Key, Value: e.Value}
 }
 
 type enrollmentChangeData struct {
@@ -244,7 +172,7 @@ type enrollmentChangeData struct {
 }
 
 func (e *EnrollmentChange) WebhookShape() any {
-	return enrollmentChangeData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), AutomationID: publicID(e.AutomationID)}
+	return enrollmentChangeData{ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), AutomationID: PublicID(e.AutomationID)}
 }
 
 type bindingChangeData struct {
@@ -254,7 +182,7 @@ type bindingChangeData struct {
 }
 
 func (e *BindingChange) WebhookShape() any {
-	return bindingChangeData{ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), IntegrationID: publicID(e.IntegrationID)}
+	return bindingChangeData{ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), IntegrationID: PublicID(e.IntegrationID)}
 }
 
 type telegramReceivedData struct {
@@ -266,89 +194,9 @@ type telegramReceivedData struct {
 
 func (e *TelegramReceived) WebhookShape() any {
 	return telegramReceivedData{
-		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), IntegrationID: publicID(e.IntegrationID), Text: e.Text,
+		ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), IntegrationID: PublicID(e.IntegrationID), Text: e.Text,
 	}
 }
-
-type smsReceivedData struct {
-	ContactID     string  `json:"contactId"`
-	Email         *string `json:"email"`
-	Phone         string  `json:"phone"`
-	IntegrationID string  `json:"integrationId"`
-	Text          string  `json:"text"`
-}
-
-func (e *SmsReceived) WebhookShape() any {
-	return smsReceivedData{
-		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Phone: e.Phone,
-		IntegrationID: publicID(e.IntegrationID), Text: e.Text,
-	}
-}
-
-// messageSentData is the data of telegram.sent and sms.sent, and with ErrorCode of sms.delivered
-// and sms.undelivered.
-type messageSentData struct {
-	ContactID         string              `json:"contactId"`
-	Email             *string             `json:"email"`
-	IntegrationID     *string             `json:"integrationId"`
-	Destination       string              `json:"destination"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	OutboundMessageID string              `json:"outboundMessageId"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-}
-
-func (e *messageSent) data() messageSentData {
-	return messageSentData{
-		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), IntegrationID: publicIDOrNull(e.IntegrationID),
-		Destination: e.Destination, BroadcastID: publicIDOrNull(e.BroadcastID), AutomationID: publicIDOrNull(e.AutomationID),
-		OutboundMessageID: publicID(e.OutboundMessageID), Surface: textOrNull(e.Surface), SendingSource: textOrNull(e.SendingSource),
-	}
-}
-
-func (e *TelegramSent) WebhookShape() any { return (*messageSent)(e).data() }
-func (e *SmsSent) WebhookShape() any      { return (*messageSent)(e).data() }
-
-type smsDeliveryData struct {
-	messageSentData
-
-	ErrorCode *string `json:"errorCode"`
-}
-
-func (e *SmsDelivery) WebhookShape() any {
-	sent := messageSent{
-		ContactID: e.ContactID, Email: e.Email, IntegrationID: e.IntegrationID, Destination: e.Destination,
-		BroadcastID: e.BroadcastID, AutomationID: e.AutomationID, OutboundMessageID: e.OutboundMessageID,
-		Surface: e.Surface, SendingSource: e.SendingSource,
-	}
-	return smsDeliveryData{messageSentData: sent.data(), ErrorCode: textOrNull(e.ErrorCode)}
-}
-
-type linkClickData struct {
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         string              `json:"contactId"`
-	Destination       string              `json:"destination"`
-	IntegrationID     *string             `json:"integrationId"`
-	URL               string              `json:"url"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	AutomationStep    *automationStepData `json:"automationStep"`
-	OutboundMessageID string              `json:"outboundMessageId"`
-	Machine           bool                `json:"machine"`
-}
-
-func (e *LinkClick) data() linkClickData {
-	return linkClickData{
-		ObservedAt: timeOrNull(e.ObservedAt), ContactID: publicID(e.ContactID), Destination: e.Destination,
-		IntegrationID: publicIDOrNull(e.IntegrationID), URL: e.URL, BroadcastID: publicIDOrNull(e.BroadcastID),
-		AutomationID: publicIDOrNull(e.AutomationID), AutomationStep: automationStepOrNull(e.AutomationStep),
-		OutboundMessageID: publicID(e.OutboundMessageID), Machine: e.Machine,
-	}
-}
-
-func (e *SmsClicked) WebhookShape() any      { return (*LinkClick)(e).data() }
-func (e *TelegramClicked) WebhookShape() any { return (*LinkClick)(e).data() }
 
 type telegramUnsubscribedData struct {
 	ContactID     string  `json:"contactId"`
@@ -361,8 +209,8 @@ type telegramUnsubscribedData struct {
 
 func (e *TelegramUnsubscribed) WebhookShape() any {
 	return telegramUnsubscribedData{
-		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), IntegrationID: publicIDOrNull(e.IntegrationID),
-		Via: e.Via, BroadcastID: publicIDOrNull(e.BroadcastID), AutomationID: publicIDOrNull(e.AutomationID),
+		ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), IntegrationID: PublicIDOrNull(e.IntegrationID),
+		Via: e.Via, BroadcastID: PublicIDOrNull(e.BroadcastID), AutomationID: PublicIDOrNull(e.AutomationID),
 	}
 }
 
@@ -377,8 +225,8 @@ type smsUnsubscribedData struct {
 
 func (e *SmsUnsubscribed) WebhookShape() any {
 	return smsUnsubscribedData{
-		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Phone: e.Phone, Via: e.Via,
-		BroadcastID: publicIDOrNull(e.BroadcastID), AutomationID: publicIDOrNull(e.AutomationID),
+		ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), Phone: e.Phone, Via: e.Via,
+		BroadcastID: PublicIDOrNull(e.BroadcastID), AutomationID: PublicIDOrNull(e.AutomationID),
 	}
 }
 
@@ -392,7 +240,7 @@ type emailResubscribedData struct {
 
 func (e *EmailResubscribed) WebhookShape() any {
 	return emailResubscribedData{
-		ContactID: publicID(e.ContactID), Email: e.Email, Source: e.Source, Via: e.Via, ObservedAt: e.ObservedAt,
+		ContactID: PublicID(e.ContactID), Email: e.Email, Source: e.Source, Via: e.Via, ObservedAt: e.ObservedAt,
 	}
 }
 
@@ -405,8 +253,8 @@ type telegramResubscribedData struct {
 
 func (e *TelegramResubscribed) WebhookShape() any {
 	return telegramResubscribedData{
-		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email),
-		IntegrationID: publicIDOrNull(e.IntegrationID), ObservedAt: e.ObservedAt,
+		ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email),
+		IntegrationID: PublicIDOrNull(e.IntegrationID), ObservedAt: e.ObservedAt,
 	}
 }
 
@@ -424,9 +272,9 @@ type consentSupersededData struct {
 
 func (e *ConsentSuperseded) WebhookShape() any {
 	return consentSupersededData{
-		ContactID: publicID(e.ContactID), Email: textOrNull(e.Email), Phone: textOrNull(e.Phone),
-		Channel: e.Channel, Observation: e.Observation, Via: textOrNull(e.Via), Provenance: textOrNull(e.Provenance),
-		IntegrationID: publicIDOrNull(e.IntegrationID), ObservedAt: e.ObservedAt,
+		ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), Phone: TextOrNull(e.Phone),
+		Channel: e.Channel, Observation: e.Observation, Via: TextOrNull(e.Via), Provenance: TextOrNull(e.Provenance),
+		IntegrationID: PublicIDOrNull(e.IntegrationID), ObservedAt: e.ObservedAt,
 	}
 }
 
@@ -440,7 +288,7 @@ type engagementTrackingData struct {
 
 func (e *EngagementTracking) data() engagementTrackingData {
 	return engagementTrackingData{
-		ContactID: publicIDOrNull(e.ContactID), Channel: e.Channel, Destination: e.Destination,
+		ContactID: PublicIDOrNull(e.ContactID), Channel: e.Channel, Destination: e.Destination,
 		Provenance: e.Provenance, OccurredAt: e.OccurredAt,
 	}
 }
@@ -503,20 +351,20 @@ type auditEntryData struct {
 // id or credential, as on every surface that leaves the platform (ADR 0022). The stored entry keeps
 // the real identity.
 func (e *AuditEntry) WebhookShape() any {
-	actor := auditActorData{Kind: e.Actor.Kind, ID: textOrNull(e.Actor.ID), Name: textOrNull(e.Actor.Name)}
+	actor := auditActorData{Kind: e.Actor.Kind, ID: TextOrNull(e.Actor.ID), Name: TextOrNull(e.Actor.Name)}
 	var credential *auditCredentialData
 	if IsStaff(e.Actor.Kind) {
 		actor = auditActorData{Kind: ActorStaff, Name: new(StaffLabel)}
 	} else if c := e.Actor.Credential; c.Kind != "" {
 		credential = &auditCredentialData{
-			Kind: string(c.Kind), TokenID: textOrNull(c.TokenID), TokenName: textOrNull(c.TokenName),
-			ClientName: textOrNull(c.ClientName), ClientHost: textOrNull(c.ClientHost),
+			Kind: string(c.Kind), TokenID: TextOrNull(c.TokenID), TokenName: TextOrNull(c.TokenName),
+			ClientName: TextOrNull(c.ClientName), ClientHost: TextOrNull(c.ClientHost),
 		}
 	}
 	return auditEntryData{
 		Actor: actor, Credential: credential, Action: e.Action,
-		Target:    auditTargetData{Type: e.TargetType, ID: textOrNull(e.TargetID), Name: textOrNull(e.TargetName)},
+		Target:    auditTargetData{Type: e.TargetType, ID: TextOrNull(e.TargetID), Name: TextOrNull(e.TargetName)},
 		Diff:      e.Diff,
-		RequestID: textOrNull(e.RequestID), IP: textOrNull(e.IP), UserAgent: textOrNull(e.UserAgent),
+		RequestID: TextOrNull(e.RequestID), IP: TextOrNull(e.IP), UserAgent: TextOrNull(e.UserAgent),
 	}
 }

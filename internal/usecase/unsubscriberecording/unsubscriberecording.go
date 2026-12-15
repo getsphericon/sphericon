@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -208,7 +209,7 @@ func (u *UseCase) publishSMSStop(ctx context.Context, sc *ent.Scoped, pub events
 	if err != nil {
 		return err
 	}
-	stop := &events.SmsStopObserved{
+	stop := &sendingevents.SmsStopObserved{
 		WorkspaceID: target.WorkspaceID, Phone: target.Destination, Via: events.UnsubscribedByLink,
 		OutboundMessageID: target.OutboundMessageID, ContactID: contactID, ObservedAt: at,
 	}

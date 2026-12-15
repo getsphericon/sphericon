@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -59,8 +60,8 @@ func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
 	require.NoError(t, erased)
 	require.NoError(t, results["delivery"])
 	require.NoError(t, results["reply"])
-	got := testhelper.Queued[*events.EmailDelivery](t, env, systemevent.EmailDelivered)
-	addresses := lo.Map(got, func(e *events.EmailDelivery, _ int) string { return e.Email })
+	got := testhelper.Queued[*sendingevents.EmailDelivery](t, env, systemevent.EmailDelivered)
+	addresses := lo.Map(got, func(e *sendingevents.EmailDelivery, _ int) string { return e.Email })
 	require.Equal(t, []string{fixtures.ContactTexterEmail}, addresses)
 	assert.Zero(t, got[0].ContactID)
 	replies := env.QueuedEvents(t, systemevent.SmsReceived)
