@@ -21,6 +21,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -153,7 +154,7 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 	}
 	r, items := o.request(source, decode.Name, raw, req)
 	if entry, ok := entryOfOperation(decode.Name); ok {
-		events.Unread(ctx, entry, eventsOfRequest(ctx, len(items)))
+		eventintake.Unread(ctx, entry, eventsOfRequest(ctx, len(items)))
 	}
 	reason := "Could not decode the tracking request"
 	if json.Valid(raw) {

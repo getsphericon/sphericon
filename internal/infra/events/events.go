@@ -18,14 +18,13 @@ package events
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
@@ -72,27 +71,28 @@ func DedupKey(source string, workspaceID int64, clientEventID string) string {
 	return fmt.Sprintf("%s:%d:%s", source, workspaceID, clientEventID)
 }
 
-// ErrRejected is a customer's Event the platform refuses; Reject makes it With the reason, worded
-// for the caller.
-var ErrRejected = validation.Refuse("events: event rejected", i18n.ErrorsEventRejected)
+// ErrRejected marks a customer's Event the platform refuses. It carries no code and no message
+// (ADR 0263): the refusal a person is shown is made by internal/infra/eventintake, whose Reject and
+// CheckAction wrap it, as validation.ParseEmail wraps emailaddress's errors.
+var ErrRejected = errors.New("events: event rejected")
 
-// ErrReservedAction is the refusal of an Event that claims an action reserved for the system; it is
-// an ErrRejected, which errors.Is still matches, that the intake counts apart (ADR 0260).
-var ErrReservedAction = ErrRejected.Args(nil)
+// RejectedError is the bus's refusal of an Event for Reason: a plain error that is an ErrRejected.
+// eventintake.Refusal gives it the code and message of the refusal it is shown as.
+type RejectedError struct{ Reason string }
 
-// Reject is the refusal of a customer's Event for reason.
-func Reject(reason string) error { return ErrRejected.With(reason) }
+func (r *RejectedError) Error() string { return "events: event rejected: " + r.Reason }
 
-// CheckAction refuses an action that is empty or reserved for the system.
-func CheckAction(action string) error {
-	switch {
-	case strings.TrimSpace(action) == "":
-		return Reject("subject id and action are required")
-	case ReservedAction(action):
-		return ErrReservedAction.With(fmt.Sprintf("action %q is reserved for the system", action))
-	}
-	return nil
-}
+func (r *RejectedError) Is(target error) bool { return target == ErrRejected }
+
+// ErrReservedAction marks an Event that claims an action reserved for the system; it is an
+// ErrRejected, which errors.Is still matches, that the intake counts apart (ADR 0260).
+var ErrReservedAction error = reservedActionError{}
+
+type reservedActionError struct{}
+
+func (reservedActionError) Error() string { return "events: action reserved for the system" }
+
+func (reservedActionError) Is(target error) bool { return target == ErrRejected }
 
 // Envelope is the generic bus message. It carries transport metadata plus the
 // typed event as Data; subscribers decode Data via the registry.

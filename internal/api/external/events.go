@@ -6,7 +6,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -27,7 +27,7 @@ func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEven
 }
 
 func (h *Handlers) EventActionsList(ctx context.Context, params externalapi.EventActionsListParams) (*externalapi.EventActionList, error) {
-	page, err := events.ActionsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+	page, err := eventlogpage.ActionsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}

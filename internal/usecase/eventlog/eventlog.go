@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -72,10 +73,10 @@ func New(m Modules) *UseCase {
 	return &UseCase{outbound: m.Outbound, tags: m.Tags, contacts: m.Contacts, automations: m.Automations, broadcasts: m.Broadcasts}
 }
 
-// List returns one page of the Workspace's Events matching f, newest first (events.ListLog), each
+// List returns one page of the Workspace's Events matching f, newest first (eventlogpage.ListLog), each
 // with what its row names.
-func (u *UseCase) List(ctx context.Context, s *ent.Scoped, f events.LogFilter, p pagination.Params) (pagination.Page[Entry], error) {
-	page, err := events.ListLog(ctx, s, f, p)
+func (u *UseCase) List(ctx context.Context, s *ent.Scoped, f eventlogpage.LogFilter, p pagination.Params) (pagination.Page[Entry], error) {
+	page, err := eventlogpage.ListLog(ctx, s, f, p)
 	if err != nil {
 		return pagination.Page[Entry]{}, err
 	}

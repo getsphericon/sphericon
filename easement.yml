@@ -641,6 +641,16 @@ components:
   # only kernel packages the vocabulary and ent may import, since a stored value's length is part of
   # its rule (ADR 0253, ADR 0264).
   kernel-bounds: { in: internal/kernel/bounds/* }
+  # The catalogues (ADR 0253, ADR 0263): the messages, the field names and the refusals, generated from
+  # the message files and the contract of the whole app. A new message changes one of them, so a
+  # package that imports one is rebuilt with it; the bus is the package that must not.
+  catalogues:
+    in: [internal/kernel/fieldname, internal/kernel/i18n, internal/kernel/validation]
+    priority: 1
+  # The bus (docs/design/domain-events.md): it stores and queues the Events of every context, so it
+  # names no catalogue and a new message leaves it, and the 146 packages above it, as they were (ADR 0263).
+  # The packages beside it (eventintake, and events/eventlogpage below it) wear the refusals and the pages the bus does not.
+  bus: { in: internal/infra/events, except: [internal/infra/events/eventlogpage] }
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
@@ -778,7 +788,7 @@ layers:
 
 # Every component may use the infrastructure (publish through the bus, among others), the kernel and
 # the vocabulary below it, and import the generated ent client.
-common: [infra, kernel, vocabulary, kernel-bounds, ent]
+common: [infra, kernel, catalogues, bus, vocabulary, kernel-bounds, ent]
 
 # Tests drive whole programs. The sdks directory contains independent consumer packages, each
 # compiled against the external HTTP contract by test:sdks, outside the app's component graph.
@@ -867,11 +877,22 @@ rules:
     must_not_depend_on:
       - name: kernel
         because: the vocabulary sits below the kernel and imports only the bounds (ADR 0253); a type refuses with its own error, and the wrapper in internal/kernel/validation that reads it from input gives the refusal its code and message
+      - name: catalogues
+        because: the vocabulary sits below the catalogues (ADR 0253); a type refuses with its own error
       - name: infra
         because: the vocabulary sits below the infrastructure (ADR 0253)
       - name: ent
         because: ent stores the vocabulary's types, so the vocabulary knows no table (ADR 0253)
     because: the vocabulary holds the types a table stores and what they are built from (ADR 0253); it imports nothing of ours but itself and the bounds
+  catalogues:
+    may_depend_on: [kernel, vocabulary, kernel-bounds]
+    because: a catalogue is generated from the contract and the message files and imports the kernel's helpers and the vocabulary, never the infrastructure or a domain module
+  bus:
+    may_depend_on: [infra, kernel, vocabulary, ent]
+    must_not_depend_on:
+      - name: catalogues
+        because: the bus imports no catalogue (ADR 0263); `events.ErrRejected` is a plain error, and internal/infra/eventintake words it. A new message or error code must not rebuild the bus and the packages above it
+    because: the bus is infrastructure (ADR 0102) that imports no catalogue (ADR 0263)
   kernel-bounds:
     may_depend_on: []
     because: the bounds are generated from the contract and import nothing of ours, so the vocabulary and ent can read them (ADR 0253)
@@ -889,6 +910,8 @@ rules:
       - name: ent-schema
         because: the client is generated from the schema, and its runtime and manifest of kinds read it (ADR 0102); no other package imports it
     must_not_depend_on:
+      - name: catalogues
+        because: ent stores the vocabulary's types and reads the bounds; a catalogue would rebuild it with every new message, field name or error code (ADR 0253)
       - name: kernel
         because: ent stores the vocabulary's types and reads the bounds; a kernel package would rebuild it, and the 186 packages above it, with every new message, field name or error code (ADR 0253)
     because: the ent schema reads its Go types from the vocabulary and its bounds from the packages of internal/kernel/bounds of the columns it sizes, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module

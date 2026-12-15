@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
@@ -147,13 +148,13 @@ var _ = db.Declare(
 func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
 	// The tracker's entry (ADR 0260): each Event is counted as it is read, stored or refused; an
 	// Event after the one that failed is not stored either, so it counts as refused too.
-	return events.Intake(ctx, intakemetrics.TrackerEntry, len(evts), func(ctx context.Context) error {
+	return eventintake.Intake(ctx, intakemetrics.TrackerEntry, len(evts), func(ctx context.Context) error {
 		return m.collect(ctx, s, evts)
 	})
 }
 
 // collect is Collect without the counting. An error after some Events were taken in is a
-// events.PartialError.
+// eventintake.PartialError.
 func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
 	now := m.now()
 	for _, evt := range evts {
@@ -161,7 +162,7 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 			return err
 		}
 		if events.ReservedAction(evt.Action) {
-			return events.CheckAction(evt.Action)
+			return eventintake.CheckAction(evt.Action)
 		}
 	}
 	collected := make([]*events.CollectedEvent, 0, len(evts))
@@ -202,7 +203,7 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				return nil
 			})
 		}); err != nil {
-			return &events.PartialError{Done: i, Err: err}
+			return &eventintake.PartialError{Done: i, Err: err}
 		}
 		trackingintake.Committed(itemCtx)
 	}
