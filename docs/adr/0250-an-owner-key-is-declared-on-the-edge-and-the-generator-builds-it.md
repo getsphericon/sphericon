@@ -32,7 +32,7 @@ test says what the writers did, a key what any writer can store.
   Enrollment against its Automation. A nullable key clears only its own column (`ON DELETE SET NULL
   (x_id)`), so deleting a recipient keeps the message's Broadcast, and deleting an Enrollment keeps the
   message it was sent for (`ON DELETE SET NULL (automation_run_id)`; ADR 0246 made it `RESTRICT` for
-  the Export streams, and ADR 0260 undid that). The Enrollment's Firing is keyed against its Contact
+  the Export streams, and ADR 0261 undid that). The Enrollment's Firing is keyed against its Contact
   too (#2683), `ON DELETE SET NULL (firing_id)` and `ON UPDATE CASCADE`: a Contact merge (ADR 0128)
   moves a Firing to the survivor, and its Enrollments' Contact moves with it.
 - **What stays in Go.** That a message naming a recipient also names its Broadcast is a rule about

@@ -5,7 +5,7 @@ status: accepted
 # History is kept by Discard, not by delete
 
 > Amended by [[0246-an-exported-row-changes-only-by-a-write-of-its-own]]: a Template is discarded,
-> not deleted, since a Transactional message names it. Undone by [[0260-export-streams-are-removed]]:
+> not deleted, since a Transactional message names it. Undone by [[0261-export-streams-are-removed]]:
 > a Template is deleted again.
 
 > Amended by [[0097-a-deleted-integration-or-sending-domain-is-never-restored]]: an Integration and a

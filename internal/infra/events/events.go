@@ -447,7 +447,7 @@ type ContactErased struct {
 	RequesterKind  string `json:"requesterKind"`  // user|api_token
 	RequesterID    int64  `json:"requesterId"`
 
-	// The keys Erasure matched on (ADR 0260), for the webhook receiver: the erased
+	// The keys Erasure matched on (ADR 0261), for the webhook receiver: the erased
 	// Contact's id (the row is gone, so the id points at nothing), the anonymous devices
 	// erased with it (each with its namespace), and SHA-256 (hex) of the lowercased address and of the phone, computed
 	// before publishing so no address or phone reaches an event job. Empty when there was none.
