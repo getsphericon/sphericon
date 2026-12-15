@@ -5,7 +5,7 @@
 //
 //  1. (channel, destination) in Suppression            → never (global hard floor)
 //  2. (channel, destination) unsubscribed "everything"  → never
-//  3. (channel, destination) unsubscribed from source   → never
+//  3. (channel, destination) unsubscribed from a source covering the message → never
 //  4. the Contact in the Workspace's Control group      → never (ADR 0163)
 //  5. no Confirmation, where the Channel asks for one     → never
 //  6. otherwise                                         → send
@@ -388,7 +388,9 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		layer{
 			reason: skipreason.UnsubscribedSource,
 			state:  StateOptedOut,
-			blocks: sql.Exists(match(r, unsubscribeStore, channel, fromSource(mode.Source()))),
+			blocks: sql.Or(lo.Map(mode.Covering(), func(src sendingsource.Source, _ int) *sql.Predicate {
+				return sql.Exists(match(r, unsubscribeStore, channel, fromSource(src)))
+			})...),
 		})
 	if r.contact != nil {
 		// Before the Channel's Confirmation, and before a Channel of Bindings returns: no marketing
