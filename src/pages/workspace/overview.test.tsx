@@ -572,7 +572,7 @@ test('revenue shows the total, the credited share and the orders in the Reportin
   await expect.element(screen.getByText('17', { exact: true })).toBeInTheDocument()
 })
 
-test('revenue shows the part credited through each Channel, with the previous period', async () => {
+test('the Channels show the revenue credited through each, with the previous period', async () => {
   worker.use(
     handleSiteAnalyticsRevenue({
       body: withRevenue(
@@ -602,19 +602,63 @@ test('revenue shows the part credited through each Channel, with the previous pe
     }),
   )
 
+  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
+
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  const email = screen.getByRole('article', { name: 'Credited through Email' })
-  const telegram = screen.getByRole('article', { name: 'Credited through Telegram' })
-  const sms = screen.getByRole('article', { name: 'Credited through SMS' })
-  await expect.element(email.getByText('$250.00')).toBeInTheDocument()
-  await expect.element(email.getByText('3 orders')).toBeInTheDocument()
-  await expect.element(email.getByText('Previous 30 days: $0.00')).toBeInTheDocument()
-  await expect.element(telegram.getByText('$0.00', { exact: true })).toBeInTheDocument()
-  await expect.element(telegram.getByText('Previous 30 days: $200.00 (-100%)')).toBeInTheDocument()
-  await expect.element(sms.getByText('$150.00')).toBeInTheDocument()
-  await expect.element(sms.getByText('2 orders')).toBeInTheDocument()
+  const email = screen.getByRole('row', { name: /^Email/ })
+  const sms = screen.getByRole('row', { name: /^SMS/ })
+  const totals = screen.getByRole('row', { name: /^Total/ })
+  await expect.element(email.getByText('$250.00', { exact: true })).toBeInTheDocument()
+  // Nothing was credited through email before: there is no change to show.
+  await expect.element(email.getByText('$0.00', { exact: true })).toBeInTheDocument()
+  await expect.element(sms.getByText('$150.00', { exact: true })).toBeInTheDocument()
+  // The total is everything credited, the Channel without a row included.
+  await expect.element(totals.getByText('$400.00', { exact: true })).toBeInTheDocument()
+  await expect.element(totals.getByText('$200.00 (+100%)', { exact: true })).toBeInTheDocument()
   await expectAccessible()
+})
+
+test('a Workspace that never sent an Order has no revenue column', async () => {
+  worker.use(
+    handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }),
+    handleSiteAnalyticsRevenue({ body: { ...revenue, firstOrderAt: null } }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const email = screen.getByRole('row', { name: /^Email/ })
+  await expect.element(email).toBeInTheDocument()
+  await expect.element(email.getByText(/\$/)).not.toBeInTheDocument()
+})
+
+test('a new period keeps the figures on screen until its own are in', async () => {
+  const held = Promise.withResolvers<undefined>()
+  worker.use(
+    // The overview of the default period answers at once, the one of 90 days once held is resolved.
+    handleSiteAnalyticsOverview(async ({ request }) => {
+      await answerOf(
+        new Map([
+          ['30d', Promise.resolve(undefined)],
+          ['90d', held.promise],
+        ]),
+        new URL(request.url).searchParams.get('range'),
+      )
+      return HttpResponse.json(sentByEmailAndSMS)
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
+  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
+
+  await screen.getByText('Last 90 days').click()
+
+  // The page does not fall back to the skeleton, which would shrink it and lose the scroll.
+  await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
+  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
+  held.resolve(undefined)
+  await expect
+    .element(screen.getByText('Under each figure: the previous 90 days and the change since'))
+    .toBeInTheDocument()
 })
 
 test('the period of the URL is the one sent to the server', async () => {

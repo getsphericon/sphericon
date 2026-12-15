@@ -1,17 +1,19 @@
-import { CompositeChart } from '@mantine/charts'
 import { Stack, Text } from '@mantine/core'
 import type { DataGridColumnDef } from '@mantine/data-grid'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { siteAnalyticsRevenueOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteAnalyticsChannel,
   SiteAnalyticsChannelFigures,
   SiteAnalyticsOverview,
   SiteAnalyticsOverviewChannel,
   SiteAnalyticsRange,
+  SiteAnalyticsRevenuePeriod,
 } from '../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -19,13 +21,9 @@ import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'
 import type { PeriodChange } from './analytics/periodChange.ts'
 import { clickRateChange, usePeriodComparison } from './analytics/periodChange.ts'
 
-// The color of each Channel's part of the stacked series: a Channel the contract gains fails the
-// type until it has one.
-const channelColors = {
-  email: 'blue.6',
-  telegram: 'cyan.6',
-  sms: 'teal.6',
-} as const satisfies Record<SiteAnalyticsChannel, string>
+// creditedOf is what a period credited through the Channel, zero when its split names none.
+const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsChannel) =>
+  period.creditedByChannel.find((part) => part.channel === channel)?.credited ?? 0
 
 // The counts of a row, which the totals row sums too; the click rate is a row's alone.
 type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate'>
@@ -33,11 +31,16 @@ type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate'>
 // PeriodFigure is one figure of the table: its value in the range, and under it its value in the
 // period before with the change since, as a report's card shows it (usePeriodComparison), but
 // without the period's name: the table names it once, above it, rather than in every cell.
-function PeriodFigure({ range, ...figure }: PeriodChange & { range: SiteAnalyticsRange }) {
+// An amount of money comes with its own format.
+function PeriodFigure({
+  range,
+  formatValue,
+  ...figure
+}: PeriodChange & { range: SiteAnalyticsRange; formatValue?: (value: number) => string }) {
   const { formatNumber, formatPercent } = useFormat()
   const { comparisonOf } = usePeriodComparison(range)
   const comparison = comparisonOf(figure)
-  const format = figure.percent ? formatPercent : formatNumber
+  const format = formatValue ?? (figure.percent ? formatPercent : formatNumber)
   return (
     <Stack gap={0} align="flex-end">
       <Text size="sm" fw={500}>
@@ -54,7 +57,8 @@ function PeriodFigure({ range, ...figure }: PeriodChange & { range: SiteAnalytic
 // ChannelTable is the overview's table of Channels (ADR 0211): a row per Channel with what every
 // Channel has, each figure with the previous period under it, and the totals of the counts with no
 // rate, since a rate over several Channels moves with their mix. Each Channel's name leads to its
-// report. Under it, each Channel's sent per Report day, stacked, with the clicked of them all.
+// report. Once the Workspace has sent its first Order, the last column is the revenue credited
+// through each Channel (the split RevenueBlock reads too), with the credited total under it.
 export function ChannelTable({
   overview,
   workspaceId,
@@ -66,8 +70,39 @@ export function ChannelTable({
 }) {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
-  const { formatDay, formatNumber } = useFormat()
+  const { formatMoney } = useFormat()
   const { totals } = overview
+  const revenue = useSuspenseQuery(
+    siteAnalyticsRevenueOptions({ path: { workspaceId }, query: { range } }),
+  ).data
+  const currency = revenue.reportingCurrency
+  // A Workspace that sends no Orders has no revenue column, as it has no revenue block.
+  const revenueColumns: DataGridColumnDef<SiteAnalyticsOverviewChannel>[] =
+    revenue.firstOrderAt === null || currency === null
+      ? []
+      : [
+          {
+            id: 'revenue',
+            header: t(($) => $.overview.channels.revenue),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => (
+              <PeriodFigure
+                current={creditedOf(revenue.current, row.channel)}
+                previous={creditedOf(revenue.previous, row.channel)}
+                range={range}
+                formatValue={(amount) => formatMoney(amount, currency)}
+              />
+            ),
+            footer: () => (
+              <PeriodFigure
+                current={revenue.current.credited}
+                previous={revenue.previous.credited}
+                range={range}
+                formatValue={(amount) => formatMoney(amount, currency)}
+              />
+            ),
+          },
+        ]
   const channelReport = (row: (typeof overview.channels)[number]) =>
     linkOptions({
       to: analyticsReportRoutes[row.channel].to,
@@ -93,13 +128,6 @@ export function ChannelTable({
       />
     ),
   })
-
-  // One point per Report day: each Channel's sent under its own key, and the clicked of them all.
-  const points = (overview.channels[0]?.timeseries ?? []).map((point, day) => ({
-    date: point.date,
-    clicked: overview.channels.reduce((sum, row) => sum + (row.timeseries[day]?.clicked ?? 0), 0),
-    ...Object.fromEntries(overview.channels.map((row) => [row.channel, row.timeseries[day]?.sent])),
-  }))
 
   return (
     <Stack gap="md">
@@ -143,36 +171,12 @@ export function ChannelTable({
             'unsubscribed',
             t(($) => $.analytics.report.unsubscribed),
           ),
+          ...revenueColumns,
         ]}
       />
       <Text size="xs" c="dimmed">
         {t(($) => $.overview.channels.note)}
       </Text>
-      <CompositeChart
-        h={220}
-        data={points}
-        dataKey="date"
-        xAxisProps={{ tickFormatter: formatDay }}
-        valueFormatter={formatNumber}
-        withLegend
-        withDots={false}
-        // The Channels' bars share one stack, so a day's height is everything it sent.
-        barProps={{ stackId: 'sent' }}
-        series={[
-          ...overview.channels.map((row) => ({
-            name: row.channel,
-            label: channelNames[row.channel],
-            color: channelColors[row.channel],
-            type: 'bar' as const,
-          })),
-          {
-            name: 'clicked',
-            label: t(($) => $.analytics.report.clicked),
-            color: 'grape.6',
-            type: 'line' as const,
-          },
-        ]}
-      />
     </Stack>
   )
 }

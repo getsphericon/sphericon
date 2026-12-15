@@ -53,10 +53,23 @@ interface QueryBoundaryProps {
   // The title of the alert a failed load shows, with the API's detail under it.
   errorTitle: string
   renderError?: FailedLoadProps['renderError']
+  // Values whose change clears a failed load, such as a block's period. Unlike a key, a change
+  // keeps the boundary: a change made in a transition or through a deferred value then keeps the
+  // content shown until the new is in, rather than falling back to the skeleton.
+  resetKeys?: unknown[]
   children: ReactNode
 }
 
-function Boundary({ fallback, errorTitle, renderError, children }: QueryBoundaryProps) {
+// NO_RESET_KEYS is a boundary that no value clears.
+const NO_RESET_KEYS: unknown[] = []
+
+function Boundary({
+  fallback,
+  errorTitle,
+  renderError,
+  resetKeys = NO_RESET_KEYS,
+  children,
+}: QueryBoundaryProps) {
   const { reset } = useQueryErrorResetBoundary()
   // A suspense query whose failure is still cached throws it again without fetching unless its
   // reset boundary was reset. A boundary that mounts (the page is opened again) starts reset, so
@@ -65,6 +78,7 @@ function Boundary({ fallback, errorTitle, renderError, children }: QueryBoundary
   return (
     <ErrorBoundary
       onReset={reset}
+      resetKeys={resetKeys}
       fallback={<FailedLoad title={errorTitle} renderError={renderError} />}
     >
       <Suspense fallback={fallback}>{children}</Suspense>
