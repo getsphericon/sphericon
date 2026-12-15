@@ -24,12 +24,17 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { scheduleStart } from '../../utils/broadcastSchedule.ts'
 
 const LIMIT = 5
 
 // when is the moment a row is about: when it went out, or when it is due to go.
-const when = (b: SiteBroadcastSummary) =>
-  b.sendState === 'sent' ? b.sentAt : (b.schedule?.at ?? null)
+const when = (b: SiteBroadcastSummary) => {
+  if (b.sendState === 'sent') {
+    return b.sentAt
+  }
+  return b.schedule ? scheduleStart(b.schedule) : null
+}
 
 // SendsTable is what is going out and what went out last, as one table: the Broadcasts sending or
 // scheduled, soonest first, then the last ones sent with their click rate, which every Channel

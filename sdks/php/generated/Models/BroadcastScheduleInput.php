@@ -2,8 +2,7 @@
 
 namespace Sphericon\Generated\Models;
 
-use DateTime;
-use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\ComposedTypeWrapper;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
@@ -12,9 +11,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * What a request schedules a Broadcast by, by `kind` (ADR 0157)
+ * Composed type wrapper for classes LocalTimeScheduleInput, MomentScheduleInput
 */
-class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel, Parsable 
+class BroadcastScheduleInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -26,7 +25,6 @@ class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
-        $this->setAdditionalData([]);
     }
 
     /**
@@ -35,32 +33,17 @@ class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel, Parsa
      * @return BroadcastScheduleInput
     */
     public static function createFromDiscriminatorValue(ParseNode $parseNode): BroadcastScheduleInput {
-        return new BroadcastScheduleInput();
-    }
-
-    /**
-     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @return array<string, mixed>|null
-    */
-    public function getAdditionalData(): ?array {
-        $val = $this->getBackingStore()->get('additionalData');
-        if (is_null($val) || is_array($val)) {
-            /** @var array<string, mixed>|null $val */
-            return $val;
+        $result = new BroadcastScheduleInput();
+        $mappingValueNode = $parseNode->getChildNode("kind");
+        if ($mappingValueNode !== null) {
+            $mappingValue = $mappingValueNode->getStringValue();
+            if ('localTime' === $mappingValue) {
+                $result->setLocalTimeScheduleInput(new LocalTimeScheduleInput());
+            } else if ('moment' === $mappingValue) {
+                $result->setMomentScheduleInput(new MomentScheduleInput());
+            }
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
-    }
-
-    /**
-     * Gets the at property value. The instant the broadcast should be sent at
-     * @return DateTime|null
-    */
-    public function getAt(): ?DateTime {
-        $val = $this->getBackingStore()->get('at');
-        if (is_null($val) || $val instanceof DateTime) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'at'");
+        return $result;
     }
 
     /**
@@ -76,23 +59,36 @@ class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel, Parsa
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        $o = $this;
-        return  [
-            'at' => fn(ParseNode $n) => $o->setAt($n->getDateTimeValue()),
-            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(BroadcastScheduleInput_kind::class)),
-        ];
+        if ($this->getLocalTimeScheduleInput() !== null) {
+            return $this->getLocalTimeScheduleInput()->getFieldDeserializers();
+        } else if ($this->getMomentScheduleInput() !== null) {
+            return $this->getMomentScheduleInput()->getFieldDeserializers();
+        }
+        return [];
     }
 
     /**
-     * Gets the kind property value. The kind property
-     * @return BroadcastScheduleInput_kind|null
+     * Gets the LocalTimeScheduleInput property value. Composed type representation for type LocalTimeScheduleInput
+     * @return LocalTimeScheduleInput|null
     */
-    public function getKind(): ?BroadcastScheduleInput_kind {
-        $val = $this->getBackingStore()->get('kind');
-        if (is_null($val) || $val instanceof BroadcastScheduleInput_kind) {
+    public function getLocalTimeScheduleInput(): ?LocalTimeScheduleInput {
+        $val = $this->getBackingStore()->get('localTimeScheduleInput');
+        if (is_null($val) || $val instanceof LocalTimeScheduleInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'localTimeScheduleInput'");
+    }
+
+    /**
+     * Gets the MomentScheduleInput property value. Composed type representation for type MomentScheduleInput
+     * @return MomentScheduleInput|null
+    */
+    public function getMomentScheduleInput(): ?MomentScheduleInput {
+        $val = $this->getBackingStore()->get('momentScheduleInput');
+        if (is_null($val) || $val instanceof MomentScheduleInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'momentScheduleInput'");
     }
 
     /**
@@ -100,25 +96,11 @@ class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel, Parsa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeDateTimeValue('at', $this->getAt());
-        $writer->writeEnumValue('kind', $this->getKind());
-        $writer->writeAdditionalData($this->getAdditionalData());
-    }
-
-    /**
-     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @param array<string,mixed> $value Value to set for the AdditionalData property.
-    */
-    public function setAdditionalData(?array $value): void {
-        $this->getBackingStore()->set('additionalData', $value);
-    }
-
-    /**
-     * Sets the at property value. The instant the broadcast should be sent at
-     * @param DateTime|null $value Value to set for the at property.
-    */
-    public function setAt(?DateTime $value): void {
-        $this->getBackingStore()->set('at', $value);
+        if ($this->getLocalTimeScheduleInput() !== null) {
+            $writer->writeObjectValue(null, $this->getLocalTimeScheduleInput());
+        } else if ($this->getMomentScheduleInput() !== null) {
+            $writer->writeObjectValue(null, $this->getMomentScheduleInput());
+        }
     }
 
     /**
@@ -130,11 +112,19 @@ class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the kind property value. The kind property
-     * @param BroadcastScheduleInput_kind|null $value Value to set for the kind property.
+     * Sets the LocalTimeScheduleInput property value. Composed type representation for type LocalTimeScheduleInput
+     * @param LocalTimeScheduleInput|null $value Value to set for the LocalTimeScheduleInput property.
     */
-    public function setKind(?BroadcastScheduleInput_kind $value): void {
-        $this->getBackingStore()->set('kind', $value);
+    public function setLocalTimeScheduleInput(?LocalTimeScheduleInput $value): void {
+        $this->getBackingStore()->set('localTimeScheduleInput', $value);
+    }
+
+    /**
+     * Sets the MomentScheduleInput property value. Composed type representation for type MomentScheduleInput
+     * @param MomentScheduleInput|null $value Value to set for the MomentScheduleInput property.
+    */
+    public function setMomentScheduleInput(?MomentScheduleInput $value): void {
+        $this->getBackingStore()->set('momentScheduleInput', $value);
     }
 
 }

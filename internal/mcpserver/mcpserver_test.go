@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/samber/lo"
@@ -153,6 +154,25 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	assert.Contains(t, answer, `"postal_address_required"`)
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID).SendState
 	assert.Equal(t, broadcast.SendStateDraft, status)
+}
+
+// The schedule an agent sends is the union of the contract, and the Broadcast answers as it
+// was armed: "10:00 on 21 November wherever they are" is one call (ADR 0157).
+func TestMCPScheduleByALocalTimeRoundTrips(t *testing.T) {
+	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	id := testhelper.ID(fixtures.BroadcastDraftID)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
+
+	res := call(t, s, "broadcasts_schedule", map[string]any{"id": id, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)),
+		"schedule": map[string]any{"kind": "localTime", "date": "2026-11-21", "time": "10:00"}})
+	require.False(t, res.IsError, res.Text)
+
+	var got struct {
+		Schedule map[string]any `json:"schedule"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
+	assert.Equal(t, map[string]any{"kind": "localTime", "date": "2026-11-21", "time": "10:00", "startsAt": "2026-11-20T20:00:00Z", "endsAt": "2026-11-21T22:00:00Z"}, got.Schedule)
 }
 
 func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {

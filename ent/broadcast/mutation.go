@@ -48,12 +48,16 @@ type Mutation struct {
 	condition          **conditiontree.Segment
 	send_state         *SendState
 	scheduled_at       *time.Time
+	local_date         *time.Time
+	local_time         *string
 	sending_started_at *time.Time
 	sent_at            *time.Time
 	failed_at          *time.Time
 	cancelled_at       *time.Time
 	hold_reason        *holdreason.Reason
 	last_scheduled_at  *time.Time
+	first_due_at       *time.Time
+	last_due_at        *time.Time
 	clearedFields      map[string]struct{}
 	workspace          *int64
 	clearedworkspace   bool
@@ -816,6 +820,70 @@ func (m *Mutation) ResetScheduledAt() {
 	delete(m.clearedFields, FieldScheduledAt)
 }
 
+// SetLocalDate sets the "local_date" field.
+func (m *Mutation) SetLocalDate(t time.Time) {
+	m.local_date = &t
+}
+
+// LocalDate returns the value of the "local_date" field in the mutation.
+func (m *Mutation) LocalDate() (r time.Time, exists bool) {
+	v := m.local_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (m *Mutation) ClearLocalDate() {
+	m.local_date = nil
+	m.clearedFields[FieldLocalDate] = struct{}{}
+}
+
+// LocalDateCleared returns if the "local_date" field was cleared in this mutation.
+func (m *Mutation) LocalDateCleared() bool {
+	_, ok := m.clearedFields[FieldLocalDate]
+	return ok
+}
+
+// ResetLocalDate resets all changes to the "local_date" field.
+func (m *Mutation) ResetLocalDate() {
+	m.local_date = nil
+	delete(m.clearedFields, FieldLocalDate)
+}
+
+// SetLocalTime sets the "local_time" field.
+func (m *Mutation) SetLocalTime(s string) {
+	m.local_time = &s
+}
+
+// LocalTime returns the value of the "local_time" field in the mutation.
+func (m *Mutation) LocalTime() (r string, exists bool) {
+	v := m.local_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (m *Mutation) ClearLocalTime() {
+	m.local_time = nil
+	m.clearedFields[FieldLocalTime] = struct{}{}
+}
+
+// LocalTimeCleared returns if the "local_time" field was cleared in this mutation.
+func (m *Mutation) LocalTimeCleared() bool {
+	_, ok := m.clearedFields[FieldLocalTime]
+	return ok
+}
+
+// ResetLocalTime resets all changes to the "local_time" field.
+func (m *Mutation) ResetLocalTime() {
+	m.local_time = nil
+	delete(m.clearedFields, FieldLocalTime)
+}
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (m *Mutation) SetSendingStartedAt(t time.Time) {
 	m.sending_started_at = &t
@@ -1008,6 +1076,70 @@ func (m *Mutation) ResetLastScheduledAt() {
 	delete(m.clearedFields, FieldLastScheduledAt)
 }
 
+// SetFirstDueAt sets the "first_due_at" field.
+func (m *Mutation) SetFirstDueAt(t time.Time) {
+	m.first_due_at = &t
+}
+
+// FirstDueAt returns the value of the "first_due_at" field in the mutation.
+func (m *Mutation) FirstDueAt() (r time.Time, exists bool) {
+	v := m.first_due_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (m *Mutation) ClearFirstDueAt() {
+	m.first_due_at = nil
+	m.clearedFields[FieldFirstDueAt] = struct{}{}
+}
+
+// FirstDueAtCleared returns if the "first_due_at" field was cleared in this mutation.
+func (m *Mutation) FirstDueAtCleared() bool {
+	_, ok := m.clearedFields[FieldFirstDueAt]
+	return ok
+}
+
+// ResetFirstDueAt resets all changes to the "first_due_at" field.
+func (m *Mutation) ResetFirstDueAt() {
+	m.first_due_at = nil
+	delete(m.clearedFields, FieldFirstDueAt)
+}
+
+// SetLastDueAt sets the "last_due_at" field.
+func (m *Mutation) SetLastDueAt(t time.Time) {
+	m.last_due_at = &t
+}
+
+// LastDueAt returns the value of the "last_due_at" field in the mutation.
+func (m *Mutation) LastDueAt() (r time.Time, exists bool) {
+	v := m.last_due_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (m *Mutation) ClearLastDueAt() {
+	m.last_due_at = nil
+	m.clearedFields[FieldLastDueAt] = struct{}{}
+}
+
+// LastDueAtCleared returns if the "last_due_at" field was cleared in this mutation.
+func (m *Mutation) LastDueAtCleared() bool {
+	_, ok := m.clearedFields[FieldLastDueAt]
+	return ok
+}
+
+// ResetLastDueAt resets all changes to the "last_due_at" field.
+func (m *Mutation) ResetLastDueAt() {
+	m.last_due_at = nil
+	delete(m.clearedFields, FieldLastDueAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -1177,7 +1309,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 31)
+	fields := make([]string, 0, 35)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1253,6 +1385,12 @@ func (m *Mutation) Fields() []string {
 	if m.scheduled_at != nil {
 		fields = append(fields, FieldScheduledAt)
 	}
+	if m.local_date != nil {
+		fields = append(fields, FieldLocalDate)
+	}
+	if m.local_time != nil {
+		fields = append(fields, FieldLocalTime)
+	}
 	if m.sending_started_at != nil {
 		fields = append(fields, FieldSendingStartedAt)
 	}
@@ -1270,6 +1408,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.last_scheduled_at != nil {
 		fields = append(fields, FieldLastScheduledAt)
+	}
+	if m.first_due_at != nil {
+		fields = append(fields, FieldFirstDueAt)
+	}
+	if m.last_due_at != nil {
+		fields = append(fields, FieldLastDueAt)
 	}
 	return fields
 }
@@ -1329,6 +1473,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SendState()
 	case FieldScheduledAt:
 		return m.ScheduledAt()
+	case FieldLocalDate:
+		return m.LocalDate()
+	case FieldLocalTime:
+		return m.LocalTime()
 	case FieldSendingStartedAt:
 		return m.SendingStartedAt()
 	case FieldSentAt:
@@ -1341,6 +1489,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.HoldReason()
 	case FieldLastScheduledAt:
 		return m.LastScheduledAt()
+	case FieldFirstDueAt:
+		return m.FirstDueAt()
+	case FieldLastDueAt:
+		return m.LastDueAt()
 	}
 	return nil, false
 }
@@ -1532,6 +1684,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetScheduledAt(v)
 		return nil
+	case FieldLocalDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocalDate(v)
+		return nil
+	case FieldLocalTime:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocalTime(v)
+		return nil
 	case FieldSendingStartedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -1573,6 +1739,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLastScheduledAt(v)
+		return nil
+	case FieldFirstDueAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstDueAt(v)
+		return nil
+	case FieldLastDueAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastDueAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast field %s", name)
@@ -1667,6 +1847,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldScheduledAt) {
 		fields = append(fields, FieldScheduledAt)
 	}
+	if m.FieldCleared(FieldLocalDate) {
+		fields = append(fields, FieldLocalDate)
+	}
+	if m.FieldCleared(FieldLocalTime) {
+		fields = append(fields, FieldLocalTime)
+	}
 	if m.FieldCleared(FieldSendingStartedAt) {
 		fields = append(fields, FieldSendingStartedAt)
 	}
@@ -1684,6 +1870,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldLastScheduledAt) {
 		fields = append(fields, FieldLastScheduledAt)
+	}
+	if m.FieldCleared(FieldFirstDueAt) {
+		fields = append(fields, FieldFirstDueAt)
+	}
+	if m.FieldCleared(FieldLastDueAt) {
+		fields = append(fields, FieldLastDueAt)
 	}
 	return fields
 }
@@ -1747,6 +1939,12 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldScheduledAt:
 		m.ClearScheduledAt()
 		return nil
+	case FieldLocalDate:
+		m.ClearLocalDate()
+		return nil
+	case FieldLocalTime:
+		m.ClearLocalTime()
+		return nil
 	case FieldSendingStartedAt:
 		m.ClearSendingStartedAt()
 		return nil
@@ -1764,6 +1962,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastScheduledAt:
 		m.ClearLastScheduledAt()
+		return nil
+	case FieldFirstDueAt:
+		m.ClearFirstDueAt()
+		return nil
+	case FieldLastDueAt:
+		m.ClearLastDueAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast nullable field %s", name)
@@ -1848,6 +2052,12 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldScheduledAt:
 		m.ResetScheduledAt()
 		return nil
+	case FieldLocalDate:
+		m.ResetLocalDate()
+		return nil
+	case FieldLocalTime:
+		m.ResetLocalTime()
+		return nil
 	case FieldSendingStartedAt:
 		m.ResetSendingStartedAt()
 		return nil
@@ -1865,6 +2075,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLastScheduledAt:
 		m.ResetLastScheduledAt()
+		return nil
+	case FieldFirstDueAt:
+		m.ResetFirstDueAt()
+		return nil
+	case FieldLastDueAt:
+		m.ResetLastDueAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast field %s", name)

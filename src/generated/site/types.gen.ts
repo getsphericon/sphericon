@@ -2038,6 +2038,26 @@ export const BroadcastChannel = {
 export type BroadcastChannel = typeof BroadcastChannel[keyof typeof BroadcastChannel];
 
 /**
+ * How a Local-time schedule spread a broadcast's sending (ADR 0157): when its first and its last
+ * recipient were due, and how many are not yet. Every field is empty for a broadcast not scheduled
+ * by a local time, and `firstDueAt` and `lastDueAt` until its recipients are frozen at the start.
+ */
+export type BroadcastDue = {
+  /**
+   * When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+   */
+  firstDueAt: Timestamp | null;
+  /**
+   * When the last recipient is due; null unless a local-time broadcast has been frozen
+   */
+  lastDueAt: Timestamp | null;
+  /**
+   * The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+   */
+  notYetDueCount: number;
+};
+
+/**
  * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
  * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
  * the figures of its own (ADR 0210).
@@ -2128,14 +2148,22 @@ export type BroadcastReview = {
 };
 
 /**
- * A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow.
+ * A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient's time zone (ADR 0157)
  */
-export type BroadcastSchedule = MomentSchedule;
+export type BroadcastSchedule = ({
+  kind: 'moment';
+} & MomentSchedule) | ({
+  kind: 'localTime';
+} & LocalTimeSchedule);
 
 /**
  * What a request schedules a Broadcast by, by `kind` (ADR 0157)
  */
-export type BroadcastScheduleInput = MomentScheduleInput;
+export type BroadcastScheduleInput = ({
+  kind: 'moment';
+} & MomentScheduleInput) | ({
+  kind: 'localTime';
+} & LocalTimeScheduleInput);
 
 /**
  * Where a Broadcast is in its sending
@@ -6677,6 +6705,44 @@ export type LocalDateTime = string;
 export type LocalTime = string;
 
 /**
+ * A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC
+ */
+export type LocalTimeSchedule = {
+  kind: 'localTime';
+  /**
+   * The date the local time is on
+   */
+  date: string;
+  /**
+   * The local time of day, in whole minutes
+   */
+  time: LocalTime;
+  /**
+   * When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then
+   */
+  startsAt: Timestamp;
+  /**
+   * When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send held or paced later ends later
+   */
+  endsAt: Timestamp;
+};
+
+/**
+ * The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take
+ */
+export type LocalTimeScheduleInput = {
+  kind: 'localTime';
+  /**
+   * The date the local time is on
+   */
+  date: string;
+  /**
+   * The local time of day, in whole minutes
+   */
+  time: LocalTime;
+};
+
+/**
  * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
  */
 export type LocaleTag = string;
@@ -7897,6 +7963,7 @@ export const ProblemCode = {
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
@@ -11083,6 +11150,18 @@ export type SiteBroadcastFigures = {
    * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
+  /**
+   * When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+   */
+  firstDueAt: Timestamp | null;
+  /**
+   * When the last recipient is due; null unless a local-time broadcast has been frozen
+   */
+  lastDueAt: Timestamp | null;
+  /**
+   * The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+   */
+  notYetDueCount: number;
 };
 
 /**
@@ -11130,7 +11209,11 @@ export type SiteBroadcastLifecycle = {
 /**
  * What slows a sending broadcast
  */
-export const SiteBroadcastLimit = { SEND_CAP: 'sendCap', PROVIDER_LIMIT: 'providerLimit' } as const;
+export const SiteBroadcastLimit = {
+  SEND_CAP: 'sendCap',
+  PROVIDER_LIMIT: 'providerLimit',
+  LOCAL_TIME: 'localTime'
+} as const;
 
 /**
  * What slows a sending broadcast
@@ -12933,6 +13016,18 @@ export type SiteEmailBroadcastFigures = {
    * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
+  /**
+   * When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+   */
+  firstDueAt: Timestamp | null;
+  /**
+   * When the last recipient is due; null unless a local-time broadcast has been frozen
+   */
+  lastDueAt: Timestamp | null;
+  /**
+   * The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+   */
+  notYetDueCount: number;
   /**
    * Tracked messages that were opened
    */
@@ -16742,6 +16837,18 @@ export type SiteSmsBroadcastFigures = {
    */
   revenuePerRecipient: RevenuePerRecipient;
   /**
+   * When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+   */
+  firstDueAt: Timestamp | null;
+  /**
+   * When the last recipient is due; null unless a local-time broadcast has been frozen
+   */
+  lastDueAt: Timestamp | null;
+  /**
+   * The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+   */
+  notYetDueCount: number;
+  /**
    * Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours
    */
   singleZoneCount: number;
@@ -17098,6 +17205,18 @@ export type SiteTelegramBroadcastFigures = {
    * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
+  /**
+   * When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+   */
+  firstDueAt: Timestamp | null;
+  /**
+   * When the last recipient is due; null unless a local-time broadcast has been frozen
+   */
+  lastDueAt: Timestamp | null;
+  /**
+   * The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+   */
+  notYetDueCount: number;
 };
 
 /**

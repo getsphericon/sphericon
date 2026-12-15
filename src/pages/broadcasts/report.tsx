@@ -28,6 +28,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { scheduleStart } from '../../utils/broadcastSchedule.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import type { ChannelFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
@@ -205,7 +206,9 @@ export function BroadcastReportView({
         {details}
         {broadcast.sendState === BroadcastSendState.SCHEDULED && broadcast.schedule ? (
           <Text size="sm">
-            {t(($) => $.broadcasts.scheduledFor, { date: formatDateTime(broadcast.schedule.at) })}
+            {t(($) => $.broadcasts.scheduledFor, {
+              date: formatDateTime(scheduleStart(broadcast.schedule)),
+            })}
           </Text>
         ) : null}
         {broadcast.sentAt && (

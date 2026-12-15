@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      BroadcastScheduleInputKind = {
+      MomentScheduleInputKind = {
         Moment: "moment"
       }.freeze
     end

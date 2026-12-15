@@ -422,6 +422,46 @@ func (_u *BroadcastUpdate) ClearScheduledAt() *BroadcastUpdate {
 	return _u
 }
 
+// SetLocalDate sets the "local_date" field.
+func (_u *BroadcastUpdate) SetLocalDate(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetLocalDate(v)
+	return _u
+}
+
+// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableLocalDate(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetLocalDate(*v)
+	}
+	return _u
+}
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (_u *BroadcastUpdate) ClearLocalDate() *BroadcastUpdate {
+	_u.mutation.ClearLocalDate()
+	return _u
+}
+
+// SetLocalTime sets the "local_time" field.
+func (_u *BroadcastUpdate) SetLocalTime(v string) *BroadcastUpdate {
+	_u.mutation.SetLocalTime(v)
+	return _u
+}
+
+// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableLocalTime(v *string) *BroadcastUpdate {
+	if v != nil {
+		_u.SetLocalTime(*v)
+	}
+	return _u
+}
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (_u *BroadcastUpdate) ClearLocalTime() *BroadcastUpdate {
+	_u.mutation.ClearLocalTime()
+	return _u
+}
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (_u *BroadcastUpdate) SetSendingStartedAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetSendingStartedAt(v)
@@ -542,6 +582,46 @@ func (_u *BroadcastUpdate) ClearLastScheduledAt() *BroadcastUpdate {
 	return _u
 }
 
+// SetFirstDueAt sets the "first_due_at" field.
+func (_u *BroadcastUpdate) SetFirstDueAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetFirstDueAt(v)
+	return _u
+}
+
+// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableFirstDueAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetFirstDueAt(*v)
+	}
+	return _u
+}
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (_u *BroadcastUpdate) ClearFirstDueAt() *BroadcastUpdate {
+	_u.mutation.ClearFirstDueAt()
+	return _u
+}
+
+// SetLastDueAt sets the "last_due_at" field.
+func (_u *BroadcastUpdate) SetLastDueAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetLastDueAt(v)
+	return _u
+}
+
+// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableLastDueAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetLastDueAt(*v)
+	}
+	return _u
+}
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (_u *BroadcastUpdate) ClearLastDueAt() *BroadcastUpdate {
+	_u.mutation.ClearLastDueAt()
+	return _u
+}
+
 // AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
 func (_u *BroadcastUpdate) AddRecipientIDs(ids ...int64) *BroadcastUpdate {
 	_u.mutation.AddRecipientIDs(ids...)
@@ -656,6 +736,11 @@ func (_u *BroadcastUpdate) check() error {
 	if v, ok := _u.mutation.SendState(); ok {
 		if err := broadcast.SendStateValidator(v); err != nil {
 			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.LocalTime(); ok {
+		if err := broadcast.LocalTimeValidator(v); err != nil {
+			return &ValidationError{Name: "local_time", err: fmt.Errorf(`ent: validator failed for field "Broadcast.local_time": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.HoldReason(); ok {
@@ -802,6 +887,18 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldScheduledAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.LocalDate(); ok {
+		_spec.SetField(broadcast.FieldLocalDate, field.TypeTime, value)
+	}
+	if _u.mutation.LocalDateCleared() {
+		_spec.ClearField(broadcast.FieldLocalDate, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LocalTime(); ok {
+		_spec.SetField(broadcast.FieldLocalTime, field.TypeString, value)
+	}
+	if _u.mutation.LocalTimeCleared() {
+		_spec.ClearField(broadcast.FieldLocalTime, field.TypeString)
+	}
 	if value, ok := _u.mutation.SendingStartedAt(); ok {
 		_spec.SetField(broadcast.FieldSendingStartedAt, field.TypeTime, value)
 	}
@@ -837,6 +934,18 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.LastScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldLastScheduledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.FirstDueAt(); ok {
+		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)
+	}
+	if _u.mutation.FirstDueAtCleared() {
+		_spec.ClearField(broadcast.FieldFirstDueAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LastDueAt(); ok {
+		_spec.SetField(broadcast.FieldLastDueAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastDueAtCleared() {
+		_spec.ClearField(broadcast.FieldLastDueAt, field.TypeTime)
 	}
 	if _u.mutation.RecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1346,6 +1455,46 @@ func (_u *BroadcastUpdateOne) ClearScheduledAt() *BroadcastUpdateOne {
 	return _u
 }
 
+// SetLocalDate sets the "local_date" field.
+func (_u *BroadcastUpdateOne) SetLocalDate(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetLocalDate(v)
+	return _u
+}
+
+// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableLocalDate(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetLocalDate(*v)
+	}
+	return _u
+}
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (_u *BroadcastUpdateOne) ClearLocalDate() *BroadcastUpdateOne {
+	_u.mutation.ClearLocalDate()
+	return _u
+}
+
+// SetLocalTime sets the "local_time" field.
+func (_u *BroadcastUpdateOne) SetLocalTime(v string) *BroadcastUpdateOne {
+	_u.mutation.SetLocalTime(v)
+	return _u
+}
+
+// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableLocalTime(v *string) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetLocalTime(*v)
+	}
+	return _u
+}
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (_u *BroadcastUpdateOne) ClearLocalTime() *BroadcastUpdateOne {
+	_u.mutation.ClearLocalTime()
+	return _u
+}
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (_u *BroadcastUpdateOne) SetSendingStartedAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetSendingStartedAt(v)
@@ -1463,6 +1612,46 @@ func (_u *BroadcastUpdateOne) SetNillableLastScheduledAt(v *time.Time) *Broadcas
 // ClearLastScheduledAt clears the value of the "last_scheduled_at" field.
 func (_u *BroadcastUpdateOne) ClearLastScheduledAt() *BroadcastUpdateOne {
 	_u.mutation.ClearLastScheduledAt()
+	return _u
+}
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (_u *BroadcastUpdateOne) SetFirstDueAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetFirstDueAt(v)
+	return _u
+}
+
+// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableFirstDueAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetFirstDueAt(*v)
+	}
+	return _u
+}
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (_u *BroadcastUpdateOne) ClearFirstDueAt() *BroadcastUpdateOne {
+	_u.mutation.ClearFirstDueAt()
+	return _u
+}
+
+// SetLastDueAt sets the "last_due_at" field.
+func (_u *BroadcastUpdateOne) SetLastDueAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetLastDueAt(v)
+	return _u
+}
+
+// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableLastDueAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetLastDueAt(*v)
+	}
+	return _u
+}
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (_u *BroadcastUpdateOne) ClearLastDueAt() *BroadcastUpdateOne {
+	_u.mutation.ClearLastDueAt()
 	return _u
 }
 
@@ -1593,6 +1782,11 @@ func (_u *BroadcastUpdateOne) check() error {
 	if v, ok := _u.mutation.SendState(); ok {
 		if err := broadcast.SendStateValidator(v); err != nil {
 			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.LocalTime(); ok {
+		if err := broadcast.LocalTimeValidator(v); err != nil {
+			return &ValidationError{Name: "local_time", err: fmt.Errorf(`ent: validator failed for field "Broadcast.local_time": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.HoldReason(); ok {
@@ -1756,6 +1950,18 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	if _u.mutation.ScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldScheduledAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.LocalDate(); ok {
+		_spec.SetField(broadcast.FieldLocalDate, field.TypeTime, value)
+	}
+	if _u.mutation.LocalDateCleared() {
+		_spec.ClearField(broadcast.FieldLocalDate, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LocalTime(); ok {
+		_spec.SetField(broadcast.FieldLocalTime, field.TypeString, value)
+	}
+	if _u.mutation.LocalTimeCleared() {
+		_spec.ClearField(broadcast.FieldLocalTime, field.TypeString)
+	}
 	if value, ok := _u.mutation.SendingStartedAt(); ok {
 		_spec.SetField(broadcast.FieldSendingStartedAt, field.TypeTime, value)
 	}
@@ -1791,6 +1997,18 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.LastScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldLastScheduledAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.FirstDueAt(); ok {
+		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)
+	}
+	if _u.mutation.FirstDueAtCleared() {
+		_spec.ClearField(broadcast.FieldFirstDueAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LastDueAt(); ok {
+		_spec.SetField(broadcast.FieldLastDueAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastDueAtCleared() {
+		_spec.ClearField(broadcast.FieldLastDueAt, field.TypeTime)
 	}
 	if _u.mutation.RecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{

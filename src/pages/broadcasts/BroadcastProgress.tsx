@@ -29,11 +29,16 @@ function remainingText(t: TFunction, completionAt: string): string {
 }
 
 // The cause line: the Send cap (the platform's) and the Provider limit (the Integration's) are
-// told apart, so nobody looks for a Send cap slowdown in their provider.
+// told apart, so nobody looks for a Send cap slowdown in their provider; a Local-time schedule
+// (ADR 0157) is the Recipients' own time, which no limit slows.
 function limitText(t: TFunction, limitedBy: SiteBroadcastLimit): string {
-  return limitedBy === 'sendCap'
-    ? t(($) => $.broadcasts.progress.limitedBySendCap)
-    : t(($) => $.broadcasts.progress.limitedByProviderLimit)
+  if (limitedBy === 'sendCap') {
+    return t(($) => $.broadcasts.progress.limitedBySendCap)
+  }
+  if (limitedBy === 'localTime') {
+    return t(($) => $.broadcasts.progress.limitedByLocalTime)
+  }
+  return t(($) => $.broadcasts.progress.limitedByProviderLimit)
 }
 
 interface BroadcastProgressProps {

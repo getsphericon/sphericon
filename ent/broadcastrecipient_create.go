@@ -122,6 +122,20 @@ func (_c *BroadcastRecipientCreate) SetNillableDeferredSince(v *time.Time) *Broa
 	return _c
 }
 
+// SetDueAt sets the "due_at" field.
+func (_c *BroadcastRecipientCreate) SetDueAt(v time.Time) *BroadcastRecipientCreate {
+	_c.mutation.SetDueAt(v)
+	return _c
+}
+
+// SetNillableDueAt sets the "due_at" field if the given value is not nil.
+func (_c *BroadcastRecipientCreate) SetNillableDueAt(v *time.Time) *BroadcastRecipientCreate {
+	if v != nil {
+		_c.SetDueAt(*v)
+	}
+	return _c
+}
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_c *BroadcastRecipientCreate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientCreate {
 	_c.mutation.SetUnsubscribedAt(v)
@@ -279,6 +293,10 @@ func (_c *BroadcastRecipientCreate) createSpec() (*BroadcastRecipient, *sqlgraph
 	if value, ok := _c.mutation.DeferredSince(); ok {
 		_spec.SetField(broadcastrecipient.FieldDeferredSince, field.TypeTime, value)
 		_node.DeferredSince = &value
+	}
+	if value, ok := _c.mutation.DueAt(); ok {
+		_spec.SetField(broadcastrecipient.FieldDueAt, field.TypeTime, value)
+		_node.DueAt = &value
 	}
 	if value, ok := _c.mutation.UnsubscribedAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime, value)
@@ -483,6 +501,24 @@ func (u *BroadcastRecipientUpsert) ClearDeferredSince() *BroadcastRecipientUpser
 	return u
 }
 
+// SetDueAt sets the "due_at" field.
+func (u *BroadcastRecipientUpsert) SetDueAt(v time.Time) *BroadcastRecipientUpsert {
+	u.Set(broadcastrecipient.FieldDueAt, v)
+	return u
+}
+
+// UpdateDueAt sets the "due_at" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsert) UpdateDueAt() *BroadcastRecipientUpsert {
+	u.SetExcluded(broadcastrecipient.FieldDueAt)
+	return u
+}
+
+// ClearDueAt clears the value of the "due_at" field.
+func (u *BroadcastRecipientUpsert) ClearDueAt() *BroadcastRecipientUpsert {
+	u.SetNull(broadcastrecipient.FieldDueAt)
+	return u
+}
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (u *BroadcastRecipientUpsert) SetUnsubscribedAt(v time.Time) *BroadcastRecipientUpsert {
 	u.Set(broadcastrecipient.FieldUnsubscribedAt, v)
@@ -664,6 +700,27 @@ func (u *BroadcastRecipientUpsertOne) UpdateDeferredSince() *BroadcastRecipientU
 func (u *BroadcastRecipientUpsertOne) ClearDeferredSince() *BroadcastRecipientUpsertOne {
 	return u.Update(func(s *BroadcastRecipientUpsert) {
 		s.ClearDeferredSince()
+	})
+}
+
+// SetDueAt sets the "due_at" field.
+func (u *BroadcastRecipientUpsertOne) SetDueAt(v time.Time) *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetDueAt(v)
+	})
+}
+
+// UpdateDueAt sets the "due_at" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertOne) UpdateDueAt() *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateDueAt()
+	})
+}
+
+// ClearDueAt clears the value of the "due_at" field.
+func (u *BroadcastRecipientUpsertOne) ClearDueAt() *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.ClearDueAt()
 	})
 }
 
@@ -1017,6 +1074,27 @@ func (u *BroadcastRecipientUpsertBulk) UpdateDeferredSince() *BroadcastRecipient
 func (u *BroadcastRecipientUpsertBulk) ClearDeferredSince() *BroadcastRecipientUpsertBulk {
 	return u.Update(func(s *BroadcastRecipientUpsert) {
 		s.ClearDeferredSince()
+	})
+}
+
+// SetDueAt sets the "due_at" field.
+func (u *BroadcastRecipientUpsertBulk) SetDueAt(v time.Time) *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetDueAt(v)
+	})
+}
+
+// UpdateDueAt sets the "due_at" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertBulk) UpdateDueAt() *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateDueAt()
+	})
+}
+
+// ClearDueAt clears the value of the "due_at" field.
+func (u *BroadcastRecipientUpsertBulk) ClearDueAt() *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.ClearDueAt()
 	})
 }
 

@@ -5,7 +5,7 @@ namespace Sphericon.Generated.Models
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public enum BroadcastScheduleInput_kind
+    public enum MomentScheduleInput_kind
     #pragma warning restore CS1591
     {
         [EnumMember(Value = "moment")]

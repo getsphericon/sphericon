@@ -9512,6 +9512,14 @@ type BroadcastReport struct {
 	// rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages
 	// at any age (ADR 0215); null off email.
 	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
+	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
+	// broadcast has been frozen.
+	FirstDueAt NilTimestamp `json:"firstDueAt"`
+	// When the last recipient is due; null unless a local-time broadcast has been frozen.
+	LastDueAt NilTimestamp `json:"lastDueAt"`
+	// The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a
+	// local-time schedule.
+	NotYetDueCount int32 `json:"notYetDueCount"`
 }
 
 // GetSendState returns the value of SendState.
@@ -9649,6 +9657,21 @@ func (s *BroadcastReport) GetMailboxProviders() []MailboxProviderFigures {
 	return s.MailboxProviders
 }
 
+// GetFirstDueAt returns the value of FirstDueAt.
+func (s *BroadcastReport) GetFirstDueAt() NilTimestamp {
+	return s.FirstDueAt
+}
+
+// GetLastDueAt returns the value of LastDueAt.
+func (s *BroadcastReport) GetLastDueAt() NilTimestamp {
+	return s.LastDueAt
+}
+
+// GetNotYetDueCount returns the value of NotYetDueCount.
+func (s *BroadcastReport) GetNotYetDueCount() int32 {
+	return s.NotYetDueCount
+}
+
 // SetSendState sets the value of SendState.
 func (s *BroadcastReport) SetSendState(val BroadcastSendState) {
 	s.SendState = val
@@ -9782,6 +9805,21 @@ func (s *BroadcastReport) SetRevenuePerRecipient(val RevenuePerRecipient) {
 // SetMailboxProviders sets the value of MailboxProviders.
 func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
+}
+
+// SetFirstDueAt sets the value of FirstDueAt.
+func (s *BroadcastReport) SetFirstDueAt(val NilTimestamp) {
+	s.FirstDueAt = val
+}
+
+// SetLastDueAt sets the value of LastDueAt.
+func (s *BroadcastReport) SetLastDueAt(val NilTimestamp) {
+	s.LastDueAt = val
+}
+
+// SetNotYetDueCount sets the value of NotYetDueCount.
+func (s *BroadcastReport) SetNotYetDueCount(val int32) {
+	s.NotYetDueCount = val
 }
 
 // A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and
@@ -9994,7 +10032,8 @@ func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
-// A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow.
+// A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each
+// Recipient's time zone (ADR 0157).
 // Ref: #/components/schemas/BroadcastSchedule
 type BroadcastSchedule struct {
 	OneOf BroadcastScheduleSum
@@ -10029,8 +10068,9 @@ func (s *BroadcastScheduleInput) SetOneOf(val BroadcastScheduleInputSum) {
 // BroadcastScheduleInputSum represents sum type.
 type BroadcastScheduleInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                BroadcastScheduleInputSumType
-	MomentScheduleInput MomentScheduleInput
+	Type                   BroadcastScheduleInputSumType
+	MomentScheduleInput    MomentScheduleInput
+	LocalTimeScheduleInput LocalTimeScheduleInput
 }
 
 // BroadcastScheduleInputSumType is oneOf type of BroadcastScheduleInputSum.
@@ -10038,12 +10078,18 @@ type BroadcastScheduleInputSumType string
 
 // Possible values for BroadcastScheduleInputSumType.
 const (
-	MomentScheduleInputBroadcastScheduleInputSum BroadcastScheduleInputSumType = "moment"
+	MomentScheduleInputBroadcastScheduleInputSum    BroadcastScheduleInputSumType = "moment"
+	LocalTimeScheduleInputBroadcastScheduleInputSum BroadcastScheduleInputSumType = "localTime"
 )
 
 // IsMomentScheduleInput reports whether BroadcastScheduleInputSum is MomentScheduleInput.
 func (s BroadcastScheduleInputSum) IsMomentScheduleInput() bool {
 	return s.Type == MomentScheduleInputBroadcastScheduleInputSum
+}
+
+// IsLocalTimeScheduleInput reports whether BroadcastScheduleInputSum is LocalTimeScheduleInput.
+func (s BroadcastScheduleInputSum) IsLocalTimeScheduleInput() bool {
+	return s.Type == LocalTimeScheduleInputBroadcastScheduleInputSum
 }
 
 // SetMomentScheduleInput sets BroadcastScheduleInputSum to MomentScheduleInput.
@@ -10067,11 +10113,33 @@ func NewMomentScheduleInputBroadcastScheduleInputSum(v MomentScheduleInput) Broa
 	return s
 }
 
+// SetLocalTimeScheduleInput sets BroadcastScheduleInputSum to LocalTimeScheduleInput.
+func (s *BroadcastScheduleInputSum) SetLocalTimeScheduleInput(v LocalTimeScheduleInput) {
+	s.Type = LocalTimeScheduleInputBroadcastScheduleInputSum
+	s.LocalTimeScheduleInput = v
+}
+
+// GetLocalTimeScheduleInput returns LocalTimeScheduleInput and true boolean if BroadcastScheduleInputSum is LocalTimeScheduleInput.
+func (s BroadcastScheduleInputSum) GetLocalTimeScheduleInput() (v LocalTimeScheduleInput, ok bool) {
+	if !s.IsLocalTimeScheduleInput() {
+		return v, false
+	}
+	return s.LocalTimeScheduleInput, true
+}
+
+// NewLocalTimeScheduleInputBroadcastScheduleInputSum returns new BroadcastScheduleInputSum from LocalTimeScheduleInput.
+func NewLocalTimeScheduleInputBroadcastScheduleInputSum(v LocalTimeScheduleInput) BroadcastScheduleInputSum {
+	var s BroadcastScheduleInputSum
+	s.SetLocalTimeScheduleInput(v)
+	return s
+}
+
 // BroadcastScheduleSum represents sum type.
 type BroadcastScheduleSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type           BroadcastScheduleSumType
-	MomentSchedule MomentSchedule
+	Type              BroadcastScheduleSumType
+	MomentSchedule    MomentSchedule
+	LocalTimeSchedule LocalTimeSchedule
 }
 
 // BroadcastScheduleSumType is oneOf type of BroadcastScheduleSum.
@@ -10079,12 +10147,18 @@ type BroadcastScheduleSumType string
 
 // Possible values for BroadcastScheduleSumType.
 const (
-	MomentScheduleBroadcastScheduleSum BroadcastScheduleSumType = "moment"
+	MomentScheduleBroadcastScheduleSum    BroadcastScheduleSumType = "moment"
+	LocalTimeScheduleBroadcastScheduleSum BroadcastScheduleSumType = "localTime"
 )
 
 // IsMomentSchedule reports whether BroadcastScheduleSum is MomentSchedule.
 func (s BroadcastScheduleSum) IsMomentSchedule() bool {
 	return s.Type == MomentScheduleBroadcastScheduleSum
+}
+
+// IsLocalTimeSchedule reports whether BroadcastScheduleSum is LocalTimeSchedule.
+func (s BroadcastScheduleSum) IsLocalTimeSchedule() bool {
+	return s.Type == LocalTimeScheduleBroadcastScheduleSum
 }
 
 // SetMomentSchedule sets BroadcastScheduleSum to MomentSchedule.
@@ -10105,6 +10179,27 @@ func (s BroadcastScheduleSum) GetMomentSchedule() (v MomentSchedule, ok bool) {
 func NewMomentScheduleBroadcastScheduleSum(v MomentSchedule) BroadcastScheduleSum {
 	var s BroadcastScheduleSum
 	s.SetMomentSchedule(v)
+	return s
+}
+
+// SetLocalTimeSchedule sets BroadcastScheduleSum to LocalTimeSchedule.
+func (s *BroadcastScheduleSum) SetLocalTimeSchedule(v LocalTimeSchedule) {
+	s.Type = LocalTimeScheduleBroadcastScheduleSum
+	s.LocalTimeSchedule = v
+}
+
+// GetLocalTimeSchedule returns LocalTimeSchedule and true boolean if BroadcastScheduleSum is LocalTimeSchedule.
+func (s BroadcastScheduleSum) GetLocalTimeSchedule() (v LocalTimeSchedule, ok bool) {
+	if !s.IsLocalTimeSchedule() {
+		return v, false
+	}
+	return s.LocalTimeSchedule, true
+}
+
+// NewLocalTimeScheduleBroadcastScheduleSum returns new BroadcastScheduleSum from LocalTimeSchedule.
+func NewLocalTimeScheduleBroadcastScheduleSum(v LocalTimeSchedule) BroadcastScheduleSum {
+	var s BroadcastScheduleSum
+	s.SetLocalTimeSchedule(v)
 	return s
 }
 
@@ -27016,6 +27111,183 @@ func (s *LintFinding) SetDetail(val OptString) {
 
 type LocalTime string
 
+// A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is
+// sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC.
+// Ref: #/components/schemas/LocalTimeSchedule
+type LocalTimeSchedule struct {
+	Kind LocalTimeScheduleKind `json:"kind"`
+	// The date the local time is on.
+	Date time.Time `json:"date"`
+	// The local time of day, in whole minutes.
+	Time LocalTime `json:"time"`
+	// When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan
+	// runs then.
+	StartsAt Timestamp `json:"startsAt"`
+	// When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send
+	// held or paced later ends later.
+	EndsAt Timestamp `json:"endsAt"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LocalTimeSchedule) GetKind() LocalTimeScheduleKind {
+	return s.Kind
+}
+
+// GetDate returns the value of Date.
+func (s *LocalTimeSchedule) GetDate() time.Time {
+	return s.Date
+}
+
+// GetTime returns the value of Time.
+func (s *LocalTimeSchedule) GetTime() LocalTime {
+	return s.Time
+}
+
+// GetStartsAt returns the value of StartsAt.
+func (s *LocalTimeSchedule) GetStartsAt() Timestamp {
+	return s.StartsAt
+}
+
+// GetEndsAt returns the value of EndsAt.
+func (s *LocalTimeSchedule) GetEndsAt() Timestamp {
+	return s.EndsAt
+}
+
+// SetKind sets the value of Kind.
+func (s *LocalTimeSchedule) SetKind(val LocalTimeScheduleKind) {
+	s.Kind = val
+}
+
+// SetDate sets the value of Date.
+func (s *LocalTimeSchedule) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetTime sets the value of Time.
+func (s *LocalTimeSchedule) SetTime(val LocalTime) {
+	s.Time = val
+}
+
+// SetStartsAt sets the value of StartsAt.
+func (s *LocalTimeSchedule) SetStartsAt(val Timestamp) {
+	s.StartsAt = val
+}
+
+// SetEndsAt sets the value of EndsAt.
+func (s *LocalTimeSchedule) SetEndsAt(val Timestamp) {
+	s.EndsAt = val
+}
+
+// The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each
+// Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming
+// the earliest date the time of day can still take.
+// Ref: #/components/schemas/LocalTimeScheduleInput
+type LocalTimeScheduleInput struct {
+	Kind LocalTimeScheduleInputKind `json:"kind"`
+	// The date the local time is on.
+	Date time.Time `json:"date"`
+	// The local time of day, in whole minutes.
+	Time LocalTime `json:"time"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LocalTimeScheduleInput) GetKind() LocalTimeScheduleInputKind {
+	return s.Kind
+}
+
+// GetDate returns the value of Date.
+func (s *LocalTimeScheduleInput) GetDate() time.Time {
+	return s.Date
+}
+
+// GetTime returns the value of Time.
+func (s *LocalTimeScheduleInput) GetTime() LocalTime {
+	return s.Time
+}
+
+// SetKind sets the value of Kind.
+func (s *LocalTimeScheduleInput) SetKind(val LocalTimeScheduleInputKind) {
+	s.Kind = val
+}
+
+// SetDate sets the value of Date.
+func (s *LocalTimeScheduleInput) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetTime sets the value of Time.
+func (s *LocalTimeScheduleInput) SetTime(val LocalTime) {
+	s.Time = val
+}
+
+type LocalTimeScheduleInputKind string
+
+const (
+	LocalTimeScheduleInputKindLocalTime LocalTimeScheduleInputKind = "localTime"
+)
+
+// AllValues returns all LocalTimeScheduleInputKind values.
+func (LocalTimeScheduleInputKind) AllValues() []LocalTimeScheduleInputKind {
+	return []LocalTimeScheduleInputKind{
+		LocalTimeScheduleInputKindLocalTime,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LocalTimeScheduleInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LocalTimeScheduleInputKindLocalTime:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LocalTimeScheduleInputKind) UnmarshalText(data []byte) error {
+	switch LocalTimeScheduleInputKind(data) {
+	case LocalTimeScheduleInputKindLocalTime:
+		*s = LocalTimeScheduleInputKindLocalTime
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type LocalTimeScheduleKind string
+
+const (
+	LocalTimeScheduleKindLocalTime LocalTimeScheduleKind = "localTime"
+)
+
+// AllValues returns all LocalTimeScheduleKind values.
+func (LocalTimeScheduleKind) AllValues() []LocalTimeScheduleKind {
+	return []LocalTimeScheduleKind{
+		LocalTimeScheduleKindLocalTime,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LocalTimeScheduleKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LocalTimeScheduleKindLocalTime:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LocalTimeScheduleKind) UnmarshalText(data []byte) error {
+	switch LocalTimeScheduleKind(data) {
+	case LocalTimeScheduleKindLocalTime:
+		*s = LocalTimeScheduleKindLocalTime
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type LocaleTag string
 
 // Request body for looking up a Destination: the address travels in the body, never in a URL.
@@ -40669,6 +40941,7 @@ const (
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -40711,6 +40984,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
+		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -40787,6 +41061,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
+		return []byte(s), nil
+	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
@@ -40903,6 +41179,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+		return nil
+	case ProblemCodeLocalTimePassed:
+		*s = ProblemCodeLocalTimePassed
 		return nil
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom

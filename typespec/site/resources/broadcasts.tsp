@@ -14,6 +14,9 @@ enum SiteBroadcastLimit {
 
   /** The Provider limit of the Integration it sends through: recipients go out at an even interval */
   providerLimit,
+
+  /** The Local-time schedule: recipients are sent at their local time, and the last of them is due then (ADR 0157) */
+  localTime,
 }
 
 /**
@@ -219,6 +222,7 @@ model SiteBroadcastLifecycle {
 model SiteBroadcastFigures {
   ...BroadcastFigures;
   ...SiteBroadcastRevenue;
+  ...BroadcastDue;
 }
 
 /** What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210) */

@@ -16843,9 +16843,21 @@ func (s *BroadcastReport) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		e.FieldStart("firstDueAt")
+		s.FirstDueAt.Encode(e)
+	}
+	{
+		e.FieldStart("lastDueAt")
+		s.LastDueAt.Encode(e)
+	}
+	{
+		e.FieldStart("notYetDueCount")
+		e.Int32(s.NotYetDueCount)
+	}
 }
 
-var jsonFieldsNameOfBroadcastReport = [27]string{
+var jsonFieldsNameOfBroadcastReport = [30]string{
 	0:  "sendState",
 	1:  "holdReason",
 	2:  "recipientsTotal",
@@ -16873,6 +16885,9 @@ var jsonFieldsNameOfBroadcastReport = [27]string{
 	24: "revenue",
 	25: "revenuePerRecipient",
 	26: "mailboxProviders",
+	27: "firstDueAt",
+	28: "lastDueAt",
+	29: "notYetDueCount",
 }
 
 // Decode decodes BroadcastReport from json.
@@ -17208,6 +17223,38 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"mailboxProviders\"")
 			}
+		case "firstDueAt":
+			requiredBitSet[3] |= 1 << 3
+			if err := func() error {
+				if err := s.FirstDueAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"firstDueAt\"")
+			}
+		case "lastDueAt":
+			requiredBitSet[3] |= 1 << 4
+			if err := func() error {
+				if err := s.LastDueAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastDueAt\"")
+			}
+		case "notYetDueCount":
+			requiredBitSet[3] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int32()
+				s.NotYetDueCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"notYetDueCount\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -17221,7 +17268,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00000111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -17852,6 +17899,20 @@ func (s BroadcastScheduleInputSum) encodeFields(e *jx.Encoder) {
 				s.At.Encode(e)
 			}
 		}
+	case LocalTimeScheduleInputBroadcastScheduleInputSum:
+		e.FieldStart("kind")
+		e.Str("localTime")
+		{
+			s := s.LocalTimeScheduleInput
+			{
+				e.FieldStart("date")
+				json.EncodeDate(e, s.Date)
+			}
+			{
+				e.FieldStart("time")
+				s.Time.Encode(e)
+			}
+		}
 	}
 }
 
@@ -17881,6 +17942,9 @@ func (s *BroadcastScheduleInputSum) Decode(d *jx.Decoder) error {
 				case "moment":
 					s.Type = MomentScheduleInputBroadcastScheduleInputSum
 					found = true
+				case "localTime":
+					s.Type = LocalTimeScheduleInputBroadcastScheduleInputSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -17897,6 +17961,10 @@ func (s *BroadcastScheduleInputSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case MomentScheduleInputBroadcastScheduleInputSum:
 		if err := s.MomentScheduleInput.Decode(d); err != nil {
+			return err
+		}
+	case LocalTimeScheduleInputBroadcastScheduleInputSum:
+		if err := s.LocalTimeScheduleInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -17937,6 +18005,28 @@ func (s BroadcastScheduleSum) encodeFields(e *jx.Encoder) {
 				s.At.Encode(e)
 			}
 		}
+	case LocalTimeScheduleBroadcastScheduleSum:
+		e.FieldStart("kind")
+		e.Str("localTime")
+		{
+			s := s.LocalTimeSchedule
+			{
+				e.FieldStart("date")
+				json.EncodeDate(e, s.Date)
+			}
+			{
+				e.FieldStart("time")
+				s.Time.Encode(e)
+			}
+			{
+				e.FieldStart("startsAt")
+				s.StartsAt.Encode(e)
+			}
+			{
+				e.FieldStart("endsAt")
+				s.EndsAt.Encode(e)
+			}
+		}
 	}
 }
 
@@ -17966,6 +18056,9 @@ func (s *BroadcastScheduleSum) Decode(d *jx.Decoder) error {
 				case "moment":
 					s.Type = MomentScheduleBroadcastScheduleSum
 					found = true
+				case "localTime":
+					s.Type = LocalTimeScheduleBroadcastScheduleSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -17982,6 +18075,10 @@ func (s *BroadcastScheduleSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case MomentScheduleBroadcastScheduleSum:
 		if err := s.MomentSchedule.Decode(d); err != nil {
+			return err
+		}
+	case LocalTimeScheduleBroadcastScheduleSum:
+		if err := s.LocalTimeSchedule.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -50078,6 +50175,364 @@ func (s *LocalTime) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode implements json.Marshaler.
+func (s *LocalTimeSchedule) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *LocalTimeSchedule) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("date")
+		json.EncodeDate(e, s.Date)
+	}
+	{
+		e.FieldStart("time")
+		s.Time.Encode(e)
+	}
+	{
+		e.FieldStart("startsAt")
+		s.StartsAt.Encode(e)
+	}
+	{
+		e.FieldStart("endsAt")
+		s.EndsAt.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfLocalTimeSchedule = [5]string{
+	0: "kind",
+	1: "date",
+	2: "time",
+	3: "startsAt",
+	4: "endsAt",
+}
+
+// Decode decodes LocalTimeSchedule from json.
+func (s *LocalTimeSchedule) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LocalTimeSchedule to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "date":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := json.DecodeDate(d)
+				s.Date = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"date\"")
+			}
+		case "time":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Time.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"time\"")
+			}
+		case "startsAt":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.StartsAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"startsAt\"")
+			}
+		case "endsAt":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.EndsAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"endsAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode LocalTimeSchedule")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfLocalTimeSchedule) {
+					name = jsonFieldsNameOfLocalTimeSchedule[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *LocalTimeSchedule) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LocalTimeSchedule) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *LocalTimeScheduleInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *LocalTimeScheduleInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("date")
+		json.EncodeDate(e, s.Date)
+	}
+	{
+		e.FieldStart("time")
+		s.Time.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfLocalTimeScheduleInput = [3]string{
+	0: "kind",
+	1: "date",
+	2: "time",
+}
+
+// Decode decodes LocalTimeScheduleInput from json.
+func (s *LocalTimeScheduleInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LocalTimeScheduleInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "date":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := json.DecodeDate(d)
+				s.Date = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"date\"")
+			}
+		case "time":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Time.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"time\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode LocalTimeScheduleInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfLocalTimeScheduleInput) {
+					name = jsonFieldsNameOfLocalTimeScheduleInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *LocalTimeScheduleInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LocalTimeScheduleInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes LocalTimeScheduleInputKind as json.
+func (s LocalTimeScheduleInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes LocalTimeScheduleInputKind from json.
+func (s *LocalTimeScheduleInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LocalTimeScheduleInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch LocalTimeScheduleInputKind(v) {
+	case LocalTimeScheduleInputKindLocalTime:
+		*s = LocalTimeScheduleInputKindLocalTime
+	default:
+		*s = LocalTimeScheduleInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s LocalTimeScheduleInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LocalTimeScheduleInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes LocalTimeScheduleKind as json.
+func (s LocalTimeScheduleKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes LocalTimeScheduleKind from json.
+func (s *LocalTimeScheduleKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LocalTimeScheduleKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch LocalTimeScheduleKind(v) {
+	case LocalTimeScheduleKindLocalTime:
+		*s = LocalTimeScheduleKindLocalTime
+	default:
+		*s = LocalTimeScheduleKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s LocalTimeScheduleKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LocalTimeScheduleKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes LocaleTag as json.
 func (s LocaleTag) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
@@ -64727,6 +65182,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeUnknownAPIVersion
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+	case ProblemCodeLocalTimePassed:
+		*s = ProblemCodeLocalTimePassed
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom
 	case ProblemCodeConfirmationEmailRequired:

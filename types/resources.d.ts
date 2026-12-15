@@ -1043,6 +1043,7 @@ export default interface Resources {
       "progress": {
         "almostDone": "almost done",
         "label": "Sending progress",
+        "limitedByLocalTime": "Sent at the local time in each recipient's time zone",
         "limitedByProviderLimit": "Paced by the Provider limit of its Integration",
         "limitedBySendCap": "Slowed by the Send cap set by the platform: the rest goes out as the 24-hour window frees up",
         "remainingDays": "about {{count, number}} day remaining" | "about {{count, number}} days remaining",

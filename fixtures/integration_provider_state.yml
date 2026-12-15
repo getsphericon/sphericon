@@ -1400,3 +1400,14 @@
   workspace_id: 1150000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcZoned.
+- id: 920700
+  integration_id: 920700
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920701
+  integration_id: 920701
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

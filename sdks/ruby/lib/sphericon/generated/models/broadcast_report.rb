@@ -95,6 +95,15 @@ module Sphericon
           @backing_store.set("failedCount", value)
         end
 
+        # When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+        def first_due_at
+          @backing_store.get("firstDueAt")
+        end
+
+        def first_due_at=(value)
+          @backing_store.set("firstDueAt", value)
+        end
+
         # Why sending is currently held, when it is
         def hold_reason
           @backing_store.get("holdReason")
@@ -102,6 +111,15 @@ module Sphericon
 
         def hold_reason=(value)
           @backing_store.set("holdReason", value)
+        end
+
+        # When the last recipient is due; null unless a local-time broadcast has been frozen
+        def last_due_at
+          @backing_store.get("lastDueAt")
+        end
+
+        def last_due_at=(value)
+          @backing_store.set("lastDueAt", value)
         end
 
         # Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
@@ -120,6 +138,15 @@ module Sphericon
 
         def mailbox_providers=(value)
           @backing_store.set("mailboxProviders", value)
+        end
+
+        # The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+        def not_yet_due_count
+          @backing_store.get("notYetDueCount")
+        end
+
+        def not_yet_due_count=(value)
+          @backing_store.set("notYetDueCount", value)
         end
 
         # Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens
@@ -294,9 +321,12 @@ module Sphericon
             "complainedCount" => ->(n) { @backing_store.set("complainedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportComplainedCount.create_from_discriminator_value(pn) })) },
             "deliveredCount" => ->(n) { @backing_store.set("deliveredCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportDeliveredCount.create_from_discriminator_value(pn) })) },
             "failedCount" => ->(n) { @backing_store.set("failedCount", n.get_number_value) },
+            "firstDueAt" => ->(n) { @backing_store.set("firstDueAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "holdReason" => ->(n) { @backing_store.set("holdReason", n.get_enum_value(Sphericon::Generated::Models::HoldReason)) },
+            "lastDueAt" => ->(n) { @backing_store.set("lastDueAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "machineOpenedCount" => ->(n) { @backing_store.set("machineOpenedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "mailboxProviders" => ->(n) { @backing_store.set("mailboxProviders", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::MailboxProviderFigures.create_from_discriminator_value(pn) })) },
+            "notYetDueCount" => ->(n) { @backing_store.set("notYetDueCount", n.get_number_value) },
             "openRate" => ->(n) { @backing_store.set("openRate", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenRate.create_from_discriminator_value(pn) })) },
             "openedCount" => ->(n) { @backing_store.set("openedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "pendingCount" => ->(n) { @backing_store.set("pendingCount", n.get_number_value) },
@@ -330,9 +360,12 @@ module Sphericon
           writer.write_object_value("complainedCount", @backing_store.get("complainedCount"))
           writer.write_object_value("deliveredCount", @backing_store.get("deliveredCount"))
           writer.write_number_value("failedCount", @backing_store.get("failedCount"))
+          writer.write_object_value("firstDueAt", @backing_store.get("firstDueAt"))
           writer.write_enum_value("holdReason", @backing_store.get("holdReason"))
+          writer.write_object_value("lastDueAt", @backing_store.get("lastDueAt"))
           writer.write_object_value("machineOpenedCount", @backing_store.get("machineOpenedCount"))
           writer.write_collection_of_object_values("mailboxProviders", @backing_store.get("mailboxProviders"))
+          writer.write_number_value("notYetDueCount", @backing_store.get("notYetDueCount"))
           writer.write_object_value("openRate", @backing_store.get("openRate"))
           writer.write_object_value("openedCount", @backing_store.get("openedCount"))
           writer.write_number_value("pendingCount", @backing_store.get("pendingCount"))

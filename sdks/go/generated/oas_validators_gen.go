@@ -5461,6 +5461,11 @@ func (s BroadcastScheduleInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case LocalTimeScheduleInputBroadcastScheduleInputSum:
+		if err := s.LocalTimeScheduleInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -5470,6 +5475,11 @@ func (s BroadcastScheduleSum) Validate() error {
 	switch s.Type {
 	case MomentScheduleBroadcastScheduleSum:
 		if err := s.MomentSchedule.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case LocalTimeScheduleBroadcastScheduleSum:
+		if err := s.LocalTimeSchedule.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -17336,6 +17346,92 @@ func (s LocalTime) Validate() error {
 	return nil
 }
 
+func (s *LocalTimeSchedule) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Time.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "time",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *LocalTimeScheduleInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Time.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "time",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s LocalTimeScheduleInputKind) Validate() error {
+	switch s {
+	case "localTime":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s LocalTimeScheduleKind) Validate() error {
+	switch s {
+	case "localTime":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s LocaleTag) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
@@ -20513,6 +20609,8 @@ func (s ProblemCode) Validate() error {
 	case "unknown_api_version":
 		return nil
 	case "postal_address_required":
+		return nil
+	case "local_time_passed":
 		return nil
 	case "unverified_from":
 		return nil

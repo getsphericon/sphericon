@@ -34,6 +34,7 @@ type View struct {
 	Broadcast        *ent.Broadcast
 	Stats            Stats
 	Progress         *Progress
+	Due              Due
 	Warnings         []emailrender.Finding
 	Recipients       *int
 	Unsent           *int
@@ -49,11 +50,14 @@ type DetailFigures struct {
 
 	// MailboxProviders is the split of the messages by Mailbox provider (ADR 0185).
 	MailboxProviders []mailboxproviders.Figures
+
+	// Due is how a Local-time schedule spread the sending (ADR 0157).
+	Due
 }
 
 // DetailFigures are the View's figures as a Channel's own read answers them.
 func (v View) DetailFigures() DetailFigures {
-	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders}
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders, Due: v.Due}
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -297,7 +301,7 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress}, nil
+	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due}, nil
 }
 
 // linted adds to a Broadcast's view the lint warnings of its content as it goes out (Outbound

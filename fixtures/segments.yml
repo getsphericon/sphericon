@@ -884,3 +884,10 @@
   workspace_id: 1150000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcZoned: all its Contacts.
+- id: 920700 # fixture: SegmentBcZonedAll
+  revision: 1
+  name: All
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

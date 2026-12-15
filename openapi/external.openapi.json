@@ -3648,7 +3648,7 @@
     "/broadcasts/{id}/schedule": {
       "post": {
         "operationId": "Broadcasts_schedule",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -18430,6 +18430,40 @@
         "enum": ["email", "telegram", "sms"],
         "description": "The Channel a Broadcast sends on, fixed when it is created (ADR 0080)"
       },
+      "BroadcastDue": {
+        "type": "object",
+        "required": ["firstDueAt", "lastDueAt", "notYetDueCount"],
+        "properties": {
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          }
+        },
+        "description": "How a Local-time schedule spread a broadcast's sending (ADR 0157): when its first and its last\nrecipient were due, and how many are not yet. Every field is empty for a broadcast not scheduled\nby a local time, and `firstDueAt` and `lastDueAt` until its recipients are frozen at the start."
+      },
       "BroadcastFigures": {
         "type": "object",
         "required": [
@@ -18761,7 +18795,10 @@
           "clickRate",
           "revenue",
           "revenuePerRecipient",
-          "mailboxProviders"
+          "mailboxProviders",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount"
         ],
         "properties": {
           "sendState": {
@@ -18974,6 +19011,33 @@
               }
             ],
             "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email."
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
           }
         },
         "description": "Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does\nnot report is null, never zero: Telegram reports no delivered, opened, bounced or complained\ncount and so no open rate; SMS reports delivered and undelivered, and no opened, bounced or\ncomplained count or open rate; only SMS reports undelivered.",
@@ -19065,6 +19129,9 @@
             "bouncedCount": 7,
             "complainedCount": 1,
             "capturedCount": 0,
+            "firstDueAt": null,
+            "lastDueAt": null,
+            "notYetDueCount": 0,
             "openRate": {
               "value": 0.468,
               "confidence": "low"
@@ -19197,27 +19264,35 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/MomentSchedule"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeSchedule"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "moment": "#/components/schemas/MomentSchedule"
+            "moment": "#/components/schemas/MomentSchedule",
+            "localTime": "#/components/schemas/LocalTimeSchedule"
           }
         },
-        "description": "A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow."
+        "description": "A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient's time zone (ADR 0157)"
       },
       "BroadcastScheduleInput": {
         "type": "object",
         "oneOf": [
           {
             "$ref": "#/components/schemas/MomentScheduleInput"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeScheduleInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "moment": "#/components/schemas/MomentScheduleInput"
+            "moment": "#/components/schemas/MomentScheduleInput",
+            "localTime": "#/components/schemas/LocalTimeScheduleInput"
           }
         },
         "description": "What a request schedules a Broadcast by, by `kind` (ADR 0157)"
@@ -28657,6 +28732,55 @@
         "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
         "description": "A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the\nplace that holds it names (`09:00`, `18:30`)"
       },
+      "LocalTimeSchedule": {
+        "type": "object",
+        "required": ["kind", "date", "time", "startsAt", "endsAt"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["localTime"]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the local time is on"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The local time of day, in whole minutes"
+          },
+          "startsAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then"
+          },
+          "endsAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send held or paced later ends later"
+          }
+        },
+        "description": "A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC"
+      },
+      "LocalTimeScheduleInput": {
+        "type": "object",
+        "required": ["kind", "date", "time"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["localTime"]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the local time is on"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The local time of day, in whole minutes"
+          }
+        },
+        "description": "The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take",
+        "additionalProperties": false
+      },
       "LocaleTag": {
         "type": "string",
         "maxLength": 35,
@@ -30401,6 +30525,7 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
+          "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
           "image_storage_not_configured"
@@ -30515,6 +30640,10 @@
           {
             "code": "unknown_api_version",
             "status": 400
+          },
+          {
+            "code": "local_time_passed",
+            "status": 409
           }
         ]
       },

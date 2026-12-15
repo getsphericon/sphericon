@@ -143,6 +143,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Postal_address_required,
         #pragma warning restore CS1591
+        [EnumMember(Value = "local_time_passed")]
+        #pragma warning disable CS1591
+        Local_time_passed,
+        #pragma warning restore CS1591
         [EnumMember(Value = "unverified_from")]
         #pragma warning disable CS1591
         Unverified_from,

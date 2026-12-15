@@ -42,12 +42,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/localspan"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 var (
@@ -135,7 +137,7 @@ func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module
 // that cannot send with outboundmessages.ErrRouteHeld, a From on no verified Sending domain with
 // ErrFromNotVerified, and content its Channel cannot send with ErrTextBlank or ErrTextTooLong.
 func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
-	return m.claim(ctx, s, id, revision, triggerSend, func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() }, nil, m.armable)
+	return m.claim(ctx, s, id, revision, triggerSend, clearSchedule, nil, m.armable)
 }
 
 // Schedule moves a draft or scheduled Broadcast to scheduled at the input's ScheduledAt and queues a
@@ -160,8 +162,12 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 		recipients = n
 		return err
 	}
-	when := in.Schedule.runAt()
-	b, err := m.claim(ctx, s, id, in.Revision, triggerSchedule, func(u *ent.BroadcastScopedUpdate) { in.Schedule.write(u) }, &when, counted)
+	armed, err := in.Schedule.arm(m.out.Now())
+	if err != nil {
+		return Scheduled{}, err
+	}
+	when := armed.runAt
+	b, err := m.claim(ctx, s, id, in.Revision, triggerSchedule, armed.write, &when, counted)
 	if err != nil {
 		return Scheduled{}, err
 	}
@@ -176,20 +182,89 @@ type ScheduleInput struct {
 }
 
 // Schedule is what a Broadcast is armed by (ADR 0157): a sum type sealed in this package, so a
-// caller can only build the forms it offers. For now the one form is the Moment.
+// caller can only build the forms it offers: the Moment and the LocalTime.
 type Schedule interface {
-	// runAt is the moment the plan job runs: the one `scheduled_at` stores.
-	runAt() time.Time
-	// write puts the schedule's columns on the Broadcast's update.
-	write(u *ent.BroadcastScopedUpdate)
+	// arm checks the schedule against now, the Instance's clock, and gives what it writes.
+	arm(now time.Time) (armed, error)
+}
+
+// armed is a Schedule that holds at the moment it was checked: when the plan job runs (what
+// `scheduled_at` stores) and the columns the schedule writes with the status.
+type armed struct {
+	runAt time.Time
+	write update
+}
+
+// clearSchedule drops every column of a schedule: Send now and Unschedule write it.
+func clearSchedule(u *ent.BroadcastScopedUpdate) {
+	u.ClearScheduledAt()
+	clearLocalTime(u)
+}
+
+// clearLocalTime drops the columns only a Local-time schedule has, which a moment replaces it with.
+func clearLocalTime(u *ent.BroadcastScopedUpdate) {
+	u.ClearLocalDate()
+	u.ClearLocalTime()
 }
 
 // Moment is the Schedule of one instant.
 type Moment struct{ At time.Time }
 
-func (m Moment) runAt() time.Time { return m.At }
+func (m Moment) arm(time.Time) (armed, error) {
+	return armed{runAt: m.At, write: func(u *ent.BroadcastScopedUpdate) {
+		clearLocalTime(u)
+		u.SetScheduledAt(m.At)
+	}}, nil
+}
 
-func (m Moment) write(u *ent.BroadcastScopedUpdate) { u.SetScheduledAt(m.At) }
+// LocalTime is the Schedule of a local time of day on a date, reached in each Recipient's time zone
+// (ADR 0157). The send starts when the time comes in UTC+14 and ends when it comes in UTC-12
+// (localspan): a Broadcast scheduled so stores the span's start as `scheduled_at`, which is when its
+// plan runs, and the date and the time beside it.
+type LocalTime struct {
+	Date localcalendar.Date
+	// Time is the local time of day, `HH:MM`.
+	Time string
+}
+
+// Span is when the local time comes in the first zone to reach it and in the last (localspan.Of): the
+// `startsAt` and `endsAt` the Broadcast's resource shows.
+func (l LocalTime) Span() (localspan.Span, error) {
+	return localspan.Of(l.Date, l.Time)
+}
+
+func (l LocalTime) arm(now time.Time) (armed, error) {
+	// The time is of the contract's shape unless a caller built it by hand: refused on its field.
+	if _, err := validation.ParseMoment(validation.Nested(fieldname.Schedule, fieldname.Time), l.Date.String()+"T"+l.Time, time.UTC); err != nil {
+		return armed{}, err
+	}
+	span, err := l.Span()
+	if err != nil {
+		return armed{}, err
+	}
+	if !now.Before(span.Start) {
+		return armed{}, ErrLocalTimePassed.With("the earliest date " + l.Time + " can still take is " + l.earliestDate(now).String())
+	}
+	return armed{runAt: span.Start, write: func(u *ent.BroadcastScopedUpdate) {
+		u.SetScheduledAt(span.Start)
+		u.SetLocalDate(l.Date.Midnight())
+		u.SetLocalTime(l.Time)
+	}}, nil
+}
+
+// earliestDate is the first date the time of day can still be scheduled on at now: the first whose
+// span has not started. The span starts at most 14 hours into the date before the date, so a date
+// within three days of now's UTC date is found.
+func (l LocalTime) earliestDate(now time.Time) localcalendar.Date {
+	date := localcalendar.DateOf(now.UTC()).AddDays(-1)
+	for {
+		span, err := localspan.Of(date, l.Time)
+		if err != nil || now.Before(span.Start) {
+			return date
+		}
+		date = date.AddDays(1)
+	}
+}
 
 // Scheduled is a Broadcast Schedule has armed and the Recipients it would take at that moment: the
 // count at Schedule, not a promise, since its Recipients are resolved when it sends (ADR 0065).
@@ -251,7 +326,7 @@ func checkWritten(b *ent.Broadcast) error {
 // delayed job stays queued; when it fires it finds a draft and does nothing. Anything but a
 // scheduled Broadcast is ErrNotScheduled.
 func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerUnschedule}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() })
+	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerUnschedule}, m.out.Now(), clearSchedule)
 	if err != nil {
 		return nil, err
 	}
@@ -370,6 +445,10 @@ var (
 	ErrRevisionChanged = validation.Conflict("broadcasts: broadcast changed since it was read", i18n.ErrorsBroadcastRevisionChanged).Coded(validation.CodeRevisionChanged)
 	// ErrSegmentNotFound: the Segment does not exist in this Workspace.
 	ErrSegmentNotFound = validation.Refuse("broadcasts: segment not found", i18n.ErrorsBroadcastSegmentNotFound)
+	// ErrLocalTimePassed: a Local-time schedule's time has already come in UTC+14, the first time zone
+	// to reach it (ADR 0157), so some zone would be sent late or skipped. Its detail names the earliest
+	// date the time of day can still take.
+	ErrLocalTimePassed = validation.Conflict("broadcasts: the local time has already come in the first time zone", i18n.ErrorsBroadcastLocalTimePassed).Coded(validation.CodeLocalTimePassed)
 	// ErrAudienceUncountable: Schedule cannot count the Recipients of the Broadcast (ADR 0149), since
 	// the Condition it copied no longer compiles (ErrNoAudience). Its plan would fail it, so it is
 	// not scheduled; the refusal names the reason.
@@ -850,6 +929,9 @@ type Report struct {
 	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
 	// domain (ADR 0185); nil off email (mailboxProviders).
 	MailboxProviders []mailboxproviders.Figures
+
+	// Due is how a Local-time schedule spread the sending (ADR 0157).
+	Due
 }
 
 // Report reads the Broadcast's delivery figures (see Stats).
@@ -874,9 +956,13 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 	if err != nil {
 		return Report{}, err
 	}
+	due, err := m.dueOf(ctx, s, b, m.out.Now())
+	if err != nil {
+		return Report{}, err
+	}
 	return Report{
 		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: figures[id].Figures(), Earned: earned,
-		MailboxProviders: providers,
+		MailboxProviders: providers, Due: due,
 	}, nil
 }
 

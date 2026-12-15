@@ -9,38 +9,51 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// What a request schedules a Broadcast by, by `kind` (ADR 0157)
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.LocalTimeScheduleInput"/>, <see cref="global::Sphericon.Generated.Models.MomentScheduleInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class BroadcastScheduleInput : IAdditionalDataHolder, IBackedModel, IParsable
+    public partial class BroadcastScheduleInput : IBackedModel, IComposedTypeWrapper, IParsable
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData
-        {
-            get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
-            set { BackingStore.Set("AdditionalData", value); }
-        }
-        /// <summary>The instant the broadcast should be sent at</summary>
-        public DateTimeOffset? At
-        {
-            get { return BackingStore?.Get<DateTimeOffset?>("at"); }
-            set { BackingStore?.Set("at", value); }
-        }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The kind property</summary>
-        public global::Sphericon.Generated.Models.BroadcastScheduleInput_kind? Kind
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.LocalTimeScheduleInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.LocalTimeScheduleInput? LocalTimeScheduleInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastScheduleInput_kind?>("kind"); }
-            set { BackingStore?.Set("kind", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LocalTimeScheduleInput?>("LocalTimeScheduleInput"); }
+            set { BackingStore?.Set("LocalTimeScheduleInput", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.LocalTimeScheduleInput LocalTimeScheduleInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LocalTimeScheduleInput>("LocalTimeScheduleInput"); }
+            set { BackingStore?.Set("LocalTimeScheduleInput", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.MomentScheduleInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.MomentScheduleInput? MomentScheduleInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MomentScheduleInput?>("MomentScheduleInput"); }
+            set { BackingStore?.Set("MomentScheduleInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.MomentScheduleInput MomentScheduleInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MomentScheduleInput>("MomentScheduleInput"); }
+            set { BackingStore?.Set("MomentScheduleInput", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastScheduleInput"/> and sets the default values.
         /// </summary>
         public BroadcastScheduleInput()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -50,7 +63,17 @@ namespace Sphericon.Generated.Models
         public static global::Sphericon.Generated.Models.BroadcastScheduleInput CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.BroadcastScheduleInput();
+            var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
+            var result = new global::Sphericon.Generated.Models.BroadcastScheduleInput();
+            if("localTime".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.LocalTimeScheduleInput = new global::Sphericon.Generated.Models.LocalTimeScheduleInput();
+            }
+            else if("moment".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.MomentScheduleInput = new global::Sphericon.Generated.Models.MomentScheduleInput();
+            }
+            return result;
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -58,11 +81,15 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>
+            if(LocalTimeScheduleInput != null)
             {
-                { "at", n => { At = n.GetDateTimeOffsetValue(); } },
-                { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastScheduleInput_kind>(); } },
-            };
+                return LocalTimeScheduleInput.GetFieldDeserializers();
+            }
+            else if(MomentScheduleInput != null)
+            {
+                return MomentScheduleInput.GetFieldDeserializers();
+            }
+            return new Dictionary<string, Action<IParseNode>>();
         }
         /// <summary>
         /// Serializes information the current object
@@ -71,9 +98,14 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteDateTimeOffsetValue("at", At);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastScheduleInput_kind>("kind", Kind);
-            writer.WriteAdditionalData(AdditionalData);
+            if(LocalTimeScheduleInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.LocalTimeScheduleInput>(null, LocalTimeScheduleInput);
+            }
+            else if(MomentScheduleInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.MomentScheduleInput>(null, MomentScheduleInput);
+            }
         }
     }
 }

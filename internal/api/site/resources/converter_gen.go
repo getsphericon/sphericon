@@ -1099,19 +1099,15 @@ func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) si
 	siteapiBroadcastFigures.FailureRate = source.FailureRate
 	return siteapiBroadcastFigures
 }
-func (c *ConverterImpl) BroadcastLimitToResource(source deferralcause.Cause) site.SiteBroadcastLimit {
+func (c *ConverterImpl) BroadcastLimitToResource(source broadcasts.Limit) site.SiteBroadcastLimit {
 	var siteapiSiteBroadcastLimit site.SiteBroadcastLimit
 	switch source {
-	case deferralcause.FrequencyCap:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	case deferralcause.ProviderLimit:
+	case broadcasts.LimitLocalTime:
+		siteapiSiteBroadcastLimit = site.SiteBroadcastLimitLocalTime
+	case broadcasts.LimitProviderLimit:
 		siteapiSiteBroadcastLimit = site.SiteBroadcastLimitProviderLimit
-	case deferralcause.SendCap:
+	case broadcasts.LimitSendCap:
 		siteapiSiteBroadcastLimit = site.SiteBroadcastLimitSendCap
-	case deferralcause.SendingWindow:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	case deferralcause.SlowDown:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1206,26 +1202,22 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteBroadcastSummary.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.ScheduledAt
+		pTimeTime = source.Broadcast.SentAt
 	}
-	siteapiSiteBroadcastSummary.Schedule = nilSchedule(pTimeTime)
+	siteapiSiteBroadcastSummary.SentAt = nilTimestamp(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.SentAt
+		pTimeTime2 = source.Broadcast.FailedAt
 	}
-	siteapiSiteBroadcastSummary.SentAt = nilTimestamp(pTimeTime2)
+	siteapiSiteBroadcastSummary.FailedAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.FailedAt
+		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
-	siteapiSiteBroadcastSummary.FailedAt = nilTimestamp(pTimeTime3)
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = source.Broadcast.ArchivedAt
-	}
-	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime4)
+	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
 	var pInt643 *int64
 	if source.Broadcast != nil {
 		pInt643 = &source.Broadcast.Revision
@@ -1233,16 +1225,16 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 	if pInt643 != nil {
 		siteapiSiteBroadcastSummary.Revision = revision(*pInt643)
 	}
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteBroadcastSummary.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.CreatedAt
+		pTimeTime5 = &source.Broadcast.UpdatedAt
 	}
-	siteapiSiteBroadcastSummary.CreatedAt = timestampOf(pTimeTime5)
-	var pTimeTime6 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime6 = &source.Broadcast.UpdatedAt
-	}
-	siteapiSiteBroadcastSummary.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteBroadcastSummary.UpdatedAt = timestampOf(pTimeTime5)
 	siteapiSiteBroadcastSummary.Recipients = optInt32(source.Recipients)
 	siteapiSiteBroadcastSummary.Unsent = optInt32(source.Unsent)
 	siteapiSiteBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
@@ -2463,6 +2455,9 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	siteapiSiteEmailBroadcastFigures.FailureRate = source.Figures.FailureRate
 	siteapiSiteEmailBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	siteapiSiteEmailBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	siteapiSiteEmailBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
+	siteapiSiteEmailBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
+	siteapiSiteEmailBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
 	siteapiSiteEmailBroadcastFigures.OpenedCount = c.pIntToSiteapiOpenCount(source.Figures.Opened)
 	siteapiSiteEmailBroadcastFigures.MachineOpenedCount = c.pIntToSiteapiOpenCount(source.MachineOpens.MachineOpenedCount)
 	if source.Figures.Delivered != nil {
@@ -2511,26 +2506,22 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteEmailBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteEmailBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.ScheduledAt
+		pTimeTime = source.Broadcast.SentAt
 	}
-	siteapiSiteEmailBroadcastResource.Schedule = nilSchedule(pTimeTime)
+	siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.SentAt
+		pTimeTime2 = source.Broadcast.FailedAt
 	}
-	siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
+	siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.FailedAt
+		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
-	siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = source.Broadcast.ArchivedAt
-	}
-	siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
+	siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
 	var pInt642 *int64
 	if source.Broadcast != nil {
 		pInt642 = &source.Broadcast.Revision
@@ -2538,16 +2529,16 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	if pInt642 != nil {
 		siteapiSiteEmailBroadcastResource.Revision = revision(*pInt642)
 	}
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteEmailBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.CreatedAt
+		pTimeTime5 = &source.Broadcast.UpdatedAt
 	}
-	siteapiSiteEmailBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
-	var pTimeTime6 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime6 = &source.Broadcast.UpdatedAt
-	}
-	siteapiSiteEmailBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteEmailBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
 	siteapiSiteEmailBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
 	siteapiSiteEmailBroadcastResource.Stats = emailBroadcastStats(c, source)
 	var pString *string
@@ -5157,6 +5148,9 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	siteapiSiteSmsBroadcastFigures.FailureRate = source.Figures.FailureRate
 	siteapiSiteSmsBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	siteapiSiteSmsBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	siteapiSiteSmsBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
+	siteapiSiteSmsBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
+	siteapiSiteSmsBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
 	if source.Figures.SingleZone != nil {
 		siteapiSiteSmsBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
 	}
@@ -5192,26 +5186,22 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteSmsBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteSmsBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.ScheduledAt
+		pTimeTime = source.Broadcast.SentAt
 	}
-	siteapiSiteSmsBroadcastResource.Schedule = nilSchedule(pTimeTime)
+	siteapiSiteSmsBroadcastResource.SentAt = nilTimestamp(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.SentAt
+		pTimeTime2 = source.Broadcast.FailedAt
 	}
-	siteapiSiteSmsBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
+	siteapiSiteSmsBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.FailedAt
+		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
-	siteapiSiteSmsBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = source.Broadcast.ArchivedAt
-	}
-	siteapiSiteSmsBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
+	siteapiSiteSmsBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
 	var pInt642 *int64
 	if source.Broadcast != nil {
 		pInt642 = &source.Broadcast.Revision
@@ -5219,16 +5209,16 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	if pInt642 != nil {
 		siteapiSiteSmsBroadcastResource.Revision = revision(*pInt642)
 	}
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteSmsBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.CreatedAt
+		pTimeTime5 = &source.Broadcast.UpdatedAt
 	}
-	siteapiSiteSmsBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
-	var pTimeTime6 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime6 = &source.Broadcast.UpdatedAt
-	}
-	siteapiSiteSmsBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteSmsBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
 	siteapiSiteSmsBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
 	siteapiSiteSmsBroadcastResource.Stats = smsBroadcastStats(c, source)
 	var pString *string
@@ -5592,6 +5582,9 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 	siteapiSiteTelegramBroadcastFigures.FailureRate = source.Figures.FailureRate
 	siteapiSiteTelegramBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	siteapiSiteTelegramBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	siteapiSiteTelegramBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
+	siteapiSiteTelegramBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
+	siteapiSiteTelegramBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
 	return siteapiSiteTelegramBroadcastFigures
 }
 func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site.SiteTelegramBroadcastResource {
@@ -5615,26 +5608,22 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteTelegramBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteTelegramBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.ScheduledAt
+		pTimeTime = source.Broadcast.SentAt
 	}
-	siteapiSiteTelegramBroadcastResource.Schedule = nilSchedule(pTimeTime)
+	siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.SentAt
+		pTimeTime2 = source.Broadcast.FailedAt
 	}
-	siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
+	siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.FailedAt
+		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
-	siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = source.Broadcast.ArchivedAt
-	}
-	siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
+	siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
 	var pInt642 *int64
 	if source.Broadcast != nil {
 		pInt642 = &source.Broadcast.Revision
@@ -5642,16 +5631,16 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	if pInt642 != nil {
 		siteapiSiteTelegramBroadcastResource.Revision = revision(*pInt642)
 	}
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteTelegramBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.CreatedAt
+		pTimeTime5 = &source.Broadcast.UpdatedAt
 	}
-	siteapiSiteTelegramBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
-	var pTimeTime6 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime6 = &source.Broadcast.UpdatedAt
-	}
-	siteapiSiteTelegramBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteTelegramBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
 	siteapiSiteTelegramBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
 	siteapiSiteTelegramBroadcastResource.Stats = telegramBroadcastStats(c, source)
 	var pString *string

@@ -156,7 +156,7 @@ func TestSiteTelegramBroadcastScheduleIsRefusedWithoutADefaultBot(t *testing.T) 
 	c := env.SiteActor(t, fixtures.NobotOwnerEmail)
 
 	_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
-		Revision:    siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)),
+		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)),
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.NobotID), ID: idStr(fixtures.BroadcastNobotTelegramDraftID)})
 

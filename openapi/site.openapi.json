@@ -23093,6 +23093,40 @@
         "enum": ["email", "telegram", "sms"],
         "description": "The Channel a Broadcast sends on, fixed when it is created (ADR 0080)"
       },
+      "BroadcastDue": {
+        "type": "object",
+        "required": ["firstDueAt", "lastDueAt", "notYetDueCount"],
+        "properties": {
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          }
+        },
+        "description": "How a Local-time schedule spread a broadcast's sending (ADR 0157): when its first and its last\nrecipient were due, and how many are not yet. Every field is empty for a broadcast not scheduled\nby a local time, and `firstDueAt` and `lastDueAt` until its recipients are frozen at the start."
+      },
       "BroadcastFigures": {
         "type": "object",
         "required": [
@@ -23261,27 +23295,35 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/MomentSchedule"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeSchedule"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "moment": "#/components/schemas/MomentSchedule"
+            "moment": "#/components/schemas/MomentSchedule",
+            "localTime": "#/components/schemas/LocalTimeSchedule"
           }
         },
-        "description": "A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow."
+        "description": "A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient's time zone (ADR 0157)"
       },
       "BroadcastScheduleInput": {
         "type": "object",
         "oneOf": [
           {
             "$ref": "#/components/schemas/MomentScheduleInput"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeScheduleInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "moment": "#/components/schemas/MomentScheduleInput"
+            "moment": "#/components/schemas/MomentScheduleInput",
+            "localTime": "#/components/schemas/LocalTimeScheduleInput"
           }
         },
         "description": "What a request schedules a Broadcast by, by `kind` (ADR 0157)"
@@ -29548,6 +29590,54 @@
         "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
         "description": "A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the\nplace that holds it names (`09:00`, `18:30`)"
       },
+      "LocalTimeSchedule": {
+        "type": "object",
+        "required": ["kind", "date", "time", "startsAt", "endsAt"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["localTime"]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the local time is on"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The local time of day, in whole minutes"
+          },
+          "startsAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then"
+          },
+          "endsAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send held or paced later ends later"
+          }
+        },
+        "description": "A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC"
+      },
+      "LocalTimeScheduleInput": {
+        "type": "object",
+        "required": ["kind", "date", "time"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["localTime"]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the local time is on"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The local time of day, in whole minutes"
+          }
+        },
+        "description": "The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take"
+      },
       "LocaleTag": {
         "type": "string",
         "maxLength": 35,
@@ -31006,6 +31096,7 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
+          "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
           "image_storage_not_configured"
@@ -31120,6 +31211,10 @@
           {
             "code": "unknown_api_version",
             "status": 400
+          },
+          {
+            "code": "local_time_passed",
+            "status": 409
           }
         ]
       },
@@ -35355,7 +35450,10 @@
           "unsubscribeRate",
           "failureRate",
           "revenue",
-          "revenuePerRecipient"
+          "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount"
         ],
         "properties": {
           "recipientsTotal": {
@@ -35444,6 +35542,33 @@
           "revenuePerRecipient": {
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
           }
         },
         "description": "The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210)"
@@ -35538,7 +35663,7 @@
       },
       "SiteBroadcastLimit": {
         "type": "string",
-        "enum": ["sendCap", "providerLimit"],
+        "enum": ["sendCap", "providerLimit", "localTime"],
         "description": "What slows a sending broadcast"
       },
       "SiteBroadcastLinkClicksList": {
@@ -38266,6 +38391,9 @@
           "failureRate",
           "revenue",
           "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount",
           "openedCount",
           "machineOpenedCount",
           "deliveredCount",
@@ -38364,6 +38492,33 @@
           "revenuePerRecipient": {
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
           },
           "openedCount": {
             "$ref": "#/components/schemas/OpenCount",
@@ -43092,6 +43247,9 @@
           "failureRate",
           "revenue",
           "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount",
           "singleZoneCount",
           "deliveredCount",
           "undeliveredCount",
@@ -43184,6 +43342,33 @@
           "revenuePerRecipient": {
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
           },
           "singleZoneCount": {
             "type": "integer",
@@ -43624,7 +43809,10 @@
           "unsubscribeRate",
           "failureRate",
           "revenue",
-          "revenuePerRecipient"
+          "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount"
         ],
         "properties": {
           "recipientsTotal": {
@@ -43713,6 +43901,33 @@
           "revenuePerRecipient": {
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
           }
         },
         "description": "The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.\nTelegram gives only the acceptance of a message, and cannot tell an open or a delivery."

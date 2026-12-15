@@ -187,6 +187,12 @@ enum ProblemCode {
    * step are refused until a person sets one in the Workspace settings */
   postalAddressRequired: "postal_address_required",
 
+  /** The local time of a Local-time schedule has already come in UTC+14, the first time zone to
+   * reach it (ADR 0157): Schedule is refused, so no zone is sent late or skipped, and the broadcast
+   * stays as it was. The detail names the earliest date the time of day can still take */
+  @status(409)
+  localTimePassed: "local_time_passed",
+
   /** A send step of the Automation sends from a From on no verified Sending domain (ADR 0233): the
    * From is its Integration's, since a step has none of its own, and Publish is refused until a
    * person verifies the domain in Domains. The detail names the Integration and its From. A step

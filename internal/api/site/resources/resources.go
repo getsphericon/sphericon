@@ -514,7 +514,7 @@ type Converter interface {
 	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
 	// (ADR 0149) and the unsent counted by Cancel (ADR 0150).
 	// goverter:autoMap Broadcast
-	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
+	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
 	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
 	// The email content of an email Broadcast, which its resource carries: its document of Email
@@ -543,7 +543,7 @@ type Converter interface {
 	// draft (ADR 0040).
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Content
-	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
+	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | emailBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
 	EmailBroadcastToResource(source broadcasts.View) siteapi.SiteEmailBroadcastResource
@@ -557,7 +557,7 @@ type Converter interface {
 	// the View's figures and its progress while it is sending (ADR 0023).
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Content
-	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
+	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | smsBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
 	SmsBroadcastToResource(source broadcasts.View) siteapi.SiteSmsBroadcastResource
@@ -578,13 +578,14 @@ type Converter interface {
 	// goverter:map Figures.Untracked UntrackedCount
 	// goverter:map Figures.SingleZone SingleZoneCount
 	// goverter:map Figures.DeliveredRate DeliveryRate
+	// goverter:autoMap Due
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSmsBroadcastFigures
 	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), as SMS's.
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Content
-	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
+	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | telegramBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
 	TelegramBroadcastToResource(source broadcasts.View) siteapi.SiteTelegramBroadcastResource
@@ -600,6 +601,7 @@ type Converter interface {
 	// goverter:map Figures.Unconfirmed UnconfirmedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:autoMap Due
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteTelegramBroadcastFigures
@@ -623,6 +625,7 @@ type Converter interface {
 	// goverter:map Figures.Captured CapturedCount
 	// goverter:map Figures.Untracked UntrackedCount
 	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
+	// goverter:autoMap Due
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	EmailBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteEmailBroadcastFigures
@@ -633,12 +636,10 @@ type Converter interface {
 	BroadcastProgressToResource(source broadcasts.Progress) siteapi.SiteBroadcastProgress
 	// A Broadcast's progress names only the Send cap or the Provider limit, never the provider's
 	// own throttling nor a per-recipient cause, which only a Deferral reports.
-	// goverter:enum:map SendCap SiteBroadcastLimitSendCap
-	// goverter:enum:map ProviderLimit SiteBroadcastLimitProviderLimit
-	// goverter:enum:map SlowDown @panic
-	// goverter:enum:map SendingWindow @panic
-	// goverter:enum:map FrequencyCap @panic
-	BroadcastLimitToResource(source deferralcause.Cause) siteapi.SiteBroadcastLimit
+	// goverter:enum:map LimitSendCap SiteBroadcastLimitSendCap
+	// goverter:enum:map LimitProviderLimit SiteBroadcastLimitProviderLimit
+	// goverter:enum:map LimitLocalTime SiteBroadcastLimitLocalTime
+	BroadcastLimitToResource(source broadcasts.Limit) siteapi.SiteBroadcastLimit
 
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132); a starter the Brand
 	// kit made has none. A Template read as a row has no lint warnings to show.
@@ -1587,7 +1588,7 @@ func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) siteapi.NilSmsOptOut 
 }
 
 // broadcastLimit is null exactly when nothing limits the Broadcast (its limit is empty).
-func broadcastLimit(c Converter, v deferralcause.Cause) siteapi.NilSiteBroadcastLimit {
+func broadcastLimit(c Converter, v broadcasts.Limit) siteapi.NilSiteBroadcastLimit {
 	if v == "" {
 		return siteapi.NilSiteBroadcastLimit{Null: true}
 	}
@@ -1747,15 +1748,29 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 	})
 }
 
-// nilSchedule is a Broadcast's schedule as the contract shows it (ADR 0157): its moment, or null while it
-// is not scheduled.
-func nilSchedule(at *time.Time) siteapi.NilBroadcastSchedule {
-	if at == nil {
+// nilSchedule is a Broadcast's schedule as the contract shows it (ADR 0157): its moment, or its local
+// time with the span it runs over, or null while it is not scheduled.
+func nilSchedule(b *ent.Broadcast) siteapi.NilBroadcastSchedule {
+	switch {
+	case b.ScheduledAt == nil:
 		return siteapi.NilBroadcastSchedule{Null: true}
+	case b.LocalDate != nil && b.LocalTime != nil:
+		span, err := broadcasts.LocalTime{Date: localcalendar.DateOf(*b.LocalDate), Time: *b.LocalTime}.Span()
+		if err != nil {
+			// A stored schedule was written whole by Schedule: a time of another shape is a fault.
+			panic(fmt.Sprintf("broadcast %d: stored local time: %v", b.ID, err))
+		}
+		return siteapi.NewNilBroadcastSchedule(siteapi.BroadcastSchedule{OneOf: siteapi.NewLocalTimeScheduleBroadcastScheduleSum(siteapi.LocalTimeSchedule{
+			Kind:     siteapi.LocalTimeScheduleKindLocalTime,
+			Date:     *b.LocalDate,
+			Time:     siteapi.LocalTime(*b.LocalTime),
+			StartsAt: siteapi.Timestamp(span.Start),
+			EndsAt:   siteapi.Timestamp(span.End),
+		})})
 	}
 	return siteapi.NewNilBroadcastSchedule(siteapi.BroadcastSchedule{OneOf: siteapi.NewMomentScheduleBroadcastScheduleSum(siteapi.MomentSchedule{
 		Kind: siteapi.MomentScheduleKindMoment,
-		At:   siteapi.Timestamp(*at),
+		At:   siteapi.Timestamp(*b.ScheduledAt),
 	})})
 }
 

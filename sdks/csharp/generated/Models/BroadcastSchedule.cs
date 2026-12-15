@@ -3,13 +3,14 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions.Store;
+using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
 using System.IO;
 using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Broadcast&apos;s schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow.
+    /// A Broadcast&apos;s schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient&apos;s time zone (ADR 0157)
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BroadcastSchedule : IAdditionalDataHolder, IBackedModel, IParsable
@@ -28,12 +29,46 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The date the local time is on</summary>
+        public Date? Date
+        {
+            get { return BackingStore?.Get<Date?>("date"); }
+            set { BackingStore?.Set("date", value); }
+        }
+        /// <summary>When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send held or paced later ends later</summary>
+        public DateTimeOffset? EndsAt
+        {
+            get { return BackingStore?.Get<DateTimeOffset?>("endsAt"); }
+            set { BackingStore?.Set("endsAt", value); }
+        }
         /// <summary>The kind property</summary>
         public global::Sphericon.Generated.Models.BroadcastSchedule_kind? Kind
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastSchedule_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
+        /// <summary>When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then</summary>
+        public DateTimeOffset? StartsAt
+        {
+            get { return BackingStore?.Get<DateTimeOffset?>("startsAt"); }
+            set { BackingStore?.Set("startsAt", value); }
+        }
+        /// <summary>The local time of day, in whole minutes</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Time
+        {
+            get { return BackingStore?.Get<string?>("time"); }
+            set { BackingStore?.Set("time", value); }
+        }
+#nullable restore
+#else
+        public string Time
+        {
+            get { return BackingStore?.Get<string>("time"); }
+            set { BackingStore?.Set("time", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.BroadcastSchedule"/> and sets the default values.
         /// </summary>
@@ -61,7 +96,11 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "at", n => { At = n.GetDateTimeOffsetValue(); } },
+                { "date", n => { Date = n.GetDateValue(); } },
+                { "endsAt", n => { EndsAt = n.GetDateTimeOffsetValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastSchedule_kind>(); } },
+                { "startsAt", n => { StartsAt = n.GetDateTimeOffsetValue(); } },
+                { "time", n => { Time = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -72,7 +111,11 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("at", At);
+            writer.WriteDateValue("date", Date);
+            writer.WriteDateTimeOffsetValue("endsAt", EndsAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastSchedule_kind>("kind", Kind);
+            writer.WriteDateTimeOffsetValue("startsAt", StartsAt);
+            writer.WriteStringValue("time", Time);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

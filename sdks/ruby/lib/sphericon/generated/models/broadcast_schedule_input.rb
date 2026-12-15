@@ -1,52 +1,40 @@
 # frozen_string_literal: true
 
-require "date"
 require "microsoft_kiota_abstractions"
 
 module Sphericon
   module Generated
     module Models
-      # What a request schedules a Broadcast by, by `kind` (ADR 0157)
+      # Composed type wrapper for classes LocalTimeScheduleInput, MomentScheduleInput
       class BroadcastScheduleInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
-        include MicrosoftKiotaAbstractions::AdditionalDataHolder
-
-        # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-        def additional_data
-          @backing_store.get("AdditionalData")
-        end
-
-        def additional_data=(value)
-          @backing_store.set("AdditionalData", value)
-        end
-
-        # The instant the broadcast should be sent at
-        def at
-          @backing_store.get("at")
-        end
-
-        def at=(value)
-          @backing_store.set("at", value)
-        end
 
         # Stores model information.
         attr_accessor :backing_store
 
-        # The kind property
-        def kind
-          @backing_store.get("kind")
+        # Composed type representation for type LocalTimeScheduleInput
+        def local_time_schedule_input
+          @backing_store.get("LocalTimeScheduleInput")
         end
 
-        def kind=(value)
-          @backing_store.set("kind", value)
+        def local_time_schedule_input=(value)
+          @backing_store.set("LocalTimeScheduleInput", value)
+        end
+
+        # Composed type representation for type MomentScheduleInput
+        def moment_schedule_input
+          @backing_store.get("MomentScheduleInput")
+        end
+
+        def moment_schedule_input=(value)
+          @backing_store.set("MomentScheduleInput", value)
         end
 
         # Instantiates a new BroadcastScheduleInput and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
-          @backing_store.set("AdditionalData", {})
         end
 
         # Creates a new instance of the appropriate class based on discriminator value
@@ -55,16 +43,25 @@ module Sphericon
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          BroadcastScheduleInput.new
+          result = BroadcastScheduleInput.new
+          mapping_value = parse_node.get_child_node("kind")&.get_string_value
+          if mapping_value&.downcase == "localTime".downcase
+            result.local_time_schedule_input = Sphericon::Generated::Models::LocalTimeScheduleInput.new
+          elsif mapping_value&.downcase == "moment".downcase
+            result.moment_schedule_input = Sphericon::Generated::Models::MomentScheduleInput.new
+          else
+            result.local_time_schedule_input = Sphericon::Generated::Models::LocalTimeScheduleInput.new
+            result.moment_schedule_input = Sphericon::Generated::Models::MomentScheduleInput.new
+          end
+          result
         end
 
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          {
-            "at" => ->(n) { @backing_store.set("at", n.get_date_time_value) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::BroadcastScheduleInputKind)) }
-          }
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("LocalTimeScheduleInput"), @backing_store.get("MomentScheduleInput")) if @backing_store.get("LocalTimeScheduleInput") || @backing_store.get("MomentScheduleInput")
+
+          {}
         end
 
         # Serializes information the current object
@@ -73,9 +70,8 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_date_time_value("at", @backing_store.get("at"))
-          writer.write_enum_value("kind", @backing_store.get("kind"))
-          writer.write_additional_data(@backing_store.get("AdditionalData"))
+          composed_values = [@backing_store.get("LocalTimeScheduleInput"), @backing_store.get("MomentScheduleInput")].compact
+          writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end
     end

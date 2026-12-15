@@ -9,7 +9,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -81,4 +83,23 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(4), got.Held)
+}
+
+// Send now of a Broadcast scheduled by a local time (ADR 0157) sends at once whatever schedule it had,
+// and drops it with the local date and time.
+func TestSiteSendNowOfAScheduledLocalTimeBroadcastSendsAtOnce(t *testing.T) {
+	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	ctx := t.Context()
+	// test writes: the local-time schedule is the state Send now starts from, which the /site contract cannot arm
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalLocalTime(time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), "10:00")},
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
+	require.NoError(t, err)
+
+	sent, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))},
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+
+	require.NoError(t, err)
+	assert.NotEqual(t, siteapi.BroadcastSendStateScheduled, sent.SendState, "it is sent, not waiting for the local time")
+	assert.True(t, sent.Schedule.Null, "the local time is dropped with the schedule")
 }

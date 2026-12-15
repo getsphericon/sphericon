@@ -1,21 +1,20 @@
 package com.sphericon.generated.models;
 
-import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
 import com.microsoft.kiota.store.BackingStoreFactorySingleton;
-import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * What a request schedules a Broadcast by, by `kind` (ADR 0157)
+ * Composed type wrapper for classes {@link LocalTimeScheduleInput}, {@link MomentScheduleInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel, Parsable {
+public class BroadcastScheduleInput implements BackedModel, ComposedTypeWrapper, Parsable {
     /**
      * Stores model information.
      */
@@ -26,7 +25,6 @@ public class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel
      */
     public BroadcastScheduleInput() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
-        this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
@@ -36,28 +34,17 @@ public class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel
     @jakarta.annotation.Nonnull
     public static BroadcastScheduleInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        return new BroadcastScheduleInput();
-    }
-    /**
-     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @return a {@link Map<String, Object>}
-     */
-    @jakarta.annotation.Nonnull
-    public Map<String, Object> getAdditionalData() {
-        Map<String, Object> value = this.backingStore.get("additionalData");
-        if(value == null) {
-            value = new HashMap<>();
-            this.setAdditionalData(value);
+        final BroadcastScheduleInput result = new BroadcastScheduleInput();
+        final ParseNode mappingValueNode = parseNode.getChildNode("kind");
+        if (mappingValueNode != null) {
+            final String mappingValue = mappingValueNode.getStringValue();
+            if ("localTime".equalsIgnoreCase(mappingValue)) {
+                result.setLocalTimeScheduleInput(new LocalTimeScheduleInput());
+            } else if ("moment".equalsIgnoreCase(mappingValue)) {
+                result.setMomentScheduleInput(new MomentScheduleInput());
+            }
         }
-        return value;
-    }
-    /**
-     * Gets the at property value. The instant the broadcast should be sent at
-     * @return a {@link OffsetDateTime}
-     */
-    @jakarta.annotation.Nullable
-    public OffsetDateTime getAt() {
-        return this.backingStore.get("at");
+        return result;
     }
     /**
      * Gets the backingStore property value. Stores model information.
@@ -73,18 +60,28 @@ public class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
-        deserializerMap.put("at", (n) -> { this.setAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(BroadcastScheduleInputKind::forValue)); });
-        return deserializerMap;
+        if (this.getLocalTimeScheduleInput() != null) {
+            return this.getLocalTimeScheduleInput().getFieldDeserializers();
+        } else if (this.getMomentScheduleInput() != null) {
+            return this.getMomentScheduleInput().getFieldDeserializers();
+        }
+        return new HashMap<String, java.util.function.Consumer<ParseNode>>();
     }
     /**
-     * Gets the kind property value. The kind property
-     * @return a {@link BroadcastScheduleInputKind}
+     * Gets the LocalTimeScheduleInput property value. Composed type representation for type {@link LocalTimeScheduleInput}
+     * @return a {@link LocalTimeScheduleInput}
      */
     @jakarta.annotation.Nullable
-    public BroadcastScheduleInputKind getKind() {
-        return this.backingStore.get("kind");
+    public LocalTimeScheduleInput getLocalTimeScheduleInput() {
+        return this.backingStore.get("localTimeScheduleInput");
+    }
+    /**
+     * Gets the MomentScheduleInput property value. Composed type representation for type {@link MomentScheduleInput}
+     * @return a {@link MomentScheduleInput}
+     */
+    @jakarta.annotation.Nullable
+    public MomentScheduleInput getMomentScheduleInput() {
+        return this.backingStore.get("momentScheduleInput");
     }
     /**
      * Serializes information the current object
@@ -92,23 +89,11 @@ public class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeOffsetDateTimeValue("at", this.getAt());
-        writer.writeEnumValue("kind", this.getKind());
-        writer.writeAdditionalData(this.getAdditionalData());
-    }
-    /**
-     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @param value Value to set for the AdditionalData property.
-     */
-    public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
-        this.backingStore.set("additionalData", value);
-    }
-    /**
-     * Sets the at property value. The instant the broadcast should be sent at
-     * @param value Value to set for the at property.
-     */
-    public void setAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
-        this.backingStore.set("at", value);
+        if (this.getLocalTimeScheduleInput() != null) {
+            writer.writeObjectValue(null, this.getLocalTimeScheduleInput());
+        } else if (this.getMomentScheduleInput() != null) {
+            writer.writeObjectValue(null, this.getMomentScheduleInput());
+        }
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -119,10 +104,17 @@ public class BroadcastScheduleInput implements AdditionalDataHolder, BackedModel
         this.backingStore = value;
     }
     /**
-     * Sets the kind property value. The kind property
-     * @param value Value to set for the kind property.
+     * Sets the LocalTimeScheduleInput property value. Composed type representation for type {@link LocalTimeScheduleInput}
+     * @param value Value to set for the LocalTimeScheduleInput property.
      */
-    public void setKind(@jakarta.annotation.Nullable final BroadcastScheduleInputKind value) {
-        this.backingStore.set("kind", value);
+    public void setLocalTimeScheduleInput(@jakarta.annotation.Nullable final LocalTimeScheduleInput value) {
+        this.backingStore.set("localTimeScheduleInput", value);
+    }
+    /**
+     * Sets the MomentScheduleInput property value. Composed type representation for type {@link MomentScheduleInput}
+     * @param value Value to set for the MomentScheduleInput property.
+     */
+    public void setMomentScheduleInput(@jakarta.annotation.Nullable final MomentScheduleInput value) {
+        this.backingStore.set("momentScheduleInput", value);
     }
 }

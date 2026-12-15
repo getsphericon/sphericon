@@ -95,6 +95,13 @@ func ExternalMoment(t time.Time) externalapi.BroadcastScheduleInput {
 		externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(t)})}
 }
 
+// ExternalLocalTime is the External API's and MCP's local-time schedule (ADR 0157): the time of day
+// ("10:00") on the date of t, reached in each Recipient's time zone.
+func ExternalLocalTime(date time.Time, timeOfDay string) externalapi.BroadcastScheduleInput {
+	return externalapi.BroadcastScheduleInput{OneOf: externalapi.NewLocalTimeScheduleInputBroadcastScheduleInputSum(
+		externalapi.LocalTimeScheduleInput{Kind: externalapi.LocalTimeScheduleInputKindLocalTime, Date: date, Time: externalapi.LocalTime(timeOfDay)})}
+}
+
 // ExternalEmailContent is the email content of a Broadcast write on the external API's email
 // endpoints (ADR 0210), create and update alike, its Channel set, so a test writes only the fields
 // it is about.

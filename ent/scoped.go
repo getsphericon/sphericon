@@ -16150,6 +16150,42 @@ func (x *BroadcastScopedCreate) SetNillableScheduledAt(v *time.Time) *BroadcastS
 
 const RoleOf_BroadcastScopedCreate_SetNillableScheduledAt = RoleStep
 
+// SetLocalDate sets the "local_date" field.
+func (x *BroadcastScopedCreate) SetLocalDate(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetLocalDate(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetLocalDate = RoleStep
+
+// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableLocalDate(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetLocalDate(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableLocalDate = RoleStep
+
+// SetLocalTime sets the "local_time" field.
+func (x *BroadcastScopedCreate) SetLocalTime(v string) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetLocalTime(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetLocalTime = RoleStep
+
+// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableLocalTime(v *string) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetLocalTime(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableLocalTime = RoleStep
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (x *BroadcastScopedCreate) SetSendingStartedAt(v time.Time) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSendingStartedAt(v) })
@@ -16257,6 +16293,42 @@ func (x *BroadcastScopedCreate) SetNillableLastScheduledAt(v *time.Time) *Broadc
 }
 
 const RoleOf_BroadcastScopedCreate_SetNillableLastScheduledAt = RoleStep
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (x *BroadcastScopedCreate) SetFirstDueAt(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetFirstDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetFirstDueAt = RoleStep
+
+// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableFirstDueAt(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetFirstDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableFirstDueAt = RoleStep
+
+// SetLastDueAt sets the "last_due_at" field.
+func (x *BroadcastScopedCreate) SetLastDueAt(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetLastDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetLastDueAt = RoleStep
+
+// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableLastDueAt(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetLastDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableLastDueAt = RoleStep
 
 // AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
 func (x *BroadcastScopedCreate) AddRecipientIDs(ids ...int64) *BroadcastScopedCreate {
@@ -16881,6 +16953,54 @@ func (u *BroadcastScopedUpsert) ClearScheduledAt() *BroadcastScopedUpsert {
 
 const RoleOf_BroadcastScopedUpsert_ClearScheduledAt = RoleStep
 
+// SetLocalDate sets the "local_date" field.
+func (u *BroadcastScopedUpsert) SetLocalDate(v time.Time) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldLocalDate, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetLocalDate = RoleStep
+
+// UpdateLocalDate sets the "local_date" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateLocalDate() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldLocalDate)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateLocalDate = RoleStep
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (u *BroadcastScopedUpsert) ClearLocalDate() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldLocalDate)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearLocalDate = RoleStep
+
+// SetLocalTime sets the "local_time" field.
+func (u *BroadcastScopedUpsert) SetLocalTime(v string) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldLocalTime, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetLocalTime = RoleStep
+
+// UpdateLocalTime sets the "local_time" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateLocalTime() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldLocalTime)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateLocalTime = RoleStep
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (u *BroadcastScopedUpsert) ClearLocalTime() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldLocalTime)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearLocalTime = RoleStep
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (u *BroadcastScopedUpsert) SetSendingStartedAt(v time.Time) *BroadcastScopedUpsert {
 	u.u.Set(broadcast.FieldSendingStartedAt, v)
@@ -17024,6 +17144,54 @@ func (u *BroadcastScopedUpsert) ClearLastScheduledAt() *BroadcastScopedUpsert {
 }
 
 const RoleOf_BroadcastScopedUpsert_ClearLastScheduledAt = RoleStep
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (u *BroadcastScopedUpsert) SetFirstDueAt(v time.Time) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldFirstDueAt, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetFirstDueAt = RoleStep
+
+// UpdateFirstDueAt sets the "first_due_at" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateFirstDueAt() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldFirstDueAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateFirstDueAt = RoleStep
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (u *BroadcastScopedUpsert) ClearFirstDueAt() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldFirstDueAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearFirstDueAt = RoleStep
+
+// SetLastDueAt sets the "last_due_at" field.
+func (u *BroadcastScopedUpsert) SetLastDueAt(v time.Time) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldLastDueAt, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetLastDueAt = RoleStep
+
+// UpdateLastDueAt sets the "last_due_at" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateLastDueAt() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldLastDueAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateLastDueAt = RoleStep
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (u *BroadcastScopedUpsert) ClearLastDueAt() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldLastDueAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearLastDueAt = RoleStep
 
 // BroadcastScopedUpsertOne is the "upsert" of one Broadcast: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -17796,6 +17964,58 @@ func (x *BroadcastScopedUpdateOne) ClearScheduledAt() *BroadcastScopedUpdateOne 
 
 const RoleOf_BroadcastScopedUpdateOne_ClearScheduledAt = RoleStep
 
+// SetLocalDate sets the "local_date" field.
+func (x *BroadcastScopedUpdateOne) SetLocalDate(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetLocalDate(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetLocalDate = RoleStep
+
+// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableLocalDate(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetLocalDate(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableLocalDate = RoleStep
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (x *BroadcastScopedUpdateOne) ClearLocalDate() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearLocalDate() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearLocalDate = RoleStep
+
+// SetLocalTime sets the "local_time" field.
+func (x *BroadcastScopedUpdateOne) SetLocalTime(v string) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetLocalTime(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetLocalTime = RoleStep
+
+// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableLocalTime(v *string) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetLocalTime(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableLocalTime = RoleStep
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (x *BroadcastScopedUpdateOne) ClearLocalTime() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearLocalTime() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearLocalTime = RoleStep
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (x *BroadcastScopedUpdateOne) SetSendingStartedAt(v time.Time) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSendingStartedAt(v) })
@@ -17951,6 +18171,58 @@ func (x *BroadcastScopedUpdateOne) ClearLastScheduledAt() *BroadcastScopedUpdate
 }
 
 const RoleOf_BroadcastScopedUpdateOne_ClearLastScheduledAt = RoleStep
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (x *BroadcastScopedUpdateOne) SetFirstDueAt(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetFirstDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetFirstDueAt = RoleStep
+
+// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableFirstDueAt(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetFirstDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableFirstDueAt = RoleStep
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (x *BroadcastScopedUpdateOne) ClearFirstDueAt() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearFirstDueAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearFirstDueAt = RoleStep
+
+// SetLastDueAt sets the "last_due_at" field.
+func (x *BroadcastScopedUpdateOne) SetLastDueAt(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetLastDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetLastDueAt = RoleStep
+
+// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableLastDueAt(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetLastDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableLastDueAt = RoleStep
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (x *BroadcastScopedUpdateOne) ClearLastDueAt() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearLastDueAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearLastDueAt = RoleStep
 
 // AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
 func (x *BroadcastScopedUpdateOne) AddRecipientIDs(ids ...int64) *BroadcastScopedUpdateOne {
@@ -18597,6 +18869,58 @@ func (x *BroadcastScopedUpdate) ClearScheduledAt() *BroadcastScopedUpdate {
 
 const RoleOf_BroadcastScopedUpdate_ClearScheduledAt = RoleStep
 
+// SetLocalDate sets the "local_date" field.
+func (x *BroadcastScopedUpdate) SetLocalDate(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetLocalDate(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetLocalDate = RoleStep
+
+// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableLocalDate(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetLocalDate(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableLocalDate = RoleStep
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (x *BroadcastScopedUpdate) ClearLocalDate() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearLocalDate() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearLocalDate = RoleStep
+
+// SetLocalTime sets the "local_time" field.
+func (x *BroadcastScopedUpdate) SetLocalTime(v string) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetLocalTime(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetLocalTime = RoleStep
+
+// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableLocalTime(v *string) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetLocalTime(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableLocalTime = RoleStep
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (x *BroadcastScopedUpdate) ClearLocalTime() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearLocalTime() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearLocalTime = RoleStep
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (x *BroadcastScopedUpdate) SetSendingStartedAt(v time.Time) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetSendingStartedAt(v) })
@@ -18752,6 +19076,58 @@ func (x *BroadcastScopedUpdate) ClearLastScheduledAt() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearLastScheduledAt = RoleStep
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (x *BroadcastScopedUpdate) SetFirstDueAt(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetFirstDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetFirstDueAt = RoleStep
+
+// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableFirstDueAt(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetFirstDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableFirstDueAt = RoleStep
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (x *BroadcastScopedUpdate) ClearFirstDueAt() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearFirstDueAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearFirstDueAt = RoleStep
+
+// SetLastDueAt sets the "last_due_at" field.
+func (x *BroadcastScopedUpdate) SetLastDueAt(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetLastDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetLastDueAt = RoleStep
+
+// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableLastDueAt(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetLastDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableLastDueAt = RoleStep
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (x *BroadcastScopedUpdate) ClearLastDueAt() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearLastDueAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearLastDueAt = RoleStep
 
 // AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
 func (x *BroadcastScopedUpdate) AddRecipientIDs(ids ...int64) *BroadcastScopedUpdate {
@@ -20553,6 +20929,24 @@ func (x *BroadcastRecipientScopedCreate) SetNillableDeferredSince(v *time.Time) 
 
 const RoleOf_BroadcastRecipientScopedCreate_SetNillableDeferredSince = RoleStep
 
+// SetDueAt sets the "due_at" field.
+func (x *BroadcastRecipientScopedCreate) SetDueAt(v time.Time) *BroadcastRecipientScopedCreate {
+	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetDueAt = RoleStep
+
+// SetNillableDueAt sets the "due_at" field if the given value is not nil.
+func (x *BroadcastRecipientScopedCreate) SetNillableDueAt(v *time.Time) *BroadcastRecipientScopedCreate {
+	if v != nil {
+		x.SetDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetNillableDueAt = RoleStep
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (x *BroadcastRecipientScopedCreate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedCreate {
 	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetUnsubscribedAt(v) })
@@ -20803,6 +21197,30 @@ func (u *BroadcastRecipientScopedUpsert) ClearDeferredSince() *BroadcastRecipien
 }
 
 const RoleOf_BroadcastRecipientScopedUpsert_ClearDeferredSince = RoleStep
+
+// SetDueAt sets the "due_at" field.
+func (u *BroadcastRecipientScopedUpsert) SetDueAt(v time.Time) *BroadcastRecipientScopedUpsert {
+	u.u.Set(broadcastrecipient.FieldDueAt, v)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_SetDueAt = RoleStep
+
+// UpdateDueAt sets the "due_at" field to the value that was provided on create.
+func (u *BroadcastRecipientScopedUpsert) UpdateDueAt() *BroadcastRecipientScopedUpsert {
+	u.u.SetExcluded(broadcastrecipient.FieldDueAt)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_UpdateDueAt = RoleStep
+
+// ClearDueAt clears the value of the "due_at" field.
+func (u *BroadcastRecipientScopedUpsert) ClearDueAt() *BroadcastRecipientScopedUpsert {
+	u.u.SetNull(broadcastrecipient.FieldDueAt)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_ClearDueAt = RoleStep
 
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (u *BroadcastRecipientScopedUpsert) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedUpsert {
@@ -21133,6 +21551,32 @@ func (x *BroadcastRecipientScopedUpdateOne) ClearDeferredSince() *BroadcastRecip
 
 const RoleOf_BroadcastRecipientScopedUpdateOne_ClearDeferredSince = RoleStep
 
+// SetDueAt sets the "due_at" field.
+func (x *BroadcastRecipientScopedUpdateOne) SetDueAt(v time.Time) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetDueAt = RoleStep
+
+// SetNillableDueAt sets the "due_at" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdateOne) SetNillableDueAt(v *time.Time) *BroadcastRecipientScopedUpdateOne {
+	if v != nil {
+		x.SetDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetNillableDueAt = RoleStep
+
+// ClearDueAt clears the value of the "due_at" field.
+func (x *BroadcastRecipientScopedUpdateOne) ClearDueAt() *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.ClearDueAt() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_ClearDueAt = RoleStep
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (x *BroadcastRecipientScopedUpdateOne) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetUnsubscribedAt(v) })
@@ -21402,6 +21846,32 @@ func (x *BroadcastRecipientScopedUpdate) ClearDeferredSince() *BroadcastRecipien
 }
 
 const RoleOf_BroadcastRecipientScopedUpdate_ClearDeferredSince = RoleStep
+
+// SetDueAt sets the "due_at" field.
+func (x *BroadcastRecipientScopedUpdate) SetDueAt(v time.Time) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.SetDueAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetDueAt = RoleStep
+
+// SetNillableDueAt sets the "due_at" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdate) SetNillableDueAt(v *time.Time) *BroadcastRecipientScopedUpdate {
+	if v != nil {
+		x.SetDueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetNillableDueAt = RoleStep
+
+// ClearDueAt clears the value of the "due_at" field.
+func (x *BroadcastRecipientScopedUpdate) ClearDueAt() *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.ClearDueAt() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_ClearDueAt = RoleStep
 
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (x *BroadcastRecipientScopedUpdate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientScopedUpdate {

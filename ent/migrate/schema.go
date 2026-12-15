@@ -875,12 +875,16 @@ var (
 		{Name: "condition", Type: field.TypeJSON, Nullable: true},
 		{Name: "send_state", Type: field.TypeEnum, Enums: []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}},
 		{Name: "scheduled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "local_date", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "local_time", Type: field.TypeString, Nullable: true, Size: 5, SchemaType: map[string]string{"postgres": "varchar(5)"}},
 		{Name: "sending_started_at", Type: field.TypeTime, Nullable: true},
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "unverified_domain", "provider_stopped", "provider_refused"}},
 		{Name: "last_scheduled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "first_due_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "integration_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -893,19 +897,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[29]},
+				Columns:    []*schema.Column{BroadcastsColumns[33]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[30]},
+				Columns:    []*schema.Column{BroadcastsColumns[34]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[31]},
+				Columns:    []*schema.Column{BroadcastsColumns[35]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -914,17 +918,17 @@ var (
 			{
 				Name:    "broadcast_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[1], BroadcastsColumns[0]},
+				Columns: []*schema.Column{BroadcastsColumns[35], BroadcastsColumns[1], BroadcastsColumns[0]},
 			},
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[29]},
+				Columns: []*schema.Column{BroadcastsColumns[35], BroadcastsColumns[33]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[30]},
+				Columns: []*schema.Column{BroadcastsColumns[35], BroadcastsColumns[34]},
 			},
 		},
 	}
@@ -1015,6 +1019,7 @@ var (
 		{Name: "deferred_until", Type: field.TypeTime, Nullable: true},
 		{Name: "deferral_cause", Type: field.TypeEnum, Nullable: true, Enums: []string{"provider_limit", "send_cap", "provider", "sending_window", "frequency_cap"}},
 		{Name: "deferred_since", Type: field.TypeTime, Nullable: true},
+		{Name: "due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "unsubscribed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
@@ -1028,19 +1033,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_recipients_broadcasts_recipients",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[7]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[8]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "broadcast_recipients_contacts_contact",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[8]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[9]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "broadcast_recipients_workspaces_broadcast_recipients",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[9]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1049,12 +1054,12 @@ var (
 			{
 				Name:    "broadcast_recipients_workspace_id_broadcast_id_contact_id",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastRecipientsColumns[9], BroadcastRecipientsColumns[7], BroadcastRecipientsColumns[8]},
+				Columns: []*schema.Column{BroadcastRecipientsColumns[10], BroadcastRecipientsColumns[8], BroadcastRecipientsColumns[9]},
 			},
 			{
 				Name:    "broadcast_recipients_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastRecipientsColumns[9], BroadcastRecipientsColumns[8]},
+				Columns: []*schema.Column{BroadcastRecipientsColumns[10], BroadcastRecipientsColumns[9]},
 			},
 		},
 	}

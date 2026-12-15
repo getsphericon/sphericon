@@ -7,12 +7,13 @@ import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
 import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A Broadcast&apos;s schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow.
+ * A Broadcast&apos;s schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient&apos;s time zone (ADR 0157)
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BroadcastSchedule implements AdditionalDataHolder, BackedModel, Parsable {
@@ -68,14 +69,34 @@ public class BroadcastSchedule implements AdditionalDataHolder, BackedModel, Par
         return this.backingStore;
     }
     /**
+     * Gets the date property value. The date the local time is on
+     * @return a {@link LocalDate}
+     */
+    @jakarta.annotation.Nullable
+    public LocalDate getDate() {
+        return this.backingStore.get("date");
+    }
+    /**
+     * Gets the endsAt property value. When the send ends: the moment the time comes in UTC12, the last time zone to reach it. A send held or paced later ends later
+     * @return a {@link OffsetDateTime}
+     */
+    @jakarta.annotation.Nullable
+    public OffsetDateTime getEndsAt() {
+        return this.backingStore.get("endsAt");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("at", (n) -> { this.setAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("date", (n) -> { this.setDate(n.getLocalDateValue()); });
+        deserializerMap.put("endsAt", (n) -> { this.setEndsAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(BroadcastScheduleKind::forValue)); });
+        deserializerMap.put("startsAt", (n) -> { this.setStartsAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("time", (n) -> { this.setTime(n.getStringValue()); });
         return deserializerMap;
     }
     /**
@@ -87,13 +108,33 @@ public class BroadcastSchedule implements AdditionalDataHolder, BackedModel, Par
         return this.backingStore.get("kind");
     }
     /**
+     * Gets the startsAt property value. When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then
+     * @return a {@link OffsetDateTime}
+     */
+    @jakarta.annotation.Nullable
+    public OffsetDateTime getStartsAt() {
+        return this.backingStore.get("startsAt");
+    }
+    /**
+     * Gets the time property value. The local time of day, in whole minutes
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getTime() {
+        return this.backingStore.get("time");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeOffsetDateTimeValue("at", this.getAt());
+        writer.writeLocalDateValue("date", this.getDate());
+        writer.writeOffsetDateTimeValue("endsAt", this.getEndsAt());
         writer.writeEnumValue("kind", this.getKind());
+        writer.writeOffsetDateTimeValue("startsAt", this.getStartsAt());
+        writer.writeStringValue("time", this.getTime());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -119,10 +160,38 @@ public class BroadcastSchedule implements AdditionalDataHolder, BackedModel, Par
         this.backingStore = value;
     }
     /**
+     * Sets the date property value. The date the local time is on
+     * @param value Value to set for the date property.
+     */
+    public void setDate(@jakarta.annotation.Nullable final LocalDate value) {
+        this.backingStore.set("date", value);
+    }
+    /**
+     * Sets the endsAt property value. When the send ends: the moment the time comes in UTC12, the last time zone to reach it. A send held or paced later ends later
+     * @param value Value to set for the endsAt property.
+     */
+    public void setEndsAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
+        this.backingStore.set("endsAt", value);
+    }
+    /**
      * Sets the kind property value. The kind property
      * @param value Value to set for the kind property.
      */
     public void setKind(@jakarta.annotation.Nullable final BroadcastScheduleKind value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the startsAt property value. When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then
+     * @param value Value to set for the startsAt property.
+     */
+    public void setStartsAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
+        this.backingStore.set("startsAt", value);
+    }
+    /**
+     * Sets the time property value. The local time of day, in whole minutes
+     * @param value Value to set for the time property.
+     */
+    public void setTime(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("time", value);
     }
 }
