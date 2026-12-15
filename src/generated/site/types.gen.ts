@@ -9210,7 +9210,7 @@ export type SetFieldPropertyInput = {
 };
 
 /**
- * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
  */
 export type SetFieldStep = {
   /**
@@ -9225,7 +9225,7 @@ export type SetFieldStep = {
   /**
    * What it writes
    */
-  value: SetFieldValue;
+  value: SetFieldStepValue;
 };
 
 /**
@@ -9242,10 +9242,62 @@ export type SetFieldStepInput = {
    */
   field: string;
   /**
-   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
+   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step's response (`http`)
    */
-  value: SetFieldValueInput;
+  value: SetFieldStepValueInput;
 };
+
+/**
+ * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
+ */
+export type SetFieldStepProperty = {
+  kind: 'property';
+  /**
+   * Whose property it is
+   */
+  subject: StepPropertySource;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * A Set field Step's copy of one property, as a request writes it
+ */
+export type SetFieldStepPropertyInput = {
+  kind: 'property';
+  /**
+   * Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)
+   */
+  subject: StepPropertySourceInput;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property
+ */
+export type SetFieldStepValue = ({
+  kind: 'literal';
+} & SetFieldLiteral) | ({
+  kind: 'clear';
+} & SetFieldClear) | ({
+  kind: 'property';
+} & SetFieldStepProperty);
+
+/**
+ * What a Set field Step writes, by `kind`, as a request writes it
+ */
+export type SetFieldStepValueInput = ({
+  kind: 'literal';
+} & SetFieldLiteralInput) | ({
+  kind: 'clear';
+} & SetFieldClearInput) | ({
+  kind: 'property';
+} & SetFieldStepPropertyInput);
 
 /**
  * What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
@@ -19274,6 +19326,26 @@ export type StepMessageLeafInput = {
  * other Wait for event or HTTP step there holds it.
  */
 export type StepName = string;
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * body an earlier HTTP step answered with
+ */
+export type StepPropertySource = ({
+  kind: 'trigger';
+} & TriggerSource) | ({
+  kind: 'http';
+} & HttpSource);
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * body an earlier HTTP step answered with
+ */
+export type StepPropertySourceInput = ({
+  kind: 'trigger';
+} & TriggerSourceInput) | ({
+  kind: 'http';
+} & HttpSourceInput);
 
 /**
  * A Channel a destination can be suppressed on

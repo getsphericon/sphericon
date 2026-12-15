@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 /**
- * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule&apos;s Set field Action with the Step&apos;s id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor&apos;s and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field&apos;s type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule&apos;s Set field Action with the Step&apos;s id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor&apos;s and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field&apos;s type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable {
@@ -77,7 +77,7 @@ public class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
         deserializerMap.put("field", (n) -> { this.setField(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(SetFieldStepType::forValue)); });
-        deserializerMap.put("value", (n) -> { this.setValue(n.getObjectValue(SetFieldValue::createFromDiscriminatorValue)); });
+        deserializerMap.put("value", (n) -> { this.setValue(n.getObjectValue(SetFieldStepValue::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -98,10 +98,10 @@ public class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the value property value. What it writes
-     * @return a {@link SetFieldValue}
+     * @return a {@link SetFieldStepValue}
      */
     @jakarta.annotation.Nullable
-    public SetFieldValue getValue() {
+    public SetFieldStepValue getValue() {
         return this.backingStore.get("value");
     }
     /**
@@ -156,7 +156,7 @@ public class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the value property value. What it writes
      * @param value Value to set for the value property.
      */
-    public void setValue(@jakarta.annotation.Nullable final SetFieldValue value) {
+    public void setValue(@jakarta.annotation.Nullable final SetFieldStepValue value) {
         this.backingStore.set("value", value);
     }
 }

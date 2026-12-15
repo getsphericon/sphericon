@@ -40,7 +40,7 @@ module Sphericon
           @backing_store.set("type", value)
         end
 
-        # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
+        # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step's response (`http`)
         def value
           @backing_store.get("value")
         end
@@ -71,7 +71,7 @@ module Sphericon
             "field" => ->(n) { @backing_store.set("field", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_guid_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::SetFieldStepInputType)) },
-            "value" => ->(n) { @backing_store.set("value", n.get_object_value(->(pn) { Sphericon::Generated::Models::SetFieldValueInput.create_from_discriminator_value(pn) })) }
+            "value" => ->(n) { @backing_store.set("value", n.get_object_value(->(pn) { Sphericon::Generated::Models::SetFieldStepValueInput.create_from_discriminator_value(pn) })) }
           }
         end
 

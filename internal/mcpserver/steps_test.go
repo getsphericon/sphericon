@@ -243,3 +243,35 @@ func TestMCPWritesAndReadsBackASetFieldAndANotifyStep(t *testing.T) {
 	assert.Equal(t, []any{member}, read.Draft.Steps.Steps[1]["membershipIds"])
 	assert.Equal(t, map[string]any{"untrusted_data": "A lead asked for a demo"}, read.Draft.Steps.Steps[1]["text"], "the text is handed over as data")
 }
+
+// An agent writes a Set field step that copies a property of an HTTP step's response and reads it
+// back with its subject as written; one naming no HTTP step before it is refused.
+func TestMCPWritesAndReadsBackASetFieldStepOfAnHTTPResponse(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
+	shop := map[string]any{"type": "http", "name": "shop", "url": "https://example.com/coupon", "body": "{}"}
+	setField := map[string]any{"type": "set_field", "field": "plan", "value": map[string]any{
+		"kind": "property", "key": "coupon", "subject": map[string]any{"kind": "http", "name": "shop"}}}
+	write := func(steps ...any) toolReply {
+		return call(t, s, "automations_create", map[string]any{"name": "Coupon", "trigger": map[string]any{"kind": "event", "action": "demo.requested"},
+			"steps": map[string]any{"steps": steps}})
+	}
+
+	created := write(shop, setField)
+	refused := write(setField, shop)
+
+	require.False(t, created.IsError, created.Text)
+	var made struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
+	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	var read struct {
+		Draft struct {
+			Steps readSteps `json:"steps"`
+		} `json:"draft"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
+	assert.Equal(t, map[string]any{"kind": "property", "key": "coupon", "subject": map[string]any{"kind": "http", "name": "shop"}}, read.Draft.Steps.Steps[1]["value"])
+	assert.True(t, refused.IsError, "no HTTP step before the Set field")
+}

@@ -38,33 +38,39 @@ func notifyStepSum(v automations.NotifyView) siteapi.AutomationStepSum {
 }
 
 // stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects.
-func stepSetFieldValueIn(v siteapi.SetFieldValueInput) ruleaction.Value {
+func stepSetFieldValueIn(v siteapi.SetFieldStepValueInput) ruleaction.Value {
 	switch v.OneOf.Type {
-	case siteapi.SetFieldLiteralInputSetFieldValueInputSum:
+	case siteapi.SetFieldLiteralInputSetFieldStepValueInputSum:
 		return ruleaction.Value{Kind: ruleaction.Literal, Literal: convert.RawValue(v.OneOf.SetFieldLiteralInput.Value)}
-	case siteapi.SetFieldClearInputSetFieldValueInputSum:
+	case siteapi.SetFieldClearInputSetFieldStepValueInputSum:
 		return ruleaction.Value{Kind: ruleaction.Clear}
-	case siteapi.SetFieldPropertyInputSetFieldValueInputSum:
-		p := v.OneOf.SetFieldPropertyInput
-		if p.Subject.OneOf.Type != siteapi.TriggerSourceInputRulePropertySourceInputSum {
-			panic(fmt.Sprintf("unexpected set field subject: %v", p.Subject.OneOf.Type))
+	case siteapi.SetFieldStepPropertyInputSetFieldStepValueInputSum:
+		p := v.OneOf.SetFieldStepPropertyInput
+		switch p.Subject.OneOf.Type {
+		case siteapi.TriggerSourceInputStepPropertySourceInputSum:
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
+		case siteapi.HttpSourceInputStepPropertySourceInputSum:
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HttpSourceInput.Name), Key: p.Key}
 		}
-		return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
+		panic(fmt.Sprintf("unexpected set field subject: %v", p.Subject.OneOf.Type))
 	}
 	panic(fmt.Sprintf("unexpected set field value kind: %v", v.OneOf.Type))
 }
 
 // stepSetFieldValue is what a Set field step writes in the arm of its kind.
-func stepSetFieldValue(v ruleaction.Value) siteapi.SetFieldValue {
+func stepSetFieldValue(v ruleaction.Value) siteapi.SetFieldStepValue {
 	switch v.Kind {
 	case ruleaction.Literal:
-		return siteapi.SetFieldValue{OneOf: siteapi.NewSetFieldLiteralSetFieldValueSum(siteapi.SetFieldLiteral{
+		return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldLiteralSetFieldStepValueSum(siteapi.SetFieldLiteral{
 			Kind: siteapi.SetFieldLiteralKindLiteral, Value: convert.RawOf(v.Literal)})}
 	case ruleaction.Property:
-		return siteapi.SetFieldValue{OneOf: siteapi.NewSetFieldPropertySetFieldValueSum(siteapi.SetFieldProperty{
-			Kind: siteapi.SetFieldPropertyKindProperty, Key: v.Key,
-			Subject: siteapi.RulePropertySource{OneOf: siteapi.NewTriggerSourceRulePropertySourceSum(siteapi.TriggerSource{Kind: siteapi.TriggerSourceKindTrigger})}})}
+		subject := siteapi.StepPropertySource{OneOf: siteapi.NewTriggerSourceStepPropertySourceSum(siteapi.TriggerSource{Kind: siteapi.TriggerSourceKindTrigger})}
+		if v.Source == conditiontree.SourceHttp {
+			subject = siteapi.StepPropertySource{OneOf: siteapi.NewHttpSourceStepPropertySourceSum(siteapi.HttpSource{Kind: siteapi.HttpSourceKindHTTP, Name: siteapi.StepName(v.Name)})}
+		}
+		return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldStepPropertySetFieldStepValueSum(siteapi.SetFieldStepProperty{
+			Kind: siteapi.SetFieldStepPropertyKindProperty, Key: v.Key, Subject: subject})}
 	case ruleaction.Clear:
 	}
-	return siteapi.SetFieldValue{OneOf: siteapi.NewSetFieldClearSetFieldValueSum(siteapi.SetFieldClear{Kind: siteapi.SetFieldClearKindClear})}
+	return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldClearSetFieldStepValueSum(siteapi.SetFieldClear{Kind: siteapi.SetFieldClearKindClear})}
 }

@@ -33062,11 +33062,11 @@
             "description": "The Custom field's key, one of the Workspace's catalogue"
           },
           "value": {
-            "$ref": "#/components/schemas/SetFieldValue",
+            "$ref": "#/components/schemas/SetFieldStepValue",
             "description": "What it writes"
           }
         },
-        "description": "A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case."
+        "description": "A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case."
       },
       "SetFieldStepInput": {
         "type": "object",
@@ -33085,12 +33085,97 @@
             "description": "The Custom field's key, one of the Workspace's catalogue"
           },
           "value": {
-            "$ref": "#/components/schemas/SetFieldValueInput",
-            "description": "What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with"
+            "$ref": "#/components/schemas/SetFieldStepValueInput",
+            "description": "What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step's response (`http`)"
           }
         },
         "description": "A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.",
         "additionalProperties": false
+      },
+      "SetFieldStepProperty": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/StepPropertySource",
+            "description": "Whose property it is"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`."
+      },
+      "SetFieldStepPropertyInput": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/StepPropertySourceInput",
+            "description": "Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field Step's copy of one property, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldStepValue": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteral"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClear"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepProperty"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteral",
+            "clear": "#/components/schemas/SetFieldClear",
+            "property": "#/components/schemas/SetFieldStepProperty"
+          }
+        },
+        "description": "What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property"
+      },
+      "SetFieldStepValueInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteralInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClearInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepPropertyInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteralInput",
+            "clear": "#/components/schemas/SetFieldClearInput",
+            "property": "#/components/schemas/SetFieldStepPropertyInput"
+          }
+        },
+        "description": "What a Set field Step writes, by `kind`, as a request writes it"
       },
       "SetFieldValue": {
         "type": "object",
@@ -34689,6 +34774,44 @@
         "maxLength": 64,
         "pattern": "^[a-z][a-z0-9_]*$",
         "description": "The name of a Wait for event (ADR 0136) or an HTTP step (ADR 0161), which later Steps read what\nit kept by, as `awaited.<name>` or `http.<name>`: lower-case letters, digits and underscores,\nstarting with a letter. It belongs to one Step id across every version of its Automation, and no\nother Wait for event or HTTP step there holds it."
+      },
+      "StepPropertySource": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TriggerSource"
+          },
+          {
+            "$ref": "#/components/schemas/HttpSource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "trigger": "#/components/schemas/TriggerSource",
+            "http": "#/components/schemas/HttpSource"
+          }
+        },
+        "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the\nbody an earlier HTTP step answered with"
+      },
+      "StepPropertySourceInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TriggerSourceInput"
+          },
+          {
+            "$ref": "#/components/schemas/HttpSourceInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "trigger": "#/components/schemas/TriggerSourceInput",
+            "http": "#/components/schemas/HttpSourceInput"
+          }
+        },
+        "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the\nbody an earlier HTTP step answered with"
       },
       "SuppressionChannel": {
         "type": "string",

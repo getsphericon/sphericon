@@ -62,7 +62,7 @@ public class SetFieldStepInput implements BackedModel, Parsable {
         deserializerMap.put("field", (n) -> { this.setField(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(SetFieldStepInputType::forValue)); });
-        deserializerMap.put("value", (n) -> { this.setValue(n.getObjectValue(SetFieldValueInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("value", (n) -> { this.setValue(n.getObjectValue(SetFieldStepValueInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -82,11 +82,11 @@ public class SetFieldStepInput implements BackedModel, Parsable {
         return this.backingStore.get("type");
     }
     /**
-     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
-     * @return a {@link SetFieldValueInput}
+     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step&apos;s response (`http`)
+     * @return a {@link SetFieldStepValueInput}
      */
     @jakarta.annotation.Nullable
-    public SetFieldValueInput getValue() {
+    public SetFieldStepValueInput getValue() {
         return this.backingStore.get("value");
     }
     /**
@@ -130,10 +130,10 @@ public class SetFieldStepInput implements BackedModel, Parsable {
         this.backingStore.set("type", value);
     }
     /**
-     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
+     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step&apos;s response (`http`)
      * @param value Value to set for the value property.
      */
-    public void setValue(@jakarta.annotation.Nullable final SetFieldValueInput value) {
+    public void setValue(@jakarta.annotation.Nullable final SetFieldStepValueInput value) {
         this.backingStore.set("value", value);
     }
 }
