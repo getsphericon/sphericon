@@ -55,7 +55,7 @@ import {
   updateWaitForEvent,
 } from './flowEdits.ts'
 import { useNodeErrors } from './nodeErrors.ts'
-import { refusalFields, refusalMessage, refusedNodes } from './refusedNodes.ts'
+import { atDraftRows, refusalFields, refusalMessage, refusedNodes } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
@@ -126,8 +126,9 @@ export function AutomationBuilder({
   const report = reportQuery.data
   const figures = useMemo(() => (report === undefined ? null : canvasFigures(report)), [report])
 
-  // The body the last Save sent, and the nodes a refusal of it is about.
-  const sent = useRef<unknown>(null)
+  // The body the last Save sent with the flow it was read off, and the nodes a refusal of it is
+  // about.
+  const sent = useRef<{ body: unknown; flow: Flow } | null>(null)
   const { refused, refuse, unrefuse, demote } = useRefusedNodes()
 
   // The bar's name is a form of its own, whose submit is the canvas's Save.
@@ -155,11 +156,11 @@ export function AutomationBuilder({
     // Errors: under what failed), the first refused node opened; the name's shows under it, and
     // any other failure is a toast.
     handleError: (error) => {
-      const nodes = refusedNodes(error, sent.current)
-      if (nodes === null) {
+      const nodes = refusedNodes(error, sent.current?.body)
+      if (nodes === null || sent.current === null) {
         return false
       }
-      refuse(nodes)
+      refuse(atDraftRows(nodes, sent.current.flow))
       setSelected(nodes.keys().next().value ?? null)
       return true
     },
@@ -205,7 +206,7 @@ export function AutomationBuilder({
     if (body === null) {
       return
     }
-    sent.current = body
+    sent.current = { body, flow }
     await update.mutateAsync({ path, body })
   }
 

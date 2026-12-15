@@ -194,11 +194,11 @@ export function WaitForEventForm({
   )
 }
 
-// The Events awaited, the matcher list bound to the form's field through useBoundField: its own error
-// shows under the list, and one of a filter's leaf in that filter's builder.
+// The Events awaited, the matcher list bound to the form's field: each error shows at the action or
+// in the filter's builder of the row it names, or else under the list.
 function MatchersField() {
   const { t } = useTranslation()
-  const { field, error } = useBoundField<EndingDraft[]>()
+  const { field } = useBoundField<EndingDraft[]>()
   const refusals = useRefusals()
   return (
     <MatcherListControl
@@ -206,7 +206,8 @@ function MatchersField() {
       itemLabel={(number) => t(($) => $.automations.waitForEvent.matcherNumbered, { number })}
       description={t(($) => $.automations.waitForEvent.matchersHint)}
       addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
-      error={error}
+      error={refusals.find(({ path }) => !/^\[\d+\]\.(action|filter)/.test(path))?.message}
+      actionErrorOf={(at) => refusalsUnder(refusals, `[${at}].action`)[0]?.message}
       filterErrorsOf={(_, at) => refusalsUnder(refusals, `[${at}].filter`)}
       value={field.state.value}
       onChange={field.handleChange}

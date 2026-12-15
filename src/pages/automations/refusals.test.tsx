@@ -41,6 +41,19 @@ function withEnds(
   return { ...automation, draft: automation.draft && { ...automation.draft, ...ends } }
 }
 
+// A Wait for event on the actions.
+function awaiting(...actions: string[]): AutomationStep {
+  return {
+    id: stepId(40),
+    type: 'wait_for_event',
+    name: 'purchase',
+    timeoutSeconds: 86_400,
+    awaits: { kind: 'event', matchers: actions.map((action) => ({ action })) },
+    arrived: { id: stepId(41), steps: [] },
+    timedOut: { id: stepId(42), steps: [] },
+  }
+}
+
 async function closePanel(screen: Screen) {
   await screen.getByRole('button', { name: 'Close panel' }).click()
 }
@@ -245,6 +258,81 @@ test("a refusal of a date Trigger's exit shows at the exit", async () => {
         .getByRole('group', { name: 'Exit event 1' })
         .getByText('the event is recorded in the history'),
     )
+    .toBeVisible()
+  await expectAccessible()
+})
+
+// An awaited Event's refusal is the row's, said once: not under the list too.
+test('a refusal of an awaited Event and of the Condition shows at their controls', async () => {
+  const refusal = 'an awaited event: "email.sent" is not a customer action'
+  const { screen } = await renderEditor(
+    draftAutomation([awaiting('paid', 'email.sent')], { trigger: eventTrigger('email.clicked') }),
+    refusing({
+      'steps.steps[0].awaits.matchers[1].action': [refusal],
+      'steps.steps[0].awaits.condition': ['the condition: it tests nothing'],
+    }),
+  )
+
+  await save(screen)
+
+  const panel = panelOf(screen, 'Wait for event')
+  await expect
+    .element(panel.getByRole('group', { name: 'Event 2' }).getByText(refusal))
+    .toBeVisible()
+  await expect.element(panel.getByText(refusal)).toBeVisible()
+  await expect
+    .element(
+      panel
+        .getByRole('group', { name: 'Condition' })
+        .getByText('the condition: it tests nothing')
+        .first(),
+    )
+    .toBeVisible()
+  await expectAccessible()
+})
+
+// A blank row is never sent, so the server counts the rows without it.
+test('a refusal of an awaited Event below a blank row shows at the row it is about', async () => {
+  const refusal = 'an awaited event: "email.sent" is not a customer action'
+  const { screen } = await renderEditor(
+    draftAutomation([awaiting('paid', 'email.sent')], { trigger: eventTrigger('email.clicked') }),
+    refusing({ 'steps.steps[0].awaits.matchers[0].action': [refusal] }),
+  )
+  await nodeButton(screen, 'Wait for event').click()
+  const panel = panelOf(screen, 'Wait for event')
+  await panel
+    .getByRole('group', { name: 'Event 1' })
+    .getByRole('combobox', { name: 'Event', exact: true })
+    .fill('')
+
+  await save(screen)
+
+  await expect
+    .element(panel.getByRole('group', { name: 'Event 2' }).getByText(refusal))
+    .toBeVisible()
+  await expectAccessible()
+})
+
+test('a refusal of an exit event below a blank row shows at the row it is about', async () => {
+  const refusal = 'the event is recorded in the history'
+  const { screen } = await renderEditor(
+    withEnds(draftAutomation([], { trigger: eventTrigger('email.clicked') }), {
+      exitEvents: [{ action: 'unsubscribed' }, { action: 'paid' }],
+      goalEvent: null,
+    }),
+    refusing({ 'exitEvents[0].action': [refusal] }),
+  )
+  await nodeButton(screen, 'Trigger').click()
+  const panel = panelOf(screen, 'Trigger')
+  await panel
+    .getByRole('group', { name: 'Exit event 1' })
+    .getByRole('combobox', { name: 'Event', exact: true })
+    .fill('')
+
+  await save(screen)
+
+  await expect
+    .element(panel.getByRole('group', { name: 'Exit event 2' }).getByText(refusal))
     .toBeVisible()
   await expectAccessible()
 })

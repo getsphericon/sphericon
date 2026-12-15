@@ -17,7 +17,7 @@ import type { EndingDraft, WaitForEventConditionDraft, WaitForEventDraft } from 
 // under the field and on the node before the server says it. Only the form it awaits is checked:
 // the other form's draft is kept, never saved. Whether another Step of the Automation holds the
 // name, or an exit or the goal ends the Enrollment on an awaited action, only the server knows: its
-// refusal lands on the node.
+// refusal lands on the field it names.
 
 // What the rules say in words of their own. A part left blank is a missing value, which the zod
 // error map words.
