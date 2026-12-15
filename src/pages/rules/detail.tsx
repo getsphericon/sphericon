@@ -15,7 +15,6 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import {
   siteEventsActionsOptions,
   siteRulesDeactivateMutation,
@@ -23,7 +22,6 @@ import {
   siteRulesGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
-import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
@@ -35,7 +33,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { ruleFiringsListQuery } from '../../utils/listQueries.ts'
 import { ruleDraftActions } from './draftActions.ts'
-import { RuleActivityStateBadge } from './RuleActivityStateBadge.tsx'
+import { RuleStatusLine } from './RuleStatusLine.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 const resultColor = {
@@ -43,36 +41,6 @@ const resultColor = {
   [RuleActionStatus.FAILED]: 'red',
   [RuleActionStatus.SKIPPED]: 'gray',
   [RuleActionStatus.PENDING]: 'blue',
-}
-
-// What the live version does, on the status line in words: its number, the events that fire it and
-// its Actions in order, by name rather than as badges (as an Automation's report says its own).
-function LiveVersionLine({ version }: { version: SiteRuleVersion }) {
-  const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
-  return (
-    <>
-      <Text size="sm">{t(($) => $.rules.liveVersion, { number: version.number })}</Text>
-      <Text size="sm">
-        {t(($) => $.rules.firesOn)}{' '}
-        <StatusLineValue>
-          {version.triggerEvents.map((event) => labelOf(event)).join(', ')}
-        </StatusLineValue>
-      </Text>
-      <Text size="sm">
-        {t(($) => $.rules.then)}{' '}
-        <StatusLineValue>
-          {version.actions
-            .map((action) =>
-              action.tag
-                ? `${t(($) => $.rules.actionType[action.type])}: ${action.tag}`
-                : t(($) => $.rules.actionType[action.type]),
-            )
-            .join(', ')}
-        </StatusLineValue>
-      </Text>
-    </>
-  )
 }
 
 // The Rule with its live version and its Firings: each Event that fired it, the Contact and what
@@ -168,24 +136,7 @@ function RuleDetail() {
           </DraftControls>
         )}
       </PageHeader>
-      <StatusLine
-        status={
-          rule.discardedAt ? (
-            <Badge variant="light" color="red">
-              {t(($) => $.rules.statusDeleted)}
-            </Badge>
-          ) : (
-            <RuleActivityStateBadge rule={rule} />
-          )
-        }
-        updatedAt={rule.updatedAt}
-      >
-        {rule.live ? (
-          <LiveVersionLine version={rule.live} />
-        ) : (
-          <Text size="sm">{t(($) => $.draft.notPublished)}</Text>
-        )}
-      </StatusLine>
+      <RuleStatusLine rule={rule} />
 
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}

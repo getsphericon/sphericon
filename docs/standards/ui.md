@@ -133,8 +133,9 @@ tables and controls use the width their layout provides.
   the header reads the same on the page and its edit. The title stays where a list's title is, so
   it does not move from a list to one of its rows, as a line over or under it would make it. A list
   page has no kind: its title names the section.
-- **The status line.** A resource with a status shows it on the line under the header, not beside
-  the name, and the line says what the resource does now, so the status never stands alone on it
+- **The status line.** A resource with a status shows it on the line under the header of every
+  page of it, its edit page and report included, not beside the name, and the line says what the
+  resource does now, so the status never stands alone on it
   (`StatusLine`, `src/components/StatusLine.tsx`): the status first, then its live version in
   dimmed words (its number, what fires or enrolls it, what it does or aims at, the events and
   Actions by name in the text color, not as badges), or "Not published yet" before its first
@@ -142,7 +143,9 @@ tables and controls use the width their layout provides.
   Broadcast's report its subject, when it goes or went out and its audience); what the page edits
   right below is not repeated (a draft Broadcast's checklist). A Broadcast past its draft changes no
   more and leaves "Updated" out. The line replaces a block of the same facts on the page: a
-  Rule's live version is said once, there.
+  Rule's live version is said once, there. A state that is shown only while it holds (an
+  archived Segment, a deleted sign-up item) leads the line then; otherwise the line starts with
+  what follows it. A console Workspace's line is its state and when it was created.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
   the right of its title (`ViewLink`, an eye) when the resource has one, and no action. Every action of the editor is in one row at the end of the
   page, under the form, where the person arrives once the form is read: what tries the content out

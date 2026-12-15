@@ -238,9 +238,11 @@ test('the segment actions menu archives the segment, and its archived page resto
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
   await expect.poll(() => calls).toEqual([`archive ${testId(1)}`])
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Archived', { exact: true })).toBeVisible()
 
   await screen.getByRole('button', { name: 'Segment actions' }).click()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
   await expect.poll(() => calls).toEqual([`archive ${testId(1)}`, `restore ${testId(1)}`])
   await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
+  await expect.element(screen.getByText('Archived', { exact: true })).not.toBeInTheDocument()
 })

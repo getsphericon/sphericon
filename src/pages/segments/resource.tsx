@@ -29,6 +29,7 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { SegmentFields } from './SegmentFields.tsx'
 import { blankSegment, segmentSchema } from './segmentSchema.ts'
 import type { SegmentValues } from './segmentSchema.ts'
+import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 
 // A new Segment: a success opens its edit page, where the list reads it again (src/queryClient.ts).
 export function SegmentCreatePage() {
@@ -137,6 +138,7 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
       <PageHeader title={segment.name} kind={kind}>
         <ViewLink target={{ to: segmentsDetailRoute.to, params: { workspaceId, segmentId } }} />
       </PageHeader>
+      <SegmentStatusLine segment={segment} />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <SegmentFields form={form} />

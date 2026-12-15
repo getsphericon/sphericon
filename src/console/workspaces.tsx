@@ -1,4 +1,4 @@
-import { Badge, Group, Text } from '@mantine/core'
+import { Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconEye } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
@@ -15,6 +15,7 @@ import { withPage } from '../searchSchemas.ts'
 import { staffWorkspacesListQuery } from '../utils/listQueries.ts'
 import { formatDateTime } from './format.ts'
 import { WorkspaceActionsMenu } from './SuspensionActions.tsx'
+import { WorkspaceState } from './WorkspaceState.tsx'
 
 const REVIEWS = zStaffWorkspaceReview.options
 
@@ -91,33 +92,5 @@ export function ConsoleWorkspacesPage() {
         },
       ]}
     />
-  )
-}
-
-// A Workspace's state: suspended or active, and whether it is warned or exempt.
-function WorkspaceState({ record }: { record: StaffWorkspaceResource }) {
-  const { t } = useTranslation()
-  return (
-    <Group gap="xs">
-      {record.suspension ? (
-        <Badge color="red" variant="light">
-          {t(($) => $.console.workspaces.suspended)}
-        </Badge>
-      ) : (
-        <Badge color="green" variant="light">
-          {t(($) => $.console.workspaces.active)}
-        </Badge>
-      )}
-      {record.warned ? (
-        <Badge color="yellow" variant="light">
-          {t(($) => $.console.workspaces.warned)}
-        </Badge>
-      ) : null}
-      {record.exempt ? (
-        <Badge color="grape" variant="light">
-          {t(($) => $.console.workspaces.exempt)}
-        </Badge>
-      ) : null}
-    </Group>
   )
 }

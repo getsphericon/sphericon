@@ -718,7 +718,11 @@ test('an exempt workspace offers to police it again', async () => {
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
-  await expect.element(screen.getByText('Exempt', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(
+      screen.getByRole('tabpanel', { name: 'Abuse & holds' }).getByText('Exempt', { exact: true }),
+    )
+    .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Police again' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()

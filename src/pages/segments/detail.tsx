@@ -35,6 +35,7 @@ import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { conditionText } from './conditionText.ts'
+import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 
 const PAGE_SIZE = 25
 
@@ -85,9 +86,9 @@ function SegmentDetail() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      {/* The Condition in words under the name, so the page says whom it holds without the
-          editor; a long one is cut to two lines, and shows whole on hover. */}
-      <Stack gap={0}>
+      {/* The status line under the name, then the Condition in words, so the page says whom it
+          holds without the editor; a long one is cut to two lines, and shows whole on hover. */}
+      <Stack gap="xs">
         <PageHeader title={segmentQuery.data.name} kind={kind}>
           {segmentQuery.data.archivedAt ? (
             <ResourceActionsMenu label={t(($) => $.segments.actions)}>
@@ -114,6 +115,7 @@ function SegmentDetail() {
             </Button.Group>
           )}
         </PageHeader>
+        <SegmentStatusLine segment={segmentQuery.data} />
         <SegmentCondition condition={segmentQuery.data.condition} />
       </Stack>
 

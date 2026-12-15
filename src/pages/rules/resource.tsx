@@ -35,6 +35,7 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { PublishReview } from './PublishReview.tsx'
 import { RuleDryRun } from './RuleDryRun.tsx'
 import { RuleFields } from './RuleForm.tsx'
+import { RuleStatusLine } from './RuleStatusLine.tsx'
 import { blankRule } from './ruleValues.ts'
 import type { RuleValues } from './ruleValues.ts'
 
@@ -217,6 +218,8 @@ function RuleEdit() {
           <ViewLink target={{ to: rulesDetailRoute.to, params: { workspaceId, ruleId } }} />
         </DraftActions>
       </PageHeader>
+      {/* The same status line as on its page: what is live while its draft is edited here. */}
+      <RuleStatusLine rule={data} />
       <SaveForm form={form} pending={writing}>
         <Stack>
           <RuleFields form={form} />
