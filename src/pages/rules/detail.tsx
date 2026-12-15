@@ -1,4 +1,4 @@
-import { Badge, Group, Menu, Stack, Text, Title } from '@mantine/core'
+import { Badge, Group, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconPlayerPause, IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
-import { EventActionBadge, EventActionCell } from '../../components/EventActionName.tsx'
+import { EventActionCell } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -15,6 +15,7 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import {
   siteEventsActionsOptions,
   siteRulesDeactivateMutation,
@@ -44,34 +45,33 @@ const resultColor = {
   [RuleActionStatus.PENDING]: 'blue',
 }
 
-// What the live version does: its number, its Trigger events and its Actions in order.
-function RuleVersionSummary({ version }: { version: SiteRuleVersion }) {
+// What the live version does, on the status line in words: its number, the events that fire it and
+// its Actions in order, by name rather than as badges (as an Automation's report says its own).
+function LiveVersionLine({ version }: { version: SiteRuleVersion }) {
   const { t } = useTranslation()
+  const labelOf = useEventActionLabel()
   return (
-    <Stack gap="xs">
-      <Title order={5}>{t(($) => $.rules.liveVersion, { number: version.number })}</Title>
-      <Group gap="xs">
-        <Text size="sm" c="dimmed">
-          {t(($) => $.rules.triggerEventsLabel)}
-        </Text>
-        {version.triggerEvents.map((event) => (
-          <EventActionBadge key={event} action={event} color="gray" />
-        ))}
-      </Group>
-      <Group gap="xs">
-        <Text size="sm" c="dimmed">
-          {t(($) => $.rules.actionsLabel)}
-        </Text>
-        {version.actions.map((action, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- a version's actions are only read, in their order, and two may be alike
-          <Badge key={index} variant="light">
-            {action.tag
-              ? `${t(($) => $.rules.actionType[action.type])}: ${action.tag}`
-              : t(($) => $.rules.actionType[action.type])}
-          </Badge>
-        ))}
-      </Group>
-    </Stack>
+    <>
+      <Text size="sm">{t(($) => $.rules.liveVersion, { number: version.number })}</Text>
+      <Text size="sm">
+        {t(($) => $.rules.firesOn)}{' '}
+        <StatusLineValue>
+          {version.triggerEvents.map((event) => labelOf(event)).join(', ')}
+        </StatusLineValue>
+      </Text>
+      <Text size="sm">
+        {t(($) => $.rules.then)}{' '}
+        <StatusLineValue>
+          {version.actions
+            .map((action) =>
+              action.tag
+                ? `${t(($) => $.rules.actionType[action.type])}: ${action.tag}`
+                : t(($) => $.rules.actionType[action.type]),
+            )
+            .join(', ')}
+        </StatusLineValue>
+      </Text>
+    </>
   )
 }
 
@@ -168,18 +168,24 @@ function RuleDetail() {
           </DraftControls>
         )}
       </PageHeader>
-      {/* Its status leads the line under the header (docs/standards/ui.md, "Page header"). */}
-      <Group>
-        {rule.discardedAt ? (
-          <Badge variant="light" color="red">
-            {t(($) => $.rules.statusDeleted)}
-          </Badge>
+      <StatusLine
+        status={
+          rule.discardedAt ? (
+            <Badge variant="light" color="red">
+              {t(($) => $.rules.statusDeleted)}
+            </Badge>
+          ) : (
+            <RuleActivityStateBadge rule={rule} />
+          )
+        }
+        updatedAt={rule.updatedAt}
+      >
+        {rule.live ? (
+          <LiveVersionLine version={rule.live} />
         ) : (
-          <RuleActivityStateBadge rule={rule} />
+          <Text size="sm">{t(($) => $.draft.notPublished)}</Text>
         )}
-      </Group>
-
-      {rule.live ? <RuleVersionSummary version={rule.live} /> : null}
+      </StatusLine>
 
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}

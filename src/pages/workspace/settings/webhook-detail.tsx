@@ -9,6 +9,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusLine, StatusLineValue } from '../../../components/StatusLine.tsx'
 import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWebhookAttempt } from '../../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
@@ -77,20 +78,18 @@ function WebhookDetail() {
           }}
         />
       </PageHeader>
-      {/* Its status leads the line under the header (docs/standards/ui.md, "Page header"). */}
-      <Group>
-        <WebhookStatus record={data} />
-      </Group>
-      <Group gap="xs">
-        <Text fw={500}>{t(($) => $.settings.webhooks.eventsLabel)}</Text>
-        <Text>
-          {data.eventTypes.length > 0 ? (
-            <EventActionNames actions={data.eventTypes} />
-          ) : (
-            t(($) => $.settings.webhooks.allEvents)
-          )}
+      <StatusLine status={<WebhookStatus record={data} />} updatedAt={data.updatedAt}>
+        <Text size="sm">
+          {t(($) => $.settings.webhooks.eventsLabel)}{' '}
+          <StatusLineValue>
+            {data.eventTypes.length > 0 ? (
+              <EventActionNames actions={data.eventTypes} />
+            ) : (
+              t(($) => $.settings.webhooks.allEvents)
+            )}
+          </StatusLineValue>
         </Text>
-      </Group>
+      </StatusLine>
       <Title order={2}>{t(($) => $.settings.webhooks.recentDeliveries)}</Title>
 
       <DataTable
