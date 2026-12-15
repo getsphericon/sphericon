@@ -17,7 +17,7 @@ type WebhookDispatcher interface {
 }
 
 // webhookPayload is the public JSON delivered to endpoints (and signed), the contract's
-// <Type>WebhookEvent: the event's type names the shape of its data (webhookShaped).
+// <Type>WebhookEvent: the event's type names the shape of its data (WebhookShaped).
 type webhookPayload struct {
 	ID          string    `json:"id"`
 	Type        string    `json:"type"`
@@ -58,18 +58,18 @@ func WebhookDeliveryOf(env Envelope) (WebhookDelivery, error) {
 	return WebhookDelivery{Name: name, ID: id, Body: body}, nil
 }
 
-// optInWebhook is an optional DomainEvent capability of an event without an Event row that an
+// OptInWebhook is an optional DomainEvent capability of an event without an Event row that an
 // endpoint still receives when its filter names it (an Audit entry, ADR 0022).
-type optInWebhook interface {
-	webhookOptIn()
+type OptInWebhook interface {
+	WebhookOptIn()
 }
 
 // ReachesWebhooks reports whether the published event may leave the platform through a Webhook
 // endpoint: a live Event (history is recorded, never delivered: IsHistory), or an event an
-// endpoint opts into (optInWebhook). An event of the Instance and a change told only to a
+// endpoint opts into (OptInWebhook). An event of the Instance and a change told only to a
 // Workspace's people leave through none.
 func ReachesWebhooks(p Published) bool {
-	if _, optIn := p.Event.(optInWebhook); optIn {
+	if _, optIn := p.Event.(OptInWebhook); optIn {
 		return true
 	}
 	return p.Projected && !IsHistory(p.Envelope)
@@ -77,7 +77,7 @@ func ReachesWebhooks(p Published) bool {
 
 // webhookBody is the public body of a webhook delivery (webhookPayload).
 func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id string) ([]byte, error) {
-	shaped, ok := ev.(webhookShaped)
+	shaped, ok := ev.(WebhookShaped)
 	if !ok {
 		return nil, fmt.Errorf("events: %q has no webhook data", env.Name)
 	}
@@ -88,7 +88,7 @@ func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id string) ([
 		WorkspaceID: publicID(env.WorkspaceID),
 		Subject:     textOrNull(p.Subject),
 		ContactID:   publicIDOrNull(p.ContactID),
-		Data:        shaped.webhookShape(),
+		Data:        shaped.WebhookShape(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("marshal webhook payload: %w", err)
@@ -124,9 +124,10 @@ func BoundedProperties(props map[string]any) map[string]any {
 func WebhookTypes() []string {
 	var types []string
 	for _, name := range Names() {
-		ev := registry[name]()
+		newEvent, _ := current().lookup(name)
+		ev := newEvent()
 		_, projected := ev.(Projected)
-		_, optIn := ev.(optInWebhook)
+		_, optIn := ev.(OptInWebhook)
 		if (projected && name != NameCollected) || optIn {
 			types = append(types, name)
 		}

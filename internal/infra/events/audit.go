@@ -269,8 +269,8 @@ func (*AuditEntry) EventName() string  { return NameAuditEntry }
 func (*AuditEntry) EventVersion() int  { return 1 }
 func (e *AuditEntry) Workspace() int64 { return e.WorkspaceID }
 
-// webhookOptIn marks the entry as an event an endpoint receives only when its filter names it.
-func (*AuditEntry) webhookOptIn() {}
+// WebhookOptIn marks the entry as an event an endpoint receives only when its filter names it.
+func (*AuditEntry) WebhookOptIn() {}
 
 // RecordAudit publishes an Audit entry through pub, inside the caller's transaction
 // (the seam, ADR 0022). A missing or ingest actor is skipped: ingest traffic never
