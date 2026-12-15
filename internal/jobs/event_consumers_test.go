@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -41,8 +42,8 @@ func publishEvent(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) 
 }
 
 // notice is a provider's Delivery notice of email in Acme.
-func notice(action, bounceKind, email string) *events.EmailDelivery {
-	return &events.EmailDelivery{
+func notice(action, bounceKind, email string) *sendingevents.EmailDelivery {
+	return &sendingevents.EmailDelivery{
 		Action: action, WorkspaceID: fixtures.AcmeID, Email: email, BounceKind: bounceKind, DedupID: action + "/" + email,
 	}
 }

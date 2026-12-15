@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -31,7 +32,7 @@ func TestSimultaneousTelegramSTOPCallbacksConsumeOneObservation(t *testing.T) {
 	var first sync.Once
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			_, ok := ev.(*events.TelegramStopObserved)
+			_, ok := ev.(*sendingevents.TelegramStopObserved)
 			return ok
 		},
 		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {

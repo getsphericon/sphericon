@@ -8,12 +8,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publisher, observedAt time.Time, e *events.EmailDelivery) error {
+func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publisher, observedAt time.Time, e *sendingevents.EmailDelivery) error {
 	// A recipient that is no address cannot be suppressed: nothing was sent to it.
 	address, err := emailaddress.Parse(e.Email)
 	if err != nil {

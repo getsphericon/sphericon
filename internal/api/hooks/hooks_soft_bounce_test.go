@@ -11,7 +11,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -59,7 +59,7 @@ func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
 		rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, body)
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		facts := failuresFor(t, env, "subtype@example.com")
-		statusCodes := lo.Map(facts, func(fact events.EmailDelivery, _ int) string { return fact.StatusCode })
+		statusCodes := lo.Map(facts, func(fact sendingevents.EmailDelivery, _ int) string { return fact.StatusCode })
 		require.Equal(t, fallbacks[:i+1], statusCodes)
 		active := suppressed(t, env, "run@example.com")
 		require.Equal(t, i == 4, active)
@@ -76,7 +76,7 @@ func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
 	// Unmarked notices with an absent or rewritten message id have an uncertain origin.
 	// The same callbacks count for the other mailbox, where nobody requested a preview.
 	facts := failuresFor(t, env, "preview@example.com")
-	statusCodes := lo.Map(facts, func(fact events.EmailDelivery, _ int) string { return fact.StatusCode })
+	statusCodes := lo.Map(facts, func(fact sendingevents.EmailDelivery, _ int) string { return fact.StatusCode })
 	require.Equal(t, []string{"4.2.2", "4.1.1", "4.2.2", "4.2.2", "4.2.2"}, statusCodes, "the codes of the diagnostics")
 	for i := range facts {
 		require.Empty(t, facts[i].Surface)

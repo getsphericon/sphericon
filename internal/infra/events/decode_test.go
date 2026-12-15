@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -29,7 +30,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		systemevent.SmsUndelivered,
 		events.NameCollected,
 		events.NameAuditEntry,
-		events.NameTrackingDomainChanged,
+		sendingevents.NameTrackingDomainChanged,
 		events.NameUserVerificationRequested,
 		events.NameUserPasswordResetRequested,
 		events.NameUserEmailChangeRequested,
@@ -47,9 +48,9 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		events.NameWorkspaceSuspended,
 		events.NameWorkspaceAbuseWarned,
 		events.NameJoinDomainLost,
-		events.NameSendingDomainVerificationLost,
-		events.NameTrackingDomainReplaced,
-		events.NameTrackingDomainRemoved,
+		sendingevents.NameSendingDomainVerificationLost,
+		sendingevents.NameTrackingDomainReplaced,
+		sendingevents.NameTrackingDomainRemoved,
 		events.NameWebhookEndpointDisabled,
 	} {
 		ev, err := events.Decode(events.Envelope{Name: name, Data: []byte(`{"action":"` + name + `"}`)})
@@ -61,11 +62,11 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 func TestEventsReportTheirEnvelopeMetadata(t *testing.T) {
 	for _, ev := range []events.Projected{
 		&events.ContactCreated{WorkspaceID: 7},
-		&events.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: 7},
-		&events.EmailDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
+		&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: 7},
+		&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
 		&events.MarketingConfirmed{WorkspaceID: 7},
 		&events.SmsConfirmed{WorkspaceID: 7},
-		&events.SmsDelivery{Action: systemevent.SmsUndelivered, WorkspaceID: 7},
+		&sendingevents.SmsDelivery{Action: systemevent.SmsUndelivered, WorkspaceID: 7},
 		&events.CollectedEvent{WorkspaceID: 7, Action: "page_view"},
 	} {
 		assert.EqualValues(t, 7, ev.Workspace(), "%T", ev)

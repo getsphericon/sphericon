@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -94,7 +95,7 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 	}
 	st := d.stop
 	automationID, _ := st.Source.AutomationID()
-	return m.bus.PublishIn(ctx, s, &events.EmailEngagement{
+	return m.bus.PublishIn(ctx, s, &sendingevents.EmailEngagement{
 		Action: systemevent.EmailUnsubscribed, WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
 		Email: st.Destination.String(), BroadcastID: st.BroadcastID, SendingSource: st.Source.Kind(), AutomationID: automationID,
 		OutboundMessageID: st.OutboundMessageID, Via: st.Via, ObservedAt: st.At,

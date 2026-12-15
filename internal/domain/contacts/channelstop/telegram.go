@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -200,17 +201,17 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 // unblock counts as blocking counts as a stop, and restarting a blocked bot unblocks it before its
 // `/start`, which then lifts nothing. A `/start` that bound the chat anew has telegram.bound, its
 // caller's, as the evidence. Run it inside the bus transaction of the observation.
-func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
+func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
 	switch e.By {
-	case events.ResumedByStart, events.ResumedByUnblock:
+	case sendingevents.ResumedByStart, sendingevents.ResumedByUnblock:
 		return m.publishResubscribed(ctx, s, e, at)
-	case events.ResumedByBinding:
+	case sendingevents.ResumedByBinding:
 		return nil
 	}
 	return fmt.Errorf("telegram resumption %q is none of the known ones", e.By)
 }
 
-func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
+func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
 	contactIDs, err := contactsOf(ctx, s, e.Destination)
 	if err != nil {
 		return err

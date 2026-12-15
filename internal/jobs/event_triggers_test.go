@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -33,8 +34,8 @@ func publishIn(ctx context.Context, t *testing.T, env *testhelper.TestEnv, ev ev
 }
 
 // aliceOpened is a person's open of an email by Alice.
-func aliceOpened() *events.EmailEngagement {
-	return &events.EmailEngagement{
+func aliceOpened() *sendingevents.EmailEngagement {
+	return &sendingevents.EmailEngagement{
 		Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
 	}
 }

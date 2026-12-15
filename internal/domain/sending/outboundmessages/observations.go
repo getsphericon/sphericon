@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -23,22 +24,22 @@ type Observation struct {
 func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, bool) {
 	o := Observation{ObservedAt: env.OccurredAt}
 	switch e := ev.(type) {
-	case *events.EmailEngagement:
+	case *sendingevents.EmailEngagement:
 		if e.Machine || (e.Action != systemevent.EmailOpened && e.Action != systemevent.EmailClicked) {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, e.Action
-	case *events.EmailDelivery:
+	case *sendingevents.EmailDelivery:
 		if e.Action != systemevent.EmailDelivered && e.Action != systemevent.EmailBounced && e.Action != systemevent.EmailComplained {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, e.Action
-	case *events.SmsClicked:
+	case *sendingevents.SmsClicked:
 		if e.Machine {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, systemevent.SmsClicked
-	case *events.TelegramClicked:
+	case *sendingevents.TelegramClicked:
 		if e.Machine {
 			return o, false
 		}

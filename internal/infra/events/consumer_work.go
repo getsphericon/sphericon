@@ -85,9 +85,9 @@ func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id string) ([
 		ID:          id,
 		Type:        name,
 		OccurredAt:  env.OccurredAt.UTC(),
-		WorkspaceID: publicID(env.WorkspaceID),
-		Subject:     textOrNull(p.Subject),
-		ContactID:   publicIDOrNull(p.ContactID),
+		WorkspaceID: PublicID(env.WorkspaceID),
+		Subject:     TextOrNull(p.Subject),
+		ContactID:   PublicIDOrNull(p.ContactID),
 		Data:        shaped.WebhookShape(),
 	})
 	if err != nil {

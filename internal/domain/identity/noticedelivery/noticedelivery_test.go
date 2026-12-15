@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -216,7 +217,7 @@ func TestALiftedSuspensionTellsNobody(t *testing.T) {
 func TestARegressedTrackingHostTellsTheOwners(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.TrackingDomainChanged{
+	publish(t, env, &sendingevents.TrackingDomainChanged{
 		WorkspaceID: fixtures.AcmeID, TrackingDomainID: fixtures.TrackingDomainAcmeID, Host: fixtures.TrackingDomainAcmeHost,
 		From: "serving", To: "pending", Regressed: true,
 	})
@@ -231,7 +232,7 @@ func TestARegressedTrackingHostTellsTheOwners(t *testing.T) {
 // Notice: Notice delivery issues none for it, and its consumer is not handed it.
 func TestATrackingHostThatDidNotFallBackTellsNobody(t *testing.T) {
 	env := testhelper.Setup(t)
-	progressed := &events.TrackingDomainChanged{
+	progressed := &sendingevents.TrackingDomainChanged{
 		WorkspaceID: fixtures.AcmeID, TrackingDomainID: fixtures.TrackingDomainAcmeID, Host: fixtures.TrackingDomainAcmeHost,
 		From: "pending", To: "serving",
 	}

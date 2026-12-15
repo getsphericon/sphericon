@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -22,13 +23,13 @@ func TestEmailEngagementDedupIDBecomesDedupKey(t *testing.T) {
 	ctx := t.Context()
 
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		if err := pub.Publish(ctx, &events.EmailEngagement{
+		if err := pub.Publish(ctx, &sendingevents.EmailEngagement{
 			Action: systemevent.EmailSent, WorkspaceID: fixtures.AcmeID,
 			Email: "sent@example.com", BroadcastID: fixtures.BroadcastDraftID, DedupID: "email.sent:42",
 		}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.EmailEngagement{
+		return pub.Publish(ctx, &sendingevents.EmailEngagement{
 			Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID,
 			Email: "sent@example.com", BroadcastID: fixtures.BroadcastDraftID,
 		})

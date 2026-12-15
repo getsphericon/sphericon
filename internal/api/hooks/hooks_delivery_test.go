@@ -11,7 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -98,7 +98,7 @@ func TestSESDelayAndDropAreEventsWithAReasonAndStampNothing(t *testing.T) {
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	actions := deliveryActions(got)
 	require.ElementsMatch(t, []string{systemevent.EmailDelayed, systemevent.EmailDropped}, actions)
-	byAction := lo.KeyBy(got, func(ev events.EmailDelivery) string { return ev.Action })
+	byAction := lo.KeyBy(got, func(ev sendingevents.EmailDelivery) string { return ev.Action })
 	assert.Equal(t, "smtp; 451 4.7.1 try again later", byAction[systemevent.EmailDelayed].Reason)
 	assert.Equal(t, "Bad content", byAction[systemevent.EmailDropped].Reason)
 	for _, ev := range byAction {

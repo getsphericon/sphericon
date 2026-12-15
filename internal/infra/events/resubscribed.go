@@ -55,7 +55,7 @@ func (e *TelegramResubscribed) EventID() string            { return e.DedupID }
 func (e *TelegramResubscribed) ObservationTime() time.Time { return e.ObservedAt }
 func (e *TelegramResubscribed) Project() Projection {
 	props := map[string]any{DestinationProperty: e.Destination}
-	setNonZero(props, "integrationId", e.IntegrationID)
+	SetNonZero(props, "integrationId", e.IntegrationID)
 	return Projection{
 		Subject: e.Email, Action: systemevent.TelegramResubscribed, Email: e.Email, ContactID: e.ContactID,
 		OccurredAt: e.ObservedAt, Properties: props,

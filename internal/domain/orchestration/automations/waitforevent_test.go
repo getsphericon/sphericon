@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -254,7 +255,7 @@ func TestEventsThatDoNotCountLeaveTheEnrollmentWaiting(t *testing.T) {
 		"a machine open": {fixtures.AutomationRunWaitsForOpenID, func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
 			// test writes: the machine open's arrival is the operation under test
-			handStored(t, w.env, contact.ID, systemevent.EmailOpened, &events.EmailEngagement{
+			handStored(t, w.env, contact.ID, systemevent.EmailOpened, &sendingevents.EmailEngagement{
 				Action: systemevent.EmailOpened, WorkspaceID: fixtures.OrScenariosID, ContactID: contact.ID, Email: lo.FromPtr(contact.Email).String(),
 				OutboundMessageID: fixtures.OutboundMessageOrScenariosAdaID, Machine: true,
 			})

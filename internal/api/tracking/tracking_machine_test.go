@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -54,10 +54,10 @@ func clickPathTo(t *testing.T, env *testhelper.TestEnv, messageID int64, dest st
 	return "/e/c/" + link[len(env.Tracker.Origin()+"/e/c/"):]
 }
 
-func onlyEngagement(t *testing.T, env *testhelper.TestEnv, name string) *events.EmailEngagement {
+func onlyEngagement(t *testing.T, env *testhelper.TestEnv, name string) *sendingevents.EmailEngagement {
 	t.Helper()
-	got := testhelper.Queued[*events.EmailEngagement](t, env, name)
-	messageIDs := lo.Map(got, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, name)
+	messageIDs := lo.Map(got, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
 	require.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, messageIDs, name)
 	e := got[0]
 	return e
@@ -104,8 +104,8 @@ func TestAHitFromAPrivateRelayRangeIsMachine(t *testing.T) {
 		hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, addr)
 	}
 
-	opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	machine := lo.Map(opened, func(e *events.EmailEngagement, _ int) bool { return e.Machine })
+	opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	machine := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) bool { return e.Machine })
 	require.Equal(t, []bool{true, true}, machine)
 	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
 	assert.Zero(t, stats.Opened)
@@ -272,8 +272,8 @@ func TestRefreshReplacesTheRangesAndAFailedRefreshKeepsThem(t *testing.T) {
 		t.Helper()
 		hit(t, env, path, personUA, addr)
 		want = append(want, machine)
-		opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-		flags := lo.Map(opened, func(e *events.EmailEngagement, _ int) bool { return e.Machine })
+		opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+		flags := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) bool { return e.Machine })
 		require.Equal(t, want, flags, msg)
 	}
 	machineHit(relayAddr, true, "the fixture range is listed")

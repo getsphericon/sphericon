@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -46,7 +46,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 	default:
 		return fmt.Errorf("lookup contact %q: %w", address, err)
 	}
-	ev := &events.EmailDelivery{
+	ev := &sendingevents.EmailDelivery{
 		ObservedAt:        tx.Now,
 		Action:            actionOf(n.Kind),
 		WorkspaceID:       tx.Scoped.WorkspaceID(),

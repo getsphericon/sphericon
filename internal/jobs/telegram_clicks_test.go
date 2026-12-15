@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -118,8 +118,8 @@ func TestALinkAndAButtonOfASentTelegramMessageAreShortLinksThatRedirectAndRecord
 			"contactId": fixtures.ContactJtTelegramBobID, "url": target, "automationId": automationID, "integrationId": bot.Integration.ID,
 		})
 	}
-	clicks := testhelper.Queued[*events.TelegramClicked](t, env, systemevent.TelegramClicked)
-	clickedURLs := lo.Map(clicks, func(c *events.TelegramClicked, _ int) string { return c.URL })
+	clicks := testhelper.Queued[*sendingevents.TelegramClicked](t, env, systemevent.TelegramClicked)
+	clickedURLs := lo.Map(clicks, func(c *sendingevents.TelegramClicked, _ int) string { return c.URL })
 	require.ElementsMatch(t, []string{textLink, buttonLink}, clickedURLs, "the links are followed in the map's order")
 	assert.NotZero(t, clicks[0].OutboundMessageID)
 	assert.False(t, clicks[0].Machine)
@@ -224,8 +224,8 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	assert.Equal(t, 1, report.Clicked, "the Telegram report shows clicked")
 	assert.Nil(t, report.Opened)
 
-	clicks := testhelper.Queued[*events.TelegramClicked](t, env, systemevent.TelegramClicked)
-	clickedURLs := lo.Map(clicks, func(c *events.TelegramClicked, _ int) string { return c.URL })
+	clicks := testhelper.Queued[*sendingevents.TelegramClicked](t, env, systemevent.TelegramClicked)
+	clickedURLs := lo.Map(clicks, func(c *sendingevents.TelegramClicked, _ int) string { return c.URL })
 	require.Equal(t, []string{textLink, buttonLink}, clickedURLs)
 	assert.True(t, clicks[0].Machine)
 	assert.False(t, clicks[1].Machine)

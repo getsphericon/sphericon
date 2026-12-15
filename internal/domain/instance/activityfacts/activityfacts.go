@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -52,7 +53,7 @@ func Of(ev events.DomainEvent, envID string) *Fact {
 		kind := systemevent.InstanceActivityWorkspaceCreated
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: string(kind) + ":" + id(e.WorkspaceID),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID)}}
-	case *events.SendingDomainVerified:
+	case *sendingevents.SendingDomainVerified:
 		kind := systemevent.InstanceActivitySendingDomainVerified
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "sendingDomainId": id(e.SendingDomainID)}}

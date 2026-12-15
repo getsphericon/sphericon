@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -67,9 +68,9 @@ func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 		Channel: channels.Email, Destination: "by-hand@example.com",
 	})
 	require.NoError(t, err)
-	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+	unsubscribed := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
 
-	emails := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) string { return e.Email })
+	emails := lo.Map(unsubscribed, func(e *sendingevents.EmailEngagement, _ int) string { return e.Email })
 	require.Equal(t, []string{"by-hand@example.com"}, emails)
 	assert.Equal(t, events.UnsubscribedByManual, unsubscribed[0].Via)
 	assert.Equal(t, at, unsubscribed[0].ObservedAt)
@@ -83,9 +84,9 @@ func TestAnOptOutByHandOfAnAutomationNamesIt(t *testing.T) {
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		fixtures.ContactAliceEmail, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))
 	require.NoError(t, err)
-	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+	unsubscribed := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
 
-	contactIDs := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	contactIDs := lo.Map(unsubscribed, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactAliceID}, contactIDs)
 	assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), unsubscribed[0].AutomationID)
 }

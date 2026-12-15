@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -28,7 +29,7 @@ func TestPublicationCanBeInspectedWithoutPayloadOrNewWork(t *testing.T) {
 	at := time.Date(2026, 11, 8, 4, 0, 0, 0, time.UTC)
 	observed := at.Add(-time.Minute)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	err := env.Bus.Publish(t.Context(), &events.EmailEngagement{
+	err := env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{
 		Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID,
 		OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ContactID: fixtures.ContactAliceID,
 		Email: fixtures.ContactAliceEmail, ObservedAt: observed,

@@ -29,17 +29,34 @@ func SampleWebhook(workspaceID int64, id, eventType string, at time.Time) (Webho
 	})
 }
 
-// The placeholder values of a sample event.
+// The placeholder values of a sample event, which a context's own samples (WebhookSampled) use as well.
 const (
-	sampleContactID   = 1001
-	sampleEmail       = "person@example.com"
-	samplePhone       = "+15555550100"
-	sampleBroadcastID = 2001
-	sampleAutomation  = 3001
-	sampleIntegration = 4001
-	sampleMessageID   = 5001
-	sampleURL         = "https://example.com/offer"
+	SampleContactID   = 1001
+	SampleEmail       = "person@example.com"
+	SamplePhone       = "+15555550100"
+	SampleBroadcastID = 2001
+	SampleAutomation  = 3001
+	SampleIntegration = 4001
+	SampleMessageID   = 5001
+	SampleURL         = "https://example.com/offer"
 )
+
+// Sample is what a type needs to build its sample event: the Workspace, the name the sample has
+// (a type that several names share says which), the moment, and the version and Step of an
+// Automation message.
+type Sample struct {
+	WorkspaceID int64
+	Name        string
+	At          time.Time
+	Step        *automationstep.Sent
+}
+
+// WebhookSampled is an optional capability of an event a Webhook endpoint receives: it fills itself
+// as the sample event of its type, with every field set (SampleWebhook), so a context's events
+// carry their own samples. An event without it is built by the cases of sampleEvent.
+type WebhookSampled interface {
+	WebhookSample(Sample) DomainEvent
+}
 
 // sampleEvent is an event of the type name with every field set, the way the type sets it.
 //
@@ -48,119 +65,80 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 	newEvent, known := current().lookup(name)
 	if !known {
 		return &CollectedEvent{
-			WorkspaceID: ws, ContactID: sampleContactID, VisitorID: "visitor-1", SubjectID: "customer-1",
-			Action: name, Email: sampleEmail, Phone: samplePhone, Properties: map[string]any{"plan": "pro"},
+			WorkspaceID: ws, ContactID: SampleContactID, VisitorID: "visitor-1", SubjectID: "customer-1",
+			Action: name, Email: SampleEmail, Phone: SamplePhone, Properties: map[string]any{"plan": "pro"},
 			OccurredAt: at,
 		}
 	}
 	step := &automationstep.Sent{Version: 1}
 	step.VersionID, step.StepID = 1, automationstep.NewID()
-	switch ev := newEvent().(type) {
+	sampled := newEvent()
+	if own, ok := sampled.(WebhookSampled); ok {
+		return own.WebhookSample(Sample{WorkspaceID: ws, Name: name, At: at, Step: step})
+	}
+	switch ev := sampled.(type) {
 	case *ContactCreated:
-		*ev = ContactCreated{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail}
+		*ev = ContactCreated{WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail}
 		return ev
 	case *ContactErased:
 		*ev = ContactErased{
 			WorkspaceID: ws, SubjectID: "customer-1", IdentifierKind: "email", RequesterKind: ActorAPIToken, RequesterID: 1,
-			ContactID: sampleContactID, Visitors: []visitornamespace.Visitor{{VisitorID: "visitor-1", Namespace: visitornamespace.Tracker}},
+			ContactID: SampleContactID, Visitors: []visitornamespace.Visitor{{VisitorID: "visitor-1", Namespace: visitornamespace.Tracker}},
 			EmailHash: "5d41402abc4b2a76b9719d911017c592", PhoneHash: "7d793037a0760186574b0282f2f435e7",
-		}
-		return ev
-	case *EmailEngagement:
-		*ev = EmailEngagement{
-			ObservedAt: at, Action: name, WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail,
-			BroadcastID: sampleBroadcastID, URL: sampleURL, Machine: false, Surface: "broadcast",
-			SendingSource: sendingsource.KindBroadcasts, SendingDomain: "mail.example.com", AutomationID: sampleAutomation,
-			OutboundMessageID: sampleMessageID, ProviderMessageID: "provider-message-1", AutomationStep: step, Via: UnsubscribedByLink,
-		}
-		return ev
-	case *EmailDelivery:
-		*ev = EmailDelivery{
-			ObservedAt: at, Action: name, WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail,
-			StatusCode: "5.1.1", BounceKind: "hard", Provider: "ses", SendingDomain: "mail.example.com",
-			Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: sampleMessageID,
-			Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
-			AutomationID: sampleAutomation,
 		}
 		return ev
 	case *MarketingConfirmed:
 		*ev = MarketingConfirmed{
-			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Provenance: "imported", IP: "192.0.2.1",
+			WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Provenance: "imported", IP: "192.0.2.1",
 			Wording: "Send me offers", Source: "checkout", Brand: "Example",
 		}
 		return ev
 	case *SmsConfirmed:
 		*ev = SmsConfirmed{
-			WorkspaceID: ws, ContactID: sampleContactID, Phone: samplePhone, Provenance: "imported",
+			WorkspaceID: ws, ContactID: SampleContactID, Phone: SamplePhone, Provenance: "imported",
 			Wording: "Text me offers", Source: "checkout", Brand: "Example",
 		}
 		return ev
 	case *ContactTagChange:
-		*ev = ContactTagChange{Action: name, WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Tag: "vip"}
+		*ev = ContactTagChange{Action: name, WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Tag: "vip"}
 		return ev
 	case *ContactFieldChanged:
-		*ev = ContactFieldChanged{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Key: "plan", Value: "pro"}
+		*ev = ContactFieldChanged{WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Key: "plan", Value: "pro"}
 		return ev
 	case *EnrollmentChange:
-		*ev = EnrollmentChange{Action: name, WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, AutomationID: sampleAutomation}
+		*ev = EnrollmentChange{Action: name, WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, AutomationID: SampleAutomation}
 		return ev
 	case *BindingChange:
-		*ev = BindingChange{Action: name, WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, IntegrationID: sampleIntegration}
+		*ev = BindingChange{Action: name, WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, IntegrationID: SampleIntegration}
 		return ev
 	case *TelegramReceived:
-		*ev = TelegramReceived{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, IntegrationID: sampleIntegration, Text: "Hello"}
-		return ev
-	case *SmsReceived:
-		*ev = SmsReceived{
-			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Phone: samplePhone,
-			IntegrationID: sampleIntegration, Text: "Hello",
-		}
-		return ev
-	case *TelegramSent:
-		*ev = TelegramSent(sampleSent(ws, "123456789"))
-		return ev
-	case *SmsSent:
-		*ev = SmsSent(sampleSent(ws, samplePhone))
-		return ev
-	case *SmsDelivery:
-		sent := sampleSent(ws, samplePhone)
-		*ev = SmsDelivery{
-			Action: name, WorkspaceID: ws, ContactID: sent.ContactID, Email: sent.Email, IntegrationID: sent.IntegrationID,
-			Destination: sent.Destination, ErrorCode: "30003", BroadcastID: sent.BroadcastID, AutomationID: sent.AutomationID,
-			OutboundMessageID: sent.OutboundMessageID, Surface: sent.Surface, SendingSource: sent.SendingSource,
-		}
-		return ev
-	case *SmsClicked:
-		*ev = SmsClicked(sampleClick(ws, samplePhone, at, step))
-		return ev
-	case *TelegramClicked:
-		*ev = TelegramClicked(sampleClick(ws, "123456789", at, step))
+		*ev = TelegramReceived{WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, IntegrationID: SampleIntegration, Text: "Hello"}
 		return ev
 	case *TelegramUnsubscribed:
 		*ev = TelegramUnsubscribed{
-			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Destination: "123456789", IntegrationID: sampleIntegration,
-			Via: UnsubscribedByButton, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation,
+			WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Destination: "123456789", IntegrationID: SampleIntegration,
+			Via: UnsubscribedByButton, BroadcastID: SampleBroadcastID, AutomationID: SampleAutomation,
 		}
 		return ev
 	case *SmsUnsubscribed:
 		*ev = SmsUnsubscribed{
-			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Phone: samplePhone, Via: UnsubscribedByKeyword,
-			BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation,
+			WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Phone: SamplePhone, Via: UnsubscribedByKeyword,
+			BroadcastID: SampleBroadcastID, AutomationID: SampleAutomation,
 		}
 		return ev
 	case *EmailResubscribed:
 		*ev = EmailResubscribed{
-			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Source: sendingsource.KindEverything,
+			WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Source: sendingsource.KindEverything,
 			Via: ResubscribedViaConfirmation, ObservedAt: at,
 		}
 		return ev
 	case *TelegramResubscribed:
-		*ev = TelegramResubscribed{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Destination: "123456789", IntegrationID: sampleIntegration, ObservedAt: at}
+		*ev = TelegramResubscribed{WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Destination: "123456789", IntegrationID: SampleIntegration, ObservedAt: at}
 		return ev
 	case *ConsentSuperseded:
 		*ev = ConsentSuperseded{
-			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Phone: samplePhone, Channel: string(channels.Email),
-			Observation: ObservationStop, Via: UnsubscribedByLink, Provenance: "page", IntegrationID: sampleIntegration, ObservedAt: at,
+			WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Phone: SamplePhone, Channel: string(channels.Email),
+			Observation: ObservationStop, Via: UnsubscribedByLink, Provenance: "page", IntegrationID: SampleIntegration, ObservedAt: at,
 		}
 		return ev
 	case *EngagementTrackingGranted:
@@ -190,32 +168,16 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 		}
 		return ev
 	}
-	return &CollectedEvent{WorkspaceID: ws, ContactID: sampleContactID, Action: name, Properties: map[string]any{}, OccurredAt: at}
-}
-
-func sampleSent(ws int64, destination string) messageSent {
-	return messageSent{
-		WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, IntegrationID: sampleIntegration,
-		Destination: destination, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation,
-		OutboundMessageID: sampleMessageID, Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts,
-	}
-}
-
-func sampleClick(ws int64, destination string, at time.Time, step *automationstep.Sent) LinkClick {
-	return LinkClick{
-		ObservedAt: at, WorkspaceID: ws, ContactID: sampleContactID, Destination: destination, IntegrationID: sampleIntegration,
-		URL: sampleURL, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation, OutboundMessageID: sampleMessageID,
-		AutomationStep: step,
-	}
+	return &CollectedEvent{WorkspaceID: ws, ContactID: SampleContactID, Action: name, Properties: map[string]any{}, OccurredAt: at}
 }
 
 // sampleTracking is the consent of the Channel whose action in actions is name.
 func sampleTracking(ws int64, name string, actions map[channels.Channel]string, at time.Time) EngagementTracking {
-	destinations := map[channels.Channel]string{channels.Email: sampleEmail, channels.SMS: samplePhone, channels.Telegram: "123456789"}
+	destinations := map[channels.Channel]string{channels.Email: SampleEmail, channels.SMS: SamplePhone, channels.Telegram: "123456789"}
 	for channel, action := range actions {
 		if action == name {
 			return EngagementTracking{
-				WorkspaceID: ws, ContactID: sampleContactID, Channel: channel, Destination: destinations[channel],
+				WorkspaceID: ws, ContactID: SampleContactID, Channel: channel, Destination: destinations[channel],
 				Provenance: "page", OccurredAt: at,
 			}
 		}

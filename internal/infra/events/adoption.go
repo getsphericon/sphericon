@@ -7,14 +7,13 @@ import (
 )
 
 // The facts of a Workspace's own life that its owners publish as ordinary domain events: it was
-// created, its Sending domain was verified, an Automation was created or published, a Broadcast was
+// created, an Automation was created or published, a Broadcast was
 // created or started sending. None is Projected (no Event row, no Rule, no Webhook): each is seen by
 // the consumers that ask for it, the Instance activity among them (ADR 0231). Each is published in
 // the transaction of the change it reports, so it exists iff the change commits. UserID is the User
 // who acted, 0 for a fact the system caused.
 const (
 	NameWorkspaceCreated        = "workspace.created"
-	NameSendingDomainVerified   = "sending_domain.verified"
 	NameAutomationCreated       = "automation.created"
 	NameAutomationPublished     = "automation.published"
 	NameBroadcastCreated        = "broadcast.created"
@@ -44,18 +43,6 @@ type WorkspaceCreated struct {
 func (*WorkspaceCreated) EventName() string  { return NameWorkspaceCreated }
 func (*WorkspaceCreated) EventVersion() int  { return 1 }
 func (e *WorkspaceCreated) Workspace() int64 { return e.WorkspaceID }
-
-// SendingDomainVerified is a Sending domain that moved to verified.
-type SendingDomainVerified struct {
-	WorkspaceID     int64     `json:"workspaceId"`
-	SendingDomainID int64     `json:"sendingDomainId"`
-	UserID          int64     `json:"userId,omitempty"`
-	OccurredAt      time.Time `json:"occurredAt"`
-}
-
-func (*SendingDomainVerified) EventName() string  { return NameSendingDomainVerified }
-func (*SendingDomainVerified) EventVersion() int  { return 1 }
-func (e *SendingDomainVerified) Workspace() int64 { return e.WorkspaceID }
 
 // AutomationCreated is an Automation created with its initial draft.
 type AutomationCreated struct {

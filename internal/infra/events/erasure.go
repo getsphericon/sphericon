@@ -17,15 +17,8 @@ type ErasureKept interface {
 }
 
 func (*ContactCreated) KeptOnErasure()           {}
-func (*EmailEngagement) KeptOnErasure()          {}
-func (*EmailDelivery) KeptOnErasure()            {}
 func (*BindingChange) KeptOnErasure()            {}
-func (*TelegramSent) KeptOnErasure()             {}
-func (*TelegramClicked) KeptOnErasure()          {}
 func (*TelegramUnsubscribed) KeptOnErasure()     {}
-func (*SmsSent) KeptOnErasure()                  {}
-func (*SmsDelivery) KeptOnErasure()              {}
-func (*SmsClicked) KeptOnErasure()               {}
 func (*SmsUnsubscribed) KeptOnErasure()          {}
 func (*ConsentSuperseded) KeptOnErasure()        {}
 func (*EngagementTrackingDenied) KeptOnErasure() {}

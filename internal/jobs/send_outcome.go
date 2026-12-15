@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -14,7 +15,7 @@ import (
 // (events.Bus.OnStored), so neither a repeated notice nor a rolled-back one counts. It is an event
 // subscriber, a driver (review rule 5), which the wiring registers on the bus.
 func RecordSendOutcome(ctx context.Context, ev events.DomainEvent) {
-	f, ok := ev.(*events.EmailDelivery)
+	f, ok := ev.(*sendingevents.EmailDelivery)
 	if !ok || f.Provider == "" {
 		return
 	}

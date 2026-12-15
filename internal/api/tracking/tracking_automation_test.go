@@ -14,7 +14,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -47,8 +47,8 @@ func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 	assert.Equal(t, linkA, resp.Header().Get("Location"))
 
 	for _, name := range []string{systemevent.EmailOpened, systemevent.EmailClicked} {
-		got := testhelper.Queued[*events.EmailEngagement](t, env, name)
-		messageIDs := lo.Map(got, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+		got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, name)
+		messageIDs := lo.Map(got, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
 		require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, messageIDs, name)
 		e := got[0]
 		assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, e.AutomationID)

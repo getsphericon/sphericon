@@ -10,7 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -34,7 +34,7 @@ func TestMalformedTelegramIdentityCannotRedeemATokenOrResume(t *testing.T) {
 			assert.Nil(t, token.UsedAt)
 			bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.AcmeID), binding.Destination("4101")).ExistX(t.Context())
 			assert.False(t, bound)
-			resumes := env.QueuedEnvelopes(t, events.NameTelegramResumeObserved)
+			resumes := env.QueuedEnvelopes(t, sendingevents.NameTelegramResumeObserved)
 			assert.Empty(t, resumes)
 		})
 	}
@@ -57,7 +57,7 @@ func TestMalformedTelegramIdentityCannotStopOrAcknowledge(t *testing.T) {
 			require.Equal(t, http.StatusBadRequest, reply.Code)
 			stopped := optedOut(t, env, optOutUser)
 			assert.False(t, stopped)
-			stops := env.QueuedEnvelopes(t, events.NameTelegramStopObserved)
+			stops := env.QueuedEnvelopes(t, sendingevents.NameTelegramStopObserved)
 			assert.Empty(t, stops)
 			answers := env.Telegram.RequestsOf(telegramtest.AnswerCallbackQuery)
 			assert.Empty(t, answers)

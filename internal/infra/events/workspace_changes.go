@@ -22,15 +22,6 @@ const (
 	// NameJoinDomainLost: a verified Join domain of the Workspace lost its verification, by a
 	// re-check or by a hand-over to another Workspace (ADR 0051).
 	NameJoinDomainLost = "join_domain.lost"
-	// NameSendingDomainVerificationLost: a check found that a verified Sending domain lost its
-	// DKIM verification (ADR 0046).
-	NameSendingDomainVerificationLost = "sending_domain.verification_lost"
-	// NameTrackingDomainReplaced: a replacement Tracking host took over from the current one
-	// (ADR 0071).
-	NameTrackingDomainReplaced = "tracking_domain.replaced"
-	// NameTrackingDomainRemoved: a retired Tracking host no longer reaches the edge and was
-	// removed (ADR 0071).
-	NameTrackingDomainRemoved = "tracking_domain.removed"
 	// NameWebhookEndpointDisabled: the delivery turned a Webhook endpoint off (ADR 0039).
 	NameWebhookEndpointDisabled = "webhook_endpoint.disabled"
 )
@@ -111,43 +102,6 @@ type JoinDomainLost struct {
 func (*JoinDomainLost) EventName() string  { return NameJoinDomainLost }
 func (*JoinDomainLost) EventVersion() int  { return 1 }
 func (e *JoinDomainLost) Workspace() int64 { return e.WorkspaceID }
-
-// SendingDomainVerificationLost is the Sending domain Domain of the Workspace no longer
-// verified; Record is the DKIM record that verifies it again.
-type SendingDomainVerificationLost struct {
-	WorkspaceID     int64  `json:"workspaceId"`
-	SendingDomainID int64  `json:"sendingDomainId"`
-	Domain          string `json:"domain"`
-	Record          string `json:"record"`
-}
-
-func (*SendingDomainVerificationLost) EventName() string  { return NameSendingDomainVerificationLost }
-func (*SendingDomainVerificationLost) EventVersion() int  { return 1 }
-func (e *SendingDomainVerificationLost) Workspace() int64 { return e.WorkspaceID }
-
-// TrackingDomainReplaced is the Tracking host Host serving in place of Old, which is retired.
-type TrackingDomainReplaced struct {
-	WorkspaceID      int64  `json:"workspaceId"`
-	TrackingDomainID int64  `json:"trackingDomainId"`
-	Host             string `json:"host"`
-	Old              string `json:"old"`
-}
-
-func (*TrackingDomainReplaced) EventName() string  { return NameTrackingDomainReplaced }
-func (*TrackingDomainReplaced) EventVersion() int  { return 1 }
-func (e *TrackingDomainReplaced) Workspace() int64 { return e.WorkspaceID }
-
-// TrackingDomainRemoved is the retired Tracking host Host removed once its CNAME no longer reaches
-// the edge.
-type TrackingDomainRemoved struct {
-	WorkspaceID      int64  `json:"workspaceId"`
-	TrackingDomainID int64  `json:"trackingDomainId"`
-	Host             string `json:"host"`
-}
-
-func (*TrackingDomainRemoved) EventName() string  { return NameTrackingDomainRemoved }
-func (*TrackingDomainRemoved) EventVersion() int  { return 1 }
-func (e *TrackingDomainRemoved) Workspace() int64 { return e.WorkspaceID }
 
 // WebhookDisabledReason is why the delivery turned a Webhook endpoint off (ADR 0039). An Owner
 // turning one off publishes nothing.

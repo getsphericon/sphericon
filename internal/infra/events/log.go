@@ -179,7 +179,7 @@ func UnsubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
 	if e.Action != systemevent.EmailUnsubscribed {
 		return sendingsource.Source{}, false
 	}
-	kind, ok := textOf(e, sendingSourceProperty)
+	kind, ok := textOf(e, SendingSourceProperty)
 	if !ok {
 		return sendingsource.Source{}, false
 	}
@@ -223,13 +223,13 @@ func textOf(e *ent.Event, key string) (string, bool) {
 
 // MessageIDExpr reads the bigint Outbound message ID from an email Event's properties column.
 func MessageIDExpr(column string) sql.Querier {
-	return sqljson.ValuePath(column, sqljson.Path(outboundMessageIDProperty), sqljson.Cast("bigint"))
+	return sqljson.ValuePath(column, sqljson.Path(OutboundMessageIDProperty), sqljson.Cast("bigint"))
 }
 
 // NamesMessage narrows a query of Events to the ones that carry the id of an Outbound message.
 func NamesMessage() predicate.Event {
 	return func(selector *sql.Selector) {
-		selector.Where(sqljson.HasKey(selector.C(event.FieldProperties), sqljson.Path(outboundMessageIDProperty)))
+		selector.Where(sqljson.HasKey(selector.C(event.FieldProperties), sqljson.Path(OutboundMessageIDProperty)))
 	}
 }
 
@@ -247,13 +247,13 @@ func NamesMessageIn(ids []int64) predicate.Event {
 			return
 		}
 		selector.Where(sqljson.ValueIn(selector.C(event.FieldProperties), args,
-			sqljson.Path(outboundMessageIDProperty), sqljson.Cast("bigint")))
+			sqljson.Path(OutboundMessageIDProperty), sqljson.Cast("bigint")))
 	}
 }
 
 // messageIDOf is the stored id of the Outbound message an Event names, a JSON number however it
 // was decoded.
 func messageIDOf(e *ent.Event) (int64, bool) {
-	id := integerOf(e, outboundMessageIDProperty)
+	id := integerOf(e, OutboundMessageIDProperty)
 	return id, id > 0
 }

@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -58,10 +58,10 @@ func mailgunPost(t *testing.T, env *testhelper.TestEnv, key, signingKey, eventDa
 }
 
 // failuresFor is every delivery failure published for an address.
-func failuresFor(t *testing.T, env *testhelper.TestEnv, email string) []events.EmailDelivery {
+func failuresFor(t *testing.T, env *testhelper.TestEnv, email string) []sendingevents.EmailDelivery {
 	t.Helper()
-	var out []events.EmailDelivery
-	for _, f := range testhelper.Queued[*events.EmailDelivery](t, env, deliveryNames...) {
+	var out []sendingevents.EmailDelivery
+	for _, f := range testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...) {
 		if f.Email == email {
 			out = append(out, *f)
 		}
@@ -69,8 +69,8 @@ func failuresFor(t *testing.T, env *testhelper.TestEnv, email string) []events.E
 	return out
 }
 
-func deliveryActions(deliveries []events.EmailDelivery) []string {
-	return lo.Map(deliveries, func(event events.EmailDelivery, _ int) string { return event.Action })
+func deliveryActions(deliveries []sendingevents.EmailDelivery) []string {
+	return lo.Map(deliveries, func(event sendingevents.EmailDelivery, _ int) string { return event.Action })
 }
 
 func postmarkBody(recordType, id, typeName, email string) string {

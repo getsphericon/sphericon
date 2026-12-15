@@ -15,7 +15,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -86,11 +86,11 @@ func TestTrackedTransactionalSendRecordsOpenAndClickAndStaysTransactional(t *tes
 	assert.Equal(t, http.StatusFound, redirect.Code)
 	assert.Equal(t, orderLink, redirect.Header().Get("Location"))
 
-	opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	openers := lo.Map(opened, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	openers := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactLiamID}, openers)
-	clicked := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
-	clickedURLs := lo.Map(clicked, func(e *events.EmailEngagement, _ int) string { return e.URL })
+	clicked := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
+	clickedURLs := lo.Map(clicked, func(e *sendingevents.EmailEngagement, _ int) string { return e.URL })
 	require.Equal(t, []string{orderLink}, clickedURLs)
 }
 
@@ -104,8 +104,8 @@ func TestTrackedTransactionalSendToAnAddressWithNoContactRecordsByAddress(t *tes
 	opening := get(t, env, pixel)
 	assert.Equal(t, http.StatusOK, opening.Code)
 
-	opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	openedEmails := lo.Map(opened, func(e *events.EmailEngagement, _ int) string { return e.Email })
+	opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	openedEmails := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) string { return e.Email })
 	require.Equal(t, []string{dest}, openedEmails)
 	got := opened[0]
 	assert.Zero(t, got.ContactID)
