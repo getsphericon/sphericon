@@ -50,6 +50,15 @@ module Sphericon
           @backing_store.set("notifyCap", value)
         end
 
+        # The text could not be rendered with the Contact's data
+        def render_failed
+          @backing_store.get("renderFailed")
+        end
+
+        def render_failed=(value)
+          @backing_store.set("renderFailed", value)
+        end
+
         # Instantiates a new AutomationNotifySkippedCounts and sets the default values.
         # @return a void
         def initialize
@@ -72,7 +81,8 @@ module Sphericon
           {
             "noMembers" => ->(n) { @backing_store.set("noMembers", n.get_number_value) },
             "noSystemSender" => ->(n) { @backing_store.set("noSystemSender", n.get_number_value) },
-            "notifyCap" => ->(n) { @backing_store.set("notifyCap", n.get_number_value) }
+            "notifyCap" => ->(n) { @backing_store.set("notifyCap", n.get_number_value) },
+            "renderFailed" => ->(n) { @backing_store.set("renderFailed", n.get_number_value) }
           }
         end
 
@@ -85,6 +95,7 @@ module Sphericon
           writer.write_number_value("noMembers", @backing_store.get("noMembers"))
           writer.write_number_value("noSystemSender", @backing_store.get("noSystemSender"))
           writer.write_number_value("notifyCap", @backing_store.get("notifyCap"))
+          writer.write_number_value("renderFailed", @backing_store.get("renderFailed"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

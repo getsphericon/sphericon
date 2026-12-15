@@ -6488,6 +6488,7 @@ func (c *ConverterImpl) automationsNotifySkippedToSiteapiAutomationNotifySkipped
 	siteapiAutomationNotifySkippedCounts.NoMembers = count(source.NoMembers)
 	siteapiAutomationNotifySkippedCounts.NotifyCap = count(source.NotifyCap)
 	siteapiAutomationNotifySkippedCounts.NoSystemSender = count(source.NoSystemSender)
+	siteapiAutomationNotifySkippedCounts.RenderFailed = count(source.RenderFailed)
 	return siteapiAutomationNotifySkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(source automations.PathFigures) site.AutomationPathFigures {

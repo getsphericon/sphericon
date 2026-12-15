@@ -68,6 +68,7 @@ class AutomationNotifySkippedCounts implements AdditionalDataHolder, BackedModel
             'noMembers' => fn(ParseNode $n) => $o->setNoMembers($n->getIntegerValue()),
             'noSystemSender' => fn(ParseNode $n) => $o->setNoSystemSender($n->getIntegerValue()),
             'notifyCap' => fn(ParseNode $n) => $o->setNotifyCap($n->getIntegerValue()),
+            'renderFailed' => fn(ParseNode $n) => $o->setRenderFailed($n->getIntegerValue()),
         ];
     }
 
@@ -108,6 +109,18 @@ class AutomationNotifySkippedCounts implements AdditionalDataHolder, BackedModel
     }
 
     /**
+     * Gets the renderFailed property value. The text could not be rendered with the Contact's data
+     * @return int|null
+    */
+    public function getRenderFailed(): ?int {
+        $val = $this->getBackingStore()->get('renderFailed');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'renderFailed'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -115,6 +128,7 @@ class AutomationNotifySkippedCounts implements AdditionalDataHolder, BackedModel
         $writer->writeIntegerValue('noMembers', $this->getNoMembers());
         $writer->writeIntegerValue('noSystemSender', $this->getNoSystemSender());
         $writer->writeIntegerValue('notifyCap', $this->getNotifyCap());
+        $writer->writeIntegerValue('renderFailed', $this->getRenderFailed());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -156,6 +170,14 @@ class AutomationNotifySkippedCounts implements AdditionalDataHolder, BackedModel
     */
     public function setNotifyCap(?int $value): void {
         $this->getBackingStore()->set('notifyCap', $value);
+    }
+
+    /**
+     * Sets the renderFailed property value. The text could not be rendered with the Contact's data
+     * @param int|null $value Value to set for the renderFailed property.
+    */
+    public function setRenderFailed(?int $value): void {
+        $this->getBackingStore()->set('renderFailed', $value);
     }
 
 }

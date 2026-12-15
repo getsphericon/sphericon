@@ -529,15 +529,15 @@ type Inputs interface {
 	// An Action carries the fields of every kind; the rules module reads its kind's (ADR 0206).
 	RuleActions(source []siteapi.SiteRuleActionInput) []ruleaction.Action
 	// goverter:map . Call
-	// goverter:map AutomationId AutomationID | ruleAutomationIn
-	// goverter:map MembershipIds MembershipIDs | ruleMembershipsIn
-	// goverter:map . Value | ruleSetValueIn
+	// goverter:map . EnrollMember | ruleEnrollIn
+	// goverter:map . NotifyMember | ruleNotifyIn
+	// goverter:map . SetFieldMember | ruleSetFieldIn
 	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
 	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
 	// goverter:map . Call
-	// goverter:map AutomationId AutomationID | ruleAutomationEditIn
-	// goverter:map MembershipIds MembershipIDs | ruleMembershipsIn
-	// goverter:map . Value | ruleSetValueEditIn
+	// goverter:map . EnrollMember | ruleEnrollEditIn
+	// goverter:map . NotifyMember | ruleNotifyEditIn
+	// goverter:map . SetFieldMember | ruleSetFieldEditIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
@@ -975,20 +975,40 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 	return automationstep.AwaitedEvent{Matchers: matchers, Condition: cond}, nil
 }
 
-// ruleMembershipsIn is the Memberships a notify Action names; the rules module reads them only for
-// that kind.
-func ruleMembershipsIn(ids []siteapi.EntityId) []int64 { return convert.Keys(ids) }
+// The members of a flat Action of a request, each read by the type the console chose; the rules
+// module reads one only for its type. A request names no Automation, Member or field for another type
+// than its own, which the Action's type decides.
 
-// ruleSetValueIn is what a set_field Action of a request writes, by the kind the console chose; the
-// rules module reads it only for that type. The console copies from the Event the Rule fired on,
-// the one subject a Rule has.
-func ruleSetValueIn(a siteapi.SiteRuleActionInput) ruleaction.Value {
-	return setValueIn(a.ValueKind.Or(siteapi.SetFieldValueKindLiteral), a.Literal, a.PropertyKey.Or(""))
+// ruleEnrollIn is what an enroll Action of a request does: the Automation it names, 0, none, while the
+// request names none, which the rules module refuses for an enroll Action and ignores for another kind.
+func ruleEnrollIn(a siteapi.SiteRuleActionInput) ruleaction.EnrollMember {
+	return ruleaction.EnrollMember{AutomationID: ruleAutomationIn(a.AutomationId)}
 }
 
-// ruleSetValueEditIn is ruleSetValueIn for an update, which gives every field.
-func ruleSetValueEditIn(a siteapi.SiteRuleActionEdit) ruleaction.Value {
-	return setValueIn(a.ValueKind, a.Literal, a.PropertyKey)
+// ruleEnrollEditIn is ruleEnrollIn for an update, which gives every field: null names none.
+func ruleEnrollEditIn(a siteapi.SiteRuleActionEdit) ruleaction.EnrollMember {
+	return ruleaction.EnrollMember{AutomationID: ruleAutomationEditIn(a.AutomationId)}
+}
+
+// ruleNotifyIn is what a notify Action of a request does.
+func ruleNotifyIn(a siteapi.SiteRuleActionInput) ruleaction.NotifyMember {
+	return ruleaction.NotifyMember{MembershipIDs: convert.Keys(a.MembershipIds), Text: a.Text.Or("")}
+}
+
+// ruleNotifyEditIn is ruleNotifyIn for an update.
+func ruleNotifyEditIn(a siteapi.SiteRuleActionEdit) ruleaction.NotifyMember {
+	return ruleaction.NotifyMember{MembershipIDs: convert.Keys(a.MembershipIds), Text: a.Text}
+}
+
+// ruleSetFieldIn is what a set_field Action of a request writes, by the kind the console chose. The
+// console copies from the Event the Rule fired on, the one subject a Rule has.
+func ruleSetFieldIn(a siteapi.SiteRuleActionInput) ruleaction.SetFieldMember {
+	return ruleaction.SetFieldMember{Field: a.Field.Or(""), Value: setValueIn(a.ValueKind.Or(siteapi.SetFieldValueKindLiteral), a.Literal, a.PropertyKey.Or(""))}
+}
+
+// ruleSetFieldEditIn is ruleSetFieldIn for an update, which gives every field.
+func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember {
+	return ruleaction.SetFieldMember{Field: a.Field, Value: setValueIn(a.ValueKind, a.Literal, a.PropertyKey)}
 }
 
 func setValueIn(kind siteapi.SetFieldValueKind, literal jx.Raw, key string) ruleaction.Value {

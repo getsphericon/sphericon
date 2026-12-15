@@ -73,7 +73,10 @@ model EnrollActionInput is EnrollAction;
 
 /** An Action that mails chosen Members of the Workspace a Notice about the Contact, from the
  * System sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The
- * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it. */
+ * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+ * Over the Workspace's hourly cap, with no Member left, with no System sender or with a text that
+ * cannot be rendered with the Contact's data, the Action is skipped, with `notify_cap`,
+ * `no_members`, `no_system_sender` or `render_failed`. */
 model NotifyAction {
   type: "notify";
 
@@ -135,7 +138,8 @@ model SetFieldClearInput is SetFieldClear;
 /** A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
  * of its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where
  * the Event lacks the property, the Action is skipped with `no_property`; where the Custom
- * field's type does not read the value, with `type_mismatch`. */
+ * field's type does not read the value, with `type_mismatch`; where the field is gone from the
+ * catalogue, with `no_field`. */
 model SetFieldProperty {
   kind: "property";
 

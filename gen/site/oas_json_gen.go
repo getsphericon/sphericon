@@ -4123,12 +4123,17 @@ func (s *AutomationNotifySkippedCounts) encodeFields(e *jx.Encoder) {
 		e.FieldStart("noSystemSender")
 		e.Int32(s.NoSystemSender)
 	}
+	{
+		e.FieldStart("renderFailed")
+		e.Int32(s.RenderFailed)
+	}
 }
 
-var jsonFieldsNameOfAutomationNotifySkippedCounts = [3]string{
+var jsonFieldsNameOfAutomationNotifySkippedCounts = [4]string{
 	0: "noMembers",
 	1: "notifyCap",
 	2: "noSystemSender",
+	3: "renderFailed",
 }
 
 // Decode decodes AutomationNotifySkippedCounts from json.
@@ -4176,6 +4181,18 @@ func (s *AutomationNotifySkippedCounts) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"noSystemSender\"")
 			}
+		case "renderFailed":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.RenderFailed = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"renderFailed\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -4186,7 +4203,7 @@ func (s *AutomationNotifySkippedCounts) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

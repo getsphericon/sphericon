@@ -1329,11 +1329,9 @@ func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Acti
 	ruleactionAction.Call = c.siteapiSiteRuleActionInputToHttpspecCall(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = stringIn(source.Tag)
-	ruleactionAction.AutomationID = ruleAutomationIn(source.AutomationId)
-	ruleactionAction.MembershipIDs = ruleMembershipsIn(source.MembershipIds)
-	ruleactionAction.Text = stringIn(source.Text)
-	ruleactionAction.Field = stringIn(source.Field)
-	ruleactionAction.Value = ruleSetValueIn(source)
+	ruleactionAction.EnrollMember = ruleEnrollIn(source)
+	ruleactionAction.NotifyMember = ruleNotifyIn(source)
+	ruleactionAction.SetFieldMember = ruleSetFieldIn(source)
 	ruleactionAction.ID = stringIn(source.ID)
 	return ruleactionAction
 }
@@ -1391,11 +1389,9 @@ func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.A
 	ruleactionAction.Call = c.siteapiSiteRuleActionEditToHttpspecCall(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = source.Tag
-	ruleactionAction.AutomationID = ruleAutomationEditIn(source.AutomationId)
-	ruleactionAction.MembershipIDs = ruleMembershipsIn(source.MembershipIds)
-	ruleactionAction.Text = source.Text
-	ruleactionAction.Field = source.Field
-	ruleactionAction.Value = ruleSetValueEditIn(source)
+	ruleactionAction.EnrollMember = ruleEnrollEditIn(source)
+	ruleactionAction.NotifyMember = ruleNotifyEditIn(source)
+	ruleactionAction.SetFieldMember = ruleSetFieldEditIn(source)
 	ruleactionAction.ID = source.ID
 	return ruleactionAction
 }
