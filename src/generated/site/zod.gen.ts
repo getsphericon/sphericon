@@ -7260,6 +7260,7 @@ export const zContactExportOutboundMessage = z.object({
   complainedAt: zTimestamp.nullable(),
   openedAt: zTimestamp.nullable(),
   clickedAt: zTimestamp.nullable(),
+  unsubscribedAt: zTimestamp.nullable(),
   captured: z.boolean(),
   tracked: z.boolean(),
   trackingDecidedAt: zTimestamp.nullable(),

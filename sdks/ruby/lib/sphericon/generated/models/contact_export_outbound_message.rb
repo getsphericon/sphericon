@@ -285,6 +285,15 @@ module Sphericon
           @backing_store.set("undeliveredCode", value)
         end
 
+        # When the contact first opted out by a link in the message, null when they did not
+        def unsubscribed_at
+          @backing_store.get("unsubscribedAt")
+        end
+
+        def unsubscribed_at=(value)
+          @backing_store.set("unsubscribedAt", value)
+        end
+
         # Instantiates a new ContactExportOutboundMessage and sets the default values.
         # @return a void
         def initialize
@@ -333,7 +342,8 @@ module Sphericon
             "trackingDecidedAt" => ->(n) { @backing_store.set("trackingDecidedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "trackingWithdrawnAt" => ->(n) { @backing_store.set("trackingWithdrawnAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "undeliveredAt" => ->(n) { @backing_store.set("undeliveredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
-            "undeliveredCode" => ->(n) { @backing_store.set("undeliveredCode", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportOutboundMessageUndeliveredCode.create_from_discriminator_value(pn) })) }
+            "undeliveredCode" => ->(n) { @backing_store.set("undeliveredCode", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportOutboundMessageUndeliveredCode.create_from_discriminator_value(pn) })) },
+            "unsubscribedAt" => ->(n) { @backing_store.set("unsubscribedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -372,6 +382,7 @@ module Sphericon
           writer.write_object_value("trackingWithdrawnAt", @backing_store.get("trackingWithdrawnAt"))
           writer.write_object_value("undeliveredAt", @backing_store.get("undeliveredAt"))
           writer.write_object_value("undeliveredCode", @backing_store.get("undeliveredCode"))
+          writer.write_object_value("unsubscribedAt", @backing_store.get("unsubscribedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

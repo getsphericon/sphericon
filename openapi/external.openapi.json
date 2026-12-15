@@ -21421,6 +21421,7 @@
           "complainedAt",
           "openedAt",
           "clickedAt",
+          "unsubscribedAt",
           "captured",
           "tracked",
           "trackingDecidedAt",
@@ -21612,6 +21613,17 @@
               }
             ],
             "description": "When the contact first clicked a link of the message (a person, not a mail client)"
+          },
+          "unsubscribedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the contact first opted out by a link in the message, null when they did not"
           },
           "captured": {
             "type": "boolean",

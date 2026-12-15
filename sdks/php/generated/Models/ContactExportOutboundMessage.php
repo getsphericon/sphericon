@@ -275,6 +275,7 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
             'trackingWithdrawnAt' => fn(ParseNode $n) => $o->setTrackingWithdrawnAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'undeliveredAt' => fn(ParseNode $n) => $o->setUndeliveredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'undeliveredCode' => fn(ParseNode $n) => $o->setUndeliveredCode($n->getObjectValue([ContactExportOutboundMessage_undeliveredCode::class, 'createFromDiscriminatorValue'])),
+            'unsubscribedAt' => fn(ParseNode $n) => $o->setUnsubscribedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -447,6 +448,18 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     }
 
     /**
+     * Gets the unsubscribedAt property value. When the contact first opted out by a link in the message, null when they did not
+     * @return Timestamp|null
+    */
+    public function getUnsubscribedAt(): ?Timestamp {
+        $val = $this->getBackingStore()->get('unsubscribedAt');
+        if (is_null($val) || $val instanceof Timestamp) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'unsubscribedAt'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -480,6 +493,7 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
         $writer->writeObjectValue('trackingWithdrawnAt', $this->getTrackingWithdrawnAt());
         $writer->writeObjectValue('undeliveredAt', $this->getUndeliveredAt());
         $writer->writeObjectValue('undeliveredCode', $this->getUndeliveredCode());
+        $writer->writeObjectValue('unsubscribedAt', $this->getUnsubscribedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -729,6 +743,14 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     */
     public function setUndeliveredCode(?ContactExportOutboundMessage_undeliveredCode $value): void {
         $this->getBackingStore()->set('undeliveredCode', $value);
+    }
+
+    /**
+     * Sets the unsubscribedAt property value. When the contact first opted out by a link in the message, null when they did not
+     * @param Timestamp|null $value Value to set for the unsubscribedAt property.
+    */
+    public function setUnsubscribedAt(?Timestamp $value): void {
+        $this->getBackingStore()->set('unsubscribedAt', $value);
     }
 
 }

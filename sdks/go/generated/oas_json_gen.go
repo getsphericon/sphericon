@@ -23468,6 +23468,10 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 		s.ClickedAt.Encode(e)
 	}
 	{
+		e.FieldStart("unsubscribedAt")
+		s.UnsubscribedAt.Encode(e)
+	}
+	{
 		e.FieldStart("captured")
 		e.Bool(s.Captured)
 	}
@@ -23505,7 +23509,7 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportOutboundMessage = [29]string{
+var jsonFieldsNameOfContactExportOutboundMessage = [30]string{
 	0:  "id",
 	1:  "kind",
 	2:  "channel",
@@ -23526,15 +23530,16 @@ var jsonFieldsNameOfContactExportOutboundMessage = [29]string{
 	17: "complainedAt",
 	18: "openedAt",
 	19: "clickedAt",
-	20: "captured",
-	21: "tracked",
-	22: "trackingDecidedAt",
-	23: "trackingWithdrawnAt",
-	24: "broadcastId",
-	25: "automationId",
-	26: "automationStepId",
-	27: "templateId",
-	28: "createdAt",
+	20: "unsubscribedAt",
+	21: "captured",
+	22: "tracked",
+	23: "trackingDecidedAt",
+	24: "trackingWithdrawnAt",
+	25: "broadcastId",
+	26: "automationId",
+	27: "automationStepId",
+	28: "templateId",
+	29: "createdAt",
 }
 
 // Decode decodes ContactExportOutboundMessage from json.
@@ -23772,8 +23777,18 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"clickedAt\"")
 			}
-		case "captured":
+		case "unsubscribedAt":
 			requiredBitSet[2] |= 1 << 4
+			if err := func() error {
+				if err := s.UnsubscribedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unsubscribedAt\"")
+			}
+		case "captured":
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.Captured = bool(v)
@@ -23785,7 +23800,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"captured\"")
 			}
 		case "tracked":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.Tracked = bool(v)
@@ -23797,7 +23812,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tracked\"")
 			}
 		case "trackingDecidedAt":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.TrackingDecidedAt.Decode(d); err != nil {
 					return err
@@ -23807,7 +23822,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingDecidedAt\"")
 			}
 		case "trackingWithdrawnAt":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.TrackingWithdrawnAt.Decode(d); err != nil {
 					return err
@@ -23817,7 +23832,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingWithdrawnAt\"")
 			}
 		case "broadcastId":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.BroadcastId.Decode(d); err != nil {
 					return err
@@ -23827,7 +23842,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"broadcastId\"")
 			}
 		case "automationId":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.AutomationId.Decode(d); err != nil {
 					return err
@@ -23837,7 +23852,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationId\"")
 			}
 		case "automationStepId":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.AutomationStepId.Decode(d); err != nil {
 					return err
@@ -23847,7 +23862,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationStepId\"")
 			}
 		case "templateId":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.TemplateId.Decode(d); err != nil {
 					return err
@@ -23857,7 +23872,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"templateId\"")
 			}
 		case "createdAt":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -23879,7 +23894,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

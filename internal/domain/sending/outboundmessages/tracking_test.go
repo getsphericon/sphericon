@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -52,4 +53,23 @@ func TestTrackedAndNotTrackedSplitMessagesAsIsTrackedDoes(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.OutboundMessageTrackingWithdrawnID}, untracked)
 	assert.True(t, outboundmessages.IsTracked(sample))
 	assert.False(t, outboundmessages.IsTracked(withdrawn))
+}
+
+// An unsubscribe by the message's link is stamped once, at the earliest observation, even on a
+// message whose tracking was withdrawn: opting out is not tracking.
+func TestAnUnsubscribeStampsTheMessageAtItsEarliestObservation(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*outboundmessages.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	const id = fixtures.OutboundMessageTrackingWithdrawnID
+	first := time.Now().Add(-time.Hour).Truncate(time.Microsecond)
+
+	for _, at := range []time.Time{first.Add(time.Minute), first, first.Add(time.Hour)} {
+		require.NoError(t, m.RecordObservation(t.Context(), s, outboundmessages.Observation{MessageID: id, Action: events.NameMessageUnsubscribed, ObservedAt: at}))
+	}
+
+	msg, err := s.OutboundMessage().Get(t.Context(), id)
+	require.NoError(t, err)
+	require.NotNil(t, msg.UnsubscribedAt)
+	assert.True(t, first.Equal(*msg.UnsubscribedAt), "the earliest observation stays")
 }

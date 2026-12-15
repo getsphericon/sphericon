@@ -59414,6 +59414,24 @@ func (x *OutboundMessageScopedCreate) SetNillableClickedAt(v *time.Time) *Outbou
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableClickedAt = RoleStep
 
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (x *OutboundMessageScopedCreate) SetUnsubscribedAt(v time.Time) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetUnsubscribedAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetUnsubscribedAt = RoleStep
+
+// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetUnsubscribedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableUnsubscribedAt = RoleStep
+
 // SetCaptured sets the "captured" field.
 func (x *OutboundMessageScopedCreate) SetCaptured(v bool) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetCaptured(v) })
@@ -60455,6 +60473,30 @@ func (u *OutboundMessageScopedUpsert) ClearClickedAt() *OutboundMessageScopedUps
 
 const RoleOf_OutboundMessageScopedUpsert_ClearClickedAt = RoleStep
 
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (u *OutboundMessageScopedUpsert) SetUnsubscribedAt(v time.Time) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldUnsubscribedAt, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetUnsubscribedAt = RoleStep
+
+// UpdateUnsubscribedAt sets the "unsubscribed_at" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateUnsubscribedAt() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldUnsubscribedAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateUnsubscribedAt = RoleStep
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (u *OutboundMessageScopedUpsert) ClearUnsubscribedAt() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldUnsubscribedAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearUnsubscribedAt = RoleStep
+
 // SetCaptured sets the "captured" field.
 func (u *OutboundMessageScopedUpsert) SetCaptured(v bool) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldCaptured, v)
@@ -61449,6 +61491,32 @@ func (x *OutboundMessageScopedUpdateOne) ClearClickedAt() *OutboundMessageScoped
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearClickedAt = RoleStep
+
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (x *OutboundMessageScopedUpdateOne) SetUnsubscribedAt(v time.Time) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetUnsubscribedAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetUnsubscribedAt = RoleStep
+
+// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetUnsubscribedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableUnsubscribedAt = RoleStep
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (x *OutboundMessageScopedUpdateOne) ClearUnsubscribedAt() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearUnsubscribedAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearUnsubscribedAt = RoleStep
 
 // SetCaptured sets the "captured" field.
 func (x *OutboundMessageScopedUpdateOne) SetCaptured(v bool) *OutboundMessageScopedUpdateOne {
@@ -62563,6 +62631,32 @@ func (x *OutboundMessageScopedUpdate) ClearClickedAt() *OutboundMessageScopedUpd
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearClickedAt = RoleStep
+
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (x *OutboundMessageScopedUpdate) SetUnsubscribedAt(v time.Time) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetUnsubscribedAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetUnsubscribedAt = RoleStep
+
+// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetUnsubscribedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableUnsubscribedAt = RoleStep
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (x *OutboundMessageScopedUpdate) ClearUnsubscribedAt() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearUnsubscribedAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearUnsubscribedAt = RoleStep
 
 // SetCaptured sets the "captured" field.
 func (x *OutboundMessageScopedUpdate) SetCaptured(v bool) *OutboundMessageScopedUpdate {
