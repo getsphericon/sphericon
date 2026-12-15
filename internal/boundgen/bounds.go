@@ -31,7 +31,7 @@ const (
 	email                = "email"
 	sendingWindowOwner   = "SendingWindow"
 	region               = "region"
-	integrationsOwner    = "internal/domain/sending/integrations"
+	integrationsOwner    = "Integration"
 	twilioAccountSid     = "accountSid"
 	twilioFrom           = "from"
 	sesRegionName        = "SesRegion"
@@ -81,7 +81,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "SesConfigurationSet", Doc: "is the name of the SES configuration set an SES Integration's sends name.",
-		Spec: site, Schema: "SesConfigurationSetName", Owners: []string{"internal/domain/sending/integrations"},
+		Spec: site, Schema: "SesConfigurationSetName", Owners: []string{"Integration"},
 	},
 	{
 		Name: "AttributionWindowDays", Doc: "is how many days a Workspace's Attribution window lasts.",
@@ -278,12 +278,12 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "CollectEventAction", Doc: "is the action of an Event the tracker collects.",
-		Spec: collect, Schema: "CollectEventInput", Property: "action", Owners: []string{"internal/domain/contacts/visitors"},
+		Spec: collect, Schema: "CollectEventInput", Property: "action", Owners: []string{"Visitor"},
 	},
 	{
 		Name: "ClientEventID", Doc: "is a client's own id of an Event, which makes a retry of it a no-op.",
 		Spec: collect, Schema: "ClientEventId",
-		Owners: []string{"internal/domain/contacts/visitors", "internal/domain/contacts/eventrecording"},
+		Owners: []string{"Visitor", "internal/domain/contacts/eventrecording"},
 	},
 	{
 		Name: "IdempotencyKey", Doc: "is a client's own key of a request that creates or acts, which makes a retry of it a no-op.",

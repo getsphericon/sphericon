@@ -10,9 +10,64 @@ const (
 	MaxPerSecondMax = 10000
 )
 
+// SesConfigurationSet is the name of the SES configuration set an SES Integration's sends name.
+// From site SesConfigurationSetName.
+const (
+	SesConfigurationSetMinLength = 1
+	SesConfigurationSetMaxLength = 64
+	SesConfigurationSetPattern   = `^[A-Za-z0-9_-]+$`
+)
+
+// NewSecret is a secret a create requires: never blank, as a create has no stored one to keep (ADR 0234).
+// From site NewSecret.
+const (
+	NewSecretMinLength = 1
+)
+
+// SesRegion is the region an SES Integration sends from: never blank.
+// From site SiteSesConfigInput.region, site SiteCreateSesConfigInput.region, site SiteSesCompatibleConfigInput.region, site SiteCreateSesCompatibleConfigInput.region, external SesConfigInput.region, external CreateSesConfigInput.region, external SesCompatibleConfigInput.region, external CreateSesCompatibleConfigInput.region.
+const (
+	SesRegionMinLength = 1
+)
+
+// SmtpHost is the host of an SMTP Integration's server: never blank.
+// From site SiteSmtpConfigInput.host, external SmtpConfigInput.host.
+const (
+	SmtpHostMinLength = 1
+)
+
+// TwilioAccountSid is the Account SID of a Twilio Integration: never blank.
+// From site SiteTwilioApiKeyConfigInput.accountSid, site SiteTwilioAuthTokenConfigInput.accountSid, site SiteCreateTwilioApiKeyConfigInput.accountSid, site SiteCreateTwilioAuthTokenConfigInput.accountSid, external TwilioApiKeyConfigInput.accountSid, external TwilioAuthTokenConfigInput.accountSid, external CreateTwilioApiKeyConfigInput.accountSid, external CreateTwilioAuthTokenConfigInput.accountSid.
+const (
+	TwilioAccountSidMinLength = 1
+)
+
+// TwilioFrom is the sender of a Twilio Integration's messages: never blank.
+// From site SiteTwilioApiKeyConfigInput.from, site SiteTwilioAuthTokenConfigInput.from, site SiteCreateTwilioApiKeyConfigInput.from, site SiteCreateTwilioAuthTokenConfigInput.from, external TwilioApiKeyConfigInput.from, external TwilioAuthTokenConfigInput.from, external CreateTwilioApiKeyConfigInput.from, external CreateTwilioAuthTokenConfigInput.from.
+const (
+	TwilioFromMinLength = 1
+)
+
+// SesEndpoint is the https URL of an SES-compatible service's API.
+// From site SesEndpoint.
+const (
+	SesEndpointMaxLength = 2048
+	SesEndpointPattern   = `^https://\S+$`
+)
+
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"MaxPerSecondMin": {"Integration"},
-	"MaxPerSecondMax": {"Integration"},
+	"MaxPerSecondMin":              {"Integration"},
+	"MaxPerSecondMax":              {"Integration"},
+	"SesConfigurationSetMinLength": {"Integration"},
+	"SesConfigurationSetMaxLength": {"Integration"},
+	"SesConfigurationSetPattern":   {"Integration"},
+	"NewSecretMinLength":           {"Integration"},
+	"SesRegionMinLength":           {"Integration"},
+	"SmtpHostMinLength":            {"Integration"},
+	"TwilioAccountSidMinLength":    {"Integration"},
+	"TwilioFromMinLength":          {"Integration"},
+	"SesEndpointMaxLength":         {"Integration"},
+	"SesEndpointPattern":           {"Integration"},
 }

@@ -5,8 +5,10 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -47,6 +49,115 @@ func TestEveryBoundIsCheckedByItsOwner(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestAnOwnerHasOnePackageOfBounds reads the generated bounds: where an entity's table is written
+// by a package, the package of bounds is named after the entity or after the package, never both, so
+// one owner does not have two (visitorbounds and visitorsbounds).
+func TestAnOwnerHasOnePackageOfBounds(t *testing.T) {
+	twice := ownersWithTwoPackagesOfBounds(t, entityaccess.Owners())
+	assert.Empty(t, twice)
+}
+
+// TestNoPackageImportsTheBoundsOfAnotherOwner reads the imports of the non-test code: a package of
+// bounds is imported by an owner of one of its bounds, and by the vocabulary and the ent schema
+// that size the columns they store (ADR 0264). easement sees a package of bounds as one component,
+// not whose it is, so this pairing is held here, where the owners are mapped.
+func TestNoPackageImportsTheBoundsOfAnotherOwner(t *testing.T) {
+	imports := importsOfAnotherOwnersBounds(t, entityaccess.Owners())
+	assert.Equal(t, foreignImports, imports)
+}
+
+// foreignImports are the imports of another owner's bounds that exist and are not yet removed, each
+// with what removes it; a new one is a failure of TestNoPackageImportsTheBoundsOfAnotherOwner, and
+// one removed is a failure too, so the list only shrinks.
+var foreignImports = []string{
+	// The default of a split's conversion window is applied by the API's input mapping: it belongs in
+	// the automations module, which owns the field.
+	"internal/api/external/resources imports automationversionbounds",
+	"internal/api/site/resources imports automationversionbounds",
+	// A contact import checks the columns of the contacts and the consent it imports into itself:
+	// the writes should go through those modules' own checks.
+	"internal/domain/contacts/contactimports imports confirmationbounds",
+	"internal/domain/contacts/contactimports imports contactbounds",
+	// The retention of the frequency cap's counters reads the longest period the Workspace sets.
+	"internal/domain/sending/frequencycap imports frequencycapbounds",
+	// The catalogue of the date offsets of a relative date reads the vocabulary's own bounds.
+	"internal/kernel/validation imports localcalendarbounds",
+}
+
+// readers are the packages that read the bounds of the columns they size without owning the field
+// (ADR 0253, ADR 0264).
+var readers = []string{"ent/schema", "internal/vocabulary/emailaddress", "internal/vocabulary/localcalendar"}
+
+// ownersWithTwoPackagesOfBounds lists, as "<owner>: <package>, <package>", each package that an
+// entity's table is written by when a package of bounds exists under the entity's name and another
+// under its own.
+func ownersWithTwoPackagesOfBounds(t *testing.T, tables map[string]string) []string {
+	t.Helper()
+	names := map[string]bool{}
+	for _, bounds := range boundPackages(t) {
+		names[bounds.name] = true
+	}
+	var out []string
+	for entity, pkg := range tables {
+		byEntity, byPackage := strings.ToLower(entity)+"bounds", strings.ToLower(path.Base(pkg))+"bounds"
+		if byEntity != byPackage && names[byEntity] && names[byPackage] {
+			out = append(out, pkg+": "+byEntity+", "+byPackage)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// importsOfAnotherOwnersBounds lists, as "<package> imports <bounds>", every import of a package of
+// bounds by non-test code that neither owns one of its bounds nor is one of the readers.
+func importsOfAnotherOwnersBounds(t *testing.T, tables map[string]string) []string {
+	t.Helper()
+	allowed := map[string][]string{}
+	for _, bounds := range boundPackages(t) {
+		allowed[bounds.name] = slices.Clone(readers)
+		for _, named := range bounds.owners {
+			for _, owner := range named {
+				allowed[bounds.name] = append(allowed[bounds.name], ownerPackage(tables, owner))
+			}
+		}
+	}
+	const prefix = "github.com/getsphericon/sphericon/internal/kernel/bounds/"
+	var out []string
+	for _, top := range []string{"internal", "ent", "ee", "cmd"} {
+		err := filepath.WalkDir(filepath.Join(root, top), func(file string, d os.DirEntry, err error) error {
+			if err != nil || d.IsDir() || !strings.HasSuffix(file, ".go") || strings.HasSuffix(file, "_test.go") {
+				return err
+			}
+			f, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ImportsOnly)
+			if err != nil {
+				return err
+			}
+			pkg, err := filepath.Rel(root, filepath.Dir(file))
+			if err != nil {
+				return err
+			}
+			for _, imp := range f.Imports {
+				bounds, isBounds := strings.CutPrefix(unquoted(imp.Path.Value), prefix)
+				if isBounds && !slices.Contains(allowed[bounds], filepath.ToSlash(pkg)) {
+					out = append(out, filepath.ToSlash(pkg)+" imports "+bounds)
+				}
+			}
+			return nil
+		})
+		require.NoError(t, err)
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
+func unquoted(lit string) string {
+	s, err := strconv.Unquote(lit)
+	if err != nil {
+		return lit
+	}
+	return s
 }
 
 // TestEveryTypeScriptBoundIsUsedByItsPackage reads the constants tools/boundgen writes for the

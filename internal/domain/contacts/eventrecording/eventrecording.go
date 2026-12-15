@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/eventrecordingbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorsbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -128,7 +128,7 @@ func (m *Module) validateEvent(in Input) error {
 	}
 	if in.ClientEventID != "" {
 		if err := validation.Length(fieldname.ClientEventID, in.ClientEventID,
-			visitorsbounds.ClientEventIDMinLength, visitorsbounds.ClientEventIDMaxLength); err != nil {
+			visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength); err != nil {
 			return err
 		}
 	}
