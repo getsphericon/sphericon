@@ -104,7 +104,7 @@ func TestExportContactsDeliversAContactAgainWhenItsTagIsDeletedFromTheCatalogue(
 }
 
 func TestExportContactsDeletingATagNoContactCarriesDeliversNoContact(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	c := exportContactsClient(t, env, fixtures.AcmeID)
 	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"},
