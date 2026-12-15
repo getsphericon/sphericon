@@ -2509,6 +2509,7 @@ export default interface Resources {
       "contacts": {
         "new": "New contacts",
         "report": "New people",
+        "share": "{{share}} of the new ones",
         "title": "Contacts",
         "total": "In all"
       },
