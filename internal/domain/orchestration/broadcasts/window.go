@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // windowPage is how many of an audience's Contacts the share outside the Sending window reads at a
@@ -31,6 +32,10 @@ type WindowInput struct {
 	// WorkspaceZone is the Workspace time zone ScheduledAt is read in (ADR 0057), as the caller
 	// already holds it with the Workspace; nil while none is set.
 	WorkspaceZone *string
+	// LocalTime is the Local-time schedule (ADR 0157) the Broadcast would be scheduled by, in place
+	// of ScheduledAt: each of the audience is judged at its own due moment, the time on its date in
+	// the Contact's zone, else WorkspaceZone's. Nil for a moment.
+	LocalTime *LocalTime
 }
 
 // OutsideWindow is the share of an audience the Sending window would hold at a moment (ADR 0134).
@@ -55,6 +60,11 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 	if in.ScheduledAt != "" {
 		var err error
 		if at, err = onWorkspaceClock(fieldname.ScheduledAt, in.ScheduledAt, in.WorkspaceZone); err != nil {
+			return OutsideWindow{}, err
+		}
+	}
+	if in.LocalTime != nil {
+		if _, err := in.LocalTime.Span(); err != nil {
 			return OutsideWindow{}, err
 		}
 	}
@@ -85,7 +95,11 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 			return OutsideWindow{}, err
 		}
 		for _, c := range page {
-			j, err := rule.Judge(*c.Phone, c.TimeZone, at)
+			when, err := in.dueAt(c.TimeZone, at)
+			if err != nil {
+				return OutsideWindow{}, err
+			}
+			j, err := rule.Judge(*c.Phone, c.TimeZone, when)
 			if err != nil {
 				return OutsideWindow{}, err
 			}
@@ -103,4 +117,21 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 		}
 		after = page[len(page)-1].ID
 	}
+}
+
+// dueAt is when a Contact in zone is sent: at, or under a Local-time schedule the time on its date in
+// the Contact's zone, else the Workspace's, as the plan freezes it.
+func (in WindowInput) dueAt(zone *string, at time.Time) (time.Time, error) {
+	if in.LocalTime == nil {
+		return at, nil
+	}
+	loc, err := localcalendar.Zone(zone, in.WorkspaceZone)
+	if err != nil {
+		return time.Time{}, err
+	}
+	due, err := localcalendar.Moment(in.LocalTime.Date.String()+"T"+in.LocalTime.Time, loc)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return due.UTC(), nil
 }

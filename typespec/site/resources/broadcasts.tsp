@@ -303,6 +303,18 @@ model SiteBroadcastOutsideWindowInput {
 
   /** The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now */
   scheduledAt?: LocalDateTime;
+
+  /** The local time the broadcast would be scheduled for in each recipient's zone (ADR 0157): each recipient is judged at its own due moment. Not with `scheduledAt` */
+  localTime?: LocalTimeWindowInput;
+}
+
+/** A local-time schedule's date and time of day, as Schedule reads them (ADR 0157) */
+model LocalTimeWindowInput {
+  /** The date the local time is on */
+  date: plainDate;
+
+  /** The local time of day, in whole minutes */
+  time: LocalTime;
 }
 
 /** A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone

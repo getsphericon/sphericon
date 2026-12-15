@@ -6743,6 +6743,20 @@ export type LocalTimeScheduleInput = {
 };
 
 /**
+ * A local-time schedule's date and time of day, as Schedule reads them (ADR 0157)
+ */
+export type LocalTimeWindowInput = {
+  /**
+   * The date the local time is on
+   */
+  date: string;
+  /**
+   * The local time of day, in whole minutes
+   */
+  time: LocalTime;
+};
+
+/**
  * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
  */
 export type LocaleTag = string;
@@ -11250,6 +11264,10 @@ export type SiteBroadcastOutsideWindowInput = {
    * The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now
    */
   scheduledAt?: LocalDateTime;
+  /**
+   * The local time the broadcast would be scheduled for in each recipient's zone (ADR 0157): each recipient is judged at its own due moment. Not with `scheduledAt`
+   */
+  localTime?: LocalTimeWindowInput;
 };
 
 /**

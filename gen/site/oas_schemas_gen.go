@@ -22780,6 +22780,35 @@ func (s *LocalTimeScheduleKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A local-time schedule's date and time of day, as Schedule reads them (ADR 0157).
+// Ref: #/components/schemas/LocalTimeWindowInput
+type LocalTimeWindowInput struct {
+	// The date the local time is on.
+	Date time.Time `json:"date"`
+	// The local time of day, in whole minutes.
+	Time LocalTime `json:"time"`
+}
+
+// GetDate returns the value of Date.
+func (s *LocalTimeWindowInput) GetDate() time.Time {
+	return s.Date
+}
+
+// GetTime returns the value of Time.
+func (s *LocalTimeWindowInput) GetTime() LocalTime {
+	return s.Time
+}
+
+// SetDate sets the value of Date.
+func (s *LocalTimeWindowInput) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetTime sets the value of Time.
+func (s *LocalTimeWindowInput) SetTime(val LocalTime) {
+	s.Time = val
+}
+
 // A DNS record to publish for a custom MAIL FROM, and the result of its last lookup.
 // Ref: #/components/schemas/MailFromRecord
 type MailFromRecord struct {
@@ -29954,6 +29983,71 @@ func NewOptLocalDateTimeFromPtr(v *LocalDateTime) OptLocalDateTime {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptLocalDateTime) Ptr() *LocalDateTime {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptLocalTimeWindowInput returns new OptLocalTimeWindowInput with value set to v.
+func NewOptLocalTimeWindowInput(v LocalTimeWindowInput) OptLocalTimeWindowInput {
+	return OptLocalTimeWindowInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLocalTimeWindowInput is optional LocalTimeWindowInput.
+type OptLocalTimeWindowInput struct {
+	Value LocalTimeWindowInput
+	Set   bool
+}
+
+// IsSet returns true if OptLocalTimeWindowInput was set.
+func (o OptLocalTimeWindowInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLocalTimeWindowInput) Reset() {
+	var v LocalTimeWindowInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLocalTimeWindowInput) SetTo(v LocalTimeWindowInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLocalTimeWindowInput) Get() (v LocalTimeWindowInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLocalTimeWindowInput) Or(d LocalTimeWindowInput) LocalTimeWindowInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLocalTimeWindowInputFromPtr returns new OptLocalTimeWindowInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptLocalTimeWindowInputFromPtr(v *LocalTimeWindowInput) OptLocalTimeWindowInput {
+	if v == nil {
+		return OptLocalTimeWindowInput{}
+	}
+	return NewOptLocalTimeWindowInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptLocalTimeWindowInput) Ptr() *LocalTimeWindowInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -46966,6 +47060,9 @@ type SiteBroadcastOutsideWindowInput struct {
 	// The local date and time the broadcast would be scheduled at, read in the Workspace time zone as
 	// Schedule reads it; absent is now.
 	ScheduledAt OptLocalDateTime `json:"scheduledAt"`
+	// The local time the broadcast would be scheduled for in each recipient's zone (ADR 0157): each
+	// recipient is judged at its own due moment. Not with `scheduledAt`.
+	LocalTime OptLocalTimeWindowInput `json:"localTime"`
 }
 
 // GetCondition returns the value of Condition.
@@ -46988,6 +47085,11 @@ func (s *SiteBroadcastOutsideWindowInput) GetScheduledAt() OptLocalDateTime {
 	return s.ScheduledAt
 }
 
+// GetLocalTime returns the value of LocalTime.
+func (s *SiteBroadcastOutsideWindowInput) GetLocalTime() OptLocalTimeWindowInput {
+	return s.LocalTime
+}
+
 // SetCondition sets the value of Condition.
 func (s *SiteBroadcastOutsideWindowInput) SetCondition(val SegmentConditionInput) {
 	s.Condition = val
@@ -47006,6 +47108,11 @@ func (s *SiteBroadcastOutsideWindowInput) SetIntegrationId(val OptNilEntityId) {
 // SetScheduledAt sets the value of ScheduledAt.
 func (s *SiteBroadcastOutsideWindowInput) SetScheduledAt(val OptLocalDateTime) {
 	s.ScheduledAt = val
+}
+
+// SetLocalTime sets the value of LocalTime.
+func (s *SiteBroadcastOutsideWindowInput) SetLocalTime(val OptLocalTimeWindowInput) {
+	s.LocalTime = val
 }
 
 // How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134).

@@ -67,3 +67,29 @@ func TestSiteOutsideWindowRefusesAConditionThatDoesNotCompile(t *testing.T) {
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
+
+// Under a Local-time schedule (ADR 0157) each recipient is judged at its own due moment: Windowed has
+// no zone, so its texters are due at the time of day in UTC. 10:00 there is 05:00 in Boston, before
+// the window opens at 8:00 (13:00 UTC); 14:00 there is 09:00 in Boston, inside it.
+func TestSiteOutsideWindowJudgesEachRecipientAtItsDueMomentUnderALocalTime(t *testing.T) {
+	env := testhelper.Setup(t)
+	actor := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail)
+	ask := func(timeOfDay string) *siteapi.SiteBroadcastOutsideWindowResult {
+		got, err := actor.SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
+			Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
+			Channel:   siteapi.BroadcastChannelSMS,
+			LocalTime: siteapi.NewOptLocalTimeWindowInput(siteapi.LocalTimeWindowInput{Date: time.Date(2027, time.January, 15, 0, 0, 0, 0, time.UTC), Time: siteapi.LocalTime(timeOfDay)}),
+		}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
+		require.NoError(t, err)
+		return got
+	}
+
+	early := ask("10:00")
+	inside := ask("14:00")
+
+	assert.Equal(t, int32(4), early.Held)
+	reached, ok := early.ReachedAt.Get()
+	require.True(t, ok)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 13, 0, 0, 0, time.UTC), time.Time(reached), 0)
+	assert.Zero(t, inside.Held)
+}

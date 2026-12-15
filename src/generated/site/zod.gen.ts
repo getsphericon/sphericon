@@ -1838,6 +1838,14 @@ export const zLocalTimeScheduleInput = z.object({
 });
 
 /**
+ * A local-time schedule's date and time of day, as Schedule reads them (ADR 0157)
+ */
+export const zLocalTimeWindowInput = z.strictObject({
+  date: z.iso.date(),
+  time: zLocalTime
+});
+
+/**
  * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
  */
 export const zLocaleTag = z.string().max(35).regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
@@ -10755,7 +10763,8 @@ export const zSiteBroadcastOutsideWindowInput = z.strictObject({
   condition: zSegmentConditionInput,
   channel: zBroadcastChannel,
   integrationId: zEntityId.nullable().exactOptional(),
-  scheduledAt: zLocalDateTime.exactOptional()
+  scheduledAt: zLocalDateTime.exactOptional(),
+  localTime: zLocalTimeWindowInput.exactOptional()
 });
 
 /**

@@ -365,6 +365,7 @@ type Inputs interface {
 	// goverter:map IntegrationId IntegrationID
 	// goverter:map ScheduledAt | localDateTimeIn
 	// goverter:ignore WorkspaceZone
+	// goverter:map LocalTime | localTimeWindowIn
 	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent DeliveryStateSent
 	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed DeliveryStateFailed
@@ -1459,6 +1460,15 @@ func scheduleLocalIn(s siteapi.SiteBroadcastScheduleInput) string {
 
 // localDateTimeIn is the moment a Sending window is asked about: a local date and time as Schedule
 // takes it, or none for now, which the module reads as empty.
+// localTimeWindowIn is the Local-time schedule a window question is asked for: nil for a moment.
+func localTimeWindowIn(o siteapi.OptLocalTimeWindowInput) *broadcasts.LocalTime {
+	l, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &broadcasts.LocalTime{Date: localcalendar.DateOf(l.Date), Time: string(l.Time)}
+}
+
 func localDateTimeIn(o siteapi.OptLocalDateTime) string { return string(o.Or("")) }
 
 // broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.

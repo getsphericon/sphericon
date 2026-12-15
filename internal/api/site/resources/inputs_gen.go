@@ -309,6 +309,7 @@ func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWin
 		broadcastsWindowInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 		broadcastsWindowInput.ScheduledAt = localDateTimeIn((*source).ScheduledAt)
 		// broadcastsWindowInput.WorkspaceZone: ignore
+		broadcastsWindowInput.LocalTime = localTimeWindowIn((*source).LocalTime)
 	}
 	return broadcastsWindowInput, nil
 }
