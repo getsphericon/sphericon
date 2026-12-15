@@ -22,8 +22,6 @@ type Mutation struct {
 	expires_at       *time.Time
 	used_at          *time.Time
 	clearedFields    map[string]struct{}
-	client           *int64
-	clearedclient    bool
 	api_token        *int64
 	clearedapi_token bool
 	predicates       []predicate.OAuthRefreshToken
@@ -151,25 +149,6 @@ func (m *Mutation) ResetUsedAt() {
 	delete(m.clearedFields, FieldUsedAt)
 }
 
-// SetClientID sets the "client_id" field.
-func (m *Mutation) SetClientID(i int64) {
-	m.client = &i
-}
-
-// ClientID returns the value of the "client_id" field in the mutation.
-func (m *Mutation) ClientID() (r int64, exists bool) {
-	v := m.client
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetClientID resets all changes to the "client_id" field.
-func (m *Mutation) ResetClientID() {
-	m.client = nil
-}
-
 // SetAPITokenID sets the "api_token_id" field.
 func (m *Mutation) SetAPITokenID(i int64) {
 	m.api_token = &i
@@ -187,33 +166,6 @@ func (m *Mutation) APITokenID() (r int64, exists bool) {
 // ResetAPITokenID resets all changes to the "api_token_id" field.
 func (m *Mutation) ResetAPITokenID() {
 	m.api_token = nil
-}
-
-// ClearClient clears the "client" edge to the OAuthClient entity.
-func (m *Mutation) ClearClient() {
-	m.clearedclient = true
-	m.clearedFields[FieldClientID] = struct{}{}
-}
-
-// ClientCleared reports if the "client" edge to the OAuthClient entity was cleared.
-func (m *Mutation) ClientCleared() bool {
-	return m.clearedclient
-}
-
-// ClientIDs returns the "client" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ClientID instead. It exists only for internal usage by the builders.
-func (m *Mutation) ClientIDs() (ids []int64) {
-	if id := m.client; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetClient resets all changes to the "client" edge.
-func (m *Mutation) ResetClient() {
-	m.client = nil
-	m.clearedclient = false
 }
 
 // ClearAPIToken clears the "api_token" edge to the ApiToken entity.
@@ -277,7 +229,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -292,9 +244,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.used_at != nil {
 		fields = append(fields, FieldUsedAt)
-	}
-	if m.client != nil {
-		fields = append(fields, FieldClientID)
 	}
 	if m.api_token != nil {
 		fields = append(fields, FieldAPITokenID)
@@ -317,8 +266,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ExpiresAt()
 	case FieldUsedAt:
 		return m.UsedAt()
-	case FieldClientID:
-		return m.ClientID()
 	case FieldAPITokenID:
 		return m.APITokenID()
 	}
@@ -371,13 +318,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUsedAt(v)
-		return nil
-	case FieldClientID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetClientID(v)
 		return nil
 	case FieldAPITokenID:
 		v, ok := value.(int64)
@@ -462,9 +402,6 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldUsedAt:
 		m.ResetUsedAt()
 		return nil
-	case FieldClientID:
-		m.ResetClientID()
-		return nil
 	case FieldAPITokenID:
 		m.ResetAPITokenID()
 		return nil
@@ -474,10 +411,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.client != nil {
-		edges = append(edges, EdgeClient)
-	}
+	edges := make([]string, 0, 1)
 	if m.api_token != nil {
 		edges = append(edges, EdgeAPIToken)
 	}
@@ -488,10 +422,6 @@ func (m *Mutation) AddedEdges() []string {
 // name in this mutation.
 func (m *Mutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case EdgeClient:
-		if id := m.client; id != nil {
-			return []ent.Value{*id}
-		}
 	case EdgeAPIToken:
 		if id := m.api_token; id != nil {
 			return []ent.Value{*id}
@@ -502,7 +432,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 1)
 	return edges
 }
 
@@ -514,10 +444,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.clearedclient {
-		edges = append(edges, EdgeClient)
-	}
+	edges := make([]string, 0, 1)
 	if m.clearedapi_token {
 		edges = append(edges, EdgeAPIToken)
 	}
@@ -528,8 +455,6 @@ func (m *Mutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
-	case EdgeClient:
-		return m.clearedclient
 	case EdgeAPIToken:
 		return m.clearedapi_token
 	}
@@ -540,9 +465,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
-	case EdgeClient:
-		m.ClearClient()
-		return nil
 	case EdgeAPIToken:
 		m.ClearAPIToken()
 		return nil
@@ -554,9 +476,6 @@ func (m *Mutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *Mutation) ResetEdge(name string) error {
 	switch name {
-	case EdgeClient:
-		m.ResetClient()
-		return nil
 	case EdgeAPIToken:
 		m.ResetAPIToken()
 		return nil

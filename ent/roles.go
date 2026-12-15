@@ -3719,9 +3719,6 @@ const (
 	RoleOf_OAuthClientClient_QueryCodes            = RoleRead
 	RoleOf_OAuthClient_QueryCodes                  = RoleRead
 	RoleOf_OAuthClientQuery_QueryCodes             = RoleRead
-	RoleOf_OAuthClientClient_QueryRefreshTokens    = RoleRead
-	RoleOf_OAuthClient_QueryRefreshTokens          = RoleRead
-	RoleOf_OAuthClientQuery_QueryRefreshTokens     = RoleRead
 	RoleOf_OAuthClientClient_QueryAgentConnections = RoleRead
 	RoleOf_OAuthClient_QueryAgentConnections       = RoleRead
 	RoleOf_OAuthClientQuery_QueryAgentConnections  = RoleRead
@@ -3836,9 +3833,6 @@ const (
 	RoleOf_OAuthRefreshTokenClient_DeleteOneID   = RoleStart
 	RoleOf_OAuthRefreshTokenClient_Get           = RoleRead
 	RoleOf_OAuthRefreshTokenClient_GetX          = RoleRead
-	RoleOf_OAuthRefreshTokenClient_QueryClient   = RoleRead
-	RoleOf_OAuthRefreshToken_QueryClient         = RoleRead
-	RoleOf_OAuthRefreshTokenQuery_QueryClient    = RoleRead
 	RoleOf_OAuthRefreshTokenClient_QueryAPIToken = RoleRead
 	RoleOf_OAuthRefreshToken_QueryAPIToken       = RoleRead
 	RoleOf_OAuthRefreshTokenQuery_QueryAPIToken  = RoleRead

@@ -92,8 +92,9 @@ const maxIdentifier = 63
 // ownerKey adds the owner key o (ADR 0250) to the Workspace key of its column, which tenantKeys has
 // already made composite: a foreign key over (workspace_id, owner, child) to the child's
 // (workspace_id, its owner, id), taking the delete action of the Workspace key, and the unique key
-// the child needs. An optional edge's Workspace key is SET NULL (child), and so is its owner key:
-// it clears only its own column.
+// the child needs. The key takes ON UPDATE CASCADE where its annotation asks, and NO ACTION
+// otherwise. An optional edge's Workspace key is SET NULL (child), and so is its owner key: it
+// clears only its own column.
 func ownerKey(s *atlas.Schema, o schema.OwnerKeyColumns, setNull map[string]atlas.ReferenceOption) error {
 	table, ok := s.Table(o.Table)
 	if !ok {
@@ -133,13 +134,17 @@ func ownerKey(s *atlas.Schema, o schema.OwnerKeyColumns, setNull map[string]atla
 		onDelete = setNullOf(o.Field)
 		setNull[symbol] = onDelete
 	}
+	onUpdate := atlas.NoAction
+	if o.OnUpdateCascade {
+		onUpdate = atlas.Cascade
+	}
 	table.AddForeignKeys(&atlas.ForeignKey{
 		Symbol:     symbol,
 		Table:      table,
 		Columns:    []*atlas.Column{ws, owner, column},
 		RefTable:   child,
 		RefColumns: []*atlas.Column{childWS, childOwner, childID},
-		OnUpdate:   atlas.NoAction,
+		OnUpdate:   onUpdate,
 		OnDelete:   onDelete,
 	})
 	if !slices.ContainsFunc(child.Indexes, func(i *atlas.Index) bool { return i.Name == unique }) {

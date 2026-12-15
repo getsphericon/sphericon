@@ -11,7 +11,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/apitoken"
-	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 )
 
@@ -76,12 +75,6 @@ func (_c *OAuthRefreshTokenCreate) SetNillableUsedAt(v *time.Time) *OAuthRefresh
 	return _c
 }
 
-// SetClientID sets the "client_id" field.
-func (_c *OAuthRefreshTokenCreate) SetClientID(v int64) *OAuthRefreshTokenCreate {
-	_c.mutation.SetClientID(v)
-	return _c
-}
-
 // SetAPITokenID sets the "api_token_id" field.
 func (_c *OAuthRefreshTokenCreate) SetAPITokenID(v int64) *OAuthRefreshTokenCreate {
 	_c.mutation.SetAPITokenID(v)
@@ -92,11 +85,6 @@ func (_c *OAuthRefreshTokenCreate) SetAPITokenID(v int64) *OAuthRefreshTokenCrea
 func (_c *OAuthRefreshTokenCreate) SetID(v int64) *OAuthRefreshTokenCreate {
 	_c.mutation.SetID(v)
 	return _c
-}
-
-// SetClient sets the "client" edge to the OAuthClient entity.
-func (_c *OAuthRefreshTokenCreate) SetClient(v *OAuthClient) *OAuthRefreshTokenCreate {
-	return _c.SetClientID(v.ID)
 }
 
 // SetAPIToken sets the "api_token" edge to the ApiToken entity.
@@ -168,14 +156,8 @@ func (_c *OAuthRefreshTokenCreate) check() error {
 	if _, ok := _c.mutation.ExpiresAt(); !ok {
 		return &ValidationError{Name: "expires_at", err: errors.New(`ent: missing required field "OAuthRefreshToken.expires_at"`)}
 	}
-	if _, ok := _c.mutation.ClientID(); !ok {
-		return &ValidationError{Name: "client_id", err: errors.New(`ent: missing required field "OAuthRefreshToken.client_id"`)}
-	}
 	if _, ok := _c.mutation.APITokenID(); !ok {
 		return &ValidationError{Name: "api_token_id", err: errors.New(`ent: missing required field "OAuthRefreshToken.api_token_id"`)}
-	}
-	if len(_c.mutation.ClientIDs()) == 0 {
-		return &ValidationError{Name: "client", err: errors.New(`ent: missing required edge "OAuthRefreshToken.client"`)}
 	}
 	if len(_c.mutation.APITokenIDs()) == 0 {
 		return &ValidationError{Name: "api_token", err: errors.New(`ent: missing required edge "OAuthRefreshToken.api_token"`)}
@@ -231,23 +213,6 @@ func (_c *OAuthRefreshTokenCreate) createSpec() (*OAuthRefreshToken, *sqlgraph.C
 	if value, ok := _c.mutation.UsedAt(); ok {
 		_spec.SetField(oauthrefreshtoken.FieldUsedAt, field.TypeTime, value)
 		_node.UsedAt = &value
-	}
-	if nodes := _c.mutation.ClientIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthrefreshtoken.ClientTable,
-			Columns: []string{oauthrefreshtoken.ClientColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oauthclient.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.ClientID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.APITokenIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

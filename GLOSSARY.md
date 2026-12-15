@@ -251,7 +251,7 @@ A connected **Event source** that delivered in the last 7 days and has delivered
 hours: its platform stopped forwarding to it. To deliver is to have an Event or an Identify taken,
 a **Backfill** included; a call refused delivers nothing. A disconnected Event source is not quiet, since it
 receives nothing by a member's choice, and one that never delivered is not quiet either. It is a
-**Needs attention** item, and it ends with the source's next delivery.
+**Needs attention** item, which lists the Automations it left quiet, and it ends with the source's next delivery.
 _Avoid_: Silent source (silent is a Backfill's word), stale source, dead source, unhealthy source
 
 **Import**:
@@ -715,8 +715,7 @@ figures are the same on every Channel, and its Integration is one of its Channel
 default). It is never converted to another Channel, nor copied into one. A new Broadcast asks for
 its Channel first, among the Channels the Workspace has an enabled Integration for, and the
 Broadcasts of every Channel share one list with a Channel column and filter. Its audience is a
-Segment or all Contacts, always chosen as such, never the absence of a choice (or, for a **Retry**,
-the Recipients its source did not reach), reached at the Channel's Destination: a Contact without one is never a
+Segment or all Contacts, always chosen as such, never the absence of a choice, reached at the Channel's Destination: a Contact without one is never a
 Recipient. An SMS Broadcast needs an SMS Integration in the Workspace to be created at all. Scheduling takes a **copy of the
 Segment's Condition**, so a later edit of the Segment does not change who the Broadcast reaches;
 the copy is resolved and **frozen into Recipients at send time**, then filtered per-recipient by
@@ -729,17 +728,10 @@ _Avoid_: Campaign, newsletter blast, mailshot, email blast
 **Cancel**:
 Stopping a Broadcast while it is sending: no Recipient without a message is sent to after it, what
 the provider already took still goes, and the Broadcast is `cancelled` for good; the Recipients it
-did not reach count as cancelled. It only narrows reach; reaching them later is a **Retry**. From
+did not reach count as cancelled. It only narrows reach; reaching them later is a new Broadcast to a
+Segment. From
 `scheduled` the way back is Unschedule.
 _Avoid_: Abort, stop, pause, Unschedule (that returns a scheduled Broadcast to draft)
-
-**Retry**:
-A new Broadcast made from a finished one to reach the Recipients it did not: those whose message
-failed and, after a Cancel, those it never sent to. Its audience is exactly those Recipients, never a
-Segment, and it is sent like any Broadcast, every check made again, with figures of its own. A
-Broadcast has at most one Retry, archived or not; what a Retry fails to reach is retried from it.
-Skipped Recipients are never retried.
-_Avoid_: Resend (re-mailing those already reached, such as non-openers), retry failed, re-dispatch
 
 **Variant**:
 One version of a Broadcast's content: a Message content of its Channel and, on email, its own sender
@@ -2072,11 +2064,12 @@ The Workspace completes the checklist permanently when both steps are first foun
 _Avoid_: Onboarding wizard, getting started, tour
 
 **Recommendation**:
-What the assistant observed in a Workspace's figures when one of its fixed detectors fired (an item
-that Needs attention, a Trigger that went quiet, a Segment whose engaged share fell), at most one
-open per detector and object, with the reports it rests
-on and, if the Workspace lets it, drafts it made; `open`, `accepted` once a Member sends or publishes
-what it proposed, `dismissed`, or `expired`. The assistant never schedules, publishes or sends.
+An action the assistant proposes when one of its fixed detectors fires on a Workspace's figures
+(Contacts to sunset, a Segment whose engaged share fell): what it observed, with the reports it rests
+on, and a Segment it wrote for the proposal; at most one open per detector and object. `open`,
+`accepted` once a Member schedules a Broadcast or publishes an Automation to its Segment,
+`dismissed`, or `expired`. What is broken is an item of **Needs attention**, never a Recommendation.
+The assistant never schedules, publishes or sends.
 _Avoid_: Insight, notification, task, suggestion, alert
 
 **Needs attention**:
@@ -2090,7 +2083,7 @@ postal address); degraded, mail goes out later, in part or at risk (the abuse de
 tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
 sandbox, a Sending domain without DMARC, an email Integration with no Inbound adapter, so no bounce or
-complaint of its mail comes back, a **Quiet Event source**, so Automations its Events trigger do not start); notice, sending is not hurt now (what failed without a
+complaint of its mail comes back, a **Quiet Event source**, so Automations its Events trigger do not start, listing them, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
