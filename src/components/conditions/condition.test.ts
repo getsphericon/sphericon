@@ -702,3 +702,14 @@ test('a path follows its rule when the rules change their order', () => {
 
   expect(found).toEqual({ id: 'last', path: 'name' })
 })
+
+// The library's other kind of tree writes the combinators between the rules; no draft holds one.
+test('a path counts no combinator written between the rules', () => {
+  const [first, second] = [tag('first'), tag('second')]
+  const between: RuleGroupType = { id: 'top', combinator: 'and', rules: [first, second] }
+  Reflect.set(between, 'rules', [first, 'and', second])
+
+  const found = ruleAt(between, 'entries[1].name')
+
+  expect(found).toEqual({ id: 'second', path: 'name' })
+})

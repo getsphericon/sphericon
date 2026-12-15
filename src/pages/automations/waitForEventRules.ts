@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import type { MessageStep } from '../../components/conditions/branchFields.ts'
-import { draftIssues } from '../../components/conditions/condition.ts'
+import { refuseDraft } from '../../components/conditions/condition.ts'
 import {
   zMessageEngagement,
   zStepName,
@@ -66,13 +66,6 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
             ? { code: 'custom', path: [path], input: '' }
             : { code: 'custom', path: [path], message },
         )
-      // What a Condition or a filter still being typed lacks, at its leaf, beside the words under the
-      // whole of it.
-      const leaves = (at: PropertyKey[], lacking: ReturnType<typeof draftIssues>) => {
-        for (const { path, message } of lacking) {
-          context.addIssue({ code: 'custom', path: [...at, ...path], message })
-        }
-      }
       if (draft.form === 'message') {
         // A send Step that can come before the wait; an open only of a message whose opens are
         // tracked, an email's.
@@ -86,7 +79,8 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
         }
         return
       }
-      // At least one row names an action (a blank row is none), and no filter is still being typed.
+      // At least one row names an action (a blank row is none), and no filter is still being typed:
+      // what one lacks is refused at its leaf too, as the Condition's is.
       const read = awaitedMatchersOf(draft.matchers)
       if (read.length === 0) {
         issue('matchers', texts.matchersRequired)
@@ -94,14 +88,17 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
         issue('matchers', texts.matcherFilterIncomplete)
         for (const [at, matcher] of draft.matchers.entries()) {
           if (awaitedMatchersOf([matcher]).some((held) => held.incomplete)) {
-            leaves(['matchers', at, 'filter'], draftIssues(matcher.filter, 'eventFilter'))
+            refuseDraft(context, matcher.filter, {
+              place: 'eventFilter',
+              at: ['matchers', at, 'filter'],
+            })
           }
         }
       }
       // None, or a complete one.
       if (waitForEventConditionOf(draft.condition) === null) {
         issue('condition', texts.conditionIncomplete)
-        leaves(['condition'], draftIssues(draft.condition, 'waitForEvent'))
+        refuseDraft(context, draft.condition, { place: 'waitForEvent', at: ['condition'] })
       }
     }) satisfies z.ZodType<unknown, WaitForEventDraft>
 }

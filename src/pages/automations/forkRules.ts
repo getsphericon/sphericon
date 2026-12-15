@@ -1,7 +1,7 @@
 import { sumBy } from 'es-toolkit'
 import * as z from 'zod'
 
-import { draftIssues } from '../../components/conditions/condition.ts'
+import { refuseDraft } from '../../components/conditions/condition.ts'
 import { zBranchStepInput, zSplitPathInput, zSplitStepInput } from '../../generated/site/zod.gen.ts'
 import { boundsOf, maxItemsOf, minItemsOf } from '../../utils/bounds.ts'
 import { branchConditionOf } from './definition.ts'
@@ -31,7 +31,8 @@ const listedPaths = {
 }
 
 // The rules each fork's panel checks on its paths, as they change and on Save (docs/standards/ui.md).
-// A Condition missing or still being typed reads as a missing value: the zod error map says so.
+// A Condition that tests nothing reads as a missing value, as the zod error map says, and one still
+// being typed is refused at what it lacks.
 export const forkSchemas = {
   branch: z.object({
     paths: z.array(
@@ -40,11 +41,8 @@ export const forkSchemas = {
         condition: z.custom<BranchConditionDraft>().superRefine((draft, context) => {
           // What a Condition still being typed lacks is refused at its leaf. One that tests nothing
           // is missing: the error map words it.
-          const issues = draftIssues(draft, 'branch')
-          for (const { path, message } of issues) {
-            context.addIssue({ code: 'custom', path, message })
-          }
-          if (issues.length === 0 && branchConditionOf(draft) === undefined) {
+          const refused = refuseDraft(context, draft, { place: 'branch' })
+          if (!refused && branchConditionOf(draft) === undefined) {
             context.addIssue({ code: 'custom', input: '' })
           }
         }),

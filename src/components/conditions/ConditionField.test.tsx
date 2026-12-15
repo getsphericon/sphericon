@@ -180,8 +180,7 @@ test('a refusal that names no leaf shows under the Condition', async () => {
     .not.toBeInTheDocument()
 })
 
-// The rules' ids are the builder's own after an edit, and a sent-by test with no sender is in the
-// builder alone: neither moves an error to another row.
+// The rules' ids are the builder's own after an edit, not their places.
 test('an error lands on its rule after rules were added and removed', async () => {
   const { screen, save } = await renderField(draft(tag('gone'), tag('kept'), counted), {
     'condition.entries[2].name': ['No such Tag'],

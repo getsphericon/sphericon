@@ -32,7 +32,7 @@ export function placeRefusals(form: AnyFormApi, error: unknown) {
       continue
     }
     placed.push(name)
-    const path = name.slice(field.length).replace(/^\./, '')
+    const path = pathUnder(name, field) ?? ''
     refusals.set(field, [...(refusals.get(field) ?? []), { path, message }])
   }
   const fields = Object.fromEntries(

@@ -1026,12 +1026,8 @@ interface DraftIssue {
 }
 
 // draftIssues is what keeps a draft from being the place's Condition, each issue at the part of the
-// leaf it is about, for a form whose values are more than the contract's (an Automation panel's) and
-// whose own schema raises them.
-export function draftIssues(
-  draft: AnyCondition | ConditionDraft,
-  place: ConditionPlace,
-): DraftIssue[] {
+// leaf it is about.
+function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace): DraftIssue[] {
   return leafIssues(conditionSchemas[place].safeParse(draft).error?.issues ?? [])
 }
 
@@ -1050,6 +1046,21 @@ function leafIssues(issues: readonly z.core.$ZodIssue[]): DraftIssue[] {
   })
 }
 
+// refuseDraft raises draftIssues in the schema of a form whose values are more than the contract's (an
+// Automation panel's), `at` the draft's place below what the schema refines, and tells whether there
+// were any.
+export function refuseDraft(
+  context: z.core.$RefinementCtx,
+  draft: AnyCondition | ConditionDraft,
+  { place, at = [] }: { place: ConditionPlace; at?: PropertyKey[] },
+): boolean {
+  const issues = draftIssues(draft, place)
+  for (const { path, message } of issues) {
+    context.addIssue({ code: 'custom', path: [...at, ...path], message })
+  }
+  return issues.length > 0
+}
+
 // draftErrors is draftIssues as the builder takes a form's errors, for a draft no form holds (the
 // Trigger's filters).
 export function draftErrors(
@@ -1057,10 +1068,7 @@ export function draftErrors(
   place: ConditionPlace,
 ): Refusal[] {
   return draftIssues(draft, place).map(({ path, message }) => ({
-    path: path
-      .map((key) => (typeof key === 'number' ? `[${key}]` : `.${String(key)}`))
-      .join('')
-      .slice(1),
+    path: z.core.toDotPath(path),
     message,
   }))
 }
