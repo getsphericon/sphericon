@@ -20,8 +20,9 @@ import (
 // (checkEffects).
 
 // validateSetField checks a Set field on its own: it names a field, and its value is a literal, a
-// clear or a property of the Event the Enrollment began with or of the one a Wait for event arrived
-// on. The other subject of a property (an HTTP step's body) is not read yet.
+// clear or a property of the Event the Enrollment began with, of the one a Wait for event arrived on
+// or of an HTTP step's response body, the last two of which must name their step (checkAwaitedTests
+// checks that one comes before).
 func validateSetField(st *automationstep.Step, s automationstep.SetField) error {
 	if s.Field == "" {
 		return refuse(st, "a set field step names the custom field it sets")
@@ -31,12 +32,12 @@ func validateSetField(st *automationstep.Step, s automationstep.SetField) error 
 	case ruleaction.Property:
 		switch s.Value.Source {
 		case conditiontree.SourceTrigger:
-		case conditiontree.SourceAwaited:
+		case conditiontree.SourceAwaited, conditiontree.SourceHttp:
 			if s.Value.Name == "" {
-				return refuse(st, "a set field step copying an awaited event's property names the wait for event")
+				return refuse(st, "a set field step copying from a wait for event or an http step names it")
 			}
 		default:
-			return refuse(st, "a set field step copies a property of the event the enrollment began with or of an awaited event only")
+			return refuse(st, "a set field step copies a property of the event the enrollment began with an awaited event or an http step's response")
 		}
 		if s.Value.Key == "" {
 			return refuse(st, "a set field step needs the property's key")
@@ -75,11 +76,6 @@ func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automati
 			}
 			if p.Value.Kind == ruleaction.Literal && !contacts.TypeReads(field.Type, p.Value.Literal) {
 				return refuse(st, fmt.Sprintf("the %s field %q does not read this value", field.Type, p.Field))
-			}
-			if p.Value.Kind == ruleaction.Property && p.Value.Source == conditiontree.SourceAwaited {
-				if why := awaitedNamesProblem(steps, st.ID, []string{p.Value.Name}, "the awaited event it copies", "the step"); why != "" {
-					return refuse(st, why)
-				}
 			}
 		case automationstep.Notify:
 			if err := m.checkNotify(ctx, s, st, p, publish); err != nil {

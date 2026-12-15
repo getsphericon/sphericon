@@ -179,6 +179,7 @@ var BranchSources = []Source{
 var StepSources = []Source{
 	SourceTrigger,
 	SourceAwaited,
+	SourceHttp,
 }
 
 // WaitForEventSources is every Source a Wait for event's property leaf reads.

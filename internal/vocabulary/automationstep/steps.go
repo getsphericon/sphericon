@@ -427,11 +427,11 @@ func (p SetField) Stored() Payload {
 	case ruleaction.Clear:
 		p.Value = ruleaction.Value{Kind: p.Value.Kind}
 	case ruleaction.Property:
-		kept := ruleaction.Value{Kind: p.Value.Kind, Source: p.Value.Source, Key: p.Value.Key}
-		if p.Value.Source == conditiontree.SourceAwaited {
-			kept.Name = p.Value.Name
+		name := ""
+		if p.Value.Source == conditiontree.SourceHttp || p.Value.Source == conditiontree.SourceAwaited {
+			name = p.Value.Name
 		}
-		p.Value = kept
+		p.Value = ruleaction.Value{Kind: p.Value.Kind, Source: p.Value.Source, Name: name, Key: p.Value.Key}
 	}
 	return p
 }

@@ -44,7 +44,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepInput_type?>("type"); }
             set { BackingStore?.Set("type", value); }
         }
-        /// <summary>What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on</summary>
+        /// <summary>What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step&apos;s response (`http`)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.SetFieldStepValueInput? Value

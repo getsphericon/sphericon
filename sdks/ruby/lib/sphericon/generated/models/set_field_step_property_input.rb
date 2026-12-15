@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A Set field Step that copies one property of an Event, as a request writes it
+      # A Set field Step's copy of one property, as a request writes it
       class SetFieldStepPropertyInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -31,7 +31,7 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step
+        # Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
         def subject
           @backing_store.get("subject")
         end

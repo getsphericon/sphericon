@@ -24,7 +24,7 @@ class SetFieldStepInput(BackedModel, Parsable):
     id: Optional[UUID] = None
     # The type property
     type: Optional[SetFieldStepInput_type] = None
-    # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on
+    # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`)
     value: Optional[SetFieldStepValueInput] = None
     
     @staticmethod

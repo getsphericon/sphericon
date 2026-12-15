@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A Set field Step that copies one property of an Event, as a request writes it
+ * A Set field Step&apos;s copy of one property, as a request writes it
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SetFieldStepPropertyInput implements BackedModel, Parsable {
@@ -72,7 +72,7 @@ public class SetFieldStepPropertyInput implements BackedModel, Parsable {
         return this.backingStore.get("kind");
     }
     /**
-     * Gets the subject property value. Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step
+     * Gets the subject property value. Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
      * @return a {@link StepPropertySourceInput}
      */
     @jakarta.annotation.Nullable
@@ -112,7 +112,7 @@ public class SetFieldStepPropertyInput implements BackedModel, Parsable {
         this.backingStore.set("kind", value);
     }
     /**
-     * Sets the subject property value. Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step
+     * Sets the subject property value. Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
      * @param value Value to set for the subject property.
      */
     public void setSubject(@jakarta.annotation.Nullable final StepPropertySourceInput value) {

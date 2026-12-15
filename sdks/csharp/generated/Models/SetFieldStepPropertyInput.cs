@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Set field Step that copies one property of an Event, as a request writes it
+    /// A Set field Step&apos;s copy of one property, as a request writes it
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SetFieldStepPropertyInput : IBackedModel, IParsable
@@ -38,7 +38,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepPropertyInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step</summary>
+        /// <summary>Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.StepPropertySourceInput? Subject

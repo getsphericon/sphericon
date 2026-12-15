@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // The kept Events (ADR 0136) and responses (ADR 0161): a Wait for event that took `arrived` on an
@@ -197,6 +198,21 @@ func checkAwaitedTests(steps automationstep.Path) error {
 					return refuse(st, fmt.Sprintf("path %d: %s", i+1, why))
 				}
 			}
+		case automationstep.SetField:
+			if p.Value.Kind != ruleaction.Property {
+				continue
+			}
+			switch p.Value.Source {
+			case conditiontree.SourceAwaited:
+				if why := awaitedNamesProblem(steps, st.ID, []string{p.Value.Name}, "the awaited event the set field step copies from", "it"); why != "" {
+					return refuse(st, why)
+				}
+			case conditiontree.SourceHttp:
+				if !httpBefore(steps, st.ID, p.Value.Name) {
+					return refuse(st, fmt.Sprintf("the set field step copies from %q, which is no http step before it", p.Value.Name))
+				}
+			case conditiontree.SourceTrigger:
+			}
 		case automationstep.WaitForEvent:
 			cond := p.Condition()
 			if cond == nil {
@@ -241,6 +257,14 @@ func awaitedNamesProblem(steps automationstep.Path, at automationstep.ID, names 
 		}
 	}
 	return ""
+}
+
+// httpBefore reports whether an HTTP step named name can come before the Step at in steps.
+func httpBefore(steps automationstep.Path, at automationstep.ID, name string) bool {
+	return lo.ContainsBy(automationstep.Before(steps, at), func(st *automationstep.Step) bool {
+		h, ok := st.Payload.(automationstep.HTTP)
+		return ok && h.Name == name
+	})
 }
 
 // responseProblem is why the first test of an HTTP step's response in g, a Condition of the Branch

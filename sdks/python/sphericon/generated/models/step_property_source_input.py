@@ -7,18 +7,21 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .awaited_source_input import AwaitedSourceInput
+    from .http_source_input import HttpSourceInput
     from .trigger_source_input import TriggerSourceInput
 
 @dataclass
 class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AwaitedSourceInput, TriggerSourceInput
+    Composed type wrapper for classes AwaitedSourceInput, HttpSourceInput, TriggerSourceInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Composed type representation for type AwaitedSourceInput
     awaited_source_input: Optional[AwaitedSourceInput] = None
+    # Composed type representation for type HttpSourceInput
+    http_source_input: Optional[HttpSourceInput] = None
     # Composed type representation for type TriggerSourceInput
     trigger_source_input: Optional[TriggerSourceInput] = None
     
@@ -41,6 +44,10 @@ class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .awaited_source_input import AwaitedSourceInput
 
             result.awaited_source_input = AwaitedSourceInput()
+        elif mapping_value and mapping_value.casefold() == "http".casefold():
+            from .http_source_input import HttpSourceInput
+
+            result.http_source_input = HttpSourceInput()
         elif mapping_value and mapping_value.casefold() == "trigger".casefold():
             from .trigger_source_input import TriggerSourceInput
 
@@ -53,10 +60,13 @@ class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .awaited_source_input import AwaitedSourceInput
+        from .http_source_input import HttpSourceInput
         from .trigger_source_input import TriggerSourceInput
 
         if self.awaited_source_input:
             return self.awaited_source_input.get_field_deserializers()
+        if self.http_source_input:
+            return self.http_source_input.get_field_deserializers()
         if self.trigger_source_input:
             return self.trigger_source_input.get_field_deserializers()
         return {}
@@ -71,6 +81,8 @@ class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
             raise TypeError("writer cannot be null.")
         if self.awaited_source_input is not None:
             writer.write_object_value(None, self.awaited_source_input)
+        elif self.http_source_input is not None:
+            writer.write_object_value(None, self.http_source_input)
         elif self.trigger_source_input is not None:
             writer.write_object_value(None, self.trigger_source_input)
     

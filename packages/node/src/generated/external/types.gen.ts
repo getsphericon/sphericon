@@ -11425,7 +11425,7 @@ export type SetFieldPropertyInput = {
 };
 
 /**
- * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, the Event a Wait for event arrived on, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
  */
 export type SetFieldStep = {
   /**
@@ -11457,13 +11457,13 @@ export type SetFieldStepInput = {
    */
   field: string;
   /**
-   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on
+   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`)
    */
   value: SetFieldStepValueInput;
 };
 
 /**
- * A Set field Step that copies one property of an Event: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. `trigger` is the Event the Enrollment began with. `awaited` is the Event the Wait for event it names arrived on, which must be one that can come before the Step; where the Enrollment keeps no copy of it (the wait timed out), the Step is skipped with `no_property`, as it is where the Event lacks the property.
+ * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
  */
 export type SetFieldStepProperty = {
   kind: 'property';
@@ -11478,12 +11478,12 @@ export type SetFieldStepProperty = {
 };
 
 /**
- * A Set field Step that copies one property of an Event, as a request writes it
+ * A Set field Step's copy of one property, as a request writes it
  */
 export type SetFieldStepPropertyInput = {
   kind: 'property';
   /**
-   * Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step
+   * Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
    */
   subject: StepPropertySourceInput;
   /**
@@ -11493,7 +11493,7 @@ export type SetFieldStepPropertyInput = {
 };
 
 /**
- * What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
+ * What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property
  */
 export type SetFieldStepValue = ({
   kind: 'literal';
@@ -12537,24 +12537,28 @@ export type StepMessageLeafInput = {
 export type StepName = string;
 
 /**
- * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
- * one an earlier Wait for event arrived on
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
  */
 export type StepPropertySource = ({
   kind: 'trigger';
 } & TriggerSource) | ({
   kind: 'awaited';
-} & AwaitedSource);
+} & AwaitedSource) | ({
+  kind: 'http';
+} & HttpSource);
 
 /**
- * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
- * one an earlier Wait for event arrived on
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
  */
 export type StepPropertySourceInput = ({
   kind: 'trigger';
 } & TriggerSourceInput) | ({
   kind: 'awaited';
-} & AwaitedSourceInput);
+} & AwaitedSourceInput) | ({
+  kind: 'http';
+} & HttpSourceInput);
 
 /**
  * A Channel a destination can be suppressed on

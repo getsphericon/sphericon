@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link AwaitedSourceInput}, {@link TriggerSourceInput}
+ * Composed type wrapper for classes {@link AwaitedSourceInput}, {@link HttpSourceInput}, {@link TriggerSourceInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -40,6 +40,8 @@ public class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper
             final String mappingValue = mappingValueNode.getStringValue();
             if ("awaited".equalsIgnoreCase(mappingValue)) {
                 result.setAwaitedSourceInput(new AwaitedSourceInput());
+            } else if ("http".equalsIgnoreCase(mappingValue)) {
+                result.setHttpSourceInput(new HttpSourceInput());
             } else if ("trigger".equalsIgnoreCase(mappingValue)) {
                 result.setTriggerSourceInput(new TriggerSourceInput());
             }
@@ -70,10 +72,20 @@ public class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         if (this.getAwaitedSourceInput() != null) {
             return this.getAwaitedSourceInput().getFieldDeserializers();
+        } else if (this.getHttpSourceInput() != null) {
+            return this.getHttpSourceInput().getFieldDeserializers();
         } else if (this.getTriggerSourceInput() != null) {
             return this.getTriggerSourceInput().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+    }
+    /**
+     * Gets the HttpSourceInput property value. Composed type representation for type {@link HttpSourceInput}
+     * @return a {@link HttpSourceInput}
+     */
+    @jakarta.annotation.Nullable
+    public HttpSourceInput getHttpSourceInput() {
+        return this.backingStore.get("httpSourceInput");
     }
     /**
      * Gets the TriggerSourceInput property value. Composed type representation for type {@link TriggerSourceInput}
@@ -91,6 +103,8 @@ public class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper
         Objects.requireNonNull(writer);
         if (this.getAwaitedSourceInput() != null) {
             writer.writeObjectValue(null, this.getAwaitedSourceInput());
+        } else if (this.getHttpSourceInput() != null) {
+            writer.writeObjectValue(null, this.getHttpSourceInput());
         } else if (this.getTriggerSourceInput() != null) {
             writer.writeObjectValue(null, this.getTriggerSourceInput());
         }
@@ -109,6 +123,13 @@ public class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the HttpSourceInput property value. Composed type representation for type {@link HttpSourceInput}
+     * @param value Value to set for the HttpSourceInput property.
+     */
+    public void setHttpSourceInput(@jakarta.annotation.Nullable final HttpSourceInput value) {
+        this.backingStore.set("httpSourceInput", value);
     }
     /**
      * Sets the TriggerSourceInput property value. Composed type representation for type {@link TriggerSourceInput}

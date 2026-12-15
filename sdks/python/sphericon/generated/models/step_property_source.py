@@ -7,18 +7,21 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .awaited_source import AwaitedSource
+    from .http_source import HttpSource
     from .trigger_source import TriggerSource
 
 @dataclass
 class StepPropertySource(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AwaitedSource, TriggerSource
+    Composed type wrapper for classes AwaitedSource, HttpSource, TriggerSource
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Composed type representation for type AwaitedSource
     awaited_source: Optional[AwaitedSource] = None
+    # Composed type representation for type HttpSource
+    http_source: Optional[HttpSource] = None
     # Composed type representation for type TriggerSource
     trigger_source: Optional[TriggerSource] = None
     
@@ -41,6 +44,10 @@ class StepPropertySource(BackedModel, ComposedTypeWrapper, Parsable):
             from .awaited_source import AwaitedSource
 
             result.awaited_source = AwaitedSource()
+        elif mapping_value and mapping_value.casefold() == "http".casefold():
+            from .http_source import HttpSource
+
+            result.http_source = HttpSource()
         elif mapping_value and mapping_value.casefold() == "trigger".casefold():
             from .trigger_source import TriggerSource
 
@@ -53,10 +60,13 @@ class StepPropertySource(BackedModel, ComposedTypeWrapper, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .awaited_source import AwaitedSource
+        from .http_source import HttpSource
         from .trigger_source import TriggerSource
 
         if self.awaited_source:
             return self.awaited_source.get_field_deserializers()
+        if self.http_source:
+            return self.http_source.get_field_deserializers()
         if self.trigger_source:
             return self.trigger_source.get_field_deserializers()
         return {}
@@ -71,6 +81,8 @@ class StepPropertySource(BackedModel, ComposedTypeWrapper, Parsable):
             raise TypeError("writer cannot be null.")
         if self.awaited_source is not None:
             writer.write_object_value(None, self.awaited_source)
+        elif self.http_source is not None:
+            writer.write_object_value(None, self.http_source)
         elif self.trigger_source is not None:
             writer.write_object_value(None, self.trigger_source)
     

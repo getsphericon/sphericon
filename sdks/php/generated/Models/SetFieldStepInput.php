@@ -94,7 +94,7 @@ class SetFieldStepInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on
+     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`)
      * @return SetFieldStepValueInput|null
     */
     public function getValue(): ?SetFieldStepValueInput {
@@ -149,7 +149,7 @@ class SetFieldStepInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on
+     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`)
      * @param SetFieldStepValueInput|null $value Value to set for the value property.
     */
     public function setValue(?SetFieldStepValueInput $value): void {

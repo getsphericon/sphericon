@@ -37,8 +37,7 @@ func notifyStepSum(v automations.NotifyView) externalapi.AutomationStepSum {
 		ID: externalapi.StepId(v.ID), Type: externalapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](v.MembershipIDs), Text: v.Text})
 }
 
-// stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects:
-// a oneOf is beyond goverter.
+// stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects.
 func stepSetFieldValueIn(v externalapi.SetFieldStepValueInput) ruleaction.Value {
 	switch v.OneOf.Type {
 	case externalapi.SetFieldLiteralInputSetFieldStepValueInputSum:
@@ -47,16 +46,15 @@ func stepSetFieldValueIn(v externalapi.SetFieldStepValueInput) ruleaction.Value 
 		return ruleaction.Value{Kind: ruleaction.Clear}
 	case externalapi.SetFieldStepPropertyInputSetFieldStepValueInputSum:
 		p := v.OneOf.SetFieldStepPropertyInput
-		out := ruleaction.Value{Kind: ruleaction.Property, Key: p.Key}
 		switch p.Subject.OneOf.Type {
 		case externalapi.TriggerSourceInputStepPropertySourceInputSum:
-			out.Source = conditiontree.SourceTrigger
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
 		case externalapi.AwaitedSourceInputStepPropertySourceInputSum:
-			out.Source, out.Name = conditiontree.SourceAwaited, string(p.Subject.OneOf.AwaitedSourceInput.Name)
-		default:
-			panic(fmt.Sprintf("unexpected set field step subject: %v", p.Subject.OneOf.Type))
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Name: string(p.Subject.OneOf.AwaitedSourceInput.Name), Key: p.Key}
+		case externalapi.HttpSourceInputStepPropertySourceInputSum:
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HttpSourceInput.Name), Key: p.Key}
 		}
-		return out
+		panic(fmt.Sprintf("unexpected set field subject: %v", p.Subject.OneOf.Type))
 	}
 	panic(fmt.Sprintf("unexpected set field value kind: %v", v.OneOf.Type))
 }
@@ -68,18 +66,17 @@ func stepSetFieldValue(v ruleaction.Value) externalapi.SetFieldStepValue {
 		return externalapi.SetFieldStepValue{OneOf: externalapi.NewSetFieldLiteralSetFieldStepValueSum(externalapi.SetFieldLiteral{
 			Kind: externalapi.SetFieldLiteralKindLiteral, Value: convert.RawOf(v.Literal)})}
 	case ruleaction.Property:
+		subject := externalapi.StepPropertySource{OneOf: externalapi.NewTriggerSourceStepPropertySourceSum(externalapi.TriggerSource{Kind: externalapi.TriggerSourceKindTrigger})}
+		switch v.Source {
+		case conditiontree.SourceAwaited:
+			subject = externalapi.StepPropertySource{OneOf: externalapi.NewAwaitedSourceStepPropertySourceSum(externalapi.AwaitedSource{Kind: externalapi.AwaitedSourceKindAwaited, Name: externalapi.StepName(v.Name)})}
+		case conditiontree.SourceHttp:
+			subject = externalapi.StepPropertySource{OneOf: externalapi.NewHttpSourceStepPropertySourceSum(externalapi.HttpSource{Kind: externalapi.HttpSourceKindHTTP, Name: externalapi.StepName(v.Name)})}
+		case conditiontree.SourceTrigger:
+		}
 		return externalapi.SetFieldStepValue{OneOf: externalapi.NewSetFieldStepPropertySetFieldStepValueSum(externalapi.SetFieldStepProperty{
-			Kind: externalapi.SetFieldStepPropertyKindProperty, Key: v.Key, Subject: stepPropertySource(v)})}
+			Kind: externalapi.SetFieldStepPropertyKindProperty, Key: v.Key, Subject: subject})}
 	case ruleaction.Clear:
 	}
 	return externalapi.SetFieldStepValue{OneOf: externalapi.NewSetFieldClearSetFieldStepValueSum(externalapi.SetFieldClear{Kind: externalapi.SetFieldClearKindClear})}
-}
-
-// stepPropertySource is whose property a Set field step copies, in the arm of its source.
-func stepPropertySource(v ruleaction.Value) externalapi.StepPropertySource {
-	if v.Source == conditiontree.SourceAwaited {
-		return externalapi.StepPropertySource{OneOf: externalapi.NewAwaitedSourceStepPropertySourceSum(externalapi.AwaitedSource{
-			Kind: externalapi.AwaitedSourceKindAwaited, Name: externalapi.StepName(v.Name)})}
-	}
-	return externalapi.StepPropertySource{OneOf: externalapi.NewTriggerSourceStepPropertySourceSum(externalapi.TriggerSource{Kind: externalapi.TriggerSourceKindTrigger})}
 }

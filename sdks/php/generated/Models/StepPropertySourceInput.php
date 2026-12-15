@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes AwaitedSourceInput, TriggerSourceInput
+ * Composed type wrapper for classes AwaitedSourceInput, HttpSourceInput, TriggerSourceInput
 */
 class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -39,6 +39,8 @@ class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper, Parsa
             $mappingValue = $mappingValueNode->getStringValue();
             if ('awaited' === $mappingValue) {
                 $result->setAwaitedSourceInput(new AwaitedSourceInput());
+            } else if ('http' === $mappingValue) {
+                $result->setHttpSourceInput(new HttpSourceInput());
             } else if ('trigger' === $mappingValue) {
                 $result->setTriggerSourceInput(new TriggerSourceInput());
             }
@@ -73,10 +75,24 @@ class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper, Parsa
     public function getFieldDeserializers(): array {
         if ($this->getAwaitedSourceInput() !== null) {
             return $this->getAwaitedSourceInput()->getFieldDeserializers();
+        } else if ($this->getHttpSourceInput() !== null) {
+            return $this->getHttpSourceInput()->getFieldDeserializers();
         } else if ($this->getTriggerSourceInput() !== null) {
             return $this->getTriggerSourceInput()->getFieldDeserializers();
         }
         return [];
+    }
+
+    /**
+     * Gets the HttpSourceInput property value. Composed type representation for type HttpSourceInput
+     * @return HttpSourceInput|null
+    */
+    public function getHttpSourceInput(): ?HttpSourceInput {
+        $val = $this->getBackingStore()->get('httpSourceInput');
+        if (is_null($val) || $val instanceof HttpSourceInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'httpSourceInput'");
     }
 
     /**
@@ -98,6 +114,8 @@ class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper, Parsa
     public function serialize(SerializationWriter $writer): void {
         if ($this->getAwaitedSourceInput() !== null) {
             $writer->writeObjectValue(null, $this->getAwaitedSourceInput());
+        } else if ($this->getHttpSourceInput() !== null) {
+            $writer->writeObjectValue(null, $this->getHttpSourceInput());
         } else if ($this->getTriggerSourceInput() !== null) {
             $writer->writeObjectValue(null, $this->getTriggerSourceInput());
         }
@@ -117,6 +135,14 @@ class StepPropertySourceInput implements BackedModel, ComposedTypeWrapper, Parsa
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the HttpSourceInput property value. Composed type representation for type HttpSourceInput
+     * @param HttpSourceInput|null $value Value to set for the HttpSourceInput property.
+    */
+    public function setHttpSourceInput(?HttpSourceInput $value): void {
+        $this->getBackingStore()->set('httpSourceInput', $value);
     }
 
     /**

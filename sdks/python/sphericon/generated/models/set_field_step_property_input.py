@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class SetFieldStepPropertyInput(BackedModel, Parsable):
     """
-    A Set field Step that copies one property of an Event, as a request writes it
+    A Set field Step's copy of one property, as a request writes it
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -21,7 +21,7 @@ class SetFieldStepPropertyInput(BackedModel, Parsable):
     key: Optional[str] = None
     # The kind property
     kind: Optional[SetFieldStepPropertyInput_kind] = None
-    # Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step
+    # Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
     subject: Optional[StepPropertySourceInput] = None
     
     @staticmethod

@@ -34249,6 +34249,11 @@ func (s StepPropertySourceInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case HttpSourceInputStepPropertySourceInputSum:
+		if err := s.HttpSourceInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -34263,6 +34268,11 @@ func (s StepPropertySourceSum) Validate() error {
 		return nil
 	case AwaitedSourceStepPropertySourceSum:
 		if err := s.AwaitedSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case HttpSourceStepPropertySourceSum:
+		if err := s.HttpSource.Validate(); err != nil {
 			return err
 		}
 		return nil

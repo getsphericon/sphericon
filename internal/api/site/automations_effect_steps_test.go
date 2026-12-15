@@ -50,6 +50,35 @@ func TestSiteAutomationKeepsASetFieldAndANotifyStepAndRefusesAFieldOfNoCatalogue
 	testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
 }
 
+// A Set field step copying a property of an HTTP step's response is kept through a save and a read,
+// and one naming no HTTP step before it refuses the save.
+func TestSiteAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	call := siteapi.HttpStepInput{Name: "shop", Body: `{}`, URL: siteapi.NewOptString("https://example.com/coupon")}
+	setField := siteapi.SetFieldStepInput{
+		Type: siteapi.SetFieldStepInputTypeSetField, Field: fixtures.CustomFieldAcmePlanKey,
+		Value: siteapi.SetFieldStepValueInput{OneOf: siteapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(siteapi.SetFieldStepPropertyInput{
+			Kind: siteapi.SetFieldStepPropertyInputKindProperty, Key: "coupon",
+			Subject: siteapi.StepPropertySourceInput{OneOf: siteapi.NewHttpSourceInputStepPropertySourceInputSum(siteapi.HttpSourceInput{Kind: siteapi.HttpSourceInputKindHTTP, Name: "shop"})},
+		})},
+	}
+	body := func(steps ...any) *siteapi.CreateAutomationInput {
+		return &siteapi.CreateAutomationInput{Name: "Coupon", Trigger: testhelper.SiteTrigger("demo.requested"), Steps: testhelper.SitePathEdit(steps...)}
+	}
+
+	created, err := c.SiteAutomationsCreate(ctx, body(call, setField), siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	_, refused := c.SiteAutomationsCreate(ctx, body(setField, call), siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+
+	subject := created.Draft.Value.Steps.Steps[1].OneOf.SetFieldStep.Value.OneOf.SetFieldStepProperty.Subject.OneOf
+	assert.Equal(t, siteapi.HttpSourceStepPropertySourceSum, subject.Type)
+	assert.Equal(t, siteapi.StepName("shop"), subject.HttpSource.Name)
+	testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
+}
+
 // A Set field step's `awaited` subject round-trips through /site with the Wait for event's name in a
 // field of its own, and one naming no Wait for event before it is refused.
 func TestSiteAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWait(t *testing.T) {

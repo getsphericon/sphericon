@@ -138,11 +138,9 @@ type StepNotify struct {
 	StepID         automationstep.ID
 	ContactID      int64
 	AutomationName string
-	// EventAction and EventProperties are the Enrollment's copy of its Event, bound as `event`.
-	EventAction     string
-	EventProperties map[string]any
-	// Kept is what the Enrollment kept on its way, bound as `awaited` and `http`.
-	Kept          outboundmessages.Kept
+	// Variables are the merge tags the Enrollment binds besides the Contact's: `event`, `awaited`
+	// and `http` (outboundmessages.EnrollmentVariables).
+	Variables     map[string]any
 	MembershipIDs []int64
 	Text          string
 }
@@ -163,8 +161,7 @@ type request struct {
 	contactID int64
 	// kind and name say what ran, for the Notice's frame.
 	kind, name string
-	// variables are the merge tags the text binds besides the Contact's fields: `event`, and for a
-	// Step `awaited` and `http`, which a Rule has no copy of.
+	// variables are the merge tags bound besides the Contact's.
 	variables     map[string]any
 	membershipIDs []int64
 	text          string
@@ -218,8 +215,7 @@ func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Ou
 			find:     []predicate.Notify{notify.RunID(in.RunID), notify.StepID(in.StepID)},
 		},
 		contactID: in.ContactID, kind: events.NotifySourceAutomation, name: in.AutomationName,
-		variables:     lo.Assign(outboundmessages.EventVariables(in.EventAction, in.EventProperties), outboundmessages.KeptVariables(in.Kept)),
-		membershipIDs: in.MembershipIDs, text: in.Text,
+		variables: in.Variables, membershipIDs: in.MembershipIDs, text: in.Text,
 	})
 }
 

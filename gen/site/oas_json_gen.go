@@ -129667,6 +129667,16 @@ func (s StepPropertySourceInputSum) encodeFields(e *jx.Encoder) {
 				s.Name.Encode(e)
 			}
 		}
+	case HttpSourceInputStepPropertySourceInputSum:
+		e.FieldStart("kind")
+		e.Str("http")
+		{
+			s := s.HttpSourceInput
+			{
+				e.FieldStart("name")
+				s.Name.Encode(e)
+			}
+		}
 	}
 }
 
@@ -129699,6 +129709,9 @@ func (s *StepPropertySourceInputSum) Decode(d *jx.Decoder) error {
 				case "awaited":
 					s.Type = AwaitedSourceInputStepPropertySourceInputSum
 					found = true
+				case "http":
+					s.Type = HttpSourceInputStepPropertySourceInputSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -129719,6 +129732,10 @@ func (s *StepPropertySourceInputSum) Decode(d *jx.Decoder) error {
 		}
 	case AwaitedSourceInputStepPropertySourceInputSum:
 		if err := s.AwaitedSourceInput.Decode(d); err != nil {
+			return err
+		}
+	case HttpSourceInputStepPropertySourceInputSum:
+		if err := s.HttpSourceInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -129762,6 +129779,16 @@ func (s StepPropertySourceSum) encodeFields(e *jx.Encoder) {
 				s.Name.Encode(e)
 			}
 		}
+	case HttpSourceStepPropertySourceSum:
+		e.FieldStart("kind")
+		e.Str("http")
+		{
+			s := s.HttpSource
+			{
+				e.FieldStart("name")
+				s.Name.Encode(e)
+			}
+		}
 	}
 }
 
@@ -129794,6 +129821,9 @@ func (s *StepPropertySourceSum) Decode(d *jx.Decoder) error {
 				case "awaited":
 					s.Type = AwaitedSourceStepPropertySourceSum
 					found = true
+				case "http":
+					s.Type = HttpSourceStepPropertySourceSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -129814,6 +129844,10 @@ func (s *StepPropertySourceSum) Decode(d *jx.Decoder) error {
 		}
 	case AwaitedSourceStepPropertySourceSum:
 		if err := s.AwaitedSource.Decode(d); err != nil {
+			return err
+		}
+	case HttpSourceStepPropertySourceSum:
+		if err := s.HttpSource.Decode(d); err != nil {
 			return err
 		}
 	default:

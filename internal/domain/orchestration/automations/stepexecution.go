@@ -523,7 +523,8 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 }
 
 // setFieldStep runs a Set field step (ADR 0125): the Contact's Custom field takes the literal, the
-// copy of a property of the Enrollment's `event` or of the copy a Wait for event kept (`awaited`), or is cleared, as the Enrollment moves on, in the
+// copy of a property of the Enrollment's `event`, of the copy a Wait for event kept (`awaited`) or
+// of an HTTP step's body, or is cleared, as the Enrollment moves on, in the
 // same transaction and under the Contact's lock the move takes first. The write is the `system`
 // actor's, and the contact.field_changed it records carries the Enrollment's chain (the context
 // Step runs with), so a matcher or a Trigger reading it sees the cycle. A property the copy lacks,
@@ -531,6 +532,19 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 // with its reason, and the Enrollment goes on in every case. A literal the field's type does not
 // read is the field having changed since the version was published (the save checked it): `no_field`.
 func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.SetField) error {
+	properties := run.EventProperties
+	if p.Value.Kind == ruleaction.Property && p.Value.Source != conditiontree.SourceTrigger {
+		// What the named Wait for event (ADR 0136) or HTTP step (ADR 0161) kept; none kept leaves
+		// nothing to copy from.
+		kept, err := keptOn(ctx, s, run.ID, at.index)
+		if err != nil {
+			return err
+		}
+		properties = kept.Awaited[p.Value.Name].Properties
+		if p.Value.Source == conditiontree.SourceHttp {
+			properties = kept.HTTP[p.Value.Name].Body
+		}
+	}
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		sys := m.out.AsSystem(ts)
 		var err error
@@ -542,14 +556,6 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: p.Value.Literal})
 			catalogueRefused = errors.Is(err, contacts.ErrCustomFieldType)
 		case ruleaction.Property:
-			properties := run.EventProperties
-			if p.Value.Source == conditiontree.SourceAwaited {
-				kept, err := keptOn(ctx, ts, run.ID, at.index)
-				if err != nil {
-					return leaving{}, err
-				}
-				properties = kept.Awaited[p.Value.Name].Properties
-			}
 			value, ok := properties[p.Value.Key]
 			if !ok {
 				return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoProperty}, nil
@@ -573,18 +579,18 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 // sender or over the Workspace's cap is a skip with its reason; one whose text cannot be rendered
 // fails the Enrollment.
 func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Notify) error {
-	err := m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+	kept, err := keptOn(ctx, s, run.ID, at.index)
+	if err != nil {
+		return err
+	}
+	err = m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		a, err := ts.Automation().Get(ctx, run.AutomationID)
-		if err != nil {
-			return leaving{}, err
-		}
-		kept, err := keptOn(ctx, ts, run.ID, at.index)
 		if err != nil {
 			return leaving{}, err
 		}
 		out, err := m.notify.ForStep(ctx, ts, notifies.StepNotify{
 			RunID: run.ID, StepID: at.step, ContactID: run.ContactID, AutomationName: a.Name,
-			EventAction: lo.FromPtr(run.EventAction), EventProperties: run.EventProperties, Kept: kept,
+			Variables:     outboundmessages.EnrollmentVariables(run, kept),
 			MembershipIDs: p.MembershipIDs, Text: p.Text,
 		})
 		if err != nil {
