@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -52,7 +53,7 @@ func stepperWith(env *testhelper.TestEnv, mod *outboundmessages.Module) *automat
 
 // stepperAt is the Step execution over mod, on the clock now.
 func stepperAt(env *testhelper.TestEnv, mod *outboundmessages.Module, now func() time.Time) *automations.StepExecution {
-	return automations.NewStepExecution(env.Bus, mod, testhelper.Module[*contacts.Module](env), noFence, env.Cipher, nil, now)
+	return automations.NewStepExecution(env.Bus, mod, testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), noFence, env.Cipher, nil, now)
 }
 
 // queueStep queues the step job of an Enrollment standing on a fixture, as the enroll or the

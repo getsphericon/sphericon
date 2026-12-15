@@ -297,6 +297,10 @@ export default interface Resources {
           "detail": "Nothing sends through it until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account behind {{name}}" | "Your providers have stopped the accounts behind {{count, number}} integrations"
         },
+        "notifyCapReached": {
+          "detail": "A rule's notify action skipped some Notices in the last hour. The cap is an Instance setting.",
+          "title": "This workspace has reached its hourly limit of notices to members"
+        },
         "postalAddressMissing": {
           "detail": "Its marketing email cannot be scheduled, sent or published until you add one",
           "title": "This workspace has no postal address"
@@ -547,6 +551,9 @@ export default interface Resources {
       "endingActionLabel": "Event",
       "endingRemove": "Remove",
       "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Delivered, bounced and complained count each message once.",
+      "enrollAutomationHint": "The automation the contact is enrolled in while this one goes on. One that starts on a date cannot be enrolled into.",
+      "enrollAutomationLabel": "Automation",
+      "enrollNodeDescription": "Enroll the contact in another automation, then go on to the next step",
       "enrolledAt": "Enrolled at",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
       "enrollmentKeyLabel": "Enrollment key",
@@ -627,6 +634,13 @@ export default interface Resources {
       "noRecords": "No automations",
       "noSkippedEntries": "No entries were skipped",
       "nodeFigures": "{{sent}} sent · {{skipped}} skipped",
+      "notify": {
+        "membersHint": "Each one gets the notice by mail when a contact reaches this step",
+        "membersLabel": "Members to notify",
+        "textHint": "Added to the notice, below the automation and the contact. Merge tags are filled in from the contact and the event.",
+        "textLabel": "Text"
+      },
+      "notifyNodeDescription": "Mail members of the workspace a notice about the contact",
       "opens": "Opens",
       "pathArrived": "Arrived",
       "pathConditionLabel": "Condition",
@@ -742,6 +756,17 @@ export default interface Resources {
         "skippedSendLocked": "Skipped: the date was set by an agent that may not send"
       },
       "searchPlaceholder": "Search by name",
+      "setField": {
+        "fieldHint": "A custom field of the workspace. A step never creates one.",
+        "fieldLabel": "Custom field",
+        "propertyKeyHint": "The key of one property of the source event. A property the event lacks skips the step.",
+        "propertyKeyLabel": "Event property",
+        "sourceAwaited": "The event the wait for event step {{name}} received",
+        "sourceEvent": "The event that started the automation",
+        "sourceHttp": "The response of the HTTP step {{name}}",
+        "sourceLabel": "Source"
+      },
+      "setFieldNodeDescription": "Give a custom field of the contact a value, or clear it",
       "skippedEntriesContactFilter": "Contact ID",
       "skippedEntriesLoadError": "Failed to load the skipped entries",
       "skippedEntriesTitle": "Skipped entries",
@@ -771,6 +796,7 @@ export default interface Resources {
       "stepBranch": "Branch",
       "stepEmail": "Send email",
       "stepEnd": "End",
+      "stepEnroll": "Enroll in an automation",
       "stepFigures": {
         "hint": "What each send step sent and skipped, across every version that had it, and each version's share, with why contacts were skipped and what the ones waiting at a step wait for now. A contact skipped at a step (no address, opted out of the channel, or suppressed) moves on to the next step. Revenue per recipient is the revenue credited to clicks of the step's messages over its tracked messages.",
         "notLive": "Not in the live version",
@@ -784,7 +810,9 @@ export default interface Resources {
         "waiting": "Waiting now"
       },
       "stepHttp": "Call a URL",
+      "stepNotify": "Notify the team",
       "stepRemoveTag": "Remove tag",
+      "stepSetField": "Set a field",
       "stepSms": "Send SMS",
       "stepSplit": "Split",
       "stepTelegram": "Send Telegram message",
@@ -2754,9 +2782,11 @@ export default interface Resources {
       "actionTagLabel": "Tag",
       "actionType": {
         "apply_tag": "Apply tag",
-        "enroll_automation": "Enroll in automation",
+        "enroll": "Enroll in automation",
         "http": "Call a URL",
-        "remove_tag": "Remove tag"
+        "notify": "Notify members",
+        "remove_tag": "Remove tag",
+        "set_field": "Set field"
       },
       "actionTypeLabel": "Type",
       "actions": "Rule actions",
@@ -2809,12 +2839,35 @@ export default interface Resources {
       "nameLabel": "Name",
       "noFirings": "This rule has not fired yet",
       "noRecords": "No rules yet",
+      "notify": {
+        "departed": "A Member who left",
+        "membersHint": "Each one gets the Notice by mail each time the rule fires",
+        "membersLabel": "Members to notify",
+        "textHint": "Added to the Notice, below the rule and the contact. Merge tags are filled in from the contact and the event.",
+        "textLabel": "Text"
+      },
       "publish": "Publish",
       "publishReview": {
         "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",
         "title": "Publish this rule?"
       },
       "searchActions": "Search actions",
+      "setField": {
+        "fieldHint": "A custom field of the workspace. A rule never creates one.",
+        "fieldLabel": "Custom field",
+        "literalDatetimeHint": "A date or a moment in ISO form, such as 2027-01-31 or 2027-01-31T09:00:00Z",
+        "literalFalse": "No",
+        "literalLabel": "Value",
+        "literalTrue": "Yes",
+        "propertyKeyHint": "The key of one property of the event the rule fired on. A property the event lacks skips the action.",
+        "propertyKeyLabel": "Event property",
+        "valueKind": {
+          "clear": "Clear the field",
+          "literal": "A value",
+          "property": "A property of the event"
+        },
+        "valueKindLabel": "Write"
+      },
       "statusActive": "Active",
       "statusDeleted": "Deleted",
       "statusInactive": "Inactive",

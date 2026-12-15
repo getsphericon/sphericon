@@ -175,6 +175,13 @@ var BranchSources = []Source{
 	SourceHttp,
 }
 
+// StepSources is every Source a Set field Step copies a property of.
+var StepSources = []Source{
+	SourceTrigger,
+	SourceAwaited,
+	SourceHttp,
+}
+
 // WaitForEventSources is every Source a Wait for event's property leaf reads.
 var WaitForEventSources = []Source{
 	SourceTrigger,

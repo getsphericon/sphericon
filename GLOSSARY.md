@@ -148,7 +148,8 @@ public collect key it is a **claim**: it finds or creates the Contact, gives one
 what it lacks and no alias key, binds only a Visitor that is anonymous or already that Contact's,
 and hands over no Binding. It is **proven** when its sender is: when it carries an **Identity
 token**, or arrives through an Event source declared to receive only server-side sources. A proven
-Identify fills alias keys, overwrites core attributes and moves the Visitor with its Bindings.
+Identify replaces the email and phone of a Contact it finds by its subject_id and fills the
+other alias keys, overwrites core attributes and moves the Visitor with its Bindings.
 _Avoid_: Alias, merge, reconcile
 
 **Identity token**:
@@ -547,6 +548,8 @@ hash instead of the number once its Contact is erased). Only the person lifts it
 **Preference page** on email and for a Telegram source (and on email an _everything_ opt-out by the
 confirmation email's Confirm too), by START or `/start` in the Channel, or a web push
 subscribe from the site's own button, for a Channel stop. A member, the API and an agent only ever add one.
+When a Contact's email or phone changes, the old destination's Unsubscribes are recorded for the
+new one too: an opt-out is the person's, unlike a Confirmation or a Suppression.
 Absence means subscribed — there is no positive subscription row and no "subscribed" flag on
 the Contact. The default in-email link unsubscribes from the _sending source_ only;
 "unsubscribe from everything" is a distinct, deliberate action. A bounce or complaint is not
@@ -1182,8 +1185,9 @@ _Avoid_: Wait for event (that one waits for an Event), schedule, delay, send win
 
 **Set field**:
 A Step kind, and a Rule Action, that gives one **Custom field** of the Contact a value, a literal or
-a property of the Event the Enrollment began with or of one a Wait for event arrived on (for a Rule,
-the Event it fired on), or clears it. When that Event lacks the property or holds a value the field's type does not read, it is
+a property of the Event the Enrollment began with, of one a Wait for event arrived on or of the body
+an earlier HTTP step's response kept (for a Rule, the Event it fired on), or clears it. When that
+source lacks the property or holds a value the field's type does not read, it is
 skipped and the Enrollment moves on. It never creates a field and never writes a core field.
 _Avoid_: Update contact, set attribute, set property
 

@@ -1,0 +1,8 @@
+- id: 1
+  rule_id: 1
+  version_id: 1
+  contact_id: 1
+  action: rule_click
+  source_id: 'effect-steps-1'
+  results: '[{"type":"apply_tag","status":"succeeded"},{"type":"enroll_automation","status":"skipped","detail":"once"}]'
+  workspace_id: 1

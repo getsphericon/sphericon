@@ -1285,7 +1285,7 @@
   trigger_action: ledger_welcome_trigger
   version: 1
   publication_state: live
-  steps: '{"id":"5d0b1c6e-2f4a-5b8e-9c71-15560a000001","steps":[{"id":"5d0b1c6e-2f4a-5b8e-9c71-15560a000002","type":"wait","seconds":86400}]}'
+  steps: '{"id":"5d0b1c6e-2f4a-5b8e-9c71-15560a000001","steps":[{"id":"5d0b1c6e-2f4a-5b8e-9c71-15560a000002","type":"wait","seconds":86400},{"id":"5d0b1c6e-2f4a-5b8e-9c71-15560a000003","type":"email","subject":"Hello","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}]}]}'
   workspace_id: 1555
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4245,5 +4245,130 @@
   workspace_id: 1130000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+
+# EnrollStep (workspace 1777000): the versions of the Enroll step's Automations.
+- id: 1777001 # fixture: AutomationEnrollSourceVersion
+  automation_id: 1777001
+  trigger_action: en_go
+  version: 1
+  publication_state: live
+  steps: '{"id":"1ada3fe6-4a94-5820-adfb-f6fd5cc97841","steps":[{"id":"d8316dde-ae00-526e-b6c8-92804f057a3d","type":"enroll","automationId":1777004},{"id":"ad7a96bd-4148-52d5-a3af-fae1e18b96b9","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777002 # fixture: AutomationEnrollSourceSecondVersion
+  automation_id: 1777002
+  trigger_action: en_go_second
+  version: 1
+  publication_state: live
+  steps: '{"id":"cb2da91a-bc55-5300-81d3-5763eedfdbc0","steps":[{"id":"570c9514-855f-53d2-bb8d-cc1ee554a663","type":"enroll","automationId":1777004},{"id":"4298bba5-e386-5004-8bb2-f65c57745874","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777003 # fixture: AutomationEnrollSourceThirdVersion
+  automation_id: 1777003
+  trigger_action: en_go_third
+  version: 1
+  publication_state: live
+  steps: '{"id":"b492aab2-a779-57b1-88e6-b818c2535d22","steps":[{"id":"2e81a151-5934-5369-97fe-5133f28a091b","type":"enroll","automationId":1777004},{"id":"674f5832-f3e3-5f35-bf73-c901fcd64215","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777004 # fixture: AutomationEnrollTargetVersion
+  automation_id: 1777004
+  trigger_action: en_target_start
+  version: 1
+  publication_state: live
+  exits: '[{"action":"en_exit"}]'
+  steps: '{"id":"51b7bf5c-3385-5b5e-8b17-6afbaa576fe5","steps":[{"id":"5c202e6a-5a31-5d92-9653-d115a2955af1","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777005 # fixture: AutomationEnrollSourceInactiveVersion
+  automation_id: 1777005
+  trigger_action: en_go_inactive
+  version: 1
+  publication_state: live
+  steps: '{"id":"cdef6998-5c4a-586a-8ef0-e13dc936d8b1","steps":[{"id":"00c9b26c-1514-59d1-afe9-feb6760d2266","type":"enroll","automationId":1777006},{"id":"70c948cd-e451-5115-a5c5-076c247756a7","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777006 # fixture: AutomationEnrollTargetInactiveVersion
+  automation_id: 1777006
+  trigger_action: en_inactive_start
+  version: 1
+  publication_state: live
+  steps: '{"id":"cfc924c5-5ee8-55b7-bce4-c639b9b1d078","steps":[{"id":"68a319de-238e-54a1-b851-d10b247ec742","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777007 # fixture: AutomationEnrollRingFirstVersion
+  automation_id: 1777007
+  trigger_action: en_ring
+  version: 1
+  publication_state: live
+  steps: '{"id":"006c4e88-ee4b-58b4-930b-c08278e11611","steps":[{"id":"3f0cc7cc-abe4-5ed7-8c83-137e60d98c43","type":"enroll","automationId":1777008},{"id":"1b334379-46b9-5de2-befb-ac342ef9139c","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777008 # fixture: AutomationEnrollRingSecondVersion
+  automation_id: 1777008
+  trigger_action: en_ring_second
+  version: 1
+  publication_state: live
+  steps: '{"id":"03fe451e-c95d-59e0-a373-676210ba3064","steps":[{"id":"407bce85-b541-5938-8f69-a25cc21c9ccd","type":"enroll","automationId":1777007},{"id":"016da7c8-972c-56a4-b014-c476dcadf3fa","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777009 # fixture: AutomationEnrollTargetDatedVersion
+  automation_id: 1777009
+  trigger_action: ''
+  trigger_date: '{"field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}'
+  version: 1
+  publication_state: live
+  steps: '{"id":"a3d1c4b2-7e10-5f6a-9b21-1777009000a1","steps":[{"id":"a3d1c4b2-7e10-5f6a-9b21-1777009000a2","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777010 # fixture: AutomationEnrollSourceDatedVersion
+  automation_id: 1777010
+  trigger_action: en_go_dated
+  version: 1
+  publication_state: live
+  steps: '{"id":"a3d1c4b2-7e10-5f6a-9b21-1777010000a1","steps":[{"id":"a3d1c4b2-7e10-5f6a-9b21-1777010000a2","type":"enroll","automationId":1777009},{"id":"a3d1c4b2-7e10-5f6a-9b21-1777010000a3","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 930121 # fixture: AutomationDefinitionsSetsFieldVersion
+  automation_id: 930121
+  trigger_action: x
+  version: 1
+  publication_state: draft
+  steps: '{"id":"3f0d2a9c-6a41-4c52-9b7e-5d2b0c1a7e11","steps":[{"id":"8a6b3e7d-1c2f-4f0e-a3b4-6d7e8f901a22","type":"set_field","field":"set_by_definitions","value":{"kind":"clear"}}]}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
   entry_policy: once
   cooldown_seconds: 3600

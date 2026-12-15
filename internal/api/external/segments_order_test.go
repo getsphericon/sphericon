@@ -70,7 +70,7 @@ func TestARuleOnOrderCompletedWithTwoOrdersTagsTheContactOnTheSecond(t *testing.
 		TriggerEvents: []string{"Order Completed"},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}]}`)),
-		Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("repeat-buyer")}},
+		Actions: []externalapi.RuleActionInput{applyTagAction("repeat-buyer")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
@@ -101,7 +101,7 @@ func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testin
 	rule, err := author.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
 		Name:          "Every order",
 		TriggerEvents: []string{"Order Completed"},
-		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("ordered")}},
+		Actions:       []externalapi.RuleActionInput{applyTagAction("ordered")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})

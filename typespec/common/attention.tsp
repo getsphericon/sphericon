@@ -63,6 +63,11 @@ enum AttentionKind {
   /** The Workspace has an email Integration and no postal address: marketing email cannot be
    * scheduled, sent or published until one is set in the Workspace settings (ADR 0156) */
   postalAddressMissing,
+
+  /** A Notify of the Workspace was skipped in the last hour because the Workspace reached its
+   * hourly cap of Notifies (ADR 0125): its Members were not mailed. The item is about the
+   * Workspace and ends an hour after the last skip. */
+  notifyCapReached,
 }
 
 /**

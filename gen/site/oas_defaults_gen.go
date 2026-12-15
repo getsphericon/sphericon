@@ -117,6 +117,26 @@ func (s *SiteRuleActionInput) setDefaults() {
 		s.AutomationId.Null = true
 	}
 	{
+		var defaultVal0 []EntityId
+		s.MembershipIds = defaultVal0
+	}
+	{
+		val := string("")
+		s.Text.SetTo(val)
+	}
+	{
+		val := string("")
+		s.Field.SetTo(val)
+	}
+	{
+		val := SetFieldValueKind("literal")
+		s.ValueKind.SetTo(val)
+	}
+	{
+		val := string("")
+		s.PropertyKey.SetTo(val)
+	}
+	{
 		val := string("")
 		s.ID.SetTo(val)
 	}

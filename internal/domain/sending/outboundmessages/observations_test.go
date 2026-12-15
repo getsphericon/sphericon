@@ -37,6 +37,7 @@ func checkObservationSelection(t *rapid.T) {
 		{&events.EmailDelivery{Action: systemevent.EmailDelivered, OutboundMessageID: id}, systemevent.EmailDelivered, false},
 		{&events.EmailDelivery{Action: systemevent.EmailBounced, OutboundMessageID: id}, systemevent.EmailBounced, false},
 		{&events.EmailDelivery{Action: systemevent.EmailComplained, OutboundMessageID: id}, systemevent.EmailComplained, false},
+		{&events.MessageUnsubscribed{OutboundMessageID: id}, events.NameMessageUnsubscribed, false},
 		{&events.EmailEngagement{Action: noise, OutboundMessageID: id}, "", false},
 		{&events.EmailDelivery{Action: noise, OutboundMessageID: id}, "", false},
 		{&events.EmailDelivery{Action: systemevent.EmailDelayed, OutboundMessageID: id}, "", false},

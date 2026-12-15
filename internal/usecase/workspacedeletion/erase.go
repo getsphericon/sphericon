@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -307,6 +308,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).AutomationAuthor, automationauthor.IDIn),
 		stepOf((*ent.Scoped).AutomationSkippedEntry, automationskippedentry.IDIn),
 		stepOf((*ent.Scoped).AutomationOccurrenceCursor, automationoccurrencecursor.IDIn),
+		stepOf((*ent.Scoped).Notify, notify.IDIn),
 		stepOf((*ent.Scoped).RuleFiring, rulefiring.IDIn),
 		stepOf((*ent.Scoped).RuleAuthor, ruleauthor.IDIn),
 		stepOf((*ent.Scoped).RuleVersionTrigger, ruleversiontrigger.IDIn),

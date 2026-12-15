@@ -184,7 +184,7 @@ function WaitUntilFigures({
   )
 }
 
-// The unsubscribes recorded through an Automation, with a link per Channel any were recorded on to
+// The opt-outs by a link in an Automation's messages, with a link per Channel any were recorded on to
 // the people who unsubscribed there (ADR 0213).
 function UnsubscribedCard({
   workspaceId,

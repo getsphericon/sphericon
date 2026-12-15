@@ -68,6 +68,15 @@ module Sphericon
           @backing_store.set("delivered", value)
         end
 
+        # Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
+        def enroll_steps
+          @backing_store.get("enrollSteps")
+        end
+
+        def enroll_steps=(value)
+          @backing_store.set("enrollSteps", value)
+        end
+
         # One entry per clicked link, most clicked first
         def links
           @backing_store.get("links")
@@ -84,6 +93,15 @@ module Sphericon
 
         def machine_opens=(value)
           @backing_store.set("machineOpens", value)
+        end
+
+        # Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
+        def notify_steps
+          @backing_store.get("notifySteps")
+        end
+
+        def notify_steps=(value)
+          @backing_store.set("notifySteps", value)
         end
 
         # Human opens recorded on the automation's emails, every open counted
@@ -129,6 +147,15 @@ module Sphericon
 
         def revenue_per_recipient=(value)
           @backing_store.set("revenuePerRecipient", value)
+        end
+
+        # Each Set field step by its Step id, summed over every version that had it: the Enrollments itwrote for and those it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step anyEnrollment left in the period.
+        def set_field_steps
+          @backing_store.get("setFieldSteps")
+        end
+
+        def set_field_steps=(value)
+          @backing_store.set("setFieldSteps", value)
         end
 
         # Each Split of the version read (the `version` query, the live one by default): its paths'figures over that version's enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split
@@ -201,13 +228,16 @@ module Sphericon
             "clicks" => ->(n) { @backing_store.set("clicks", n.get_number_value) },
             "complained" => ->(n) { @backing_store.set("complained", n.get_number_value) },
             "delivered" => ->(n) { @backing_store.set("delivered", n.get_number_value) },
+            "enrollSteps" => ->(n) { @backing_store.set("enrollSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationEnrollFigures.create_from_discriminator_value(pn) })) },
             "links" => ->(n) { @backing_store.set("links", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::LinkClicks.create_from_discriminator_value(pn) })) },
             "machineOpens" => ->(n) { @backing_store.set("machineOpens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
+            "notifySteps" => ->(n) { @backing_store.set("notifySteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationNotifyFigures.create_from_discriminator_value(pn) })) },
             "opens" => ->(n) { @backing_store.set("opens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "paths" => ->(n) { @backing_store.set("paths", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationPathFigures.create_from_discriminator_value(pn) })) },
             "results" => ->(n) { @backing_store.set("results", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationResults.create_from_discriminator_value(pn) })) },
             "revenue" => ->(n) { @backing_store.set("revenue", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageRevenue.create_from_discriminator_value(pn) })) },
             "revenuePerRecipient" => ->(n) { @backing_store.set("revenuePerRecipient", n.get_object_value(->(pn) { Sphericon::Generated::Models::RevenuePerRecipient.create_from_discriminator_value(pn) })) },
+            "setFieldSteps" => ->(n) { @backing_store.set("setFieldSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationSetFieldFigures.create_from_discriminator_value(pn) })) },
             "splits" => ->(n) { @backing_store.set("splits", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationSplitFigures.create_from_discriminator_value(pn) })) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationStepFigures.create_from_discriminator_value(pn) })) },
             "unsubscribed" => ->(n) { @backing_store.set("unsubscribed", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationUnsubscribed.create_from_discriminator_value(pn) })) },
@@ -227,13 +257,16 @@ module Sphericon
           writer.write_number_value("clicks", @backing_store.get("clicks"))
           writer.write_number_value("complained", @backing_store.get("complained"))
           writer.write_number_value("delivered", @backing_store.get("delivered"))
+          writer.write_collection_of_object_values("enrollSteps", @backing_store.get("enrollSteps"))
           writer.write_collection_of_object_values("links", @backing_store.get("links"))
           writer.write_object_value("machineOpens", @backing_store.get("machineOpens"))
+          writer.write_collection_of_object_values("notifySteps", @backing_store.get("notifySteps"))
           writer.write_object_value("opens", @backing_store.get("opens"))
           writer.write_collection_of_object_values("paths", @backing_store.get("paths"))
           writer.write_object_value("results", @backing_store.get("results"))
           writer.write_object_value("revenue", @backing_store.get("revenue"))
           writer.write_object_value("revenuePerRecipient", @backing_store.get("revenuePerRecipient"))
+          writer.write_collection_of_object_values("setFieldSteps", @backing_store.get("setFieldSteps"))
           writer.write_collection_of_object_values("splits", @backing_store.get("splits"))
           writer.write_collection_of_object_values("steps", @backing_store.get("steps"))
           writer.write_object_value("unsubscribed", @backing_store.get("unsubscribed"))

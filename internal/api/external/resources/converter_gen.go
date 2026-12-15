@@ -212,6 +212,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindNotifyCapReached:
+		externalapiAttentionKind = external.AttentionKindNotifyCapReached
 	case needsattentionreport.KindPostalAddressMissing:
 		externalapiAttentionKind = external.AttentionKindPostalAddressMissing
 	case needsattentionreport.KindProviderLimitSpent:
@@ -514,10 +516,28 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 			externalapiAutomationReport.WaitUntilSteps[m] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[m])
 		}
 	}
+	if source.EnrollSteps != nil {
+		externalapiAutomationReport.EnrollSteps = make([]external.AutomationEnrollFigures, len(source.EnrollSteps))
+		for n := 0; n < len(source.EnrollSteps); n++ {
+			externalapiAutomationReport.EnrollSteps[n] = c.automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source.EnrollSteps[n])
+		}
+	}
+	if source.SetFieldSteps != nil {
+		externalapiAutomationReport.SetFieldSteps = make([]external.AutomationSetFieldFigures, len(source.SetFieldSteps))
+		for o := 0; o < len(source.SetFieldSteps); o++ {
+			externalapiAutomationReport.SetFieldSteps[o] = c.automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source.SetFieldSteps[o])
+		}
+	}
+	if source.NotifySteps != nil {
+		externalapiAutomationReport.NotifySteps = make([]external.AutomationNotifyFigures, len(source.NotifySteps))
+		for p := 0; p < len(source.NotifySteps); p++ {
+			externalapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[p])
+		}
+	}
 	if source.Splits != nil {
 		externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
-		for n := 0; n < len(source.Splits); n++ {
-			externalapiAutomationReport.Splits[n] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[n])
+		for q := 0; q < len(source.Splits); q++ {
+			externalapiAutomationReport.Splits[q] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[q])
 		}
 	}
 	return externalapiAutomationReport
@@ -1838,6 +1858,13 @@ func (c *ConverterImpl) EngagementTrackingStateToResource(source engagementtrack
 	}
 	return externalapiEngagementTrackingState
 }
+func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) external.EnrollStep {
+	var externalapiEnrollStep external.EnrollStep
+	externalapiEnrollStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiEnrollStep.Type = enrollStepType(source.Type)
+	externalapiEnrollStep.AutomationId = EntityID(source.AutomationID)
+	return externalapiEnrollStep
+}
 func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.FailureKind) external.EnrollmentFailureKind {
 	var externalapiEnrollmentFailureKind external.EnrollmentFailureKind
 	switch source {
@@ -2525,6 +2552,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
 		externalapiContactExportOutboundMessage.OpenedAt = nilTimestamp((*source).OpenedAt)
 		externalapiContactExportOutboundMessage.ClickedAt = nilTimestamp((*source).ClickedAt)
+		externalapiContactExportOutboundMessage.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 		externalapiContactExportOutboundMessage.Captured = (*source).Captured
 		externalapiContactExportOutboundMessage.Tracked = (*source).Tracked
 		externalapiContactExportOutboundMessage.TrackingDecidedAt = nilTimestamp((*source).TrackingDecidedAt)
@@ -2571,6 +2599,9 @@ func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.
 	externalapiPathStepSum.BranchStep = source.BranchStep
 	externalapiPathStepSum.SplitStep = source.SplitStep
 	externalapiPathStepSum.WaitForEventStep = source.WaitForEventStep
+	externalapiPathStepSum.EnrollStep = source.EnrollStep
+	externalapiPathStepSum.SetFieldStep = source.SetFieldStep
+	externalapiPathStepSum.NotifyStep = source.NotifyStep
 	return externalapiPathStepSum
 }
 func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) external.PathStepSumType {
@@ -2584,10 +2615,16 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		externalapiPathStepSumType = external.EmailStepPathStepSum
 	case external.EndStepAutomationStepSum:
 		externalapiPathStepSumType = external.EndStepPathStepSum
+	case external.EnrollStepAutomationStepSum:
+		externalapiPathStepSumType = external.EnrollStepPathStepSum
 	case external.HttpStepAutomationStepSum:
 		externalapiPathStepSumType = external.HttpStepPathStepSum
+	case external.NotifyStepAutomationStepSum:
+		externalapiPathStepSumType = external.NotifyStepPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiPathStepSumType = external.RemoveTagStepPathStepSum
+	case external.SetFieldStepAutomationStepSum:
+		externalapiPathStepSumType = external.SetFieldStepPathStepSum
 	case external.SmsStepAutomationStepSum:
 		externalapiPathStepSumType = external.SmsStepPathStepSum
 	case external.SplitStepAutomationStepSum:
@@ -2725,11 +2762,15 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	case ruleaction.ApplyTag:
 		externalapiRuleActionType = external.RuleActionTypeApplyTag
 	case ruleaction.Enroll:
-		externalapiRuleActionType = external.RuleActionTypeEnrollAutomation
+		externalapiRuleActionType = external.RuleActionTypeEnroll
 	case ruleaction.HTTP:
 		externalapiRuleActionType = external.RuleActionTypeHTTP
+	case ruleaction.Notify:
+		externalapiRuleActionType = external.RuleActionTypeNotify
 	case ruleaction.RemoveTag:
 		externalapiRuleActionType = external.RuleActionTypeRemoveTag
+	case ruleaction.SetField:
+		externalapiRuleActionType = external.RuleActionTypeSetField
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3380,6 +3421,9 @@ func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) exte
 	externalapiSplitPathStepSum.BranchStep = source.BranchStep
 	externalapiSplitPathStepSum.SplitStep = source.SplitStep
 	externalapiSplitPathStepSum.WaitForEventStep = source.WaitForEventStep
+	externalapiSplitPathStepSum.EnrollStep = source.EnrollStep
+	externalapiSplitPathStepSum.SetFieldStep = source.SetFieldStep
+	externalapiSplitPathStepSum.NotifyStep = source.NotifyStep
 	return externalapiSplitPathStepSum
 }
 func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType) external.SplitPathStepSumType {
@@ -3393,10 +3437,16 @@ func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType)
 		externalapiSplitPathStepSumType = external.EmailStepSplitPathStepSum
 	case external.EndStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.EndStepSplitPathStepSum
+	case external.EnrollStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.EnrollStepSplitPathStepSum
 	case external.HttpStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.HttpStepSplitPathStepSum
+	case external.NotifyStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.NotifyStepSplitPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.RemoveTagStepSplitPathStepSum
+	case external.SetFieldStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.SetFieldStepSplitPathStepSum
 	case external.SmsStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.SmsStepSplitPathStepSum
 	case external.SplitStepAutomationStepSum:
@@ -4141,6 +4191,42 @@ func (c *ConverterImpl) automationsComparedPathToExternalapiComparedPath(source 
 	externalapiComparedPath.Value = source.Value
 	return externalapiComparedPath
 }
+func (c *ConverterImpl) automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source automations.EnrollFigures) external.AutomationEnrollFigures {
+	var externalapiAutomationEnrollFigures external.AutomationEnrollFigures
+	externalapiAutomationEnrollFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationEnrollFigures.Done = count(source.Done)
+	externalapiAutomationEnrollFigures.SkippedTotal = count(source.SkippedTotal)
+	externalapiAutomationEnrollFigures.Skipped = c.automationsEnrollSkippedToExternalapiAutomationEnrollSkippedCounts(source.Skipped)
+	return externalapiAutomationEnrollFigures
+}
+func (c *ConverterImpl) automationsEnrollSkippedToExternalapiAutomationEnrollSkippedCounts(source automations.EnrollSkipped) external.AutomationEnrollSkippedCounts {
+	var externalapiAutomationEnrollSkippedCounts external.AutomationEnrollSkippedCounts
+	externalapiAutomationEnrollSkippedCounts.NoEnrollmentKey = count(source.NoEnrollmentKey)
+	externalapiAutomationEnrollSkippedCounts.Cycle = count(source.Cycle)
+	externalapiAutomationEnrollSkippedCounts.ActiveEnrollment = count(source.ActiveEnrollment)
+	externalapiAutomationEnrollSkippedCounts.Once = count(source.Once)
+	externalapiAutomationEnrollSkippedCounts.Cooldown = count(source.Cooldown)
+	externalapiAutomationEnrollSkippedCounts.EnrollmentCeiling = count(source.EnrollmentCeiling)
+	externalapiAutomationEnrollSkippedCounts.InactiveTarget = count(source.InactiveTarget)
+	externalapiAutomationEnrollSkippedCounts.DateTrigger = count(source.DateTrigger)
+	return externalapiAutomationEnrollSkippedCounts
+}
+func (c *ConverterImpl) automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source automations.NotifyFigures) external.AutomationNotifyFigures {
+	var externalapiAutomationNotifyFigures external.AutomationNotifyFigures
+	externalapiAutomationNotifyFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationNotifyFigures.Done = count(source.Done)
+	externalapiAutomationNotifyFigures.SkippedTotal = count(source.SkippedTotal)
+	externalapiAutomationNotifyFigures.Skipped = c.automationsNotifySkippedToExternalapiAutomationNotifySkippedCounts(source.Skipped)
+	return externalapiAutomationNotifyFigures
+}
+func (c *ConverterImpl) automationsNotifySkippedToExternalapiAutomationNotifySkippedCounts(source automations.NotifySkipped) external.AutomationNotifySkippedCounts {
+	var externalapiAutomationNotifySkippedCounts external.AutomationNotifySkippedCounts
+	externalapiAutomationNotifySkippedCounts.NoMembers = count(source.NoMembers)
+	externalapiAutomationNotifySkippedCounts.NotifyCap = count(source.NotifyCap)
+	externalapiAutomationNotifySkippedCounts.NoSystemSender = count(source.NoSystemSender)
+	externalapiAutomationNotifySkippedCounts.RenderFailed = count(source.RenderFailed)
+	return externalapiAutomationNotifySkippedCounts
+}
 func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures(source automations.PathFigures) external.AutomationPathFigures {
 	var externalapiAutomationPathFigures external.AutomationPathFigures
 	externalapiAutomationPathFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
@@ -4148,6 +4234,21 @@ func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures
 	externalapiAutomationPathFigures.Enrollments = count(source.Enrollments)
 	externalapiAutomationPathFigures.GoalReached = count(source.GoalReached)
 	return externalapiAutomationPathFigures
+}
+func (c *ConverterImpl) automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source automations.SetFieldFigures) external.AutomationSetFieldFigures {
+	var externalapiAutomationSetFieldFigures external.AutomationSetFieldFigures
+	externalapiAutomationSetFieldFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationSetFieldFigures.Done = count(source.Done)
+	externalapiAutomationSetFieldFigures.SkippedTotal = count(source.SkippedTotal)
+	externalapiAutomationSetFieldFigures.Skipped = c.automationsSetFieldSkippedToExternalapiAutomationSetFieldSkippedCounts(source.Skipped)
+	return externalapiAutomationSetFieldFigures
+}
+func (c *ConverterImpl) automationsSetFieldSkippedToExternalapiAutomationSetFieldSkippedCounts(source automations.SetFieldSkipped) external.AutomationSetFieldSkippedCounts {
+	var externalapiAutomationSetFieldSkippedCounts external.AutomationSetFieldSkippedCounts
+	externalapiAutomationSetFieldSkippedCounts.NoProperty = count(source.NoProperty)
+	externalapiAutomationSetFieldSkippedCounts.TypeMismatch = count(source.TypeMismatch)
+	externalapiAutomationSetFieldSkippedCounts.NoField = count(source.NoField)
+	return externalapiAutomationSetFieldSkippedCounts
 }
 func (c *ConverterImpl) automationsSkippedCountsToExternalapiAutomationSkippedCounts(source automations.SkippedCounts) external.AutomationSkippedCounts {
 	var externalapiAutomationSkippedCounts external.AutomationSkippedCounts

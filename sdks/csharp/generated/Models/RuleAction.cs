@@ -9,147 +9,107 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagAction"/>, <see cref="global::Sphericon.Generated.Models.EnrollAction"/>, <see cref="global::Sphericon.Generated.Models.HttpAction"/>, <see cref="global::Sphericon.Generated.Models.NotifyAction"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagAction"/>, <see cref="global::Sphericon.Generated.Models.SetFieldAction"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class RuleAction : IAdditionalDataHolder, IBackedModel, IParsable
+    public partial class RuleAction : IBackedModel, IComposedTypeWrapper, IParsable
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData
-        {
-            get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
-            set { BackingStore.Set("AdditionalData", value); }
-        }
-        /// <summary>Automation to enroll the Contact in, once ever (enroll_automation)</summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ApplyTagAction"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? AutomationId
+        public global::Sphericon.Generated.Models.ApplyTagAction? ApplyTagAction
         {
-            get { return BackingStore?.Get<string?>("automationId"); }
-            set { BackingStore?.Set("automationId", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ApplyTagAction?>("ApplyTagAction"); }
+            set { BackingStore?.Set("ApplyTagAction", value); }
         }
 #nullable restore
 #else
-        public string AutomationId
+        public global::Sphericon.Generated.Models.ApplyTagAction ApplyTagAction
         {
-            get { return BackingStore?.Get<string>("automationId"); }
-            set { BackingStore?.Set("automationId", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ApplyTagAction>("ApplyTagAction"); }
+            set { BackingStore?.Set("ApplyTagAction", value); }
         }
 #endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON</summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.EnrollAction"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Body
+        public global::Sphericon.Generated.Models.EnrollAction? EnrollAction
         {
-            get { return BackingStore?.Get<string?>("body"); }
-            set { BackingStore?.Set("body", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollAction?>("EnrollAction"); }
+            set { BackingStore?.Set("EnrollAction", value); }
         }
 #nullable restore
 #else
-        public string Body
+        public global::Sphericon.Generated.Models.EnrollAction EnrollAction
         {
-            get { return BackingStore?.Get<string>("body"); }
-            set { BackingStore?.Set("body", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollAction>("EnrollAction"); }
+            set { BackingStore?.Set("EnrollAction", value); }
         }
 #endif
-        /// <summary>Remove the signing secret on save (http actions)</summary>
-        public bool? ClearSecret
-        {
-            get { return BackingStore?.Get<bool?>("clearSecret"); }
-            set { BackingStore?.Set("clearSecret", value); }
-        }
-        /// <summary>Whether a signing secret is stored (http actions, read only)</summary>
-        public bool? HasSecret
-        {
-            get { return BackingStore?.Get<bool?>("hasSecret"); }
-            set { BackingStore?.Set("hasSecret", value); }
-        }
-        /// <summary>Up to 5 request headers (http actions). On read, only the names are returned.</summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.HttpAction"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Sphericon.Generated.Models.AutomationHttpHeader>? Headers
+        public global::Sphericon.Generated.Models.HttpAction? HttpAction
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationHttpHeader>?>("headers"); }
-            set { BackingStore?.Set("headers", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.HttpAction?>("HttpAction"); }
+            set { BackingStore?.Set("HttpAction", value); }
         }
 #nullable restore
 #else
-        public List<global::Sphericon.Generated.Models.AutomationHttpHeader> Headers
+        public global::Sphericon.Generated.Models.HttpAction HttpAction
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationHttpHeader>>("headers"); }
-            set { BackingStore?.Set("headers", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.HttpAction>("HttpAction"); }
+            set { BackingStore?.Set("HttpAction", value); }
         }
 #endif
-        /// <summary>Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.</summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.NotifyAction"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Id
+        public global::Sphericon.Generated.Models.NotifyAction? NotifyAction
         {
-            get { return BackingStore?.Get<string?>("id"); }
-            set { BackingStore?.Set("id", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.NotifyAction?>("NotifyAction"); }
+            set { BackingStore?.Set("NotifyAction", value); }
         }
 #nullable restore
 #else
-        public string Id
+        public global::Sphericon.Generated.Models.NotifyAction NotifyAction
         {
-            get { return BackingStore?.Get<string>("id"); }
-            set { BackingStore?.Set("id", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.NotifyAction>("NotifyAction"); }
+            set { BackingStore?.Set("NotifyAction", value); }
         }
 #endif
-        /// <summary>Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.</summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RemoveTagAction"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Secret
+        public global::Sphericon.Generated.Models.RemoveTagAction? RemoveTagAction
         {
-            get { return BackingStore?.Get<string?>("secret"); }
-            set { BackingStore?.Set("secret", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RemoveTagAction?>("RemoveTagAction"); }
+            set { BackingStore?.Set("RemoveTagAction", value); }
         }
 #nullable restore
 #else
-        public string Secret
+        public global::Sphericon.Generated.Models.RemoveTagAction RemoveTagAction
         {
-            get { return BackingStore?.Get<string>("secret"); }
-            set { BackingStore?.Set("secret", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RemoveTagAction>("RemoveTagAction"); }
+            set { BackingStore?.Set("RemoveTagAction", value); }
         }
 #endif
-        /// <summary>Tag name to apply to or remove from the Contact (apply_tag and remove_tag)</summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SetFieldAction"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Tag
+        public global::Sphericon.Generated.Models.SetFieldAction? SetFieldAction
         {
-            get { return BackingStore?.Get<string?>("tag"); }
-            set { BackingStore?.Set("tag", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldAction?>("SetFieldAction"); }
+            set { BackingStore?.Set("SetFieldAction", value); }
         }
 #nullable restore
 #else
-        public string Tag
+        public global::Sphericon.Generated.Models.SetFieldAction SetFieldAction
         {
-            get { return BackingStore?.Get<string>("tag"); }
-            set { BackingStore?.Set("tag", value); }
-        }
-#endif
-        /// <summary>Action kind</summary>
-        public global::Sphericon.Generated.Models.RuleActionType? Type
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleActionType?>("type"); }
-            set { BackingStore?.Set("type", value); }
-        }
-        /// <summary>URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Url
-        {
-            get { return BackingStore?.Get<string?>("url"); }
-            set { BackingStore?.Set("url", value); }
-        }
-#nullable restore
-#else
-        public string Url
-        {
-            get { return BackingStore?.Get<string>("url"); }
-            set { BackingStore?.Set("url", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldAction>("SetFieldAction"); }
+            set { BackingStore?.Set("SetFieldAction", value); }
         }
 #endif
         /// <summary>
@@ -158,7 +118,6 @@ namespace Sphericon.Generated.Models
         public RuleAction()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -168,7 +127,33 @@ namespace Sphericon.Generated.Models
         public static global::Sphericon.Generated.Models.RuleAction CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.RuleAction();
+            var mappingValue = parseNode.GetChildNode("type")?.GetStringValue();
+            var result = new global::Sphericon.Generated.Models.RuleAction();
+            if("apply_tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.ApplyTagAction = new global::Sphericon.Generated.Models.ApplyTagAction();
+            }
+            else if("enroll".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.EnrollAction = new global::Sphericon.Generated.Models.EnrollAction();
+            }
+            else if("http".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.HttpAction = new global::Sphericon.Generated.Models.HttpAction();
+            }
+            else if("notify".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.NotifyAction = new global::Sphericon.Generated.Models.NotifyAction();
+            }
+            else if("remove_tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.RemoveTagAction = new global::Sphericon.Generated.Models.RemoveTagAction();
+            }
+            else if("set_field".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SetFieldAction = new global::Sphericon.Generated.Models.SetFieldAction();
+            }
+            return result;
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -176,19 +161,31 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>
+            if(ApplyTagAction != null)
             {
-                { "automationId", n => { AutomationId = n.GetStringValue(); } },
-                { "body", n => { Body = n.GetStringValue(); } },
-                { "clearSecret", n => { ClearSecret = n.GetBoolValue(); } },
-                { "hasSecret", n => { HasSecret = n.GetBoolValue(); } },
-                { "headers", n => { Headers = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationHttpHeader>(global::Sphericon.Generated.Models.AutomationHttpHeader.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "id", n => { Id = n.GetStringValue(); } },
-                { "secret", n => { Secret = n.GetStringValue(); } },
-                { "tag", n => { Tag = n.GetStringValue(); } },
-                { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.RuleActionType>(); } },
-                { "url", n => { Url = n.GetStringValue(); } },
-            };
+                return ApplyTagAction.GetFieldDeserializers();
+            }
+            else if(EnrollAction != null)
+            {
+                return EnrollAction.GetFieldDeserializers();
+            }
+            else if(HttpAction != null)
+            {
+                return HttpAction.GetFieldDeserializers();
+            }
+            else if(NotifyAction != null)
+            {
+                return NotifyAction.GetFieldDeserializers();
+            }
+            else if(RemoveTagAction != null)
+            {
+                return RemoveTagAction.GetFieldDeserializers();
+            }
+            else if(SetFieldAction != null)
+            {
+                return SetFieldAction.GetFieldDeserializers();
+            }
+            return new Dictionary<string, Action<IParseNode>>();
         }
         /// <summary>
         /// Serializes information the current object
@@ -197,17 +194,30 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("automationId", AutomationId);
-            writer.WriteStringValue("body", Body);
-            writer.WriteBoolValue("clearSecret", ClearSecret);
-            writer.WriteBoolValue("hasSecret", HasSecret);
-            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationHttpHeader>("headers", Headers);
-            writer.WriteStringValue("id", Id);
-            writer.WriteStringValue("secret", Secret);
-            writer.WriteStringValue("tag", Tag);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.RuleActionType>("type", Type);
-            writer.WriteStringValue("url", Url);
-            writer.WriteAdditionalData(AdditionalData);
+            if(ApplyTagAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.ApplyTagAction>(null, ApplyTagAction);
+            }
+            else if(EnrollAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.EnrollAction>(null, EnrollAction);
+            }
+            else if(HttpAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.HttpAction>(null, HttpAction);
+            }
+            else if(NotifyAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.NotifyAction>(null, NotifyAction);
+            }
+            else if(RemoveTagAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.RemoveTagAction>(null, RemoveTagAction);
+            }
+            else if(SetFieldAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldAction>(null, SetFieldAction);
+            }
         }
     }
 }

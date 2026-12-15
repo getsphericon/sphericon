@@ -165,6 +165,10 @@ type Environment struct {
 	// complaints for the Complaint rate to be defined (ADR 0185); below it the rate is shown as
 	// undefined everywhere, and the abuse detector (`staff` license) does not judge it.
 	ComplaintRateFloor int `env:"SPHERICON_COMPLAINT_RATE_FLOOR" envDefault:"1000"`
+	// How many Notifies (a Rule's or an Automation's mail to chosen Members about a Contact) a
+	// Workspace may queue in an hour; one over is skipped, and Needs attention shows it while it
+	// lasts. A safety valve: two Notifies at once may pass it by a few.
+	NotifyCapPerHour int `env:"SPHERICON_NOTIFY_CAP_PER_HOUR" envDefault:"100"`
 	// The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
 	// license, ADR 0026) to judge its Bounce rate; below it nothing is warned or frozen on bounces.
 	// The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.

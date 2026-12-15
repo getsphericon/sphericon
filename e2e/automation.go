@@ -4,12 +4,14 @@ package e2e
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
@@ -58,6 +60,91 @@ func eventTrigger(action string) externalapi.AutomationTriggerInput {
 	return externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(
 		externalapi.EventTriggerInput{Kind: externalapi.EventTriggerInputKindEvent, Action: action},
 	)}
+}
+
+// EffectsAutomation is what a scenario chooses about an Automation of three Steps: a Set field that
+// copies an Event property into a Custom field, an Enroll in a second Automation, and a Notify of the
+// Workspace's owner (ADR 0125).
+type EffectsAutomation struct {
+	TriggerEvent string
+	// Field is the Custom field's key and Property the Event property it copies.
+	Field, Property string
+	// Next is the Automation the Contact is enrolled in.
+	Next externalapi.EntityId
+	// NoticeText is the text of the owner's Notice.
+	NoticeText string
+}
+
+// PublishEffectsAutomation creates the Automation of a, with the Steps in the order of its fields, and
+// publishes it. It returns its id.
+func (w *Workspace) PublishEffectsAutomation(a EffectsAutomation) externalapi.EntityId {
+	w.t.Helper()
+	copied := externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
+		Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: a.Property,
+		Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewTriggerSourceInputStepPropertySourceInputSum(
+			externalapi.TriggerSourceInput{Kind: externalapi.TriggerSourceInputKindTrigger})},
+	})
+	return w.publishAutomation("effects", externalapi.CreateAutomationInput{
+		Trigger: eventTrigger(a.TriggerEvent),
+		Steps: rootPath(
+			externalapi.AutomationStepInput{OneOf: externalapi.NewSetFieldStepInputAutomationStepInputSum(externalapi.SetFieldStepInput{
+				Type: externalapi.SetFieldStepInputTypeSetField, Field: a.Field, Value: externalapi.SetFieldStepValueInput{OneOf: copied},
+			})},
+			externalapi.AutomationStepInput{OneOf: externalapi.NewEnrollStepInputAutomationStepInputSum(
+				externalapi.EnrollStepInput{Type: externalapi.EnrollStepInputTypeEnroll, AutomationId: a.Next})},
+			externalapi.AutomationStepInput{OneOf: externalapi.NewNotifyStepInputAutomationStepInputSum(externalapi.NotifyStepInput{
+				Type: externalapi.NotifyStepInputTypeNotify, MembershipIds: []externalapi.EntityId{w.ownerMembershipID()}, Text: a.NoticeText})},
+		),
+	})
+}
+
+// ownerMembershipID is the Membership of the User who created the Workspace.
+func (w *Workspace) ownerMembershipID() externalapi.EntityId {
+	w.t.Helper()
+	members, err := w.site.SiteMembershipsList(w.t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: w.workspaceID})
+	require.NoError(w.t, err)
+	for i := range members {
+		if string(members[i].Email) == w.OwnerEmail {
+			return externalapi.EntityId(members[i].ID)
+		}
+	}
+	require.FailNow(w.t, "the owner is no member of the Workspace")
+	return ""
+}
+
+// NoticeSubject is the subject of the Notice a Notify step of the Automation sends the owner, as the
+// System sender words it.
+func (w *Workspace) NoticeSubject(automation externalapi.EntityId) string {
+	w.t.Helper()
+	got, err := w.api.AutomationsGet(w.t.Context(), externalapi.AutomationsGetParams{ID: automation})
+	require.NoError(w.t, err)
+	return fmt.Sprintf("%s: the automation %q has news for you", w.Name, got.Response.Name)
+}
+
+// ContactLink is the link a Notice gives to the Contact's page in the app.
+func (w *Workspace) ContactLink(contact externalapi.EntityId) string {
+	return fmt.Sprintf("%s/workspaces/%s/contacts/%s", w.env.BaseURL, w.workspaceID, contact)
+}
+
+// ImportContactWithField upserts a Contact with a Custom field value: the first value of a new key
+// puts the field in the Workspace's catalogue. It returns the Contact's id.
+func (w *Workspace) ImportContactWithField(email, key, value string) externalapi.EntityId {
+	w.t.Helper()
+	raw, err := json.Marshal(value)
+	require.NoError(w.t, err)
+	return w.upsertContacts(externalapi.UpsertContactInput{
+		Email:        externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
+		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{key: raw}),
+	})[0].ContactId.Value
+}
+
+// ContactField is what the Contact's Custom field holds, read through the API as the JSON text of its
+// value; "" when it holds none.
+func (w *Workspace) ContactField(contact externalapi.EntityId, key string) string {
+	w.t.Helper()
+	got, err := w.api.ContactsGet(w.t.Context(), externalapi.ContactsGetParams{ID: contact})
+	require.NoError(w.t, err)
+	return string(got.Response.CustomFields.Value[key])
 }
 
 // HTTPAutomation is what a scenario chooses about an Automation that calls a Hook and then

@@ -55,7 +55,23 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
     messageStep: t(($) => $.automations.waitForEvent.messageStepLabel),
   }
 
-  const stepLabels: Record<'name' | 'url' | 'seconds' | 'tag', string> = {
+  const stepLabels: Record<
+    | 'name'
+    | 'url'
+    | 'seconds'
+    | 'tag'
+    | 'automationId'
+    | 'field'
+    | 'literal'
+    | 'key'
+    | 'membershipIds',
+    string
+  > = {
+    automationId: t(($) => $.automations.enrollAutomationLabel),
+    field: t(($) => $.automations.setField.fieldLabel),
+    literal: t(($) => $.rules.setField.literalLabel),
+    key: t(($) => $.automations.setField.propertyKeyLabel),
+    membershipIds: t(($) => $.automations.notify.membersLabel),
     name: t(($) => $.automations.httpNameLabel),
     url: t(($) => $.automations.httpUrlLabel),
     seconds: t(($) => $.automations.waitSecondsLabel),
@@ -77,7 +93,12 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
     const [part] = issue.path
     if (typeof part === 'string' && Object.hasOwn(named, part)) {
       const value: unknown = Reflect.get(draft, part)
-      if (value === '' || value === null) {
+      if (
+        value === '' ||
+        value === null ||
+        value === undefined ||
+        (Array.isArray(value) && value.length === 0)
+      ) {
         return t(($) => $.automations.fieldRequired, { field: Reflect.get(named, part) })
       }
     }
@@ -121,6 +142,12 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
       case 'apply_tag':
       case 'remove_tag':
         return draftError(stepSchemas[step.kind], step.draft, stepLabels)
+      case 'enroll':
+        return draftError(stepSchemas.enroll, step.draft, stepLabels)
+      case 'set_field':
+        return draftError(stepSchemas.set_field, step.draft, stepLabels)
+      case 'notify':
+        return draftError(stepSchemas.notify, step.draft, stepLabels)
       case 'branch':
       case 'split': {
         const error = forkError(step)

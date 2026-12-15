@@ -99,9 +99,9 @@ func TestExternalRuleSaveRefusesEnrollingIntoADateTriggeredAutomation(t *testing
 
 	_, err := c.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
 		Name: "Enroll on a birthday", TriggerEvents: []string{"checkout"},
-		Actions: []externalapi.RuleActionInput{{
-			Type: externalapi.RuleActionTypeEnrollAutomation, AutomationId: externalapi.NewOptEntityId(entityIDString(fixtures.AutomationBirthdayGreetingID)),
-		}},
+		Actions: []externalapi.RuleActionInput{{OneOf: externalapi.NewEnrollActionInputRuleActionInputSum(externalapi.EnrollActionInput{
+			Type: externalapi.EnrollActionInputTypeEnroll, AutomationId: entityIDString(fixtures.AutomationBirthdayGreetingID),
+		})}},
 	}, externalapi.RulesCreateParams{})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

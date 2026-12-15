@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // A Step record is what an Enrollment keeps of one Step it reached (ADR 0124). The move that puts
@@ -179,7 +178,7 @@ func reach(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 // down the path of a fork when path is set (ADR 0124); an HTTP step done with the response it
 // keeps when response is set (ADR 0161).
 type leaving struct {
-	skipped  skipreason.Reason
+	skipped  automationstep.SkipReason
 	path     *pathTaken
 	response *responseKept
 }

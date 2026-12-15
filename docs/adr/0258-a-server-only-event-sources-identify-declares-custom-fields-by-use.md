@@ -5,6 +5,9 @@ build: [2693, 2696, 2697, 2699]
 
 # A server-only Event source's Identify declares Custom fields by use
 
+> **Amended by [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]:**
+> its Identify replaces the email and phone of a Contact it finds by its `subjectId`.
+
 > Amends [[0236-a-customer-data-platform-forwards-through-an-event-source-of-its-own]]: an Identify
 > through a server-only Event source declares the Custom fields it names, and an Identify's traits
 > are its `traits`, else its `context.traits`. Leaves

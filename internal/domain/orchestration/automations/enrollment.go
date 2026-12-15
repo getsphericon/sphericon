@@ -87,6 +87,9 @@ type origin struct {
 	Chain           []int64
 	BegunOnSourceID string
 	KeyValue        *string
+	// BegunOnRunID is the Enrollment whose copied `event` an Enroll step's entry carries (ADR 0125):
+	// the Enrollment key's value is read from it, as from the stored Event of any other entry.
+	BegunOnRunID int64
 }
 
 // originOf is the origin of an Event: its action and occurred_at, and the properties of the row
@@ -225,7 +228,7 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 		return entered{}, err
 	}
 	if key := a.row.LiveVersion().EnrollmentKey; key != nil {
-		keyValue, err := keyValueOf(ctx, s, o.BegunOnSourceID, *key)
+		keyValue, err := keyOf(ctx, s, o, *key)
 		if err != nil {
 			return entered{}, err
 		}

@@ -4,6 +4,10 @@ status: accepted
 
 # An Identify through the collect key is a claim until the customer's server proves it
 
+> **Amended by [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]:**
+> a proven Identify replaces the email and phone of a Contact it finds by its `subjectId`, and
+> fills the rest.
+
 > **Amended by [[0179-a-web-push-binding-reaches-a-contact-only-by-proof]]:**
 > a proven Identify records `<channel>.bound` for each Binding it hands over (`web_push.bound` too),
 > the tracker's web push reports carry the Identity token as the start link request does, and `reset`

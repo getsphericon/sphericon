@@ -22,7 +22,8 @@ module Sphericon
         WebhookDisabled: "webhookDisabled",
         SendingDomainNotBulkReady: "sendingDomainNotBulkReady",
         IntegrationNoInboundAdapter: "integrationNoInboundAdapter",
-        PostalAddressMissing: "postalAddressMissing"
+        PostalAddressMissing: "postalAddressMissing",
+        NotifyCapReached: "notifyCapReached"
       }.freeze
     end
   end

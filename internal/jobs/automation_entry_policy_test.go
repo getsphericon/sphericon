@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -112,7 +113,7 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	records := stepRecordsOf(t, env, runID)
 	require.NotEmpty(t, records)
-	assert.Equal(t, skipreason.UnsubscribedSource, lo.FromPtr(records[0].SkipReason), "the send it skipped says why")
+	assert.Equal(t, automationstep.SkipUnsubscribedSource, lo.FromPtr(records[0].SkipReason), "the send it skipped says why")
 }
 
 // Under `again` with a cooldown, a click of the Automation's own email after its Enrollment ended

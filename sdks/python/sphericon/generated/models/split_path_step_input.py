@@ -10,8 +10,11 @@ if TYPE_CHECKING:
     from .branch_step_input import BranchStepInput
     from .email_step_input import EmailStepInput
     from .end_step_input import EndStepInput
+    from .enroll_step_input import EnrollStepInput
     from .http_step_input import HttpStepInput
+    from .notify_step_input import NotifyStepInput
     from .remove_tag_step_input import RemoveTagStepInput
+    from .set_field_step_input import SetFieldStepInput
     from .sms_step_input import SmsStepInput
     from .split_step_input import SplitStepInput
     from .telegram_step_input import TelegramStepInput
@@ -22,7 +25,7 @@ if TYPE_CHECKING:
 @dataclass
 class SplitPathStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, HttpStepInput, RemoveTagStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
+    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -35,10 +38,16 @@ class SplitPathStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     email_step_input: Optional[EmailStepInput] = None
     # Composed type representation for type EndStepInput
     end_step_input: Optional[EndStepInput] = None
+    # Composed type representation for type EnrollStepInput
+    enroll_step_input: Optional[EnrollStepInput] = None
     # Composed type representation for type HttpStepInput
     http_step_input: Optional[HttpStepInput] = None
+    # Composed type representation for type NotifyStepInput
+    notify_step_input: Optional[NotifyStepInput] = None
     # Composed type representation for type RemoveTagStepInput
     remove_tag_step_input: Optional[RemoveTagStepInput] = None
+    # Composed type representation for type SetFieldStepInput
+    set_field_step_input: Optional[SetFieldStepInput] = None
     # Composed type representation for type SmsStepInput
     sms_step_input: Optional[SmsStepInput] = None
     # Composed type representation for type SplitStepInput
@@ -83,14 +92,26 @@ class SplitPathStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .end_step_input import EndStepInput
 
             result.end_step_input = EndStepInput()
+        elif mapping_value and mapping_value.casefold() == "enroll".casefold():
+            from .enroll_step_input import EnrollStepInput
+
+            result.enroll_step_input = EnrollStepInput()
         elif mapping_value and mapping_value.casefold() == "http".casefold():
             from .http_step_input import HttpStepInput
 
             result.http_step_input = HttpStepInput()
+        elif mapping_value and mapping_value.casefold() == "notify".casefold():
+            from .notify_step_input import NotifyStepInput
+
+            result.notify_step_input = NotifyStepInput()
         elif mapping_value and mapping_value.casefold() == "remove_tag".casefold():
             from .remove_tag_step_input import RemoveTagStepInput
 
             result.remove_tag_step_input = RemoveTagStepInput()
+        elif mapping_value and mapping_value.casefold() == "set_field".casefold():
+            from .set_field_step_input import SetFieldStepInput
+
+            result.set_field_step_input = SetFieldStepInput()
         elif mapping_value and mapping_value.casefold() == "sms".casefold():
             from .sms_step_input import SmsStepInput
 
@@ -126,8 +147,11 @@ class SplitPathStepInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .branch_step_input import BranchStepInput
         from .email_step_input import EmailStepInput
         from .end_step_input import EndStepInput
+        from .enroll_step_input import EnrollStepInput
         from .http_step_input import HttpStepInput
+        from .notify_step_input import NotifyStepInput
         from .remove_tag_step_input import RemoveTagStepInput
+        from .set_field_step_input import SetFieldStepInput
         from .sms_step_input import SmsStepInput
         from .split_step_input import SplitStepInput
         from .telegram_step_input import TelegramStepInput
@@ -143,10 +167,16 @@ class SplitPathStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.email_step_input.get_field_deserializers()
         if self.end_step_input:
             return self.end_step_input.get_field_deserializers()
+        if self.enroll_step_input:
+            return self.enroll_step_input.get_field_deserializers()
         if self.http_step_input:
             return self.http_step_input.get_field_deserializers()
+        if self.notify_step_input:
+            return self.notify_step_input.get_field_deserializers()
         if self.remove_tag_step_input:
             return self.remove_tag_step_input.get_field_deserializers()
+        if self.set_field_step_input:
+            return self.set_field_step_input.get_field_deserializers()
         if self.sms_step_input:
             return self.sms_step_input.get_field_deserializers()
         if self.split_step_input:
@@ -177,10 +207,16 @@ class SplitPathStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.email_step_input)
         elif self.end_step_input is not None:
             writer.write_object_value(None, self.end_step_input)
+        elif self.enroll_step_input is not None:
+            writer.write_object_value(None, self.enroll_step_input)
         elif self.http_step_input is not None:
             writer.write_object_value(None, self.http_step_input)
+        elif self.notify_step_input is not None:
+            writer.write_object_value(None, self.notify_step_input)
         elif self.remove_tag_step_input is not None:
             writer.write_object_value(None, self.remove_tag_step_input)
+        elif self.set_field_step_input is not None:
+            writer.write_object_value(None, self.set_field_step_input)
         elif self.sms_step_input is not None:
             writer.write_object_value(None, self.sms_step_input)
         elif self.split_step_input is not None:

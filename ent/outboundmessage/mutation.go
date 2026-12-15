@@ -51,6 +51,7 @@ type Mutation struct {
 	undelivered_code             *string
 	opened_at                    *time.Time
 	clicked_at                   *time.Time
+	unsubscribed_at              *time.Time
 	captured                     *bool
 	tracked                      *bool
 	tracking_decided_at          *time.Time
@@ -968,6 +969,38 @@ func (m *Mutation) ResetClickedAt() {
 	delete(m.clearedFields, FieldClickedAt)
 }
 
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (m *Mutation) SetUnsubscribedAt(t time.Time) {
+	m.unsubscribed_at = &t
+}
+
+// UnsubscribedAt returns the value of the "unsubscribed_at" field in the mutation.
+func (m *Mutation) UnsubscribedAt() (r time.Time, exists bool) {
+	v := m.unsubscribed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (m *Mutation) ClearUnsubscribedAt() {
+	m.unsubscribed_at = nil
+	m.clearedFields[FieldUnsubscribedAt] = struct{}{}
+}
+
+// UnsubscribedAtCleared returns if the "unsubscribed_at" field was cleared in this mutation.
+func (m *Mutation) UnsubscribedAtCleared() bool {
+	_, ok := m.clearedFields[FieldUnsubscribedAt]
+	return ok
+}
+
+// ResetUnsubscribedAt resets all changes to the "unsubscribed_at" field.
+func (m *Mutation) ResetUnsubscribedAt() {
+	m.unsubscribed_at = nil
+	delete(m.clearedFields, FieldUnsubscribedAt)
+}
+
 // SetCaptured sets the "captured" field.
 func (m *Mutation) SetCaptured(b bool) {
 	m.captured = &b
@@ -1828,7 +1861,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 45)
+	fields := make([]string, 0, 46)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1918,6 +1951,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.clicked_at != nil {
 		fields = append(fields, FieldClickedAt)
+	}
+	if m.unsubscribed_at != nil {
+		fields = append(fields, FieldUnsubscribedAt)
 	}
 	if m.captured != nil {
 		fields = append(fields, FieldCaptured)
@@ -2032,6 +2068,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.OpenedAt()
 	case FieldClickedAt:
 		return m.ClickedAt()
+	case FieldUnsubscribedAt:
+		return m.UnsubscribedAt()
 	case FieldCaptured:
 		return m.Captured()
 	case FieldTracked:
@@ -2288,6 +2326,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetClickedAt(v)
 		return nil
+	case FieldUnsubscribedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUnsubscribedAt(v)
+		return nil
 	case FieldCaptured:
 		v, ok := value.(bool)
 		if !ok {
@@ -2510,6 +2555,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldClickedAt) {
 		fields = append(fields, FieldClickedAt)
 	}
+	if m.FieldCleared(FieldUnsubscribedAt) {
+		fields = append(fields, FieldUnsubscribedAt)
+	}
 	if m.FieldCleared(FieldTrackingDecidedAt) {
 		fields = append(fields, FieldTrackingDecidedAt)
 	}
@@ -2622,6 +2670,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldClickedAt:
 		m.ClearClickedAt()
+		return nil
+	case FieldUnsubscribedAt:
+		m.ClearUnsubscribedAt()
 		return nil
 	case FieldTrackingDecidedAt:
 		m.ClearTrackingDecidedAt()
@@ -2759,6 +2810,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldClickedAt:
 		m.ResetClickedAt()
+		return nil
+	case FieldUnsubscribedAt:
+		m.ResetUnsubscribedAt()
 		return nil
 	case FieldCaptured:
 		m.ResetCaptured()

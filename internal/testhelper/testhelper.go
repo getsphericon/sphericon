@@ -680,6 +680,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		cfg := workerConfig(injector)
 		p := performers{}
 		add(tb, p, txDB, cfg, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[app.Clock](injector)))
+		add(tb, p, txDB, cfg, jobs.NewSendNotifyNoticeWorker(systemSender))
 		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
