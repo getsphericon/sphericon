@@ -20,7 +20,6 @@ import { DashboardShell } from './DashboardShell.tsx'
 import { SecondFactorBlocked, SecondFactorGraceBanner } from './SecondFactorNotice.tsx'
 import { SettingsNavbar } from './SettingsNavbar.tsx'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
-import { WorkspaceSearch } from './WorkspaceSearch.tsx'
 
 // The last option of the switcher is not a Workspace: choosing it opens the create screen.
 const CREATE_OPTION = '+new'
@@ -167,7 +166,6 @@ export function WorkspaceLayout() {
   return (
     <DashboardShell
       context={<WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />}
-      headerCenter={inSettings ? null : <WorkspaceSearch workspaceId={workspaceId} />}
       // Needs attention and the settings stand apart from the workspace's sections, at the bottom;
       // inside the settings their own sidebar leads back.
       sidebarBottom={

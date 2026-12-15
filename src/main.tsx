@@ -20,7 +20,6 @@ import '@mantine/code-highlight/styles.css'
 import '@mantine/charts/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
-import '@mantine/spotlight/styles.css'
 import '@mantine/tiptap/styles.css'
 import '@mantine/data-grid/styles.css'
 // The Condition builder's own stylesheet: its layout, a group's frame and the branch lines that tie

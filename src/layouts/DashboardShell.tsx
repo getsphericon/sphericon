@@ -26,11 +26,9 @@ const NAVBAR_OPENED_KEY = 'sphericon-navbar-opened'
 const NAVBAR_SIZES_KEY = 'sphericon-navbar-sizes'
 
 // DashboardShell is the common authenticated chrome shared by the workspace-scoped, account
-// (workspace-independent) and console layouts. The header is Mantine's three zones: at the left the
-// brand and the documentation, in the middle the layout's search (`headerCenter`), at the right
-// what the pages apply to (`context`, the Workspace switcher), the account menu (`headerRight`) and
-// the color scheme. The two sides share the room
-// left of the middle equally, so it stays in the center. The sidebar is Mantine's sections: the
+// (workspace-independent) and console layouts. The header holds at the left the brand and the
+// documentation, and at the right what the pages apply to (`context`, the Workspace switcher), the
+// account menu (`headerRight`) and the color scheme. The sidebar is Mantine's sections: the
 // navigation, which scrolls, and at the bottom what stands apart from it (the settings). On narrow
 // viewports the header keeps no room for the context and the documentation, so they sit at the top
 // and the foot of the sidebar, which collapses behind a burger; it reopens per navigation and
@@ -41,7 +39,6 @@ export function DashboardShell({
   context,
   sidebar,
   sidebarBottom,
-  headerCenter,
   headerRight,
   banner,
   content,
@@ -52,8 +49,6 @@ export function DashboardShell({
   sidebar: ReactNode
   /** Below the navigation, outside its scroll (e.g. the settings). */
   sidebarBottom?: ReactNode
-  /** The middle of the header (e.g. the search). */
-  headerCenter?: ReactNode
   /** Before the color scheme, at the end of the header (the account menu). */
   headerRight?: ReactNode
   /** A notice shown above every routed page (e.g. a workspace suspension). */
@@ -145,7 +140,6 @@ export function DashboardShell({
               {t(($) => $.nav.docs)}
             </Button>
           </Group>
-          {headerCenter}
           <Group gap="sm" wrap="nowrap" flex={1} justify="flex-end">
             {context ? (
               <Box visibleFrom="sm" w={240}>

@@ -5,7 +5,6 @@
 // - i18n init so `t(($) => $.x)` translation keys resolve to English strings.
 import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
-import '@mantine/spotlight/styles.css'
 import '@mantine/tiptap/styles.css'
 import '@mantine/data-grid/styles.css'
 import '@xyflow/react/dist/style.css'

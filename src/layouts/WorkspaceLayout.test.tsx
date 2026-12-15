@@ -15,7 +15,6 @@ import { Route as securityRoute } from '../routes/account/security.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
-import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, testId, workspace as workspacePayload } from '../test/payloads.ts'
@@ -82,19 +81,6 @@ test('workspace switching is available on a wide screen', async () => {
 
   await expect.element(screen.getByRole('combobox', { name: 'Workspace' })).toBeVisible()
   await expectAccessible()
-})
-
-test("the header's search goes to a page of the workspace by its name", async () => {
-  worker.use(list([workspace({})]))
-  const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
-
-  await screen.getByRole('banner').getByRole('button', { name: 'Search' }).click()
-  await screen.getByRole('combobox', { name: 'Search' }).fill('tags')
-  await screen.getByRole('option', { name: 'Tags' }).click()
-
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(routeMount(tagsRoute, { workspaceId: '1' }).initialPath)
 })
 
 test('the last switcher option opens the create screen', async () => {

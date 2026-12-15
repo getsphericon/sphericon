@@ -103,7 +103,6 @@ export default defineConfig({
       '@mantine/hooks',
       '@mantine/modals',
       '@mantine/notifications',
-      '@mantine/spotlight',
       '@mantine/tiptap',
       '@react-querybuilder/mantine',
       '@rjsf/mantine',
