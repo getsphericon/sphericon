@@ -28,11 +28,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// The hook over HTTP for an Integration on the `ses` Preset (ADR 0037): Amazon SNS posts
-// the SES notification as text/plain. The notifications in testdata/sns are signed with
-// the test certificate the test environment trusts (preset.TestCertificates),
-// for the topic the Acme SES Integration names in its params. The Preset's own `tests` hold
-// the transform and verification cases; these tests hold what the hook leaves behind.
+// The hook over HTTP for an Integration on the `ses` Inbound adapter, SNS form (ADR 0254): Amazon
+// SNS posts the SES notification as text/plain. The notifications in testdata/sns are signed with
+// the test certificate the test environment trusts (inbound.TestCertificates), for the topic the
+// Acme SES Integration names in its settings. These tests hold what the hook answers and leaves
+// behind.
 
 // snsNotification reads a signed SNS body from testdata/sns.
 func snsNotification(t *testing.T, name string) string {
@@ -212,12 +212,12 @@ func TestSESHookCountsOutcomesAndDedupesRedelivery(t *testing.T) {
 	assert.InDelta(t, 1, complaints, 0)
 }
 
-// An SES Integration that names no Preset has no hook that reads SNS callbacks: the provider
-// implies no Preset, so a notice posted to its key is refused and changes nothing.
-func TestSESIntegrationWithNoPresetReadsNoSNSCallbacks(t *testing.T) {
+// An SES Integration that names no adapter has no hook that reads SNS callbacks: the
+// provider implies none, so a notice posted to its key is refused and changes nothing.
+func TestSESIntegrationWithNoAdapterReadsNoSNSCallbacks(t *testing.T) {
 	env := setupHooks(t)
 
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesNoPresetIngestKey, snsNotification(t, "hard-bounce"))
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesNoAdapterIngestKey, snsNotification(t, "hard-bounce"))
 
 	require.Equal(t, http.StatusNotFound, rec.Code)
 	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
@@ -261,7 +261,7 @@ func TestSESHookRefusesACertificateOnAnotherHost(t *testing.T) {
 	assert.Empty(t, failures)
 }
 
-// A callback authentic for one Preset is refused at an Integration of the other, both ways.
+// A callback authentic for the `ses` adapter is refused at a `generic` Integration, and the other way.
 func TestSESAndGenericIntegrationsRefuseEachOthersCallbacks(t *testing.T) {
 	env := setupHooks(t)
 	generic := fixtures.IntegrationAcmeGenericAIngestKey

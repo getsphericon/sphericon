@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -46691,41 +46692,59 @@ func (x *IntegrationScopedCreate) SetConfigEncrypted(v string) *IntegrationScope
 
 const RoleOf_IntegrationScopedCreate_SetConfigEncrypted = RoleStep
 
-// SetPreset sets the "preset" field.
-func (x *IntegrationScopedCreate) SetPreset(v string) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetPreset(v) })
+// SetInboundAdapter sets the "inbound_adapter" field.
+func (x *IntegrationScopedCreate) SetInboundAdapter(v inboundadapter.Adapter) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetInboundAdapter(v) })
 	return x
 }
 
-const RoleOf_IntegrationScopedCreate_SetPreset = RoleStep
+const RoleOf_IntegrationScopedCreate_SetInboundAdapter = RoleStep
 
-// SetNillablePreset sets the "preset" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillablePreset(v *string) *IntegrationScopedCreate {
+// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationScopedCreate {
 	if v != nil {
-		x.SetPreset(*v)
+		x.SetInboundAdapter(*v)
 	}
 	return x
 }
 
-const RoleOf_IntegrationScopedCreate_SetNillablePreset = RoleStep
+const RoleOf_IntegrationScopedCreate_SetNillableInboundAdapter = RoleStep
 
-// SetParamsEncrypted sets the "params_encrypted" field.
-func (x *IntegrationScopedCreate) SetParamsEncrypted(v string) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetParamsEncrypted(v) })
+// SetInboundForm sets the "inbound_form" field.
+func (x *IntegrationScopedCreate) SetInboundForm(v inboundadapter.Form) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetInboundForm(v) })
 	return x
 }
 
-const RoleOf_IntegrationScopedCreate_SetParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedCreate_SetInboundForm = RoleStep
 
-// SetNillableParamsEncrypted sets the "params_encrypted" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillableParamsEncrypted(v *string) *IntegrationScopedCreate {
+// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationScopedCreate {
 	if v != nil {
-		x.SetParamsEncrypted(*v)
+		x.SetInboundForm(*v)
 	}
 	return x
 }
 
-const RoleOf_IntegrationScopedCreate_SetNillableParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedCreate_SetNillableInboundForm = RoleStep
+
+// SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
+func (x *IntegrationScopedCreate) SetInboundSettingsEncrypted(v string) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetInboundSettingsEncrypted(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetInboundSettingsEncrypted = RoleStep
+
+// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillableInboundSettingsEncrypted(v *string) *IntegrationScopedCreate {
+	if v != nil {
+		x.SetInboundSettingsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetNillableInboundSettingsEncrypted = RoleStep
 
 // SetIngestKey sets the "ingest_key" field.
 func (x *IntegrationScopedCreate) SetIngestKey(v string) *IntegrationScopedCreate {
@@ -47226,57 +47245,83 @@ func (x *IntegrationScopedUpdateOne) SetNillableConfigEncrypted(v *string) *Inte
 
 const RoleOf_IntegrationScopedUpdateOne_SetNillableConfigEncrypted = RoleStep
 
-// SetPreset sets the "preset" field.
-func (x *IntegrationScopedUpdateOne) SetPreset(v string) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetPreset(v) })
+// SetInboundAdapter sets the "inbound_adapter" field.
+func (x *IntegrationScopedUpdateOne) SetInboundAdapter(v inboundadapter.Adapter) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetInboundAdapter(v) })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdateOne_SetPreset = RoleStep
+const RoleOf_IntegrationScopedUpdateOne_SetInboundAdapter = RoleStep
 
-// SetNillablePreset sets the "preset" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillablePreset(v *string) *IntegrationScopedUpdateOne {
+// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationScopedUpdateOne {
 	if v != nil {
-		x.SetPreset(*v)
+		x.SetInboundAdapter(*v)
 	}
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdateOne_SetNillablePreset = RoleStep
+const RoleOf_IntegrationScopedUpdateOne_SetNillableInboundAdapter = RoleStep
 
-// ClearPreset clears the value of the "preset" field.
-func (x *IntegrationScopedUpdateOne) ClearPreset() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearPreset() })
+// ClearInboundAdapter clears the value of the "inbound_adapter" field.
+func (x *IntegrationScopedUpdateOne) ClearInboundAdapter() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearInboundAdapter() })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdateOne_ClearPreset = RoleStep
+const RoleOf_IntegrationScopedUpdateOne_ClearInboundAdapter = RoleStep
 
-// SetParamsEncrypted sets the "params_encrypted" field.
-func (x *IntegrationScopedUpdateOne) SetParamsEncrypted(v string) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetParamsEncrypted(v) })
+// SetInboundForm sets the "inbound_form" field.
+func (x *IntegrationScopedUpdateOne) SetInboundForm(v inboundadapter.Form) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetInboundForm(v) })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdateOne_SetParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedUpdateOne_SetInboundForm = RoleStep
 
-// SetNillableParamsEncrypted sets the "params_encrypted" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableParamsEncrypted(v *string) *IntegrationScopedUpdateOne {
+// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationScopedUpdateOne {
 	if v != nil {
-		x.SetParamsEncrypted(*v)
+		x.SetInboundForm(*v)
 	}
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdateOne_SetNillableParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedUpdateOne_SetNillableInboundForm = RoleStep
 
-// ClearParamsEncrypted clears the value of the "params_encrypted" field.
-func (x *IntegrationScopedUpdateOne) ClearParamsEncrypted() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearParamsEncrypted() })
+// ClearInboundForm clears the value of the "inbound_form" field.
+func (x *IntegrationScopedUpdateOne) ClearInboundForm() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearInboundForm() })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdateOne_ClearParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedUpdateOne_ClearInboundForm = RoleStep
+
+// SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
+func (x *IntegrationScopedUpdateOne) SetInboundSettingsEncrypted(v string) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetInboundSettingsEncrypted(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetInboundSettingsEncrypted = RoleStep
+
+// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillableInboundSettingsEncrypted(v *string) *IntegrationScopedUpdateOne {
+	if v != nil {
+		x.SetInboundSettingsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetNillableInboundSettingsEncrypted = RoleStep
+
+// ClearInboundSettingsEncrypted clears the value of the "inbound_settings_encrypted" field.
+func (x *IntegrationScopedUpdateOne) ClearInboundSettingsEncrypted() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearInboundSettingsEncrypted() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearInboundSettingsEncrypted = RoleStep
 
 // SetIngestKey sets the "ingest_key" field.
 func (x *IntegrationScopedUpdateOne) SetIngestKey(v string) *IntegrationScopedUpdateOne {
@@ -47835,57 +47880,83 @@ func (x *IntegrationScopedUpdate) SetNillableConfigEncrypted(v *string) *Integra
 
 const RoleOf_IntegrationScopedUpdate_SetNillableConfigEncrypted = RoleStep
 
-// SetPreset sets the "preset" field.
-func (x *IntegrationScopedUpdate) SetPreset(v string) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetPreset(v) })
+// SetInboundAdapter sets the "inbound_adapter" field.
+func (x *IntegrationScopedUpdate) SetInboundAdapter(v inboundadapter.Adapter) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetInboundAdapter(v) })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdate_SetPreset = RoleStep
+const RoleOf_IntegrationScopedUpdate_SetInboundAdapter = RoleStep
 
-// SetNillablePreset sets the "preset" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillablePreset(v *string) *IntegrationScopedUpdate {
+// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationScopedUpdate {
 	if v != nil {
-		x.SetPreset(*v)
+		x.SetInboundAdapter(*v)
 	}
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdate_SetNillablePreset = RoleStep
+const RoleOf_IntegrationScopedUpdate_SetNillableInboundAdapter = RoleStep
 
-// ClearPreset clears the value of the "preset" field.
-func (x *IntegrationScopedUpdate) ClearPreset() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearPreset() })
+// ClearInboundAdapter clears the value of the "inbound_adapter" field.
+func (x *IntegrationScopedUpdate) ClearInboundAdapter() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearInboundAdapter() })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdate_ClearPreset = RoleStep
+const RoleOf_IntegrationScopedUpdate_ClearInboundAdapter = RoleStep
 
-// SetParamsEncrypted sets the "params_encrypted" field.
-func (x *IntegrationScopedUpdate) SetParamsEncrypted(v string) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetParamsEncrypted(v) })
+// SetInboundForm sets the "inbound_form" field.
+func (x *IntegrationScopedUpdate) SetInboundForm(v inboundadapter.Form) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetInboundForm(v) })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdate_SetParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedUpdate_SetInboundForm = RoleStep
 
-// SetNillableParamsEncrypted sets the "params_encrypted" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableParamsEncrypted(v *string) *IntegrationScopedUpdate {
+// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationScopedUpdate {
 	if v != nil {
-		x.SetParamsEncrypted(*v)
+		x.SetInboundForm(*v)
 	}
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdate_SetNillableParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedUpdate_SetNillableInboundForm = RoleStep
 
-// ClearParamsEncrypted clears the value of the "params_encrypted" field.
-func (x *IntegrationScopedUpdate) ClearParamsEncrypted() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearParamsEncrypted() })
+// ClearInboundForm clears the value of the "inbound_form" field.
+func (x *IntegrationScopedUpdate) ClearInboundForm() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearInboundForm() })
 	return x
 }
 
-const RoleOf_IntegrationScopedUpdate_ClearParamsEncrypted = RoleStep
+const RoleOf_IntegrationScopedUpdate_ClearInboundForm = RoleStep
+
+// SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
+func (x *IntegrationScopedUpdate) SetInboundSettingsEncrypted(v string) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetInboundSettingsEncrypted(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetInboundSettingsEncrypted = RoleStep
+
+// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillableInboundSettingsEncrypted(v *string) *IntegrationScopedUpdate {
+	if v != nil {
+		x.SetInboundSettingsEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetNillableInboundSettingsEncrypted = RoleStep
+
+// ClearInboundSettingsEncrypted clears the value of the "inbound_settings_encrypted" field.
+func (x *IntegrationScopedUpdate) ClearInboundSettingsEncrypted() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearInboundSettingsEncrypted() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearInboundSettingsEncrypted = RoleStep
 
 // SetIngestKey sets the "ingest_key" field.
 func (x *IntegrationScopedUpdate) SetIngestKey(v string) *IntegrationScopedUpdate {

@@ -7,22 +7,24 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/testhelper"
 
-	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/event"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
-// declare sets what the Integration's source says it sends, as a member does on the Preset form,
+// declare sets what the Integration's source says it sends, as a member does on the adapter form,
 // and reads the Integration back as the Ingest hook would.
-func (r *bounceRun) declare(t *testing.T, kinds string) {
+func (r *bounceRun) declare(t *testing.T, kinds ...siteapi.GenericReport) {
 	t.Helper()
-	// test writes: the declaration the source makes on the Preset form is the state notices are read against, and its change between two notices is what the Complaint rate's kept figure is checked against; as Acme's Owner makes it, since the fixture Workspace Declared has no Owner to
+	// test writes: the declaration the source makes on the adapter form is the state notices are read against, and its change between two notices is what the Complaint rate's kept figure is checked against; as Acme's Owner makes it, since the fixture Workspace Declared has no Owner to
 	_, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"reports": jx.Raw(kinds)}),
+		Inbound: siteapi.NewOptNilSiteInboundInput(siteapi.SiteInboundInput{OneOf: siteapi.NewSiteGenericInboundInputSiteInboundInputSum(siteapi.SiteGenericInboundInput{
+			Adapter: siteapi.SiteGenericInboundInputAdapterGeneric, Secret: siteapi.KeptSecret(""), Reports: append([]siteapi.GenericReport{}, kinds...),
+		})}),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](r.integration.ID)})
 	require.NoError(t, err)
 	row, err := r.scope.Integration().Get(t.Context(), r.integration.ID)
@@ -33,7 +35,7 @@ func (r *bounceRun) declare(t *testing.T, kinds string) {
 func newGenericRun(t *testing.T, address string) *bounceRun {
 	t.Helper()
 	r := newRateRun(t, address)
-	r.preset = "generic"
+	r.source = inboundadapter.Generic
 	row, err := r.scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeGenericAID)
 	require.NoError(t, err)
 	r.integration = row
@@ -80,7 +82,7 @@ func TestGenericDeclaringDeliveriesLetsSoftBouncesFormARun(t *testing.T) {
 			start := r.clock.Now()
 			for i := range 6 {
 				r.clock.Set(start.Add(time.Duration(i) * 2 * day))
-				bounced := r.report(t, strconv.Itoa(i), preset.Bounce, "4.2.2", "")
+				bounced := r.report(t, strconv.Itoa(i), inbound.Bounce, "4.2.2", "")
 				require.NoError(t, bounced)
 			}
 			got := r.suppressed(t)
@@ -91,7 +93,7 @@ func TestGenericDeclaringDeliveriesLetsSoftBouncesFormARun(t *testing.T) {
 
 func TestGenericStoresANoticeItsIntegrationDidNotDeclare(t *testing.T) {
 	r := newGenericRun(t, "someone@yahoo-hosted.test")
-	r.reportKinds(t, "stored", preset.Complaint)
+	r.reportKinds(t, "stored", inbound.Complaint)
 	// The Event is stored under the notice's id and the address it is about.
 	stored, err := r.scope.Event().Query().Where(event.SourceIDHasSuffix(":storedcomplaint/" + r.address)).Only(t.Context())
 	require.NoError(t, err)

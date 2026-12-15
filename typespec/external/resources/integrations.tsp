@@ -48,16 +48,13 @@ model IntegrationResource {
   /** Provider config (secrets redacted) */
   config: IntegrationConfig;
 
-  /** The Preset this Integration's provider callbacks are read with; null when it receives none */
-  preset: string | null;
+  /** The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none */
+  inbound: InboundResource | null;
 
-  /** The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value */
-  params: JsonObject;
+  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox) */
+  inboundAdapters: InboundAdapterName[];
 
-  /** Names of the secret params that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: string[];
-
-  /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is) */
+  /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
   hookUrl: string;
 
   /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks. */
@@ -116,35 +113,6 @@ interface Integrations
   "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort."
 );
 
-// --- Presets (ADR 0037) ---
-//
-// Exception to "type fixed structures in the contract": a Preset's params are dynamic by
-// nature (a Postmark token, a Mailgun signing key, an SNS topic), so the contract carries
-// the Preset's JSON Schema (`paramsSchema`) and an Integration's values (`params`) as
-// opaque objects. They are validated server side against that schema, never by the
-// generated client: read `paramsSchema` from `presets_list` before sending `params`.
-
-/** The Instance's Presets: a fixed catalog, every Preset in one response (ADR 0222). */
-@example(#{
-  items: #[
-    #{
-      name: "postmark",
-      description: "Reads the bounce and complaint callbacks of Postmark",
-      paramsSchema: #{ type: "object", properties: #{} },
-    }
-  ],
-})
-model PresetList is BoundedList<PresetResource>;
-
-@route("/presets")
-@tag("Integrations")
-namespace Presets {
-  /** List the Presets the Instance offers, with the params schema of each */
-  @get
-  @requiresScopes(#[ApiTokenScope.integrationsRead])
-  op list(): RateLimited<PresetList> | ApiProblem;
-}
-
 /** An Integration as the API shows it: an SMTP account with its password left out */
 const integrationExample: IntegrationResource = #{
   id: "int_01HZXC1D2E3F4G5H6J7K8M9N0P",
@@ -169,9 +137,13 @@ const integrationExample: IntegrationResource = #{
     from: "hello@example.com",
     fromName: "Example",
   },
-  preset: null,
-  params: #{},
-  secretsRetiring: #[],
+  inbound: null,
+  inboundAdapters: #[
+    InboundAdapterName.ses,
+    InboundAdapterName.postmark,
+    InboundAdapterName.mailgun,
+    InboundAdapterName.generic
+  ],
   hookUrl: "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
   discardedAt: null,
   revision: 1,

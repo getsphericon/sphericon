@@ -12,8 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
@@ -47,14 +47,14 @@ type sms struct {
 // not send, records nothing. An undelivered report saying the number reaches no handset suppresses the
 // number like a hard bounce, as the same answer at send time does. A report of a text whose Contact
 // was erased records nothing: Erasure dropped the provider's id the report names the text by.
-func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotice) error {
+func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice) error {
 	result, action := outboundmessages.ResultDelivered, systemevent.SmsDelivered
 	switch n.Kind {
-	case preset.Delivery:
-	case preset.Undelivered:
+	case inbound.Delivery:
+	case inbound.Undelivered:
 		result, action = outboundmessages.ResultUndelivered, systemevent.SmsUndelivered
-	case preset.Bounce, preset.Complaint, preset.Delay, preset.Drop:
-		return nil // email's kinds: a Preset that names one on sms reports no final state
+	case inbound.Bounce, inbound.Complaint, inbound.Delay, inbound.Drop:
+		return nil // email's kinds: an adapter that names one on sms reports no final state
 	}
 	msg, err := t.out.FindSMSMessage(ctx, tx.Scoped, tx.Integration.ID, n.MessageID)
 	if err != nil {
@@ -104,7 +104,7 @@ func deadNumber(provider providers.Provider, code string) bool {
 }
 
 // InboundMessage reads a text for what it means: a stop, a start, or a reply.
-func (sms) InboundMessage(ctx context.Context, tx Tx, m preset.InboundMessage) error {
+func (sms) InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMessage) error {
 	number, ok := senderNumber(m.Destination, m.Country)
 	if !ok {
 		return nil

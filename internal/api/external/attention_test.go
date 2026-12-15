@@ -83,7 +83,7 @@ func TestAttentionGetRequiresItsReadScope(t *testing.T) {
 }
 
 // Frozen is suspended and held by Staff: its report holds the one item its SMTP Integration earns
-// (no Preset) and none for the suspension or the hold, since the standing is the Workspace's, not an
+// (no Inbound adapter) and none for the suspension or the hold, since the standing is the Workspace's, not an
 // item to fix.
 func TestAttentionGetOmitsWorkspaceStanding(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -93,5 +93,5 @@ func TestAttentionGetOmitsWorkspaceStanding(t *testing.T) {
 
 	require.NoError(t, err)
 	kinds := lo.Map(report.Items, func(item externalapi.AttentionItem, _ int) externalapi.AttentionKind { return item.Kind })
-	assert.Equal(t, []externalapi.AttentionKind{externalapi.AttentionKindIntegrationNoPreset}, kinds)
+	assert.Equal(t, []externalapi.AttentionKind{externalapi.AttentionKindIntegrationNoInboundAdapter}, kinds)
 }

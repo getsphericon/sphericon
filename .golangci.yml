@@ -29,7 +29,7 @@ linters:
   #                     cache, the metrics handler Setup installs and tests swap) and
   #                     buildinfo.Version/Commit/Date, which -ldflags -X can only set as package
   #                     variables.
-  #   err113            259 outside tests: configuration, CLI and Preset validation messages that
+  #   err113            259 outside tests: configuration, CLI and adapter validation messages that
   #                     nothing matches with errors.Is; a sentinel per message is ceremony.
   #   dupl              26: 22 are API handler bodies (list, export, activate, archive) repeated per
   #                     resource over distinct generated response types, so no helper has a type to

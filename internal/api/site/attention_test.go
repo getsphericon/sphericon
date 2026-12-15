@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -64,26 +63,25 @@ func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 	assert.True(t, lost.EstimatedCompletionAt.Null)
 }
 
-// Fixtures: Acme's default Integration is an enabled SMTP one that names no Preset. A member sets
-// one on the Integration as the Preset form does, and the item is gone (ADR 0232).
-func TestAnIntegrationWithoutAPresetNeedsAttentionUntilAMemberSetsOne(t *testing.T) {
+// Fixtures: Acme's default Integration is an enabled SMTP one that names no Inbound adapter. A member sets
+// one on the Integration as the inbound form does, and the item is gone (ADR 0232).
+func TestAnIntegrationWithoutAnInboundAdapterNeedsAttentionUntilAMemberSetsOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	items := attentionOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
-	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoPreset, fixtures.IntegrationAcmeDefaultID)
+	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoInboundAdapter, fixtures.IntegrationAcmeDefaultID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.AttentionSeverityDegraded, item.Severity)
 
 	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Preset: siteapi.NewOptNilString("generic"),
-		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"secret": jx.Raw(`"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk="`)}),
+		Inbound: genericInboundUpdate("whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk=", siteapi.GenericReportDelivery),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 
 	items = attentionOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
-	_, ok = testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoPreset, fixtures.IntegrationAcmeDefaultID)
+	_, ok = testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoInboundAdapter, fixtures.IntegrationAcmeDefaultID)
 	assert.False(t, ok)
 }
 
@@ -165,7 +163,7 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 // marketing email, so its item is blocked; a Sending domain without DMARC has its bulk mail rejected
 // or spam-foldered, so its item is degraded. Fixtures: Postless has no address, and its Sending
 // domain mail.postless.test was checked and has no DMARC record, its active Automation cannot send
-// without the address and its default Integration names no Preset.
+// without the address and its default Integration names no Inbound adapter.
 func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -179,7 +177,7 @@ func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T)
 	assert.Equal(t, []graded{
 		{siteapi.AttentionKindAutomationCannotSend, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindPostalAddressMissing, siteapi.AttentionSeverityBlocked},
-		{siteapi.AttentionKindIntegrationNoPreset, siteapi.AttentionSeverityDegraded},
+		{siteapi.AttentionKindIntegrationNoInboundAdapter, siteapi.AttentionSeverityDegraded},
 		{siteapi.AttentionKindSendingDomainNotBulkReady, siteapi.AttentionSeverityDegraded},
 	}, got)
 }

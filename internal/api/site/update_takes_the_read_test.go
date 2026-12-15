@@ -160,10 +160,10 @@ func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.IntegrationAcmeMailgunID)}
+	get := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.IntegrationAcmeSmtpLoginID)}
 	read, err := c.SiteIntegrationsGet(ctx, get)
 	require.NoError(t, err)
-	stored, err := env.Cipher.Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeMailgunID).ConfigEncrypted)
+	stored, err := env.Cipher.Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSmtpLoginID).ConfigEncrypted)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateIntegrationInput](t, read)
 	body.Name = siteapi.NewOptName("Renamed")
@@ -176,7 +176,7 @@ func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	want := *read
 	want.Name, want.Revision, want.UpdatedAt = "Renamed", after.Revision, after.UpdatedAt
 	assert.Equal(t, want, *after)
-	kept, err := env.Cipher.Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeMailgunID).ConfigEncrypted)
+	kept, err := env.Cipher.Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSmtpLoginID).ConfigEncrypted)
 	require.NoError(t, err)
 	assert.JSONEq(t, string(stored), string(kept), "the redacted secret the read shows keeps the stored one")
 }

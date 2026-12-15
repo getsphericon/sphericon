@@ -21,7 +21,7 @@ import (
 
 // A Twilio Integration is a Workspace's own Twilio account on the sms Channel (spec #1032,
 // "Connecting Twilio"). Its config holds the send credential and the sender; the Auth Token Twilio
-// signs its callbacks with is the twilio Preset's auth_token param, so that either is rotated
+// signs its callbacks with is the twilio Inbound adapter's Auth Token setting, so that either is rotated
 // alone. Saving it reads the sender with the credentials before the save commits (a wrong or
 // revoked key refuses the save) and points the sender's callbacks at the Integration's hook.
 

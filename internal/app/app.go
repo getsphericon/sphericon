@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
@@ -130,10 +129,6 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 
 	handler, err := do.Invoke[Handler](injector)
 	if err != nil {
-		return nil, err
-	}
-	// The Presets load at start: a broken custom file stops it here, not on a callback.
-	if _, err := do.Invoke[*preset.Registry](injector); err != nil {
 		return nil, err
 	}
 	jobsCli, err := do.Invoke[*jobsClient](injector)

@@ -135,6 +135,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -16241,38 +16242,55 @@ func (m *IntegrationMutation) OldConfigEncrypted(ctx context.Context) (v string,
 	return oldValue.ConfigEncrypted, nil
 }
 
-// OldPreset returns the old "preset" field's value of the Integration entity.
+// OldInboundAdapter returns the old "inbound_adapter" field's value of the Integration entity.
 // If the Integration object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IntegrationMutation) OldPreset(ctx context.Context) (v *string, err error) {
+func (m *IntegrationMutation) OldInboundAdapter(ctx context.Context) (v *inboundadapter.Adapter, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPreset is only allowed on UpdateOne operations")
+		return v, errors.New("OldInboundAdapter is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPreset requires an ID field in the mutation")
+		return v, errors.New("OldInboundAdapter requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPreset: %w", err)
+		return v, fmt.Errorf("querying old value for OldInboundAdapter: %w", err)
 	}
-	return oldValue.Preset, nil
+	return oldValue.InboundAdapter, nil
 }
 
-// OldParamsEncrypted returns the old "params_encrypted" field's value of the Integration entity.
+// OldInboundForm returns the old "inbound_form" field's value of the Integration entity.
 // If the Integration object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IntegrationMutation) OldParamsEncrypted(ctx context.Context) (v string, err error) {
+func (m *IntegrationMutation) OldInboundForm(ctx context.Context) (v *inboundadapter.Form, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldParamsEncrypted is only allowed on UpdateOne operations")
+		return v, errors.New("OldInboundForm is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldParamsEncrypted requires an ID field in the mutation")
+		return v, errors.New("OldInboundForm requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldParamsEncrypted: %w", err)
+		return v, fmt.Errorf("querying old value for OldInboundForm: %w", err)
 	}
-	return oldValue.ParamsEncrypted, nil
+	return oldValue.InboundForm, nil
+}
+
+// OldInboundSettingsEncrypted returns the old "inbound_settings_encrypted" field's value of the Integration entity.
+// If the Integration object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationMutation) OldInboundSettingsEncrypted(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldInboundSettingsEncrypted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldInboundSettingsEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInboundSettingsEncrypted: %w", err)
+	}
+	return oldValue.InboundSettingsEncrypted, nil
 }
 
 // OldIngestKey returns the old "ingest_key" field's value of the Integration entity.
@@ -16383,10 +16401,12 @@ func (m *IntegrationMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldProvider(ctx)
 	case integration.FieldConfigEncrypted:
 		return m.OldConfigEncrypted(ctx)
-	case integration.FieldPreset:
-		return m.OldPreset(ctx)
-	case integration.FieldParamsEncrypted:
-		return m.OldParamsEncrypted(ctx)
+	case integration.FieldInboundAdapter:
+		return m.OldInboundAdapter(ctx)
+	case integration.FieldInboundForm:
+		return m.OldInboundForm(ctx)
+	case integration.FieldInboundSettingsEncrypted:
+		return m.OldInboundSettingsEncrypted(ctx)
 	case integration.FieldIngestKey:
 		return m.OldIngestKey(ctx)
 	case integration.FieldEnabled:

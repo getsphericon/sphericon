@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // IntegrationUpdate is the builder for updating Integration entities.
@@ -111,43 +112,63 @@ func (_u *IntegrationUpdate) SetNillableConfigEncrypted(v *string) *IntegrationU
 	return _u
 }
 
-// SetPreset sets the "preset" field.
-func (_u *IntegrationUpdate) SetPreset(v string) *IntegrationUpdate {
-	_u.mutation.SetPreset(v)
+// SetInboundAdapter sets the "inbound_adapter" field.
+func (_u *IntegrationUpdate) SetInboundAdapter(v inboundadapter.Adapter) *IntegrationUpdate {
+	_u.mutation.SetInboundAdapter(v)
 	return _u
 }
 
-// SetNillablePreset sets the "preset" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillablePreset(v *string) *IntegrationUpdate {
+// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationUpdate {
 	if v != nil {
-		_u.SetPreset(*v)
+		_u.SetInboundAdapter(*v)
 	}
 	return _u
 }
 
-// ClearPreset clears the value of the "preset" field.
-func (_u *IntegrationUpdate) ClearPreset() *IntegrationUpdate {
-	_u.mutation.ClearPreset()
+// ClearInboundAdapter clears the value of the "inbound_adapter" field.
+func (_u *IntegrationUpdate) ClearInboundAdapter() *IntegrationUpdate {
+	_u.mutation.ClearInboundAdapter()
 	return _u
 }
 
-// SetParamsEncrypted sets the "params_encrypted" field.
-func (_u *IntegrationUpdate) SetParamsEncrypted(v string) *IntegrationUpdate {
-	_u.mutation.SetParamsEncrypted(v)
+// SetInboundForm sets the "inbound_form" field.
+func (_u *IntegrationUpdate) SetInboundForm(v inboundadapter.Form) *IntegrationUpdate {
+	_u.mutation.SetInboundForm(v)
 	return _u
 }
 
-// SetNillableParamsEncrypted sets the "params_encrypted" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableParamsEncrypted(v *string) *IntegrationUpdate {
+// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationUpdate {
 	if v != nil {
-		_u.SetParamsEncrypted(*v)
+		_u.SetInboundForm(*v)
 	}
 	return _u
 }
 
-// ClearParamsEncrypted clears the value of the "params_encrypted" field.
-func (_u *IntegrationUpdate) ClearParamsEncrypted() *IntegrationUpdate {
-	_u.mutation.ClearParamsEncrypted()
+// ClearInboundForm clears the value of the "inbound_form" field.
+func (_u *IntegrationUpdate) ClearInboundForm() *IntegrationUpdate {
+	_u.mutation.ClearInboundForm()
+	return _u
+}
+
+// SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
+func (_u *IntegrationUpdate) SetInboundSettingsEncrypted(v string) *IntegrationUpdate {
+	_u.mutation.SetInboundSettingsEncrypted(v)
+	return _u
+}
+
+// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillableInboundSettingsEncrypted(v *string) *IntegrationUpdate {
+	if v != nil {
+		_u.SetInboundSettingsEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearInboundSettingsEncrypted clears the value of the "inbound_settings_encrypted" field.
+func (_u *IntegrationUpdate) ClearInboundSettingsEncrypted() *IntegrationUpdate {
+	_u.mutation.ClearInboundSettingsEncrypted()
 	return _u
 }
 
@@ -530,9 +551,14 @@ func (_u *IntegrationUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Integration.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Preset(); ok {
-		if err := integration.PresetValidator(v); err != nil {
-			return &ValidationError{Name: "preset", err: fmt.Errorf(`ent: validator failed for field "Integration.preset": %w`, err)}
+	if v, ok := _u.mutation.InboundAdapter(); ok {
+		if err := integration.InboundAdapterValidator(v); err != nil {
+			return &ValidationError{Name: "inbound_adapter", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_adapter": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.InboundForm(); ok {
+		if err := integration.InboundFormValidator(v); err != nil {
+			return &ValidationError{Name: "inbound_form", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_form": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.IngestKey(); ok {
@@ -595,17 +621,23 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.ConfigEncrypted(); ok {
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Preset(); ok {
-		_spec.SetField(integration.FieldPreset, field.TypeString, value)
+	if value, ok := _u.mutation.InboundAdapter(); ok {
+		_spec.SetField(integration.FieldInboundAdapter, field.TypeEnum, value)
 	}
-	if _u.mutation.PresetCleared() {
-		_spec.ClearField(integration.FieldPreset, field.TypeString)
+	if _u.mutation.InboundAdapterCleared() {
+		_spec.ClearField(integration.FieldInboundAdapter, field.TypeEnum)
 	}
-	if value, ok := _u.mutation.ParamsEncrypted(); ok {
-		_spec.SetField(integration.FieldParamsEncrypted, field.TypeString, value)
+	if value, ok := _u.mutation.InboundForm(); ok {
+		_spec.SetField(integration.FieldInboundForm, field.TypeEnum, value)
 	}
-	if _u.mutation.ParamsEncryptedCleared() {
-		_spec.ClearField(integration.FieldParamsEncrypted, field.TypeString)
+	if _u.mutation.InboundFormCleared() {
+		_spec.ClearField(integration.FieldInboundForm, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.InboundSettingsEncrypted(); ok {
+		_spec.SetField(integration.FieldInboundSettingsEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.InboundSettingsEncryptedCleared() {
+		_spec.ClearField(integration.FieldInboundSettingsEncrypted, field.TypeString)
 	}
 	if value, ok := _u.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)
@@ -1014,43 +1046,63 @@ func (_u *IntegrationUpdateOne) SetNillableConfigEncrypted(v *string) *Integrati
 	return _u
 }
 
-// SetPreset sets the "preset" field.
-func (_u *IntegrationUpdateOne) SetPreset(v string) *IntegrationUpdateOne {
-	_u.mutation.SetPreset(v)
+// SetInboundAdapter sets the "inbound_adapter" field.
+func (_u *IntegrationUpdateOne) SetInboundAdapter(v inboundadapter.Adapter) *IntegrationUpdateOne {
+	_u.mutation.SetInboundAdapter(v)
 	return _u
 }
 
-// SetNillablePreset sets the "preset" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillablePreset(v *string) *IntegrationUpdateOne {
+// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationUpdateOne {
 	if v != nil {
-		_u.SetPreset(*v)
+		_u.SetInboundAdapter(*v)
 	}
 	return _u
 }
 
-// ClearPreset clears the value of the "preset" field.
-func (_u *IntegrationUpdateOne) ClearPreset() *IntegrationUpdateOne {
-	_u.mutation.ClearPreset()
+// ClearInboundAdapter clears the value of the "inbound_adapter" field.
+func (_u *IntegrationUpdateOne) ClearInboundAdapter() *IntegrationUpdateOne {
+	_u.mutation.ClearInboundAdapter()
 	return _u
 }
 
-// SetParamsEncrypted sets the "params_encrypted" field.
-func (_u *IntegrationUpdateOne) SetParamsEncrypted(v string) *IntegrationUpdateOne {
-	_u.mutation.SetParamsEncrypted(v)
+// SetInboundForm sets the "inbound_form" field.
+func (_u *IntegrationUpdateOne) SetInboundForm(v inboundadapter.Form) *IntegrationUpdateOne {
+	_u.mutation.SetInboundForm(v)
 	return _u
 }
 
-// SetNillableParamsEncrypted sets the "params_encrypted" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableParamsEncrypted(v *string) *IntegrationUpdateOne {
+// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationUpdateOne {
 	if v != nil {
-		_u.SetParamsEncrypted(*v)
+		_u.SetInboundForm(*v)
 	}
 	return _u
 }
 
-// ClearParamsEncrypted clears the value of the "params_encrypted" field.
-func (_u *IntegrationUpdateOne) ClearParamsEncrypted() *IntegrationUpdateOne {
-	_u.mutation.ClearParamsEncrypted()
+// ClearInboundForm clears the value of the "inbound_form" field.
+func (_u *IntegrationUpdateOne) ClearInboundForm() *IntegrationUpdateOne {
+	_u.mutation.ClearInboundForm()
+	return _u
+}
+
+// SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
+func (_u *IntegrationUpdateOne) SetInboundSettingsEncrypted(v string) *IntegrationUpdateOne {
+	_u.mutation.SetInboundSettingsEncrypted(v)
+	return _u
+}
+
+// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillableInboundSettingsEncrypted(v *string) *IntegrationUpdateOne {
+	if v != nil {
+		_u.SetInboundSettingsEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearInboundSettingsEncrypted clears the value of the "inbound_settings_encrypted" field.
+func (_u *IntegrationUpdateOne) ClearInboundSettingsEncrypted() *IntegrationUpdateOne {
+	_u.mutation.ClearInboundSettingsEncrypted()
 	return _u
 }
 
@@ -1446,9 +1498,14 @@ func (_u *IntegrationUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Integration.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Preset(); ok {
-		if err := integration.PresetValidator(v); err != nil {
-			return &ValidationError{Name: "preset", err: fmt.Errorf(`ent: validator failed for field "Integration.preset": %w`, err)}
+	if v, ok := _u.mutation.InboundAdapter(); ok {
+		if err := integration.InboundAdapterValidator(v); err != nil {
+			return &ValidationError{Name: "inbound_adapter", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_adapter": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.InboundForm(); ok {
+		if err := integration.InboundFormValidator(v); err != nil {
+			return &ValidationError{Name: "inbound_form", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_form": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.IngestKey(); ok {
@@ -1528,17 +1585,23 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	if value, ok := _u.mutation.ConfigEncrypted(); ok {
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Preset(); ok {
-		_spec.SetField(integration.FieldPreset, field.TypeString, value)
+	if value, ok := _u.mutation.InboundAdapter(); ok {
+		_spec.SetField(integration.FieldInboundAdapter, field.TypeEnum, value)
 	}
-	if _u.mutation.PresetCleared() {
-		_spec.ClearField(integration.FieldPreset, field.TypeString)
+	if _u.mutation.InboundAdapterCleared() {
+		_spec.ClearField(integration.FieldInboundAdapter, field.TypeEnum)
 	}
-	if value, ok := _u.mutation.ParamsEncrypted(); ok {
-		_spec.SetField(integration.FieldParamsEncrypted, field.TypeString, value)
+	if value, ok := _u.mutation.InboundForm(); ok {
+		_spec.SetField(integration.FieldInboundForm, field.TypeEnum, value)
 	}
-	if _u.mutation.ParamsEncryptedCleared() {
-		_spec.ClearField(integration.FieldParamsEncrypted, field.TypeString)
+	if _u.mutation.InboundFormCleared() {
+		_spec.ClearField(integration.FieldInboundForm, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.InboundSettingsEncrypted(); ok {
+		_spec.SetField(integration.FieldInboundSettingsEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.InboundSettingsEncryptedCleared() {
+		_spec.ClearField(integration.FieldInboundSettingsEncrypted, field.TypeString)
 	}
 	if value, ok := _u.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)

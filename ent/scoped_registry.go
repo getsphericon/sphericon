@@ -3341,11 +3341,14 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetProvider(src.Provider)
 				b.SetConfigEncrypted(src.ConfigEncrypted)
-				if src.Preset != nil {
-					b.SetPreset(*src.Preset)
+				if src.InboundAdapter != nil {
+					b.SetInboundAdapter(*src.InboundAdapter)
 				}
-				if !reflect.ValueOf(src.ParamsEncrypted).IsZero() {
-					b.SetParamsEncrypted(src.ParamsEncrypted)
+				if src.InboundForm != nil {
+					b.SetInboundForm(*src.InboundForm)
+				}
+				if !reflect.ValueOf(src.InboundSettingsEncrypted).IsZero() {
+					b.SetInboundSettingsEncrypted(src.InboundSettingsEncrypted)
 				}
 				b.SetIngestKey(src.IngestKey + "-replanted")
 				b.SetEnabled(src.Enabled)

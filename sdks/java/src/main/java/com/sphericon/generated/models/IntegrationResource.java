@@ -107,7 +107,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(18);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(17);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
         deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(IntegrationConfig::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -115,21 +115,20 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
         deserializerMap.put("hookUrl", (n) -> { this.setHookUrl(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
+        deserializerMap.put("inbound", (n) -> { this.setInbound(n.getObjectValue(InboundResource::createFromDiscriminatorValue)); });
+        deserializerMap.put("inboundAdapters", (n) -> { this.setInboundAdapters(n.getCollectionOfEnumValues(InboundAdapterName::forValue)); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(IntegrationResourceMaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(IntegrationResourceMaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("params", (n) -> { this.setParams(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
-        deserializerMap.put("preset", (n) -> { this.setPreset(n.getObjectValue(IntegrationResourcePreset::createFromDiscriminatorValue)); });
         deserializerMap.put("provider", (n) -> { this.setProvider(n.getEnumValue(IntegrationProvider::forValue)); });
         deserializerMap.put("providerLimit", (n) -> { this.setProviderLimit(n.getObjectValue(ProviderLimitStatus::createFromDiscriminatorValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
-        deserializerMap.put("secretsRetiring", (n) -> { this.setSecretsRetiring(n.getCollectionOfPrimitiveValues(String.class)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
     /**
-     * Gets the hookUrl property value. Where the provider posts this Integration&apos;s callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset&apos;s signature or secret is)
+     * Gets the hookUrl property value. Where the provider posts this Integration&apos;s callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter&apos;s signature or secret is)
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -143,6 +142,22 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
     @jakarta.annotation.Nullable
     public String getId() {
         return this.backingStore.get("id");
+    }
+    /**
+     * Gets the inbound property value. The Inbound adapter this Integration&apos;s provider callbacks are read with, with its settings (secrets are never returned); null when it names none
+     * @return a {@link InboundResource}
+     */
+    @jakarta.annotation.Nullable
+    public InboundResource getInbound() {
+        return this.backingStore.get("inbound");
+    }
+    /**
+     * Gets the inboundAdapters property value. The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s, a Twilio account&apos;s) or it takes none (the Test inbox)
+     * @return a {@link java.util.List<InboundAdapterName>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<InboundAdapterName> getInboundAdapters() {
+        return this.backingStore.get("inboundAdapters");
     }
     /**
      * Gets the isDefault property value. Whether this is the default provider for its channel
@@ -177,22 +192,6 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("name");
     }
     /**
-     * Gets the params property value. The Preset&apos;s params as saved. A secret param (`writeOnly` in the Preset&apos;s schema) is shown as `********`, never its value
-     * @return a {@link JsonObject}
-     */
-    @jakarta.annotation.Nullable
-    public JsonObject getParams() {
-        return this.backingStore.get("params");
-    }
-    /**
-     * Gets the preset property value. The Preset this Integration&apos;s provider callbacks are read with; null when it receives none
-     * @return a {@link IntegrationResourcePreset}
-     */
-    @jakarta.annotation.Nullable
-    public IntegrationResourcePreset getPreset() {
-        return this.backingStore.get("preset");
-    }
-    /**
      * Gets the provider property value. Concrete provider
      * @return a {@link IntegrationProvider}
      */
@@ -217,14 +216,6 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("revision");
     }
     /**
-     * Gets the secretsRetiring property value. Names of the secret params that are rotating: a retiring value is still accepted beside the current one
-     * @return a {@link java.util.List<String>}
-     */
-    @jakarta.annotation.Nullable
-    public java.util.List<String> getSecretsRetiring() {
-        return this.backingStore.get("secretsRetiring");
-    }
-    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return a {@link OffsetDateTime}
      */
@@ -245,16 +236,15 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         writer.writeBooleanValue("enabled", this.getEnabled());
         writer.writeStringValue("hookUrl", this.getHookUrl());
         writer.writeStringValue("id", this.getId());
+        writer.writeObjectValue("inbound", this.getInbound());
+        writer.writeCollectionOfEnumValues("inboundAdapters", this.getInboundAdapters());
         writer.writeBooleanValue("isDefault", this.getIsDefault());
         writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
         writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
         writer.writeStringValue("name", this.getName());
-        writer.writeObjectValue("params", this.getParams());
-        writer.writeObjectValue("preset", this.getPreset());
         writer.writeEnumValue("provider", this.getProvider());
         writer.writeObjectValue("providerLimit", this.getProviderLimit());
         writer.writeIntegerValue("revision", this.getRevision());
-        writer.writeCollectionOfPrimitiveValues("secretsRetiring", this.getSecretsRetiring());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -309,7 +299,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("enabled", value);
     }
     /**
-     * Sets the hookUrl property value. Where the provider posts this Integration&apos;s callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset&apos;s signature or secret is)
+     * Sets the hookUrl property value. Where the provider posts this Integration&apos;s callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter&apos;s signature or secret is)
      * @param value Value to set for the hookUrl property.
      */
     public void setHookUrl(@jakarta.annotation.Nullable final String value) {
@@ -321,6 +311,20 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      */
     public void setId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("id", value);
+    }
+    /**
+     * Sets the inbound property value. The Inbound adapter this Integration&apos;s provider callbacks are read with, with its settings (secrets are never returned); null when it names none
+     * @param value Value to set for the inbound property.
+     */
+    public void setInbound(@jakarta.annotation.Nullable final InboundResource value) {
+        this.backingStore.set("inbound", value);
+    }
+    /**
+     * Sets the inboundAdapters property value. The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s, a Twilio account&apos;s) or it takes none (the Test inbox)
+     * @param value Value to set for the inboundAdapters property.
+     */
+    public void setInboundAdapters(@jakarta.annotation.Nullable final java.util.List<InboundAdapterName> value) {
+        this.backingStore.set("inboundAdapters", value);
     }
     /**
      * Sets the isDefault property value. Whether this is the default provider for its channel
@@ -351,20 +355,6 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("name", value);
     }
     /**
-     * Sets the params property value. The Preset&apos;s params as saved. A secret param (`writeOnly` in the Preset&apos;s schema) is shown as `********`, never its value
-     * @param value Value to set for the params property.
-     */
-    public void setParams(@jakarta.annotation.Nullable final JsonObject value) {
-        this.backingStore.set("params", value);
-    }
-    /**
-     * Sets the preset property value. The Preset this Integration&apos;s provider callbacks are read with; null when it receives none
-     * @param value Value to set for the preset property.
-     */
-    public void setPreset(@jakarta.annotation.Nullable final IntegrationResourcePreset value) {
-        this.backingStore.set("preset", value);
-    }
-    /**
      * Sets the provider property value. Concrete provider
      * @param value Value to set for the provider property.
      */
@@ -384,13 +374,6 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("revision", value);
-    }
-    /**
-     * Sets the secretsRetiring property value. Names of the secret params that are rotating: a retiring value is still accepted beside the current one
-     * @param value Value to set for the secretsRetiring property.
-     */
-    public void setSecretsRetiring(@jakarta.annotation.Nullable final java.util.List<String> value) {
-        this.backingStore.set("secretsRetiring", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp
@@ -601,108 +584,6 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
          */
         public void setIntegrationResourceMaxPerSecondMember1(@jakarta.annotation.Nullable final IntegrationResourceMaxPerSecondMember1 value) {
             this.backingStore.set("integrationResourceMaxPerSecondMember1", value);
-        }
-    }
-    /**
-     * Composed type wrapper for classes {@link IntegrationResourcePresetMember1}, {@link String}
-     */
-    @jakarta.annotation.Generated("com.microsoft.kiota")
-    public static class IntegrationResourcePreset implements BackedModel, ComposedTypeWrapper, Parsable {
-        /**
-         * Stores model information.
-         */
-        @jakarta.annotation.Nonnull
-        protected BackingStore backingStore;
-        /**
-         * Instantiates a new {@link IntegrationResourcePreset} and sets the default values.
-         */
-        public IntegrationResourcePreset() {
-            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
-        }
-        /**
-         * Creates a new instance of the appropriate class based on discriminator value
-         * @param parseNode The parse node to use to read the discriminator value and create the object
-         * @return a {@link IntegrationResourcePreset}
-         */
-        @jakarta.annotation.Nonnull
-        public static IntegrationResourcePreset createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
-            Objects.requireNonNull(parseNode);
-            final IntegrationResourcePreset result = new IntegrationResourcePreset();
-            if (parseNode.getStringValue() != null) {
-                result.setString(parseNode.getStringValue());
-            } else {
-                result.setIntegrationResourcePresetMember1(new IntegrationResourcePresetMember1());
-            }
-            return result;
-        }
-        /**
-         * Gets the backingStore property value. Stores model information.
-         * @return a {@link BackingStore}
-         */
-        @jakarta.annotation.Nonnull
-        public BackingStore getBackingStore() {
-            return this.backingStore;
-        }
-        /**
-         * The deserialization information for the current model
-         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
-         */
-        @jakarta.annotation.Nonnull
-        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-            if (this.getIntegrationResourcePresetMember1() != null) {
-                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getIntegrationResourcePresetMember1());
-            }
-            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
-        }
-        /**
-         * Gets the IntegrationResource_presetMember1 property value. Composed type representation for type {@link IntegrationResourcePresetMember1}
-         * @return a {@link IntegrationResourcePresetMember1}
-         */
-        @jakarta.annotation.Nullable
-        public IntegrationResourcePresetMember1 getIntegrationResourcePresetMember1() {
-            return this.backingStore.get("integrationResourcePresetMember1");
-        }
-        /**
-         * Gets the string property value. Composed type representation for type {@link String}
-         * @return a {@link String}
-         */
-        @jakarta.annotation.Nullable
-        public String getString() {
-            return this.backingStore.get("string");
-        }
-        /**
-         * Serializes information the current object
-         * @param writer Serialization writer to use to serialize this model
-         */
-        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
-            Objects.requireNonNull(writer);
-            if (this.getString() != null) {
-                writer.writeStringValue(null, this.getString());
-            } else {
-                writer.writeObjectValue(null, this.getIntegrationResourcePresetMember1());
-            }
-        }
-        /**
-         * Sets the backingStore property value. Stores model information.
-         * @param value Value to set for the backingStore property.
-         */
-        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
-            Objects.requireNonNull(value);
-            this.backingStore = value;
-        }
-        /**
-         * Sets the IntegrationResource_presetMember1 property value. Composed type representation for type {@link IntegrationResourcePresetMember1}
-         * @param value Value to set for the IntegrationResource_presetMember1 property.
-         */
-        public void setIntegrationResourcePresetMember1(@jakarta.annotation.Nullable final IntegrationResourcePresetMember1 value) {
-            this.backingStore.set("integrationResourcePresetMember1", value);
-        }
-        /**
-         * Sets the string property value. Composed type representation for type {@link String}
-         * @param value Value to set for the string property.
-         */
-        public void setString(@jakarta.annotation.Nullable final String value) {
-            this.backingStore.set("string", value);
         }
     }
 }

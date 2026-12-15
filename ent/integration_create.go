@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -116,30 +117,44 @@ func (_c *IntegrationCreate) SetConfigEncrypted(v string) *IntegrationCreate {
 	return _c
 }
 
-// SetPreset sets the "preset" field.
-func (_c *IntegrationCreate) SetPreset(v string) *IntegrationCreate {
-	_c.mutation.SetPreset(v)
+// SetInboundAdapter sets the "inbound_adapter" field.
+func (_c *IntegrationCreate) SetInboundAdapter(v inboundadapter.Adapter) *IntegrationCreate {
+	_c.mutation.SetInboundAdapter(v)
 	return _c
 }
 
-// SetNillablePreset sets the "preset" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillablePreset(v *string) *IntegrationCreate {
+// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
+func (_c *IntegrationCreate) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationCreate {
 	if v != nil {
-		_c.SetPreset(*v)
+		_c.SetInboundAdapter(*v)
 	}
 	return _c
 }
 
-// SetParamsEncrypted sets the "params_encrypted" field.
-func (_c *IntegrationCreate) SetParamsEncrypted(v string) *IntegrationCreate {
-	_c.mutation.SetParamsEncrypted(v)
+// SetInboundForm sets the "inbound_form" field.
+func (_c *IntegrationCreate) SetInboundForm(v inboundadapter.Form) *IntegrationCreate {
+	_c.mutation.SetInboundForm(v)
 	return _c
 }
 
-// SetNillableParamsEncrypted sets the "params_encrypted" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableParamsEncrypted(v *string) *IntegrationCreate {
+// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
+func (_c *IntegrationCreate) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationCreate {
 	if v != nil {
-		_c.SetParamsEncrypted(*v)
+		_c.SetInboundForm(*v)
+	}
+	return _c
+}
+
+// SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
+func (_c *IntegrationCreate) SetInboundSettingsEncrypted(v string) *IntegrationCreate {
+	_c.mutation.SetInboundSettingsEncrypted(v)
+	return _c
+}
+
+// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
+func (_c *IntegrationCreate) SetNillableInboundSettingsEncrypted(v *string) *IntegrationCreate {
+	if v != nil {
+		_c.SetInboundSettingsEncrypted(*v)
 	}
 	return _c
 }
@@ -421,9 +436,14 @@ func (_c *IntegrationCreate) check() error {
 	if _, ok := _c.mutation.ConfigEncrypted(); !ok {
 		return &ValidationError{Name: "config_encrypted", err: errors.New(`ent: missing required field "Integration.config_encrypted"`)}
 	}
-	if v, ok := _c.mutation.Preset(); ok {
-		if err := integration.PresetValidator(v); err != nil {
-			return &ValidationError{Name: "preset", err: fmt.Errorf(`ent: validator failed for field "Integration.preset": %w`, err)}
+	if v, ok := _c.mutation.InboundAdapter(); ok {
+		if err := integration.InboundAdapterValidator(v); err != nil {
+			return &ValidationError{Name: "inbound_adapter", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_adapter": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.InboundForm(); ok {
+		if err := integration.InboundFormValidator(v); err != nil {
+			return &ValidationError{Name: "inbound_form", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_form": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.IngestKey(); !ok {
@@ -517,13 +537,17 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)
 		_node.ConfigEncrypted = value
 	}
-	if value, ok := _c.mutation.Preset(); ok {
-		_spec.SetField(integration.FieldPreset, field.TypeString, value)
-		_node.Preset = &value
+	if value, ok := _c.mutation.InboundAdapter(); ok {
+		_spec.SetField(integration.FieldInboundAdapter, field.TypeEnum, value)
+		_node.InboundAdapter = &value
 	}
-	if value, ok := _c.mutation.ParamsEncrypted(); ok {
-		_spec.SetField(integration.FieldParamsEncrypted, field.TypeString, value)
-		_node.ParamsEncrypted = value
+	if value, ok := _c.mutation.InboundForm(); ok {
+		_spec.SetField(integration.FieldInboundForm, field.TypeEnum, value)
+		_node.InboundForm = &value
+	}
+	if value, ok := _c.mutation.InboundSettingsEncrypted(); ok {
+		_spec.SetField(integration.FieldInboundSettingsEncrypted, field.TypeString, value)
+		_node.InboundSettingsEncrypted = value
 	}
 	if value, ok := _c.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)

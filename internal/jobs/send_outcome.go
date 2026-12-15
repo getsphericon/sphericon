@@ -27,6 +27,6 @@ func RecordSendOutcome(ctx context.Context, ev events.DomainEvent) {
 	default:
 		return
 	}
-	// Provider is the Preset's name (ADR 0037), or "ses" for the SES adapter.
+	// Provider is the Inbound adapter's name (ADR 0254).
 	messaging.RecordSendOutcome(ctx, providers.Provider(f.Provider), status)
 }

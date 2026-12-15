@@ -255,8 +255,7 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   field the form renders at the path the server wrote (`entries[1].name`), or else under the nearest
   one above it (`params.user` on `params`, `sendingWindows[0].days` on `sendingWindows`), at once,
   until the field's next change (a list's, the next submit); only a message with no field on screen
-  at or above its path is the toast. A field that shows the parts of its value its own way (the
-  generated params form of `InboundModal`) reads them from its error (`refusalsOf`). A part of a
+  at or above its path is the toast. A part of a
   form taken through `withForm` names `onSubmitAsync: submitRefusals` in its validators, for the type.
 - **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
   message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor

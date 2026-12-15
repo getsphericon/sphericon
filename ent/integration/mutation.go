@@ -11,54 +11,56 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Mutation represents an operation that mutates the Integration nodes in the graph.
 type Mutation struct {
-	op                        ent.Op
-	typ                       string
-	created_at                *time.Time
-	updated_at                *time.Time
-	discarded_at              *time.Time
-	revision                  *int64
-	addrevision               *int64
-	name                      *string
-	channel                   *channels.Channel
-	provider                  *providers.Provider
-	config_encrypted          *string
-	preset                    *string
-	params_encrypted          *string
-	ingest_key                *string
-	enabled                   *bool
-	is_default                *bool
-	max_per_second            *int
-	addmax_per_second         *int
-	max_per_day               *int
-	addmax_per_day            *int
-	clearedFields             map[string]struct{}
-	workspace                 *int64
-	clearedworkspace          bool
-	test_send_receipts        map[int64]struct{}
-	removedtest_send_receipts map[int64]struct{}
-	clearedtest_send_receipts bool
-	provider_limiter          *int64
-	clearedprovider_limiter   bool
-	provider_state            *int64
-	clearedprovider_state     bool
-	captured_messages         map[int64]struct{}
-	removedcaptured_messages  map[int64]struct{}
-	clearedcaptured_messages  bool
-	bindings                  map[int64]struct{}
-	removedbindings           map[int64]struct{}
-	clearedbindings           bool
-	start_tokens              map[int64]struct{}
-	removedstart_tokens       map[int64]struct{}
-	clearedstart_tokens       bool
-	envelopes                 map[int64]struct{}
-	removedenvelopes          map[int64]struct{}
-	clearedenvelopes          bool
-	predicates                []predicate.Integration
+	op                         ent.Op
+	typ                        string
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	discarded_at               *time.Time
+	revision                   *int64
+	addrevision                *int64
+	name                       *string
+	channel                    *channels.Channel
+	provider                   *providers.Provider
+	config_encrypted           *string
+	inbound_adapter            *inboundadapter.Adapter
+	inbound_form               *inboundadapter.Form
+	inbound_settings_encrypted *string
+	ingest_key                 *string
+	enabled                    *bool
+	is_default                 *bool
+	max_per_second             *int
+	addmax_per_second          *int
+	max_per_day                *int
+	addmax_per_day             *int
+	clearedFields              map[string]struct{}
+	workspace                  *int64
+	clearedworkspace           bool
+	test_send_receipts         map[int64]struct{}
+	removedtest_send_receipts  map[int64]struct{}
+	clearedtest_send_receipts  bool
+	provider_limiter           *int64
+	clearedprovider_limiter    bool
+	provider_state             *int64
+	clearedprovider_state      bool
+	captured_messages          map[int64]struct{}
+	removedcaptured_messages   map[int64]struct{}
+	clearedcaptured_messages   bool
+	bindings                   map[int64]struct{}
+	removedbindings            map[int64]struct{}
+	clearedbindings            bool
+	start_tokens               map[int64]struct{}
+	removedstart_tokens        map[int64]struct{}
+	clearedstart_tokens        bool
+	envelopes                  map[int64]struct{}
+	removedenvelopes           map[int64]struct{}
+	clearedenvelopes           bool
+	predicates                 []predicate.Integration
 }
 
 // NewMutation creates a new Mutation for the Integration entity.
@@ -279,68 +281,100 @@ func (m *Mutation) ResetConfigEncrypted() {
 	m.config_encrypted = nil
 }
 
-// SetPreset sets the "preset" field.
-func (m *Mutation) SetPreset(s string) {
-	m.preset = &s
+// SetInboundAdapter sets the "inbound_adapter" field.
+func (m *Mutation) SetInboundAdapter(i inboundadapter.Adapter) {
+	m.inbound_adapter = &i
 }
 
-// Preset returns the value of the "preset" field in the mutation.
-func (m *Mutation) Preset() (r string, exists bool) {
-	v := m.preset
+// InboundAdapter returns the value of the "inbound_adapter" field in the mutation.
+func (m *Mutation) InboundAdapter() (r inboundadapter.Adapter, exists bool) {
+	v := m.inbound_adapter
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearPreset clears the value of the "preset" field.
-func (m *Mutation) ClearPreset() {
-	m.preset = nil
-	m.clearedFields[FieldPreset] = struct{}{}
+// ClearInboundAdapter clears the value of the "inbound_adapter" field.
+func (m *Mutation) ClearInboundAdapter() {
+	m.inbound_adapter = nil
+	m.clearedFields[FieldInboundAdapter] = struct{}{}
 }
 
-// PresetCleared returns if the "preset" field was cleared in this mutation.
-func (m *Mutation) PresetCleared() bool {
-	_, ok := m.clearedFields[FieldPreset]
+// InboundAdapterCleared returns if the "inbound_adapter" field was cleared in this mutation.
+func (m *Mutation) InboundAdapterCleared() bool {
+	_, ok := m.clearedFields[FieldInboundAdapter]
 	return ok
 }
 
-// ResetPreset resets all changes to the "preset" field.
-func (m *Mutation) ResetPreset() {
-	m.preset = nil
-	delete(m.clearedFields, FieldPreset)
+// ResetInboundAdapter resets all changes to the "inbound_adapter" field.
+func (m *Mutation) ResetInboundAdapter() {
+	m.inbound_adapter = nil
+	delete(m.clearedFields, FieldInboundAdapter)
 }
 
-// SetParamsEncrypted sets the "params_encrypted" field.
-func (m *Mutation) SetParamsEncrypted(s string) {
-	m.params_encrypted = &s
+// SetInboundForm sets the "inbound_form" field.
+func (m *Mutation) SetInboundForm(i inboundadapter.Form) {
+	m.inbound_form = &i
 }
 
-// ParamsEncrypted returns the value of the "params_encrypted" field in the mutation.
-func (m *Mutation) ParamsEncrypted() (r string, exists bool) {
-	v := m.params_encrypted
+// InboundForm returns the value of the "inbound_form" field in the mutation.
+func (m *Mutation) InboundForm() (r inboundadapter.Form, exists bool) {
+	v := m.inbound_form
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearParamsEncrypted clears the value of the "params_encrypted" field.
-func (m *Mutation) ClearParamsEncrypted() {
-	m.params_encrypted = nil
-	m.clearedFields[FieldParamsEncrypted] = struct{}{}
+// ClearInboundForm clears the value of the "inbound_form" field.
+func (m *Mutation) ClearInboundForm() {
+	m.inbound_form = nil
+	m.clearedFields[FieldInboundForm] = struct{}{}
 }
 
-// ParamsEncryptedCleared returns if the "params_encrypted" field was cleared in this mutation.
-func (m *Mutation) ParamsEncryptedCleared() bool {
-	_, ok := m.clearedFields[FieldParamsEncrypted]
+// InboundFormCleared returns if the "inbound_form" field was cleared in this mutation.
+func (m *Mutation) InboundFormCleared() bool {
+	_, ok := m.clearedFields[FieldInboundForm]
 	return ok
 }
 
-// ResetParamsEncrypted resets all changes to the "params_encrypted" field.
-func (m *Mutation) ResetParamsEncrypted() {
-	m.params_encrypted = nil
-	delete(m.clearedFields, FieldParamsEncrypted)
+// ResetInboundForm resets all changes to the "inbound_form" field.
+func (m *Mutation) ResetInboundForm() {
+	m.inbound_form = nil
+	delete(m.clearedFields, FieldInboundForm)
+}
+
+// SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
+func (m *Mutation) SetInboundSettingsEncrypted(s string) {
+	m.inbound_settings_encrypted = &s
+}
+
+// InboundSettingsEncrypted returns the value of the "inbound_settings_encrypted" field in the mutation.
+func (m *Mutation) InboundSettingsEncrypted() (r string, exists bool) {
+	v := m.inbound_settings_encrypted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearInboundSettingsEncrypted clears the value of the "inbound_settings_encrypted" field.
+func (m *Mutation) ClearInboundSettingsEncrypted() {
+	m.inbound_settings_encrypted = nil
+	m.clearedFields[FieldInboundSettingsEncrypted] = struct{}{}
+}
+
+// InboundSettingsEncryptedCleared returns if the "inbound_settings_encrypted" field was cleared in this mutation.
+func (m *Mutation) InboundSettingsEncryptedCleared() bool {
+	_, ok := m.clearedFields[FieldInboundSettingsEncrypted]
+	return ok
+}
+
+// ResetInboundSettingsEncrypted resets all changes to the "inbound_settings_encrypted" field.
+func (m *Mutation) ResetInboundSettingsEncrypted() {
+	m.inbound_settings_encrypted = nil
+	delete(m.clearedFields, FieldInboundSettingsEncrypted)
 }
 
 // SetIngestKey sets the "ingest_key" field.
@@ -915,7 +949,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -943,11 +977,14 @@ func (m *Mutation) Fields() []string {
 	if m.config_encrypted != nil {
 		fields = append(fields, FieldConfigEncrypted)
 	}
-	if m.preset != nil {
-		fields = append(fields, FieldPreset)
+	if m.inbound_adapter != nil {
+		fields = append(fields, FieldInboundAdapter)
 	}
-	if m.params_encrypted != nil {
-		fields = append(fields, FieldParamsEncrypted)
+	if m.inbound_form != nil {
+		fields = append(fields, FieldInboundForm)
+	}
+	if m.inbound_settings_encrypted != nil {
+		fields = append(fields, FieldInboundSettingsEncrypted)
 	}
 	if m.ingest_key != nil {
 		fields = append(fields, FieldIngestKey)
@@ -990,10 +1027,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Provider()
 	case FieldConfigEncrypted:
 		return m.ConfigEncrypted()
-	case FieldPreset:
-		return m.Preset()
-	case FieldParamsEncrypted:
-		return m.ParamsEncrypted()
+	case FieldInboundAdapter:
+		return m.InboundAdapter()
+	case FieldInboundForm:
+		return m.InboundForm()
+	case FieldInboundSettingsEncrypted:
+		return m.InboundSettingsEncrypted()
 	case FieldIngestKey:
 		return m.IngestKey()
 	case FieldEnabled:
@@ -1083,19 +1122,26 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetConfigEncrypted(v)
 		return nil
-	case FieldPreset:
-		v, ok := value.(string)
+	case FieldInboundAdapter:
+		v, ok := value.(inboundadapter.Adapter)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetPreset(v)
+		m.SetInboundAdapter(v)
 		return nil
-	case FieldParamsEncrypted:
+	case FieldInboundForm:
+		v, ok := value.(inboundadapter.Form)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInboundForm(v)
+		return nil
+	case FieldInboundSettingsEncrypted:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetParamsEncrypted(v)
+		m.SetInboundSettingsEncrypted(v)
 		return nil
 	case FieldIngestKey:
 		v, ok := value.(string)
@@ -1204,11 +1250,14 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDiscardedAt) {
 		fields = append(fields, FieldDiscardedAt)
 	}
-	if m.FieldCleared(FieldPreset) {
-		fields = append(fields, FieldPreset)
+	if m.FieldCleared(FieldInboundAdapter) {
+		fields = append(fields, FieldInboundAdapter)
 	}
-	if m.FieldCleared(FieldParamsEncrypted) {
-		fields = append(fields, FieldParamsEncrypted)
+	if m.FieldCleared(FieldInboundForm) {
+		fields = append(fields, FieldInboundForm)
+	}
+	if m.FieldCleared(FieldInboundSettingsEncrypted) {
+		fields = append(fields, FieldInboundSettingsEncrypted)
 	}
 	if m.FieldCleared(FieldMaxPerSecond) {
 		fields = append(fields, FieldMaxPerSecond)
@@ -1233,11 +1282,14 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldDiscardedAt:
 		m.ClearDiscardedAt()
 		return nil
-	case FieldPreset:
-		m.ClearPreset()
+	case FieldInboundAdapter:
+		m.ClearInboundAdapter()
 		return nil
-	case FieldParamsEncrypted:
-		m.ClearParamsEncrypted()
+	case FieldInboundForm:
+		m.ClearInboundForm()
+		return nil
+	case FieldInboundSettingsEncrypted:
+		m.ClearInboundSettingsEncrypted()
 		return nil
 	case FieldMaxPerSecond:
 		m.ClearMaxPerSecond()
@@ -1280,11 +1332,14 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldConfigEncrypted:
 		m.ResetConfigEncrypted()
 		return nil
-	case FieldPreset:
-		m.ResetPreset()
+	case FieldInboundAdapter:
+		m.ResetInboundAdapter()
 		return nil
-	case FieldParamsEncrypted:
-		m.ResetParamsEncrypted()
+	case FieldInboundForm:
+		m.ResetInboundForm()
+		return nil
+	case FieldInboundSettingsEncrypted:
+		m.ResetInboundSettingsEncrypted()
 		return nil
 	case FieldIngestKey:
 		m.ResetIngestKey()

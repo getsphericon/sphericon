@@ -69,7 +69,7 @@ module Sphericon
           @backing_store.set("enabled", value)
         end
 
-        # Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is)
+        # Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)
         def hook_url
           @backing_store.get("hookUrl")
         end
@@ -85,6 +85,24 @@ module Sphericon
 
         def id=(value)
           @backing_store.set("id", value)
+        end
+
+        # The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none
+        def inbound
+          @backing_store.get("inbound")
+        end
+
+        def inbound=(value)
+          @backing_store.set("inbound", value)
+        end
+
+        # The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+        def inbound_adapters
+          @backing_store.get("inboundAdapters")
+        end
+
+        def inbound_adapters=(value)
+          @backing_store.set("inboundAdapters", value)
         end
 
         # Whether this is the default provider for its channel
@@ -123,24 +141,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value
-        def params
-          @backing_store.get("params")
-        end
-
-        def params=(value)
-          @backing_store.set("params", value)
-        end
-
-        # The Preset this Integration's provider callbacks are read with; null when it receives none
-        def preset
-          @backing_store.get("preset")
-        end
-
-        def preset=(value)
-          @backing_store.set("preset", value)
-        end
-
         # Concrete provider
         def provider
           @backing_store.get("provider")
@@ -166,15 +166,6 @@ module Sphericon
 
         def revision=(value)
           @backing_store.set("revision", value)
-        end
-
-        # Names of the secret params that are rotating: a retiring value is still accepted beside the current one
-        def secrets_retiring
-          @backing_store.get("secretsRetiring")
-        end
-
-        def secrets_retiring=(value)
-          @backing_store.set("secretsRetiring", value)
         end
 
         # Last update timestamp
@@ -213,16 +204,15 @@ module Sphericon
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
             "hookUrl" => ->(n) { @backing_store.set("hookUrl", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
+            "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundResource.create_from_discriminator_value(pn) })) },
+            "inboundAdapters" => ->(n) { @backing_store.set("inboundAdapters", n.get_collection_of_enum_values(Sphericon::Generated::Models::InboundAdapterName)) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "params" => ->(n) { @backing_store.set("params", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
-            "preset" => ->(n) { @backing_store.set("preset", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourcePreset.create_from_discriminator_value(pn) })) },
             "provider" => ->(n) { @backing_store.set("provider", n.get_enum_value(Sphericon::Generated::Models::IntegrationProvider)) },
             "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "secretsRetiring" => ->(n) { @backing_store.set("secretsRetiring", n.get_collection_of_primitive_values(String)) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -240,16 +230,15 @@ module Sphericon
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
           writer.write_string_value("hookUrl", @backing_store.get("hookUrl"))
           writer.write_string_value("id", @backing_store.get("id"))
+          writer.write_object_value("inbound", @backing_store.get("inbound"))
+          writer.write_collection_of_enum_values("inboundAdapters", @backing_store.get("inboundAdapters"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
           writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
           writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_object_value("params", @backing_store.get("params"))
-          writer.write_object_value("preset", @backing_store.get("preset"))
           writer.write_enum_value("provider", @backing_store.get("provider"))
           writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
           writer.write_number_value("revision", @backing_store.get("revision"))
-          writer.write_collection_of_primitive_values("secretsRetiring", @backing_store.get("secretsRetiring"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

@@ -31,6 +31,15 @@ module Sphericon
           @backing_store.set("enabled", value)
         end
 
+        # The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
+        def inbound
+          @backing_store.get("inbound")
+        end
+
+        def inbound=(value)
+          @backing_store.set("inbound", value)
+        end
+
         # The isDefault property
         def is_default
           @backing_store.get("isDefault")
@@ -67,24 +76,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none
-        def params
-          @backing_store.get("params")
-        end
-
-        def params=(value)
-          @backing_store.set("params", value)
-        end
-
-        # Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
-        def preset
-          @backing_store.get("preset")
-        end
-
-        def preset=(value)
-          @backing_store.set("preset", value)
-        end
-
         # Stop accepting the retiring value of every rotating secret
         def retire_secrets
           @backing_store.get("retireSecrets")
@@ -115,12 +106,11 @@ module Sphericon
           {
             "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationConfigInput.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
+            "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundInput.create_from_discriminator_value(pn) })) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "params" => ->(n) { @backing_store.set("params", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
-            "preset" => ->(n) { @backing_store.set("preset", n.get_object_value(->(pn) { Sphericon::Generated::Models::UpdateIntegrationInputPreset.create_from_discriminator_value(pn) })) },
             "retireSecrets" => ->(n) { @backing_store.set("retireSecrets", n.get_boolean_value) }
           }
         end
@@ -133,12 +123,11 @@ module Sphericon
 
           writer.write_object_value("config", @backing_store.get("config"))
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
+          writer.write_object_value("inbound", @backing_store.get("inbound"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
           writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
           writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_object_value("params", @backing_store.get("params"))
-          writer.write_object_value("preset", @backing_store.get("preset"))
           writer.write_boolean_value("retireSecrets", @backing_store.get("retireSecrets"))
         end
       end

@@ -79,16 +79,6 @@ export async function refusedBy(
   }
 }
 
-// refusalsOf reads the refusals refusedBy put on a field from its submit error, for a field
-// that shows them its own way (a generated form, each part's under its input).
-export function refusalsOf(onSubmit: unknown): Refusal[] {
-  return Array.isArray(onSubmit) ? onSubmit.filter((value) => isRefusal(value)) : []
-}
-
-function isRefusal(value: unknown): value is Refusal {
-  return typeof value === 'object' && value !== null && 'path' in value && 'message' in value
-}
-
 function ownFirst(a: Refusal, b: Refusal) {
   return Number(a.path !== '') - Number(b.path !== '')
 }

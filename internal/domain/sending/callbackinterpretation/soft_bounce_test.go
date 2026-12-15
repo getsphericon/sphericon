@@ -14,10 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 const day = 24 * time.Hour
@@ -29,7 +30,7 @@ type bounceRun struct {
 	integration *ent.Integration
 	module      *callbackinterpretation.Module
 	address     string
-	preset      string
+	source      inboundadapter.Adapter
 	// workspaceID and domain are the Workspace the run reports in and the Sending domain its notices name.
 	workspaceID int64
 	domain      string
@@ -43,18 +44,18 @@ func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *boun
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	row, err := scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeSesID)
 	require.NoError(t, err)
-	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, preset: preset.BuiltinSES, workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
+	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, source: inboundadapter.SES, workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
 }
 
-func (r *bounceRun) report(t *testing.T, id string, kind preset.Kind, code, providerID string) error {
+func (r *bounceRun) report(t *testing.T, id string, kind inbound.Kind, code, providerID string) error {
 	t.Helper()
-	notice := preset.DeliveryNotice{ID: id, Channel: "email", Destination: r.address, Kind: kind, StatusCode: code, MessageID: providerID}
-	return r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Preset: r.preset, Result: preset.Result{Notices: []preset.DeliveryNotice{notice}}})
+	notice := inbound.DeliveryNotice{ID: id, Channel: "email", Destination: r.address, Kind: kind, StatusCode: code, MessageID: providerID}
+	return r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}}})
 }
 
 func (r *bounceRun) mailbox(t *testing.T, id string) {
 	t.Helper()
-	err := r.report(t, id, preset.Bounce, "4.2.2", "")
+	err := r.report(t, id, inbound.Bounce, "4.2.2", "")
 	require.NoError(t, err)
 }
 
@@ -95,26 +96,27 @@ func TestMailboxFullRunSkipsTransactionalMailToAnAddressWithoutAContact(t *testi
 	require.Equal(t, "soft_bounce_run", string(existing.Reason))
 }
 
-func TestOnlyRecipientBouncesFromAPresetReportingDeliveryCount(t *testing.T) {
+func TestOnlyRecipientBouncesFromASourceReportingDeliveryCount(t *testing.T) {
 	for _, tc := range []struct {
-		name, preset, code string
-		integrationID      int64
+		name, code    string
+		source        inboundadapter.Adapter
+		integrationID int64
 	}{
-		{"blocked", "postmark", "4.7.1", fixtures.IntegrationAcmePostmarkID},
-		{"message too large", "ses", "4.3.4", fixtures.IntegrationAcmeSesID},
-		{"no code", "ses", "", fixtures.IntegrationAcmeSesID},
-		{"no delivery reports", "generic", "4.2.2", fixtures.IntegrationAcmeGenericAID},
+		{"blocked", "4.7.1", inboundadapter.Postmark, fixtures.IntegrationAcmePostmarkID},
+		{"message too large", "4.3.4", inboundadapter.SES, fixtures.IntegrationAcmeSesID},
+		{"no code", "", inboundadapter.SES, fixtures.IntegrationAcmeSesID},
+		{"no delivery reports", "4.2.2", inboundadapter.Generic, fixtures.IntegrationAcmeGenericAID},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := newBounceRun(t, "filtered-run@example.com")
-			r.preset = tc.preset
+			r.source = tc.source
 			row, err := r.scope.Integration().Get(t.Context(), tc.integrationID)
 			require.NoError(t, err)
 			r.integration = row
 			start := r.clock.Now()
 			for i := range 5 {
 				r.clock.Set(start.Add(time.Duration(i) * 2 * day))
-				bounced := r.report(t, strconv.Itoa(i), preset.Bounce, tc.code, "")
+				bounced := r.report(t, strconv.Itoa(i), inbound.Bounce, tc.code, "")
 				require.NoError(t, bounced)
 			}
 			entry := r.entry(t)
@@ -134,7 +136,7 @@ func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.
 		r.mailbox(t, strconv.Itoa(i))
 	}
 	r.clock.Set(sent.Add(9 * day))
-	delivered := r.report(t, "late-delivery", preset.Delivery, "", *message.ProviderMessageID)
+	delivered := r.report(t, "late-delivery", inbound.Delivery, "", *message.ProviderMessageID)
 	require.NoError(t, delivered)
 	r.mailbox(t, "third")
 	r.mailbox(t, "fourth")
@@ -144,7 +146,7 @@ func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.
 	r.mailbox(t, "fifth")
 	suppressed := r.entry(t)
 	require.NotNil(t, suppressed)
-	redelivered := r.report(t, "later-delivery", preset.Delivery, "", "")
+	redelivered := r.report(t, "later-delivery", inbound.Delivery, "", "")
 	require.NoError(t, redelivered)
 	after := r.entry(t)
 	require.NotNil(t, after)
@@ -164,7 +166,7 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	// test writes: the lift of the suppression is the operation under test: the run starts after its own time
 	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: entry.ID}))
 	r.clock.Advance(day)
-	bounced := r.report(t, "late-bounce", preset.Bounce, "4.1.1", *msg.ProviderMessageID)
+	bounced := r.report(t, "late-bounce", inbound.Bounce, "4.1.1", *msg.ProviderMessageID)
 	require.NoError(t, bounced)
 	for i := range 4 {
 		r.mailbox(t, "new-"+strconv.Itoa(i))
@@ -184,7 +186,7 @@ func TestConcurrentMailboxReportsCrossTheThresholdTogether(t *testing.T) {
 	}
 	r.clock.Advance(7 * day)
 	writer := func(name, id string) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error { return r.report(t, id, preset.Bounce, "4.2.2", "") }}
+		return testhelper.Writer{Name: name, Run: func() error { return r.report(t, id, inbound.Bounce, "4.2.2", "") }}
 	}
 	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address), writer("fourth", "fourth"), writer("fifth", "fifth"), writer("retry", "fifth"))
 	for _, err := range results {
@@ -207,7 +209,7 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address),
 		// test writes: the lift is the write under test: it must serialize with the concurrent bounces
 		testhelper.Writer{Name: "lift", Run: func() error { return registry.Remove(t.Context(), r.scope, testhelper.Key(entry.ID)) }},
-		testhelper.Writer{Name: "bounce", Run: func() error { return r.report(t, "after-lift", preset.Bounce, "4.2.2", "") }},
+		testhelper.Writer{Name: "bounce", Run: func() error { return r.report(t, "after-lift", inbound.Bounce, "4.2.2", "") }},
 	)
 	require.NoError(t, results["lift"])
 	require.NoError(t, results["bounce"])
@@ -215,7 +217,7 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	require.Nil(t, after)
 }
 
-// newDeclaredRun is a run of the Complaint rate's kind in Declared, over its generic-Preset Integration id,
+// newDeclaredRun is a run of the Complaint rate's kind in Declared, over its generic-adapter Integration id,
 // whose source declares the report kinds the row holds.
 func newDeclaredRun(t *testing.T, address string, id int64) *bounceRun {
 	t.Helper()
@@ -223,7 +225,7 @@ func newDeclaredRun(t *testing.T, address string, id int64) *bounceRun {
 	r.workspaceID = fixtures.DeclaredID
 	r.domain = fixtures.SendingDomainDeclaredDomain
 	r.scope = r.env.DB.Scoped(fixtures.DeclaredID)
-	r.preset = "generic"
+	r.source = inboundadapter.Generic
 	row, err := r.scope.Integration().Get(t.Context(), id)
 	require.NoError(t, err)
 	r.integration = row

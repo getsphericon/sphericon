@@ -61,8 +61,8 @@ const ACTIONS = {
         params: { workspaceId, integrationId: subject?.id ?? '' },
       }),
   },
-  // inbound opens the inbound settings of the Integration an item is about, where its Preset is
-  // set, on its Channel's page; only an email Integration takes a Preset of the member's choice.
+  // inbound opens the inbound settings of the Integration an item is about, where its Inbound adapter
+  // is set, on its Channel's page; only an email Integration takes an adapter of the member's choice.
   inbound: {
     object: true,
     link: ({ workspaceId, subject }: Subject) =>

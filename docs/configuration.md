@@ -219,9 +219,6 @@ production.
  - `SPHERICON_INTERNAL_ADDR` - The `host:port` of the opt-in internal listener: the edge's on-demand TLS `ask` and, with the
 `staff` license, the service endpoints of the Staff surface (ADR 0026, ADR 0038). Empty runs
 none. Give it a port other than `PORT` and `SPHERICON_METRICS_ADDR`'s.
- - `SPHERICON_PRESETS_DIR` - A directory of custom Presets (ADR 0037): every `*.yaml` and `*.yml` file at its root loads
-beside the built-in ones at start, and a file that does not load, or reuses a built-in name,
-stops the start. Empty loads only the built-in Presets.
  - `SPHERICON_TELEGRAM_BOT_API_URL` (default: `https://api.telegram.org`) - The base URL, without a trailing slash, of the Telegram Bot API every Workspace's Telegram bot
 is reached at: Telegram's own server by default, or a local `telegram-bot-api` server
 (https://github.com/tdlib/telegram-bot-api) that runs the Bot API on your own infrastructure,

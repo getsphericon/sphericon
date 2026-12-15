@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -40,10 +41,12 @@ type Integration struct {
 	Provider providers.Provider `json:"provider,omitempty"`
 	// ConfigEncrypted holds the value of the "config_encrypted" field.
 	ConfigEncrypted string `json:"-"`
-	// Preset holds the value of the "preset" field.
-	Preset *string `json:"preset,omitempty"`
-	// ParamsEncrypted holds the value of the "params_encrypted" field.
-	ParamsEncrypted string `json:"-"`
+	// InboundAdapter holds the value of the "inbound_adapter" field.
+	InboundAdapter *inboundadapter.Adapter `json:"inbound_adapter,omitempty"`
+	// InboundForm holds the value of the "inbound_form" field.
+	InboundForm *inboundadapter.Form `json:"inbound_form,omitempty"`
+	// InboundSettingsEncrypted holds the value of the "inbound_settings_encrypted" field.
+	InboundSettingsEncrypted string `json:"-"`
 	// IngestKey holds the value of the "ingest_key" field.
 	IngestKey string `json:"ingest_key,omitempty"`
 	// Enabled holds the value of the "enabled" field.
@@ -170,7 +173,7 @@ func (*Integration) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldMaxPerSecond, integration.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case integration.FieldName, integration.FieldChannel, integration.FieldProvider, integration.FieldConfigEncrypted, integration.FieldPreset, integration.FieldParamsEncrypted, integration.FieldIngestKey:
+		case integration.FieldName, integration.FieldChannel, integration.FieldProvider, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundForm, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
 			values[i] = new(sql.NullString)
 		case integration.FieldCreatedAt, integration.FieldUpdatedAt, integration.FieldDiscardedAt:
 			values[i] = new(sql.NullTime)
@@ -250,18 +253,25 @@ func (_m *Integration) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ConfigEncrypted = value.String
 			}
-		case integration.FieldPreset:
+		case integration.FieldInboundAdapter:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field preset", values[i])
+				return fmt.Errorf("unexpected type %T for field inbound_adapter", values[i])
 			} else if value.Valid {
-				_m.Preset = new(string)
-				*_m.Preset = value.String
+				_m.InboundAdapter = new(inboundadapter.Adapter)
+				*_m.InboundAdapter = inboundadapter.Adapter(value.String)
 			}
-		case integration.FieldParamsEncrypted:
+		case integration.FieldInboundForm:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field params_encrypted", values[i])
+				return fmt.Errorf("unexpected type %T for field inbound_form", values[i])
 			} else if value.Valid {
-				_m.ParamsEncrypted = value.String
+				_m.InboundForm = new(inboundadapter.Form)
+				*_m.InboundForm = inboundadapter.Form(value.String)
+			}
+		case integration.FieldInboundSettingsEncrypted:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field inbound_settings_encrypted", values[i])
+			} else if value.Valid {
+				_m.InboundSettingsEncrypted = value.String
 			}
 		case integration.FieldIngestKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -399,12 +409,17 @@ func (_m *Integration) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("config_encrypted=<sensitive>")
 	builder.WriteString(", ")
-	if v := _m.Preset; v != nil {
-		builder.WriteString("preset=")
-		builder.WriteString(*v)
+	if v := _m.InboundAdapter; v != nil {
+		builder.WriteString("inbound_adapter=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("params_encrypted=<sensitive>")
+	if v := _m.InboundForm; v != nil {
+		builder.WriteString("inbound_form=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("inbound_settings_encrypted=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("ingest_key=")
 	builder.WriteString(_m.IngestKey)
