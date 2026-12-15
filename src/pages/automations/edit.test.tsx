@@ -438,8 +438,8 @@ test('a version holding a Set field and a Notify step opens read-only and keeps 
     stored([{ id: stepId(11), type: 'wait', seconds: 60 }, setField, notify]),
   )
 
-  await expect.element(nodeButton(screen, 'Set a field')).toBeInTheDocument()
-  await expect.element(nodeButton(screen, 'Notify the team')).toBeInTheDocument()
+  await expect.element(nodeButton(screen, 'set_field')).toBeInTheDocument()
+  await expect.element(nodeButton(screen, 'notify')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   await expect.element(screen.getByRole('button', { name: 'Remove step' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()

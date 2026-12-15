@@ -534,14 +534,13 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		sys := m.out.AsSystem(ts)
 		var err error
+		catalogueRefused := false
 		switch p.Value.Kind {
 		case ruleaction.Clear:
 			err = m.contacts.ClearFieldIn(ctx, sys, run.ContactID, p.Field)
 		case ruleaction.Literal:
 			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: p.Value.Literal})
-			if errors.Is(err, contacts.ErrCustomFieldType) {
-				err = contacts.ErrCustomFieldNotFound
-			}
+			catalogueRefused = errors.Is(err, contacts.ErrCustomFieldType)
 		case ruleaction.Property:
 			value, ok := run.EventProperties[p.Value.Key]
 			if !ok {
@@ -550,7 +549,7 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: value})
 		}
 		switch {
-		case errors.Is(err, contacts.ErrCustomFieldNotFound):
+		case catalogueRefused, errors.Is(err, contacts.ErrCustomFieldNotFound):
 			return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoField}, nil
 		case errors.Is(err, contacts.ErrCustomFieldType):
 			return leaving{effectSkipped: automationsteprecord.EffectSkipReasonTypeMismatch}, nil
@@ -566,12 +565,12 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 // sender or over the Workspace's cap is a skip with its reason; one whose text cannot be rendered
 // fails the Enrollment.
 func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Notify) error {
-	err := m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, pub events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+	err := m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		a, err := ts.Automation().Get(ctx, run.AutomationID)
 		if err != nil {
 			return leaving{}, err
 		}
-		out, err := m.notify.ForStep(ctx, ts, pub, notifies.StepNotify{
+		out, err := m.notify.ForStep(ctx, ts, notifies.StepNotify{
 			RunID: run.ID, StepID: at.step, ContactID: run.ContactID, AutomationName: a.Name,
 			EventAction: lo.FromPtr(run.EventAction), EventProperties: run.EventProperties,
 			MembershipIDs: p.MembershipIDs, Text: p.Text,

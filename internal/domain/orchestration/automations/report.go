@@ -441,6 +441,8 @@ func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 				f.Skipped.NotifyCap += r.N
 			case automationsteprecord.EffectSkipReasonNoSystemSender:
 				f.Skipped.NoSystemSender += r.N
+			case automationsteprecord.EffectSkipReasonNoProperty, automationsteprecord.EffectSkipReasonTypeMismatch, automationsteprecord.EffectSkipReasonNoField:
+				// a Set field's reason, which no Notify step records
 			}
 			if reason != "" {
 				f.SkippedTotal += r.N
@@ -463,6 +465,8 @@ func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 			f.Skipped.TypeMismatch += r.N
 		case automationsteprecord.EffectSkipReasonNoField:
 			f.Skipped.NoField += r.N
+		case automationsteprecord.EffectSkipReasonNoMembers, automationsteprecord.EffectSkipReasonNotifyCap, automationsteprecord.EffectSkipReasonNoSystemSender:
+			// a Notify's reason, which no Set field step records
 		}
 		if reason != "" {
 			f.SkippedTotal += r.N

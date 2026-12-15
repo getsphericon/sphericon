@@ -246,6 +246,7 @@ func TestAnErasureAfterANotifyStepLeavesNoNoticeToSend(t *testing.T) {
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: demoRequested, OccurredAt: time.Now()}}
 	// test writes: the entry and the Steps run, but not the mail jobs the Notify queued: the Erasure comes before them
 	steps := testhelper.Module[*automations.StepExecution](env)
+	// test writes: the entry is the operation under test here, it enrolls and queues the first Step
 	require.NoError(t, steps.OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
 	env.RunQueuedSteps(t, steps)
 

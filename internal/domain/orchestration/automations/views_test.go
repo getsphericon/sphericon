@@ -2,7 +2,6 @@ package automations_test
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"testing"
 	"time"
 
@@ -14,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"

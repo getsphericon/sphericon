@@ -183,9 +183,9 @@ type source struct {
 // and writes nothing.
 func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Outcome, error) {
 	var out Outcome
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
-		out, err = m.run(ctx, ts, pub, request{
+		out, err = m.run(ctx, ts, request{
 			source: source{
 				set: func(c *ent.NotifyScopedCreate) *ent.NotifyScopedCreate {
 					return c.SetFiringID(in.FiringID).SetActionIndex(in.ActionIndex)
@@ -202,11 +202,11 @@ func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Out
 }
 
 // ForStep runs an Automation's Notify step inside the transaction ts is bound to, which the caller
-// opened (pub is its publisher): the one that moves the Enrollment on, so the row and the Notice's
+// opened : the one that moves the Enrollment on, so the row and the Notice's
 // event commit with the move and a Step that lost a race notifies nobody. It finds the row of this
 // Enrollment and Step, which a second run leaves as it is, or decides as ForRule does.
-func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, pub events.Publisher, in StepNotify) (Outcome, error) {
-	return m.run(ctx, ts, pub, request{
+func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Outcome, error) {
+	return m.run(ctx, ts, request{
 		source: source{
 			set: func(c *ent.NotifyScopedCreate) *ent.NotifyScopedCreate {
 				return c.SetRunID(in.RunID).SetStepID(in.StepID)
@@ -220,7 +220,7 @@ func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, pub events.Publish
 }
 
 // run finds the row of the request's source or decides it.
-func (m *Module) run(ctx context.Context, ts *ent.Scoped, pub events.Publisher, in request) (Outcome, error) {
+func (m *Module) run(ctx context.Context, ts *ent.Scoped, in request) (Outcome, error) {
 	existing, err := ts.Notify().Query().Where(in.source.find...).Only(ctx)
 	if err == nil {
 		return outcomeOf(existing), nil
@@ -228,7 +228,7 @@ func (m *Module) run(ctx context.Context, ts *ent.Scoped, pub events.Publisher, 
 	if !ent.IsNotFound(err) {
 		return Outcome{}, err
 	}
-	return m.decide(ctx, ts, pub, in)
+	return m.decide(ctx, ts, in)
 }
 
 func outcomeOf(n *ent.Notify) Outcome {
@@ -238,7 +238,7 @@ func outcomeOf(n *ent.Notify) Outcome {
 	return Outcome{Skipped: *n.SkipReason}
 }
 
-func (m *Module) decide(ctx context.Context, ts *ent.Scoped, pub events.Publisher, in request) (Outcome, error) {
+func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcome, error) {
 	// record writes the row; raced is the row another transaction wrote first, which the run leaves
 	// as it is.
 	record := func(reason *SkipReason) (raced *ent.Notify, err error) {
@@ -299,7 +299,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 	if raced != nil {
 		return outcomeOf(raced), nil
 	}
-	err = pub.Publish(ctx, &events.NotifyQueued{
+	err = m.bus.PublishIn(ctx, ts, &events.NotifyQueued{
 		WorkspaceID: ts.WorkspaceID(), ContactID: contact.ID, Source: in.kind, SourceName: in.name,
 		ContactLabel: contactLabel(contact), MembershipIDs: members, Text: strings.TrimSpace(text),
 	})
