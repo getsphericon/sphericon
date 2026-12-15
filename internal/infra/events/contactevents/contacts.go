@@ -64,13 +64,15 @@ func (e *ContactErased) Project() events.Projection {
 // alone: an SMS Confirmation publishes SmsConfirmed, since a trigger is an action with
 // no property filter and a welcome email's Automation must not enroll a phone's consent. A
 // grandfathered one is recorded as history (ADR 0013): its envelope's Cause is a Backfill, so it
-// triggers nothing (IsHistory).
+// triggers nothing (IsHistory), as a carried one's does (ADR 0274): it names the change of address.
 type MarketingConfirmed struct {
 	WorkspaceID int64  `json:"workspaceId"`
 	ContactID   int64  `json:"contactId,omitempty"`
 	Email       string `json:"email"`
-	Provenance  string `json:"provenance"`   // double_opt_in|grandfathered|imported
+	Provenance  string `json:"provenance"`   // double_opt_in|grandfathered|imported|carried
 	IP          string `json:"ip,omitempty"` // confirming client IP (double_opt_in only)
+	// Via is the change that brought a carried Confirmation (CarriedByAddressChange, ADR 0274).
+	Via string `json:"via,omitempty"`
 	// Wording, Source and Brand are the evidence of an imported Confirmation (ADR 0077, ADR 0138):
 	// the wording the person was shown, where it was collected and the brand.
 	Wording string `json:"wording,omitempty"`
@@ -85,6 +87,7 @@ func (e *MarketingConfirmed) Project() events.Projection {
 	props := map[string]any{}
 	events.SetNonZero(props, "provenance", e.Provenance)
 	events.SetNonZero(props, "ip", e.IP)
+	events.SetNonZero(props, "via", e.Via)
 	events.SetNonZero(props, "wording", e.Wording)
 	events.SetNonZero(props, "source", e.Source)
 	events.SetNonZero(props, "brand", e.Brand)

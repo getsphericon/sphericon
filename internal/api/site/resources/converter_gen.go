@@ -1622,6 +1622,8 @@ func (c *ConverterImpl) ConfirmationPageToResource(source confirmationrequests.P
 func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Provenance) site.ConfirmationProvenance {
 	var siteapiConfirmationProvenance site.ConfirmationProvenance
 	switch source {
+	case confirmation.ProvenanceCarried:
+		siteapiConfirmationProvenance = site.ConfirmationProvenanceCarried
 	case confirmation.ProvenanceDoubleOptIn:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceDoubleOptIn
 	case confirmation.ProvenanceGrandfathered:

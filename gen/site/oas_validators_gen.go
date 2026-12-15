@@ -4894,6 +4894,8 @@ func (s ConfirmationProvenance) Validate() error {
 		return nil
 	case "grandfathered":
 		return nil
+	case "carried":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

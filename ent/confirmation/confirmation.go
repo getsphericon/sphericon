@@ -113,6 +113,7 @@ const (
 	ProvenanceGrandfathered Provenance = "grandfathered"
 	ProvenanceImported      Provenance = "imported"
 	ProvenanceKeyword       Provenance = "keyword"
+	ProvenanceCarried       Provenance = "carried"
 )
 
 func (pr Provenance) String() string {
@@ -122,7 +123,7 @@ func (pr Provenance) String() string {
 // ProvenanceValidator is a validator for the "provenance" field enum values. It is called by the builders before save.
 func ProvenanceValidator(pr Provenance) error {
 	switch pr {
-	case ProvenanceDoubleOptIn, ProvenanceGrandfathered, ProvenanceImported, ProvenanceKeyword:
+	case ProvenanceDoubleOptIn, ProvenanceGrandfathered, ProvenanceImported, ProvenanceKeyword, ProvenanceCarried:
 		return nil
 	default:
 		return fmt.Errorf("confirmation: invalid enum value for provenance field: %q", pr)
@@ -228,5 +229,5 @@ const (
 
 // Values is every value of the Provenance enum, in the schema's order.
 func (Provenance) Values() []string {
-	return []string{"double_opt_in", "grandfathered", "imported", "keyword"}
+	return []string{"double_opt_in", "grandfathered", "imported", "keyword", "carried"}
 }

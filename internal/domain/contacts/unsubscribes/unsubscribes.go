@@ -291,6 +291,15 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, k Key) (*ent.Unsubscrib
 	).Only(ctx)
 }
 
+// OptedOutOfEverything reports whether the Channel-wide opt-out of destination on channel stands.
+func (m *Module) OptedOutOfEverything(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (bool, error) {
+	stands, err := s.Unsubscribe().Query().Where(everything(channel, destination)...).Exist(ctx)
+	if err != nil {
+		return false, fmt.Errorf("read the opt-out of everything: %w", err)
+	}
+	return stands, nil
+}
+
 // Page returns one page of the Workspace's Unsubscribes read by cursor (ADR 0222), newest first with
 // the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Unsubscribe], error) {

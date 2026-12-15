@@ -17687,6 +17687,8 @@ func (s *ConfirmationProvenance) Decode(d *jx.Decoder) error {
 		*s = ConfirmationProvenanceImported
 	case ConfirmationProvenanceGrandfathered:
 		*s = ConfirmationProvenanceGrandfathered
+	case ConfirmationProvenanceCarried:
+		*s = ConfirmationProvenanceCarried
 	default:
 		*s = ConfirmationProvenance(v)
 	}

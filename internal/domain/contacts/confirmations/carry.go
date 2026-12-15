@@ -1,0 +1,56 @@
+package confirmations
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+)
+
+// CarryInput is the change of a Contact's email address a Confirmation follows: from the old
+// address to the new one, which the Contact holds, at At.
+type CarryInput struct {
+	From, To  string
+	ContactID int64
+	At        time.Time
+}
+
+// Carry records the Confirmation of the old email address for the new one with provenance carried,
+// the weakest (ADR 0274), in the transaction s is bound to. The old address keeps its own. Nothing
+// is recorded when the old address has none, when an opt-out of everything stands on the new one
+// (call it after the Unsubscribes were carried, so one carried counts) or when a Confirmation as
+// strong stands there: a carried one never replaces another (recordIn). A Suppression of the new
+// address is not touched. Its marketing.confirmed Event is history that names the change of
+// address, so it starts no Automation and reaches no webhook. It reports whether it recorded one.
+func (m *Module) Carry(ctx context.Context, s *ent.Scoped, in CarryInput) (bool, error) {
+	if _, err := standingOf(ctx, s, channels.Email, in.From); err != nil {
+		if ent.IsNotFound(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	left, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, in.To)
+	if err != nil || left {
+		return false, err
+	}
+	history := events.WithCause(ctx, events.Backfill())
+	wrote, err := m.recordIn(history, s, grant{
+		channel: channels.Email, destination: in.To, provenance: confirmation.ProvenanceCarried,
+		contactID: in.ContactID, via: contactevents.CarriedByAddressChange, at: consentstamps.At(in.At),
+	})
+	switch {
+	case errors.Is(err, ErrSuperseded):
+		// The address's consent state was set after now by its own clock: nothing to carry.
+		return false, nil
+	case err != nil:
+		return false, fmt.Errorf("carry the confirmation: %w", err)
+	}
+	return wrote, nil
+}

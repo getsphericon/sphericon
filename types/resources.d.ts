@@ -1380,6 +1380,7 @@ export default interface Resources {
     },
     "consentLabels": {
       "provenances": {
+        "carried": "Carried from the previous address",
         "double_opt_in": "Double opt-in",
         "grandfathered": "Grandfathered",
         "imported": "Recorded with evidence",

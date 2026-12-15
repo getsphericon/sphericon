@@ -35,6 +35,7 @@ export function useConfirmationProvenances(): Record<ConfirmationProvenance, str
     keyword: t(($) => $.consentLabels.provenances.keyword),
     imported: t(($) => $.consentLabels.provenances.imported),
     grandfathered: t(($) => $.consentLabels.provenances.grandfathered),
+    carried: t(($) => $.consentLabels.provenances.carried),
   }
 }
 

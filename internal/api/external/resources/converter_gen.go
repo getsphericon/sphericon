@@ -1377,6 +1377,8 @@ func (c *ConverterImpl) ConfirmationList(source pagination.NewestPage[*ent.Confi
 func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Provenance) external.ConfirmationProvenance {
 	var externalapiConfirmationProvenance external.ConfirmationProvenance
 	switch source {
+	case confirmation.ProvenanceCarried:
+		externalapiConfirmationProvenance = external.ConfirmationProvenanceCarried
 	case confirmation.ProvenanceDoubleOptIn:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceDoubleOptIn
 	case confirmation.ProvenanceGrandfathered:

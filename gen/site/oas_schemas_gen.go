@@ -10101,8 +10101,9 @@ func (s *ConditionCombinator) UnmarshalText(data []byte) error {
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
-// with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A
-// Confirmation is replaced only by a stronger one.
+// with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on),
+// carried (the email Confirmation of the Contact's previous address, which followed it to a new one;
+// the weakest). A Confirmation is replaced only by a stronger one.
 // Ref: #/components/schemas/ConfirmationProvenance
 type ConfirmationProvenance string
 
@@ -10111,6 +10112,7 @@ const (
 	ConfirmationProvenanceKeyword       ConfirmationProvenance = "keyword"
 	ConfirmationProvenanceImported      ConfirmationProvenance = "imported"
 	ConfirmationProvenanceGrandfathered ConfirmationProvenance = "grandfathered"
+	ConfirmationProvenanceCarried       ConfirmationProvenance = "carried"
 )
 
 // AllValues returns all ConfirmationProvenance values.
@@ -10120,6 +10122,7 @@ func (ConfirmationProvenance) AllValues() []ConfirmationProvenance {
 		ConfirmationProvenanceKeyword,
 		ConfirmationProvenanceImported,
 		ConfirmationProvenanceGrandfathered,
+		ConfirmationProvenanceCarried,
 	}
 }
 
@@ -10133,6 +10136,8 @@ func (s ConfirmationProvenance) MarshalText() ([]byte, error) {
 	case ConfirmationProvenanceImported:
 		return []byte(s), nil
 	case ConfirmationProvenanceGrandfathered:
+		return []byte(s), nil
+	case ConfirmationProvenanceCarried:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -10153,6 +10158,9 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 		return nil
 	case ConfirmationProvenanceGrandfathered:
 		*s = ConfirmationProvenanceGrandfathered
+		return nil
+	case ConfirmationProvenanceCarried:
+		*s = ConfirmationProvenanceCarried
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

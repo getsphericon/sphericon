@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one.</summary>
+    /// <summary>How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact&apos;s previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ConfirmationProvenance
     {
@@ -22,6 +22,10 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "grandfathered")]
         #pragma warning disable CS1591
         Grandfathered,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "carried")]
+        #pragma warning disable CS1591
+        Carried,
         #pragma warning restore CS1591
     }
 }

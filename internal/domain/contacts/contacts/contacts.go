@@ -609,7 +609,8 @@ func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contact.Sour
 
 // followDestinations carries the Unsubscribes of the email and the phone that after replaced to the
 // ones it holds now, in the transaction of the write (ADR 0265), and records what it carried, one
-// contact.opt_outs_carried per Channel. A key filled or cleared, or kept, carries nothing: there is
+// contact.opt_outs_carried per Channel. The email's Confirmation follows after them (ADR 0274); a
+// phone's does not. A key filled or cleared, or kept, carries nothing: there is
 // no old destination to follow or no new one to carry to.
 func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {
 	email := func(a *emailaddress.Address) *string {
@@ -633,6 +634,15 @@ func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, 
 		})
 		if err != nil {
 			return fmt.Errorf("carry the %s's unsubscribes: %w", key.channel, err)
+		}
+		switch key.channel {
+		case channels.Email:
+			// After the Unsubscribes, so an opt-out of everything carried means no Confirmation (ADR 0274).
+			if _, err := m.confirmations.Carry(ctx, s, confirmations.CarryInput{From: *key.from, To: *key.to, ContactID: after.ID, At: m.now()}); err != nil {
+				return err
+			}
+		case channels.SMS, channels.Telegram:
+			// A phone's Confirmation is not carried: the number needs its own (ADR 0274).
 		}
 		if len(carried) == 0 {
 			continue
