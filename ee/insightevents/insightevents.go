@@ -7,7 +7,7 @@ package insightevents
 
 import "github.com/getsphericon/sphericon/internal/infra/events"
 
-// NameWorkspaceAbuseWarned: the abuse detector warned the Workspace of a breach (ADR 0026).
+// NameWorkspaceAbuseWarned is the name of the event: the abuse detector warned the Workspace of a breach (ADR 0026).
 const NameWorkspaceAbuseWarned = "workspace.abuse_warned"
 
 // Register adds the insights events to r. The Enterprise Edition's composition calls it beside the
@@ -34,8 +34,10 @@ func (*AbuseWarned) EventName() string  { return NameWorkspaceAbuseWarned }
 func (*AbuseWarned) EventVersion() int  { return 1 }
 func (e *AbuseWarned) Workspace() int64 { return e.WorkspaceID }
 
-// AbuseWarning is the warning as the core's Notice reads it: the Workspace, the Sending domain, the
-// breached rate's name, its value and its limit, and the counts behind it.
-func (e *AbuseWarned) AbuseWarning() (workspaceID int64, domain, metric, rate, limit string, count, total int64) {
-	return e.WorkspaceID, e.Domain, e.Metric, e.Rate, e.Limit, e.Count, e.Total
+// AbuseWarning is the warning as the core's Notice words it: the data of the Owners' mail.
+func (e *AbuseWarned) AbuseWarning() map[string]any {
+	return map[string]any{
+		"Domain": e.Domain, "Metric": e.Metric, "Rate": e.Rate, "Limit": e.Limit,
+		"Count": e.Count, "Total": e.Total,
+	}
 }

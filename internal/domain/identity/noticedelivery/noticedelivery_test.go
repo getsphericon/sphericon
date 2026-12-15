@@ -286,9 +286,9 @@ func TestADisabledEndpointNoticeOfAVersion1EventIsSentWithoutTheNumbers(t *testi
 // reads by its method alone.
 type abuseWarning struct{ events.DomainEvent }
 
-func (abuseWarning) AbuseWarning() (workspaceID int64, domain, metric, rate, limit string, count, total int64) {
-	return 1, "example.com", "bounce", "5.0%", "4.0%", 5, 100
-}
+func (abuseWarning) Workspace() int64 { return 1 }
+
+func (abuseWarning) AbuseWarning() map[string]any { return map[string]any{"Domain": "example.com"} }
 
 // An event that carries an Abuse warning calls for a Notice, whoever declares its type.
 func TestAnAbuseWarningCallsForANotice(t *testing.T) {

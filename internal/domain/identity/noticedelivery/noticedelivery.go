@@ -520,25 +520,25 @@ var disabledReasons = map[events.WebhookDisabledReason]i18n.ID{
 }
 
 // abuseWarning is the Abuse warning, an event of the Enterprise Edition's detector (ee/insightevents,
-// ADR 0263). The core declares no such type and reads one by this method, which returns the
-// Workspace, the Sending domain, the breached rate's name, its value and its limit as percentages,
-// and the counts behind it.
+// ADR 0263). The core declares no such type and reads one by this method: the Sending domain, the
+// breached rate's name, its value and its limit as percentages, and the counts behind it, under the
+// names the Notice's copy uses.
 type abuseWarning interface {
-	AbuseWarning() (workspaceID int64, domain, metric, rate, limit string, count, total int64)
+	events.WorkspaceEvent
+	AbuseWarning() map[string]any
 }
 
 // abuseWarned passes the abuse detector's warning of a breach on a Workspace's sending domain to its
 // Owners.
 func (u *Module) abuseWarned(ctx context.Context, e abuseWarning) ([]Notice, error) {
-	workspaceID, domain, metric, rate, limit, count, total := e.AbuseWarning()
-	ws, err := u.workspace(ctx, workspaceID)
+	ws, err := u.workspace(ctx, e.Workspace())
 	if err != nil {
 		return nil, err
 	}
-	return u.toOwners(ctx, workspaceID, i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, map[string]any{
-		workspaceKey: ws.Name, "Domain": domain, "Metric": metric, "Rate": rate,
-		"Count": count, "Total": total, "Limit": limit, "Support": u.cfg.Support,
-	})
+	data := e.AbuseWarning()
+	data[workspaceKey] = ws.Name
+	data["Support"] = u.cfg.Support
+	return u.toOwners(ctx, e.Workspace(), i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, data)
 }
 
 // webhookDisabled tells a Workspace's Owners that the delivery disabled one of its Webhook
