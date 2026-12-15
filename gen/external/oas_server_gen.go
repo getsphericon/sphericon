@@ -865,6 +865,44 @@ type Handler interface {
 	//
 	// PATCH /templates/{id}
 	TemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplatesGetOKHeaders, error)
+	// TopicsArchive implements Topics_archive operation.
+	//
+	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// with 409 while live work uses it.
+	//
+	// POST /topics/{id}/archive
+	TopicsArchive(ctx context.Context, params TopicsArchiveParams) (*TopicsGetOKHeaders, error)
+	// TopicsCreate implements Topics_create operation.
+	//
+	// Create a resource.
+	//
+	// POST /topics
+	TopicsCreate(ctx context.Context, req *CreateTopicInput, params TopicsCreateParams) (*TopicResourceHeaders, error)
+	// TopicsGet implements Topics_get operation.
+	//
+	// Get a resource by ID. The answer's `ETag` is its Revision.
+	//
+	// GET /topics/{id}
+	TopicsGet(ctx context.Context, params TopicsGetParams) (*TopicsGetOKHeaders, error)
+	// TopicsList implements Topics_list operation.
+	//
+	// List resources, newest first, a page at a time (ADR 0222).
+	//
+	// GET /topics
+	TopicsList(ctx context.Context, params TopicsListParams) (*TopicList, error)
+	// TopicsUnarchive implements Topics_unarchive operation.
+	//
+	// Restore an archived resource.
+	//
+	// POST /topics/{id}/unarchive
+	TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (*TopicsGetOKHeaders, error)
+	// TopicsUpdate implements Topics_update operation.
+	//
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /topics/{id}
+	TopicsUpdate(ctx context.Context, req *UpdateTopicInput, params TopicsUpdateParams) (*TopicsGetOKHeaders, error)
 	// TrackingDomainsCreate implements TrackingDomains_create operation.
 	//
 	// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current

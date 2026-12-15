@@ -3831,6 +3831,44 @@ func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateApiT
 	externalapiCreateApiTokenResponseHeaders.Response = c.MintedToResponse(source)
 	return externalapiCreateApiTokenResponseHeaders
 }
+func (c *ConverterImpl) TopicCreated(source *ent.Topic) (external.TopicResourceHeaders, error) {
+	var externalapiTopicResourceHeaders external.TopicResourceHeaders
+	if source != nil {
+		externalapiTopicResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTopicResourceHeaders.Location = topicLocation((*source).ID)
+		externalapiTopicResourceHeaders.Response = topicResource(c, source)
+	}
+	return externalapiTopicResourceHeaders, nil
+}
+func (c *ConverterImpl) TopicETagged(source *ent.Topic) (external.TopicsGetOKHeaders, error) {
+	var externalapiTopicsGetOKHeaders external.TopicsGetOKHeaders
+	if source != nil {
+		externalapiTopicsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTopicsGetOKHeaders.Response = topicResource(c, source)
+	}
+	return externalapiTopicsGetOKHeaders, nil
+}
+func (c *ConverterImpl) TopicList(source pagination.NewestPage[*ent.Topic]) *external.TopicList {
+	var externalapiTopicList external.TopicList
+	externalapiTopicList.Items = make([]external.TopicResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiTopicList.Items[i] = c.TopicToResource(source.Items[i])
+	}
+	externalapiTopicList.NextCursor = omitEmpty(source.Next)
+	return &externalapiTopicList
+}
+func (c *ConverterImpl) TopicToResource(source *ent.Topic) external.TopicResource {
+	var externalapiTopicResource external.TopicResource
+	if source != nil {
+		externalapiTopicResource.ID = EntityID((*source).ID)
+		externalapiTopicResource.Name = (*source).Name
+		externalapiTopicResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiTopicResource.Revision = revision((*source).Revision)
+		externalapiTopicResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiTopicResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiTopicResource
+}
 func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainResource) external.TrackingDomainResourceHeaders {
 	var externalapiTrackingDomainResourceHeaders external.TrackingDomainResourceHeaders
 	externalapiTrackingDomainResourceHeaders.Location = trackingDomainLocation(source.ID)

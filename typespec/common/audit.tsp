@@ -294,6 +294,18 @@ enum AuditAction {
   /** Deleted a tag */
   tagDelete: "tag.delete",
 
+  /** Created a topic */
+  topicCreate: "topic.create",
+
+  /** Changed a topic */
+  topicUpdate: "topic.update",
+
+  /** Archived a topic */
+  topicArchive: "topic.archive",
+
+  /** Unarchived a topic */
+  topicUnarchive: "topic.unarchive",
+
   /** Created a tracking domain */
   trackingDomainCreate: "tracking_domain.create",
 

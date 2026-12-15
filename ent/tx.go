@@ -206,6 +206,8 @@ type Tx struct {
 	Tag *TagClient
 	// TestSendReceipt is the client for interacting with the TestSendReceipt builders.
 	TestSendReceipt *TestSendReceiptClient
+	// Topic is the client for interacting with the Topic builders.
+	Topic *TopicClient
 	// TrackedLink is the client for interacting with the TrackedLink builders.
 	TrackedLink *TrackedLinkClient
 	// TrackingAttempt is the client for interacting with the TrackingAttempt builders.
@@ -475,6 +477,7 @@ func (tx *Tx) init() {
 	tx.Suppression = NewSuppressionClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)
 	tx.TestSendReceipt = NewTestSendReceiptClient(tx.config)
+	tx.Topic = NewTopicClient(tx.config)
 	tx.TrackedLink = NewTrackedLinkClient(tx.config)
 	tx.TrackingAttempt = NewTrackingAttemptClient(tx.config)
 	tx.TrackingDomain = NewTrackingDomainClient(tx.config)

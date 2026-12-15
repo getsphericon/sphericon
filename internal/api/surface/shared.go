@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -66,6 +67,8 @@ type Shared struct {
 	Segments       *segments.Module
 	SegmentSaving  *segmentsaving.UseCase
 	SegmentPreview *segmentpreview.UseCase
+	// Topics are the subjects a person can leave as a whole (ADR 0276).
+	Topics *topics.Module
 	// EmailPreview renders an email's editor Preview as a send shows it (ADR 0256).
 	EmailPreview *emailpreview.UseCase
 	Tags         *tags.Module

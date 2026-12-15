@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from .suppressions.suppressions_request_builder import SuppressionsRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
     from .templates.templates_request_builder import TemplatesRequestBuilder
+    from .topics.topics_request_builder import TopicsRequestBuilder
     from .tracking_domains.tracking_domains_request_builder import TrackingDomainsRequestBuilder
     from .unsubscribes.unsubscribes_request_builder import UnsubscribesRequestBuilder
     from .webhooks.webhooks_request_builder import WebhooksRequestBuilder
@@ -266,6 +267,15 @@ class ApiClient(BaseRequestBuilder):
         from .templates.templates_request_builder import TemplatesRequestBuilder
 
         return TemplatesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def topics(self) -> TopicsRequestBuilder:
+        """
+        The topics property
+        """
+        from .topics.topics_request_builder import TopicsRequestBuilder
+
+        return TopicsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def tracking_domains(self) -> TrackingDomainsRequestBuilder:

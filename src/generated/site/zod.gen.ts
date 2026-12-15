@@ -37,6 +37,8 @@ export const zApiTokenScope = z.enum([
   'events:write',
   'segments:read',
   'segments:write',
+  'topics:read',
+  'topics:write',
   'broadcasts:read',
   'broadcasts:write',
   'automations:read',
@@ -228,6 +230,10 @@ export const zAuditAction = z.enum([
   'tag.create',
   'tag.update',
   'tag.delete',
+  'topic.create',
+  'topic.update',
+  'topic.archive',
+  'topic.unarchive',
   'tracking_domain.create',
   'tracking_domain.update',
   'tracking_domain.delete',
@@ -1484,6 +1490,8 @@ export const zGrantableScope = z.enum([
   'events:write',
   'segments:read',
   'segments:write',
+  'topics:read',
+  'topics:write',
   'broadcasts:read',
   'broadcasts:write',
   'automations:read',
@@ -2113,6 +2121,13 @@ export const zContactImportMappingInput = z.strictObject({
 });
 
 /**
+ * Request body for creating a topic
+ */
+export const zCreateTopicInput = z.strictObject({
+  name: zName
+});
+
+/**
  * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
  */
 export const zNewSecret = z.string().min(1);
@@ -2332,6 +2347,8 @@ export const zPersonalScope = z.enum([
   'events:write',
   'segments:read',
   'segments:write',
+  'topics:read',
+  'topics:write',
   'broadcasts:read',
   'broadcasts:write',
   'automations:read',
@@ -5654,6 +5671,18 @@ export const zSiteUpdateTokenInput = z.strictObject({
 });
 
 /**
+ * Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)
+ */
+export const zSiteUpdateTopicInput = z.strictObject({
+  name: zName.exactOptional(),
+  id: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
+});
+
+/**
  * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateWebhookInput = z.strictObject({
@@ -8605,6 +8634,18 @@ export const zSiteTelegramBroadcastResource = z.object({
 });
 
 /**
+ * Topic resource used by the site UI (ADR 0276)
+ */
+export const zSiteTopicResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp
+});
+
+/**
  * A tracking item as received, including unsuccessful submissions (ADR 0199).
  */
 export const zSiteTrackingAttempt = z.object({
@@ -9322,6 +9363,13 @@ export const zUpdateTemplateInput = z.object({
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
   doc: z.array(zEmailBlock).exactOptional()
+});
+
+/**
+ * Request body for renaming a topic
+ */
+export const zUpdateTopicInput = z.object({
+  name: zName.exactOptional()
 });
 
 /**
@@ -11639,6 +11687,23 @@ export const zSiteTemplatesListFilterPurpose = z.array(zTemplatePurpose);
  * Text contained in the name or identifying text of a record
  */
 export const zSiteTemplatesListFilterSearch = z.string();
+
+/**
+ * Unique identifier
+ */
+export const zSiteTopicResourceKeyId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteTopicResourceKeyWorkspaceId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteTopicResourceParentKey = zEntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -14128,6 +14193,81 @@ export const zSiteTokensUpdatePath = z.object({
  * The request has succeeded.
  */
 export const zSiteTokensUpdateResponse = zSiteApiTokenResource;
+
+export const zSiteTopicsListPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteTopicsListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  archived: z.boolean().exactOptional(),
+  search: z.string().exactOptional()
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteTopicsListResponse = z.object({
+  items: z.array(zSiteTopicResource),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zSiteTopicsCreateBody = zCreateTopicInput;
+
+export const zSiteTopicsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteTopicsCreateResponse = zSiteTopicResource;
+
+export const zSiteTopicsGetPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsGetResponse = zSiteTopicResource;
+
+export const zSiteTopicsUpdateBody = zSiteUpdateTopicInput;
+
+export const zSiteTopicsUpdatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsUpdateResponse = zSiteTopicResource;
+
+export const zSiteTopicsArchivePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsArchiveResponse = zSiteTopicResource;
+
+export const zSiteTopicsUnarchivePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsUnarchiveResponse = zSiteTopicResource;
 
 export const zSiteTrackingDomainsListPath = z.object({
   workspaceId: zEntityId

@@ -119,6 +119,10 @@ func (s ApiTokenScope) Validate() error {
 		return nil
 	case "segments:write":
 		return nil
+	case "topics:read":
+		return nil
+	case "topics:write":
+		return nil
 	case "broadcasts:read":
 		return nil
 	case "broadcasts:write":
@@ -753,6 +757,14 @@ func (s AuditAction) Validate() error {
 	case "tag.update":
 		return nil
 	case "tag.delete":
+		return nil
+	case "topic.create":
+		return nil
+	case "topic.update":
+		return nil
+	case "topic.archive":
+		return nil
+	case "topic.unarchive":
 		return nil
 	case "tracking_domain.create":
 		return nil
@@ -8138,6 +8150,29 @@ func (s *CreateSendingDomainInput) Validate() error {
 	return nil
 }
 
+func (s *CreateTopicInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Name.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "name",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s CurrencyCode) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
@@ -11307,6 +11342,10 @@ func (s GrantableScope) Validate() error {
 	case "segments:read":
 		return nil
 	case "segments:write":
+		return nil
+	case "topics:read":
+		return nil
+	case "topics:write":
 		return nil
 	case "broadcasts:read":
 		return nil
@@ -14711,6 +14750,10 @@ func (s PersonalScope) Validate() error {
 	case "segments:read":
 		return nil
 	case "segments:write":
+		return nil
+	case "topics:read":
+		return nil
+	case "topics:write":
 		return nil
 	case "broadcasts:read":
 		return nil
@@ -31704,6 +31747,80 @@ func (s *SiteTestSendEmailBroadcastInput) Validate() error {
 	return nil
 }
 
+func (s *SiteTopicResource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteTopicsListOK) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteTrackingAttempt) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -33319,6 +33436,36 @@ func (s *SiteUpdateTokenInput) Validate() error {
 	if err := func() error {
 		if err := s.Name.Validate(); err != nil {
 			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "name",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteUpdateTopicInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Name.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {

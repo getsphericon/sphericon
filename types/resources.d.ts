@@ -101,6 +101,10 @@ export default interface Resources {
       "templateDeleteErrorTitle": "Failed to delete template",
       "templateLoadErrorTitle": "Failed to load templates",
       "templateSaveErrorTitle": "Failed to save template",
+      "topicArchiveErrorTitle": "Failed to archive topic",
+      "topicLoadErrorTitle": "Failed to load topics",
+      "topicRestoreErrorTitle": "Failed to restore topic",
+      "topicSaveErrorTitle": "Failed to save topic",
       "transactionalEmailsLoadErrorTitle": "Failed to load transactional emails"
     },
     "analytics": {
@@ -440,6 +444,10 @@ export default interface Resources {
       "templateCreate": "Created a template",
       "templateDelete": "Deleted a template",
       "templateUpdate": "Changed a template",
+      "topicArchive": "Archived a topic",
+      "topicCreate": "Created a topic",
+      "topicUnarchive": "Unarchived a topic",
+      "topicUpdate": "Changed a topic",
       "trackingDomainCreate": "Created a tracking domain",
       "trackingDomainDelete": "Deleted a tracking domain",
       "trackingDomainUpdate": "Changed a tracking domain",
@@ -2513,6 +2521,7 @@ export default interface Resources {
       "suppressions": "Suppression list",
       "tags": "Tags",
       "templates": "Templates",
+      "topics": "Topics",
       "transactionalEmails": "Transactional emails"
     },
     "notFound": {
@@ -2562,6 +2571,10 @@ export default interface Resources {
       "templateUpdated": "Template updated",
       "testSent": "Test email sent",
       "testTextSent": "Test text sent",
+      "topicArchived": "Topic archived",
+      "topicCreated": "Topic created",
+      "topicRestored": "Topic restored",
+      "topicUpdated": "Topic updated",
       "usedByEnrollments": "{{count, number}} enrollment of \"{{name}}\"" | "{{count, number}} enrollments of \"{{name}}\""
     },
     "oauthConsent": {
@@ -4090,6 +4103,16 @@ export default interface Resources {
     },
     "theme": {
       "toggleLabel": "Toggle color scheme"
+    },
+    "topics": {
+      "addTopic": "Add topic",
+      "createTitle": "New topic",
+      "emptyState": "A topic is a subject a person can leave as a whole, such as \"Promotions\". Give it a name your readers will recognise, then add automations and broadcasts to it so that one opt-out stops them all. You do not need a topic to send.",
+      "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",
+      "nameLabel": "Name",
+      "noRecords": "No topics yet",
+      "rename": "Rename",
+      "renameTitle": "Rename topic"
     },
     "transactionalEmails": {
       "captured": "Captured, not delivered",

@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -334,6 +335,8 @@ type Inputs interface {
 	TemplatesListFilter(source siteapi.SiteTemplatesListParams) emailtemplates.ListFilter
 	// The lists of Segments and Suppressions: the kept ones or the archived (lifted) ones, and a search.
 	SegmentsListFilter(source siteapi.SiteSegmentsListParams) segments.ListFilter
+	// The list of Topics: the kept ones or the archived ones, and a search.
+	TopicsListFilter(source siteapi.SiteTopicsListParams) topics.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
 	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map . Filter
@@ -479,6 +482,9 @@ type Inputs interface {
 	SegmentUpdate(source *siteapi.SiteUpdateSegmentInput) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
+
+	TopicCreate(source *siteapi.CreateTopicInput) topics.CreateInput
+	TopicUpdate(source *siteapi.SiteUpdateTopicInput) topics.UpdateInput
 
 	// A Step of a fork's path as a Step of the root's union: the two unions have the same arms, so
 	// an arm one of them lacks fails generation (pathStepsIn).

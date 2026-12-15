@@ -14,6 +14,7 @@ import (
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	eventrecording "github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	topics "github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -1216,6 +1217,31 @@ func (c *InputsImpl) TemplatesListFilter(source external.TemplatesListParams) em
 	// emailtemplatesListFilter.Search: ignore
 	emailtemplatesListFilter.Purposes = c.TemplatePurposes(source.Purpose)
 	return emailtemplatesListFilter
+}
+func (c *InputsImpl) TopicCreate(source *external.CreateTopicInput) topics.CreateInput {
+	var topicsCreateInput topics.CreateInput
+	if source != nil {
+		topicsCreateInput.Name = c.externalapiNameToString((*source).Name)
+	}
+	return topicsCreateInput
+}
+func (c *InputsImpl) TopicUpdate(source *external.UpdateTopicInput, context string) (topics.UpdateInput, error) {
+	var topicsUpdateInput topics.UpdateInput
+	if source != nil {
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return topicsUpdateInput, err
+		}
+		topicsUpdateInput.Revision = pInt64
+		topicsUpdateInput.Name = namePatch((*source).Name)
+	}
+	return topicsUpdateInput, nil
+}
+func (c *InputsImpl) TopicsListFilter(source external.TopicsListParams) topics.ListFilter {
+	var topicsListFilter topics.ListFilter
+	topicsListFilter.Archived = boolIn(source.Archived)
+	// topicsListFilter.Search: ignore
+	return topicsListFilter
 }
 func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmailInput) outboundmessages.TransactionalRequest {
 	var outboundmessagesTransactionalRequest outboundmessages.TransactionalRequest

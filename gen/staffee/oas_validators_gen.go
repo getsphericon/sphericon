@@ -246,6 +246,14 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "tag.delete":
 		return nil
+	case "topic.create":
+		return nil
+	case "topic.update":
+		return nil
+	case "topic.archive":
+		return nil
+	case "topic.unarchive":
+		return nil
 	case "tracking_domain.create":
 		return nil
 	case "tracking_domain.update":

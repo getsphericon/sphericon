@@ -271,6 +271,7 @@ type Converter interface {
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
+	TopicToResource(source *ent.Topic) siteapi.SiteTopicResource
 	TokenToResource(source *ent.ApiToken) siteapi.SiteApiTokenResource
 	// goverter:useEmptyOnNil:slice
 	TokensToResources(source []*ent.ApiToken) []siteapi.SiteApiTokenResource
@@ -1236,6 +1237,8 @@ type Converter interface {
 	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
 	// goverter:useEmptyOnNil:slice
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
+	// goverter:useEmptyOnNil:slice
+	TopicsListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicsListOK
 	// goverter:useEmptyOnNil:slice
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
 	// goverter:useEmptyOnNil:slice

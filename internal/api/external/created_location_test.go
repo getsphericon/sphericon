@@ -126,6 +126,12 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
+		"POST /topics": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "Located"}, externalapi.TopicsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
 		"POST /webhooks": func(t *testing.T) created {
 			t.Helper()
 			res, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/located"}, externalapi.WebhooksCreateParams{})

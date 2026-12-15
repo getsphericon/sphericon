@@ -211,6 +211,8 @@ const (
 	ApiTokenScopeEventsWrite           ApiTokenScope = "events:write"
 	ApiTokenScopeSegmentsRead          ApiTokenScope = "segments:read"
 	ApiTokenScopeSegmentsWrite         ApiTokenScope = "segments:write"
+	ApiTokenScopeTopicsRead            ApiTokenScope = "topics:read"
+	ApiTokenScopeTopicsWrite           ApiTokenScope = "topics:write"
 	ApiTokenScopeBroadcastsRead        ApiTokenScope = "broadcasts:read"
 	ApiTokenScopeBroadcastsWrite       ApiTokenScope = "broadcasts:write"
 	ApiTokenScopeAutomationsRead       ApiTokenScope = "automations:read"
@@ -256,6 +258,8 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 		ApiTokenScopeEventsWrite,
 		ApiTokenScopeSegmentsRead,
 		ApiTokenScopeSegmentsWrite,
+		ApiTokenScopeTopicsRead,
+		ApiTokenScopeTopicsWrite,
 		ApiTokenScopeBroadcastsRead,
 		ApiTokenScopeBroadcastsWrite,
 		ApiTokenScopeAutomationsRead,
@@ -310,6 +314,10 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	case ApiTokenScopeSegmentsRead:
 		return []byte(s), nil
 	case ApiTokenScopeSegmentsWrite:
+		return []byte(s), nil
+	case ApiTokenScopeTopicsRead:
+		return []byte(s), nil
+	case ApiTokenScopeTopicsWrite:
 		return []byte(s), nil
 	case ApiTokenScopeBroadcastsRead:
 		return []byte(s), nil
@@ -407,6 +415,12 @@ func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case ApiTokenScopeSegmentsWrite:
 		*s = ApiTokenScopeSegmentsWrite
+		return nil
+	case ApiTokenScopeTopicsRead:
+		*s = ApiTokenScopeTopicsRead
+		return nil
+	case ApiTokenScopeTopicsWrite:
+		*s = ApiTokenScopeTopicsWrite
 		return nil
 	case ApiTokenScopeBroadcastsRead:
 		*s = ApiTokenScopeBroadcastsRead
@@ -1309,6 +1323,10 @@ const (
 	AuditActionTagCreate                   AuditAction = "tag.create"
 	AuditActionTagUpdate                   AuditAction = "tag.update"
 	AuditActionTagDelete                   AuditAction = "tag.delete"
+	AuditActionTopicCreate                 AuditAction = "topic.create"
+	AuditActionTopicUpdate                 AuditAction = "topic.update"
+	AuditActionTopicArchive                AuditAction = "topic.archive"
+	AuditActionTopicUnarchive              AuditAction = "topic.unarchive"
 	AuditActionTrackingDomainCreate        AuditAction = "tracking_domain.create"
 	AuditActionTrackingDomainUpdate        AuditAction = "tracking_domain.update"
 	AuditActionTrackingDomainDelete        AuditAction = "tracking_domain.delete"
@@ -1415,6 +1433,10 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionTagCreate,
 		AuditActionTagUpdate,
 		AuditActionTagDelete,
+		AuditActionTopicCreate,
+		AuditActionTopicUpdate,
+		AuditActionTopicArchive,
+		AuditActionTopicUnarchive,
 		AuditActionTrackingDomainCreate,
 		AuditActionTrackingDomainUpdate,
 		AuditActionTrackingDomainDelete,
@@ -1616,6 +1638,14 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionTagUpdate:
 		return []byte(s), nil
 	case AuditActionTagDelete:
+		return []byte(s), nil
+	case AuditActionTopicCreate:
+		return []byte(s), nil
+	case AuditActionTopicUpdate:
+		return []byte(s), nil
+	case AuditActionTopicArchive:
+		return []byte(s), nil
+	case AuditActionTopicUnarchive:
 		return []byte(s), nil
 	case AuditActionTrackingDomainCreate:
 		return []byte(s), nil
@@ -1921,6 +1951,18 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionTagDelete:
 		*s = AuditActionTagDelete
+		return nil
+	case AuditActionTopicCreate:
+		*s = AuditActionTopicCreate
+		return nil
+	case AuditActionTopicUpdate:
+		*s = AuditActionTopicUpdate
+		return nil
+	case AuditActionTopicArchive:
+		*s = AuditActionTopicArchive
+		return nil
+	case AuditActionTopicUnarchive:
+		*s = AuditActionTopicUnarchive
 		return nil
 	case AuditActionTrackingDomainCreate:
 		*s = AuditActionTrackingDomainCreate
@@ -15353,6 +15395,24 @@ func (s *CreateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 	s.DefaultReplyTo = val
 }
 
+// Request body for creating a topic.
+// Ref: #/components/schemas/CreateTopicInput
+type CreateTopicInput struct {
+	// The name a person reads when they leave the topic; unique among the workspace's topics that are not
+	// archived.
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateTopicInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *CreateTopicInput) SetName(val Name) {
+	s.Name = val
+}
+
 // Request body for creating a webhook endpoint.
 // Ref: #/components/schemas/CreateWebhookInput
 type CreateWebhookInput struct {
@@ -20611,6 +20671,8 @@ const (
 	GrantableScopeEventsWrite         GrantableScope = "events:write"
 	GrantableScopeSegmentsRead        GrantableScope = "segments:read"
 	GrantableScopeSegmentsWrite       GrantableScope = "segments:write"
+	GrantableScopeTopicsRead          GrantableScope = "topics:read"
+	GrantableScopeTopicsWrite         GrantableScope = "topics:write"
 	GrantableScopeBroadcastsRead      GrantableScope = "broadcasts:read"
 	GrantableScopeBroadcastsWrite     GrantableScope = "broadcasts:write"
 	GrantableScopeAutomationsRead     GrantableScope = "automations:read"
@@ -20641,6 +20703,8 @@ func (GrantableScope) AllValues() []GrantableScope {
 		GrantableScopeEventsWrite,
 		GrantableScopeSegmentsRead,
 		GrantableScopeSegmentsWrite,
+		GrantableScopeTopicsRead,
+		GrantableScopeTopicsWrite,
 		GrantableScopeBroadcastsRead,
 		GrantableScopeBroadcastsWrite,
 		GrantableScopeAutomationsRead,
@@ -20680,6 +20744,10 @@ func (s GrantableScope) MarshalText() ([]byte, error) {
 	case GrantableScopeSegmentsRead:
 		return []byte(s), nil
 	case GrantableScopeSegmentsWrite:
+		return []byte(s), nil
+	case GrantableScopeTopicsRead:
+		return []byte(s), nil
+	case GrantableScopeTopicsWrite:
 		return []byte(s), nil
 	case GrantableScopeBroadcastsRead:
 		return []byte(s), nil
@@ -20747,6 +20815,12 @@ func (s *GrantableScope) UnmarshalText(data []byte) error {
 		return nil
 	case GrantableScopeSegmentsWrite:
 		*s = GrantableScopeSegmentsWrite
+		return nil
+	case GrantableScopeTopicsRead:
+		*s = GrantableScopeTopicsRead
+		return nil
+	case GrantableScopeTopicsWrite:
+		*s = GrantableScopeTopicsWrite
 		return nil
 	case GrantableScopeBroadcastsRead:
 		*s = GrantableScopeBroadcastsRead
@@ -36302,6 +36376,8 @@ const (
 	PersonalScopeEventsWrite          PersonalScope = "events:write"
 	PersonalScopeSegmentsRead         PersonalScope = "segments:read"
 	PersonalScopeSegmentsWrite        PersonalScope = "segments:write"
+	PersonalScopeTopicsRead           PersonalScope = "topics:read"
+	PersonalScopeTopicsWrite          PersonalScope = "topics:write"
 	PersonalScopeBroadcastsRead       PersonalScope = "broadcasts:read"
 	PersonalScopeBroadcastsWrite      PersonalScope = "broadcasts:write"
 	PersonalScopeAutomationsRead      PersonalScope = "automations:read"
@@ -36341,6 +36417,8 @@ func (PersonalScope) AllValues() []PersonalScope {
 		PersonalScopeEventsWrite,
 		PersonalScopeSegmentsRead,
 		PersonalScopeSegmentsWrite,
+		PersonalScopeTopicsRead,
+		PersonalScopeTopicsWrite,
 		PersonalScopeBroadcastsRead,
 		PersonalScopeBroadcastsWrite,
 		PersonalScopeAutomationsRead,
@@ -36389,6 +36467,10 @@ func (s PersonalScope) MarshalText() ([]byte, error) {
 	case PersonalScopeSegmentsRead:
 		return []byte(s), nil
 	case PersonalScopeSegmentsWrite:
+		return []byte(s), nil
+	case PersonalScopeTopicsRead:
+		return []byte(s), nil
+	case PersonalScopeTopicsWrite:
 		return []byte(s), nil
 	case PersonalScopeBroadcastsRead:
 		return []byte(s), nil
@@ -36474,6 +36556,12 @@ func (s *PersonalScope) UnmarshalText(data []byte) error {
 		return nil
 	case PersonalScopeSegmentsWrite:
 		*s = PersonalScopeSegmentsWrite
+		return nil
+	case PersonalScopeTopicsRead:
+		*s = PersonalScopeTopicsRead
+		return nil
+	case PersonalScopeTopicsWrite:
+		*s = PersonalScopeTopicsWrite
 		return nil
 	case PersonalScopeBroadcastsRead:
 		*s = PersonalScopeBroadcastsRead
@@ -67290,6 +67378,148 @@ func (s *SiteTestSendSmsBroadcastInput) SetPhone(val string) {
 // SiteTokensDeleteNoContent is response for SiteTokensDelete operation.
 type SiteTokensDeleteNoContent struct{}
 
+// Topic resource used by the site UI (ADR 0276).
+// Ref: #/components/schemas/SiteTopicResource
+type SiteTopicResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The name a person reads when they leave the topic.
+	Name string `json:"name"`
+	// When the topic was archived; null while it is kept.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205).
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteTopicResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteTopicResource) GetName() string {
+	return s.Name
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteTopicResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteTopicResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteTopicResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteTopicResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteTopicResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteTopicResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteTopicResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteTopicResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteTopicResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteTopicResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// Paginated response.
+type SiteTopicsListOK struct {
+	// List of items.
+	Items []SiteTopicResource `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteTopicsListOK) GetItems() []SiteTopicResource {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteTopicsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteTopicsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteTopicsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteTopicsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteTopicsListOK) SetItems(val []SiteTopicResource) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteTopicsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteTopicsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteTopicsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteTopicsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // A tracking item as received, including unsuccessful submissions (ADR 0199).
 // Ref: #/components/schemas/SiteTrackingAttempt
 type SiteTrackingAttempt struct {
@@ -70858,6 +71088,85 @@ func (s *SiteUpdateTokenInput) SetRevokedAt(val jx.Raw) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteUpdateTokenInput) SetCreatedAt(val jx.Raw) {
 	s.CreatedAt = val
+}
+
+// Request body for renaming a topic from the console: the /api body, which a console write never gives
+// a `revision` (ADR 0205).
+// Ref: #/components/schemas/SiteUpdateTopicInput
+type SiteUpdateTopicInput struct {
+	// The name a person reads when they leave the topic; unique among the workspace's topics that are not
+	// archived.
+	Name OptName `json:"name"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateTopicInput) GetName() OptName {
+	return s.Name
+}
+
+// GetID returns the value of ID.
+func (s *SiteUpdateTopicInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateTopicInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateTopicInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateTopicInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateTopicInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateTopicInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteUpdateTopicInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateTopicInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateTopicInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateTopicInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateTopicInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
 }
 
 // Request body for updating a webhook from the console: the /api body without its `revision`, which a

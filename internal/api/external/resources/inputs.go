@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -219,6 +220,8 @@ type Inputs interface {
 	AutomationsListFilter(source externalapi.AutomationsListParams) automations.ListFilter
 	// goverter:ignore Search
 	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
+	// goverter:ignore Search
+	TopicsListFilter(source externalapi.TopicsListParams) topics.ListFilter
 	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map . Filter
 	AuditQuery(source externalapi.AuditEntriesListParams) auditlog.Query
@@ -331,6 +334,11 @@ type Inputs interface {
 	SegmentUpdate(source *externalapi.UpdateSegmentInput, ifMatch string) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
+
+	TopicCreate(source *externalapi.CreateTopicInput) topics.CreateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	TopicUpdate(source *externalapi.UpdateTopicInput, ifMatch string) (topics.UpdateInput, error)
 
 	// A Step of a fork's path as a Step of the root's union: the two unions have the same arms, so
 	// an arm one of them lacks fails generation (pathStepsIn).

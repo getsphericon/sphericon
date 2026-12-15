@@ -71,6 +71,8 @@ export const ApiTokenScope = {
   EVENTS_WRITE: 'events:write',
   SEGMENTS_READ: 'segments:read',
   SEGMENTS_WRITE: 'segments:write',
+  TOPICS_READ: 'topics:read',
+  TOPICS_WRITE: 'topics:write',
   BROADCASTS_READ: 'broadcasts:read',
   BROADCASTS_WRITE: 'broadcasts:write',
   AUTOMATIONS_READ: 'automations:read',
@@ -654,6 +656,10 @@ export const AuditAction = {
   TAG_CREATE: 'tag.create',
   TAG_UPDATE: 'tag.update',
   TAG_DELETE: 'tag.delete',
+  TOPIC_CREATE: 'topic.create',
+  TOPIC_UPDATE: 'topic.update',
+  TOPIC_ARCHIVE: 'topic.archive',
+  TOPIC_UNARCHIVE: 'topic.unarchive',
   TRACKING_DOMAIN_CREATE: 'tracking_domain.create',
   TRACKING_DOMAIN_UPDATE: 'tracking_domain.update',
   TRACKING_DOMAIN_DELETE: 'tracking_domain.delete',
@@ -5316,6 +5322,16 @@ export type CreateTemplateInput = {
 };
 
 /**
+ * Request body for creating a topic
+ */
+export type CreateTopicInput = {
+  /**
+   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
+   */
+  name: Name;
+};
+
+/**
  * A Twilio account sending with an API key as a create writes it: its secret is required
  */
 export type CreateTwilioApiKeyConfigInput = {
@@ -7905,6 +7921,8 @@ export const GrantableScope = {
   EVENTS_WRITE: 'events:write',
   SEGMENTS_READ: 'segments:read',
   SEGMENTS_WRITE: 'segments:write',
+  TOPICS_READ: 'topics:read',
+  TOPICS_WRITE: 'topics:write',
   BROADCASTS_READ: 'broadcasts:read',
   BROADCASTS_WRITE: 'broadcasts:write',
   AUTOMATIONS_READ: 'automations:read',
@@ -14002,6 +14020,47 @@ export const TokenOnlyScope = {
 export type TokenOnlyScope = typeof TokenOnlyScope[keyof typeof TokenOnlyScope];
 
 /**
+ * A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ */
+export type TopicList = {
+  items: Array<TopicResource>;
+  /**
+   * Pass as `cursor` for the next page; null on the last page
+   */
+  nextCursor: string | null;
+};
+
+/**
+ * Topic resource: a subject a person can leave as a whole, named for the people who read it (ADR 0276)
+ */
+export type TopicResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The name a person reads when they leave the topic
+   */
+  name: string;
+  /**
+   * When the topic was archived; null while it is kept
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+};
+
+/**
  * The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total.
  */
 export type TrackingDomainList = {
@@ -14591,6 +14650,16 @@ export type UpdateTemplateInput = {
    * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
+};
+
+/**
+ * Request body for renaming a topic
+ */
+export type UpdateTopicInput = {
+  /**
+   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
+   */
+  name?: Name;
 };
 
 /**
@@ -15708,6 +15777,11 @@ export type TemplateResourceKey = EntityId;
  * Keeps the templates made for any of these purposes; every purpose when absent
  */
 export type TemplatesListFilter = Array<TemplatePurpose>;
+
+/**
+ * Unique identifier
+ */
+export type TopicResourceKey = EntityId;
 
 /**
  * Unique identifier
@@ -19654,6 +19728,226 @@ export type TemplatesUpdateResponses = {
 };
 
 export type TemplatesUpdateResponse = TemplatesUpdateResponses[keyof TemplatesUpdateResponses];
+
+export type TopicsListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * The `nextCursor` of the page before, opaque; absent for the first page
+     */
+    cursor?: string;
+    /**
+     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     */
+    limit?: number;
+    /**
+     * true lists the archived resources instead of the kept ones; the default hides them
+     */
+    archived?: boolean;
+  };
+  url: '/topics';
+};
+
+export type TopicsListErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsListError = TopicsListErrors[keyof TopicsListErrors];
+
+export type TopicsListResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: TopicList;
+};
+
+export type TopicsListResponse = TopicsListResponses[keyof TopicsListResponses];
+
+export type TopicsCreateData = {
+  body: CreateTopicInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/topics';
+};
+
+export type TopicsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsCreateError = TopicsCreateErrors[keyof TopicsCreateErrors];
+
+export type TopicsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: TopicResource;
+};
+
+export type TopicsCreateResponse = TopicsCreateResponses[keyof TopicsCreateResponses];
+
+export type TopicsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}';
+};
+
+export type TopicsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsGetError = TopicsGetErrors[keyof TopicsGetErrors];
+
+export type TopicsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsGetResponse = TopicsGetResponses[keyof TopicsGetResponses];
+
+export type TopicsUpdateData = {
+  body: UpdateTopicInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}';
+};
+
+export type TopicsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsUpdateError = TopicsUpdateErrors[keyof TopicsUpdateErrors];
+
+export type TopicsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsUpdateResponse = TopicsUpdateResponses[keyof TopicsUpdateResponses];
+
+export type TopicsArchiveData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}/archive';
+};
+
+export type TopicsArchiveErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsArchiveError = TopicsArchiveErrors[keyof TopicsArchiveErrors];
+
+export type TopicsArchiveResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsArchiveResponse = TopicsArchiveResponses[keyof TopicsArchiveResponses];
+
+export type TopicsUnarchiveData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}/unarchive';
+};
+
+export type TopicsUnarchiveErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsUnarchiveError = TopicsUnarchiveErrors[keyof TopicsUnarchiveErrors];
+
+export type TopicsUnarchiveResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsUnarchiveResponse = TopicsUnarchiveResponses[keyof TopicsUnarchiveResponses];
 
 export type TrackingDomainsListData = {
   body?: never;

@@ -101,6 +101,8 @@ const (
 	EdgeSegments = "segments"
 	// EdgeSegmentAuthors holds the string denoting the segment_authors edge name in mutations.
 	EdgeSegmentAuthors = "segment_authors"
+	// EdgeTopics holds the string denoting the topics edge name in mutations.
+	EdgeTopics = "topics"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
 	EdgeEvents = "events"
 	// EdgeTrackingAttempts holds the string denoting the tracking_attempts edge name in mutations.
@@ -300,6 +302,13 @@ const (
 	SegmentAuthorsInverseTable = "segment_authors"
 	// SegmentAuthorsColumn is the table column denoting the segment_authors relation/edge.
 	SegmentAuthorsColumn = "workspace_id"
+	// TopicsTable is the table that holds the topics relation/edge.
+	TopicsTable = "topics"
+	// TopicsInverseTable is the table name for the Topic entity.
+	// It exists in this package in order to avoid circular dependency with the "topic" package.
+	TopicsInverseTable = "topics"
+	// TopicsColumn is the table column denoting the topics relation/edge.
+	TopicsColumn = "workspace_id"
 	// EventsTable is the table that holds the events relation/edge.
 	EventsTable = "events"
 	// EventsInverseTable is the table name for the Event entity.
@@ -1255,6 +1264,20 @@ func BySegmentAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
 func BySegmentAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newSegmentAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByTopicsCount orders the results by topics count.
+func ByTopicsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTopicsStep(), opts...)
+	}
+}
+
+// ByTopics orders the results by topics terms.
+func ByTopics(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTopicsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2335,6 +2358,13 @@ func newSegmentAuthorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, SegmentAuthorsTable, SegmentAuthorsColumn),
 	)
 }
+func newTopicsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TopicsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TopicsTable, TopicsColumn),
+	)
+}
 func newEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2885,6 +2915,10 @@ const (
 	ReadsOf_HasSegmentAuthorsWith                 = "SegmentAuthor"
 	ReadsOf_BySegmentAuthorsCount                 = "SegmentAuthor"
 	ReadsOf_BySegmentAuthors                      = "SegmentAuthor"
+	ReadsOf_HasTopics                             = "Topic"
+	ReadsOf_HasTopicsWith                         = "Topic"
+	ReadsOf_ByTopicsCount                         = "Topic"
+	ReadsOf_ByTopics                              = "Topic"
 	ReadsOf_HasEvents                             = "Event"
 	ReadsOf_HasEventsWith                         = "Event"
 	ReadsOf_ByEventsCount                         = "Event"

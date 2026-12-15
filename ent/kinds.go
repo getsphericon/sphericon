@@ -119,6 +119,7 @@ var Kinds = map[string]Kind{
 	"Suppression":                   {Table: "suppressions", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Tag":                           {Table: "tags", Kind: schema.Kind{WorkspaceOwned: true}},
 	"TestSendReceipt":               {Table: "test_send_receipts", Kind: schema.Kind{WorkspaceOwned: true}},
+	"Topic":                         {Table: "topics", Kind: schema.Kind{WorkspaceOwned: true, Archivable: true, Revised: true}},
 	"TrackedLink":                   {Table: "tracked_links", Kind: schema.Kind{WorkspaceOwned: true}},
 	"TrackingAttempt":               {Table: "tracking_attempts", Kind: schema.Kind{WorkspaceOwned: true}},
 	"TrackingDomain":                {Table: "tracking_domains", Kind: schema.Kind{WorkspaceOwned: true}},
