@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteAutomationsList,
+  handleSiteCustomFieldsList,
   handleSiteEventsActions,
   handleSiteEventsList,
   handleSiteRulesGet,
@@ -51,6 +52,7 @@ function serve(rule: SiteRuleResource) {
     handleSiteEventsActions({ body: eventActions(['marketing_turned_off']) }),
     handleSiteEventsList({ body: page([]) }),
     handleSiteAutomationsList({ body: page([]) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteRulesGet({ body: rule }),
   )
 }

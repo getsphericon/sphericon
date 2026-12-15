@@ -2889,9 +2889,9 @@ export default interface Resources {
         "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
         "sourceLabel": "Leaves",
         "sources": {
-          "automation": "rules.recordOptOut.sources.automation",
-          "broadcasts": "rules.recordOptOut.sources.broadcasts",
-          "everything": "rules.recordOptOut.sources.everything"
+          "automation": "One automation",
+          "broadcasts": "All broadcasts",
+          "everything": "Everything"
         }
       },
       "searchActions": "Search actions",

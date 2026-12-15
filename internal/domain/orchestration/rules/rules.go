@@ -608,8 +608,12 @@ func checkOptOut(i int, a ruleaction.OptOutMember) error {
 	if sendingsource.Required(a.SendingSource) != nil {
 		return refuseAction(i, "sendingSource", "name a Sending source: everything, broadcasts or an automation")
 	}
-	if a.Channel != channels.Email && a.SendingSource != sendingsource.Everything() {
-		return refuseAction(i, "sendingSource", fmt.Sprintf("an %s opt-out is for everything", a.Channel))
+	switch a.Channel {
+	case channels.SMS, channels.Telegram:
+		if a.SendingSource != sendingsource.Everything() {
+			return refuseAction(i, "sendingSource", fmt.Sprintf("a %s opt-out is for everything", a.Channel))
+		}
+	case channels.Email:
 	}
 	return nil
 }

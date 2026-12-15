@@ -864,12 +864,12 @@ func ruleActionsIn(c Inputs, in []externalapi.RuleActionInput) []ruleaction.Acti
 	}
 	out := make([]ruleaction.Action, len(in))
 	for i := range in {
-		out[i] = ruleActionIn(c, in[i].OneOf)
+		out[i] = ruleActionIn(c, &in[i].OneOf)
 	}
 	return out
 }
 
-func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action {
+func ruleActionIn(c Inputs, a *externalapi.RuleActionInputSum) ruleaction.Action {
 	switch a.Type {
 	case externalapi.ApplyTagActionInputRuleActionInputSum:
 		return ruleaction.Action{Type: ruleaction.ApplyTag, Tag: a.ApplyTagActionInput.Tag}
@@ -890,8 +890,11 @@ func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action 
 		o := a.RecordOptOutActionInput
 		// A kind and an Automation that do not go together name no source (the zero Source), which the
 		// rules module refuses, naming the field.
-		source, _ := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
-		return ruleaction.Action{Type: ruleaction.RecordOptOut, OptOutMember: ruleaction.OptOutMember{Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}}
+		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+		if err != nil {
+			source = sendingsource.Source{}
+		}
+		return ruleaction.Action{Type: ruleaction.RecordOptOut, Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}
 	}
 	panic(fmt.Sprintf("unexpected rule action type: %v", a.Type))
 }

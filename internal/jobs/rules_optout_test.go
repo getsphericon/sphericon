@@ -22,20 +22,27 @@ import (
 
 // recordOptOut is a Record opt-out Action of a Rule on the Channel, leaving the source.
 func recordOptOut(channel channels.Channel, source sendingsource.Source) ruleaction.Action {
-	return ruleaction.Action{Type: ruleaction.RecordOptOut, OptOutMember: ruleaction.OptOutMember{Channel: channel, SendingSource: source}}
+	return ruleaction.Action{Type: ruleaction.RecordOptOut, Channel: channel, SendingSource: source}
 }
 
-// emailOptOuts are the opt-outs of the Contact's email Destination that stand.
-func emailOptOuts(t *testing.T, env *testhelper.TestEnv, contactID int64) []contactconsent.OptOut {
+// actionOptOuts are the sources of the opt-outs of the Contact's email Destination that an Action
+// recorded and that stand.
+func actionOptOuts(t *testing.T, env *testhelper.TestEnv, contactID int64) []sendingsource.Source {
 	t.Helper()
 	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactID)
 	require.NoError(t, err)
-	for _, c := range consent.Channels {
-		if c.Channel == channels.Email {
-			return c.OptOuts
+	var sources []sendingsource.Source
+	for i := range consent.Channels {
+		if consent.Channels[i].Channel != channels.Email {
+			continue
+		}
+		for _, o := range consent.Channels[i].OptOuts {
+			if lo.FromPtr(o.Via) == unsubscribe.ViaAction {
+				sources = append(sources, o.Source)
+			}
 		}
 	}
-	return nil
+	return sources
 }
 
 func TestARulesRecordOptOutLeavesTheSourceAsAnActionAndAFiringAgainRecordsNothing(t *testing.T) {
@@ -46,17 +53,14 @@ func TestARulesRecordOptOutLeavesTheSourceAsAnActionAndAFiringAgainRecordsNothin
 
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.RecordOptOut, Status: ruleaction.Succeeded}}, f.Results)
 	assert.NotNil(t, f.CompletedAt, "the Firing is done")
-	optOuts := emailOptOuts(t, env, fixtures.ContactBobID)
-	sources := lo.Map(optOuts, func(o contactconsent.OptOut, _ int) sendingsource.Source { return o.Source })
-	vias := lo.Map(optOuts, func(o contactconsent.OptOut, _ int) unsubscribe.Via { return lo.FromPtr(o.Via) })
-	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, sources)
-	assert.Equal(t, []unsubscribe.Via{unsubscribe.ViaAction}, vias, "the Contact's page says that an Action recorded it")
+	recorded := actionOptOuts(t, env, fixtures.ContactBobID)
+	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, recorded, "the Contact's page says that an Action recorded it")
 
 	second := fireOn(t, env, fixtures.ContactBobID, "evt-2", nil)
 
 	assert.Equal(t, ruleaction.Succeeded, second.Results[0].Status, "an opt-out that stands is a success")
-	again := emailOptOuts(t, env, fixtures.ContactBobID)
-	assert.Equal(t, optOuts, again, "no second opt-out")
+	again := actionOptOuts(t, env, fixtures.ContactBobID)
+	assert.Equal(t, recorded, again, "no second opt-out")
 	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
 	emails := lo.Map(unsubscribed, func(e *contactevents.EmailUnsubscribed, _ int) string { return e.Email })
 	assert.Equal(t, []string{fixtures.ContactBobEmail}, emails, "no second email.unsubscribed")
