@@ -227,6 +227,10 @@ page writes nothing for it.
   (Mantine `description`); the error says which requirement failed. The description sits under the
   input, above the error (the theme's `inputWrapperOrder`), so fields side by side keep their inputs
   on one line whether they have a description or not.
+- A label, description or error over a control that is not a Mantine input (a Condition builder, a
+  list of rows, a `SegmentedControl`, a `Chip.Group`, an editor) is an `Input.Wrapper` with
+  `withBlockChildren`: Mantine then spaces the control from its description and error as it spaces an
+  input, and no margin is added by hand.
 - Messages: "Name is required." / "Enter a valid email address." / "Name is too long."
 
 How it is written (the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):

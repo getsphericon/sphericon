@@ -405,6 +405,7 @@ export function SegmentedControlField({
   }
   return (
     <Input.Wrapper
+      withBlockChildren
       label={label}
       description={description}
       withAsterisk={withAsterisk ?? false}

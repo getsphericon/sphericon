@@ -24,9 +24,6 @@ import { ruleActionKinds, takesAutomation, takesCall, takesTag } from './actions
 import { HttpActionFields } from './HttpActionFields.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
 
-// Mantine's Input adds half of xs below a description. These two groups render custom controls.
-const groupDescriptionProps = { mb: 'calc(var(--mantine-spacing-xs) / 2)' }
-
 // The fields of a Rule, which its create page and its edit page both render in a form of their
 // own: its name, its Trigger events, its Condition and its Actions. Each Action holds the fields of
 // every kind and shows those of its own; Save sends them all, and the server reads its kind's
@@ -74,9 +71,9 @@ export const RuleFields = withForm({
           )}
         </form.AppField>
         <Input.Wrapper
+          withBlockChildren
           label={t(($) => $.rules.conditionLabel)}
           description={t(($) => $.rules.conditionHint)}
-          descriptionProps={groupDescriptionProps}
         >
           <form.AppField name="condition">
             {() => (
@@ -89,9 +86,9 @@ export const RuleFields = withForm({
           </form.AppField>
         </Input.Wrapper>
         <Input.Wrapper
+          withBlockChildren
           label={t(($) => $.rules.actionsLabel)}
           description={t(($) => $.rules.actionsHint)}
-          descriptionProps={groupDescriptionProps}
         >
           <form.AppField name="actions" mode="array">
             {(actions) => (
