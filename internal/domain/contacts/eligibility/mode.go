@@ -2,6 +2,7 @@ package eligibility
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -30,10 +31,16 @@ const (
 type Mode struct {
 	kind   ModeKind
 	source sendingsource.Source
+	// alsoCovering are the other sources that cover the message beside source (a Topic, ADR 0276).
+	alsoCovering []sendingsource.Source
 }
 
-// Marketing is the mode of a marketing message sent under the Sending source source.
-func Marketing(source sendingsource.Source) Mode { return Mode{kind: ModeMarketing, source: source} }
+// Marketing is the mode of a marketing message sent under the Sending source source. An opt-out
+// of source blocks it, and of each source in alsoCovering, the other sources that cover the same
+// message (ADR 0276); the message's link carries source alone.
+func Marketing(source sendingsource.Source, alsoCovering ...sendingsource.Source) Mode {
+	return Mode{kind: ModeMarketing, source: source, alsoCovering: alsoCovering}
+}
 
 // Transactional is the mode of a Transactional send.
 func Transactional() Mode { return Mode{kind: ModeTransactional} }
@@ -56,6 +63,15 @@ func (m Mode) Source() sendingsource.Source {
 	return m.source
 }
 
+// Covering is every Sending source that covers a marketing message, the one it is sent under first:
+// an opt-out of any of them blocks it. Nil for every other mode.
+func (m Mode) Covering() []sendingsource.Source {
+	if m.kind != ModeMarketing {
+		return nil
+	}
+	return append([]sendingsource.Source{m.source}, m.alsoCovering...)
+}
+
 // errNoMode is a check of a Mode no constructor made, or of a marketing one with no Sending source.
 var errNoMode = errors.New("eligibility: no mode of send-eligibility given")
 
@@ -63,7 +79,7 @@ var errNoMode = errors.New("eligibility: no mode of send-eligibility given")
 func (m Mode) valid() bool {
 	switch m.kind {
 	case ModeMarketing:
-		return !m.source.IsZero()
+		return !slices.ContainsFunc(m.Covering(), sendingsource.Source.IsZero)
 	case ModeTransactional, ModeConfirmationByWorkspace, ModeConfirmationByPerson:
 		return true
 	}
