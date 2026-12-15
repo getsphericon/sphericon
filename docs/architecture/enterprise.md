@@ -47,7 +47,9 @@ collide with `ee/LICENSE`.
 `ee/usecase/<name>`, its surfaces in `ee/api`, its job runner in `ee/jobs` (the workers, the
 periodic schedules and the consumers of the domain events, ADR 0111), the Edition `ee/ee.go`,
 which builds the modules and surfaces and schedules nothing, and beside them the
-License key's gate `ee/licensekey` (component `ee-licensekey`), which imports nothing of ours.
+License key's gate `ee/licensekey` (component `ee-licensekey`), which imports nothing of ours,
+and its domain event types `ee/insightevents` (component `ee-events`, ADR 0263: the Abuse warning,
+registered by the wiring and read by the core's Notices through an interface of their own).
 The same rule places a package: one that owns a table is a domain module in the context of what
 it targets, an operation belongs to the module that owns its subject and is a use case only by
 the test of ADR 0112, and a package that is both is split.

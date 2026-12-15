@@ -7,28 +7,9 @@ import "time"
 // webhook. Each is published in the transaction of the change it reports, so it exists iff the
 // change commits.
 const (
-	// NameWorkspaceAbuseWarned: the abuse detector warned the Workspace of a breach (ADR 0026).
-	NameWorkspaceAbuseWarned = "workspace.abuse_warned"
 	// NameWebhookEndpointDisabled: the delivery turned a Webhook endpoint off (ADR 0039).
 	NameWebhookEndpointDisabled = "webhook_endpoint.disabled"
 )
-
-// AbuseWarned is the abuse detector's warning of a breach on the Workspace's sending domain
-// Domain, worded by the detector as it found it: the breached rate's name (Metric), its value and
-// its limit as percentages, and the counts behind the rate.
-type AbuseWarned struct {
-	WorkspaceID int64  `json:"workspaceId"`
-	Domain      string `json:"domain"`
-	Metric      string `json:"metric"`
-	Rate        string `json:"rate"`
-	Limit       string `json:"limit"`
-	Count       int64  `json:"count"`
-	Total       int64  `json:"total"`
-}
-
-func (*AbuseWarned) EventName() string  { return NameWorkspaceAbuseWarned }
-func (*AbuseWarned) EventVersion() int  { return 1 }
-func (e *AbuseWarned) Workspace() int64 { return e.WorkspaceID }
 
 // WebhookDisabledReason is why the delivery turned a Webhook endpoint off (ADR 0039). An Owner
 // turning one off publishes nothing.

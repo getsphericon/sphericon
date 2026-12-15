@@ -38,7 +38,6 @@ func Register(r *Registry) {
 	r.Register(NameAttentionResolved, func() DomainEvent { return &AttentionChange{} })
 	r.Register(NameAuditEntry, func() DomainEvent { return &AuditEntry{} })
 
-	r.Register(NameWorkspaceAbuseWarned, func() DomainEvent { return &AbuseWarned{} })
 	r.Register(NameWebhookEndpointDisabled, func() DomainEvent { return &WebhookEndpointDisabled{} })
 	r.Register(NameNotifyQueued, func() DomainEvent { return &NotifyQueued{} })
 }
