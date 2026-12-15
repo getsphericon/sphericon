@@ -1,7 +1,7 @@
 package contacts
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -23,10 +23,10 @@ func checked(email, city, country, locale, avatar *string) (*string, error) {
 		value          *string
 		max            int
 	}{
-		{"city", "", city, bounds.ContactCityMaxLength},
-		{"country", bounds.CountryCodePattern, country, len("US")},
-		{"locale", bounds.LocaleTagPattern, locale, bounds.ContactLocaleMaxLength},
-		{"avatar", bounds.ImageURLPattern, avatar, bounds.ContactAvatarMaxLength},
+		{"city", "", city, contactbounds.CityMaxLength},
+		{"country", contactbounds.CountryCodePattern, country, len("US")},
+		{"locale", contactbounds.LocaleTagPattern, locale, contactbounds.LocaleMaxLength},
+		{"avatar", contactbounds.ImageURLPattern, avatar, contactbounds.AvatarMaxLength},
 	} {
 		if f.value == nil {
 			continue

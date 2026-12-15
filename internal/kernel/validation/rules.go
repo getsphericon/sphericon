@@ -5,7 +5,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/validationbounds"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -29,7 +29,7 @@ func PasswordNotBlank(s string) bool {
 }
 
 // IsDisplayName reports whether s is a name a User may have: valid UTF-8 of at most
-// bounds.UserNameMaxLength characters (a name is shown in the app, in the mail sent to and about
+// validationbounds.UserNameMaxLength characters (a name is shown in the app, in the mail sent to and about
 // the User and in the Audit log, so it is a line of text, not a document), at least one of them visible, and none that breaks a line or hides. Control
 // characters and line or paragraph separators split a mail header or a log line; a bidirectional
 // override reorders the text around it, so a name could read as something else in a notice; a
@@ -39,7 +39,7 @@ func PasswordNotBlank(s string) bool {
 // characters. The tag characters of the subdivision flags are format characters, so those flags
 // are refused.
 func IsDisplayName(s string) bool {
-	return utf8.ValidString(s) && utf8.RuneCountInString(s) <= bounds.UserNameMaxLength &&
+	return utf8.ValidString(s) && utf8.RuneCountInString(s) <= validationbounds.UserNameMaxLength &&
 		!strings.ContainsFunc(s, hidden) &&
 		strings.ContainsFunc(s, func(r rune) bool { return !unicode.IsSpace(r) && !joiner(r) })
 }

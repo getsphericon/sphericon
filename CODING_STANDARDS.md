@@ -179,7 +179,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   verdict or a plain signal error the flow words itself (`login.Verdict`, `login.ErrNoChallenge`).
 - **Rule 5, the contract's bounds in Go (`tools/boundgen`, ADR 0107).** A bound the contract declares on the
   input of a domain write (a length, a range, an item count, a pattern, a default) is checked by its owner
-  against a constant generated into `internal/kernel/bounds`: a line of `boundgen.Bounds` names the bound,
+  against a constant generated into a package of its owner under `internal/kernel/bounds` (`contactbounds`, ADR 0264): a line of `boundgen.Bounds` names the bound,
   where the contract declares it and its owner, the ent entity whose table holds the field or the package
   that owns it when no column does. The owner checks every write through the kernel's
   `validation.Length`, `Range`, `Min`, `Items`, `MinItems` and `Pattern`; there is no Go copy of a bound, so

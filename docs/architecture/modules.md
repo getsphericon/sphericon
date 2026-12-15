@@ -44,8 +44,8 @@ tier: the types a table stores and the packages they are built from, such as `ch
 `providers`, `mailboxprovider`, `holdreason`, `skipreason`, `deferralcause`, `systemevent`,
 `emailaddress`, `apiversion`, `timezone`, `closedset`, and the stored definition documents the ent
 schema types its `jsonb` columns with (ADR 0169: `conditiontree`, `automationstep`, `ruleaction`,
-`httpspec`). It imports nothing of ours but itself and the bounds (`internal/kernel/bounds`, component
-`kernel-bounds`), and the generated `ent` imports no other kernel package, so a new message, field
+`httpspec`). It imports nothing of ours but itself and the bounds (the packages of `internal/kernel/bounds`, one per owner, component
+`kernel-bounds`: `emailaddress` and `localcalendar` import their own and `ent` those of the columns it sizes), and the generated `ent` imports no other kernel package, so a new message, field
 name or error code does not rebuild it. A vocabulary type refuses with its own error; the wrapper in
 `validation` that reads it from input gives the refusal its code and message. Until their tickets
 split them, `emailblocks`, `telegramrender`, `localcalendar`, `automationstep`, `sendingsource` and

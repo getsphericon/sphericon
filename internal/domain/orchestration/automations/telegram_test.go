@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/telegramrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -168,13 +168,13 @@ func TestATelegramStepRefusesItsBoundsAtTheirFields(t *testing.T) {
 	}{
 		"nine buttons": {
 			func(st *automationstep.Telegram) {
-				st.Buttons = make([]telegram.Button, bounds.TelegramButtonsMaxItems+1)
+				st.Buttons = make([]telegram.Button, telegramrenderbounds.TelegramButtonsMaxItems+1)
 			},
 			validation.ErrTooMany, "steps.steps[0].buttons",
 		},
 		"a long unsubscribe label": {
 			func(st *automationstep.Telegram) {
-				st.UnsubscribeButton = strings.Repeat("x", bounds.TelegramUnsubscribeButtonMaxLength+1)
+				st.UnsubscribeButton = strings.Repeat("x", telegramrenderbounds.TelegramUnsubscribeButtonMaxLength+1)
 			},
 			validation.ErrTooLong, "steps.steps[0].unsubscribeButton",
 		},

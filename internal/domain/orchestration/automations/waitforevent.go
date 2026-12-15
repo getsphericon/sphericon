@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -31,7 +31,7 @@ import (
 // the other changes nothing.
 
 // validateWaitForEvent checks a Wait for event on its own (ADR 0124, ADR 0136): its timeout and its
-// name are within the contract's bounds (bounds.WaitForEventTimeout, and the name's form in the
+// name are within the contract's bounds (automationversionbounds.WaitForEventTimeout, and the name's form in the
 // kernel's form); and it awaits at least one Event matcher, each one a matcher an
 // Automation may start or end on (matcherProblem), and none twice. What the matchers' filters and
 // its Condition name in the Workspace is checkWaits'. Whether its name is its own across the
@@ -40,8 +40,8 @@ import (
 // it could never take; whether the message one on an open or a click names can come before it is
 // checkStepMessages', and its unknown path is Publish's (checkUnknownPaths).
 func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent) error {
-	if w.TimeoutSeconds < bounds.WaitForEventTimeoutMin {
-		return refuse(st, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, bounds.WaitForEventTimeoutMin))
+	if w.TimeoutSeconds < automationversionbounds.WaitForEventTimeoutMin {
+		return refuse(st, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
 	}
 	if err := validateStepName(st, w.Name); err != nil {
 		return err
@@ -51,7 +51,7 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		if w.Unknown != nil {
 			return refuse(st, "a wait for an event is never unknown, so it takes no unknown path")
 		}
-		err := validation.MinItems(fieldname.Matchers, len(a.Matchers), bounds.AwaitedMatchersMinItems)
+		err := validation.MinItems(fieldname.Matchers, len(a.Matchers), automationversionbounds.AwaitedMatchersMinItems)
 		if bound, ok := boundRefusal(err); ok {
 			return &stepRefusalError{step: st.ID, bound: bound, boundAt: fieldname.Awaits + "." + bound.Field()}
 		}
@@ -100,11 +100,11 @@ func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automation
 }
 
 // validateStepName checks the name of a Wait for event or an HTTP step on its own: within the
-// contract's bounds (bounds.StepName), the form later Steps read it by (ADR 0136, ADR 0161).
+// contract's bounds (automationversionbounds.StepName), the form later Steps read it by (ADR 0136, ADR 0161).
 func validateStepName(st *automationstep.Step, name string) error {
 	for _, err := range []error{
-		validation.MaxLength(fieldname.Name, name, bounds.StepNameMaxLength),
-		validation.Pattern(fieldname.Name, name, bounds.StepNamePattern),
+		validation.MaxLength(fieldname.Name, name, automationversionbounds.StepNameMaxLength),
+		validation.Pattern(fieldname.Name, name, automationversionbounds.StepNamePattern),
 	} {
 		if bound, ok := boundRefusal(err); ok {
 			return &stepRefusalError{step: st.ID, bound: bound, boundAt: bound.Field()}

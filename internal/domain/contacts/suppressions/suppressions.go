@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -120,7 +120,7 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, e Entry) error {
 }
 
 func add(ctx context.Context, s *ent.Scoped, e Entry) (bool, error) {
-	if err := validation.MaxLength(fieldname.Destination, e.Destination, bounds.ConsentDestinationMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.Destination, e.Destination, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return false, err
 	}
 	channel := e.Channel

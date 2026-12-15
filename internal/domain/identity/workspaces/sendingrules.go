@@ -15,7 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/frequencycapbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/localcalendarbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/sendingwindowbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
@@ -100,12 +103,12 @@ type WindowDay struct {
 }
 
 // newWindowOpens and newWindowCloses are the minutes of the day a new Sending window opens and
-// closes at, the contract's defaults of a day (bounds.SendingWindowOpensDefault and
-// bounds.SendingWindowClosesDefault): a new Workspace's window keeps them on every day
+// closes at, the contract's defaults of a day (sendingwindowbounds.OpensDefault and
+// sendingwindowbounds.ClosesDefault): a new Workspace's window keeps them on every day
 // (startingWindow), and a closed day of a WindowWeek reads with them.
 var (
-	newWindowOpens  = lo.Must(minuteOf(fieldname.Opens, bounds.SendingWindowOpensDefault))
-	newWindowCloses = lo.Must(minuteOf(fieldname.Closes, bounds.SendingWindowClosesDefault))
+	newWindowOpens  = lo.Must(minuteOf(fieldname.Opens, sendingwindowbounds.OpensDefault))
+	newWindowCloses = lo.Must(minuteOf(fieldname.Closes, sendingwindowbounds.ClosesDefault))
 )
 
 // minutesPerDay is the minute a window closes at to stay open to the day's end.
@@ -294,11 +297,11 @@ func (m *Module) SendingRulesWith(ctx context.Context, s *ent.Scoped, ws *ent.Wo
 // 0137): a cap or a window in.FrequencyCaps or in.SendingWindows leaves out is removed. Each is
 // checked first, and the first refusal is returned with nothing written: a Channel that is none
 // (ErrSendingRuleChannel), a country on a Channel other than a phone's (ErrSendingRuleCountry) or
-// outside the contract's form (bounds.CountryCode), two caps or two windows for one Channel and
+// outside the contract's form (contactbounds.CountryCode), two caps or two windows for one Channel and
 // country (ErrSendingRuleRepeated), a cap with a maximum and no period or the reverse
 // (ErrFrequencyCapPeriod) or either outside its bounds, a window on a Channel that has none
 // (ErrSendingWindowChannel), one that opens on no day (ErrSendingWindowNeverOpens), and an open
-// day whose local times are not HH:MM (bounds.LocalTime) or that does not close after it opens
+// day whose local times are not HH:MM (localcalendarbounds.LocalTime) or that does not close after it opens
 // (ErrSendingWindowHours). It is an edit made on in.Revision, as every edit of the Workspace's
 // settings is (ADR 0119): a change moves the Workspace's revision and is recorded as one
 // `workspace.sending_rules_change` Audit entry of the scope's actor naming each list that changed;
@@ -396,7 +399,7 @@ func sendingRulesOf(ctx context.Context, s *ent.Scoped) (SendingRules, error) {
 
 // checkFrequencyCaps checks every cap and answers them in the order the rows are read in.
 func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
-	if err := validation.Items(fieldname.FrequencyCaps, len(caps), 0, bounds.FrequencyCapsMaxItems); err != nil {
+	if err := validation.Items(fieldname.FrequencyCaps, len(caps), 0, frequencycapbounds.FrequencyCapsMaxItems); err != nil {
 		return nil, err
 	}
 	out := make([]FrequencyCap, 0, len(caps))
@@ -420,11 +423,11 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 		}
 		if c.MaxMessages != nil {
 			if err := validation.Range(validation.Nested(at, fieldname.MaxMessages), *c.MaxMessages,
-				bounds.FrequencyCapMaxMessagesMin, bounds.FrequencyCapMaxMessagesMax); err != nil {
+				frequencycapbounds.MaxMessagesMin, frequencycapbounds.MaxMessagesMax); err != nil {
 				return nil, err
 			}
 			if err := validation.Range(validation.Nested(at, fieldname.PeriodMinutes), *c.PeriodMinutes,
-				bounds.FrequencyCapPeriodMinutesMin, bounds.FrequencyCapPeriodMinutesMax); err != nil {
+				frequencycapbounds.PeriodMinutesMin, frequencycapbounds.PeriodMinutesMax); err != nil {
 				return nil, err
 			}
 		}
@@ -437,7 +440,7 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 // checkSendingWindows checks every window and answers them in the order the rows are read in,
 // each one's hours Monday first.
 func checkSendingWindows(windows []SendingWindowInput) ([]SendingWindow, error) {
-	if err := validation.Items(fieldname.SendingWindows, len(windows), 0, bounds.SendingWindowsMaxItems); err != nil {
+	if err := validation.Items(fieldname.SendingWindows, len(windows), 0, sendingwindowbounds.SendingWindowsMaxItems); err != nil {
 		return nil, err
 	}
 	out := make([]SendingWindow, 0, len(windows))
@@ -501,7 +504,7 @@ func checkWeek(at string, week WindowWeek) ([]OpenHours, error) {
 // minuteOf is the minute of the day of the local time s (HH:MM), refused on field when it is not
 // one.
 func minuteOf(field, s string) (int, error) {
-	if err := validation.Pattern(field, s, bounds.LocalTimePattern); err != nil {
+	if err := validation.Pattern(field, s, localcalendarbounds.LocalTimePattern); err != nil {
 		return 0, err
 	}
 	t, err := time.Parse("15:04", s)
@@ -535,7 +538,7 @@ func checkRuleKey(at string, ch channels.Channel, country *string) (ruleKey, err
 	if country == nil {
 		return ruleKey{channel: ch}, nil
 	}
-	if err := validation.Pattern(validation.Nested(at, fieldname.Country), *country, bounds.CountryCodePattern); err != nil {
+	if err := validation.Pattern(validation.Nested(at, fieldname.Country), *country, contactbounds.CountryCodePattern); err != nil {
 		return ruleKey{}, err
 	}
 	if !TakesCountry(ch) {
