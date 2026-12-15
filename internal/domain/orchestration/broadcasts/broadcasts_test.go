@@ -105,7 +105,7 @@ func TestScheduleSetsTimeAndQueuesTheJobForThen(t *testing.T) {
 	m := testhelper.Module[*broadcasts.Module](env)
 	when := time.Now().Add(24 * time.Hour).Truncate(time.Second)
 
-	scheduled, err := m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), ScheduledAt: when})
+	scheduled, err := m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), Schedule: broadcasts.Moment{At: when}})
 	require.NoError(t, err)
 	b := scheduled.Broadcast
 
@@ -125,7 +125,7 @@ func TestScheduleLeavesTheBroadcastADraftWithNoTimeWhenTheJobCannotBeQueued(t *t
 	boom := errors.New("queue down")
 	env.Bus.UseJobs(failingQueue{err: boom})
 
-	_, err := testhelper.Module[*broadcasts.Module](env).Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
+	_, err := testhelper.Module[*broadcasts.Module](env).Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 
 	require.ErrorIs(t, err, boom)
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
@@ -139,7 +139,7 @@ func TestTransitionsOutOfSendingAreRefused(t *testing.T) {
 
 	_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID, testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID))
 	require.ErrorIs(t, err, broadcasts.ErrNotSendable)
-	_, err = m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID), ScheduledAt: time.Now().Add(time.Hour)})
+	_, err = m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 	require.ErrorIs(t, err, broadcasts.ErrNotSendable)
 	queued := env.JobsOf(t, sendKind)
 	assert.Empty(t, queued, "a refused claim queues nothing")
@@ -159,7 +159,7 @@ func TestTheTableNamesWhyAStatusRefusesAMove(t *testing.T) {
 		return err
 	}
 	schedule := func(id, revision int64) error {
-		_, err := m.Schedule(t.Context(), acme, id, broadcasts.ScheduleInput{Revision: revision, ScheduledAt: time.Now().Add(time.Hour)})
+		_, err := m.Schedule(t.Context(), acme, id, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 		return err
 	}
 	unschedule := func(id int64) error {
@@ -215,6 +215,6 @@ func TestUnknownOrForeignBroadcastIsNotFound(t *testing.T) {
 
 	_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID+1000), fixtures.BroadcastDraftID, testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID+1000), fixtures.BroadcastDraftID))
 	require.ErrorIs(t, err, broadcasts.ErrNotFound)
-	_, err = m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), 999999), ScheduledAt: time.Now().Add(time.Hour)})
+	_, err = m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), 999999), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 	assert.ErrorIs(t, err, broadcasts.ErrNotFound)
 }

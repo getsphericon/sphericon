@@ -8440,6 +8440,92 @@ func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
+// A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each
+// Recipient's time zone (ADR 0157).
+// Ref: #/components/schemas/BroadcastSchedule
+type BroadcastSchedule struct {
+	OneOf BroadcastScheduleSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *BroadcastSchedule) GetOneOf() BroadcastScheduleSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *BroadcastSchedule) SetOneOf(val BroadcastScheduleSum) {
+	s.OneOf = val
+}
+
+// BroadcastScheduleSum represents sum type.
+type BroadcastScheduleSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type              BroadcastScheduleSumType
+	MomentSchedule    MomentSchedule
+	LocalTimeSchedule LocalTimeSchedule
+}
+
+// BroadcastScheduleSumType is oneOf type of BroadcastScheduleSum.
+type BroadcastScheduleSumType string
+
+// Possible values for BroadcastScheduleSumType.
+const (
+	MomentScheduleBroadcastScheduleSum    BroadcastScheduleSumType = "moment"
+	LocalTimeScheduleBroadcastScheduleSum BroadcastScheduleSumType = "localTime"
+)
+
+// IsMomentSchedule reports whether BroadcastScheduleSum is MomentSchedule.
+func (s BroadcastScheduleSum) IsMomentSchedule() bool {
+	return s.Type == MomentScheduleBroadcastScheduleSum
+}
+
+// IsLocalTimeSchedule reports whether BroadcastScheduleSum is LocalTimeSchedule.
+func (s BroadcastScheduleSum) IsLocalTimeSchedule() bool {
+	return s.Type == LocalTimeScheduleBroadcastScheduleSum
+}
+
+// SetMomentSchedule sets BroadcastScheduleSum to MomentSchedule.
+func (s *BroadcastScheduleSum) SetMomentSchedule(v MomentSchedule) {
+	s.Type = MomentScheduleBroadcastScheduleSum
+	s.MomentSchedule = v
+}
+
+// GetMomentSchedule returns MomentSchedule and true boolean if BroadcastScheduleSum is MomentSchedule.
+func (s BroadcastScheduleSum) GetMomentSchedule() (v MomentSchedule, ok bool) {
+	if !s.IsMomentSchedule() {
+		return v, false
+	}
+	return s.MomentSchedule, true
+}
+
+// NewMomentScheduleBroadcastScheduleSum returns new BroadcastScheduleSum from MomentSchedule.
+func NewMomentScheduleBroadcastScheduleSum(v MomentSchedule) BroadcastScheduleSum {
+	var s BroadcastScheduleSum
+	s.SetMomentSchedule(v)
+	return s
+}
+
+// SetLocalTimeSchedule sets BroadcastScheduleSum to LocalTimeSchedule.
+func (s *BroadcastScheduleSum) SetLocalTimeSchedule(v LocalTimeSchedule) {
+	s.Type = LocalTimeScheduleBroadcastScheduleSum
+	s.LocalTimeSchedule = v
+}
+
+// GetLocalTimeSchedule returns LocalTimeSchedule and true boolean if BroadcastScheduleSum is LocalTimeSchedule.
+func (s BroadcastScheduleSum) GetLocalTimeSchedule() (v LocalTimeSchedule, ok bool) {
+	if !s.IsLocalTimeSchedule() {
+		return v, false
+	}
+	return s.LocalTimeSchedule, true
+}
+
+// NewLocalTimeScheduleBroadcastScheduleSum returns new BroadcastScheduleSum from LocalTimeSchedule.
+func NewLocalTimeScheduleBroadcastScheduleSum(v LocalTimeSchedule) BroadcastScheduleSum {
+	var s BroadcastScheduleSum
+	s.SetLocalTimeSchedule(v)
+	return s
+}
+
 // Where a Broadcast is in its sending.
 // Ref: #/components/schemas/BroadcastSendState
 type BroadcastSendState string
@@ -22593,6 +22679,183 @@ type LocalDateTime string
 
 type LocalTime string
 
+// A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is
+// sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC.
+// Ref: #/components/schemas/LocalTimeSchedule
+type LocalTimeSchedule struct {
+	Kind LocalTimeScheduleKind `json:"kind"`
+	// The date the local time is on.
+	Date time.Time `json:"date"`
+	// The local time of day, in whole minutes.
+	Time LocalTime `json:"time"`
+	// When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan
+	// runs then.
+	StartsAt Timestamp `json:"startsAt"`
+	// When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send
+	// held or paced later ends later.
+	EndsAt Timestamp `json:"endsAt"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LocalTimeSchedule) GetKind() LocalTimeScheduleKind {
+	return s.Kind
+}
+
+// GetDate returns the value of Date.
+func (s *LocalTimeSchedule) GetDate() time.Time {
+	return s.Date
+}
+
+// GetTime returns the value of Time.
+func (s *LocalTimeSchedule) GetTime() LocalTime {
+	return s.Time
+}
+
+// GetStartsAt returns the value of StartsAt.
+func (s *LocalTimeSchedule) GetStartsAt() Timestamp {
+	return s.StartsAt
+}
+
+// GetEndsAt returns the value of EndsAt.
+func (s *LocalTimeSchedule) GetEndsAt() Timestamp {
+	return s.EndsAt
+}
+
+// SetKind sets the value of Kind.
+func (s *LocalTimeSchedule) SetKind(val LocalTimeScheduleKind) {
+	s.Kind = val
+}
+
+// SetDate sets the value of Date.
+func (s *LocalTimeSchedule) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetTime sets the value of Time.
+func (s *LocalTimeSchedule) SetTime(val LocalTime) {
+	s.Time = val
+}
+
+// SetStartsAt sets the value of StartsAt.
+func (s *LocalTimeSchedule) SetStartsAt(val Timestamp) {
+	s.StartsAt = val
+}
+
+// SetEndsAt sets the value of EndsAt.
+func (s *LocalTimeSchedule) SetEndsAt(val Timestamp) {
+	s.EndsAt = val
+}
+
+// The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each
+// Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming
+// the earliest date the time of day can still take.
+// Ref: #/components/schemas/LocalTimeScheduleInput
+type LocalTimeScheduleInput struct {
+	Kind LocalTimeScheduleInputKind `json:"kind"`
+	// The date the local time is on.
+	Date time.Time `json:"date"`
+	// The local time of day, in whole minutes.
+	Time LocalTime `json:"time"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LocalTimeScheduleInput) GetKind() LocalTimeScheduleInputKind {
+	return s.Kind
+}
+
+// GetDate returns the value of Date.
+func (s *LocalTimeScheduleInput) GetDate() time.Time {
+	return s.Date
+}
+
+// GetTime returns the value of Time.
+func (s *LocalTimeScheduleInput) GetTime() LocalTime {
+	return s.Time
+}
+
+// SetKind sets the value of Kind.
+func (s *LocalTimeScheduleInput) SetKind(val LocalTimeScheduleInputKind) {
+	s.Kind = val
+}
+
+// SetDate sets the value of Date.
+func (s *LocalTimeScheduleInput) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetTime sets the value of Time.
+func (s *LocalTimeScheduleInput) SetTime(val LocalTime) {
+	s.Time = val
+}
+
+type LocalTimeScheduleInputKind string
+
+const (
+	LocalTimeScheduleInputKindLocalTime LocalTimeScheduleInputKind = "localTime"
+)
+
+// AllValues returns all LocalTimeScheduleInputKind values.
+func (LocalTimeScheduleInputKind) AllValues() []LocalTimeScheduleInputKind {
+	return []LocalTimeScheduleInputKind{
+		LocalTimeScheduleInputKindLocalTime,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LocalTimeScheduleInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LocalTimeScheduleInputKindLocalTime:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LocalTimeScheduleInputKind) UnmarshalText(data []byte) error {
+	switch LocalTimeScheduleInputKind(data) {
+	case LocalTimeScheduleInputKindLocalTime:
+		*s = LocalTimeScheduleInputKindLocalTime
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type LocalTimeScheduleKind string
+
+const (
+	LocalTimeScheduleKindLocalTime LocalTimeScheduleKind = "localTime"
+)
+
+// AllValues returns all LocalTimeScheduleKind values.
+func (LocalTimeScheduleKind) AllValues() []LocalTimeScheduleKind {
+	return []LocalTimeScheduleKind{
+		LocalTimeScheduleKindLocalTime,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LocalTimeScheduleKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LocalTimeScheduleKindLocalTime:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LocalTimeScheduleKind) UnmarshalText(data []byte) error {
+	switch LocalTimeScheduleKind(data) {
+	case LocalTimeScheduleKindLocalTime:
+		*s = LocalTimeScheduleKindLocalTime
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A DNS record to publish for a custom MAIL FROM, and the result of its last lookup.
 // Ref: #/components/schemas/MailFromRecord
 type MailFromRecord struct {
@@ -23311,6 +23574,68 @@ func (s *MomentOperator) UnmarshalText(data []byte) error {
 	}
 }
 
+// A Broadcast scheduled at one moment (ADR 0157).
+// Ref: #/components/schemas/MomentSchedule
+type MomentSchedule struct {
+	Kind MomentScheduleKind `json:"kind"`
+	// The instant the broadcast sends at.
+	At Timestamp `json:"at"`
+}
+
+// GetKind returns the value of Kind.
+func (s *MomentSchedule) GetKind() MomentScheduleKind {
+	return s.Kind
+}
+
+// GetAt returns the value of At.
+func (s *MomentSchedule) GetAt() Timestamp {
+	return s.At
+}
+
+// SetKind sets the value of Kind.
+func (s *MomentSchedule) SetKind(val MomentScheduleKind) {
+	s.Kind = val
+}
+
+// SetAt sets the value of At.
+func (s *MomentSchedule) SetAt(val Timestamp) {
+	s.At = val
+}
+
+type MomentScheduleKind string
+
+const (
+	MomentScheduleKindMoment MomentScheduleKind = "moment"
+)
+
+// AllValues returns all MomentScheduleKind values.
+func (MomentScheduleKind) AllValues() []MomentScheduleKind {
+	return []MomentScheduleKind{
+		MomentScheduleKindMoment,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MomentScheduleKind) MarshalText() ([]byte, error) {
+	switch s {
+	case MomentScheduleKindMoment:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MomentScheduleKind) UnmarshalText(data []byte) error {
+	switch MomentScheduleKind(data) {
+	case MomentScheduleKindMoment:
+		*s = MomentScheduleKindMoment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a missing
 // value, a date without a time, a date-time without an offset or a value that is not a date-time fails
 // it.
@@ -23767,6 +24092,72 @@ func NewNilBoolFromPtr(v *bool) NilBool {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilBool) Ptr() *bool {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilBroadcastSchedule returns new NilBroadcastSchedule with value set to v.
+func NewNilBroadcastSchedule(v BroadcastSchedule) NilBroadcastSchedule {
+	return NilBroadcastSchedule{
+		Value: v,
+	}
+}
+
+// NilBroadcastSchedule is nullable BroadcastSchedule.
+type NilBroadcastSchedule struct {
+	Value BroadcastSchedule
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBroadcastSchedule) SetTo(v BroadcastSchedule) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBroadcastSchedule) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBroadcastSchedule) SetToNull() {
+	o.Null = true
+	var v BroadcastSchedule
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBroadcastSchedule) Get() (v BroadcastSchedule, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBroadcastSchedule) Or(d BroadcastSchedule) BroadcastSchedule {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBroadcastScheduleFromPtr returns new NilBroadcastSchedule with value set to *v.
+//
+// A nil v is null.
+func NewNilBroadcastScheduleFromPtr(v *BroadcastSchedule) NilBroadcastSchedule {
+	if v == nil {
+		return NilBroadcastSchedule{
+			Null: true,
+		}
+	}
+	return NewNilBroadcastSchedule(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBroadcastSchedule) Ptr() *BroadcastSchedule {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -29581,71 +29972,6 @@ func (o OptLineFilterInput) Ptr() *LineFilterInput {
 	return &v
 }
 
-// NewOptLocalDateTime returns new OptLocalDateTime with value set to v.
-func NewOptLocalDateTime(v LocalDateTime) OptLocalDateTime {
-	return OptLocalDateTime{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptLocalDateTime is optional LocalDateTime.
-type OptLocalDateTime struct {
-	Value LocalDateTime
-	Set   bool
-}
-
-// IsSet returns true if OptLocalDateTime was set.
-func (o OptLocalDateTime) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptLocalDateTime) Reset() {
-	var v LocalDateTime
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptLocalDateTime) SetTo(v LocalDateTime) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptLocalDateTime) Get() (v LocalDateTime, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptLocalDateTime) Or(d LocalDateTime) LocalDateTime {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptLocalDateTimeFromPtr returns new OptLocalDateTime with value set to *v.
-//
-// A nil v is not set.
-func NewOptLocalDateTimeFromPtr(v *LocalDateTime) OptLocalDateTime {
-	if v == nil {
-		return OptLocalDateTime{}
-	}
-	return NewOptLocalDateTime(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptLocalDateTime) Ptr() *LocalDateTime {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptMessageStyleInput returns new OptMessageStyleInput with value set to v.
 func NewOptMessageStyleInput(v MessageStyleInput) OptMessageStyleInput {
 	return OptMessageStyleInput{
@@ -31989,6 +32315,71 @@ func NewOptSiteAutomationsSortFromPtr(v *SiteAutomationsSort) OptSiteAutomations
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteAutomationsSort) Ptr() *SiteAutomationsSort {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteBroadcastScheduleInput returns new OptSiteBroadcastScheduleInput with value set to v.
+func NewOptSiteBroadcastScheduleInput(v SiteBroadcastScheduleInput) OptSiteBroadcastScheduleInput {
+	return OptSiteBroadcastScheduleInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteBroadcastScheduleInput is optional SiteBroadcastScheduleInput.
+type OptSiteBroadcastScheduleInput struct {
+	Value SiteBroadcastScheduleInput
+	Set   bool
+}
+
+// IsSet returns true if OptSiteBroadcastScheduleInput was set.
+func (o OptSiteBroadcastScheduleInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteBroadcastScheduleInput) Reset() {
+	var v SiteBroadcastScheduleInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteBroadcastScheduleInput) SetTo(v SiteBroadcastScheduleInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteBroadcastScheduleInput) Get() (v SiteBroadcastScheduleInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteBroadcastScheduleInput) Or(d SiteBroadcastScheduleInput) SiteBroadcastScheduleInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteBroadcastScheduleInputFromPtr returns new OptSiteBroadcastScheduleInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteBroadcastScheduleInputFromPtr(v *SiteBroadcastScheduleInput) OptSiteBroadcastScheduleInput {
+	if v == nil {
+		return OptSiteBroadcastScheduleInput{}
+	}
+	return NewOptSiteBroadcastScheduleInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteBroadcastScheduleInput) Ptr() *SiteBroadcastScheduleInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -36708,6 +37099,7 @@ const (
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -36750,6 +37142,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
+		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -36826,6 +37219,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
+		return []byte(s), nil
+	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
@@ -36942,6 +37337,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+		return nil
+	case ProblemCodeLocalTimePassed:
+		*s = ProblemCodeLocalTimePassed
 		return nil
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom
@@ -46579,6 +46977,7 @@ type SiteBroadcastLimit string
 const (
 	SiteBroadcastLimitSendCap       SiteBroadcastLimit = "sendCap"
 	SiteBroadcastLimitProviderLimit SiteBroadcastLimit = "providerLimit"
+	SiteBroadcastLimitLocalTime     SiteBroadcastLimit = "localTime"
 )
 
 // AllValues returns all SiteBroadcastLimit values.
@@ -46586,6 +46985,7 @@ func (SiteBroadcastLimit) AllValues() []SiteBroadcastLimit {
 	return []SiteBroadcastLimit{
 		SiteBroadcastLimitSendCap,
 		SiteBroadcastLimitProviderLimit,
+		SiteBroadcastLimitLocalTime,
 	}
 }
 
@@ -46595,6 +46995,8 @@ func (s SiteBroadcastLimit) MarshalText() ([]byte, error) {
 	case SiteBroadcastLimitSendCap:
 		return []byte(s), nil
 	case SiteBroadcastLimitProviderLimit:
+		return []byte(s), nil
+	case SiteBroadcastLimitLocalTime:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -46609,6 +47011,9 @@ func (s *SiteBroadcastLimit) UnmarshalText(data []byte) error {
 		return nil
 	case SiteBroadcastLimitProviderLimit:
 		*s = SiteBroadcastLimitProviderLimit
+		return nil
+	case SiteBroadcastLimitLocalTime:
+		*s = SiteBroadcastLimitLocalTime
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -46642,9 +47047,10 @@ type SiteBroadcastOutsideWindowInput struct {
 	Channel BroadcastChannel `json:"channel"`
 	// The Integration the broadcast routes through; null or absent is the Channel's default.
 	IntegrationId OptNilEntityId `json:"integrationId"`
-	// The local date and time the broadcast would be scheduled at, read in the Workspace time zone as
-	// Schedule reads it; absent is now.
-	ScheduledAt OptLocalDateTime `json:"scheduledAt"`
+	// What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on
+	// the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own
+	// due moment. Absent is now.
+	Schedule OptSiteBroadcastScheduleInput `json:"schedule"`
 }
 
 // GetCondition returns the value of Condition.
@@ -46662,9 +47068,9 @@ func (s *SiteBroadcastOutsideWindowInput) GetIntegrationId() OptNilEntityId {
 	return s.IntegrationId
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteBroadcastOutsideWindowInput) GetScheduledAt() OptLocalDateTime {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteBroadcastOutsideWindowInput) GetSchedule() OptSiteBroadcastScheduleInput {
+	return s.Schedule
 }
 
 // SetCondition sets the value of Condition.
@@ -46682,12 +47088,13 @@ func (s *SiteBroadcastOutsideWindowInput) SetIntegrationId(val OptNilEntityId) {
 	s.IntegrationId = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteBroadcastOutsideWindowInput) SetScheduledAt(val OptLocalDateTime) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteBroadcastOutsideWindowInput) SetSchedule(val OptSiteBroadcastScheduleInput) {
+	s.Schedule = val
 }
 
-// How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134).
+// How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the
+// schedule that moment is.
 // Ref: #/components/schemas/SiteBroadcastOutsideWindowResult
 type SiteBroadcastOutsideWindowResult struct {
 	// How many of the recipients the broadcast would take would wait for their Sending window to open. A
@@ -46696,6 +47103,9 @@ type SiteBroadcastOutsideWindowResult struct {
 	Held int32 `json:"held"`
 	// When the last of them is reached: the latest moment their windows open. Absent when none is held.
 	ReachedAt OptTimestamp `json:"reachedAt"`
+	// The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a
+	// local time, when the send starts and ends, read on any Channel and whoever is held; null for now.
+	Schedule NilBroadcastSchedule `json:"schedule"`
 }
 
 // GetHeld returns the value of Held.
@@ -46708,6 +47118,11 @@ func (s *SiteBroadcastOutsideWindowResult) GetReachedAt() OptTimestamp {
 	return s.ReachedAt
 }
 
+// GetSchedule returns the value of Schedule.
+func (s *SiteBroadcastOutsideWindowResult) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
+}
+
 // SetHeld sets the value of Held.
 func (s *SiteBroadcastOutsideWindowResult) SetHeld(val int32) {
 	s.Held = val
@@ -46716,6 +47131,11 @@ func (s *SiteBroadcastOutsideWindowResult) SetHeld(val int32) {
 // SetReachedAt sets the value of ReachedAt.
 func (s *SiteBroadcastOutsideWindowResult) SetReachedAt(val OptTimestamp) {
 	s.ReachedAt = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteBroadcastOutsideWindowResult) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
 }
 
 // How far a sending broadcast has got. A broadcast limited by its Integration's Provider limit is
@@ -46775,6 +47195,91 @@ func (s *SiteBroadcastProgress) SetLimitedBy(val NilSiteBroadcastLimit) {
 	s.LimitedBy = val
 }
 
+// What the console schedules a Broadcast by, by `kind` (ADR 0157).
+// Ref: #/components/schemas/SiteBroadcastScheduleInput
+type SiteBroadcastScheduleInput struct {
+	OneOf SiteBroadcastScheduleInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteBroadcastScheduleInput) GetOneOf() SiteBroadcastScheduleInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteBroadcastScheduleInput) SetOneOf(val SiteBroadcastScheduleInputSum) {
+	s.OneOf = val
+}
+
+// SiteBroadcastScheduleInputSum represents sum type.
+type SiteBroadcastScheduleInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                    SiteBroadcastScheduleInputSumType
+	SiteMomentScheduleInput SiteMomentScheduleInput
+	LocalTimeScheduleInput  LocalTimeScheduleInput
+}
+
+// SiteBroadcastScheduleInputSumType is oneOf type of SiteBroadcastScheduleInputSum.
+type SiteBroadcastScheduleInputSumType string
+
+// Possible values for SiteBroadcastScheduleInputSumType.
+const (
+	SiteMomentScheduleInputSiteBroadcastScheduleInputSum SiteBroadcastScheduleInputSumType = "moment"
+	LocalTimeScheduleInputSiteBroadcastScheduleInputSum  SiteBroadcastScheduleInputSumType = "localTime"
+)
+
+// IsSiteMomentScheduleInput reports whether SiteBroadcastScheduleInputSum is SiteMomentScheduleInput.
+func (s SiteBroadcastScheduleInputSum) IsSiteMomentScheduleInput() bool {
+	return s.Type == SiteMomentScheduleInputSiteBroadcastScheduleInputSum
+}
+
+// IsLocalTimeScheduleInput reports whether SiteBroadcastScheduleInputSum is LocalTimeScheduleInput.
+func (s SiteBroadcastScheduleInputSum) IsLocalTimeScheduleInput() bool {
+	return s.Type == LocalTimeScheduleInputSiteBroadcastScheduleInputSum
+}
+
+// SetSiteMomentScheduleInput sets SiteBroadcastScheduleInputSum to SiteMomentScheduleInput.
+func (s *SiteBroadcastScheduleInputSum) SetSiteMomentScheduleInput(v SiteMomentScheduleInput) {
+	s.Type = SiteMomentScheduleInputSiteBroadcastScheduleInputSum
+	s.SiteMomentScheduleInput = v
+}
+
+// GetSiteMomentScheduleInput returns SiteMomentScheduleInput and true boolean if SiteBroadcastScheduleInputSum is SiteMomentScheduleInput.
+func (s SiteBroadcastScheduleInputSum) GetSiteMomentScheduleInput() (v SiteMomentScheduleInput, ok bool) {
+	if !s.IsSiteMomentScheduleInput() {
+		return v, false
+	}
+	return s.SiteMomentScheduleInput, true
+}
+
+// NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum returns new SiteBroadcastScheduleInputSum from SiteMomentScheduleInput.
+func NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(v SiteMomentScheduleInput) SiteBroadcastScheduleInputSum {
+	var s SiteBroadcastScheduleInputSum
+	s.SetSiteMomentScheduleInput(v)
+	return s
+}
+
+// SetLocalTimeScheduleInput sets SiteBroadcastScheduleInputSum to LocalTimeScheduleInput.
+func (s *SiteBroadcastScheduleInputSum) SetLocalTimeScheduleInput(v LocalTimeScheduleInput) {
+	s.Type = LocalTimeScheduleInputSiteBroadcastScheduleInputSum
+	s.LocalTimeScheduleInput = v
+}
+
+// GetLocalTimeScheduleInput returns LocalTimeScheduleInput and true boolean if SiteBroadcastScheduleInputSum is LocalTimeScheduleInput.
+func (s SiteBroadcastScheduleInputSum) GetLocalTimeScheduleInput() (v LocalTimeScheduleInput, ok bool) {
+	if !s.IsLocalTimeScheduleInput() {
+		return v, false
+	}
+	return s.LocalTimeScheduleInput, true
+}
+
+// NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum returns new SiteBroadcastScheduleInputSum from LocalTimeScheduleInput.
+func NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(v LocalTimeScheduleInput) SiteBroadcastScheduleInputSum {
+	var s SiteBroadcastScheduleInputSum
+	s.SetLocalTimeScheduleInput(v)
+	return s
+}
+
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
 // content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
@@ -46793,8 +47298,8 @@ type SiteBroadcastSummary struct {
 	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
-	// When the broadcast is scheduled to send.
-	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast is scheduled to send, or null while it is not scheduled.
+	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -46851,9 +47356,9 @@ func (s *SiteBroadcastSummary) GetHoldReason() NilHoldReason {
 	return s.HoldReason
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteBroadcastSummary) GetScheduledAt() NilTimestamp {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteBroadcastSummary) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
 }
 
 // GetSentAt returns the value of SentAt.
@@ -46931,9 +47436,9 @@ func (s *SiteBroadcastSummary) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteBroadcastSummary) SetScheduledAt(val NilTimestamp) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteBroadcastSummary) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -52079,6 +52584,14 @@ type SiteEmailBroadcastFigures struct {
 	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
 	// excluded; not revenue per Contact.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
+	// broadcast has been frozen.
+	FirstDueAt NilTimestamp `json:"firstDueAt"`
+	// When the last recipient is due; null unless a local-time broadcast has been frozen.
+	LastDueAt NilTimestamp `json:"lastDueAt"`
+	// The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a
+	// local-time schedule.
+	NotYetDueCount int32 `json:"notYetDueCount"`
 	// Tracked messages that were opened.
 	OpenedCount OpenCount `json:"openedCount"`
 	// Distinct tracked messages opened by a machine.
@@ -52187,6 +52700,21 @@ func (s *SiteEmailBroadcastFigures) GetRevenue() MessageRevenue {
 // GetRevenuePerRecipient returns the value of RevenuePerRecipient.
 func (s *SiteEmailBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipient {
 	return s.RevenuePerRecipient
+}
+
+// GetFirstDueAt returns the value of FirstDueAt.
+func (s *SiteEmailBroadcastFigures) GetFirstDueAt() NilTimestamp {
+	return s.FirstDueAt
+}
+
+// GetLastDueAt returns the value of LastDueAt.
+func (s *SiteEmailBroadcastFigures) GetLastDueAt() NilTimestamp {
+	return s.LastDueAt
+}
+
+// GetNotYetDueCount returns the value of NotYetDueCount.
+func (s *SiteEmailBroadcastFigures) GetNotYetDueCount() int32 {
+	return s.NotYetDueCount
 }
 
 // GetOpenedCount returns the value of OpenedCount.
@@ -52324,6 +52852,21 @@ func (s *SiteEmailBroadcastFigures) SetRevenuePerRecipient(val RevenuePerRecipie
 	s.RevenuePerRecipient = val
 }
 
+// SetFirstDueAt sets the value of FirstDueAt.
+func (s *SiteEmailBroadcastFigures) SetFirstDueAt(val NilTimestamp) {
+	s.FirstDueAt = val
+}
+
+// SetLastDueAt sets the value of LastDueAt.
+func (s *SiteEmailBroadcastFigures) SetLastDueAt(val NilTimestamp) {
+	s.LastDueAt = val
+}
+
+// SetNotYetDueCount sets the value of NotYetDueCount.
+func (s *SiteEmailBroadcastFigures) SetNotYetDueCount(val int32) {
+	s.NotYetDueCount = val
+}
+
 // SetOpenedCount sets the value of OpenedCount.
 func (s *SiteEmailBroadcastFigures) SetOpenedCount(val OpenCount) {
 	s.OpenedCount = val
@@ -52383,8 +52926,8 @@ type SiteEmailBroadcastResource struct {
 	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
-	// When the broadcast is scheduled to send.
-	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast is scheduled to send, or null while it is not scheduled.
+	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -52436,9 +52979,9 @@ func (s *SiteEmailBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteEmailBroadcastResource) GetScheduledAt() NilTimestamp {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteEmailBroadcastResource) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
 }
 
 // GetSentAt returns the value of SentAt.
@@ -52521,9 +53064,9 @@ func (s *SiteEmailBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteEmailBroadcastResource) SetScheduledAt(val NilTimestamp) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteEmailBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -56054,6 +56597,70 @@ type SiteMembershipsDeleteNoContent struct{}
 
 // SiteMembershipsResetSecondFactorNoContent is response for SiteMembershipsResetSecondFactor operation.
 type SiteMembershipsResetSecondFactorNoContent struct{}
+
+// The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock.
+// Ref: #/components/schemas/SiteMomentScheduleInput
+type SiteMomentScheduleInput struct {
+	Kind SiteMomentScheduleInputKind `json:"kind"`
+	// The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is
+	// set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the
+	// first of the two.
+	At LocalDateTime `json:"at"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteMomentScheduleInput) GetKind() SiteMomentScheduleInputKind {
+	return s.Kind
+}
+
+// GetAt returns the value of At.
+func (s *SiteMomentScheduleInput) GetAt() LocalDateTime {
+	return s.At
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteMomentScheduleInput) SetKind(val SiteMomentScheduleInputKind) {
+	s.Kind = val
+}
+
+// SetAt sets the value of At.
+func (s *SiteMomentScheduleInput) SetAt(val LocalDateTime) {
+	s.At = val
+}
+
+type SiteMomentScheduleInputKind string
+
+const (
+	SiteMomentScheduleInputKindMoment SiteMomentScheduleInputKind = "moment"
+)
+
+// AllValues returns all SiteMomentScheduleInputKind values.
+func (SiteMomentScheduleInputKind) AllValues() []SiteMomentScheduleInputKind {
+	return []SiteMomentScheduleInputKind{
+		SiteMomentScheduleInputKindMoment,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteMomentScheduleInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteMomentScheduleInputKindMoment:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteMomentScheduleInputKind) UnmarshalText(data []byte) error {
+	switch SiteMomentScheduleInputKind(data) {
+	case SiteMomentScheduleInputKindMoment:
+		*s = SiteMomentScheduleInputKindMoment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // One Report day of the New people report: the Contacts created that day by the door they came
 // through, zero-filled across the range.
@@ -60672,10 +61279,8 @@ type SiteScheduleBroadcastInput struct {
 	// The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a
 	// broadcast changed since is a 409 revision_changed and is not scheduled.
 	Revision Revision `json:"revision"`
-	// The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is
-	// set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the
-	// first of the two.
-	ScheduledAt LocalDateTime `json:"scheduledAt"`
+	// What the broadcast is scheduled by.
+	Schedule SiteBroadcastScheduleInput `json:"schedule"`
 }
 
 // GetRevision returns the value of Revision.
@@ -60683,9 +61288,9 @@ func (s *SiteScheduleBroadcastInput) GetRevision() Revision {
 	return s.Revision
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteScheduleBroadcastInput) GetScheduledAt() LocalDateTime {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteScheduleBroadcastInput) GetSchedule() SiteBroadcastScheduleInput {
+	return s.Schedule
 }
 
 // SetRevision sets the value of Revision.
@@ -60693,9 +61298,9 @@ func (s *SiteScheduleBroadcastInput) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteScheduleBroadcastInput) SetScheduledAt(val LocalDateTime) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteScheduleBroadcastInput) SetSchedule(val SiteBroadcastScheduleInput) {
+	s.Schedule = val
 }
 
 // SiteSchemaApplyMigrationsNoContent is response for SiteSchemaApplyMigrations operation.
@@ -64462,6 +65067,14 @@ type SiteSmsBroadcastFigures struct {
 	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
 	// excluded; not revenue per Contact.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
+	// broadcast has been frozen.
+	FirstDueAt NilTimestamp `json:"firstDueAt"`
+	// When the last recipient is due; null unless a local-time broadcast has been frozen.
+	LastDueAt NilTimestamp `json:"lastDueAt"`
+	// The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a
+	// local-time schedule.
+	NotYetDueCount int32 `json:"notYetDueCount"`
 	// Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could
 	// be in one zone only, so the window held exactly to its hours.
 	SingleZoneCount int32 `json:"singleZoneCount"`
@@ -64556,6 +65169,21 @@ func (s *SiteSmsBroadcastFigures) GetRevenue() MessageRevenue {
 // GetRevenuePerRecipient returns the value of RevenuePerRecipient.
 func (s *SiteSmsBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipient {
 	return s.RevenuePerRecipient
+}
+
+// GetFirstDueAt returns the value of FirstDueAt.
+func (s *SiteSmsBroadcastFigures) GetFirstDueAt() NilTimestamp {
+	return s.FirstDueAt
+}
+
+// GetLastDueAt returns the value of LastDueAt.
+func (s *SiteSmsBroadcastFigures) GetLastDueAt() NilTimestamp {
+	return s.LastDueAt
+}
+
+// GetNotYetDueCount returns the value of NotYetDueCount.
+func (s *SiteSmsBroadcastFigures) GetNotYetDueCount() int32 {
+	return s.NotYetDueCount
 }
 
 // GetSingleZoneCount returns the value of SingleZoneCount.
@@ -64663,6 +65291,21 @@ func (s *SiteSmsBroadcastFigures) SetRevenuePerRecipient(val RevenuePerRecipient
 	s.RevenuePerRecipient = val
 }
 
+// SetFirstDueAt sets the value of FirstDueAt.
+func (s *SiteSmsBroadcastFigures) SetFirstDueAt(val NilTimestamp) {
+	s.FirstDueAt = val
+}
+
+// SetLastDueAt sets the value of LastDueAt.
+func (s *SiteSmsBroadcastFigures) SetLastDueAt(val NilTimestamp) {
+	s.LastDueAt = val
+}
+
+// SetNotYetDueCount sets the value of NotYetDueCount.
+func (s *SiteSmsBroadcastFigures) SetNotYetDueCount(val int32) {
+	s.NotYetDueCount = val
+}
+
 // SetSingleZoneCount sets the value of SingleZoneCount.
 func (s *SiteSmsBroadcastFigures) SetSingleZoneCount(val int32) {
 	s.SingleZoneCount = val
@@ -64692,8 +65335,8 @@ type SiteSmsBroadcastResource struct {
 	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
-	// When the broadcast is scheduled to send.
-	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast is scheduled to send, or null while it is not scheduled.
+	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -64742,9 +65385,9 @@ func (s *SiteSmsBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteSmsBroadcastResource) GetScheduledAt() NilTimestamp {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteSmsBroadcastResource) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
 }
 
 // GetSentAt returns the value of SentAt.
@@ -64822,9 +65465,9 @@ func (s *SiteSmsBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteSmsBroadcastResource) SetScheduledAt(val NilTimestamp) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteSmsBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -65782,6 +66425,14 @@ type SiteTelegramBroadcastFigures struct {
 	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
 	// excluded; not revenue per Contact.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
+	// broadcast has been frozen.
+	FirstDueAt NilTimestamp `json:"firstDueAt"`
+	// When the last recipient is due; null unless a local-time broadcast has been frozen.
+	LastDueAt NilTimestamp `json:"lastDueAt"`
+	// The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a
+	// local-time schedule.
+	NotYetDueCount int32 `json:"notYetDueCount"`
 }
 
 // GetRecipientsTotal returns the value of RecipientsTotal.
@@ -65869,6 +66520,21 @@ func (s *SiteTelegramBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipi
 	return s.RevenuePerRecipient
 }
 
+// GetFirstDueAt returns the value of FirstDueAt.
+func (s *SiteTelegramBroadcastFigures) GetFirstDueAt() NilTimestamp {
+	return s.FirstDueAt
+}
+
+// GetLastDueAt returns the value of LastDueAt.
+func (s *SiteTelegramBroadcastFigures) GetLastDueAt() NilTimestamp {
+	return s.LastDueAt
+}
+
+// GetNotYetDueCount returns the value of NotYetDueCount.
+func (s *SiteTelegramBroadcastFigures) GetNotYetDueCount() int32 {
+	return s.NotYetDueCount
+}
+
 // SetRecipientsTotal sets the value of RecipientsTotal.
 func (s *SiteTelegramBroadcastFigures) SetRecipientsTotal(val int32) {
 	s.RecipientsTotal = val
@@ -65954,6 +66620,21 @@ func (s *SiteTelegramBroadcastFigures) SetRevenuePerRecipient(val RevenuePerReci
 	s.RevenuePerRecipient = val
 }
 
+// SetFirstDueAt sets the value of FirstDueAt.
+func (s *SiteTelegramBroadcastFigures) SetFirstDueAt(val NilTimestamp) {
+	s.FirstDueAt = val
+}
+
+// SetLastDueAt sets the value of LastDueAt.
+func (s *SiteTelegramBroadcastFigures) SetLastDueAt(val NilTimestamp) {
+	s.LastDueAt = val
+}
+
+// SetNotYetDueCount sets the value of NotYetDueCount.
+func (s *SiteTelegramBroadcastFigures) SetNotYetDueCount(val int32) {
+	s.NotYetDueCount = val
+}
+
 // A Telegram broadcast as its editor and its report read it (ADR 0210).
 // Ref: #/components/schemas/SiteTelegramBroadcastResource
 type SiteTelegramBroadcastResource struct {
@@ -65963,8 +66644,8 @@ type SiteTelegramBroadcastResource struct {
 	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
-	// When the broadcast is scheduled to send.
-	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast is scheduled to send, or null while it is not scheduled.
+	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -66013,9 +66694,9 @@ func (s *SiteTelegramBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteTelegramBroadcastResource) GetScheduledAt() NilTimestamp {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteTelegramBroadcastResource) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
 }
 
 // GetSentAt returns the value of SentAt.
@@ -66093,9 +66774,9 @@ func (s *SiteTelegramBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteTelegramBroadcastResource) SetScheduledAt(val NilTimestamp) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteTelegramBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -68461,8 +69142,8 @@ type SiteUpdateEmailBroadcastInput struct {
 	SendState jx.Raw `json:"sendState"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
-	// The resource's `scheduledAt` as read: taken and ignored.
-	ScheduledAt jx.Raw `json:"scheduledAt"`
+	// The resource's `schedule` as read: taken and ignored.
+	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
 	SentAt jx.Raw `json:"sentAt"`
 	// The resource's `failedAt` as read: taken and ignored.
@@ -68518,9 +69199,9 @@ func (s *SiteUpdateEmailBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteUpdateEmailBroadcastInput) GetScheduledAt() jx.Raw {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteUpdateEmailBroadcastInput) GetSchedule() jx.Raw {
+	return s.Schedule
 }
 
 // GetSentAt returns the value of SentAt.
@@ -68603,9 +69284,9 @@ func (s *SiteUpdateEmailBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteUpdateEmailBroadcastInput) SetScheduledAt(val jx.Raw) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteUpdateEmailBroadcastInput) SetSchedule(val jx.Raw) {
+	s.Schedule = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -69443,8 +70124,8 @@ type SiteUpdateSmsBroadcastInput struct {
 	SendState jx.Raw `json:"sendState"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
-	// The resource's `scheduledAt` as read: taken and ignored.
-	ScheduledAt jx.Raw `json:"scheduledAt"`
+	// The resource's `schedule` as read: taken and ignored.
+	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
 	SentAt jx.Raw `json:"sentAt"`
 	// The resource's `failedAt` as read: taken and ignored.
@@ -69498,9 +70179,9 @@ func (s *SiteUpdateSmsBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteUpdateSmsBroadcastInput) GetScheduledAt() jx.Raw {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteUpdateSmsBroadcastInput) GetSchedule() jx.Raw {
+	return s.Schedule
 }
 
 // GetSentAt returns the value of SentAt.
@@ -69578,9 +70259,9 @@ func (s *SiteUpdateSmsBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteUpdateSmsBroadcastInput) SetScheduledAt(val jx.Raw) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteUpdateSmsBroadcastInput) SetSchedule(val jx.Raw) {
+	s.Schedule = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -69646,8 +70327,8 @@ type SiteUpdateTelegramBroadcastInput struct {
 	SendState jx.Raw `json:"sendState"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
-	// The resource's `scheduledAt` as read: taken and ignored.
-	ScheduledAt jx.Raw `json:"scheduledAt"`
+	// The resource's `schedule` as read: taken and ignored.
+	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
 	SentAt jx.Raw `json:"sentAt"`
 	// The resource's `failedAt` as read: taken and ignored.
@@ -69701,9 +70382,9 @@ func (s *SiteUpdateTelegramBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
 }
 
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteUpdateTelegramBroadcastInput) GetScheduledAt() jx.Raw {
-	return s.ScheduledAt
+// GetSchedule returns the value of Schedule.
+func (s *SiteUpdateTelegramBroadcastInput) GetSchedule() jx.Raw {
+	return s.Schedule
 }
 
 // GetSentAt returns the value of SentAt.
@@ -69781,9 +70462,9 @@ func (s *SiteUpdateTelegramBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
 }
 
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteUpdateTelegramBroadcastInput) SetScheduledAt(val jx.Raw) {
-	s.ScheduledAt = val
+// SetSchedule sets the value of Schedule.
+func (s *SiteUpdateTelegramBroadcastInput) SetSchedule(val jx.Raw) {
+	s.Schedule = val
 }
 
 // SetSentAt sets the value of SentAt.

@@ -32,7 +32,7 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 			return err
 		},
 		"schedule": func(id siteapi.EntityId) error {
-			_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision(id), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+			_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision(id), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 				siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: id})
 			return err
 		},

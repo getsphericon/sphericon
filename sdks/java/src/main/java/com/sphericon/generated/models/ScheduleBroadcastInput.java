@@ -6,7 +6,6 @@ import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
 import com.microsoft.kiota.store.BackingStoreFactorySingleton;
-import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -51,16 +50,16 @@ public class ScheduleBroadcastInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
-        deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("schedule", (n) -> { this.setSchedule(n.getObjectValue(BroadcastScheduleInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the scheduledAt property value. When the broadcast should be sent
-     * @return a {@link OffsetDateTime}
+     * Gets the schedule property value. When the broadcast should be sent
+     * @return a {@link BroadcastScheduleInput}
      */
     @jakarta.annotation.Nullable
-    public OffsetDateTime getScheduledAt() {
-        return this.backingStore.get("scheduledAt");
+    public BroadcastScheduleInput getSchedule() {
+        return this.backingStore.get("schedule");
     }
     /**
      * Serializes information the current object
@@ -68,7 +67,7 @@ public class ScheduleBroadcastInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeOffsetDateTimeValue("scheduledAt", this.getScheduledAt());
+        writer.writeObjectValue("schedule", this.getSchedule());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -79,10 +78,10 @@ public class ScheduleBroadcastInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the scheduledAt property value. When the broadcast should be sent
-     * @param value Value to set for the scheduledAt property.
+     * Sets the schedule property value. When the broadcast should be sent
+     * @param value Value to set for the schedule property.
      */
-    public void setScheduledAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
-        this.backingStore.set("scheduledAt", value);
+    public void setSchedule(@jakarta.annotation.Nullable final BroadcastScheduleInput value) {
+        this.backingStore.set("schedule", value);
     }
 }

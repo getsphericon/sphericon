@@ -79,8 +79,9 @@ func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.Revision
 	return new(broadcastSummary(v)), nil
 }
 
-// SiteBroadcastsSchedule schedules a draft broadcast to send at a future time, a local date and time
-// the console reads in the Workspace time zone (ADR 0206).
+// SiteBroadcastsSchedule schedules a draft broadcast to send at a future time: a local date and time
+// the console reads in the Workspace time zone (ADR 0206), or a local time in each Recipient's zone
+// (ADR 0157).
 func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.SiteScheduleBroadcastInput, params siteapi.SiteBroadcastsScheduleParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 

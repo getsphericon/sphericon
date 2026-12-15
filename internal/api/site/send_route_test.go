@@ -50,7 +50,7 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	require.NoError(t, err)
 
 	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))),
-		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
+		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspaceID, ID: id})
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)

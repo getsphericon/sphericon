@@ -220,7 +220,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 	deadNumber := testSend()
 	env.Twilio.RefuseNextSend(twiliotest.AccountNotActive)
 	refusedAccount := testSend()
-	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draft))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draft))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: draft})
 
 	refused := testhelper.SiteRefusal(t, deadNumber, http.StatusBadRequest)
@@ -290,7 +290,7 @@ func TestSiteSMSBroadcastScheduleRefusesABlankText(t *testing.T) {
 	env.AcmeTwilio(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	schedule := func(id int64) error {
-		_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(id)))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+		_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(id)))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: idStr(id)})
 		return err
 	}

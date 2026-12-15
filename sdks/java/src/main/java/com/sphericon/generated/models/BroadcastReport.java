@@ -130,7 +130,7 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(27);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(30);
         deserializerMap.put("bouncedCount", (n) -> { this.setBouncedCount(n.getObjectValue(BroadcastReportBouncedCount::createFromDiscriminatorValue)); });
         deserializerMap.put("cancelledCount", (n) -> { this.setCancelledCount(n.getIntegerValue()); });
         deserializerMap.put("capturedCount", (n) -> { this.setCapturedCount(n.getObjectValue(BroadcastReportCapturedCount::createFromDiscriminatorValue)); });
@@ -139,9 +139,12 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("complainedCount", (n) -> { this.setComplainedCount(n.getObjectValue(BroadcastReportComplainedCount::createFromDiscriminatorValue)); });
         deserializerMap.put("deliveredCount", (n) -> { this.setDeliveredCount(n.getObjectValue(BroadcastReportDeliveredCount::createFromDiscriminatorValue)); });
         deserializerMap.put("failedCount", (n) -> { this.setFailedCount(n.getIntegerValue()); });
+        deserializerMap.put("firstDueAt", (n) -> { this.setFirstDueAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("holdReason", (n) -> { this.setHoldReason(n.getEnumValue(HoldReason::forValue)); });
+        deserializerMap.put("lastDueAt", (n) -> { this.setLastDueAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("machineOpenedCount", (n) -> { this.setMachineOpenedCount(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
         deserializerMap.put("mailboxProviders", (n) -> { this.setMailboxProviders(n.getCollectionOfObjectValues(MailboxProviderFigures::createFromDiscriminatorValue)); });
+        deserializerMap.put("notYetDueCount", (n) -> { this.setNotYetDueCount(n.getIntegerValue()); });
         deserializerMap.put("openedCount", (n) -> { this.setOpenedCount(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
         deserializerMap.put("openRate", (n) -> { this.setOpenRate(n.getObjectValue(OpenRate::createFromDiscriminatorValue)); });
         deserializerMap.put("pendingCount", (n) -> { this.setPendingCount(n.getIntegerValue()); });
@@ -161,12 +164,28 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         return deserializerMap;
     }
     /**
+     * Gets the firstDueAt property value. When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+     * @return a {@link Timestamp}
+     */
+    @jakarta.annotation.Nullable
+    public Timestamp getFirstDueAt() {
+        return this.backingStore.get("firstDueAt");
+    }
+    /**
      * Gets the holdReason property value. Why sending is currently held, when it is
      * @return a {@link HoldReason}
      */
     @jakarta.annotation.Nullable
     public HoldReason getHoldReason() {
         return this.backingStore.get("holdReason");
+    }
+    /**
+     * Gets the lastDueAt property value. When the last recipient is due; null unless a local-time broadcast has been frozen
+     * @return a {@link Timestamp}
+     */
+    @jakarta.annotation.Nullable
+    public Timestamp getLastDueAt() {
+        return this.backingStore.get("lastDueAt");
     }
     /**
      * Gets the machineOpenedCount property value. Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
@@ -183,6 +202,14 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public java.util.List<MailboxProviderFigures> getMailboxProviders() {
         return this.backingStore.get("mailboxProviders");
+    }
+    /**
+     * Gets the notYetDueCount property value. The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getNotYetDueCount() {
+        return this.backingStore.get("notYetDueCount");
     }
     /**
      * Gets the openedCount property value. Tracked messages that were opened; null on a Channel that cannot tell
@@ -326,9 +353,12 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeObjectValue("complainedCount", this.getComplainedCount());
         writer.writeObjectValue("deliveredCount", this.getDeliveredCount());
         writer.writeIntegerValue("failedCount", this.getFailedCount());
+        writer.writeObjectValue("firstDueAt", this.getFirstDueAt());
         writer.writeEnumValue("holdReason", this.getHoldReason());
+        writer.writeObjectValue("lastDueAt", this.getLastDueAt());
         writer.writeObjectValue("machineOpenedCount", this.getMachineOpenedCount());
         writer.writeCollectionOfObjectValues("mailboxProviders", this.getMailboxProviders());
+        writer.writeIntegerValue("notYetDueCount", this.getNotYetDueCount());
         writer.writeObjectValue("openedCount", this.getOpenedCount());
         writer.writeObjectValue("openRate", this.getOpenRate());
         writer.writeIntegerValue("pendingCount", this.getPendingCount());
@@ -419,11 +449,25 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("failedCount", value);
     }
     /**
+     * Sets the firstDueAt property value. When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+     * @param value Value to set for the firstDueAt property.
+     */
+    public void setFirstDueAt(@jakarta.annotation.Nullable final Timestamp value) {
+        this.backingStore.set("firstDueAt", value);
+    }
+    /**
      * Sets the holdReason property value. Why sending is currently held, when it is
      * @param value Value to set for the holdReason property.
      */
     public void setHoldReason(@jakarta.annotation.Nullable final HoldReason value) {
         this.backingStore.set("holdReason", value);
+    }
+    /**
+     * Sets the lastDueAt property value. When the last recipient is due; null unless a local-time broadcast has been frozen
+     * @param value Value to set for the lastDueAt property.
+     */
+    public void setLastDueAt(@jakarta.annotation.Nullable final Timestamp value) {
+        this.backingStore.set("lastDueAt", value);
     }
     /**
      * Sets the machineOpenedCount property value. Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
@@ -438,6 +482,13 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setMailboxProviders(@jakarta.annotation.Nullable final java.util.List<MailboxProviderFigures> value) {
         this.backingStore.set("mailboxProviders", value);
+    }
+    /**
+     * Sets the notYetDueCount property value. The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+     * @param value Value to set for the notYetDueCount property.
+     */
+    public void setNotYetDueCount(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("notYetDueCount", value);
     }
     /**
      * Sets the openedCount property value. Tracked messages that were opened; null on a Channel that cannot tell

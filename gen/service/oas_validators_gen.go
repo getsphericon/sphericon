@@ -261,6 +261,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "postal_address_required":
 		return nil
+	case "local_time_passed":
+		return nil
 	case "unverified_from":
 		return nil
 	case "confirmation_email_required":

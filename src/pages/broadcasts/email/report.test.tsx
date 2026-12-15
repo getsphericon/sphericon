@@ -23,6 +23,7 @@ import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { formatDate, formatDateTime, formatLocalTime } from '../../../utils/datetime.ts'
 import { EmailBroadcastReportPage } from './report.tsx'
 
 const REPORT_ROUTE = routeMount(emailReportRoute, {
@@ -351,6 +352,82 @@ test('shows how far a sending broadcast has got', async () => {
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Sent 120 of 200')).toBeInTheDocument()
+})
+
+// A Local-time schedule (ADR 0157) reads as the time in each Recipient's zone; once its Recipients
+// are frozen, the report says when the first and the last are due, and while it sends, how many are
+// not yet due.
+test('shows a local-time schedule, the span of its due moments and the Recipients not yet due', async () => {
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        sendState: 'sending',
+        schedule: {
+          kind: 'localTime',
+          date: '2030-05-06',
+          time: '10:00',
+          startsAt: '2030-05-05T20:00:00Z',
+          endsAt: '2030-05-06T22:00:00Z',
+        },
+        progress: { processedCount: 120, remainingCount: 80, limitedBy: 'localTime' },
+        stats: {
+          ...STATS,
+          firstDueAt: '2030-05-05T20:00:00Z',
+          lastDueAt: '2030-05-06T22:00:00Z',
+          notYetDueCount: 60,
+        },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(
+      screen.getByText(
+        `Due from ${formatDateTime('2030-05-05T20:00:00Z', 'en')} to ${formatDateTime('2030-05-06T22:00:00Z', 'en')}`,
+      ),
+    )
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByText('60 not yet due: their local time has not come'))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByText("Sent at the local time in each recipient's time zone"))
+    .toBeInTheDocument()
+})
+
+test("says a scheduled local time is the Recipient's own, and shows no span before it is frozen", async () => {
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        sendState: 'scheduled',
+        schedule: {
+          kind: 'localTime',
+          date: '2030-05-06',
+          time: '10:00',
+          startsAt: '2030-05-05T20:00:00Z',
+          endsAt: '2030-05-06T22:00:00Z',
+        },
+        stats: { ...STATS, firstDueAt: null, lastDueAt: null, notYetDueCount: 0 },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(
+      screen.getByText(
+        `Scheduled for ${formatDate('2030-05-06', 'en')}, ${formatLocalTime('10:00', 'en')} recipient's local time`,
+      ),
+    )
+    .toBeInTheDocument()
+  await expect.element(screen.getByText(/Due from/)).not.toBeInTheDocument()
 })
 
 test('shows the orders, the net revenue and the revenue per recipient credited to the broadcast', async () => {

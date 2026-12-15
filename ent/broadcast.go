@@ -77,6 +77,10 @@ type Broadcast struct {
 	SendState broadcast.SendState `json:"send_state,omitempty"`
 	// ScheduledAt holds the value of the "scheduled_at" field.
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+	// LocalDate holds the value of the "local_date" field.
+	LocalDate *time.Time `json:"local_date,omitempty"`
+	// LocalTime holds the value of the "local_time" field.
+	LocalTime *string `json:"local_time,omitempty"`
 	// SendingStartedAt holds the value of the "sending_started_at" field.
 	SendingStartedAt *time.Time `json:"sending_started_at,omitempty"`
 	// SentAt holds the value of the "sent_at" field.
@@ -89,6 +93,10 @@ type Broadcast struct {
 	HoldReason *holdreason.Reason `json:"hold_reason,omitempty"`
 	// LastScheduledAt holds the value of the "last_scheduled_at" field.
 	LastScheduledAt *time.Time `json:"last_scheduled_at,omitempty"`
+	// FirstDueAt holds the value of the "first_due_at" field.
+	FirstDueAt *time.Time `json:"first_due_at,omitempty"`
+	// LastDueAt holds the value of the "last_due_at" field.
+	LastDueAt *time.Time `json:"last_due_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the BroadcastQuery when eager-loading is set.
 	Edges        BroadcastEdges `json:"edges"`
@@ -163,9 +171,9 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldIntegrationID:
 			values[i] = new(sql.NullInt64)
-		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldHoldReason:
+		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
-		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldLastScheduledAt:
+		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -358,6 +366,20 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.ScheduledAt = new(time.Time)
 				*_m.ScheduledAt = value.Time
 			}
+		case broadcast.FieldLocalDate:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field local_date", values[i])
+			} else if value.Valid {
+				_m.LocalDate = new(time.Time)
+				*_m.LocalDate = value.Time
+			}
+		case broadcast.FieldLocalTime:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field local_time", values[i])
+			} else if value.Valid {
+				_m.LocalTime = new(string)
+				*_m.LocalTime = value.String
+			}
 		case broadcast.FieldSendingStartedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field sending_started_at", values[i])
@@ -399,6 +421,20 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LastScheduledAt = new(time.Time)
 				*_m.LastScheduledAt = value.Time
+			}
+		case broadcast.FieldFirstDueAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field first_due_at", values[i])
+			} else if value.Valid {
+				_m.FirstDueAt = new(time.Time)
+				*_m.FirstDueAt = value.Time
+			}
+		case broadcast.FieldLastDueAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_due_at", values[i])
+			} else if value.Valid {
+				_m.LastDueAt = new(time.Time)
+				*_m.LastDueAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -555,6 +591,16 @@ func (_m *Broadcast) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
+	if v := _m.LocalDate; v != nil {
+		builder.WriteString("local_date=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.LocalTime; v != nil {
+		builder.WriteString("local_time=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
 	if v := _m.SendingStartedAt; v != nil {
 		builder.WriteString("sending_started_at=")
 		builder.WriteString(v.Format(time.ANSIC))
@@ -582,6 +628,16 @@ func (_m *Broadcast) String() string {
 	builder.WriteString(", ")
 	if v := _m.LastScheduledAt; v != nil {
 		builder.WriteString("last_scheduled_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.FirstDueAt; v != nil {
+		builder.WriteString("first_due_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.LastDueAt; v != nil {
+		builder.WriteString("last_due_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')

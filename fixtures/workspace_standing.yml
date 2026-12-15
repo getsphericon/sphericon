@@ -1477,3 +1477,13 @@
   workspace_id: 1777000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcZoned: the standing row.
+- id: 920700
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcZonedCap: the standing row.
+- id: 920730
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

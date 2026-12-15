@@ -132,6 +132,26 @@ func (_u *BroadcastRecipientUpdate) ClearDeferredSince() *BroadcastRecipientUpda
 	return _u
 }
 
+// SetDueAt sets the "due_at" field.
+func (_u *BroadcastRecipientUpdate) SetDueAt(v time.Time) *BroadcastRecipientUpdate {
+	_u.mutation.SetDueAt(v)
+	return _u
+}
+
+// SetNillableDueAt sets the "due_at" field if the given value is not nil.
+func (_u *BroadcastRecipientUpdate) SetNillableDueAt(v *time.Time) *BroadcastRecipientUpdate {
+	if v != nil {
+		_u.SetDueAt(*v)
+	}
+	return _u
+}
+
+// ClearDueAt clears the value of the "due_at" field.
+func (_u *BroadcastRecipientUpdate) ClearDueAt() *BroadcastRecipientUpdate {
+	_u.mutation.ClearDueAt()
+	return _u
+}
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_u *BroadcastRecipientUpdate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientUpdate {
 	_u.mutation.SetUnsubscribedAt(v)
@@ -269,6 +289,12 @@ func (_u *BroadcastRecipientUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.DeferredSinceCleared() {
 		_spec.ClearField(broadcastrecipient.FieldDeferredSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DueAt(); ok {
+		_spec.SetField(broadcastrecipient.FieldDueAt, field.TypeTime, value)
+	}
+	if _u.mutation.DueAtCleared() {
+		_spec.ClearField(broadcastrecipient.FieldDueAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.UnsubscribedAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime, value)
@@ -456,6 +482,26 @@ func (_u *BroadcastRecipientUpdateOne) ClearDeferredSince() *BroadcastRecipientU
 	return _u
 }
 
+// SetDueAt sets the "due_at" field.
+func (_u *BroadcastRecipientUpdateOne) SetDueAt(v time.Time) *BroadcastRecipientUpdateOne {
+	_u.mutation.SetDueAt(v)
+	return _u
+}
+
+// SetNillableDueAt sets the "due_at" field if the given value is not nil.
+func (_u *BroadcastRecipientUpdateOne) SetNillableDueAt(v *time.Time) *BroadcastRecipientUpdateOne {
+	if v != nil {
+		_u.SetDueAt(*v)
+	}
+	return _u
+}
+
+// ClearDueAt clears the value of the "due_at" field.
+func (_u *BroadcastRecipientUpdateOne) ClearDueAt() *BroadcastRecipientUpdateOne {
+	_u.mutation.ClearDueAt()
+	return _u
+}
+
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_u *BroadcastRecipientUpdateOne) SetUnsubscribedAt(v time.Time) *BroadcastRecipientUpdateOne {
 	_u.mutation.SetUnsubscribedAt(v)
@@ -623,6 +669,12 @@ func (_u *BroadcastRecipientUpdateOne) sqlSave(ctx context.Context) (_node *Broa
 	}
 	if _u.mutation.DeferredSinceCleared() {
 		_spec.ClearField(broadcastrecipient.FieldDeferredSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DueAt(); ok {
+		_spec.SetField(broadcastrecipient.FieldDueAt, field.TypeTime, value)
+	}
+	if _u.mutation.DueAtCleared() {
+		_spec.ClearField(broadcastrecipient.FieldDueAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.UnsubscribedAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime, value)

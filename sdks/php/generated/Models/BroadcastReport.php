@@ -170,9 +170,12 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
             'complainedCount' => fn(ParseNode $n) => $o->setComplainedCount($n->getObjectValue([BroadcastReport_complainedCount::class, 'createFromDiscriminatorValue'])),
             'deliveredCount' => fn(ParseNode $n) => $o->setDeliveredCount($n->getObjectValue([BroadcastReport_deliveredCount::class, 'createFromDiscriminatorValue'])),
             'failedCount' => fn(ParseNode $n) => $o->setFailedCount($n->getIntegerValue()),
+            'firstDueAt' => fn(ParseNode $n) => $o->setFirstDueAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'holdReason' => fn(ParseNode $n) => $o->setHoldReason($n->getEnumValue(HoldReason::class)),
+            'lastDueAt' => fn(ParseNode $n) => $o->setLastDueAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'machineOpenedCount' => fn(ParseNode $n) => $o->setMachineOpenedCount($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
             'mailboxProviders' => fn(ParseNode $n) => $o->setMailboxProviders($n->getCollectionOfObjectValues([MailboxProviderFigures::class, 'createFromDiscriminatorValue'])),
+            'notYetDueCount' => fn(ParseNode $n) => $o->setNotYetDueCount($n->getIntegerValue()),
             'openedCount' => fn(ParseNode $n) => $o->setOpenedCount($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
             'openRate' => fn(ParseNode $n) => $o->setOpenRate($n->getObjectValue([OpenRate::class, 'createFromDiscriminatorValue'])),
             'pendingCount' => fn(ParseNode $n) => $o->setPendingCount($n->getIntegerValue()),
@@ -193,6 +196,18 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the firstDueAt property value. When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+     * @return Timestamp|null
+    */
+    public function getFirstDueAt(): ?Timestamp {
+        $val = $this->getBackingStore()->get('firstDueAt');
+        if (is_null($val) || $val instanceof Timestamp) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'firstDueAt'");
+    }
+
+    /**
      * Gets the holdReason property value. Why sending is currently held, when it is
      * @return HoldReason|null
     */
@@ -202,6 +217,18 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'holdReason'");
+    }
+
+    /**
+     * Gets the lastDueAt property value. When the last recipient is due; null unless a local-time broadcast has been frozen
+     * @return Timestamp|null
+    */
+    public function getLastDueAt(): ?Timestamp {
+        $val = $this->getBackingStore()->get('lastDueAt');
+        if (is_null($val) || $val instanceof Timestamp) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'lastDueAt'");
     }
 
     /**
@@ -228,6 +255,18 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'mailboxProviders'");
+    }
+
+    /**
+     * Gets the notYetDueCount property value. The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+     * @return int|null
+    */
+    public function getNotYetDueCount(): ?int {
+        $val = $this->getBackingStore()->get('notYetDueCount');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'notYetDueCount'");
     }
 
     /**
@@ -439,9 +478,12 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('complainedCount', $this->getComplainedCount());
         $writer->writeObjectValue('deliveredCount', $this->getDeliveredCount());
         $writer->writeIntegerValue('failedCount', $this->getFailedCount());
+        $writer->writeObjectValue('firstDueAt', $this->getFirstDueAt());
         $writer->writeEnumValue('holdReason', $this->getHoldReason());
+        $writer->writeObjectValue('lastDueAt', $this->getLastDueAt());
         $writer->writeObjectValue('machineOpenedCount', $this->getMachineOpenedCount());
         $writer->writeCollectionOfObjectValues('mailboxProviders', $this->getMailboxProviders());
+        $writer->writeIntegerValue('notYetDueCount', $this->getNotYetDueCount());
         $writer->writeObjectValue('openedCount', $this->getOpenedCount());
         $writer->writeObjectValue('openRate', $this->getOpenRate());
         $writer->writeIntegerValue('pendingCount', $this->getPendingCount());
@@ -542,11 +584,27 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the firstDueAt property value. When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+     * @param Timestamp|null $value Value to set for the firstDueAt property.
+    */
+    public function setFirstDueAt(?Timestamp $value): void {
+        $this->getBackingStore()->set('firstDueAt', $value);
+    }
+
+    /**
      * Sets the holdReason property value. Why sending is currently held, when it is
      * @param HoldReason|null $value Value to set for the holdReason property.
     */
     public function setHoldReason(?HoldReason $value): void {
         $this->getBackingStore()->set('holdReason', $value);
+    }
+
+    /**
+     * Sets the lastDueAt property value. When the last recipient is due; null unless a local-time broadcast has been frozen
+     * @param Timestamp|null $value Value to set for the lastDueAt property.
+    */
+    public function setLastDueAt(?Timestamp $value): void {
+        $this->getBackingStore()->set('lastDueAt', $value);
     }
 
     /**
@@ -563,6 +621,14 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setMailboxProviders(?array $value): void {
         $this->getBackingStore()->set('mailboxProviders', $value);
+    }
+
+    /**
+     * Sets the notYetDueCount property value. The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+     * @param int|null $value Value to set for the notYetDueCount property.
+    */
+    public function setNotYetDueCount(?int $value): void {
+        $this->getBackingStore()->set('notYetDueCount', $value);
     }
 
     /**

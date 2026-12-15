@@ -130,7 +130,7 @@ func TestScheduleApprovesTheAuthorsSoFar(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftID)
 	renameInApp(t, env, fixtures.AdminAliceEmail, id, "Before the schedule")
 
-	_, err := john.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+	_, err := john.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id)), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	afterSchedule := reviewOf(t, env, id)

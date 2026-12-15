@@ -850,6 +850,9 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 			externalapiBroadcastReport.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
 		}
 	}
+	externalapiBroadcastReport.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
+	externalapiBroadcastReport.LastDueAt = nilTimestamp(source.Due.LastDueAt)
+	externalapiBroadcastReport.NotYetDueCount = count(source.Due.NotYetDueCount)
 	return externalapiBroadcastReport
 }
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
@@ -883,10 +886,12 @@ func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState)
 	}
 	return externalapiBroadcastSendState
 }
-func (c *ConverterImpl) BroadcastSummarized(source external.BroadcastSummary) external.BroadcastSummaryHeaders {
+func (c *ConverterImpl) BroadcastSummarized(source *external.BroadcastSummary) external.BroadcastSummaryHeaders {
 	var externalapiBroadcastSummaryHeaders external.BroadcastSummaryHeaders
-	externalapiBroadcastSummaryHeaders.ETag = revisionETag(source.Revision)
-	externalapiBroadcastSummaryHeaders.Response = keepSummary(source)
+	if source != nil {
+		externalapiBroadcastSummaryHeaders.ETag = revisionETag((*source).Revision)
+		externalapiBroadcastSummaryHeaders.Response = keepSummary(source)
+	}
 	return externalapiBroadcastSummaryHeaders
 }
 func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.BroadcastSummary {
@@ -924,26 +929,22 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if pBroadcastSendState != nil {
 		externalapiBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
 	}
+	externalapiBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.ScheduledAt
+		pTimeTime = source.Broadcast.SentAt
 	}
-	externalapiBroadcastSummary.ScheduledAt = nilTimestamp(pTimeTime)
+	externalapiBroadcastSummary.SentAt = nilTimestamp(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.SentAt
+		pTimeTime2 = source.Broadcast.FailedAt
 	}
-	externalapiBroadcastSummary.SentAt = nilTimestamp(pTimeTime2)
+	externalapiBroadcastSummary.FailedAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.FailedAt
+		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
-	externalapiBroadcastSummary.FailedAt = nilTimestamp(pTimeTime3)
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = source.Broadcast.ArchivedAt
-	}
-	externalapiBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime4)
+	externalapiBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
 	var pInt643 *int64
 	if source.Broadcast != nil {
 		pInt643 = &source.Broadcast.Revision
@@ -951,16 +952,16 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if pInt643 != nil {
 		externalapiBroadcastSummary.Revision = revision(*pInt643)
 	}
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = &source.Broadcast.CreatedAt
+	}
+	externalapiBroadcastSummary.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.CreatedAt
+		pTimeTime5 = &source.Broadcast.UpdatedAt
 	}
-	externalapiBroadcastSummary.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime5)
-	var pTimeTime6 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime6 = &source.Broadcast.UpdatedAt
-	}
-	externalapiBroadcastSummary.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime6)
+	externalapiBroadcastSummary.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime5)
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
 		pHoldreasonReason = source.Broadcast.HoldReason
@@ -1661,7 +1662,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
 		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiEmailBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
-		externalapiEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiEmailBroadcastResource.Schedule = nilSchedule(source)
 		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -3365,7 +3366,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
 		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiSmsBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
-		externalapiSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiSmsBroadcastResource.Schedule = nilSchedule(source)
 		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiSmsBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -3634,7 +3635,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
 		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
-		externalapiTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiTelegramBroadcastResource.Schedule = nilSchedule(source)
 		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)

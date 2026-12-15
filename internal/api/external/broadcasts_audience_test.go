@@ -48,7 +48,7 @@ func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.Entit
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
 	// test writes: scheduling through /api is the operation under test: the callers assert the audience condition the schedule copies and the one a reschedule takes
-	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), ID: id})
 	require.NoError(t, err)
 }
@@ -123,7 +123,7 @@ func TestExternalBroadcastOfAnArchivedSegmentIsNotScheduledAgain(t *testing.T) {
 	_, err = c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: id})
 	require.NoError(t, err)
 
-	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id))))), ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
@@ -170,13 +170,13 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		params := externalapi.BroadcastsScheduleParams{ID: created.Response.ID}
 		at := externalapi.Timestamp(time.Now().Add(time.Hour))
 
-		_, refusedErr := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: at}, externalapi.BroadcastsScheduleParams{ID: params.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+		_, refusedErr := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Time(at))}, externalapi.BroadcastsScheduleParams{ID: params.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 		chosen, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(created.Response.Revision)), ID: created.Response.ID})
 		require.NoError(t, err)
 
 		testhelper.ExternalRefusal(t, refusedErr, http.StatusBadRequest, "a draft with no audience is not scheduled")
-		_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: at}, externalapi.BroadcastsScheduleParams{ID: params.ID, IfMatch: testhelper.ETag(int64(chosen.Response.Revision))})
+		_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Time(at))}, externalapi.BroadcastsScheduleParams{ID: params.ID, IfMatch: testhelper.ETag(int64(chosen.Response.Revision))})
 		require.NoError(t, err)
 	})
 
@@ -209,7 +209,7 @@ func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
 
-	scheduled, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+	scheduled, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), ID: id})
 
 	require.NoError(t, err)
@@ -226,7 +226,7 @@ func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
 
-	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), ID: id})
 	after, getErr := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 

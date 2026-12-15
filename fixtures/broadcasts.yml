@@ -5621,3 +5621,139 @@
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
   link_tracking: true
+# BcZoned: the Broadcasts. The three armed by a local time are scheduled, with the start of their span (10:00 at UTC+14 on 21 November 2026, 02:30 on 28 March 2027 and
+# on 25 October 2026) as scheduled_at; Paced and Backlog are sending through the Integration of 1 a second with their recipients placed, and their local time is 12:00 on 4 March 2030.
+- id: 920700 # fixture: BroadcastBcZonedLocal
+  channel: email
+  revision: 1
+  name: BcZoned Local
+  subject: Hello from BcZoned
+  from_name: BcZoned
+  from_email: hello@codebasics.dev
+  body: &bczonedBody "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: &bczonedDoc '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: &bczonedStyle '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: scheduled
+  scheduled_at: '2026-11-20 20:00:00+00'
+  local_date: '2026-11-21'
+  local_time: '10:00'
+  workspace_id: 920700
+  segment_id: 920700
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
+- id: 920701 # fixture: BroadcastBcZonedSpring
+  channel: email
+  revision: 1
+  name: BcZoned Spring
+  subject: Hello from BcZoned
+  from_name: BcZoned
+  from_email: hello@codebasics.dev
+  body: *bczonedBody
+  doc: *bczonedDoc
+  style: *bczonedStyle
+  send_state: scheduled
+  scheduled_at: '2027-03-27 12:30:00+00'
+  local_date: '2027-03-28'
+  local_time: '02:30'
+  workspace_id: 920700
+  segment_id: 920700
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
+- id: 920702 # fixture: BroadcastBcZonedFall
+  channel: email
+  revision: 1
+  name: BcZoned Fall
+  subject: Hello from BcZoned
+  from_name: BcZoned
+  from_email: hello@codebasics.dev
+  body: *bczonedBody
+  doc: *bczonedDoc
+  style: *bczonedStyle
+  send_state: scheduled
+  scheduled_at: '2026-10-24 12:30:00+00'
+  local_date: '2026-10-25'
+  local_time: '02:30'
+  workspace_id: 920700
+  segment_id: 920700
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
+- id: 920703 # fixture: BroadcastBcZonedPaced
+  channel: email
+  revision: 1
+  name: BcZoned Paced
+  subject: Hello from BcZoned
+  from_name: BcZoned
+  from_email: hello@codebasics.dev
+  body: *bczonedBody
+  doc: *bczonedDoc
+  style: *bczonedStyle
+  send_state: sending
+  sending_started_at: '2030-03-03 22:00:00+00'
+  scheduled_at: '2030-03-03 22:00:00+00'
+  local_date: '2030-03-04'
+  local_time: '12:00'
+  integration_id: 920701
+  workspace_id: 920700
+  segment_id: 920700
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
+- id: 920704 # fixture: BroadcastBcZonedBacklog
+  channel: email
+  revision: 1
+  name: BcZoned Backlog
+  subject: Hello from BcZoned
+  from_name: BcZoned
+  from_email: hello@codebasics.dev
+  body: *bczonedBody
+  doc: *bczonedDoc
+  style: *bczonedStyle
+  send_state: sending
+  sending_started_at: '2030-03-03 22:00:00+00'
+  scheduled_at: '2030-03-03 22:00:00+00'
+  local_date: '2030-03-04'
+  local_time: '12:00'
+  first_due_at: '2030-03-04 11:00:00+00'
+  last_due_at: '2030-03-04 18:00:00+00'
+  integration_id: 920701
+  workspace_id: 920700
+  segment_id: 920700
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
+# BcZonedCap's Backlog: sending, local time 12:00 on 4 March 2030, its three Recipients placed.
+- id: 920730 # fixture: BroadcastBcZonedCapBacklog
+  channel: email
+  revision: 1
+  name: BcZonedCap Backlog
+  subject: Hello from BcZonedCap
+  from_name: BcZonedCap
+  from_email: hello@bczonedcap.example.com
+  body: *bczonedBody
+  doc: *bczonedDoc
+  style: *bczonedStyle
+  send_state: sending
+  sending_started_at: '2030-03-03 22:00:00+00'
+  scheduled_at: '2030-03-03 22:00:00+00'
+  local_date: '2030-03-04'
+  local_time: '12:00'
+  workspace_id: 920730
+  segment_id: 920730
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true

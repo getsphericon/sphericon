@@ -120,20 +120,20 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("revision"); }
             set { BackingStore?.Set("revision", value); }
         }
-        /// <summary>When the broadcast is scheduled to send</summary>
+        /// <summary>When the broadcast is scheduled to send, or null while it is not scheduled</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.Timestamp? ScheduledAt
+        public global::Sphericon.Generated.Models.BroadcastSchedule? Schedule
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("scheduledAt"); }
-            set { BackingStore?.Set("scheduledAt", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastSchedule?>("schedule"); }
+            set { BackingStore?.Set("schedule", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.Timestamp ScheduledAt
+        public global::Sphericon.Generated.Models.BroadcastSchedule Schedule
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("scheduledAt"); }
-            set { BackingStore?.Set("scheduledAt", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastSchedule>("schedule"); }
+            set { BackingStore?.Set("schedule", value); }
         }
 #endif
         /// <summary>Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.</summary>
@@ -214,7 +214,7 @@ namespace Sphericon.Generated.Models
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
-                { "scheduledAt", n => { ScheduledAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "schedule", n => { Schedule = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastSchedule>(global::Sphericon.Generated.Models.BroadcastSchedule.CreateFromDiscriminatorValue); } },
                 { "segmentId", n => { SegmentId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "sendState", n => { SendState = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>(); } },
                 { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
@@ -236,7 +236,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("name", Name);
             writer.WriteIntValue("revision", Revision);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("scheduledAt", ScheduledAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastSchedule>("schedule", Schedule);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("segmentId", SegmentId);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>("sendState", SendState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);

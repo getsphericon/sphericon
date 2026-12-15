@@ -20,3 +20,20 @@ export async function pickBroadcastTime(screen: Screen, at: string) {
     vi.useRealTimers()
   }
 }
+
+// The Local-time form of the Send row (ADR 0157): the form choice, a day of the fixture month and a
+// time of day.
+export async function pickBroadcastLocalTime(screen: Screen, date: string, time: string) {
+  await page.viewport(1280, 800)
+  vi.setSystemTime(new Date('2030-05-01T12:00:00Z'))
+  try {
+    await screen.getByText('At a time').click()
+    await screen.getByLabelText("Local time in each recipient's zone").click()
+    await screen.getByLabelText('Date', { exact: true }).click()
+    const day = Number(date.slice(8, 10))
+    await screen.getByRole('button', { name: `${day} May 2030` }).click()
+    await screen.getByLabelText('Time of day').fill(time)
+  } finally {
+    vi.useRealTimers()
+  }
+}

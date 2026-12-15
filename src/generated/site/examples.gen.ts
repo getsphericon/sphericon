@@ -554,7 +554,10 @@ export function ruleDryRunResourceExample() {
 
 export function scheduleBroadcastInputExample() {
   return {
-    scheduledAt: '2026-04-01T08:00:00Z'
+    schedule: {
+      kind: 'moment',
+      at: '2026-04-01T08:00:00Z'
+    }
   };
 }
 

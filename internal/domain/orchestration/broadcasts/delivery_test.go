@@ -108,11 +108,19 @@ var providerFrom = map[int64]string{
 	fixtures.BcRelayID:    "hello@" + fixtures.SendingDomainBcRelayDomain,
 	fixtures.BcThrottleID: "hello@" + fixtures.SendingDomainBcThrottleDomain,
 	fixtures.BcPacerID:    "hello@" + fixtures.SendingDomainBcPacerDomain,
+	fixtures.BcZonedCapID: "hello@" + fixtures.SendingDomainBcZonedCapDomain,
 
 	fixtures.OrRelayFrozenID: "hello@" + fixtures.SendingDomainOrRelayFrozenDomain,
 }
 
 func newDeliveryOf(t *testing.T, now func() time.Time, workspaceID, broadcastID int64) *delivery {
+	t.Helper()
+	return newDeliveryWith(t, now, workspaceID, broadcastID, outboundmessages.Config{})
+}
+
+// newDeliveryWith is newDeliveryOf over an Outbound send configured as cfg: with SendCaps, a Workspace's
+// Send cap is enforced.
+func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastID int64, cfg outboundmessages.Config) *delivery {
 	t.Helper()
 	env := testhelper.Setup(t, testhelper.WithClock(now))
 	from, ok := providerFrom[workspaceID]
@@ -121,7 +129,7 @@ func newDeliveryOf(t *testing.T, now func() time.Time, workspaceID, broadcastID 
 	}
 	box := &mailbox{from: from}
 	res := &provider{sender: box}
-	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), res, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, now)
+	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), res, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, cfg, now)
 	sched := &recordingScheduler{}
 	return &delivery{
 		t: t, env: env, box: box, res: res,

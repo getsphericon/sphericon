@@ -3,7 +3,6 @@ package broadcasts
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
@@ -11,12 +10,12 @@ import (
 // onWorkspaceClock is the moment a local date and time (YYYY-MM-DDTHH:MM) names on the clock of a
 // Workspace whose time zone is workspaceZone (ADR 0057): UTC while it has set none (nil). The
 // console names a Broadcast's moment so, whatever its browser's zone (ADR 0206); /api and MCP name
-// an instant. A value that names no moment (a day its month does not have) is refused at
-// scheduledAt.
-func onWorkspaceClock(local string, workspaceZone *string) (time.Time, error) {
+// an instant. A value that names no moment (a day its month does not have) is refused at the
+// field it was given at: Schedule's body or the Sending window's question.
+func onWorkspaceClock(field, local string, workspaceZone *string) (time.Time, error) {
 	zone, err := localcalendar.Zone(nil, workspaceZone)
 	if err != nil {
 		return time.Time{}, err
 	}
-	return validation.ParseMoment(fieldname.ScheduledAt, local, zone)
+	return validation.ParseMoment(field, local, zone)
 }

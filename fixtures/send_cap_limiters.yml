@@ -89,3 +89,10 @@
   workspace_id: 928010
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# BcZonedCap's bucket, empty at 11:30 on 4 March 2030, the moment its Backlog test stands at.
+- id: 920730
+  day_tokens: 0
+  refilled_at: '2030-03-04 11:30:00+00'
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

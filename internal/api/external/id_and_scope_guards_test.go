@@ -93,7 +93,7 @@ func idGuardCases() []guardCase {
 		}},
 		{"BroadcastsSchedule", func(c *externalapi.Client, id externalapi.EntityId) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
-			_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
+			_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
 			return err
 		}},
 		{"BroadcastsUnschedule", func(c *externalapi.Client, id externalapi.EntityId) error {

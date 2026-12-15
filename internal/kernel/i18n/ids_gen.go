@@ -162,6 +162,7 @@ var (
 	ErrorsBroadcastFromNotVerified                        = ID{key: "errors.broadcast_from_not_verified"}
 	ErrorsBroadcastIntegrationNotFound                    = ID{key: "errors.broadcast_integration_not_found"}
 	ErrorsBroadcastIntegrationOtherChannel                = ID{key: "errors.broadcast_integration_other_channel"}
+	ErrorsBroadcastLocalTimePassed                        = ID{key: "errors.broadcast_local_time_passed"}
 	ErrorsBroadcastNoChannel                              = ID{key: "errors.broadcast_no_channel"}
 	ErrorsBroadcastNoTestSend                             = ID{key: "errors.broadcast_no_test_send"}
 	ErrorsBroadcastNotArchivable                          = ID{key: "errors.broadcast_not_archivable"}

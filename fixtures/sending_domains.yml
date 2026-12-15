@@ -1377,3 +1377,29 @@
   workspace_id: 1020002
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 1}}'
+# BcZoned: codebasics.dev, verified, so its sends pass the gate.
+- id: 920700 # fixture: SendingDomainBcZoned
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcZonedCap: bczonedcap.example.com, verified, so its sends pass the gate.
+- id: 920730 # fixture: SendingDomainBcZonedCap
+  domain: bczonedcap.example.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

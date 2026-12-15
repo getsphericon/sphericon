@@ -1829,6 +1829,15 @@ export const zDateTriggerInput = z.strictObject({
 });
 
 /**
+ * The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take
+ */
+export const zLocalTimeScheduleInput = z.strictObject({
+  kind: z.enum(['localTime']),
+  date: z.iso.date(),
+  time: zLocalTime
+});
+
+/**
  * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
  */
 export const zLocaleTag = z.string().max(35).regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
@@ -2511,6 +2520,7 @@ export const zProblemCode = z.enum([
   'idempotency_key_in_use',
   'unknown_api_version',
   'postal_address_required',
+  'local_time_passed',
   'unverified_from',
   'confirmation_email_required',
   'image_storage_not_configured'
@@ -3614,7 +3624,11 @@ export const zSiteBroadcastFields = z.object({
 /**
  * What slows a sending broadcast
  */
-export const zSiteBroadcastLimit = z.enum(['sendCap', 'providerLimit']);
+export const zSiteBroadcastLimit = z.enum([
+  'sendCap',
+  'providerLimit',
+  'localTime'
+]);
 
 /**
  * A broadcast's per-link click figures, most clicked first
@@ -4099,6 +4113,22 @@ export const zSiteMembershipSource = z.enum([
   'creator',
   'invitation',
   'domain'
+]);
+
+/**
+ * The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock
+ */
+export const zSiteMomentScheduleInput = z.strictObject({
+  kind: z.enum(['moment']),
+  at: zLocalDateTime
+});
+
+/**
+ * What the console schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export const zSiteBroadcastScheduleInput = z.discriminatedUnion('kind', [
+  zSiteMomentScheduleInput.extend({ kind: z.literal('moment') }),
+  zLocalTimeScheduleInput.extend({ kind: z.literal('localTime') })
 ]);
 
 /**
@@ -4740,7 +4770,7 @@ export const zSiteSaveBrandKitInput = z.strictObject({
  */
 export const zSiteScheduleBroadcastInput = z.strictObject({
   revision: zRevision,
-  scheduledAt: zLocalDateTime
+  schedule: zSiteBroadcastScheduleInput
 });
 
 /**
@@ -5499,7 +5529,7 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
-  scheduledAt: z.unknown().exactOptional(),
+  schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
   failedAt: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
@@ -5551,7 +5581,7 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
-  scheduledAt: z.unknown().exactOptional(),
+  schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
   failedAt: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
@@ -6642,7 +6672,7 @@ export const zSiteUpdateTelegramBroadcastInput = z.strictObject({
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
-  scheduledAt: z.unknown().exactOptional(),
+  schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
   failedAt: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
@@ -7165,6 +7195,17 @@ export const zBrandKitResource = z.object({
 });
 
 /**
+ * How a Local-time schedule spread a broadcast's sending (ADR 0157): when its first and its last
+ * recipient were due, and how many are not yet. Every field is empty for a broadcast not scheduled
+ * by a local time, and `firstDueAt` and `lastDueAt` until its recipients are frozen at the start.
+ */
+export const zBroadcastDue = z.object({
+  firstDueAt: zTimestamp.nullable(),
+  lastDueAt: zTimestamp.nullable(),
+  notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
  */
 export const zBroadcastReview = z.object({
@@ -7400,6 +7441,49 @@ export const zEngagementTrackingObservationResult = z.object({
 });
 
 /**
+ * A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC
+ */
+export const zLocalTimeSchedule = z.object({
+  kind: z.enum(['localTime']),
+  date: z.iso.date(),
+  time: zLocalTime,
+  startsAt: zTimestamp,
+  endsAt: zTimestamp
+});
+
+/**
+ * A Broadcast scheduled at one moment (ADR 0157)
+ */
+export const zMomentSchedule = z.object({
+  kind: z.enum(['moment']),
+  at: zTimestamp
+});
+
+/**
+ * A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient's time zone (ADR 0157)
+ */
+export const zBroadcastSchedule = z.discriminatedUnion('kind', [
+  zMomentSchedule.extend({ kind: z.literal('moment') }),
+  zLocalTimeSchedule.extend({ kind: z.literal('localTime') })
+]);
+
+/**
+ * The moment form of a request's schedule, as an absolute instant
+ */
+export const zMomentScheduleInput = z.object({
+  kind: z.enum(['moment']),
+  at: zTimestamp
+});
+
+/**
+ * What a request schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export const zBroadcastScheduleInput = z.discriminatedUnion('kind', [
+  zMomentScheduleInput.extend({ kind: z.literal('moment') }),
+  zLocalTimeScheduleInput.extend({ kind: z.literal('localTime') })
+]);
+
+/**
  * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
  * missing value, a date without a time, a date-time without an offset or a value that is not a
  * date-time fails it.
@@ -7551,7 +7635,7 @@ export const zRuleFiringResource = z.object({
  * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
 export const zScheduleBroadcastInput = z.object({
-  scheduledAt: zTimestamp
+  schedule: zBroadcastScheduleInput
 });
 
 /**
@@ -7759,7 +7843,10 @@ export const zSiteBroadcastFigures = z.object({
   unsubscribeRate: z.number(),
   failureRate: z.number(),
   revenue: zMessageRevenue,
-  revenuePerRecipient: zRevenuePerRecipient
+  revenuePerRecipient: zRevenuePerRecipient,
+  firstDueAt: zTimestamp.nullable(),
+  lastDueAt: zTimestamp.nullable(),
+  notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -7768,7 +7855,7 @@ export const zSiteBroadcastFigures = z.object({
 export const zSiteBroadcastLifecycle = z.object({
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -7778,11 +7865,12 @@ export const zSiteBroadcastLifecycle = z.object({
 });
 
 /**
- * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134)
+ * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
  */
 export const zSiteBroadcastOutsideWindowResult = z.object({
   held: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  reachedAt: zTimestamp.exactOptional()
+  reachedAt: zTimestamp.exactOptional(),
+  schedule: zBroadcastSchedule.nullable()
 });
 
 /**
@@ -7813,7 +7901,7 @@ export const zSiteBroadcastState = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -7835,7 +7923,7 @@ export const zSiteBroadcastSummary = z.object({
   segmentId: zEntityId.nullable(),
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -8056,6 +8144,9 @@ export const zSiteEmailBroadcastFigures = z.object({
   failureRate: z.number(),
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient,
+  firstDueAt: zTimestamp.nullable(),
+  lastDueAt: zTimestamp.nullable(),
+  notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   openedCount: zOpenCount,
   machineOpenedCount: zOpenCount,
   deliveredCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -8075,7 +8166,7 @@ export const zSiteEmailBroadcastResource = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -8403,6 +8494,9 @@ export const zSiteSmsBroadcastFigures = z.object({
   failureRate: z.number(),
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient,
+  firstDueAt: zTimestamp.nullable(),
+  lastDueAt: zTimestamp.nullable(),
+  notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   singleZoneCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   deliveredCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   undeliveredCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -8416,7 +8510,7 @@ export const zSiteSmsBroadcastResource = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -8475,7 +8569,10 @@ export const zSiteTelegramBroadcastFigures = z.object({
   unsubscribeRate: z.number(),
   failureRate: z.number(),
   revenue: zMessageRevenue,
-  revenuePerRecipient: zRevenuePerRecipient
+  revenuePerRecipient: zRevenuePerRecipient,
+  firstDueAt: zTimestamp.nullable(),
+  lastDueAt: zTimestamp.nullable(),
+  notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -8485,7 +8582,7 @@ export const zSiteTelegramBroadcastResource = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -10664,7 +10761,7 @@ export const zSiteBroadcastOutsideWindowInput = z.strictObject({
   condition: zSegmentConditionInput,
   channel: zBroadcastChannel,
   integrationId: zEntityId.nullable().exactOptional(),
-  scheduledAt: zLocalDateTime.exactOptional()
+  schedule: zSiteBroadcastScheduleInput.exactOptional()
 });
 
 /**

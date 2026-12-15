@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/samber/lo"
@@ -142,7 +143,7 @@ func TestMCPSendToolsAreListedOnlyWithMCPSend(t *testing.T) {
 // its code (ADR 0156), so it asks a person to set the address instead of retrying.
 func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	env := testhelper.Setup(t)
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastPostlessDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastPostlessDraftID))}
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastPostlessDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastPostlessDraftID))}
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 
 	res := call(t, s, "broadcasts_schedule", args)
@@ -155,10 +156,29 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	assert.Equal(t, broadcast.SendStateDraft, status)
 }
 
+// The schedule an agent sends is the union of the contract, and the Broadcast answers as it
+// was armed: "10:00 on 21 November wherever they are" is one call (ADR 0157).
+func TestMCPScheduleByALocalTimeRoundTrips(t *testing.T) {
+	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	id := testhelper.ID(fixtures.BroadcastDraftID)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
+
+	res := call(t, s, "broadcasts_schedule", map[string]any{"id": id, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)),
+		"schedule": map[string]any{"kind": "localTime", "date": "2026-11-21", "time": "10:00"}})
+	require.False(t, res.IsError, res.Text)
+
+	var got struct {
+		Schedule map[string]any `json:"schedule"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
+	assert.Equal(t, map[string]any{"kind": "localTime", "date": "2026-11-21", "time": "10:00", "startsAt": "2026-11-20T20:00:00Z", "endsAt": "2026-11-21T22:00:00Z"}, got.Schedule)
+}
+
 func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	// Schedule names the revision the caller read, as `ifMatch` (ADR 0222).
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
 
 	// Direct call, though the token has the /api scope: refused by the MCP lock.
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))

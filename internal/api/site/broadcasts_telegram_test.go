@@ -156,8 +156,8 @@ func TestSiteTelegramBroadcastScheduleIsRefusedWithoutADefaultBot(t *testing.T) 
 	c := env.SiteActor(t, fixtures.NobotOwnerEmail)
 
 	_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
-		Revision:    siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)),
-		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
+		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)),
+		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.NobotID), ID: idStr(fixtures.BroadcastNobotTelegramDraftID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -175,7 +175,7 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 		return b.ID
 	}
 	schedule := func(id siteapi.EntityId) error {
-		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: id})
 		return err
 	}
@@ -264,7 +264,7 @@ func TestSiteTelegramBroadcastScheduleKnowsTheCaptionLimit(t *testing.T) {
 		}
 		b, err := createTelegramBroadcast(t, c, in, &botID)
 		require.NoError(t, err)
-		_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(b.ID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+		_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(b.ID))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: b.ID})
 		return err
 	}

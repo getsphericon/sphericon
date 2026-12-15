@@ -28,7 +28,26 @@ func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
-	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.ScheduledAt.Value), 0)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.Schedule.Value.OneOf.MomentSchedule.At), 0)
+}
+
+// The console schedules a draft for a local time in each Recipient's zone (ADR 0157): the draft reads
+// back the union with the span, 10:00 at UTC+14 to 10:00 at UTC-12.
+func TestSiteScheduleTakesALocalTimeAndReadsItsSpanBack(t *testing.T) {
+	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	ctx := t.Context()
+	// test writes: the local-time schedule is the operation under test, and its answer is what is asserted
+	scheduled, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
+		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
+		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(
+			siteapi.LocalTimeScheduleInput{Kind: siteapi.LocalTimeScheduleInputKindLocalTime, Date: time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), Time: "10:00"})},
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+
+	require.NoError(t, err)
+	local := scheduled.Schedule.Value.OneOf.LocalTimeSchedule
+	assert.WithinDuration(t, time.Date(2026, time.November, 20, 20, 0, 0, 0, time.UTC), time.Time(local.StartsAt), 0)
+	assert.WithinDuration(t, time.Date(2026, time.November, 21, 22, 0, 0, 0, time.UTC), time.Time(local.EndsAt), 0)
 }
 
 // A Workspace that has set no time zone keeps its clock in UTC (ADR 0057).
@@ -38,7 +57,7 @@ func TestSiteScheduleReadsTheTimeInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.
 	scheduled, err := scheduleAcmeDraftAt(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), "2027-01-15T09:30")
 
 	require.NoError(t, err)
-	assert.WithinDuration(t, time.Date(2027, time.January, 15, 9, 30, 0, 0, time.UTC), time.Time(scheduled.ScheduledAt.Value), 0)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 9, 30, 0, 0, time.UTC), time.Time(scheduled.Schedule.Value.OneOf.MomentSchedule.At), 0)
 }
 
 // scheduleAcmeDraftAt schedules Acme's draft at a local date and time, on the revision it holds.
@@ -47,8 +66,9 @@ func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Clien
 	ctx := t.Context()
 	// test writes: the local-time schedule is the operation under test: every caller asserts the instant it stores, its refusal or the Instance activity it records
 	return c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
-		ScheduledAt: at,
+		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
+		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(
+			siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: at})},
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 }
 
@@ -61,7 +81,7 @@ func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
 	_, err := scheduleAcmeDraftAt(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), "2027-02-30T09:30")
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/scheduledAt")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/schedule/at")
 	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
 
@@ -80,4 +100,45 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(4), got.Held)
+}
+
+// Send now of a Broadcast scheduled by a local time (ADR 0157) sends at once whatever schedule it had,
+// and drops it with the local date and time. BcZoned's Local is scheduled for 10:00 on 21 November.
+func TestSiteSendNowOfAScheduledLocalTimeBroadcastSendsAtOnce(t *testing.T) {
+	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	ctx := t.Context()
+
+	sent, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcZonedLocalID))},
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), ID: idStr(fixtures.BroadcastBcZonedLocalID)})
+
+	require.NoError(t, err)
+	assert.NotEqual(t, siteapi.BroadcastSendStateScheduled, sent.SendState, "it is sent, not waiting for the local time")
+	assert.True(t, sent.Schedule.Null, "the local time is dropped with the schedule")
+}
+
+// A Broadcast sending under a Local-time schedule reports how it spread (ADR 0157): its first and
+// last due moment, the Recipients not yet due, and the local time as what the estimate waits for.
+// BcZoned's Backlog is sending with Bea and Nia due at 11:00 and Tomo at 18:00 on 4 March 2030.
+func TestSiteBroadcastUnderALocalTimeReportsItsSpreadAndLimit(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	got, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastBcZonedBacklogID),
+	})
+
+	require.NoError(t, err)
+	first, ok := got.Stats.FirstDueAt.Get()
+	require.True(t, ok)
+	last, ok := got.Stats.LastDueAt.Get()
+	require.True(t, ok)
+	assert.True(t, time.Date(2030, time.March, 4, 11, 0, 0, 0, time.UTC).Equal(time.Time(first)))
+	assert.True(t, time.Date(2030, time.March, 4, 18, 0, 0, 0, time.UTC).Equal(time.Time(last)))
+	assert.Equal(t, int32(3), got.Stats.NotYetDueCount)
+	progress, ok := got.Progress.Get()
+	require.True(t, ok)
+	assert.Equal(t, siteapi.NewNilSiteBroadcastLimit(siteapi.SiteBroadcastLimitLocalTime), progress.LimitedBy)
+	estimate, ok := progress.EstimatedCompletionAt.Get()
+	require.True(t, ok)
+	assert.True(t, time.Time(last).Equal(time.Time(estimate)), "the estimate is the last due moment")
 }

@@ -24,7 +24,8 @@ func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHead
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BroadcastSummarized(mapper.BroadcastToSummary(v))
+	summary := mapper.BroadcastToSummary(v)
+	res := mapper.BroadcastSummarized(&summary)
 	return &res, nil
 }
 

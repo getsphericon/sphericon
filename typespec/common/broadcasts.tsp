@@ -160,11 +160,69 @@ model SmsBroadcastContent {
   linkTracking: boolean;
 }
 
+/** A Broadcast scheduled at one moment (ADR 0157) */
+model MomentSchedule {
+  kind: "moment";
+
+  /** The instant the broadcast sends at */
+  at: Timestamp;
+}
+
+/** A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC */
+model LocalTimeSchedule {
+  kind: "localTime";
+
+  /** The date the local time is on */
+  date: plainDate;
+
+  /** The local time of day, in whole minutes */
+  time: LocalTime;
+
+  /** When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then */
+  startsAt: Timestamp;
+
+  /** When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send held or paced later ends later */
+  endsAt: Timestamp;
+}
+
+/** A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient's time zone (ADR 0157) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union BroadcastSchedule {
+  moment: MomentSchedule,
+  localTime: LocalTimeSchedule,
+}
+
+/** The moment form of a request's schedule, as an absolute instant */
+model MomentScheduleInput {
+  kind: "moment";
+
+  /** The instant the broadcast should be sent at */
+  at: Timestamp;
+}
+
+/** The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take */
+model LocalTimeScheduleInput {
+  kind: "localTime";
+
+  /** The date the local time is on */
+  date: plainDate;
+
+  /** The local time of day, in whole minutes */
+  time: LocalTime;
+}
+
+/** What a request schedules a Broadcast by, by `kind` (ADR 0157) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union BroadcastScheduleInput {
+  moment: MomentScheduleInput,
+  localTime: LocalTimeScheduleInput,
+}
+
 /** Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled. */
-@example(#{ scheduledAt: "2026-04-01T08:00:00Z" })
+@example(#{ schedule: #{ kind: "moment", at: "2026-04-01T08:00:00Z" } })
 model ScheduleBroadcastInput {
   /** When the broadcast should be sent */
-  scheduledAt: Timestamp;
+  schedule: BroadcastScheduleInput;
 }
 
 /**
@@ -217,6 +275,22 @@ model BroadcastFigures {
 
   /** Send failures ÷ recipients targeted (0–1) */
   failureRate: float32;
+}
+
+/**
+ * How a Local-time schedule spread a broadcast's sending (ADR 0157): when its first and its last
+ * recipient were due, and how many are not yet. Every field is empty for a broadcast not scheduled
+ * by a local time, and `firstDueAt` and `lastDueAt` until its recipients are frozen at the start.
+ */
+model BroadcastDue {
+  /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
+  firstDueAt: Timestamp | null;
+
+  /** When the last recipient is due; null unless a local-time broadcast has been frozen */
+  lastDueAt: Timestamp | null;
+
+  /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
+  notYetDueCount: int32;
 }
 
 /** The sender that made a Test send (ADR 0256, ADR 0041) */

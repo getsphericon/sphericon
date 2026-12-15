@@ -3626,3 +3626,42 @@
   workspace_id: 1150000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcZoned: the default, unlimited, and one limited to 1 a second.
+- id: 920700 # fixture: IntegrationBcZonedDefault
+  revision: 1
+  ingest_key: omik_test_integrationbczoneddefault
+  name: BcZoned SMTP Default
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920701 # fixture: IntegrationBcZonedSlow
+  revision: 1
+  ingest_key: omik_test_integrationbczonedslow
+  name: BcZoned SMTP Slow
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"BcZoned\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcZonedCap: the default, unlimited.
+- id: 920730 # fixture: IntegrationBcZonedCapDefault
+  revision: 1
+  ingest_key: omik_test_integrationbczonedcapdefault
+  name: BcZonedCap SMTP Default
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@bczonedcap.example.com\",\"fromName\":\"BcZonedCap\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

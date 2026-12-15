@@ -23093,6 +23093,40 @@
         "enum": ["email", "telegram", "sms"],
         "description": "The Channel a Broadcast sends on, fixed when it is created (ADR 0080)"
       },
+      "BroadcastDue": {
+        "type": "object",
+        "required": ["firstDueAt", "lastDueAt", "notYetDueCount"],
+        "properties": {
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          }
+        },
+        "description": "How a Local-time schedule spread a broadcast's sending (ADR 0157): when its first and its last\nrecipient were due, and how many are not yet. Every field is empty for a broadcast not scheduled\nby a local time, and `firstDueAt` and `lastDueAt` until its recipients are frozen at the start."
+      },
       "BroadcastFigures": {
         "type": "object",
         "required": [
@@ -23255,6 +23289,44 @@
             ]
           }
         ]
+      },
+      "BroadcastSchedule": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentSchedule"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeSchedule"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentSchedule",
+            "localTime": "#/components/schemas/LocalTimeSchedule"
+          }
+        },
+        "description": "A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each Recipient's time zone (ADR 0157)"
+      },
+      "BroadcastScheduleInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentScheduleInput"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeScheduleInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentScheduleInput",
+            "localTime": "#/components/schemas/LocalTimeScheduleInput"
+          }
+        },
+        "description": "What a request schedules a Broadcast by, by `kind` (ADR 0157)"
       },
       "BroadcastSendState": {
         "type": "string",
@@ -29518,6 +29590,55 @@
         "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
         "description": "A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the\nplace that holds it names (`09:00`, `18:30`)"
       },
+      "LocalTimeSchedule": {
+        "type": "object",
+        "required": ["kind", "date", "time", "startsAt", "endsAt"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["localTime"]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the local time is on"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The local time of day, in whole minutes"
+          },
+          "startsAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send starts: the moment the time comes in UTC+14, the first time zone to reach it. The plan runs then"
+          },
+          "endsAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send ends: the moment the time comes in UTC−12, the last time zone to reach it. A send held or paced later ends later"
+          }
+        },
+        "description": "A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC"
+      },
+      "LocalTimeScheduleInput": {
+        "type": "object",
+        "required": ["kind", "date", "time"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["localTime"]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the local time is on"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The local time of day, in whole minutes"
+          }
+        },
+        "description": "The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take",
+        "additionalProperties": false
+      },
       "LocaleTag": {
         "type": "string",
         "maxLength": 35,
@@ -29825,6 +29946,36 @@
         "type": "string",
         "enum": ["before", "after"],
         "description": "Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two\nsplit time at `at`"
+      },
+      "MomentSchedule": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The instant the broadcast sends at"
+          }
+        },
+        "description": "A Broadcast scheduled at one moment (ADR 0157)"
+      },
+      "MomentScheduleInput": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The instant the broadcast should be sent at"
+          }
+        },
+        "description": "The moment form of a request's schedule, as an absolute instant"
       },
       "MomentTest": {
         "type": "object",
@@ -30947,6 +31098,7 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
+          "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
           "image_storage_not_configured"
@@ -31061,6 +31213,10 @@
           {
             "code": "unknown_api_version",
             "status": 400
+          },
+          {
+            "code": "local_time_passed",
+            "status": 409
           }
         ]
       },
@@ -32012,17 +32168,20 @@
       },
       "ScheduleBroadcastInput": {
         "type": "object",
-        "required": ["scheduledAt"],
+        "required": ["schedule"],
         "properties": {
-          "scheduledAt": {
-            "$ref": "#/components/schemas/Timestamp",
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastScheduleInput",
             "description": "When the broadcast should be sent"
           }
         },
         "description": "Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.",
         "examples": [
           {
-            "scheduledAt": "2026-04-01T08:00:00Z"
+            "schedule": {
+              "kind": "moment",
+              "at": "2026-04-01T08:00:00Z"
+            }
           }
         ]
       },
@@ -35293,7 +35452,10 @@
           "unsubscribeRate",
           "failureRate",
           "revenue",
-          "revenuePerRecipient"
+          "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount"
         ],
         "properties": {
           "recipientsTotal": {
@@ -35382,6 +35544,33 @@
           "revenuePerRecipient": {
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
           }
         },
         "description": "The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210)"
@@ -35391,7 +35580,7 @@
         "required": [
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -35415,16 +35604,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -35476,7 +35665,7 @@
       },
       "SiteBroadcastLimit": {
         "type": "string",
-        "enum": ["sendCap", "providerLimit"],
+        "enum": ["sendCap", "providerLimit", "localTime"],
         "description": "What slows a sending broadcast"
       },
       "SiteBroadcastLinkClicksList": {
@@ -35516,9 +35705,9 @@
             ],
             "description": "The Integration the broadcast routes through; null or absent is the Channel's default"
           },
-          "scheduledAt": {
-            "$ref": "#/components/schemas/LocalDateTime",
-            "description": "The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now"
+          "schedule": {
+            "$ref": "#/components/schemas/SiteBroadcastScheduleInput",
+            "description": "What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now"
           }
         },
         "description": "Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment",
@@ -35526,7 +35715,7 @@
       },
       "SiteBroadcastOutsideWindowResult": {
         "type": "object",
-        "required": ["held"],
+        "required": ["held", "schedule"],
         "properties": {
           "held": {
             "type": "integer",
@@ -35536,9 +35725,20 @@
           "reachedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the last of them is reached: the latest moment their windows open. Absent when none is held."
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now"
           }
         },
-        "description": "How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134)"
+        "description": "How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is"
       },
       "SiteBroadcastProgress": {
         "type": "object",
@@ -35594,13 +35794,32 @@
         },
         "description": "What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it"
       },
+      "SiteBroadcastScheduleInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SiteMomentScheduleInput"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeScheduleInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/SiteMomentScheduleInput",
+            "localTime": "#/components/schemas/LocalTimeScheduleInput"
+          }
+        },
+        "description": "What the console schedules a Broadcast by, by `kind` (ADR 0157)"
+      },
       "SiteBroadcastState": {
         "type": "object",
         "required": [
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -35629,16 +35848,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -35708,7 +35927,7 @@
           "segmentId",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -35756,16 +35975,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -38189,6 +38408,9 @@
           "failureRate",
           "revenue",
           "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount",
           "openedCount",
           "machineOpenedCount",
           "deliveredCount",
@@ -38288,6 +38510,33 @@
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
           },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          },
           "openedCount": {
             "$ref": "#/components/schemas/OpenCount",
             "description": "Tracked messages that were opened"
@@ -38345,7 +38594,7 @@
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -38379,16 +38628,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -39690,6 +39939,22 @@
         "type": "string",
         "enum": ["creator", "invitation", "domain"],
         "description": "How a member got in"
+      },
+      "SiteMomentScheduleInput": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/LocalDateTime",
+            "description": "The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two."
+          }
+        },
+        "description": "The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock",
+        "additionalProperties": false
       },
       "SiteNewPeoplePoint": {
         "type": "object",
@@ -41708,15 +41973,15 @@
       },
       "SiteScheduleBroadcastInput": {
         "type": "object",
-        "required": ["revision", "scheduledAt"],
+        "required": ["revision", "schedule"],
         "properties": {
           "revision": {
             "$ref": "#/components/schemas/Revision",
             "description": "The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled"
           },
-          "scheduledAt": {
-            "$ref": "#/components/schemas/LocalDateTime",
-            "description": "The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two."
+          "schedule": {
+            "$ref": "#/components/schemas/SiteBroadcastScheduleInput",
+            "description": "What the broadcast is scheduled by"
           }
         },
         "description": "Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)",
@@ -42999,6 +43264,9 @@
           "failureRate",
           "revenue",
           "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount",
           "singleZoneCount",
           "deliveredCount",
           "undeliveredCount",
@@ -43092,6 +43360,33 @@
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
           },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          },
           "singleZoneCount": {
             "type": "integer",
             "format": "int32",
@@ -43121,7 +43416,7 @@
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -43155,16 +43450,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -43531,7 +43826,10 @@
           "unsubscribeRate",
           "failureRate",
           "revenue",
-          "revenuePerRecipient"
+          "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount"
         ],
         "properties": {
           "recipientsTotal": {
@@ -43620,6 +43918,33 @@
           "revenuePerRecipient": {
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
           }
         },
         "description": "The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.\nTelegram gives only the acceptance of a message, and cannot tell an open or a delivery."
@@ -43630,7 +43955,7 @@
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -43664,16 +43989,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -44529,8 +44854,8 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
-          "scheduledAt": {
-            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
           },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
@@ -44905,8 +45230,8 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
-          "scheduledAt": {
-            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
           },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
@@ -44979,8 +45304,8 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
-          "scheduledAt": {
-            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
           },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"

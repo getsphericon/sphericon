@@ -277,6 +277,7 @@
   "errors.broadcast_segment_archived": "the broadcast's segment is archived",
   "errors.broadcast_audience_not_chosen": "choose the segment the broadcast goes to before you send or schedule it",
   "errors.broadcast_audience_uncountable": "the broadcast's audience cannot be counted: its segment's conditions no longer fit the contacts, so edit the segment first",
+  "errors.broadcast_local_time_passed": "the local time has already come in the first time zone to reach it, so it cannot be scheduled",
   "errors.broadcast_revision_changed": "the broadcast changed since it was opened",
   "errors.broadcast_integration_not_found": "integration not found",
   "errors.broadcast_integration_other_channel": "the integration is of another channel than the broadcast",
