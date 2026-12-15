@@ -55,7 +55,7 @@ type Sample struct {
 // as the sample event of its type, with every field set (SampleWebhook), so a context's events
 // carry their own samples. An event without it is built by the cases of sampleEvent.
 type WebhookSampled interface {
-	WebhookSample(Sample) DomainEvent
+	WebhookSample(s Sample) DomainEvent
 }
 
 // sampleEvent is an event of the type name with every field set, the way the type sets it.
