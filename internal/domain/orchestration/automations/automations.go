@@ -113,6 +113,10 @@ var (
 
 	// errEventWithoutTime: an Event handed to OnEvent without when it occurred.
 	errEventWithoutTime = errors.New("automations: the Event has no occurred_at")
+
+	// errFiringOfAnotherContact: a skipped entry names a Firing that belongs to another Contact than
+	// the entry's (ADR 0250), a caller's bug.
+	errFiringOfAnotherContact = errors.New("automations: the Firing belongs to another Contact than the skipped entry's")
 )
 
 // StoredSteps are the steps as a version stores them, each payload in its stored form
