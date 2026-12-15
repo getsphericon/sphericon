@@ -408,6 +408,7 @@ test("a Set field reading a Wait for event's Event that a path skips shows the w
   const split: AutomationStep = {
     id: stepId(53),
     type: 'split',
+    conversionWindowDays: 7,
     paths: [
       { id: stepId(54), weight: 50, steps: [purchase] },
       { id: stepId(55), weight: 50, steps: [] },

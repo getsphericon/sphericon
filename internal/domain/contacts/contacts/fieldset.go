@@ -8,6 +8,7 @@ import (
 	"reflect"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -169,7 +170,7 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 		return nil
 	}
 	q := s.Contact().UpdateOneID(contactID).SetCustomFields(fields)
-	_, err = m.written(ctx, s, before, q.Save, true)
+	_, err = m.written(ctx, s, contact.SourceInstance, before, q.Save, true)
 	return err
 }
 
