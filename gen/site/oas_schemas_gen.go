@@ -31774,19 +31774,21 @@ func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
 // mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked
 // bot (block), a send the provider refused because the person had stopped at the provider
 // (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
-// Workspace by another route (manual), or one brought by an import from another platform (imported).
+// Workspace by another route (manual), or one brought by an import from another platform (imported),
+// or one carried from the Contact's previous email or phone when it changed (address_change).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
 const (
-	OptOutViaKeyword     OptOutVia = "keyword"
-	OptOutViaButton      OptOutVia = "button"
-	OptOutViaBlock       OptOutVia = "block"
-	OptOutViaLink        OptOutVia = "link"
-	OptOutViaOneClick    OptOutVia = "one_click"
-	OptOutViaRefusedSend OptOutVia = "refused_send"
-	OptOutViaManual      OptOutVia = "manual"
-	OptOutViaImported    OptOutVia = "imported"
+	OptOutViaKeyword       OptOutVia = "keyword"
+	OptOutViaButton        OptOutVia = "button"
+	OptOutViaBlock         OptOutVia = "block"
+	OptOutViaLink          OptOutVia = "link"
+	OptOutViaOneClick      OptOutVia = "one_click"
+	OptOutViaRefusedSend   OptOutVia = "refused_send"
+	OptOutViaManual        OptOutVia = "manual"
+	OptOutViaImported      OptOutVia = "imported"
+	OptOutViaAddressChange OptOutVia = "address_change"
 )
 
 // AllValues returns all OptOutVia values.
@@ -31800,6 +31802,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaRefusedSend,
 		OptOutViaManual,
 		OptOutViaImported,
+		OptOutViaAddressChange,
 	}
 }
 
@@ -31821,6 +31824,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaManual:
 		return []byte(s), nil
 	case OptOutViaImported:
+		return []byte(s), nil
+	case OptOutViaAddressChange:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -31853,6 +31858,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaImported:
 		*s = OptOutViaImported
+		return nil
+	case OptOutViaAddressChange:
+		*s = OptOutViaAddressChange
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -53713,8 +53721,10 @@ type SiteEventSourceResource struct {
 	// When the Key it holds was issued; null while it is disconnected.
 	KeyIssuedAt NilTimestamp `json:"keyIssuedAt"`
 	// Whether the Event source is declared to receive only from server-side sources, which makes its
-	// Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an
-	// Identify is a claim.
+	// Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact
+	// their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`,
+	// in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another
+	// Contact holds is left out and the rest is written. Off by default, when an Identify is a claim.
 	ServerOnly bool `json:"serverOnly"`
 	// Creation timestamp: the platform's first connect.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -73275,7 +73285,8 @@ func (s *SmsFromKind) UnmarshalText(data []byte) error {
 type SmsOptOut struct {
 	// How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link),
 	// a send Twilio refused because the number had texted STOP to the sender there (refused_send),
-	// recorded by hand (manual), or brought by an import (imported).
+	// recorded by hand (manual), brought by an import (imported), or carried over when the Contact's phone
+	// changed (address_change).
 	Via OptOutVia `json:"via"`
 	// When the phone opted out.
 	OptedOutAt Timestamp `json:"optedOutAt"`

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -63,4 +64,63 @@ func TestExternalContactRefusesAPhotoThatIsNotHTTPS(t *testing.T) {
 		Avatar: externalapi.NewOptNilImageUrl("http://example.com/a.png"),
 	}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "the contract's pattern refuses it")
+}
+
+// ADR 0265: the batch upsert's item replaces the email and phone of a Contact found by its
+// subjectId; an address another Contact holds is left out and the item warns; null clears nothing.
+func TestExternalUpsertReplacesTheKeysOfAContactFoundBySubjectID(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := relocationClient(t, env)
+
+	out, err := c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
+		{
+			SubjectId: externalapi.NewOptNilString("replace-1"),
+			Email:     externalapi.NewOptNilEmailAddress("new.replace1@example.com"),
+			Phone:     externalapi.NewOptNilString("+14155572852"),
+		},
+		{
+			SubjectId: externalapi.NewOptNilString("replace-1"),
+			Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactAddress2OtherEmail),
+		},
+		{
+			SubjectId: externalapi.NewOptNilString("replace-1"),
+			Email:     externalapi.OptNilEmailAddress{Set: true, Null: true},
+		},
+	}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+	stored, err := env.Unscoped.Contact.Query().Where(contact.SubjectID("replace-1")).Only(ctx)
+	require.NoError(t, err)
+	holder, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAddress2OtherID)
+	require.NoError(t, err)
+
+	assert.Empty(t, out.Results[0].Warnings)
+	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningKeysNameTwoContacts}, out.Results[1].Warnings)
+	assert.Equal(t, "new.replace1@example.com", stored.Email.String(), "a taken address and a null leave the replaced one")
+	assert.Equal(t, "+14155572852", lo.FromPtr(stored.Phone))
+	assert.Equal(t, fixtures.ContactAddress2OtherEmail, holder.Email.String())
+}
+
+// relocationClient is the client of Stark's token, which reads and writes Contacts.
+func relocationClient(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+	t.Helper()
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.StarkID, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
+}
+
+// ADR 0265: the Unsubscribes of the address a batch upsert replaces follow the new one, and the
+// consent read says they followed an address change.
+func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := relocationClient(t, env)
+
+	_, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
+		SubjectId: externalapi.NewOptNilString("carry-1"),
+		Email:     externalapi.NewOptNilEmailAddress("new.carry1@example.com"),
+	}}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+
+	email := channelOf(t, consentOf(t, c, fixtures.ContactCarry1ID), externalapi.ChannelStateChannelEmail)
+	assert.Equal(t, externalapi.ChannelStateOptedOut, email.State)
+	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaAddressChange)},
+		lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
 }

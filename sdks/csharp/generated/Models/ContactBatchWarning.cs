@@ -19,5 +19,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Consent_time_in_future,
         #pragma warning restore CS1591
+        [EnumMember(Value = "keys_name_two_contacts")]
+        #pragma warning disable CS1591
+        Keys_name_two_contacts,
+        #pragma warning restore CS1591
     }
 }

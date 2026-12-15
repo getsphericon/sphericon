@@ -163,6 +163,9 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 			Observation: ObservationStop, Via: UnsubscribedByLink, Provenance: "page", IntegrationID: sampleIntegration, ObservedAt: at,
 		}
 		return ev
+	case *OptOutsCarried:
+		*ev = sampleOptOutsCarried(ws, at)
+		return ev
 	case *EngagementTrackingGranted:
 		ev.EngagementTracking = sampleTracking(ws, name, grantedActions, at)
 		return ev
@@ -221,4 +224,14 @@ func sampleTracking(ws int64, name string, actions map[channels.Channel]string, 
 		}
 	}
 	return EngagementTracking{WorkspaceID: ws}
+}
+
+// sampleOptOutsCarried is the sample of contact.opt_outs_carried: a Broadcasts and an Automation
+// opt-out carried to a new address.
+func sampleOptOutsCarried(ws int64, at time.Time) OptOutsCarried {
+	return OptOutsCarried{
+		WorkspaceID: ws, ContactID: sampleContactID, Channel: string(channels.Email), Email: sampleEmail,
+		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: sampleAutomation}},
+		Via:     CarriedByAddressChange, ObservedAt: at,
+	}
 }

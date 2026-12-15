@@ -130,4 +130,7 @@ enum SystemEventAction {
 
   /** A consent observation of the Contact occurred before the consent standing, and changed nothing */
   contactConsentSuperseded: "contact.consent_superseded",
+
+  /** The Unsubscribes of the Contact's previous email or phone were recorded for the one that replaced it. It is not an unsubscribe: the person stopped nothing */
+  contactOptOutsCarried: "contact.opt_outs_carried",
 }

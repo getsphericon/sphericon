@@ -48,6 +48,7 @@ const (
 	TelegramEngagementTrackingDenied  = "telegram.engagement_tracking_denied"
 	EmailResubscribed                 = "email.resubscribed"
 	ContactConsentSuperseded          = "contact.consent_superseded"
+	ContactOptOutsCarried             = "contact.opt_outs_carried"
 )
 
 // Actions is every System event action, in the contract's order.
@@ -93,4 +94,5 @@ var Actions = []string{
 	TelegramEngagementTrackingDenied,
 	EmailResubscribed,
 	ContactConsentSuperseded,
+	ContactOptOutsCarried,
 }

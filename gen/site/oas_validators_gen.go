@@ -13455,6 +13455,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "imported":
 		return nil
+	case "address_change":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

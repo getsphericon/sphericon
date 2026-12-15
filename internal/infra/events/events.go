@@ -367,6 +367,7 @@ var registry = map[string]func() DomainEvent{
 	systemevent.SmsUnsubscribed:                   func() DomainEvent { return &SmsUnsubscribed{} },
 	systemevent.EmailResubscribed:                 func() DomainEvent { return &EmailResubscribed{} },
 	systemevent.ContactConsentSuperseded:          func() DomainEvent { return &ConsentSuperseded{} },
+	systemevent.ContactOptOutsCarried:             func() DomainEvent { return &OptOutsCarried{} },
 	systemevent.EmailEngagementTrackingGranted:    func() DomainEvent { return &EngagementTrackingGranted{} },
 	systemevent.EmailEngagementTrackingDenied:     func() DomainEvent { return &EngagementTrackingDenied{} },
 	systemevent.SmsEngagementTrackingGranted:      func() DomainEvent { return &EngagementTrackingGranted{} },

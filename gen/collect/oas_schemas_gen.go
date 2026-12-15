@@ -162,8 +162,10 @@ func (s *CollectIdentifyContext) SetLocale(val OptNilBrowserLocale) {
 // An identify claims who the visitor is: it finds or creates the contact by its keys, but gives a
 // contact that exists no key it lacks and replaces none of its values, and binds the visitor only
 // while it belongs to no other contact. With an identity token it is proven: the token's keys are the
-// contact's, it fills keys and replaces values, moves the visitor and hands the contact the chats the
-// visitor started.
+// contact's, it replaces values, moves the visitor and hands the contact the chats the visitor
+// started. To change the address of a person the token's `sub` finds, sign the new `email` (or
+// `phone`) in the token: the contact takes it and its opt-outs follow it. A new address another
+// contact holds is left out, and the rest of the identify is written.
 // Ref: #/components/schemas/CollectIdentifyInput
 type CollectIdentifyInput struct {
 	VisitorId string             `json:"visitorId"`

@@ -1306,7 +1306,7 @@ func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.Co
 	case contacts.WarningDisposableEmail:
 		externalapiContactBatchWarning = external.ContactBatchWarningDisposableEmail
 	case contacts.WarningKeysNameTwoContacts:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
+		externalapiContactBatchWarning = external.ContactBatchWarningKeysNameTwoContacts
 	case contacts.WarningRoleEmail:
 		externalapiContactBatchWarning = external.ContactBatchWarningRoleEmail
 	default:
@@ -2504,6 +2504,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) e
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
+	case unsubscribe.ViaAddressChange:
+		externalapiOptOutVia = external.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
 		externalapiOptOutVia = external.OptOutViaBlock
 	case unsubscribe.ViaButton:

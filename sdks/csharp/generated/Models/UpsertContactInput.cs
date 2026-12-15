@@ -10,7 +10,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// One contact to upsert, matched by its alias keys (subject id, email, phone). An alias key fillsonly a contact that has none; every other attribute given replaces the contact&apos;s, and null clearsit.
+    /// One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fillsonly a contact that has none. `email` and `phone` fill a contact that has none, and replace thoseof a contact found by its `subjectId`: a new address or phone another contact holds is left out,the rest of the item is written and the item carries the `keys_name_two_contacts` warning. A null`email` or `phone` clears nothing. Every other attribute given replaces the contact&apos;s, and nullclears it.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UpsertContactInput : IBackedModel, IParsable

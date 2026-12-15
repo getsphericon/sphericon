@@ -48839,6 +48839,8 @@ func (s *OptOutVia) Decode(d *jx.Decoder) error {
 		*s = OptOutViaManual
 	case OptOutViaImported:
 		*s = OptOutViaImported
+	case OptOutViaAddressChange:
+		*s = OptOutViaAddressChange
 	default:
 		*s = OptOutVia(v)
 	}

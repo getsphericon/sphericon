@@ -2808,3 +2808,13 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# Stark: the token of the batch upsert and the consent read (ADR 0265).
+- id: 949100 # key: [87, "", 0, "", ["contacts:read", "contacts:write"]]
+  name: 'scoped contacts:read,contacts:write'
+  prefix: sc0000949100
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949100"}}'
+  scopes: '["contacts:read","contacts:write"]'
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

@@ -645,6 +645,12 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 	// The Brand kit is read once, and only when a step takes its style.
 	kitStyle := sync.OnceValues(func() (emailblocks.Style, error) { return m.kits.StyleOr(ctx, s, nil) })
 	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
+		if sp, isSplit := st.Payload.(automationstep.Split); isSplit && sp.ConversionWindowDays == 0 {
+			// A Split saved with no Conversion window gets the contract's default (ADR 0192): the module
+			// applies it, so every driver that leaves it out meets it once.
+			sp.ConversionWindowDays = bounds.SplitConversionWindowDefault
+			return automationstep.Step{ID: st.ID, Payload: sp}, nil
+		}
 		e, ok := st.Payload.(automationstep.Email)
 		if !ok {
 			return *st, nil
@@ -774,6 +780,11 @@ var smsTriggers = []string{
 	systemevent.SmsUnsubscribed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied,
 }
 
+// historyOnly are the System events that only join a Contact's history: contact.opt_outs_carried says
+// the Unsubscribes of a changed address were carried, which is no unsubscribe, so it starts and ends
+// no Automation (ADR 0265).
+var historyOnly = []string{systemevent.ContactOptOutsCarried}
+
 // customerActions is the customer actions a Channel's Events may start or end an Automation on, by
 // the prefix of the Channel's Events.
 var customerActions = map[string][]string{"email.": engagementTriggers, "telegram.": telegramTriggers, "sms.": smsTriggers}
@@ -799,12 +810,15 @@ func matcherProblem(m eventmatcher.Matcher) string {
 	return ""
 }
 
-// eventProblem says why the action can neither start nor end an Automation: it is empty, or an
-// infrastructure Event (ADR 0053). Empty when it can.
+// eventProblem says why the action can neither start nor end an Automation: it is empty, an
+// infrastructure Event (ADR 0053) or one that only joins a history (historyOnly). Empty when it can.
 func eventProblem(action string) string {
 	t := strings.ToLower(strings.TrimSpace(action))
 	if t == "" {
 		return "the event is empty"
+	}
+	if slices.Contains(historyOnly, t) {
+		return fmt.Sprintf("%q is recorded in the Contact's history and starts and ends nothing", action)
 	}
 	for prefix, allowed := range customerActions {
 		if strings.HasPrefix(t, prefix) && !slices.Contains(allowed, t) {

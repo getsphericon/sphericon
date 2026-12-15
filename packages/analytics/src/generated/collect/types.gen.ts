@@ -57,8 +57,10 @@ export type CollectIdentifyContext = {
  * An identify claims who the visitor is: it finds or creates the contact by its keys, but gives a
  * contact that exists no key it lacks and replaces none of its values, and binds the visitor only
  * while it belongs to no other contact. With an identity token it is proven: the token's keys are
- * the contact's, it fills keys and replaces values, moves the visitor and hands the contact the
- * chats the visitor started
+ * the contact's, it replaces values, moves the visitor and hands the contact the chats the visitor
+ * started. To change the address of a person the token's `sub` finds, sign the new `email` (or
+ * `phone`) in the token: the contact takes it and its opt-outs follow it. A new address another
+ * contact holds is left out, and the rest of the identify is written
  */
 export type CollectIdentifyInput = {
   visitorId: string;
@@ -455,7 +457,8 @@ export const SystemEventAction = {
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
-  CONTACT_CONSENT_SUPERSEDED: 'contact.consent_superseded'
+  CONTACT_CONSENT_SUPERSEDED: 'contact.consent_superseded',
+  CONTACT_OPT_OUTS_CARRIED: 'contact.opt_outs_carried'
 } as const;
 
 /**

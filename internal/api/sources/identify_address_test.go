@@ -1,0 +1,119 @@
+package sources_test
+
+import (
+	"encoding/json"
+	"maps"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// identifyBody is an Identify of user-1 whose traits are the given ones.
+func identifyBody(t *testing.T, traits map[string]any) string {
+	t.Helper()
+	return identifyOf(t, "user-1", map[string]any{"traits": traits})
+}
+
+// identifyOf is an Identify of userID whose message also carries the given fields (traits, context).
+func identifyOf(t *testing.T, userID string, fields map[string]any) string {
+	t.Helper()
+	message := map[string]any{
+		"type": "identify", "userId": userID, "anonymousId": anonymousID, "messageId": "msg-address",
+		"originalTimestamp": "2026-12-11T11:10:00.000Z", "timestamp": "2026-12-11T11:10:00.000Z",
+	}
+	maps.Copy(message, fields)
+	raw, err := json.Marshal(message)
+	require.NoError(t, err)
+	return string(raw)
+}
+
+// ADR 0265: a server-only Event source's Identify replaces the email and phone of the Contact its
+// userId finds; a public-key one only fills.
+func TestAnIdentifyThroughAServerOnlyEventSourceReplacesTheEmailAndPhoneAndAPublicKeyOneDoesNot(t *testing.T) {
+	for name, tc := range map[string]struct {
+		path, key, email, phone string
+	}{
+		"server-only": {rudderPath, rudderKey, "new-address@stark.test", "+14155559998"},
+		"public key":  {segmentPath, segmentKey, fixtures.ContactStarkFullEmail, fixtures.ContactStarkFullPhone},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t, mailAt(t, "stark.test"))
+
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: identifyBody(t, map[string]any{"email": "new-address@stark.test", "phone": "+14155559998"})})
+			c := starkContact(t, env, "user-1")
+			assert.Equal(t, tc.email, c.Email.String())
+			assert.Equal(t, tc.phone, *c.Phone)
+		})
+	}
+}
+
+// The new address another Contact holds is left out; the message is still stored with its other
+// traits and its Visitor binding.
+func TestAnIdentifyWhoseNewAddressAnotherContactHoldsIsStoredWithoutIt(t *testing.T) {
+	env := setup(t, mailAt(t, "stark.test"))
+
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyBody(t, map[string]any{"email": fixtures.ContactStarkManualEmail, "firstName": "Kept"})})
+	c := starkContact(t, env, "user-1")
+	assert.Equal(t, fixtures.ContactStarkFullEmail, c.Email.String())
+	assert.Equal(t, "Kept", *c.FirstName)
+	manual, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkManualID)
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.ContactStarkManualEmail, manual.Email.String())
+	v, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, c.ID, *v.ContactID)
+}
+
+// A newEmail trait is an ordinary Custom field and changes no address.
+func TestANewEmailTraitIsACustomFieldAndChangesNoAddress(t *testing.T) {
+	env := setup(t, mailAt(t, "stark.test"))
+
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyBody(t, map[string]any{"newEmail": "new-address@stark.test"})})
+	c := starkContact(t, env, "user-1")
+	assert.Equal(t, fixtures.ContactStarkFullEmail, c.Email.String())
+	assert.Equal(t, "new-address@stark.test", c.CustomFields["newEmail"])
+}
+
+// optedOutSources are the Sending sources the Unsubscribes of an address in Stark are of.
+func optedOutSources(t *testing.T, env *testhelper.TestEnv, address string) []string {
+	t.Helper()
+	sources, err := env.DB.Scoped(fixtures.StarkID).Unsubscribe().Query().
+		Where(unsubscribe.DestinationEQ(address)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
+	require.NoError(t, err)
+	return sources
+}
+
+// ADR 0265: the new address of a Contact an Identify through a server-only Event source moves is
+// opted out from the Sending sources the old address was, as the editor's change does.
+func TestAnIdentifyThatMovesTheAddressLeavesTheNewAddressOptedOutFromTheSameSources(t *testing.T) {
+	env := setup(t, mailAt(t, "stark.test"))
+
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, "mover-1", map[string]any{"traits": map[string]any{"email": "moved@stark.test"}})})
+
+	c := starkContact(t, env, "mover-1")
+	moved := optedOutSources(t, env, "moved@stark.test")
+	old := optedOutSources(t, env, fixtures.ContactStarkMoverEmail)
+	assert.Equal(t, int64(fixtures.ContactStarkMoverID), c.ID)
+	assert.ElementsMatch(t, []string{"broadcasts", "everything"}, moved)
+	assert.ElementsMatch(t, []string{"broadcasts", "everything"}, old, "the old address keeps its own")
+}
+
+// A RudderStack Identify whose email is only in context.traits replaces the address too.
+func TestAnIdentifyWithTheNewEmailInContextTraitsReplacesTheAddress(t *testing.T) {
+	env := setup(t, mailAt(t, "stark.test"))
+
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, "mover-1", map[string]any{
+		"context": map[string]any{"traits": map[string]any{"email": "Context.Moved@stark.test"}},
+	})})
+
+	c := starkContact(t, env, "mover-1")
+	moved := optedOutSources(t, env, "context.moved@stark.test")
+	assert.Equal(t, "context.moved@stark.test", c.Email.String())
+	assert.ElementsMatch(t, []string{"broadcasts", "everything"}, moved)
+}

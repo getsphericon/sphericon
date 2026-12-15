@@ -3123,6 +3123,17 @@ export const CapturedMessageSurface = {
 export type CapturedMessageSurface = typeof CapturedMessageSurface[keyof typeof CapturedMessageSurface];
 
 /**
+ * A Sending source whose Unsubscribe was carried
+ */
+export type CarriedSourceWebhookData = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` source; null on every other kind
+   */
+  automationId: EntityId | null;
+};
+
+/**
  * A Contact's consent on one Channel it has, or had, a Destination on
  */
 export type ChannelConsent = {
@@ -3686,7 +3697,8 @@ export type ContactBatchStatus = typeof ContactBatchStatus[keyof typeof ContactB
 export const ContactBatchWarning = {
   DISPOSABLE_EMAIL: 'disposable_email',
   ROLE_EMAIL: 'role_email',
-  CONSENT_TIME_IN_FUTURE: 'consent_time_in_future'
+  CONSENT_TIME_IN_FUTURE: 'consent_time_in_future',
+  KEYS_NAME_TWO_CONTACTS: 'keys_name_two_contacts'
 } as const;
 
 /**
@@ -4474,6 +4486,40 @@ export type ContactList = {
    * Pass as `cursor` for the next page; null on the last page
    */
   nextCursor: string | null;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type ContactOptOutsCarriedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'contact.opt_outs_carried';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: OptOutsCarriedWebhookData;
 };
 
 /**
@@ -9409,7 +9455,7 @@ export type OptOutMessage = {
 };
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
@@ -9419,13 +9465,39 @@ export const OptOutVia = {
   ONE_CLICK: 'one_click',
   REFUSED_SEND: 'refused_send',
   MANUAL: 'manual',
-  IMPORTED: 'imported'
+  IMPORTED: 'imported',
+  ADDRESS_CHANGE: 'address_change'
 } as const;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
+
+/**
+ * The data of `contact.opt_outs_carried`
+ */
+export type OptOutsCarriedWebhookData = {
+  contactId: EntityId;
+  channel: EngagementTrackingChannel;
+  /**
+   * The Contact's new address, on email
+   */
+  email: string | null;
+  /**
+   * The Contact's new number, on sms
+   */
+  phone: string | null;
+  /**
+   * The Sending sources whose Unsubscribes were carried to the new destination
+   */
+  sources: Array<CarriedSourceWebhookData>;
+  /**
+   * How they came: `address_change`
+   */
+  via: string;
+  observedAt: Timestamp;
+};
 
 /**
  * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
@@ -12987,7 +13059,8 @@ export const SystemEventAction = {
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
-  CONTACT_CONSENT_SUPERSEDED: 'contact.consent_superseded'
+  CONTACT_CONSENT_SUPERSEDED: 'contact.consent_superseded',
+  CONTACT_OPT_OUTS_CARRIED: 'contact.opt_outs_carried'
 } as const;
 
 /**
@@ -14514,9 +14587,12 @@ export type UpdateWebhookInput = {
 };
 
 /**
- * One contact to upsert, matched by its alias keys (subject id, email, phone). An alias key fills
- * only a contact that has none; every other attribute given replaces the contact's, and null clears
- * it.
+ * One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills
+ * only a contact that has none. `email` and `phone` fill a contact that has none, and replace those
+ * of a contact found by its `subjectId`: a new address or phone another contact holds is left out,
+ * the rest of the item is written and the item carries the `keys_name_two_contacts` warning. A null
+ * `email` or `phone` clears nothing. Every other attribute given replaces the contact's, and null
+ * clears it.
  */
 export type UpsertContactInput = {
   /**
@@ -15246,6 +15322,8 @@ export type WebhookEvent = ({
 } & EmailResubscribedWebhookEvent) | ({
   type: 'contact.consent_superseded';
 } & ContactConsentSupersededWebhookEvent) | ({
+  type: 'contact.opt_outs_carried';
+} & ContactOptOutsCarriedWebhookEvent) | ({
   type: 'audit.entry';
 } & AuditEntryWebhookEvent) | ({
   type: 'needs_attention.opened';
