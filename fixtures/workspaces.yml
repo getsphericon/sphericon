@@ -230,6 +230,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  reporting_currency: USD
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 120}}'
   engagement_tracking_default: track
