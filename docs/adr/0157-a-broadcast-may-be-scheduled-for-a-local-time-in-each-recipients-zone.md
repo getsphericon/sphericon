@@ -5,6 +5,8 @@ build: [1801, 1802, 1803]
 
 # A Broadcast may be scheduled for a local time in each Recipient's zone
 
+> **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry, so the rule on a Retry's schedule falls.
+
 > **Revised before it was built:** the zones that bound the send are the Earth's, not the
 > audience's: it runs from the time in UTC+14 to the time in UTC−12, Schedule refuses it once the time
 > has come in UTC+14, and Recipients are frozen at that start. Each Recipient's due moment is the

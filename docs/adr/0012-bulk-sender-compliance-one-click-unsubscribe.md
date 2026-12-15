@@ -24,6 +24,36 @@ status: accepted
 > a `Feedback-ID` sphericon writes is signed in the same `h=` list; unlike the unsubscribe headers,
 > a message without one is still sent.
 
+> **Facts refreshed December 2026** (the decisions below stand). Read the second paragraph of the
+> context with these corrections, each from the provider's own page:
+>
+> - Google counts mail to personal Gmail accounts: "A bulk sender is any email sender that sends
+>   close to 5,000 messages or more to personal Gmail accounts". Bulk sender status is permanent:
+>   "Senders who meet the above criteria at least once are permanently considered bulk senders."
+>   ([Google, Email sender guidelines FAQ](https://support.google.com/a/answer/14229414))
+> - Google says "Starting November 2025, Gmail is ramping up its enforcement on non-compliant
+>   traffic" and "If senders don't meet these requirements, messages might be rejected or delivered
+>   to recipients' spam folders" (same page; the sender guidelines,
+>   <https://support.google.com/a/answer/81126>, name the `5.7.26` rejection).
+> - Yahoo's sender best practices state no volume threshold for a bulk sender, only "Keep your spam
+>   rate below 0.3%", a list-unsubscribe header that "supports one-click unsubscribe for marketing and
+>   subscribed messages" and "Publish a valid DMARC policy with at least p=none"
+>   (<https://senders.yahooinc.com/best-practices/>).
+> - Microsoft's requirements cover "domains sending more than 5,000 emails per day" to its consumer
+>   mailboxes (Outlook.com and its sibling domains) and ask for SPF and DKIM to pass and a DMARC record
+>   of "at least p=none" aligned with SPF or DKIM. It only recommends a way to opt out: "Provide an
+>   easy, clearly visible way for recipients to opt out of further messages". Its post says
+>   non-compliant mail goes to Junk or is rejected, and gives no settled date, so this ADR states
+>   neither ([Microsoft Defender for Office 365 blog, April 2025 and its updates](https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730)).
+>
+> Because Google's bulk status never lapses, a missing DMARC record matters to every sender that has
+> ever reached that volume, not only to one sending at it today. DMARC is now RFC 9989 (May 2026),
+> which obsoletes RFC 7489: the DNS Tree Walk finds the policy instead of a Public Suffix List, the
+> `pct` tag is gone (the `t` tag, `y` or `n`, replaces part of its use), and aggregate reports go only
+> where `rua` points, so `rua=` names a report processor the owner chooses. A domain that stays at
+> `p=none` indefinitely is discouraged by the Spamhaus and M3AAWG guidelines; RFC 9989 section 7.4 says a
+> domain whose users may post to mailing lists "SHOULD NOT" publish `p=reject`.
+
 Gmail/Yahoo/Microsoft enforce bulk-sender requirements (2024+) as the **receiving** side: any
 mail landing in those inboxes — regardless of the transport it was sent through (SES, SMTP, …) —
 must be DKIM-authenticated and come from a domain with a published DMARC record; Gmail and Yahoo

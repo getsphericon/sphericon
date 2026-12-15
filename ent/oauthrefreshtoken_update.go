@@ -138,9 +138,6 @@ func (_u *OAuthRefreshTokenUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OAuthRefreshTokenUpdate) check() error {
-	if _u.mutation.ClientCleared() && len(_u.mutation.ClientIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "OAuthRefreshToken.client"`)
-	}
 	if _u.mutation.APITokenCleared() && len(_u.mutation.APITokenIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OAuthRefreshToken.api_token"`)
 	}
@@ -349,9 +346,6 @@ func (_u *OAuthRefreshTokenUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OAuthRefreshTokenUpdateOne) check() error {
-	if _u.mutation.ClientCleared() && len(_u.mutation.ClientIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "OAuthRefreshToken.client"`)
-	}
 	if _u.mutation.APITokenCleared() && len(_u.mutation.APITokenIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OAuthRefreshToken.api_token"`)
 	}

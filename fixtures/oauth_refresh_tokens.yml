@@ -1,15 +1,13 @@
-# The unused refresh tokens of the fixture Agent connections (api_tokens.yml), of the fixture OAuth
-# client (id 1). Stored as a SHA-256; the plaintext is lifted into <Name>Token.
+# The unused refresh tokens of the fixture Agent connections (api_tokens.yml); their client is the grant's.
+# Stored as a SHA-256; the plaintext is lifted into <Name>Token.
 - id: 7610 # fixture: VehementOwnerRefresh
   token_hash: '{{secretHash "vehement-owner-refresh-token"}}'
-  client_id: 1
   api_token_id: 7610
   expires_at: '{{daysAhead 30}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7612 # fixture: VehementMemberRefresh
   token_hash: '{{secretHash "vehement-member-refresh-token"}}'
-  client_id: 1
   api_token_id: 7612
   expires_at: '{{daysAhead 30}}'
   created_at: '{{daysAgo 1}}'
@@ -17,8 +15,14 @@
 # An expired refresh token of Expiring.
 - id: 946700 # fixture: ExpiredRefresh
   token_hash: '{{secretHash "expired-refresh-token"}}'
-  client_id: 1
   api_token_id: 946700
   expires_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# A refresh token whose grant is a Personal token, which has no OAuth client: the refresh refuses it.
+- id: 7613 # fixture: NoClientRefresh
+  token_hash: '{{secretHash "no-client-refresh-token"}}'
+  api_token_id: 7600
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

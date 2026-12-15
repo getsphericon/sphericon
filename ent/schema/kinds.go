@@ -116,6 +116,9 @@ func (NotWorkspaceOwned) Name() string { return "NotWorkspaceOwned" }
 type OwnerKey struct {
 	// Field is the column of the row that names the owner (automation_id).
 	Field string
+	// OnUpdateCascade makes the key ON UPDATE CASCADE: the child's owner column changes under the
+	// row, which follows it (a Contact merge moves a Firing, ADR 0128). The default is NO ACTION.
+	OnUpdateCascade bool
 }
 
 func (OwnerKey) Name() string { return "OwnerKey" }
@@ -126,6 +129,8 @@ func (OwnerKey) Name() string { return "OwnerKey" }
 // and the manifest ent.OwnerKeys lists them for the migration generator (ADR 0250).
 type OwnerKeyColumns struct {
 	Table, Field, Owner, Child, ChildOwner string
+	// OnUpdateCascade is OwnerKey.OnUpdateCascade.
+	OnUpdateCascade bool
 }
 
 var (

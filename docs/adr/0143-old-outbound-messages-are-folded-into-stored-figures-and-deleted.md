@@ -5,7 +5,8 @@ status: superseded by ADR 0215 (facts are never deleted by age: Outbound message
 # Old Outbound messages are folded into stored figures and deleted
 
 > **Amended by [[0151-a-broadcasts-unreached-recipients-are-reached-by-a-retry]]:** a `cancelled`
-> Broadcast (ADR 0150) is frozen like a sent or failed one.
+> Broadcast (ADR 0150) is frozen like a sent or failed one. ADR 0151 is superseded by
+> [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]].
 
 Every send left an Outbound message, a Broadcast recipient and, for a Telegram message or an SMS,
 its tracked links, and nothing ever removed them: the largest tables of an Instance grew without

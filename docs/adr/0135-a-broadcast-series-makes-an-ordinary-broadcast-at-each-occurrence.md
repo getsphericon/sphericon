@@ -24,7 +24,8 @@ terms: [Broadcast series, series issue]
 
 > **Extended by [[0151-a-broadcasts-unreached-recipients-are-reached-by-a-retry]]:** a Retry of an
 > issue sends under the series' Sending source, so an opt-out of the series covers it, and is not an
-> issue: its content is edited apart and it does not move the schedule.
+> issue: its content is edited apart and it does not move the schedule. Undone by
+> [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]: there is no Retry.
 
 > **Extended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
 > a series' content becomes each issue's one Variant; an issue is never a Split test.

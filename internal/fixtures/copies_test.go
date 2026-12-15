@@ -145,14 +145,6 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 			return e.ID, lo.FromPtr(e.AutomationID), e.Edges.AutomationVersion.AutomationID
 		})
 	})
-
-	t.Run("a refresh token's client is its grant's", func(t *testing.T) {
-		tokens, err := env.DB.OAuthRefreshToken.Query().WithAPIToken().All(ctx)
-		require.NoError(t, err)
-		assertCopiesAgree(t, "refresh token", tokens, func(r *ent.OAuthRefreshToken) (int64, int64, int64) {
-			return r.ID, r.ClientID, lo.FromPtr(r.Edges.APIToken.OauthClientID)
-		})
-	})
 }
 
 // assertCopiesAgree fails on each row whose copy differs from the value of the row it repeats, and

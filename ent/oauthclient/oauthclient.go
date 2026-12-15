@@ -28,8 +28,6 @@ const (
 	FieldMetadataExpiresAt = "metadata_expires_at"
 	// EdgeCodes holds the string denoting the codes edge name in mutations.
 	EdgeCodes = "codes"
-	// EdgeRefreshTokens holds the string denoting the refresh_tokens edge name in mutations.
-	EdgeRefreshTokens = "refresh_tokens"
 	// EdgeAgentConnections holds the string denoting the agent_connections edge name in mutations.
 	EdgeAgentConnections = "agent_connections"
 	// Table holds the table name of the oauthclient in the database.
@@ -41,13 +39,6 @@ const (
 	CodesInverseTable = "oauth_codes"
 	// CodesColumn is the table column denoting the codes relation/edge.
 	CodesColumn = "client_id"
-	// RefreshTokensTable is the table that holds the refresh_tokens relation/edge.
-	RefreshTokensTable = "oauth_refresh_tokens"
-	// RefreshTokensInverseTable is the table name for the OAuthRefreshToken entity.
-	// It exists in this package in order to avoid circular dependency with the "oauthrefreshtoken" package.
-	RefreshTokensInverseTable = "oauth_refresh_tokens"
-	// RefreshTokensColumn is the table column denoting the refresh_tokens relation/edge.
-	RefreshTokensColumn = "client_id"
 	// AgentConnectionsTable is the table that holds the agent_connections relation/edge.
 	AgentConnectionsTable = "api_tokens"
 	// AgentConnectionsInverseTable is the table name for the ApiToken entity.
@@ -138,20 +129,6 @@ func ByCodes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByRefreshTokensCount orders the results by refresh_tokens count.
-func ByRefreshTokensCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newRefreshTokensStep(), opts...)
-	}
-}
-
-// ByRefreshTokens orders the results by refresh_tokens terms.
-func ByRefreshTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newRefreshTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByAgentConnectionsCount orders the results by agent_connections count.
 func ByAgentConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -172,13 +149,6 @@ func newCodesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, CodesTable, CodesColumn),
 	)
 }
-func newRefreshTokensStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(RefreshTokensInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, RefreshTokensTable, RefreshTokensColumn),
-	)
-}
 func newAgentConnectionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -194,10 +164,6 @@ const (
 	ReadsOf_HasCodesWith            = "OAuthCode"
 	ReadsOf_ByCodesCount            = "OAuthCode"
 	ReadsOf_ByCodes                 = "OAuthCode"
-	ReadsOf_HasRefreshTokens        = "OAuthRefreshToken"
-	ReadsOf_HasRefreshTokensWith    = "OAuthRefreshToken"
-	ReadsOf_ByRefreshTokensCount    = "OAuthRefreshToken"
-	ReadsOf_ByRefreshTokens         = "OAuthRefreshToken"
 	ReadsOf_HasAgentConnections     = "ApiToken"
 	ReadsOf_HasAgentConnectionsWith = "ApiToken"
 	ReadsOf_ByAgentConnectionsCount = "ApiToken"

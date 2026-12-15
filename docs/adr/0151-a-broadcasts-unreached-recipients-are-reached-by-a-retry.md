@@ -1,9 +1,12 @@
 ---
-status: accepted
+status: superseded by ADR 0266 (a finished Broadcast's unreached Recipients get no Retry)
 build: [1439, 1440]
 ---
 
 # A Broadcast's unreached Recipients are reached by a Retry
+
+> **Superseded by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry; the Recipients a finished
+> Broadcast did not reach are reached by a new Broadcast to a Segment.
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** ADR 0143 is superseded: no Broadcast is frozen, a cancelled one included.
 

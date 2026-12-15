@@ -72,8 +72,8 @@ type Issued struct {
 	Scopes       []string
 }
 
-// RefreshInput is a token request with a refresh token: the token, the client it was issued to
-// and the scope asked for (empty keeps the grant's).
+// RefreshInput is a token request with a refresh token: the token, the client it was issued to (the
+// grant's, api_token.oauth_client) and the scope asked for (empty keeps the grant's).
 type RefreshInput struct {
 	RefreshToken string
 	ClientID     string
@@ -96,7 +96,7 @@ func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*
 		if err != nil {
 			return err
 		}
-		refresh, err := newRefreshToken(ctx, tx, grant.ClientID, minted.Token.ID, now)
+		refresh, err := newRefreshToken(ctx, tx, minted.Token.ID, now)
 		if err != nil {
 			return err
 		}
@@ -115,8 +115,7 @@ func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*
 func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) {
 	row, err := m.ent.OAuthRefreshToken.Query().
 		Where(oauthrefreshtoken.TokenHash(credentials.HashSecret(in.RefreshToken))).
-		WithClient().
-		WithAPIToken().
+		WithAPIToken(func(q *ent.ApiTokenQuery) { q.WithOauthClient() }).
 		Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, errUnknownRefreshToken)
@@ -124,7 +123,11 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 	token := row.Edges.APIToken
 
 	switch {
-	case row.Edges.Client.ClientID != in.ClientID:
+	case token.Edges.OauthClient == nil:
+		// A grant with no client (a Personal token, a Workspace API token) is no Agent connection:
+		// never matched against the client that presents it.
+		return nil, oauthclients.InvalidGrant("refresh token has no client")
+	case token.Edges.OauthClient.ClientID != in.ClientID:
 		return nil, oauthclients.InvalidGrant("refresh token was issued to another client")
 	case row.UsedAt != nil:
 		return nil, m.revokeGrant(ctx, token)
@@ -172,7 +175,7 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 			Exec(ctx); err != nil {
 			return err
 		}
-		next, err = newRefreshToken(ctx, tx, row.ClientID, token.ID, now)
+		next, err = newRefreshToken(ctx, tx, token.ID, now)
 		return err
 	})
 	if errors.Is(err, errRefreshReuse) {
@@ -223,13 +226,12 @@ func rotateAgentConnection(ctx context.Context, s *ent.Scoped, token *ent.ApiTok
 	return credentials.APIToken.Value(token.Prefix, secret), true, nil
 }
 
-// newRefreshToken stores a fresh refresh token of the client clientRowID for the grant of the
-// Agent connection apiTokenID on the transaction tx, valid from now, and returns its plaintext.
-func newRefreshToken(ctx context.Context, tx *ent.Unscoped, clientRowID, apiTokenID int64, now time.Time) (string, error) {
+// newRefreshToken stores a fresh refresh token for the grant of the Agent connection apiTokenID on
+// the transaction tx, valid from now, and returns its plaintext. Its client is the grant's.
+func newRefreshToken(ctx context.Context, tx *ent.Unscoped, apiTokenID int64, now time.Time) (string, error) {
 	plain := credentials.GenerateTokenSecret()
 	_, err := tx.OAuthRefreshToken.Create().
 		SetTokenHash(credentials.HashSecret(plain)).
-		SetClientID(clientRowID).
 		SetAPITokenID(apiTokenID).
 		SetExpiresAt(now.Add(refreshTokenTTL)).
 		Save(ctx)

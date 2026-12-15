@@ -9,6 +9,7 @@ status: accepted
 
 > **Amended by [[0151-a-broadcasts-unreached-recipients-are-reached-by-a-retry]]:** a Retry's
 > audience is its source's unreached Recipients, named by its link, beside a Segment and all Contacts.
+> Undone by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]: there is no Retry.
 
 > **Amended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
 > the count of a Split test also gives the size of its test share.

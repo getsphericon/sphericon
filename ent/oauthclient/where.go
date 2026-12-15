@@ -363,29 +363,6 @@ func HasCodesWith(preds ...predicate.OAuthCode) predicate.OAuthClient {
 	})
 }
 
-// HasRefreshTokens applies the HasEdge predicate on the "refresh_tokens" edge.
-func HasRefreshTokens() predicate.OAuthClient {
-	return predicate.OAuthClient(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, RefreshTokensTable, RefreshTokensColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasRefreshTokensWith applies the HasEdge predicate on the "refresh_tokens" edge with a given conditions (other predicates).
-func HasRefreshTokensWith(preds ...predicate.OAuthRefreshToken) predicate.OAuthClient {
-	return predicate.OAuthClient(func(s *sql.Selector) {
-		step := newRefreshTokensStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasAgentConnections applies the HasEdge predicate on the "agent_connections" edge.
 func HasAgentConnections() predicate.OAuthClient {
 	return predicate.OAuthClient(func(s *sql.Selector) {
