@@ -209,7 +209,7 @@ func (c *InputsImpl) BroadcastSchedule(source *external.ScheduleBroadcastInput, 
 			return broadcastsScheduleInput, err
 		}
 		broadcastsScheduleInput.Revision = xint64
-		broadcastsScheduleInput.ScheduledAt = timeIn((*source).ScheduledAt)
+		broadcastsScheduleInput.Schedule = scheduleIn((*source).Schedule)
 	}
 	return broadcastsScheduleInput, nil
 }

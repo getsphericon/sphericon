@@ -203,9 +203,9 @@ export function BroadcastReportView({
           changed. */}
       <StatusLine status={<BroadcastSendStateBadge sendState={broadcast.sendState} />}>
         {details}
-        {broadcast.sendState === BroadcastSendState.SCHEDULED && broadcast.scheduledAt ? (
+        {broadcast.sendState === BroadcastSendState.SCHEDULED && broadcast.schedule ? (
           <Text size="sm">
-            {t(($) => $.broadcasts.scheduledFor, { date: formatDateTime(broadcast.scheduledAt) })}
+            {t(($) => $.broadcasts.scheduledFor, { date: formatDateTime(broadcast.schedule.at) })}
           </Text>
         ) : null}
         {broadcast.sentAt && (

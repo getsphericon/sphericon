@@ -250,7 +250,7 @@ func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 // TrySchedule tries to schedule the Broadcast and returns why the tool refused, or "" when it ran.
 func (a *Agent) TrySchedule(id externalapi.EntityId) string {
 	a.w.t.Helper()
-	_, failure := a.call("broadcasts_schedule", map[string]any{"id": jsonID(string(id)), "scheduledAt": "2099-01-01T00:00:00Z"})
+	_, failure := a.call("broadcasts_schedule", map[string]any{"id": jsonID(string(id)), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}})
 	return failure
 }
 

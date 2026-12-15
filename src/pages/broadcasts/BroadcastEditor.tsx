@@ -62,7 +62,7 @@ interface Confirming {
 }
 
 // No time picked yet: Schedule's form starts blank.
-const NO_TIME: ScheduleValues = { scheduledAt: '' }
+const NO_TIME: ScheduleValues = { schedule: { kind: 'moment', at: '' } }
 
 // The confirmation of a delivery: what the review found and who would receive it, for Send now or
 // for Schedule at the time chosen.
@@ -177,11 +177,11 @@ export function BroadcastEditor({
     // submit of the confirmed schedule names its action, and has nothing more to do.
     onSubmit: ({ value, meta }) => {
       if (meta === undefined) {
-        void submits.submit(form, { action: 'review', at: value.scheduledAt })
+        void submits.submit(form, { action: 'review', at: value.schedule.at })
       }
     },
   })
-  const scheduledAt = useSelector(scheduleForm.store, (state) => state.values.scheduledAt)
+  const scheduledAt = useSelector(scheduleForm.store, (state) => state.values.schedule.at)
 
   const toReport = async () => navigate({ to: report, params: { workspaceId, broadcastId } })
   // The Broadcast's Send and the review of each delivery are writes of its form, the form's submits
@@ -227,7 +227,7 @@ export function BroadcastEditor({
   scheduleSubmits.handle(async (meta) => {
     await schedule.mutateAsync({
       path,
-      body: { scheduledAt: meta.at, revision: meta.revision },
+      body: { schedule: { kind: 'moment', at: meta.at }, revision: meta.revision },
     })
   })
   const confirmation = (
@@ -276,7 +276,7 @@ export function BroadcastEditor({
     summary: sendSummary(),
     done: mode === 'now' || scheduledAt !== '',
     form: scheduleForm,
-    fields: mode === 'at' ? ['scheduledAt'] : [],
+    fields: mode === 'at' ? ['schedule.at'] : [],
     panel: (
       <Stack gap="xs">
         <SegmentedControl
@@ -288,7 +288,7 @@ export function BroadcastEditor({
           ]}
         />
         {mode === 'at' ? (
-          <scheduleForm.AppField name="scheduledAt">
+          <scheduleForm.AppField name="schedule.at">
             {(field) => (
               <field.DateTimeField
                 valueFormat="L LT"

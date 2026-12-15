@@ -27,7 +27,7 @@ func TestAScheduleQueuedFirstRefusesTheDeleteOfTheDomainItSendsFrom(t *testing.T
 	deletion := testhelper.Module[*sendingdomaindeletion.UseCase](env)
 	schedule := testhelper.Writer{Name: "schedule", Run: func() error {
 		// test writes: the Broadcast schedule queued first is the write under test: it must refuse the domain deletion
-		_, err := sends.Schedule(ctx, s, fixtures.BroadcastSendRaceDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastSendRaceDraftID), ScheduledAt: time.Now().Add(time.Hour)})
+		_, err := sends.Schedule(ctx, s, fixtures.BroadcastSendRaceDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastSendRaceDraftID), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 		return err
 	}}
 	remove := testhelper.Writer{Name: "delete", Run: func() error { return deletion.Delete(ctx, s, fixtures.SendingDomainSendRaceID) }}

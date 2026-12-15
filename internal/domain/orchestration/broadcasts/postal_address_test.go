@@ -22,7 +22,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) 
 	m := testhelper.Module[*broadcasts.Module](env)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastPostlessDraftID)
 
-	_, err := m.Schedule(t.Context(), s, fixtures.BroadcastPostlessDraftID, broadcasts.ScheduleInput{Revision: revision, ScheduledAt: time.Now().Add(time.Hour)})
+	_, err := m.Schedule(t.Context(), s, fixtures.BroadcastPostlessDraftID, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID)
@@ -57,7 +57,7 @@ func TestScheduleOfAnSMSBroadcastNeedsNoPostalAddress(t *testing.T) {
 	m := testhelper.Module[*broadcasts.Module](env)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastPostlessSmsDraftID)
 
-	scheduled, err := m.Schedule(t.Context(), s, fixtures.BroadcastPostlessSmsDraftID, broadcasts.ScheduleInput{Revision: revision, ScheduledAt: time.Now().Add(time.Hour)})
+	scheduled, err := m.Schedule(t.Context(), s, fixtures.BroadcastPostlessSmsDraftID, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.SendStateScheduled, scheduled.Broadcast.SendState)

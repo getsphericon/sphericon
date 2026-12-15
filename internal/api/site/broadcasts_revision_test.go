@@ -61,7 +61,7 @@ func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *test
 
 	_, firstErr := c.SiteEmailBroadcastsUpdate(ctx, first, update)
 	saved, secondErr := c.SiteEmailBroadcastsUpdate(ctx, second, update)
-	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: read, ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: read, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams(update))
 
 	require.NoError(t, firstErr)

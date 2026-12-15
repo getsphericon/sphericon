@@ -160,11 +160,39 @@ model SmsBroadcastContent {
   linkTracking: boolean;
 }
 
+/** A Broadcast scheduled at one moment (ADR 0157) */
+model MomentSchedule {
+  kind: "moment";
+
+  /** The instant the broadcast sends at */
+  at: Timestamp;
+}
+
+/** A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union BroadcastSchedule {
+  moment: MomentSchedule,
+}
+
+/** The moment form of a request's schedule, as an absolute instant */
+model MomentScheduleInput {
+  kind: "moment";
+
+  /** The instant the broadcast should be sent at */
+  at: Timestamp;
+}
+
+/** What a request schedules a Broadcast by, by `kind` (ADR 0157) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union BroadcastScheduleInput {
+  moment: MomentScheduleInput,
+}
+
 /** Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled. */
-@example(#{ scheduledAt: "2026-04-01T08:00:00Z" })
+@example(#{ schedule: #{ kind: "moment", at: "2026-04-01T08:00:00Z" } })
 model ScheduleBroadcastInput {
   /** When the broadcast should be sent */
-  scheduledAt: Timestamp;
+  schedule: BroadcastScheduleInput;
 }
 
 /**

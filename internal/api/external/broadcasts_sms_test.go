@@ -39,7 +39,7 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 	// test writes: a malformed number is refused with 400
 	badNumber := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "not a number"},
 		externalapi.BroadcastsTestSendParams{ID: made.Response.ID})
-	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(made.Response.ID))))), ID: made.Response.ID})
 	require.NoError(t, err)
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: made.Response.ID})

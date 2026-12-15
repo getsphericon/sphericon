@@ -77,7 +77,7 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 		}},
 		schedule: testhelper.Writer{Name: "schedule", Run: func() error {
 			// test writes: the Broadcast schedule is the write under test: it must wait for the Workspace lock
-			_, err := sends.Schedule(ctx, s, fixtures.BroadcastPostmasterID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastPostmasterID), ScheduledAt: time.Now().Add(time.Hour)})
+			_, err := sends.Schedule(ctx, s, fixtures.BroadcastPostmasterID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastPostmasterID), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 			return err
 		}},
 	}

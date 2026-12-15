@@ -261,7 +261,9 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(schedules).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
+  expect(schedules).toEqual([
+    { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
+  ])
   expect(screen.getByRole('button', { name: /Send test/ }).query()).toBeNull()
 })
 

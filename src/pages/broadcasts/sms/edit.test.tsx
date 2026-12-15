@@ -140,7 +140,9 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(schedules).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
+  expect(schedules).toEqual([
+    { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
+  ])
 })
 
 // A number that is none is refused at the field the server names, as today.

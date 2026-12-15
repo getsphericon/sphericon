@@ -166,7 +166,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 	// Warnings never block a Schedule.
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(created.ID))),
-		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
+		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)

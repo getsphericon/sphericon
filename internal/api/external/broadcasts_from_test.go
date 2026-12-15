@@ -52,7 +52,7 @@ func TestExternalBroadcastScheduleAndReviewRefuseAnUnverifiedFrom(t *testing.T) 
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend, apitokens.ScopeBroadcastsRead)
 	id := entityIDString(fixtures.BroadcastDraftFromLostDomainID)
 
-	_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+	_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))))), ID: id})
 	scheduled := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	_, err = c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})

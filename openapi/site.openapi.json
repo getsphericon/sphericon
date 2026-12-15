@@ -23256,6 +23256,36 @@
           }
         ]
       },
+      "BroadcastSchedule": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentSchedule"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentSchedule"
+          }
+        },
+        "description": "A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow."
+      },
+      "BroadcastScheduleInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentScheduleInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentScheduleInput"
+          }
+        },
+        "description": "What a request schedules a Broadcast by, by `kind` (ADR 0157)"
+      },
       "BroadcastSendState": {
         "type": "string",
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
@@ -29826,6 +29856,36 @@
         "enum": ["before", "after"],
         "description": "Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two\nsplit time at `at`"
       },
+      "MomentSchedule": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The instant the broadcast sends at"
+          }
+        },
+        "description": "A Broadcast scheduled at one moment (ADR 0157)"
+      },
+      "MomentScheduleInput": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The instant the broadcast should be sent at"
+          }
+        },
+        "description": "The moment form of a request's schedule, as an absolute instant"
+      },
       "MomentTest": {
         "type": "object",
         "required": ["kind", "operator", "at"],
@@ -32011,17 +32071,20 @@
       },
       "ScheduleBroadcastInput": {
         "type": "object",
-        "required": ["scheduledAt"],
+        "required": ["schedule"],
         "properties": {
-          "scheduledAt": {
-            "$ref": "#/components/schemas/Timestamp",
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastScheduleInput",
             "description": "When the broadcast should be sent"
           }
         },
         "description": "Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.",
         "examples": [
           {
-            "scheduledAt": "2026-04-01T08:00:00Z"
+            "schedule": {
+              "kind": "moment",
+              "at": "2026-04-01T08:00:00Z"
+            }
           }
         ]
       },
@@ -35390,7 +35453,7 @@
         "required": [
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -35414,16 +35477,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -35593,13 +35656,28 @@
         },
         "description": "What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it"
       },
+      "SiteBroadcastScheduleInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SiteMomentScheduleInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/SiteMomentScheduleInput"
+          }
+        },
+        "description": "What the console schedules a Broadcast by, by `kind` (ADR 0157)"
+      },
       "SiteBroadcastState": {
         "type": "object",
         "required": [
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -35628,16 +35706,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -35707,7 +35785,7 @@
           "segmentId",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -35755,16 +35833,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -38344,7 +38422,7 @@
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -38378,16 +38456,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -39689,6 +39767,22 @@
         "type": "string",
         "enum": ["creator", "invitation", "domain"],
         "description": "How a member got in"
+      },
+      "SiteMomentScheduleInput": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/LocalDateTime",
+            "description": "The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two."
+          }
+        },
+        "description": "The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock",
+        "additionalProperties": false
       },
       "SiteNewPeoplePoint": {
         "type": "object",
@@ -41707,15 +41801,15 @@
       },
       "SiteScheduleBroadcastInput": {
         "type": "object",
-        "required": ["revision", "scheduledAt"],
+        "required": ["revision", "schedule"],
         "properties": {
           "revision": {
             "$ref": "#/components/schemas/Revision",
             "description": "The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled"
           },
-          "scheduledAt": {
-            "$ref": "#/components/schemas/LocalDateTime",
-            "description": "The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two."
+          "schedule": {
+            "$ref": "#/components/schemas/SiteBroadcastScheduleInput",
+            "description": "What the broadcast is scheduled by"
           }
         },
         "description": "Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)",
@@ -43120,7 +43214,7 @@
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -43154,16 +43248,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -43629,7 +43723,7 @@
           "id",
           "sendState",
           "holdReason",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -43663,16 +43757,16 @@
             ],
             "description": "Why sending is currently held, when it is"
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -44528,8 +44622,8 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
-          "scheduledAt": {
-            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
           },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
@@ -44904,8 +44998,8 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
-          "scheduledAt": {
-            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
           },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
@@ -44978,8 +45072,8 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
-          "scheduledAt": {
-            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
           },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"

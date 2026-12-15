@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "date"
 require "microsoft_kiota_abstractions"
 
 module Sphericon
@@ -15,12 +14,12 @@ module Sphericon
         attr_accessor :backing_store
 
         # When the broadcast should be sent
-        def scheduled_at
-          @backing_store.get("scheduledAt")
+        def schedule
+          @backing_store.get("schedule")
         end
 
-        def scheduled_at=(value)
-          @backing_store.set("scheduledAt", value)
+        def schedule=(value)
+          @backing_store.set("schedule", value)
         end
 
         # Instantiates a new ScheduleBroadcastInput and sets the default values.
@@ -42,7 +41,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_date_time_value) }
+            "schedule" => ->(n) { @backing_store.set("schedule", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastScheduleInput.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -52,7 +51,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_date_time_value("scheduledAt", @backing_store.get("scheduledAt"))
+          writer.write_object_value("schedule", @backing_store.get("schedule"))
         end
       end
     end

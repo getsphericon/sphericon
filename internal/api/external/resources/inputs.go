@@ -238,6 +238,7 @@ type Inputs interface {
 	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
 	// goverter:map Revision | ifMatchRevision
 	// goverter:context ifMatch
+	// goverter:map Schedule | scheduleIn
 	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput, ifMatch string) (broadcasts.ScheduleInput, error)
 	// goverter:map Revision | ifMatchRevision
 	// goverter:context ifMatch

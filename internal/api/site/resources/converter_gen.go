@@ -1210,7 +1210,7 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 	if source.Broadcast != nil {
 		pTimeTime = source.Broadcast.ScheduledAt
 	}
-	siteapiSiteBroadcastSummary.ScheduledAt = nilTimestamp(pTimeTime)
+	siteapiSiteBroadcastSummary.Schedule = nilSchedule(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
 		pTimeTime2 = source.Broadcast.SentAt
@@ -2515,7 +2515,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	if source.Broadcast != nil {
 		pTimeTime = source.Broadcast.ScheduledAt
 	}
-	siteapiSiteEmailBroadcastResource.ScheduledAt = nilTimestamp(pTimeTime)
+	siteapiSiteEmailBroadcastResource.Schedule = nilSchedule(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
 		pTimeTime2 = source.Broadcast.SentAt
@@ -5196,7 +5196,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	if source.Broadcast != nil {
 		pTimeTime = source.Broadcast.ScheduledAt
 	}
-	siteapiSiteSmsBroadcastResource.ScheduledAt = nilTimestamp(pTimeTime)
+	siteapiSiteSmsBroadcastResource.Schedule = nilSchedule(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
 		pTimeTime2 = source.Broadcast.SentAt
@@ -5619,7 +5619,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	if source.Broadcast != nil {
 		pTimeTime = source.Broadcast.ScheduledAt
 	}
-	siteapiSiteTelegramBroadcastResource.ScheduledAt = nilTimestamp(pTimeTime)
+	siteapiSiteTelegramBroadcastResource.Schedule = nilSchedule(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
 		pTimeTime2 = source.Broadcast.SentAt

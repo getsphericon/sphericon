@@ -51,12 +51,12 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	// Schedule moves it to scheduled with a future time.
 	when := time.Now().Add(24 * time.Hour)
 	sched, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(res.ID))),
-		ScheduledAt: testhelper.SiteLocal(when),
+		Schedule: testhelper.SiteMoment(when),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	schedRes := sched
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, schedRes.SendState)
-	assert.False(t, schedRes.ScheduledAt.Null)
+	assert.False(t, schedRes.Schedule.Null)
 
 	// Send moves it into the sending state.
 	sent, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: res.ID})

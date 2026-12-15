@@ -193,8 +193,8 @@ model SiteBroadcastLifecycle {
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
 
-  /** When the broadcast is scheduled to send */
-  scheduledAt: Timestamp | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
 
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
@@ -312,8 +312,22 @@ model SiteScheduleBroadcastInput {
   /** The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled */
   revision: Revision;
 
+  /** What the broadcast is scheduled by */
+  schedule: SiteBroadcastScheduleInput;
+}
+
+/** The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock */
+model SiteMomentScheduleInput {
+  kind: "moment";
+
   /** The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two. */
-  scheduledAt: LocalDateTime;
+  at: LocalDateTime;
+}
+
+/** What the console schedules a Broadcast by, by `kind` (ADR 0157) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SiteBroadcastScheduleInput {
+  moment: SiteMomentScheduleInput,
 }
 
 /** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134) */

@@ -368,6 +368,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilDateFromPtr
 // goverter:extend nilAttentionObject
 // goverter:extend nilTimestamp
+// goverter:extend nilSchedule
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
@@ -501,6 +502,7 @@ type Converter interface {
 	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
 	// (ADR 0149) and the unsent counted by Cancel (ADR 0150).
 	// goverter:autoMap Broadcast
+	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
 	BroadcastToSummary(source broadcasts.View) externalapi.BroadcastSummary
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
@@ -529,10 +531,13 @@ type Converter interface {
 	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
 	// A Broadcast as `/broadcasts/{id}` answers it: its content is its Channel's.
 	// goverter:map . Content
+	// goverter:map ScheduledAt Schedule | nilSchedule
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
 	// goverter:map . Content
+	// goverter:map ScheduledAt Schedule | nilSchedule
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SmsBroadcastResource
 	// goverter:map . Content
+	// goverter:map ScheduledAt Schedule | nilSchedule
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
 	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
@@ -1594,6 +1599,23 @@ func nilContactCity(v *string) externalapi.NilContactCity {
 
 func nilImageURL(v *string) externalapi.NilImageUrl {
 	return externalapi.NewNilImageUrlFromPtr((*externalapi.ImageUrl)(v))
+}
+
+// nilSchedule is a Broadcast's schedule as the contract shows it (ADR 0157): its moment, or null while it
+// is not scheduled.
+func nilSchedule(at *time.Time) externalapi.NilBroadcastSchedule {
+	if at == nil {
+		return externalapi.NilBroadcastSchedule{Null: true}
+	}
+	return externalapi.NewNilBroadcastSchedule(externalapi.BroadcastSchedule{OneOf: externalapi.NewMomentScheduleBroadcastScheduleSum(externalapi.MomentSchedule{
+		Kind: externalapi.MomentScheduleKindMoment,
+		At:   externalapi.Timestamp(*at),
+	})})
+}
+
+// scheduleIn is what a request schedules a Broadcast by, as the module takes it.
+func scheduleIn(in externalapi.BroadcastScheduleInput) broadcasts.Schedule {
+	return broadcasts.Moment{At: time.Time(in.OneOf.MomentScheduleInput.At)}
 }
 
 // nilTimestamp is a required time that may be null (the end of the period that runs now).

@@ -497,7 +497,9 @@ test("scheduling a draft posts the chosen time as the Workspace's clock reads it
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(bodies).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
+  expect(bodies).toEqual([
+    { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
+  ])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
@@ -520,7 +522,9 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
   expect(previews).toEqual([{ condition: EVERYONE.condition, channel: 'email' }])
   expect(bodies).toEqual([])
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
-  await expect.poll(() => bodies).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED }])
 })
 
 // A Broadcast to a Segment through a chosen Integration is counted by the Segment's Condition as it
@@ -813,7 +817,9 @@ test('scheduling shows the warnings of the saved message and still schedules', a
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(bodies).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
+  expect(bodies).toEqual([
+    { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
+  ])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
@@ -899,7 +905,9 @@ test('scheduling shows the review beside the count, a new host marked, and still
   expect(bodies).toEqual([])
 
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
-  await expect.poll(() => bodies).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED }])
 })
 
 // An Agent connection whose client declared no host says so, and a link whose host a merge tag decides

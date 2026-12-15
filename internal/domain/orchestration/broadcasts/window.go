@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -53,7 +54,7 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 	at := m.out.Now()
 	if in.ScheduledAt != "" {
 		var err error
-		if at, err = onWorkspaceClock(in.ScheduledAt, in.WorkspaceZone); err != nil {
+		if at, err = onWorkspaceClock(fieldname.ScheduledAt, in.ScheduledAt, in.WorkspaceZone); err != nil {
 			return OutsideWindow{}, err
 		}
 	}

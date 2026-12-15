@@ -4101,6 +4101,19 @@ export const zSiteMembershipSource = z.enum([
 ]);
 
 /**
+ * The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock
+ */
+export const zSiteMomentScheduleInput = z.strictObject({
+  kind: z.enum(['moment']),
+  at: zLocalDateTime
+});
+
+/**
+ * What the console schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export const zSiteBroadcastScheduleInput = zSiteMomentScheduleInput;
+
+/**
  * One Report day of the New people report: the Contacts created that day by the door they
  * came through, zero-filled across the range.
  */
@@ -4739,7 +4752,7 @@ export const zSiteSaveBrandKitInput = z.strictObject({
  */
 export const zSiteScheduleBroadcastInput = z.strictObject({
   revision: zRevision,
-  scheduledAt: zLocalDateTime
+  schedule: zSiteBroadcastScheduleInput
 });
 
 /**
@@ -5498,7 +5511,7 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
-  scheduledAt: z.unknown().exactOptional(),
+  schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
   failedAt: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
@@ -5550,7 +5563,7 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
-  scheduledAt: z.unknown().exactOptional(),
+  schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
   failedAt: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
@@ -6640,7 +6653,7 @@ export const zSiteUpdateTelegramBroadcastInput = z.strictObject({
   id: z.unknown().exactOptional(),
   sendState: z.unknown().exactOptional(),
   holdReason: z.unknown().exactOptional(),
-  scheduledAt: z.unknown().exactOptional(),
+  schedule: z.unknown().exactOptional(),
   sentAt: z.unknown().exactOptional(),
   failedAt: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
@@ -7398,6 +7411,32 @@ export const zEngagementTrackingObservationResult = z.object({
 });
 
 /**
+ * A Broadcast scheduled at one moment (ADR 0157)
+ */
+export const zMomentSchedule = z.object({
+  kind: z.enum(['moment']),
+  at: zTimestamp
+});
+
+/**
+ * A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow.
+ */
+export const zBroadcastSchedule = zMomentSchedule;
+
+/**
+ * The moment form of a request's schedule, as an absolute instant
+ */
+export const zMomentScheduleInput = z.object({
+  kind: z.enum(['moment']),
+  at: zTimestamp
+});
+
+/**
+ * What a request schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export const zBroadcastScheduleInput = zMomentScheduleInput;
+
+/**
  * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
  * missing value, a date without a time, a date-time without an offset or a value that is not a
  * date-time fails it.
@@ -7549,7 +7588,7 @@ export const zRuleFiringResource = z.object({
  * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
 export const zScheduleBroadcastInput = z.object({
-  scheduledAt: zTimestamp
+  schedule: zBroadcastScheduleInput
 });
 
 /**
@@ -7766,7 +7805,7 @@ export const zSiteBroadcastFigures = z.object({
 export const zSiteBroadcastLifecycle = z.object({
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -7811,7 +7850,7 @@ export const zSiteBroadcastState = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -7833,7 +7872,7 @@ export const zSiteBroadcastSummary = z.object({
   segmentId: zEntityId.nullable(),
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -8073,7 +8112,7 @@ export const zSiteEmailBroadcastResource = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -8414,7 +8453,7 @@ export const zSiteSmsBroadcastResource = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -8483,7 +8522,7 @@ export const zSiteTelegramBroadcastResource = z.object({
   id: zEntityId,
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
-  scheduledAt: zTimestamp.nullable(),
+  schedule: zBroadcastSchedule.nullable(),
   sentAt: zTimestamp.nullable(),
   failedAt: zTimestamp.nullable(),
   archivedAt: zTimestamp.nullable(),

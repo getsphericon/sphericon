@@ -18536,7 +18536,7 @@
         "type": "object",
         "required": [
           "sendState",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -18549,16 +18549,16 @@
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -18640,7 +18640,10 @@
                 "channel": "email",
                 "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
                 "sendState": "sent",
-                "scheduledAt": "2026-03-20T08:00:00Z",
+                "schedule": {
+                  "kind": "moment",
+                  "at": "2026-03-20T08:00:00Z"
+                },
                 "sentAt": "2026-03-20T08:05:00Z",
                 "failedAt": null,
                 "archivedAt": null,
@@ -19189,6 +19192,36 @@
           }
         ]
       },
+      "BroadcastSchedule": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentSchedule"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentSchedule"
+          }
+        },
+        "description": "A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow."
+      },
+      "BroadcastScheduleInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentScheduleInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentScheduleInput"
+          }
+        },
+        "description": "What a request schedules a Broadcast by, by `kind` (ADR 0157)"
+      },
       "BroadcastSendState": {
         "type": "string",
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
@@ -19202,7 +19235,7 @@
           "channel",
           "segmentId",
           "sendState",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -19240,16 +19273,16 @@
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -19330,7 +19363,10 @@
             "channel": "email",
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "sendState": "sent",
-            "scheduledAt": "2026-03-20T08:00:00Z",
+            "schedule": {
+              "kind": "moment",
+              "at": "2026-03-20T08:00:00Z"
+            },
             "sentAt": "2026-03-20T08:05:00Z",
             "failedAt": null,
             "archivedAt": null,
@@ -24815,7 +24851,7 @@
           "content",
           "segmentId",
           "sendState",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -24856,16 +24892,16 @@
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -24953,7 +24989,7 @@
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "sendState": "draft",
-            "scheduledAt": null,
+            "schedule": null,
             "sentAt": null,
             "failedAt": null,
             "archivedAt": null,
@@ -29293,6 +29329,37 @@
         "enum": ["before", "after"],
         "description": "Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two\nsplit time at `at`"
       },
+      "MomentSchedule": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The instant the broadcast sends at"
+          }
+        },
+        "description": "A Broadcast scheduled at one moment (ADR 0157)"
+      },
+      "MomentScheduleInput": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moment"]
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The instant the broadcast should be sent at"
+          }
+        },
+        "description": "The moment form of a request's schedule, as an absolute instant",
+        "additionalProperties": false
+      },
       "MomentTest": {
         "type": "object",
         "required": ["kind", "operator", "at"],
@@ -31744,17 +31811,20 @@
       },
       "ScheduleBroadcastInput": {
         "type": "object",
-        "required": ["scheduledAt"],
+        "required": ["schedule"],
         "properties": {
-          "scheduledAt": {
-            "$ref": "#/components/schemas/Timestamp",
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastScheduleInput",
             "description": "When the broadcast should be sent"
           }
         },
         "description": "Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.",
         "examples": [
           {
-            "scheduledAt": "2026-04-01T08:00:00Z"
+            "schedule": {
+              "kind": "moment",
+              "at": "2026-04-01T08:00:00Z"
+            }
           }
         ],
         "additionalProperties": false
@@ -33653,7 +33723,7 @@
           "content",
           "segmentId",
           "sendState",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -33694,16 +33764,16 @@
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -33764,7 +33834,7 @@
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "sendState": "draft",
-            "scheduledAt": null,
+            "schedule": null,
             "sentAt": null,
             "failedAt": null,
             "archivedAt": null,
@@ -35443,7 +35513,7 @@
           "content",
           "segmentId",
           "sendState",
-          "scheduledAt",
+          "schedule",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -35484,16 +35554,16 @@
             "$ref": "#/components/schemas/BroadcastSendState",
             "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
-          "scheduledAt": {
+          "schedule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/BroadcastSchedule"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "When the broadcast is scheduled to send"
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
           "sentAt": {
             "anyOf": [
@@ -35562,7 +35632,7 @@
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "sendState": "draft",
-            "scheduledAt": null,
+            "schedule": null,
             "sentAt": null,
             "failedAt": null,
             "archivedAt": null,

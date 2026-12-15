@@ -10,7 +10,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -205,11 +207,11 @@ type LocalScheduleInput struct {
 // the Workspace's clock (Module.Schedule) and returns its view, with the Recipients it would take at
 // that moment.
 func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalScheduleInput) (View, error) {
-	at, err := onWorkspaceClock(in.ScheduledAt, in.WorkspaceZone)
+	at, err := onWorkspaceClock(validation.Nested(fieldname.Schedule, fieldname.At), in.ScheduledAt, in.WorkspaceZone)
 	if err != nil {
 		return View{}, err
 	}
-	return v.ScheduleAt(ctx, s, id, ScheduleInput{Revision: in.Revision, ScheduledAt: at})
+	return v.ScheduleAt(ctx, s, id, ScheduleInput{Revision: in.Revision, Schedule: Moment{At: at}})
 }
 
 // ScheduleAt schedules a draft or scheduled Broadcast at a moment (Module.Schedule) and returns its

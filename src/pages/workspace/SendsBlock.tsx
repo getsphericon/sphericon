@@ -28,7 +28,8 @@ import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 const LIMIT = 5
 
 // when is the moment a row is about: when it went out, or when it is due to go.
-const when = (b: SiteBroadcastSummary) => (b.sendState === 'sent' ? b.sentAt : b.scheduledAt)
+const when = (b: SiteBroadcastSummary) =>
+  b.sendState === 'sent' ? b.sentAt : (b.schedule?.at ?? null)
 
 // SendsTable is what is going out and what went out last, as one table: the Broadcasts sending or
 // scheduled, soonest first, then the last ones sent with their click rate, which every Channel

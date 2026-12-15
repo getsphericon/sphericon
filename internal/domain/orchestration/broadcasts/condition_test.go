@@ -22,7 +22,7 @@ func TestAnArmedBroadcastHoldsTheEmptyGroupForASegmentWithNoTests(t *testing.T) 
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	require.Equal(t, int64(fixtures.SegmentAllContactsAcmeID), *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SegmentID)
-	_, err := m.Schedule(ctx, acme, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, acme, fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
+	_, err := m.Schedule(ctx, acme, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, acme, fixtures.BroadcastDraftID), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 	require.NoError(t, err)
 
 	assert.Equal(t, &conditiontree.Segment{Group: conditiontree.Empty()}, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Condition)

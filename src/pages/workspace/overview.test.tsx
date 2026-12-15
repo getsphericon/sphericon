@@ -267,7 +267,7 @@ test('one table lists what is going out soonest first, then what went out last w
           id: testId(2),
           name: 'Autumn sale',
           sendState: 'scheduled',
-          scheduledAt: '2026-11-03T09:00:00Z',
+          schedule: { kind: 'moment', at: '2026-11-03T09:00:00Z' },
         }),
       ],
     ],

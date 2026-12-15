@@ -114,7 +114,7 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
-        deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("schedule", (n) -> { this.setSchedule(n.getObjectValue(BroadcastSchedule::createFromDiscriminatorValue)); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
@@ -146,12 +146,12 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         return this.backingStore.get("revision");
     }
     /**
-     * Gets the scheduledAt property value. When the broadcast is scheduled to send
-     * @return a {@link Timestamp}
+     * Gets the schedule property value. When the broadcast is scheduled to send, or null while it is not scheduled
+     * @return a {@link BroadcastSchedule}
      */
     @jakarta.annotation.Nullable
-    public Timestamp getScheduledAt() {
-        return this.backingStore.get("scheduledAt");
+    public BroadcastSchedule getSchedule() {
+        return this.backingStore.get("schedule");
     }
     /**
      * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
@@ -199,7 +199,7 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("name", this.getName());
         writer.writeIntegerValue("revision", this.getRevision());
-        writer.writeObjectValue("scheduledAt", this.getScheduledAt());
+        writer.writeObjectValue("schedule", this.getSchedule());
         writer.writeObjectValue("segmentId", this.getSegmentId());
         writer.writeEnumValue("sendState", this.getSendState());
         writer.writeObjectValue("sentAt", this.getSentAt());
@@ -278,11 +278,11 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         this.backingStore.set("revision", value);
     }
     /**
-     * Sets the scheduledAt property value. When the broadcast is scheduled to send
-     * @param value Value to set for the scheduledAt property.
+     * Sets the schedule property value. When the broadcast is scheduled to send, or null while it is not scheduled
+     * @param value Value to set for the schedule property.
      */
-    public void setScheduledAt(@jakarta.annotation.Nullable final Timestamp value) {
-        this.backingStore.set("scheduledAt", value);
+    public void setSchedule(@jakarta.annotation.Nullable final BroadcastSchedule value) {
+        this.backingStore.set("schedule", value);
     }
     /**
      * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.

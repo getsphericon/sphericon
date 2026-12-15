@@ -73,7 +73,7 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		require.NoError(t, err, "review %d", id)
 
 		scheduled, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{
-			ScheduledAt: externalapi.Timestamp(time.Now().Add(24 * time.Hour)),
+			Schedule: testhelper.ExternalMoment(time.Now().Add(24 * time.Hour)),
 		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Revision)), ID: id})
 		require.NoError(t, err, "schedule %d", id)
 		assert.Equal(t, externalapi.BroadcastSendStateScheduled, scheduled.Response.SendState, "broadcast %d", id)

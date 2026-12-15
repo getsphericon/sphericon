@@ -160,20 +160,36 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 		recipients = n
 		return err
 	}
-	when := in.ScheduledAt
-	b, err := m.claim(ctx, s, id, in.Revision, triggerSchedule, func(u *ent.BroadcastScopedUpdate) { u.SetScheduledAt(when) }, &when, counted)
+	when := in.Schedule.runAt()
+	b, err := m.claim(ctx, s, id, in.Revision, triggerSchedule, func(u *ent.BroadcastScopedUpdate) { in.Schedule.write(u) }, &when, counted)
 	if err != nil {
 		return Scheduled{}, err
 	}
 	return Scheduled{Broadcast: b, Recipients: recipients}, nil
 }
 
-// ScheduleInput is when Schedule arms a Broadcast to send and the revision of what the person
+// ScheduleInput is how Schedule arms a Broadcast to send and the revision of what the person
 // scheduling it was shown (ADR 0119).
 type ScheduleInput struct {
-	Revision    int64
-	ScheduledAt time.Time
+	Revision int64
+	Schedule Schedule
 }
+
+// Schedule is what a Broadcast is armed by (ADR 0157): a sum type sealed in this package, so a
+// caller can only build the forms it offers. For now the one form is the Moment.
+type Schedule interface {
+	// runAt is the moment the plan job runs: the one `scheduled_at` stores.
+	runAt() time.Time
+	// write puts the schedule's columns on the Broadcast's update.
+	write(u *ent.BroadcastScopedUpdate)
+}
+
+// Moment is the Schedule of one instant.
+type Moment struct{ At time.Time }
+
+func (m Moment) runAt() time.Time { return m.At }
+
+func (m Moment) write(u *ent.BroadcastScopedUpdate) { u.SetScheduledAt(m.At) }
 
 // Scheduled is a Broadcast Schedule has armed and the Recipients it would take at that moment: the
 // count at Schedule, not a promise, since its Recipients are resolved when it sends (ADR 0065).

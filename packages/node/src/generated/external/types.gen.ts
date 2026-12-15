@@ -2596,9 +2596,9 @@ export type BroadcastLifecycle = {
    */
   sendState: BroadcastSendState;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -2787,6 +2787,16 @@ export type BroadcastReview = {
 };
 
 /**
+ * A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow.
+ */
+export type BroadcastSchedule = MomentSchedule;
+
+/**
+ * What a request schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export type BroadcastScheduleInput = MomentScheduleInput;
+
+/**
  * Where a Broadcast is in its sending
  */
 export const BroadcastSendState = {
@@ -2830,9 +2840,9 @@ export type BroadcastSummary = {
    */
   sendState: BroadcastSendState;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -6052,9 +6062,9 @@ export type EmailBroadcastResource = {
    */
   sendState: BroadcastSendState;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -9079,6 +9089,28 @@ export const MomentOperator = { BEFORE: 'before', AFTER: 'after' } as const;
 export type MomentOperator = typeof MomentOperator[keyof typeof MomentOperator];
 
 /**
+ * A Broadcast scheduled at one moment (ADR 0157)
+ */
+export type MomentSchedule = {
+  kind: 'moment';
+  /**
+   * The instant the broadcast sends at
+   */
+  at: Timestamp;
+};
+
+/**
+ * The moment form of a request's schedule, as an absolute instant
+ */
+export type MomentScheduleInput = {
+  kind: 'moment';
+  /**
+   * The instant the broadcast should be sent at
+   */
+  at: Timestamp;
+};
+
+/**
  * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
  * missing value, a date without a time, a date-time without an offset or a value that is not a
  * date-time fails it.
@@ -10744,7 +10776,7 @@ export type ScheduleBroadcastInput = {
   /**
    * When the broadcast should be sent
    */
-  scheduledAt: Timestamp;
+  schedule: BroadcastScheduleInput;
 };
 
 /**
@@ -11967,9 +11999,9 @@ export type SmsBroadcastResource = {
    */
   sendState: BroadcastSendState;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -13080,9 +13112,9 @@ export type TelegramBroadcastResource = {
    */
   sendState: BroadcastSendState;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */

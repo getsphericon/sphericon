@@ -357,6 +357,7 @@ type Inputs interface {
 	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) events.AttemptFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
 	// (ADR 0206). The Workspace time zone is the caller's Workspace's, which the handler assigns.
+	// goverter:map Schedule ScheduledAt | scheduleLocalIn
 	// goverter:ignore WorkspaceZone
 	BroadcastSchedule(source *siteapi.SiteScheduleBroadcastInput) broadcasts.LocalScheduleInput
 	// The Workspace time zone is the caller's Workspace's, which the handler assigns.
@@ -1449,6 +1450,11 @@ func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }
 // nilEntityIDSet is a reference of a write that takes it whole: null clears it.
 func nilEntityIDSet(n siteapi.NilEntityId) patch.Field[int64] {
 	return patch.Of(convert.OptKey[siteapi.EntityId](n), true, n.Null)
+}
+
+// scheduleLocalIn is the local date and time a console schedule names (ADR 0157), the moment form's.
+func scheduleLocalIn(s siteapi.SiteBroadcastScheduleInput) string {
+	return string(s.OneOf.SiteMomentScheduleInput.At)
 }
 
 // localDateTimeIn is the moment a Sending window is asked about: a local date and time as Schedule

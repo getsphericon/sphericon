@@ -267,6 +267,7 @@ const (
 	SIGNUPBROWSER                      = "SIGN_UP_BROWSER"
 	Saturday                           = "saturday"
 	Saved                              = "saved"
+	Schedule                           = "schedule"
 	ScheduledAt                        = "scheduledAt"
 	Scope                              = "scope"
 	Scopes                             = "scopes"

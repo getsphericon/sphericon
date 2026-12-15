@@ -928,7 +928,7 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if source.Broadcast != nil {
 		pTimeTime = source.Broadcast.ScheduledAt
 	}
-	externalapiBroadcastSummary.ScheduledAt = nilTimestamp(pTimeTime)
+	externalapiBroadcastSummary.Schedule = nilSchedule(pTimeTime)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
 		pTimeTime2 = source.Broadcast.SentAt
@@ -1661,7 +1661,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
 		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiEmailBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
-		externalapiEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiEmailBroadcastResource.Schedule = nilSchedule((*source).ScheduledAt)
 		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -3363,7 +3363,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
 		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiSmsBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
-		externalapiSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiSmsBroadcastResource.Schedule = nilSchedule((*source).ScheduledAt)
 		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiSmsBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -3632,7 +3632,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
 		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		externalapiTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
-		externalapiTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiTelegramBroadcastResource.Schedule = nilSchedule((*source).ScheduledAt)
 		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)

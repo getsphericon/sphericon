@@ -316,7 +316,7 @@ func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) 
 	var broadcastsLocalScheduleInput broadcasts.LocalScheduleInput
 	if source != nil {
 		broadcastsLocalScheduleInput.Revision = revisionIn((*source).Revision)
-		broadcastsLocalScheduleInput.ScheduledAt = string((*source).ScheduledAt)
+		broadcastsLocalScheduleInput.ScheduledAt = scheduleLocalIn((*source).Schedule)
 		// broadcastsLocalScheduleInput.WorkspaceZone: ignore
 	}
 	return broadcastsLocalScheduleInput

@@ -2128,6 +2128,16 @@ export type BroadcastReview = {
 };
 
 /**
+ * A Broadcast's schedule, by `kind`: the moment it sends at (ADR 0157). More forms follow.
+ */
+export type BroadcastSchedule = MomentSchedule;
+
+/**
+ * What a request schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export type BroadcastScheduleInput = MomentScheduleInput;
+
+/**
  * Where a Broadcast is in its sending
  */
 export const BroadcastSendState = {
@@ -6943,6 +6953,28 @@ export const MomentOperator = { BEFORE: 'before', AFTER: 'after' } as const;
 export type MomentOperator = typeof MomentOperator[keyof typeof MomentOperator];
 
 /**
+ * A Broadcast scheduled at one moment (ADR 0157)
+ */
+export type MomentSchedule = {
+  kind: 'moment';
+  /**
+   * The instant the broadcast sends at
+   */
+  at: Timestamp;
+};
+
+/**
+ * The moment form of a request's schedule, as an absolute instant
+ */
+export type MomentScheduleInput = {
+  kind: 'moment';
+  /**
+   * The instant the broadcast should be sent at
+   */
+  at: Timestamp;
+};
+
+/**
  * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
  * missing value, a date without a time, a date-time without an offset or a value that is not a
  * date-time fails it.
@@ -8584,7 +8616,7 @@ export type ScheduleBroadcastInput = {
   /**
    * When the broadcast should be sent
    */
-  scheduledAt: Timestamp;
+  schedule: BroadcastScheduleInput;
 };
 
 /**
@@ -11066,9 +11098,9 @@ export type SiteBroadcastLifecycle = {
    */
   holdReason: HoldReason | null;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -11194,6 +11226,11 @@ export type SiteBroadcastRevenue = {
 };
 
 /**
+ * What the console schedules a Broadcast by, by `kind` (ADR 0157)
+ */
+export type SiteBroadcastScheduleInput = SiteMomentScheduleInput;
+
+/**
  * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
  */
 export type SiteBroadcastState = {
@@ -11210,9 +11247,9 @@ export type SiteBroadcastState = {
    */
   holdReason: HoldReason | null;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -11274,9 +11311,9 @@ export type SiteBroadcastSummary = {
    */
   holdReason: HoldReason | null;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -12955,9 +12992,9 @@ export type SiteEmailBroadcastResource = {
    */
   holdReason: HoldReason | null;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -13877,6 +13914,17 @@ export const SiteMembershipSource = {
  * How a member got in
  */
 export type SiteMembershipSource = typeof SiteMembershipSource[keyof typeof SiteMembershipSource];
+
+/**
+ * The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock
+ */
+export type SiteMomentScheduleInput = {
+  kind: 'moment';
+  /**
+   * The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two.
+   */
+  at: LocalDateTime;
+};
 
 /**
  * One Report day of the New people report: the Contacts created that day by the door they
@@ -15489,9 +15537,9 @@ export type SiteScheduleBroadcastInput = {
    */
   revision: Revision;
   /**
-   * The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two.
+   * What the broadcast is scheduled by
    */
-  scheduledAt: LocalDateTime;
+  schedule: SiteBroadcastScheduleInput;
 };
 
 /**
@@ -16728,9 +16776,9 @@ export type SiteSmsBroadcastResource = {
    */
   holdReason: HoldReason | null;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -17069,9 +17117,9 @@ export type SiteTelegramBroadcastResource = {
    */
   holdReason: HoldReason | null;
   /**
-   * When the broadcast is scheduled to send
+   * When the broadcast is scheduled to send, or null while it is not scheduled
    */
-  scheduledAt: Timestamp | null;
+  schedule: BroadcastSchedule | null;
   /**
    * When the broadcast finished sending
    */
@@ -17738,9 +17786,9 @@ export type SiteUpdateEmailBroadcastInput = {
    */
   holdReason?: unknown;
   /**
-   * The resource's `scheduledAt` as read: taken and ignored
+   * The resource's `schedule` as read: taken and ignored
    */
-  scheduledAt?: unknown;
+  schedule?: unknown;
   /**
    * The resource's `sentAt` as read: taken and ignored
    */
@@ -18090,9 +18138,9 @@ export type SiteUpdateSmsBroadcastInput = {
    */
   holdReason?: unknown;
   /**
-   * The resource's `scheduledAt` as read: taken and ignored
+   * The resource's `schedule` as read: taken and ignored
    */
-  scheduledAt?: unknown;
+  schedule?: unknown;
   /**
    * The resource's `sentAt` as read: taken and ignored
    */
@@ -18164,9 +18212,9 @@ export type SiteUpdateTelegramBroadcastInput = {
    */
   holdReason?: unknown;
   /**
-   * The resource's `scheduledAt` as read: taken and ignored
+   * The resource's `schedule` as read: taken and ignored
    */
-  scheduledAt?: unknown;
+  schedule?: unknown;
   /**
    * The resource's `sentAt` as read: taken and ignored
    */

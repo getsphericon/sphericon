@@ -174,6 +174,7 @@ import (
 // goverter:extend nilFrequencyCapPeriodMinutes
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
+// goverter:extend nilSchedule
 // goverter:extend jsonObject
 // goverter:extend emailBlocks
 // goverter:extend broadcastStyle
@@ -513,6 +514,7 @@ type Converter interface {
 	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
 	// (ADR 0149) and the unsent counted by Cancel (ADR 0150).
 	// goverter:autoMap Broadcast
+	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
 	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
 	// The email content of an email Broadcast, which its resource carries: its document of Email
@@ -541,6 +543,7 @@ type Converter interface {
 	// draft (ADR 0040).
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Content
+	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
 	// goverter:map . Stats | emailBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
 	EmailBroadcastToResource(source broadcasts.View) siteapi.SiteEmailBroadcastResource
@@ -554,6 +557,7 @@ type Converter interface {
 	// the View's figures and its progress while it is sending (ADR 0023).
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Content
+	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
 	// goverter:map . Stats | smsBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
 	SmsBroadcastToResource(source broadcasts.View) siteapi.SiteSmsBroadcastResource
@@ -580,6 +584,7 @@ type Converter interface {
 	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), as SMS's.
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Content
+	// goverter:map Broadcast.ScheduledAt Schedule | nilSchedule
 	// goverter:map . Stats | telegramBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
 	TelegramBroadcastToResource(source broadcasts.View) siteapi.SiteTelegramBroadcastResource
@@ -1740,6 +1745,18 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 	return convert.NilVia[siteapi.NilFrequencyCapPeriodMinutes](v, func(n int) siteapi.FrequencyCapPeriodMinutes {
 		return siteapi.FrequencyCapPeriodMinutes(narrow.Int32(n))
 	})
+}
+
+// nilSchedule is a Broadcast's schedule as the contract shows it (ADR 0157): its moment, or null while it
+// is not scheduled.
+func nilSchedule(at *time.Time) siteapi.NilBroadcastSchedule {
+	if at == nil {
+		return siteapi.NilBroadcastSchedule{Null: true}
+	}
+	return siteapi.NewNilBroadcastSchedule(siteapi.BroadcastSchedule{OneOf: siteapi.NewMomentScheduleBroadcastScheduleSum(siteapi.MomentSchedule{
+		Kind: siteapi.MomentScheduleKindMoment,
+		At:   siteapi.Timestamp(*at),
+	})})
 }
 
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).

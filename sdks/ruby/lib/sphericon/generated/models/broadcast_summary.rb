@@ -105,13 +105,13 @@ module Sphericon
           @backing_store.set("revision", value)
         end
 
-        # When the broadcast is scheduled to send
-        def scheduled_at
-          @backing_store.get("scheduledAt")
+        # When the broadcast is scheduled to send, or null while it is not scheduled
+        def schedule
+          @backing_store.get("schedule")
         end
 
-        def scheduled_at=(value)
-          @backing_store.set("scheduledAt", value)
+        def schedule=(value)
+          @backing_store.set("schedule", value)
         end
 
         # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
@@ -197,7 +197,7 @@ module Sphericon
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "recipients" => ->(n) { @backing_store.set("recipients", n.get_number_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "schedule" => ->(n) { @backing_store.set("schedule", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastSchedule.create_from_discriminator_value(pn) })) },
             "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "sendState" => ->(n) { @backing_store.set("sendState", n.get_enum_value(Sphericon::Generated::Models::BroadcastSendState)) },
             "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
@@ -222,7 +222,7 @@ module Sphericon
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_number_value("recipients", @backing_store.get("recipients"))
           writer.write_number_value("revision", @backing_store.get("revision"))
-          writer.write_object_value("scheduledAt", @backing_store.get("scheduledAt"))
+          writer.write_object_value("schedule", @backing_store.get("schedule"))
           writer.write_object_value("segmentId", @backing_store.get("segmentId"))
           writer.write_enum_value("sendState", @backing_store.get("sendState"))
           writer.write_object_value("sentAt", @backing_store.get("sentAt"))

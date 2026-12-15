@@ -81,7 +81,7 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	t.Helper()
 	// test writes: scheduling in the app is the operation under test: both callers assert that the schedule makes the hosts of the review known
 	_, err := env.SiteActor(t, email).SiteBroadcastsSchedule(t.Context(),
-		&siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+		&siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }
@@ -135,7 +135,7 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 
 			// test writes: the external schedule call is the operation under test: which hosts it makes known
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
-				&externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+				&externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), ID: testhelper.EID[externalapi.EntityId](id)})
 			require.NoError(t, err)
 

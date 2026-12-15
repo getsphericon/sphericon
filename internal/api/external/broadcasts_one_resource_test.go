@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -77,7 +78,7 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAndScheduledAtOneAdd
 			assert.NotEqual(t, read.Header().Get("ETag"), patched.Header().Get("ETag"), "a write moves the Revision")
 
 			scheduled := send(t, env, bearer, http.MethodPost, "/api/broadcasts/"+id+"/schedule",
-				`{"scheduledAt":"`+time.Now().Add(time.Hour).UTC().Format(time.RFC3339)+`"}`,
+				`{"schedule":{"kind":"moment","at":"`+time.Now().Add(time.Hour).UTC().Format(time.RFC3339)+`"}}`,
 				map[string]string{"Content-Type": jsonType, "If-Match": patched.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, scheduled.Code, scheduled.Body.String())
 			scheduledBody := bodyOf(t, scheduled)
@@ -138,7 +139,7 @@ func TestExternalBroadcastWritesAreConditionalOnIfMatch(t *testing.T) {
 		map[string]string{"Content-Type": mergePatch, "If-Match": stale})
 	require.Equal(t, http.StatusOK, moved.Code, moved.Body.String())
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
-	at := `{"scheduledAt":"` + time.Now().Add(time.Hour).UTC().Format(time.RFC3339) + `"}`
+	at := `{"schedule":{"kind":"moment","at":"` + time.Now().Add(time.Hour).UTC().Format(time.RFC3339) + `"}}`
 	writes := []struct {
 		name, method, path, body, contentType string
 	}{
@@ -151,6 +152,28 @@ func TestExternalBroadcastWritesAreConditionalOnIfMatch(t *testing.T) {
 		assertPreconditions(t, env, bearer, w.method, "/api/broadcasts"+w.path, w.body, map[string]string{"Content-Type": w.contentType}, stale)
 	}
 	assert.Equal(t, "Moved", env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name, "a refused write changes nothing")
+}
+
+// The schedule is a tagged union (ADR 0157): the old bare `scheduledAt`, a kind the contract does not
+// have and a moment without its `at` are refused, and the Broadcast stays a draft.
+func TestExternalBroadcastScheduleRefusesWhatIsNotAMoment(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.ScopedBearer(t, broadcastWrite...)
+	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
+	etag := send(t, env, bearer, http.MethodGet, "/api/broadcasts/"+id, "", nil).Header().Get("ETag")
+	soon := time.Now().Add(time.Hour).UTC().Format(time.RFC3339)
+
+	for name, body := range map[string]string{
+		"the old scheduledAt": `{"scheduledAt":"` + soon + `"}`,
+		"an unknown kind":     `{"schedule":{"kind":"daily","at":"` + soon + `"}}`,
+		"a moment without at": `{"schedule":{"kind":"moment"}}`,
+	} {
+		res := send(t, env, bearer, http.MethodPost, "/api/broadcasts/"+id+"/schedule", body,
+			map[string]string{"Content-Type": jsonType, "If-Match": etag})
+
+		assert.Equal(t, http.StatusBadRequest, res.Code, name+": "+res.Body.String())
+	}
+	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
 }
 
 // A merge patch keeps the field it leaves out and clears the one it sets to null (RFC 7396).

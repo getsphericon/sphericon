@@ -142,7 +142,7 @@ func TestMCPSendToolsAreListedOnlyWithMCPSend(t *testing.T) {
 // its code (ADR 0156), so it asks a person to set the address instead of retrying.
 func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	env := testhelper.Setup(t)
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastPostlessDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastPostlessDraftID))}
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastPostlessDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastPostlessDraftID))}
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 
 	res := call(t, s, "broadcasts_schedule", args)
@@ -158,7 +158,7 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	// Schedule names the revision the caller read, as `ifMatch` (ADR 0222).
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
 
 	// Direct call, though the token has the /api scope: refused by the MCP lock.
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))

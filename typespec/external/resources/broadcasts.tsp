@@ -12,8 +12,8 @@ model BroadcastLifecycle {
   /** Where the broadcast is in its sending. Broadcasts created here are always drafts. */
   sendState: BroadcastSendState;
 
-  /** When the broadcast is scheduled to send */
-  scheduledAt: Timestamp | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
 
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
@@ -602,7 +602,7 @@ const EXAMPLE_BROADCAST_SUMMARY: BroadcastSummary = #{
   channel: BroadcastChannel.email,
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   sendState: BroadcastSendState.sent,
-  scheduledAt: "2026-03-20T08:00:00Z",
+  schedule: #{ kind: "moment", at: "2026-03-20T08:00:00Z" },
   sentAt: "2026-03-20T08:05:00Z",
   failedAt: null,
   archivedAt: null,
@@ -636,7 +636,7 @@ const EXAMPLE_EMAIL_BROADCAST: EmailBroadcastResource = #{
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   sendState: BroadcastSendState.draft,
-  scheduledAt: null,
+  schedule: null,
   sentAt: null,
   failedAt: null,
   archivedAt: null,
@@ -657,7 +657,7 @@ const EXAMPLE_SMS_BROADCAST: SmsBroadcastResource = #{
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   sendState: BroadcastSendState.draft,
-  scheduledAt: null,
+  schedule: null,
   sentAt: null,
   failedAt: null,
   archivedAt: null,
@@ -681,7 +681,7 @@ const EXAMPLE_TELEGRAM_BROADCAST: TelegramBroadcastResource = #{
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   sendState: BroadcastSendState.draft,
-  scheduledAt: null,
+  schedule: null,
   sentAt: null,
   failedAt: null,
   archivedAt: null,

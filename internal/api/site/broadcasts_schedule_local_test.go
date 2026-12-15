@@ -28,7 +28,7 @@ func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
-	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.ScheduledAt.Value), 0)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.Schedule.Value.OneOf.MomentSchedule.At), 0)
 }
 
 // A Workspace that has set no time zone keeps its clock in UTC (ADR 0057).
@@ -38,7 +38,7 @@ func TestSiteScheduleReadsTheTimeInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.
 	scheduled, err := scheduleAcmeDraftAt(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), "2027-01-15T09:30")
 
 	require.NoError(t, err)
-	assert.WithinDuration(t, time.Date(2027, time.January, 15, 9, 30, 0, 0, time.UTC), time.Time(scheduled.ScheduledAt.Value), 0)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 9, 30, 0, 0, time.UTC), time.Time(scheduled.Schedule.Value.OneOf.MomentSchedule.At), 0)
 }
 
 // scheduleAcmeDraftAt schedules Acme's draft at a local date and time, on the revision it holds.
@@ -47,8 +47,9 @@ func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Clien
 	ctx := t.Context()
 	// test writes: the local-time schedule is the operation under test: every caller asserts the instant it stores, its refusal or the Instance activity it records
 	return c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
-		ScheduledAt: at,
+		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
+		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(
+			siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: at})},
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 }
 
@@ -61,7 +62,7 @@ func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
 	_, err := scheduleAcmeDraftAt(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), "2027-02-30T09:30")
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/scheduledAt")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/schedule/at")
 	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
 

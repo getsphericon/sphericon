@@ -83,6 +83,18 @@ func SiteLocal(t time.Time) siteapi.LocalDateTime {
 	return siteapi.LocalDateTime(t.UTC().Format("2006-01-02T15:04"))
 }
 
+// SiteMoment is the console's schedule (ADR 0157) at the moment t, read as SiteLocal reads it.
+func SiteMoment(t time.Time) siteapi.SiteBroadcastScheduleInput {
+	return siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(
+		siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: SiteLocal(t)})}
+}
+
+// ExternalMoment is the External API's and MCP's schedule (ADR 0157) at the instant t.
+func ExternalMoment(t time.Time) externalapi.BroadcastScheduleInput {
+	return externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(
+		externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(t)})}
+}
+
 // ExternalEmailContent is the email content of a Broadcast write on the external API's email
 // endpoints (ADR 0210), create and update alike, its Channel set, so a test writes only the fields
 // it is about.
