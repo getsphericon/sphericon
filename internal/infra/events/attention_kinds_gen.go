@@ -24,6 +24,7 @@ const (
 	AttentionSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
 	AttentionIntegrationNoPreset           AttentionKind = "integrationNoPreset"
 	AttentionPostalAddressMissing          AttentionKind = "postalAddressMissing"
+	AttentionNotifyCapReached              AttentionKind = "notifyCapReached"
 	AttentionWorkspaceSuspended            AttentionKind = "workspaceSuspended"
 	AttentionStaffHold                     AttentionKind = "staffHold"
 )

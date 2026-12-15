@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -110,7 +111,7 @@ func severitiesOf(kind Kind) []Severity {
 	case KindSendingDomainVerificationLost, KindIntegrationProviderStopped, KindIntegrationProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing:
 		return []Severity{SeverityBlocked}
-	case KindDeliverabilityWarning, KindSendCapSpent, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
+	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoPreset:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
@@ -140,6 +141,7 @@ type UseCase struct {
 	automations  *automations.Module
 	domains      *sendingdomains.Module
 	integrations *integrations.Module
+	notifies     *notifies.Module
 }
 
 // New is the use case: watch is the abuse detector's warning tier, nil where the detector does not
@@ -148,8 +150,8 @@ type UseCase struct {
 // the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; and now
 // is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with endpoints in a transaction of the bus.
-func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time) *UseCase {
-	return &UseCase{holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
+func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time, notifier *notifies.Module) *UseCase {
+	return &UseCase{notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
@@ -199,6 +201,7 @@ func (m *UseCase) readers() []reader {
 		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
 		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
+		{m.notifyCap, []Kind{KindNotifyCapReached}},
 	}
 }
 
@@ -469,4 +472,14 @@ func (m *UseCase) disabledWebhooks(ctx context.Context, s *ent.Scoped, _ at) ([]
 			Subject: &Subject{Type: ObjectWebhookEndpoint, ID: h.ID, Name: h.URL}, Since: h.DisabledAt,
 		}
 	}), nil
+}
+
+// notifyCap is the Workspace's hourly cap of Notifies, reached while a Notify skipped for it lies in
+// the last hour: an item about the Workspace (ADR 0125).
+func (m *UseCase) notifyCap(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	since, err := m.notifies.CapReachedSince(ctx, s)
+	if err != nil || since == nil {
+		return nil, err
+	}
+	return []Item{{Kind: KindNotifyCapReached, Count: 1, Since: since}}, nil
 }

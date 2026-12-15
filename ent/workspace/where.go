@@ -3229,6 +3229,29 @@ func HasAutomationSkippedEntriesWith(preds ...predicate.AutomationSkippedEntry) 
 	})
 }
 
+// HasNotifies applies the HasEdge predicate on the "notifies" edge.
+func HasNotifies() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, NotifiesTable, NotifiesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasNotifiesWith applies the HasEdge predicate on the "notifies" edge with a given conditions (other predicates).
+func HasNotifiesWith(preds ...predicate.Notify) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newNotifiesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAutomationOccurrenceCursors applies the HasEdge predicate on the "automation_occurrence_cursors" edge.
 func HasAutomationOccurrenceCursors() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

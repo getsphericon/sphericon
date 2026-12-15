@@ -5,102 +5,57 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+      # Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput
       class RuleActionInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
-        # Automation to enroll the Contact in, once ever (enroll_automation)
-        def automation_id
-          @backing_store.get("automationId")
+        # Composed type representation for type ApplyTagActionInput
+        def apply_tag_action_input
+          @backing_store.get("ApplyTagActionInput")
         end
 
-        def automation_id=(value)
-          @backing_store.set("automationId", value)
+        def apply_tag_action_input=(value)
+          @backing_store.set("ApplyTagActionInput", value)
         end
 
         # Stores model information.
         attr_accessor :backing_store
 
-        # Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-        def body
-          @backing_store.get("body")
+        # Composed type representation for type EnrollActionInput
+        def enroll_action_input
+          @backing_store.get("EnrollActionInput")
         end
 
-        def body=(value)
-          @backing_store.set("body", value)
+        def enroll_action_input=(value)
+          @backing_store.set("EnrollActionInput", value)
         end
 
-        # Remove the signing secret on save (http actions)
-        def clear_secret
-          @backing_store.get("clearSecret")
+        # Composed type representation for type HttpActionInput
+        def http_action_input
+          @backing_store.get("HttpActionInput")
         end
 
-        def clear_secret=(value)
-          @backing_store.set("clearSecret", value)
+        def http_action_input=(value)
+          @backing_store.set("HttpActionInput", value)
         end
 
-        # Whether a signing secret is stored (http actions, read only)
-        def has_secret
-          @backing_store.get("hasSecret")
+        # Composed type representation for type NotifyActionInput
+        def notify_action_input
+          @backing_store.get("NotifyActionInput")
         end
 
-        def has_secret=(value)
-          @backing_store.set("hasSecret", value)
+        def notify_action_input=(value)
+          @backing_store.set("NotifyActionInput", value)
         end
 
-        # Up to 5 request headers (http actions). On read, only the names are returned.
-        def headers
-          @backing_store.get("headers")
+        # Composed type representation for type RemoveTagActionInput
+        def remove_tag_action_input
+          @backing_store.get("RemoveTagActionInput")
         end
 
-        def headers=(value)
-          @backing_store.set("headers", value)
-        end
-
-        # Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-        def id
-          @backing_store.get("id")
-        end
-
-        def id=(value)
-          @backing_store.set("id", value)
-        end
-
-        # Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-        def secret
-          @backing_store.get("secret")
-        end
-
-        def secret=(value)
-          @backing_store.set("secret", value)
-        end
-
-        # Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-        def tag
-          @backing_store.get("tag")
-        end
-
-        def tag=(value)
-          @backing_store.set("tag", value)
-        end
-
-        # Action kind
-        def type
-          @backing_store.get("type")
-        end
-
-        def type=(value)
-          @backing_store.set("type", value)
-        end
-
-        # URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-        def url
-          @backing_store.get("url")
-        end
-
-        def url=(value)
-          @backing_store.set("url", value)
+        def remove_tag_action_input=(value)
+          @backing_store.set("RemoveTagActionInput", value)
         end
 
         # Instantiates a new RuleActionInput and sets the default values.
@@ -115,24 +70,34 @@ module Sphericon
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          RuleActionInput.new
+          result = RuleActionInput.new
+          mapping_value = parse_node.get_child_node("type")&.get_string_value
+          if mapping_value&.downcase == "apply_tag".downcase
+            result.apply_tag_action_input = Sphericon::Generated::Models::ApplyTagActionInput.new
+          elsif mapping_value&.downcase == "enroll".downcase
+            result.enroll_action_input = Sphericon::Generated::Models::EnrollActionInput.new
+          elsif mapping_value&.downcase == "http".downcase
+            result.http_action_input = Sphericon::Generated::Models::HttpActionInput.new
+          elsif mapping_value&.downcase == "notify".downcase
+            result.notify_action_input = Sphericon::Generated::Models::NotifyActionInput.new
+          elsif mapping_value&.downcase == "remove_tag".downcase
+            result.remove_tag_action_input = Sphericon::Generated::Models::RemoveTagActionInput.new
+          else
+            result.apply_tag_action_input = Sphericon::Generated::Models::ApplyTagActionInput.new
+            result.enroll_action_input = Sphericon::Generated::Models::EnrollActionInput.new
+            result.http_action_input = Sphericon::Generated::Models::HttpActionInput.new
+            result.notify_action_input = Sphericon::Generated::Models::NotifyActionInput.new
+            result.remove_tag_action_input = Sphericon::Generated::Models::RemoveTagActionInput.new
+          end
+          result
         end
 
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          {
-            "automationId" => ->(n) { @backing_store.set("automationId", n.get_string_value) },
-            "body" => ->(n) { @backing_store.set("body", n.get_string_value) },
-            "clearSecret" => ->(n) { @backing_store.set("clearSecret", n.get_boolean_value) },
-            "hasSecret" => ->(n) { @backing_store.set("hasSecret", n.get_boolean_value) },
-            "headers" => ->(n) { @backing_store.set("headers", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationHttpHeaderInput.create_from_discriminator_value(pn) })) },
-            "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "secret" => ->(n) { @backing_store.set("secret", n.get_string_value) },
-            "tag" => ->(n) { @backing_store.set("tag", n.get_string_value) },
-            "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::RuleActionType)) },
-            "url" => ->(n) { @backing_store.set("url", n.get_string_value) }
-          }
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagActionInput"), @backing_store.get("EnrollActionInput"), @backing_store.get("HttpActionInput"), @backing_store.get("NotifyActionInput"), @backing_store.get("RemoveTagActionInput")) if @backing_store.get("ApplyTagActionInput") || @backing_store.get("EnrollActionInput") || @backing_store.get("HttpActionInput") || @backing_store.get("NotifyActionInput") || @backing_store.get("RemoveTagActionInput")
+
+          {}
         end
 
         # Serializes information the current object
@@ -141,16 +106,8 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("automationId", @backing_store.get("automationId"))
-          writer.write_string_value("body", @backing_store.get("body"))
-          writer.write_boolean_value("clearSecret", @backing_store.get("clearSecret"))
-          writer.write_boolean_value("hasSecret", @backing_store.get("hasSecret"))
-          writer.write_collection_of_object_values("headers", @backing_store.get("headers"))
-          writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_string_value("secret", @backing_store.get("secret"))
-          writer.write_string_value("tag", @backing_store.get("tag"))
-          writer.write_enum_value("type", @backing_store.get("type"))
-          writer.write_string_value("url", @backing_store.get("url"))
+          composed_values = [@backing_store.get("ApplyTagActionInput"), @backing_store.get("EnrollActionInput"), @backing_store.get("HttpActionInput"), @backing_store.get("NotifyActionInput"), @backing_store.get("RemoveTagActionInput")].compact
+          writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end
     end

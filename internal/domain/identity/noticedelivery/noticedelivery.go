@@ -25,6 +25,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -54,6 +55,9 @@ type Notice struct {
 	Subject      string
 	Text         string
 	Verification bool
+	// ContactID is the Contact a Notify's Notice is about, 0 for any other Notice: the Contact's
+	// values are in its text, so its send job names the Contact for an Erasure to find.
+	ContactID int64
 }
 
 // Config is what the copy of the Notices needs from the Instance's configuration.
@@ -173,6 +177,8 @@ func issuerOf(ev events.DomainEvent) issuer {
 		}
 	case *events.WebhookEndpointDisabled:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.webhookDisabled(ctx, e) }
+	case *events.NotifyQueued:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.notify(ctx, e) }
 	}
 	return nil
 }
@@ -433,14 +439,17 @@ func (u *Module) secondFactorReminder(ctx context.Context, e *events.SecondFacto
 	return []Notice{u.secondFactorMail(i18n.EmailSecondFactorReminderSubject, i18n.EmailSecondFactorReminderBody, m, e.Deadline)}, nil
 }
 
+// workspaceKey is the data key every Notice template reads the Workspace's name under.
+const workspaceKey = "Workspace"
+
 // secondFactorMail is a Second factor mail to the Membership's User. The deadline is shown in the
 // User time zone (ADR 0068); the locale is the Instance's.
 func (u *Module) secondFactorMail(subject, body i18n.ID, m *ent.Membership, deadline time.Time) Notice {
 	usr := m.Edges.User
 	data := map[string]any{
-		"Workspace": m.Edges.Workspace.Name,
-		"Deadline":  mailTime(deadline, usr.Timezone),
-		"Link":      pagelinks.AccountSecurity().On(u.cfg.AppURL),
+		workspaceKey: m.Edges.Workspace.Name,
+		"Deadline":   mailTime(deadline, usr.Timezone),
+		"Link":       pagelinks.AccountSecurity().On(u.cfg.AppURL),
 	}
 	return Notice{To: usr.Email.String(), Subject: i18n.T(subject, data), Text: i18n.T(body, data)}
 }
@@ -476,7 +485,7 @@ func (u *Module) suspended(ctx context.Context, e *events.WorkspaceSuspended) ([
 	if ws.SuspendedByKind != nil && *ws.SuspendedByKind == workspace.SuspendedByKindSystem {
 		actor = i18n.EmailWorkspaceSuspendedActorSystem
 	}
-	data := map[string]any{"Workspace": ws.Name, "Reason": reason, "Actor": i18n.T(actor, nil), "Support": u.cfg.Support}
+	data := map[string]any{workspaceKey: ws.Name, "Reason": reason, "Actor": i18n.T(actor, nil), "Support": u.cfg.Support}
 	notices, err := u.toOwners(ctx, ws.ID, i18n.EmailWorkspaceSuspendedSubject, i18n.EmailWorkspaceSuspendedBody, data)
 	if err != nil {
 		return nil, err
@@ -502,7 +511,7 @@ func (u *Module) abuseWarned(ctx context.Context, e *events.AbuseWarned) ([]Noti
 		return nil, err
 	}
 	return u.toOwners(ctx, e.WorkspaceID, i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, map[string]any{
-		"Workspace": ws.Name, "Domain": e.Domain, "Metric": e.Metric, "Rate": e.Rate,
+		workspaceKey: ws.Name, "Domain": e.Domain, "Metric": e.Metric, "Rate": e.Rate,
 		"Count": e.Count, "Total": e.Total, "Limit": e.Limit, "Support": u.cfg.Support,
 	})
 }
@@ -515,10 +524,10 @@ func (u *Module) webhookDisabled(ctx context.Context, e *events.WebhookEndpointD
 		return nil, err
 	}
 	data := map[string]any{
-		"Workspace": ws.Name,
-		"URL":       e.Origin,
-		"Failures":  e.Failures,
-		"Window":    e.Window.String(),
+		workspaceKey: ws.Name,
+		"URL":        e.Origin,
+		"Failures":   e.Failures,
+		"Window":     e.Window.String(),
 	}
 	reason := disabledReasons[e.Reason]
 	if e.Reason == events.WebhookDisabledPersistentFailure && !e.Measured() {
@@ -573,4 +582,44 @@ func (u *Module) emailChanged(ctx context.Context, e *events.EmailChanged) ([]No
 		}
 	}
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailEmailChangedSubject, nil), Text: body + "\n\n" + action + "\n"}}, nil
+}
+
+// notify is the Notice of a Notify (ADR 0125): to each Member the event names who still holds the
+// Membership and has an address, read now, so a Member who left since gets nothing. The subject
+// names the Workspace and the Rule or Automation and no Contact value; the body is the frame (the
+// source, the Contact as the Notify worded it, a link to the Contact) and the author's text, which
+// the Notify rendered with every Contact-supplied value inert.
+func (u *Module) notify(ctx context.Context, e *events.NotifyQueued) ([]Notice, error) {
+	ws, err := u.workspace(ctx, e.WorkspaceID)
+	if err != nil {
+		return nil, err
+	}
+	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().
+		Where(membership.IDIn(e.MembershipIDs...)).WithUser().All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("notice: load the members of notify in workspace %d: %w", e.WorkspaceID, err)
+	}
+	subject, body := i18n.EmailNotifyRuleSubject, i18n.EmailNotifyRuleBody
+	if e.Source == events.NotifySourceAutomation {
+		subject, body = i18n.EmailNotifyAutomationSubject, i18n.EmailNotifyAutomationBody
+	}
+	data := map[string]any{
+		workspaceKey: ws.Name,
+		"Source":     e.SourceName,
+		"Contact":    e.ContactLabel,
+		"Link": pagelinks.WorkspacesWorkspaceIdContactsContactId(strconv.FormatInt(e.WorkspaceID, 10), strconv.FormatInt(e.ContactID, 10)).
+			On(u.cfg.AppURL),
+	}
+	text := i18n.T(body, data)
+	if e.Text != "" {
+		text += "\n" + e.Text + "\n"
+	}
+	subjectText := i18n.T(subject, data)
+	var notices []Notice
+	for _, m := range members {
+		if usr := m.Edges.User; usr != nil && usr.Email != "" {
+			notices = append(notices, Notice{To: usr.Email.String(), Subject: subjectText, Text: text, ContactID: e.ContactID})
+		}
+	}
+	return notices, nil
 }

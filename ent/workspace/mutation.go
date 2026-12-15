@@ -194,6 +194,9 @@ type Mutation struct {
 	automation_skipped_entries               map[int64]struct{}
 	removedautomation_skipped_entries        map[int64]struct{}
 	clearedautomation_skipped_entries        bool
+	notifies                                 map[int64]struct{}
+	removednotifies                          map[int64]struct{}
+	clearednotifies                          bool
 	automation_occurrence_cursors            map[int64]struct{}
 	removedautomation_occurrence_cursors     map[int64]struct{}
 	clearedautomation_occurrence_cursors     bool
@@ -3835,6 +3838,60 @@ func (m *Mutation) ResetAutomationSkippedEntries() {
 	m.removedautomation_skipped_entries = nil
 }
 
+// AddNotifyIDs adds the "notifies" edge to the Notify entity by ids.
+func (m *Mutation) AddNotifyIDs(ids ...int64) {
+	if m.notifies == nil {
+		m.notifies = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.notifies[ids[i]] = struct{}{}
+	}
+}
+
+// ClearNotifies clears the "notifies" edge to the Notify entity.
+func (m *Mutation) ClearNotifies() {
+	m.clearednotifies = true
+}
+
+// NotifiesCleared reports if the "notifies" edge to the Notify entity was cleared.
+func (m *Mutation) NotifiesCleared() bool {
+	return m.clearednotifies
+}
+
+// RemoveNotifyIDs removes the "notifies" edge to the Notify entity by IDs.
+func (m *Mutation) RemoveNotifyIDs(ids ...int64) {
+	if m.removednotifies == nil {
+		m.removednotifies = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.notifies, ids[i])
+		m.removednotifies[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedNotifies returns the removed IDs of the "notifies" edge to the Notify entity.
+func (m *Mutation) RemovedNotifiesIDs() (ids []int64) {
+	for id := range m.removednotifies {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// NotifiesIDs returns the "notifies" edge IDs in the mutation.
+func (m *Mutation) NotifiesIDs() (ids []int64) {
+	for id := range m.notifies {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetNotifies resets all changes to the "notifies" edge.
+func (m *Mutation) ResetNotifies() {
+	m.notifies = nil
+	m.clearednotifies = false
+	m.removednotifies = nil
+}
+
 // AddAutomationOccurrenceCursorIDs adds the "automation_occurrence_cursors" edge to the AutomationOccurrenceCursor entity by ids.
 func (m *Mutation) AddAutomationOccurrenceCursorIDs(ids ...int64) {
 	if m.automation_occurrence_cursors == nil {
@@ -6508,7 +6565,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 79)
+	edges := make([]string, 0, 80)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -6643,6 +6700,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.automation_skipped_entries != nil {
 		edges = append(edges, EdgeAutomationSkippedEntries)
+	}
+	if m.notifies != nil {
+		edges = append(edges, EdgeNotifies)
 	}
 	if m.automation_occurrence_cursors != nil {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
@@ -7023,6 +7083,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeNotifies:
+		ids := make([]ent.Value, 0, len(m.notifies))
+		for id := range m.notifies {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAutomationOccurrenceCursors:
 		ids := make([]ent.Value, 0, len(m.automation_occurrence_cursors))
 		for id := range m.automation_occurrence_cursors {
@@ -7231,7 +7297,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 79)
+	edges := make([]string, 0, 80)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7366,6 +7432,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedautomation_skipped_entries != nil {
 		edges = append(edges, EdgeAutomationSkippedEntries)
+	}
+	if m.removednotifies != nil {
+		edges = append(edges, EdgeNotifies)
 	}
 	if m.removedautomation_occurrence_cursors != nil {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
@@ -7743,6 +7812,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeNotifies:
+		ids := make([]ent.Value, 0, len(m.removednotifies))
+		for id := range m.removednotifies {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAutomationOccurrenceCursors:
 		ids := make([]ent.Value, 0, len(m.removedautomation_occurrence_cursors))
 		for id := range m.removedautomation_occurrence_cursors {
@@ -7947,7 +8022,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 79)
+	edges := make([]string, 0, 80)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8082,6 +8157,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation_skipped_entries {
 		edges = append(edges, EdgeAutomationSkippedEntries)
+	}
+	if m.clearednotifies {
+		edges = append(edges, EdgeNotifies)
 	}
 	if m.clearedautomation_occurrence_cursors {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
@@ -8282,6 +8360,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast_recipients
 	case EdgeAutomationSkippedEntries:
 		return m.clearedautomation_skipped_entries
+	case EdgeNotifies:
+		return m.clearednotifies
 	case EdgeAutomationOccurrenceCursors:
 		return m.clearedautomation_occurrence_cursors
 	case EdgeEmailTemplates:
@@ -8503,6 +8583,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAutomationSkippedEntries:
 		m.ResetAutomationSkippedEntries()
+		return nil
+	case EdgeNotifies:
+		m.ResetNotifies()
 		return nil
 	case EdgeAutomationOccurrenceCursors:
 		m.ResetAutomationOccurrenceCursors()

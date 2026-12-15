@@ -25,4 +25,5 @@ const (
 	KindSendingDomainNotBulkReady     Kind = "sendingDomainNotBulkReady"
 	KindIntegrationNoPreset           Kind = "integrationNoPreset"
 	KindPostalAddressMissing          Kind = "postalAddressMissing"
+	KindNotifyCapReached              Kind = "notifyCapReached"
 )

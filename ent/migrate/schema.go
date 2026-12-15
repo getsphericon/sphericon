@@ -2876,6 +2876,61 @@ var (
 			},
 		},
 	}
+	// NotifiesColumns holds the columns for the "notifies" table.
+	NotifiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "action_index", Type: field.TypeInt, Nullable: true},
+		{Name: "outcome", Type: field.TypeEnum, Enums: []string{"queued", "skipped"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_members", "no_system_sender", "notify_cap"}},
+		{Name: "contact_id", Type: field.TypeInt64},
+		{Name: "firing_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// NotifiesTable holds the schema information for the "notifies" table.
+	NotifiesTable = &schema.Table{
+		Name:       "notifies",
+		Columns:    NotifiesColumns,
+		PrimaryKey: []*schema.Column{NotifiesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "notifies_contacts_contact",
+				Columns:    []*schema.Column{NotifiesColumns[6]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "notifies_rule_firings_firing",
+				Columns:    []*schema.Column{NotifiesColumns[7]},
+				RefColumns: []*schema.Column{RuleFiringsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "notifies_workspaces_notifies",
+				Columns:    []*schema.Column{NotifiesColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "notifies_workspace_firing_action",
+				Unique:  true,
+				Columns: []*schema.Column{NotifiesColumns[8], NotifiesColumns[7], NotifiesColumns[3]},
+			},
+			{
+				Name:    "notify_workspace_id_outcome_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{NotifiesColumns[8], NotifiesColumns[4], NotifiesColumns[1]},
+			},
+			{
+				Name:    "notify_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{NotifiesColumns[8], NotifiesColumns[6]},
+			},
+		},
+	}
 	// OauthClientsColumns holds the columns for the "oauth_clients" table.
 	OauthClientsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5246,6 +5301,7 @@ var (
 		LegalDocumentDraftsTable,
 		LegalDocumentVersionsTable,
 		MembershipsTable,
+		NotifiesTable,
 		OauthClientsTable,
 		OauthCodesTable,
 		OauthRefreshTokensTable,
@@ -5576,6 +5632,12 @@ func init() {
 	MembershipsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	MembershipsTable.Annotation = &entsql.Annotation{
 		Table: "memberships",
+	}
+	NotifiesTable.ForeignKeys[0].RefTable = ContactsTable
+	NotifiesTable.ForeignKeys[1].RefTable = RuleFiringsTable
+	NotifiesTable.ForeignKeys[2].RefTable = WorkspacesTable
+	NotifiesTable.Annotation = &entsql.Annotation{
+		Table: "notifies",
 	}
 	OauthClientsTable.Annotation = &entsql.Annotation{
 		Table: "oauth_clients",

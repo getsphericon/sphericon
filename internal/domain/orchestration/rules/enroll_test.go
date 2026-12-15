@@ -17,7 +17,7 @@ import (
 
 func TestAnEnrollActionNeedsAnAutomationOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	create := func(a ruleaction.Action) error {
 		// test writes: the Create under test: an Enroll Action needs an Automation of the Workspace

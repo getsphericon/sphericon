@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -3763,6 +3764,76 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 			},
+		},
+		{
+			Kind:           Kinds["Notify"],
+			Name:           "Notify",
+			Wrapper:        reflect.TypeFor[*NotifyScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*NotifyUpdate](), reflect.TypeFor[*NotifyUpdateOne](), reflect.TypeFor[*NotifyScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.Notify.Query().Where(notify.WorkspaceID(ws)).Order(Asc(notify.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.Notify().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Notify().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Notify().Update().Where(notify.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Notify().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Notify().Delete().Where(notify.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.Notify.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.Notify().Create()
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
+				{
+					var stored int64
+					if src.FiringID != nil {
+						stored = *src.FiringID
+					}
+					if to := remap("firing", "RuleFiring", stored); to != 0 {
+						b.SetFiringID(to)
+					}
+				}
+				if src.ActionIndex != nil {
+					b.SetActionIndex(*src.ActionIndex)
+				}
+				b.SetOutcome(src.Outcome)
+				if src.SkipReason != nil {
+					b.SetSkipReason(*src.SkipReason)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Notify().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(notify.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
 		},
 		{
 			Kind:           Kinds["OAuthCode"],

@@ -148,6 +148,14 @@ export const KINDS = {
       }
     },
   },
+  notifyCapReached: {
+    grouped: false,
+    action: null,
+    say: (t) => ({
+      title: t(($) => $.attention.kinds.notifyCapReached.title),
+      detail: t(($) => $.attention.kinds.notifyCapReached.detail),
+    }),
+  },
   sendCapSpent: {
     grouped: false,
     action: null,

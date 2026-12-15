@@ -25,7 +25,8 @@ public enum AttentionKind implements ValuedEnum {
     WebhookDisabled("webhookDisabled"),
     SendingDomainNotBulkReady("sendingDomainNotBulkReady"),
     IntegrationNoPreset("integrationNoPreset"),
-    PostalAddressMissing("postalAddressMissing");
+    PostalAddressMissing("postalAddressMissing"),
+    NotifyCapReached("notifyCapReached");
     public final String value;
     AttentionKind(final String value) {
         this.value = value;
@@ -54,6 +55,7 @@ public enum AttentionKind implements ValuedEnum {
             case "sendingDomainNotBulkReady": return SendingDomainNotBulkReady;
             case "integrationNoPreset": return IntegrationNoPreset;
             case "postalAddressMissing": return PostalAddressMissing;
+            case "notifyCapReached": return NotifyCapReached;
             default: return null;
         }
     }

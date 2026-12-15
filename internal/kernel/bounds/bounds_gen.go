@@ -92,9 +92,22 @@ const (
 )
 
 // HTTPCallHeaders are the headers of an http Action or step.
-// From site SiteRuleActionInput.headers, site SiteRuleActionEdit.headers, external RuleActionInput.headers, site HttpStepInput.headers.
+// From site SiteRuleActionInput.headers, site SiteRuleActionEdit.headers, external HttpActionInput.headers, site HttpStepInput.headers.
 const (
 	HTTPCallHeadersMaxItems = 5
+)
+
+// NotifyMembers are the Memberships a Notify mails.
+// From external NotifyActionInput.membershipIds.
+const (
+	NotifyMembersMinItems = 1
+	NotifyMembersMaxItems = 10
+)
+
+// NotifyText is the author's text of a Notify, Liquid in plain text.
+// From external NotifyActionInput.text, site SiteRuleActionInput.text, site SiteRuleActionEdit.text.
+const (
+	NotifyTextMaxLength = 1000
 )
 
 // ContactCity is a Contact's city.
@@ -649,6 +662,9 @@ var Owners = map[string][]string{
 	"RetentionDaysMin":                      {"Workspace"},
 	"RetentionDaysMax":                      {"Workspace"},
 	"HTTPCallHeadersMaxItems":               {"internal/infra/httpcall"},
+	"NotifyMembersMinItems":                 {"internal/domain/orchestration/notifies"},
+	"NotifyMembersMaxItems":                 {"internal/domain/orchestration/notifies"},
+	"NotifyTextMaxLength":                   {"internal/domain/orchestration/notifies"},
 	"ContactCityMaxLength":                  {"Contact"},
 	"LocaleTagMaxLength":                    {"Contact"},
 	"LocaleTagPattern":                      {"Contact"},

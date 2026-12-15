@@ -101,7 +101,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			t.Helper()
 			res, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{
 				Name: "Located", TriggerEvents: []string{"checkout"},
-				Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("x")}},
+				Actions: []externalapi.RuleActionInput{applyTagAction("x")},
 			}, externalapi.RulesCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
