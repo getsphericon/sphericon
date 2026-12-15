@@ -11239,22 +11239,6 @@ func (c *OAuthClientClient) QueryCodes(_m *OAuthClient) *OAuthCodeQuery {
 	return query
 }
 
-// QueryRefreshTokens queries the refresh_tokens edge of a OAuthClient.
-func (c *OAuthClientClient) QueryRefreshTokens(_m *OAuthClient) *OAuthRefreshTokenQuery {
-	query := (&OAuthRefreshTokenClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(oauthclient.Table, oauthclient.FieldID, id),
-			sqlgraph.To(oauthrefreshtoken.Table, oauthrefreshtoken.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, oauthclient.RefreshTokensTable, oauthclient.RefreshTokensColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryAgentConnections queries the agent_connections edge of a OAuthClient.
 func (c *OAuthClientClient) QueryAgentConnections(_m *OAuthClient) *ApiTokenQuery {
 	query := (&ApiTokenClient{config: c.config}).Query()
@@ -11583,22 +11567,6 @@ func (c *OAuthRefreshTokenClient) GetX(ctx context.Context, id int64) *OAuthRefr
 		panic(err)
 	}
 	return obj
-}
-
-// QueryClient queries the client edge of a OAuthRefreshToken.
-func (c *OAuthRefreshTokenClient) QueryClient(_m *OAuthRefreshToken) *OAuthClientQuery {
-	query := (&OAuthClientClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(oauthrefreshtoken.Table, oauthrefreshtoken.FieldID, id),
-			sqlgraph.To(oauthclient.Table, oauthclient.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, oauthrefreshtoken.ClientTable, oauthrefreshtoken.ClientColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
 }
 
 // QueryAPIToken queries the api_token edge of a OAuthRefreshToken.

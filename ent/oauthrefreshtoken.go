@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/apitoken"
-	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 )
 
@@ -29,8 +28,6 @@ type OAuthRefreshToken struct {
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// UsedAt holds the value of the "used_at" field.
 	UsedAt *time.Time `json:"used_at,omitempty"`
-	// ClientID holds the value of the "client_id" field.
-	ClientID int64 `json:"client_id,omitempty"`
 	// APITokenID holds the value of the "api_token_id" field.
 	APITokenID int64 `json:"api_token_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -41,24 +38,11 @@ type OAuthRefreshToken struct {
 
 // OAuthRefreshTokenEdges holds the relations/edges for other nodes in the graph.
 type OAuthRefreshTokenEdges struct {
-	// Client holds the value of the client edge.
-	Client *OAuthClient `json:"client,omitempty"`
 	// APIToken holds the value of the api_token edge.
 	APIToken *ApiToken `json:"api_token,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
-}
-
-// ClientOrErr returns the Client value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e OAuthRefreshTokenEdges) ClientOrErr() (*OAuthClient, error) {
-	if e.Client != nil {
-		return e.Client, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: oauthclient.Label}
-	}
-	return nil, &NotLoadedError{edge: "client"}
+	loadedTypes [1]bool
 }
 
 // APITokenOrErr returns the APIToken value or an error if the edge
@@ -66,7 +50,7 @@ func (e OAuthRefreshTokenEdges) ClientOrErr() (*OAuthClient, error) {
 func (e OAuthRefreshTokenEdges) APITokenOrErr() (*ApiToken, error) {
 	if e.APIToken != nil {
 		return e.APIToken, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[0] {
 		return nil, &NotFoundError{label: apitoken.Label}
 	}
 	return nil, &NotLoadedError{edge: "api_token"}
@@ -77,7 +61,7 @@ func (*OAuthRefreshToken) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case oauthrefreshtoken.FieldID, oauthrefreshtoken.FieldClientID, oauthrefreshtoken.FieldAPITokenID:
+		case oauthrefreshtoken.FieldID, oauthrefreshtoken.FieldAPITokenID:
 			values[i] = new(sql.NullInt64)
 		case oauthrefreshtoken.FieldTokenHash:
 			values[i] = new(sql.NullString)
@@ -135,12 +119,6 @@ func (_m *OAuthRefreshToken) assignValues(columns []string, values []any) error 
 				_m.UsedAt = new(time.Time)
 				*_m.UsedAt = value.Time
 			}
-		case oauthrefreshtoken.FieldClientID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field client_id", values[i])
-			} else if value.Valid {
-				_m.ClientID = value.Int64
-			}
 		case oauthrefreshtoken.FieldAPITokenID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field api_token_id", values[i])
@@ -158,11 +136,6 @@ func (_m *OAuthRefreshToken) assignValues(columns []string, values []any) error 
 // This includes values selected through modifiers, order, etc.
 func (_m *OAuthRefreshToken) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
-}
-
-// QueryClient queries the "client" edge of the OAuthRefreshToken entity.
-func (_m *OAuthRefreshToken) QueryClient() *OAuthClientQuery {
-	return NewOAuthRefreshTokenClient(_m.config).QueryClient(_m)
 }
 
 // QueryAPIToken queries the "api_token" edge of the OAuthRefreshToken entity.
@@ -208,9 +181,6 @@ func (_m *OAuthRefreshToken) String() string {
 		builder.WriteString("used_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
-	builder.WriteString(", ")
-	builder.WriteString("client_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ClientID))
 	builder.WriteString(", ")
 	builder.WriteString("api_token_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.APITokenID))

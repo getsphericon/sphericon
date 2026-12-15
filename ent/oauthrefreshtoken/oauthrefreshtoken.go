@@ -24,23 +24,12 @@ const (
 	FieldExpiresAt = "expires_at"
 	// FieldUsedAt holds the string denoting the used_at field in the database.
 	FieldUsedAt = "used_at"
-	// FieldClientID holds the string denoting the client_id field in the database.
-	FieldClientID = "client_id"
 	// FieldAPITokenID holds the string denoting the api_token_id field in the database.
 	FieldAPITokenID = "api_token_id"
-	// EdgeClient holds the string denoting the client edge name in mutations.
-	EdgeClient = "client"
 	// EdgeAPIToken holds the string denoting the api_token edge name in mutations.
 	EdgeAPIToken = "api_token"
 	// Table holds the table name of the oauthrefreshtoken in the database.
 	Table = "oauth_refresh_tokens"
-	// ClientTable is the table that holds the client relation/edge.
-	ClientTable = "oauth_refresh_tokens"
-	// ClientInverseTable is the table name for the OAuthClient entity.
-	// It exists in this package in order to avoid circular dependency with the "oauthclient" package.
-	ClientInverseTable = "oauth_clients"
-	// ClientColumn is the table column denoting the client relation/edge.
-	ClientColumn = "client_id"
 	// APITokenTable is the table that holds the api_token relation/edge.
 	APITokenTable = "oauth_refresh_tokens"
 	// APITokenInverseTable is the table name for the ApiToken entity.
@@ -58,7 +47,6 @@ var Columns = []string{
 	FieldTokenHash,
 	FieldExpiresAt,
 	FieldUsedAt,
-	FieldClientID,
 	FieldAPITokenID,
 }
 
@@ -116,21 +104,9 @@ func ByUsedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUsedAt, opts...).ToFunc()
 }
 
-// ByClientID orders the results by the client_id field.
-func ByClientID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldClientID, opts...).ToFunc()
-}
-
 // ByAPITokenID orders the results by the api_token_id field.
 func ByAPITokenID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAPITokenID, opts...).ToFunc()
-}
-
-// ByClientField orders the results by client field.
-func ByClientField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newClientStep(), sql.OrderByField(field, opts...))
-	}
 }
 
 // ByAPITokenField orders the results by api_token field.
@@ -138,13 +114,6 @@ func ByAPITokenField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newAPITokenStep(), sql.OrderByField(field, opts...))
 	}
-}
-func newClientStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ClientInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, ClientTable, ClientColumn),
-	)
 }
 func newAPITokenStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
@@ -157,9 +126,6 @@ func newAPITokenStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasClient       = ""
-	ReadsOf_HasClientWith   = "OAuthClient"
-	ReadsOf_ByClientField   = "OAuthClient"
 	ReadsOf_HasAPIToken     = ""
 	ReadsOf_HasAPITokenWith = "ApiToken"
 	ReadsOf_ByAPITokenField = "ApiToken"

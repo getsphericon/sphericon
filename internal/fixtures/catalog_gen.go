@@ -8687,6 +8687,10 @@ const (
 	FilingOwnerFranName = "Fran"
 	// FilingOwnerFranPassword is from fixtures/users.
 	FilingOwnerFranPassword = "password"
+	// FixtureConnectorID is from fixtures/oauth_clients.
+	FixtureConnectorID = 1
+	// FixtureConnectorName is from fixtures/oauth_clients.
+	FixtureConnectorName = "Fixture Connector"
 	// ForgetterAuditEntryAction is from fixtures/audit_entries.
 	ForgetterAuditEntryAction = "membership.update"
 	// ForgetterAuditEntryID is from fixtures/audit_entries.
@@ -12439,6 +12443,10 @@ const (
 	NoAdapterID = 980100
 	// NoAdapterName is from fixtures/workspaces.
 	NoAdapterName = "NoAdapter"
+	// NoClientRefreshID is from fixtures/oauth_refresh_tokens.
+	NoClientRefreshID = 7613
+	// NoClientRefreshToken is from fixtures/oauth_refresh_tokens.
+	NoClientRefreshToken = "no-client-refresh-token"
 	// NobotCollectKey is from fixtures/workspaces.
 	NobotCollectKey = "omck_test_nobot_collect_key"
 	// NobotID is from fixtures/workspaces.
