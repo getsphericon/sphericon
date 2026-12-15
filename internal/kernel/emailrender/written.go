@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/emailrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -67,7 +67,7 @@ func (p ContentPatch) Over(stored Written) Written {
 // its path in the write (`doc[0].props.level`, `style.accentColor`) with its reason; it is never
 // repaired (ADR 0040). A subject or body that Liquid cannot parse is ErrInvalidContent.
 func Build(w Written) (string, error) {
-	if err := validation.MaxLength(fieldname.PreviewText, w.PreviewText, bounds.PreviewTextMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.PreviewText, w.PreviewText, emailrenderbounds.PreviewTextMaxLength); err != nil {
 		return "", validation.Fields(err)
 	}
 	// A write that names no subject leaves it unchecked: "" always renders.

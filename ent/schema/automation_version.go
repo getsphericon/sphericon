@@ -91,7 +91,7 @@ func (AutomationVersion) Fields() []ent.Field {
 			Annotations(Authored{}),
 		// The least time in seconds from the beginning of a Contact's previous Enrollment in the
 		// Automation to the next under `again`: at least an hour. A write that names none stores
-		// the contract's default cooldown (bounds.TriggerCooldownHoursDefault), in seconds.
+		// the contract's default cooldown (automationversionbounds.TriggerCooldownHoursDefault), in seconds.
 		field.Int("cooldown_seconds").
 			Annotations(Authored{}),
 		// The Enrollment key of the Event Trigger (ADR 0165): the name of a property of the

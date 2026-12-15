@@ -33,7 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -764,7 +764,7 @@ func branchStepIn(c Inputs, in *externalapi.BranchStepInput) (automationstep.Ste
 // splitStepIn maps a Split: each path with its weight and its Steps. The save checks the weights.
 func splitStepIn(c Inputs, in *externalapi.SplitStepInput) (automationstep.Step, error) {
 	sp := automationstep.Split{
-		ConversionWindowDays: int(in.ConversionWindowDays.Or(bounds.SplitConversionWindowDefault)),
+		ConversionWindowDays: int(in.ConversionWindowDays.Or(automationversionbounds.SplitConversionWindowDefault)),
 		Paths:                make([]automationstep.SplitPath, len(in.Paths)),
 	}
 	for i := range in.Paths {

@@ -37,7 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -313,7 +313,7 @@ func destinationOf(channel channels.Channel, raw string) (string, error) {
 		return "", ErrChannel
 	}
 	// The consent's row bounds its Destination: its owner checks the bound, as the opt-outs do.
-	if err := validation.MaxLength(fieldname.Destination, raw, bounds.ConsentDestinationMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.Destination, raw, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return "", err
 	}
 	dest, err := unsubscribes.Destination(channel, raw)

@@ -13,7 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -85,14 +86,14 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 	if !channel.Valid() {
 		return in, ErrUnknownTarget
 	}
-	if err := validation.Items(fieldname.Values, len(in.Refusals), bounds.ContactImportRefusalValuesMinItems, bounds.ContactImportRefusalValuesMaxItems); err != nil {
+	if err := validation.Items(fieldname.Values, len(in.Refusals), contactimportbounds.RefusalValuesMinItems, contactimportbounds.RefusalValuesMaxItems); err != nil {
 		return in, err
 	}
 	out := csvimport.Fact{Channel: in.Channel}
 	for i, v := range in.Refusals {
 		at := fieldpath.Index(fieldname.Values, i)
 		value := strings.TrimSpace(v.Value)
-		if err := validation.Length(fieldname.Value, value, bounds.ContactImportRefusalValueMinLength, bounds.ContactImportRefusalValueMaxLength); err != nil {
+		if err := validation.Length(fieldname.Value, value, contactimportbounds.RefusalValueMinLength, contactimportbounds.RefusalValueMaxLength); err != nil {
 			return in, refusedAs(err, validation.Nested(at, fieldname.Value))
 		}
 		switch v.Refusal {
@@ -116,7 +117,7 @@ func checkedConsent(in csvimport.Fact) (csvimport.Fact, error) {
 	if !lo.Contains(consentChannels, in.Channel) {
 		return in, ErrUnknownTarget
 	}
-	values, err := checkedValues(in.Values, bounds.ContactImportConsentValuesMinItems, bounds.ContactImportConsentValuesMaxItems)
+	values, err := checkedValues(in.Values, contactimportbounds.ConsentValuesMinItems, contactimportbounds.ConsentValuesMaxItems)
 	if err != nil {
 		return in, err
 	}
@@ -129,9 +130,9 @@ func checkedConsent(in csvimport.Fact) (csvimport.Fact, error) {
 		name  string
 		limit int
 	}{
-		{&ev.Wording, fieldname.Wording, bounds.ContactImportEvidenceWordingMaxLength},
-		{&ev.Source, fieldname.Source, bounds.ContactImportEvidenceSourceMaxLength},
-		{&ev.Brand, fieldname.Brand, bounds.ContactImportEvidenceBrandMaxLength},
+		{&ev.Wording, fieldname.Wording, contactimportbounds.EvidenceWordingMaxLength},
+		{&ev.Source, fieldname.Source, contactimportbounds.EvidenceSourceMaxLength},
+		{&ev.Brand, fieldname.Brand, contactimportbounds.EvidenceBrandMaxLength},
 	} {
 		field := validation.Nested(fieldname.Evidence, p.name)
 		if p.part.Column != nil {
@@ -155,11 +156,11 @@ func checkedTracking(in csvimport.Fact) (csvimport.Fact, error) {
 	if !lo.Contains(consentChannels, in.Channel) {
 		return in, ErrUnknownTarget
 	}
-	granted, err := checkedValues(in.Values, 0, bounds.ContactImportTrackingValuesMaxItems)
+	granted, err := checkedValues(in.Values, 0, contactimportbounds.TrackingValuesMaxItems)
 	if err != nil {
 		return in, refusedAs(err, fieldname.Granted)
 	}
-	denied, err := checkedValues(in.Denied, 0, bounds.ContactImportTrackingValuesMaxItems)
+	denied, err := checkedValues(in.Denied, 0, contactimportbounds.TrackingValuesMaxItems)
 	if err != nil {
 		return in, refusedAs(err, fieldname.Denied)
 	}
@@ -372,9 +373,9 @@ func (rd reading) consent(r *rowState, f pendingFact, cells []string, at time.Ti
 		}
 		return v, v != "" && len([]rune(v)) <= limit
 	}
-	wording, okWording := part(ev.Wording, bounds.ConsentWordingMaxLength)
-	source, okSource := part(ev.Source, bounds.ConsentSourceMaxLength)
-	brand, okBrand := part(ev.Brand, bounds.ConsentBrandMaxLength)
+	wording, okWording := part(ev.Wording, confirmationbounds.ConsentWordingMaxLength)
+	source, okSource := part(ev.Source, confirmationbounds.ConsentSourceMaxLength)
+	brand, okBrand := part(ev.Brand, confirmationbounds.ConsentBrandMaxLength)
 	if !okWording || !okSource || !okBrand {
 		r.drop(f.column, csvimport.ReasonNoEvidence)
 		return

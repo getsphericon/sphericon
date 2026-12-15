@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -58,7 +58,7 @@ func New() *Module { return &Module{stamps: consentstamps.New(), locks: contactl
 // ErrDestinationEmpty, anything else ErrDestinationInvalid. Add applies
 // it to every opt-out, and a caller that reads the opt-out back by its Destination uses it too.
 func Destination(channel channels.Channel, raw string) (string, error) {
-	if err := validation.MaxLength(fieldname.Destination, raw, bounds.ConsentDestinationMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.Destination, raw, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return "", err
 	}
 	switch channel {
