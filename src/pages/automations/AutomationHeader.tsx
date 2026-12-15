@@ -1,31 +1,69 @@
-import { Group } from '@mantine/core'
+import { Text } from '@mantine/core'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
+import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
-import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
+import type { AutomationVersion, SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 
+// The live version on the status line, in words: its number, what enrolls a contact and its goal,
+// the events by name rather than as badges.
+function LiveVersionLine({ version }: { version: AutomationVersion }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Text size="sm">{t(($) => $.automations.liveVersion, { number: version.number })}</Text>
+      {version.trigger.kind === 'event' ? (
+        <Text size="sm">
+          {t(($) => $.automations.report.enrollsOn)}{' '}
+          <StatusLineValue>
+            <EventActionName action={version.trigger.action} />
+          </StatusLineValue>
+        </Text>
+      ) : (
+        <Text size="sm">{t(($) => $.automations.report.enrollsOnDate)}</Text>
+      )}
+      {version.goalEvent === null ? null : (
+        <Text size="sm">
+          {t(($) => $.automations.report.goal)}{' '}
+          <StatusLineValue>
+            <EventActionName action={version.goalEvent.action} />
+          </StatusLineValue>
+        </Text>
+      )}
+    </>
+  )
+}
+
+// The header of an Automation's builder and report, and its status line under it: its status, what
+// its live version does and when it last changed (docs/standards/ui.md, "Page header").
 export function AutomationHeader({
   automation,
   children,
-  details,
 }: {
   automation: SiteAutomationResource
   children?: ReactNode
-  // What a page says on the status line, after the status, dimmed (the report: its live version).
-  details?: ReactNode
 }) {
+  const { t } = useTranslation()
   const kind = useResourceKind('automation')
   return (
     <>
       <PageHeader title={automation.name} kind={kind}>
         {children}
       </PageHeader>
-      <Group gap="lg" c="dimmed">
-        <AutomationStateBadge automation={automation} />
-        {details}
-      </Group>
+      <StatusLine
+        status={<AutomationStateBadge automation={automation} />}
+        updatedAt={automation.updatedAt}
+      >
+        {automation.live ? (
+          <LiveVersionLine version={automation.live} />
+        ) : (
+          <Text size="sm">{t(($) => $.draft.notPublished)}</Text>
+        )}
+      </StatusLine>
     </>
   )
 }

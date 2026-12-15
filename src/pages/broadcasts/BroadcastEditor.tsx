@@ -12,6 +12,7 @@ import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadg
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
+import { StatusLine } from '../../components/StatusLine.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -312,14 +313,16 @@ export function BroadcastEditor({
 
   return (
     <Stack>
-      {/* The header names the Broadcast and what it is (docs/standards/ui.md, "Page header"); its
-          status is in the line under it, as on its report. */}
+      {/* The header names the Broadcast and what it is; its status and when it last changed are
+          on the line under it (docs/standards/ui.md, "Page header"). Only a draft is edited, and
+          what it will be (audience, sender, schedule) is the checklist right below. */}
       <PageHeader title={broadcast.name} kind={kind}>
         <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
-      <Group gap="lg">
-        <BroadcastSendStateBadge sendState={broadcast.sendState} />
-      </Group>
+      <StatusLine
+        status={<BroadcastSendStateBadge sendState={broadcast.sendState} />}
+        updatedAt={broadcast.updatedAt}
+      />
       <SaveForm id={BROADCAST_FORM_ID} form={form} pending={writing}>
         {children({ open, onOpen: setOpen, sendRow })}
       </SaveForm>

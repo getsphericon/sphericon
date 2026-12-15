@@ -986,6 +986,7 @@ export default interface Resources {
       "scheduleMinutes": "Minutes",
       "scheduleReview": "Schedule…",
       "scheduleZone": "On the workspace's clock: {{zone}}",
+      "scheduledFor": "Scheduled for {{date}}",
       "searchPlaceholder": "Search by name",
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
@@ -2078,6 +2079,7 @@ export default interface Resources {
       "value": "Value"
     },
     "draft": {
+      "notPublished": "Not published yet",
       "nothingToPublish": "Available when there are changes to publish",
       "pending": "Unpublished changes",
       "publish": "Publish",
@@ -2723,6 +2725,7 @@ export default interface Resources {
       "dryRunRun": "Try the rule",
       "dryRunTitle": "Try on an event",
       "editTitle": "Edit rule",
+      "firesOn": "Fires on",
       "firingAction": "Event",
       "firingActions": "Actions",
       "firingContact": "Contact",
@@ -2757,6 +2760,7 @@ export default interface Resources {
       "statusDeleted": "Deleted",
       "statusInactive": "Inactive",
       "statusLabel": "Status",
+      "then": "Then",
       "triggerColumn": "Trigger events",
       "triggerEventsHint": "The rule fires when any of these events is recorded for a contact",
       "triggerEventsLabel": "Trigger events",
@@ -3798,6 +3802,9 @@ export default interface Resources {
       "previewFailedTitle": "The preview failed",
       "previewRefusedTitle": "The text cannot be rendered",
       "segments": "{{count, number}} segment" | "{{count, number}} segments"
+    },
+    "statusLine": {
+      "updated": "Updated"
     },
     "suppressions": {
       "addSuppression": "Add suppression",

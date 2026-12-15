@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
-import { EventActionBadge, EventActionName } from '../../components/EventActionName.tsx'
+import { EventActionBadge } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -127,37 +127,6 @@ function AutomationVersionSummary({
 }
 
 // An event on the status line, in the text's colour among the dimmed words around it.
-function LineEvent({ action }: { action: string }) {
-  return (
-    <Text span size="sm" c="var(--mantine-color-text)" fw={500}>
-      <EventActionName action={action} />
-    </Text>
-  )
-}
-
-// The live version on the status line, in words: its number, what enrolls a contact and its goal,
-// the events by name rather than as badges.
-function LiveVersionLine({ version }: { version: AutomationVersion }) {
-  const { t } = useTranslation()
-  return (
-    <>
-      <Text size="sm">{t(($) => $.automations.liveVersion, { number: version.number })}</Text>
-      {version.trigger.kind === 'event' ? (
-        <Text size="sm">
-          {t(($) => $.automations.report.enrollsOn)} <LineEvent action={version.trigger.action} />
-        </Text>
-      ) : (
-        <Text size="sm">{t(($) => $.automations.report.enrollsOnDate)}</Text>
-      )}
-      {version.goalEvent === null ? null : (
-        <Text size="sm">
-          {t(($) => $.automations.report.goal)} <LineEvent action={version.goalEvent.action} />
-        </Text>
-      )}
-    </>
-  )
-}
-
 export function AutomationReportPage() {
   const { t } = useTranslation()
   return (
@@ -239,10 +208,7 @@ function AutomationReportContent() {
   return (
     <Stack>
       {publishReview.modal}
-      <AutomationHeader
-        automation={automation}
-        details={automation.live ? <LiveVersionLine version={automation.live} /> : null}
-      >
+      <AutomationHeader automation={automation}>
         {/* An archived automation is read-only until it is unarchived (ADR 0100): its menu's
             Restore is the one action left. */}
         {automation.archivedAt ? (

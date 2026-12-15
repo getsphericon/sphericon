@@ -67,7 +67,7 @@ tables and controls use the width their layout provides.
 
 - Every page opens with `PageHeader` (`src/components/PageHeader.tsx`), never a bare `Title`: its
   name at the theme's `order={1}` size at the left, and its controls at the right of the same
-  row, at every width a row fits. What sits beside the name (an avatar, a status) goes in its
+  row, at every width a row fits. What sits beside the name (an avatar, a template's purpose) goes in its
   `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
   toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
   domains) or carries a mark beside its name takes the same header at `order={4}`, with a gap of
@@ -131,10 +131,18 @@ tables and controls use the width their layout provides.
   (`resourceIcons`); a type with sub-kinds says the sub-kind instead (a Broadcast its Channel, a
   sign-up item its kind). An edit page's title is the resource's name too, not "Edit <type>", so
   the header reads the same on the page and its edit. The title stays where a list's title is, so
-  it does not move from a list to one of its rows, as a line over or under it would make it. Its
-  status is not beside the name: it leads the line under the header, with what else describes it
-  (the report's subject, sent time and audience). A list page has none: its title names the
-  section.
+  it does not move from a list to one of its rows, as a line over or under it would make it. A list
+  page has no kind: its title names the section.
+- **The status line.** A resource with a status shows it on the line under the header, not beside
+  the name, and the line says what the resource does now, so the status never stands alone on it
+  (`StatusLine`, `src/components/StatusLine.tsx`): the status first, then its live version in
+  dimmed words (its number, what fires or enrolls it, what it does or aims at, the events and
+  Actions by name in the text color, not as badges), or "Not published yet" before its first
+  publish, then "Updated" and when, relative. A page names what is its own (a Webhook its events, a
+  Broadcast's report its subject, when it goes or went out and its audience); what the page edits
+  right below is not repeated (a draft Broadcast's checklist). A Broadcast past its draft changes no
+  more and leaves "Updated" out. The line replaces a block of the same facts on the page: a
+  Rule's live version is said once, there.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
   the right of its title (`ViewLink`, an eye) when the resource has one, and no action. Every action of the editor is in one row at the end of the
   page, under the form, where the person arrives once the form is read: what tries the content out

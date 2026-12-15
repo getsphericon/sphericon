@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import {
   handleSiteEventsActions,
@@ -310,6 +310,27 @@ test('Publish confirms with the draft review and publishes only once confirmed',
 
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Live version 2')).toBeInTheDocument()
+})
+
+test('the status line says what the live version does, or that the rule is not published yet', async () => {
+  // Its relative time is read from a known now: two months after the rule last changed.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-03-01T00:00:00Z'))
+  onTestFinished(() => {
+    vi.useRealTimers()
+  })
+  worker.use(handleSiteRulesGet({ body: EDITED }))
+  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+
+  await expect.element(screen.getByText('Active', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Live version 1')).toBeVisible()
+  await expect.element(screen.getByText('Fires on signed_up')).toBeVisible()
+  await expect.element(screen.getByText('Then Apply tag: new')).toBeVisible()
+  await expect.element(screen.getByText('Updated 2 months ago')).toBeVisible()
+
+  worker.use(handleSiteRulesGet({ body: RULE }))
+  const { screen: unpublished } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await expect.element(unpublished.getByText('Not published yet')).toBeVisible()
 })
 
 test('a deleted rule is shown as deleted with its firings and offers no change', async () => {

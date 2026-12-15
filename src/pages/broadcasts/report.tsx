@@ -9,15 +9,16 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
+import { StatusLine } from '../../components/StatusLine.tsx'
 import {
   siteBroadcastLinksListOptions,
   siteBroadcastsArchiveMutation,
   siteBroadcastsUnarchiveMutation,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { BroadcastSendState } from '../../generated/site/types.gen.ts'
 import type {
   BroadcastChannel,
-  BroadcastSendState,
   EntityId,
   SiteBroadcastFields,
   SiteBroadcastFigures,
@@ -197,10 +198,16 @@ export function BroadcastReportView({
           ) : null}
         </Button.Group>
       </PageHeader>
-      {/* What the Broadcast is now, its status first; its Channel is in the header. */}
-      <Group gap="lg" c="dimmed">
-        <BroadcastSendStateBadge sendState={broadcast.sendState} />
+      {/* What the Broadcast is now, its status first; its Channel is in the header. A Broadcast
+          past its draft changes no more, so the line says when it goes or went out, not when it
+          changed. */}
+      <StatusLine status={<BroadcastSendStateBadge sendState={broadcast.sendState} />}>
         {details}
+        {broadcast.sendState === BroadcastSendState.SCHEDULED && broadcast.scheduledAt ? (
+          <Text size="sm">
+            {t(($) => $.broadcasts.scheduledFor, { date: formatDateTime(broadcast.scheduledAt) })}
+          </Text>
+        ) : null}
         {broadcast.sentAt && (
           <Text size="sm">
             {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
@@ -211,7 +218,7 @@ export function BroadcastReportView({
           segmentId={broadcast.segmentId}
           sendState={broadcast.sendState}
         />
-      </Group>
+      </StatusLine>
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}
       {broadcast.progress && <BroadcastProgress progress={broadcast.progress} />}
 
