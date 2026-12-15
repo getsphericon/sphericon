@@ -18,7 +18,7 @@ import { EventActionOption } from '../../components/EventActionName.tsx'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import type { EndingDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
-import { TRIGGER_EVENTS } from './triggerEvents.ts'
+import { useTriggerEventGroups } from './triggerEvents.ts'
 
 const NO_ENDING: EndingDraft = { action: '', filter: emptyGroup }
 
@@ -38,6 +38,7 @@ function EndingEditor({
 }) {
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
+  const events = useTriggerEventGroups()
 
   return (
     <Fieldset variant="unstyled" m={0} aria-label={label}>
@@ -47,7 +48,7 @@ function EndingEditor({
             <Autocomplete
               flex={1}
               label={t(($) => $.automations.endingActionLabel)}
-              data={[...TRIGGER_EVENTS]}
+              data={events}
               renderOption={({ option }) => <EventActionOption action={option.value} />}
               filter={actionFilter}
               value={draft.action}

@@ -60,6 +60,11 @@ export const ENGAGEMENT_TRACKING_ACTIONS = [
   SystemEventAction.TELEGRAM_ENGAGEMENT_TRACKING_GRANTED,
 ] as const
 
+const systemActions = new Set<string>(Object.values(SystemEventAction))
+
+// isSystemEvent says whether an action is one the system records rather than a customer's own.
+export const isSystemEvent = (action: string): boolean => systemActions.has(action)
+
 // The first-party tracker's page view: a customer's own action the tracker names, not a System
 // event, which the app still words.
 export const PAGE_VIEW_ACTION = 'page.view'

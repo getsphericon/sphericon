@@ -233,3 +233,38 @@ test("a refusal of an action's fields shows under them", async () => {
     .element(screen.getByLabelText('Header name'))
     .toHaveAccessibleDescription('Header name is not valid.')
 })
+
+test('the trigger events are offered in groups: the System events by channel and words, then the custom ones by code', async () => {
+  serve(STORED)
+  worker.use(
+    handleSiteEventsActions({
+      body: eventActions([
+        'purchased',
+        'email.opened',
+        'contact.tagged',
+        'added_to_cart',
+        'email.clicked',
+      ]),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('combobox', { name: 'Trigger events' }).click()
+  const listbox = screen.getByRole('listbox')
+  await expect.element(listbox.getByText('Custom events')).toBeVisible()
+  await expect.element(listbox.getByText('Contact', { exact: true })).toBeVisible()
+  await expect.element(listbox.getByText('Email', { exact: true })).toBeVisible()
+
+  expect(
+    listbox
+      .getByRole('option')
+      .elements()
+      .map((option) => option.textContent),
+  ).toEqual([
+    'Was taggedcontact.tagged',
+    'Clicked a link in an emailemail.clicked',
+    'Opened an emailemail.opened',
+    'added_to_cart',
+    'purchased',
+  ])
+})

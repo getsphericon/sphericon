@@ -1128,6 +1128,10 @@ export default interface Resources {
         "notPerformed": "not performed",
         "performed": "performed"
       },
+      "fieldGroups": {
+        "contact": "Contact",
+        "other": "Other"
+      },
       "fields": {
         "birthday": "Birthday",
         "orderCount": "Number of Orders",
@@ -2112,6 +2116,16 @@ export default interface Resources {
         "title": "Replace the message?"
       },
       "useTemplate": "Start from template"
+    },
+    "eventActionGroups": {
+      "automation": "Automations",
+      "contact": "Contact",
+      "custom": "Custom events",
+      "email": "Email",
+      "sms": "SMS",
+      "telegram": "Telegram",
+      "website": "Website",
+      "workspace": "Workspace"
     },
     "eventActions": {
       "auditEntry": "Audit log entry",

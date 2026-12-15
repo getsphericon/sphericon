@@ -39,7 +39,7 @@ import { zCreateWebhookInput, zSiteWebhooksTestBody } from '../../generated/site
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
@@ -175,7 +175,7 @@ function TestEventModal({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
+  const eventGroups = useEventActionGroups()
   const [result, setResult] = useState<WebhookTestResult | null>(null)
   const start: TestEventValues = { eventType: TEST_EVENT_OPTIONS[0] ?? '' }
   const form = useAppForm({
@@ -216,7 +216,7 @@ function TestEventModal({
             {(f) => (
               <f.SelectField
                 label={t(($) => $.settings.webhooks.testEventLabel)}
-                data={TEST_EVENT_OPTIONS.map((name) => ({ value: name, label: labelOf(name) }))}
+                data={eventGroups(TEST_EVENT_OPTIONS)}
                 renderOption={({ option }) => <EventActionOption action={option.value} />}
                 allowDeselect={false}
               />
@@ -450,7 +450,7 @@ const blankWebhook: WebhookValues = { url: '', eventTypes: [] }
 // WebhookCreate adds an endpoint, its URL sent as typed: the server trims it (ADR 0206).
 function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: () => void }) {
   const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
+  const eventGroups = useEventActionGroups()
   const form = useAppForm({
     defaultValues: blankWebhook,
     validators: {
@@ -488,7 +488,7 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
             <field.MultiSelectField
               label={t(($) => $.settings.webhooks.eventsLabel)}
               description={t(($) => $.settings.webhooks.eventsHint)}
-              data={EVENT_OPTIONS.map((name) => ({ value: name, label: labelOf(name) }))}
+              data={eventGroups(EVENT_OPTIONS)}
               renderOption={({ option }) => <EventActionOption action={option.value} />}
             />
           )}

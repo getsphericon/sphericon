@@ -10,6 +10,7 @@ import {
   handleSiteAutomationsUnknownPath,
   handleSiteAutomationsUpdate,
   handleSiteEnrollmentsList,
+  handleSiteEventsActions,
   handleSiteEventsPropertyKeys,
   handleSiteTagsList,
   handleSiteTemplatesGet,
@@ -36,6 +37,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   DEFAULT_STYLE,
   emailTemplate,
+  eventActions,
   hex,
   inAppAuthor,
   NO_DRAFT_REVIEW,
@@ -900,4 +902,25 @@ test.each([
   await screen.getByRole('button', { name: `Add ${editor} event` }).click()
   await fillOpenAndSave(screen, screen.getByRole('combobox', { name: 'Event', exact: true }))
   await expect.poll(() => bodies).toMatchObject([sent])
+})
+
+test("the Trigger event suggests the Workspace's own actions after the built-in events, and no other System event", async () => {
+  const { screen } = await renderEditor(
+    STORED,
+    handleSiteEventsActions({ body: eventActions(['email.sent', 'order.completed']) }),
+  )
+  await nodeButton(screen, 'Trigger').click()
+  const trigger = screen.getByRole('combobox', { name: 'Trigger event' })
+  await trigger.fill('')
+  await trigger.click()
+  const listbox = screen.getByRole('listbox')
+  await expect.element(listbox.getByText('Custom events')).toBeVisible()
+
+  const options = listbox
+    .getByRole('option')
+    .elements()
+    .map((option) => option.textContent)
+  expect(options.at(0)).toBe('Became a contactcontact.created')
+  expect(options.at(-1)).toBe('order.completed')
+  expect(options).not.toContain('Was sent an emailemail.sent')
 })

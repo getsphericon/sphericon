@@ -13,7 +13,14 @@ import type { FocusEventHandler } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QueryBuilder, RuleComponents, useRule, useStopEventPropagation } from 'react-querybuilder'
-import type { Field, Operator, RuleGroupType, RuleProps, Translations } from 'react-querybuilder'
+import type {
+  Field,
+  Operator,
+  OptionGroup,
+  RuleGroupType,
+  RuleProps,
+  Translations,
+} from 'react-querybuilder'
 
 import {
   siteAutomationsListOptions,
@@ -38,7 +45,7 @@ import {
   zSiteAutomationsListQuery,
   zSiteBroadcastsListQuery,
 } from '../../generated/site/zod.gen.ts'
-import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { useTimeZone } from '../../hooks/useFormat.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
@@ -358,7 +365,7 @@ export function ConditionBuilder({
   onBlur,
 }: ConditionBuilderProps) {
   const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
+  const eventGroups = useEventActionGroups()
   // The days of before and after are days in the User time zone (ADR 0068).
   const timeZone = useTimeZone()
   // The builder's own tree of the last draft it handed out, which holds what a draft cannot: the
@@ -390,26 +397,42 @@ export function ConditionBuilder({
     enabled: testsContact(place),
   })
   const translations = useMemo(() => builderTranslations(t), [t])
-  const fields = useMemo<Field[]>(() => {
+  const fields = useMemo<Field[] | OptionGroup<Field>[]>(() => {
     const customFields = (customFieldsQuery.data?.items ?? []).map<Field>((f) => ({
       name: customFieldId(f.key),
       label: f.name,
       operators: operatorsOf(t, f),
       inputType: inputTypeOfField(f),
     }))
+    const contact = [...contactFields(t), ...customFields]
+    const placed = [...placeFields[place](t, contact), ...(extraFields ?? [])]
     // A System event reads as its name ("Opened an email"); a customer's action as it was tracked.
-    const eventFields = (actionsQuery.data?.actions ?? []).map<Field>((action) => ({
-      name: eventFieldId(action),
-      label:
-        labelOf(action) === action ? t(($) => $.segments.didEvent, { action }) : labelOf(action),
-      operators: eventOperators(t),
-      defaultOperator: eventPresets.performed,
+    // The events come in the groups of every picker of Event actions (useEventActionGroups),
+    // between the Contact's own fields and what the place adds; a place with no event to offer
+    // keeps one plain list.
+    // A filter place offers no Contact field, so no event, even with the actions in the cache.
+    const actions = testsContact(place) ? (actionsQuery.data?.actions ?? []) : []
+    const events = eventGroups(actions).map(({ group, items }) => ({
+      label: group,
+      options: items.map<Field>(({ value: action, label: words }) => ({
+        name: eventFieldId(action),
+        label: words === action ? t(($) => $.segments.didEvent, { action }) : words,
+        operators: eventOperators(t),
+        defaultOperator: eventPresets.performed,
+      })),
     }))
+    if (events.length === 0) {
+      return placed
+    }
+    const added = placed.filter((field) => !contact.includes(field))
     return [
-      ...placeFields[place](t, [...contactFields(t), ...customFields, ...eventFields]),
-      ...(extraFields ?? []),
+      { label: t(($) => $.conditions.fieldGroups.contact), options: contact },
+      ...events,
+      ...(added.length === 0
+        ? []
+        : [{ label: t(($) => $.conditions.fieldGroups.other), options: added }]),
     ]
-  }, [actionsQuery.data, customFieldsQuery.data, labelOf, t, place, extraFields])
+  }, [actionsQuery.data, customFieldsQuery.data, eventGroups, t, place, extraFields])
   // What the value editors read: the values and keys a property test is offered, and, where an
   // event test is edited, the Workspace and the editor of its filter.
   const context = useMemo<ValueEditorContext>(
