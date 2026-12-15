@@ -26,8 +26,8 @@ func TestSettingOneFieldRecordsTheChangeOnceAndClearingRemovesIt(t *testing.T) {
 	before, err := m.Get(ctx, acme, fixtures.ContactBobID)
 	require.NoError(t, err)
 
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, fixtures.CustomFieldAcmePlanKey, "pro"))
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, fixtures.CustomFieldAcmePlanKey, "pro"))
+	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "pro"}))
+	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "pro"}))
 
 	got, err := m.Get(ctx, acme, fixtures.ContactBobID)
 	require.NoError(t, err)
@@ -52,11 +52,11 @@ func TestSettingAFieldRefusesWhatTheCatalogueOrTheTypeDoesNotTake(t *testing.T) 
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, "no_such_field", "x"), contacts.ErrCustomFieldNotFound, "it never creates a field")
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, "email", "x@example.com"), contacts.ErrCustomFieldNotFound, "it never writes a core field")
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, "courses_completed", "42"), contacts.ErrCustomFieldType, `"42" is no number`)
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, "plan", map[string]any{"a": 1.0}), contacts.ErrCustomFieldType)
-	require.ErrorIs(t, m.SetField(ctx, acme, 999999, fixtures.CustomFieldAcmePlanKey, "pro"), contacts.ErrNotFound)
+	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "no_such_field", Value: "x"}), contacts.ErrCustomFieldNotFound, "it never creates a field")
+	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "email", Value: "x@example.com"}), contacts.ErrCustomFieldNotFound, "it never writes a core field")
+	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "courses_completed", Value: "42"}), contacts.ErrCustomFieldType, `"42" is no number`)
+	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "plan", Value: map[string]any{"a": 1.0}}), contacts.ErrCustomFieldType)
+	require.ErrorIs(t, m.SetField(ctx, acme, 999999, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "pro"}), contacts.ErrNotFound)
 
 	changes := env.FieldChanges(t)
 	assert.Empty(t, changes)
@@ -86,9 +86,9 @@ func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 	}
 	require.True(t, locked())
 
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, fixtures.CustomFieldAcmeTrialEndsAtKey, "2027-03-01"))
+	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmeTrialEndsAtKey, Value: "2027-03-01"}))
 	assert.True(t, locked(), "the same date changes nothing")
 
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, fixtures.CustomFieldAcmeTrialEndsAtKey, time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)))
+	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmeTrialEndsAtKey, Value: time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)}))
 	assert.False(t, locked(), "a write without the mark lifts it")
 }

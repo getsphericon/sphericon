@@ -53,7 +53,7 @@ func setFieldClear() externalapi.SetFieldValueInput {
 		externalapi.SetFieldClearInput{Kind: externalapi.SetFieldClearInputKindClear})}
 }
 
-func createSetFieldRule(client *externalapi.Client, t *testing.T, actions ...externalapi.RuleActionInput) (*externalapi.RuleResource, error) {
+func createSetFieldRule(t *testing.T, client *externalapi.Client, actions ...externalapi.RuleActionInput) (*externalapi.RuleResource, error) {
 	t.Helper()
 	// test writes: the Create under test of a Rule whose Actions set Custom fields
 	res, err := client.RulesCreate(t.Context(), &externalapi.CreateRuleInput{Name: "Set fields", TriggerEvents: []string{"plan_chosen"}, Actions: actions}, externalapi.RulesCreateParams{})
@@ -69,7 +69,7 @@ func TestExternalRulesRoundTripASetField(t *testing.T) {
 	env := testhelper.Setup(t)
 	author := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 
-	created, err := createSetFieldRule(author, t,
+	created, err := createSetFieldRule(t, author,
 		setFieldAction("plan", setFieldLiteral(`"pro"`)),
 		setFieldAction("courses_completed", setFieldFromEvent("courses")),
 		setFieldAction("is_trial", setFieldClear()))
@@ -100,7 +100,7 @@ func TestExternalRulesRefuseASetFieldThatDoesNotFit(t *testing.T) {
 		"a number given as text":       setFieldAction("courses_completed", setFieldLiteral(`"42"`)),
 		"null":                         setFieldAction("plan", setFieldLiteral(`null`)),
 	} {
-		_, err := createSetFieldRule(author, t, action)
+		_, err := createSetFieldRule(t, author, action)
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
 
@@ -108,7 +108,7 @@ func TestExternalRulesRefuseASetFieldThatDoesNotFit(t *testing.T) {
 		action := body["actions"].([]any)[0].(map[string]any)
 		action["value"].(map[string]any)["extra"] = true
 	}))
-	_, err := createSetFieldRule(edited, t, setFieldAction("plan", setFieldLiteral(`"pro"`)))
+	_, err := createSetFieldRule(t, edited, setFieldAction("plan", setFieldLiteral(`"pro"`)))
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/actions/0/value/extra"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 }
@@ -124,7 +124,7 @@ func TestExternalRulesRefuseASetFieldThatReadsAnAutomationsSubject(t *testing.T)
 				subject["kind"], subject["name"] = kind, "paid"
 			}))
 
-			_, err := createSetFieldRule(edited, t, setFieldAction("plan", setFieldFromEvent("plan")))
+			_, err := createSetFieldRule(t, edited, setFieldAction("plan", setFieldFromEvent("plan")))
 
 			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		})

@@ -1106,13 +1106,13 @@ func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring,
 	case ruleaction.Clear:
 		err = m.tags.ClearField(ctx, as, f.ContactID, a.Field)
 	case ruleaction.Literal:
-		err = m.tags.SetField(ctx, as, f.ContactID, a.Field, a.Value.Literal)
+		err = m.tags.SetField(ctx, as, f.ContactID, contacts.FieldValue{Key: a.Field, Value: a.Value.Literal})
 	case ruleaction.Property:
 		value, ok := f.Properties[a.Value.Key]
 		if !ok {
 			return ruleaction.Result{Status: ruleaction.Skipped, Detail: ruleaction.SkipNoProperty}, nil
 		}
-		err = m.tags.SetField(ctx, as, f.ContactID, a.Field, value)
+		err = m.tags.SetField(ctx, as, f.ContactID, contacts.FieldValue{Key: a.Field, Value: value})
 	}
 	if errors.Is(err, contacts.ErrCustomFieldType) {
 		return ruleaction.Result{Status: ruleaction.Skipped, Detail: ruleaction.SkipTypeMismatch}, nil

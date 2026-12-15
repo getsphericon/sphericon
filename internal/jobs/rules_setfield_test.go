@@ -151,7 +151,7 @@ func TestARedeliveredEventChangesNothingMore(t *testing.T) {
 	first := fireOn(t, env, fixtures.ContactBobID, "evt-1", map[string]any{"plan": "pro"})
 
 	// test writes: the same Event is delivered again after the field was changed by hand
-	require.NoError(t, testhelper.Module[*contacts.Module](env).SetField(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID, fixtures.CustomFieldAcmePlanKey, "free"))
+	require.NoError(t, testhelper.Module[*contacts.Module](env).SetField(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "free"}))
 	again := fireOn(t, env, fixtures.ContactBobID, "evt-1", map[string]any{"plan": "pro"})
 
 	assert.Equal(t, first.ID, again.ID, "an Event fires a Rule once")

@@ -38,8 +38,8 @@ func TestACustomFieldARulesSetFieldNamesIsRefusedAnyRetypeNamingTheRule(t *testi
 
 	// The Workspace's other definitions hold these fields too: only the Rules are the point here.
 	rulesNamed := func(err error) []liveuse.User {
-		var used *liveuse.Error
-		if !errors.As(err, &used) {
+		used, ok := errors.AsType[*liveuse.Error](err)
+		if !ok {
 			return nil
 		}
 		return lo.Filter(used.Users, func(u liveuse.User, _ int) bool { return u.Kind == liveuse.Rule })

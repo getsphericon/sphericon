@@ -20,11 +20,16 @@ import (
 // ingest's, ADR 0006) and never writes a core attribute, since a key the catalogue has no field of
 // is refused, and a core attribute is no field of it.
 
-// SetField writes the Custom field of the key on the Contact in a transaction of its own
-// (SetFieldIn).
-func (m *Module) SetField(ctx context.Context, s *ent.Scoped, contactID int64, key string, value any) error {
+// FieldValue is a Custom field of the catalogue by its key, and the value a write gives it.
+type FieldValue struct {
+	Key   string
+	Value any
+}
+
+// SetField writes the Custom field on the Contact in a transaction of its own (SetFieldIn).
+func (m *Module) SetField(ctx context.Context, s *ent.Scoped, contactID int64, field FieldValue) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return m.SetFieldIn(ctx, ts, contactID, key, value)
+		return m.SetFieldIn(ctx, ts, contactID, field)
 	})
 }
 
@@ -36,15 +41,15 @@ func (m *Module) ClearField(ctx context.Context, s *ent.Scoped, contactID int64,
 	})
 }
 
-// SetFieldIn gives the Contact's Custom field of the key the value, inside the transaction s is
+// SetFieldIn gives the Contact's Custom field the value, inside the transaction s is
 // bound to, which the module's bus opened. The Contact is locked first (as ApplyTagIn locks it), so
 // two writes of it are ordered. It refuses a key the Workspace's catalogue has no field of
 // (ErrCustomFieldNotFound) and a value the field's type does not read (ErrCustomFieldType, TypeReads),
 // and it records contact.field_changed, with the cause the context carries, only when the value
 // changes: the same value again writes and records nothing. The write is the actor's of s; a
 // write through no Agent connection carries no send-lock mark (keepDates).
-func (m *Module) SetFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, key string, value any) error {
-	return m.writeField(ctx, s, contactID, key, &value)
+func (m *Module) SetFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, field FieldValue) error {
+	return m.writeField(ctx, s, contactID, field.Key, &field.Value)
 }
 
 // ClearFieldIn removes the Contact's Custom field of the key, as SetFieldIn writes one: a key the

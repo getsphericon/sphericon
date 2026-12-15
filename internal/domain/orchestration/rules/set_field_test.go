@@ -3,7 +3,6 @@ package rules_test
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -40,14 +39,14 @@ func TestASetFieldIsSavedOnlyWhenItsFieldAndItsValueFit(t *testing.T) {
 	require.NoError(t, create(set("plan", ruleaction.Value{Kind: ruleaction.Clear})))
 	require.NoError(t, create(set("plan", property(conditiontree.SourceTrigger, "plan"))))
 
-	assert.ErrorIs(t, create(set("no_such_field", literal("x"))), rules.ErrInvalid, "not in the catalogue")
-	assert.ErrorIs(t, create(set("email", literal("a@example.com"))), rules.ErrInvalid, "a core attribute")
-	assert.ErrorIs(t, create(set("courses_completed", literal("42"))), rules.ErrInvalid, `"42" is no number`)
-	assert.ErrorIs(t, create(set("plan", literal(nil))), rules.ErrInvalid, "null is read by no type")
-	assert.ErrorIs(t, create(set("plan", literal(map[string]any{"a": 1.0}))), rules.ErrInvalid, "an object")
-	assert.ErrorIs(t, create(set("trial_ends_at", literal("soon"))), rules.ErrInvalid, "no date")
-	assert.ErrorIs(t, create(set("plan", property(conditiontree.SourceAwaited, "plan"))), rules.ErrInvalid, "a Rule has no awaited Event")
-	assert.ErrorIs(t, create(set("plan", property(conditiontree.SourceHttp, "plan"))), rules.ErrInvalid, "a Rule has no HTTP step")
-	assert.ErrorIs(t, create(set("plan", property(conditiontree.SourceTrigger, " "))), rules.ErrInvalid, "no key")
-	assert.ErrorIs(t, create(set("plan", ruleaction.Value{})), rules.ErrInvalid, "no value")
+	require.ErrorIs(t, create(set("no_such_field", literal("x"))), rules.ErrInvalid, "not in the catalogue")
+	require.ErrorIs(t, create(set("email", literal("a@example.com"))), rules.ErrInvalid, "a core attribute")
+	require.ErrorIs(t, create(set("courses_completed", literal("42"))), rules.ErrInvalid, `"42" is no number`)
+	require.ErrorIs(t, create(set("plan", literal(nil))), rules.ErrInvalid, "null is read by no type")
+	require.ErrorIs(t, create(set("plan", literal(map[string]any{"a": 1.0}))), rules.ErrInvalid, "an object")
+	require.ErrorIs(t, create(set("trial_ends_at", literal("soon"))), rules.ErrInvalid, "no date")
+	require.ErrorIs(t, create(set("plan", property(conditiontree.SourceAwaited, "plan"))), rules.ErrInvalid, "a Rule has no awaited Event")
+	require.ErrorIs(t, create(set("plan", property(conditiontree.SourceHttp, "plan"))), rules.ErrInvalid, "a Rule has no HTTP step")
+	require.ErrorIs(t, create(set("plan", property(conditiontree.SourceTrigger, " "))), rules.ErrInvalid, "no key")
+	require.ErrorIs(t, create(set("plan", ruleaction.Value{})), rules.ErrInvalid, "no value")
 }
