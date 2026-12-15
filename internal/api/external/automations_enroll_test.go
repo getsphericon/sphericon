@@ -159,3 +159,43 @@ func TestExternalAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	assert.JSONEq(t, `{"id":"`+setFieldStepID+`","type":"set_field","field":"plan","value":{"kind":"property","subject":{"kind":"http","name":"shop"},"key":"coupon"}}`, kept)
 	testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
 }
+
+// A Set field step's `awaited` subject round-trips through /api with the Wait for event's name in a
+// field of its own, and one naming no Wait for event before it is refused.
+func TestExternalAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWait(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	wait := testhelper.ExternalWaitForEvent(t, `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c20","type":"wait_for_event","name":"purchase","timeoutSeconds":3600,
+		"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
+	setField := func(name string) externalapi.SetFieldStepInput {
+		return externalapi.SetFieldStepInput{
+			ID:    externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(setFieldStepID))),
+			Type:  externalapi.SetFieldStepInputTypeSetField,
+			Field: fixtures.CustomFieldAcmePlanKey,
+			Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
+				Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: "product",
+				Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewAwaitedSourceInputStepPropertySourceInputSum(externalapi.AwaitedSourceInput{
+					Kind: externalapi.AwaitedSourceInputKindAwaited, Name: externalapi.StepName(name)})},
+			})},
+		}
+	}
+
+	// test writes: saving the Steps through /api is the operation under test
+	created, err := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+		Name: "Copies the purchase", Trigger: testhelper.ExternalTrigger("demo.requested"),
+		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait, setField("purchase"))),
+	}, externalapi.AutomationsCreateParams{}))
+	require.NoError(t, err)
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	require.NoError(t, err)
+	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+		Name: "Names no wait", Trigger: testhelper.ExternalTrigger("demo.requested"),
+		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait, setField("refund"))),
+	}, externalapi.AutomationsCreateParams{}))
+
+	steps := got.Response.Draft.Value.Steps.Steps
+	setFieldKept := testhelper.JSONOf(t, &steps[1].OneOf.SetFieldStep)
+	assert.JSONEq(t, `{"id":"`+setFieldStepID+`","type":"set_field","field":"plan","value":{"kind":"property","subject":{"kind":"awaited","name":"purchase"},"key":"product"}}`,
+		setFieldKept)
+	testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
+}

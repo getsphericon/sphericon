@@ -38,7 +38,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepPropertyInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)</summary>
+        /// <summary>Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.StepPropertySourceInput? Subject

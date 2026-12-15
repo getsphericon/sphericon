@@ -82,7 +82,7 @@ public class SetFieldStepInput implements BackedModel, Parsable {
         return this.backingStore.get("type");
     }
     /**
-     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step&apos;s response (`http`)
+     * Gets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step&apos;s response (`http`)
      * @return a {@link SetFieldStepValueInput}
      */
     @jakarta.annotation.Nullable
@@ -130,7 +130,7 @@ public class SetFieldStepInput implements BackedModel, Parsable {
         this.backingStore.set("type", value);
     }
     /**
-     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step&apos;s response (`http`)
+     * Sets the value property value. What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step&apos;s response (`http`)
      * @param value Value to set for the value property.
      */
     public void setValue(@jakarta.annotation.Nullable final SetFieldStepValueInput value) {

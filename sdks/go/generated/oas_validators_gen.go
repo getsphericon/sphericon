@@ -26663,6 +26663,11 @@ func (s StepPropertySourceInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case AwaitedSourceInputStepPropertySourceInputSum:
+		if err := s.AwaitedSourceInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case HttpSourceInputStepPropertySourceInputSum:
 		if err := s.HttpSourceInput.Validate(); err != nil {
 			return err
@@ -26677,6 +26682,11 @@ func (s StepPropertySourceSum) Validate() error {
 	switch s.Type {
 	case TriggerSourceStepPropertySourceSum:
 		if err := s.TriggerSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AwaitedSourceStepPropertySourceSum:
+		if err := s.AwaitedSource.Validate(); err != nil {
 			return err
 		}
 		return nil

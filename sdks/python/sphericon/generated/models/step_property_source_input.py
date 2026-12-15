@@ -6,17 +6,20 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .awaited_source_input import AwaitedSourceInput
     from .http_source_input import HttpSourceInput
     from .trigger_source_input import TriggerSourceInput
 
 @dataclass
 class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes HttpSourceInput, TriggerSourceInput
+    Composed type wrapper for classes AwaitedSourceInput, HttpSourceInput, TriggerSourceInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # Composed type representation for type AwaitedSourceInput
+    awaited_source_input: Optional[AwaitedSourceInput] = None
     # Composed type representation for type HttpSourceInput
     http_source_input: Optional[HttpSourceInput] = None
     # Composed type representation for type TriggerSourceInput
@@ -37,7 +40,11 @@ class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
         except AttributeError:
             mapping_value = None
         result = StepPropertySourceInput()
-        if mapping_value and mapping_value.casefold() == "http".casefold():
+        if mapping_value and mapping_value.casefold() == "awaited".casefold():
+            from .awaited_source_input import AwaitedSourceInput
+
+            result.awaited_source_input = AwaitedSourceInput()
+        elif mapping_value and mapping_value.casefold() == "http".casefold():
             from .http_source_input import HttpSourceInput
 
             result.http_source_input = HttpSourceInput()
@@ -52,9 +59,12 @@ class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .awaited_source_input import AwaitedSourceInput
         from .http_source_input import HttpSourceInput
         from .trigger_source_input import TriggerSourceInput
 
+        if self.awaited_source_input:
+            return self.awaited_source_input.get_field_deserializers()
         if self.http_source_input:
             return self.http_source_input.get_field_deserializers()
         if self.trigger_source_input:
@@ -69,7 +79,9 @@ class StepPropertySourceInput(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.http_source_input is not None:
+        if self.awaited_source_input is not None:
+            writer.write_object_value(None, self.awaited_source_input)
+        elif self.http_source_input is not None:
             writer.write_object_value(None, self.http_source_input)
         elif self.trigger_source_input is not None:
             writer.write_object_value(None, self.trigger_source_input)

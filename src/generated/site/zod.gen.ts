@@ -8743,16 +8743,17 @@ export const zRuleAction = z.discriminatedUnion('type', [
 ]);
 
 /**
- * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
- * body an earlier HTTP step answered with
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
  */
 export const zStepPropertySource = z.discriminatedUnion('kind', [
   zTriggerSource.extend({ kind: z.literal('trigger') }),
+  zAwaitedSource.extend({ kind: z.literal('awaited') }),
   zHttpSource.extend({ kind: z.literal('http') })
 ]);
 
 /**
- * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
+ * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
  */
 export const zSetFieldStepProperty = z.object({
   kind: z.enum(['property']),
@@ -8770,7 +8771,7 @@ export const zSetFieldStepValue = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, the Event a Wait for event arrived on, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
  */
 export const zSetFieldStep = z.object({
   id: zStepId,
@@ -8865,11 +8866,12 @@ export const zRuleActionInput = z.discriminatedUnion('type', [
 ]);
 
 /**
- * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
- * body an earlier HTTP step answered with
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
+ * an earlier Wait for event arrived on, or the body an earlier HTTP step answered with
  */
 export const zStepPropertySourceInput = z.discriminatedUnion('kind', [
   zTriggerSourceInput.extend({ kind: z.literal('trigger') }),
+  zAwaitedSourceInput.extend({ kind: z.literal('awaited') }),
   zHttpSourceInput.extend({ kind: z.literal('http') })
 ]);
 

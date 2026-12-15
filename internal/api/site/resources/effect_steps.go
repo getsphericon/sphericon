@@ -49,6 +49,8 @@ func stepSetFieldValueIn(v siteapi.SetFieldStepValueInput) ruleaction.Value {
 		switch p.Subject.OneOf.Type {
 		case siteapi.TriggerSourceInputStepPropertySourceInputSum:
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
+		case siteapi.AwaitedSourceInputStepPropertySourceInputSum:
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Name: string(p.Subject.OneOf.AwaitedSourceInput.Name), Key: p.Key}
 		case siteapi.HttpSourceInputStepPropertySourceInputSum:
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HttpSourceInput.Name), Key: p.Key}
 		}
@@ -65,8 +67,12 @@ func stepSetFieldValue(v ruleaction.Value) siteapi.SetFieldStepValue {
 			Kind: siteapi.SetFieldLiteralKindLiteral, Value: convert.RawOf(v.Literal)})}
 	case ruleaction.Property:
 		subject := siteapi.StepPropertySource{OneOf: siteapi.NewTriggerSourceStepPropertySourceSum(siteapi.TriggerSource{Kind: siteapi.TriggerSourceKindTrigger})}
-		if v.Source == conditiontree.SourceHttp {
+		switch v.Source {
+		case conditiontree.SourceAwaited:
+			subject = siteapi.StepPropertySource{OneOf: siteapi.NewAwaitedSourceStepPropertySourceSum(siteapi.AwaitedSource{Kind: siteapi.AwaitedSourceKindAwaited, Name: siteapi.StepName(v.Name)})}
+		case conditiontree.SourceHttp:
 			subject = siteapi.StepPropertySource{OneOf: siteapi.NewHttpSourceStepPropertySourceSum(siteapi.HttpSource{Kind: siteapi.HttpSourceKindHTTP, Name: siteapi.StepName(v.Name)})}
+		case conditiontree.SourceTrigger:
 		}
 		return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldStepPropertySetFieldStepValueSum(siteapi.SetFieldStepProperty{
 			Kind: siteapi.SetFieldStepPropertyKindProperty, Key: v.Key, Subject: subject})}

@@ -275,3 +275,43 @@ func TestMCPWritesAndReadsBackASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	assert.Equal(t, map[string]any{"kind": "property", "key": "coupon", "subject": map[string]any{"kind": "http", "name": "shop"}}, read.Draft.Steps.Steps[1]["value"])
 	assert.True(t, refused.IsError, "no HTTP step before the Set field")
 }
+
+// An agent writes a Set field that copies a property of an awaited Event and reads it back with the
+// Wait for event's name in a field of its own, and one naming no earlier Wait for event is refused.
+func TestMCPWritesAndReadsBackASetFieldOfAnAwaitedEvent(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
+	wait := map[string]any{
+		"type": "wait_for_event", "name": "purchase", "timeoutSeconds": 3600,
+		"awaits":  map[string]any{"kind": "event", "matchers": []any{map[string]any{"action": "order.created"}}},
+		"arrived": map[string]any{"steps": []any{}}, "timedOut": map[string]any{"steps": []any{}},
+	}
+	setField := func(name string) map[string]any {
+		return map[string]any{"type": "set_field", "field": "plan", "value": map[string]any{
+			"kind": "property", "subject": map[string]any{"kind": "awaited", "name": name}, "key": "product"}}
+	}
+	write := func(name string) toolReply {
+		return call(t, s, "automations_create", map[string]any{"name": "Agent's copy", "trigger": map[string]any{"kind": "event", "action": "demo.requested"},
+			"steps": map[string]any{"steps": []any{wait, setField(name)}}})
+	}
+	created := write("purchase")
+	require.False(t, created.IsError, created.Text)
+	var made struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
+
+	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+	refused := write("refund")
+
+	require.False(t, got.IsError, got.Text)
+	var read struct {
+		Draft struct {
+			Steps readSteps `json:"steps"`
+		} `json:"draft"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
+	value := read.Draft.Steps.Steps[1]["value"].(map[string]any)
+	assert.Equal(t, map[string]any{"kind": "awaited", "name": "purchase"}, value["subject"])
+	assert.True(t, refused.IsError, "a Wait for event no Step before it names is refused")
+}

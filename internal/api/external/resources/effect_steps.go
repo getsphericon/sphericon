@@ -49,6 +49,8 @@ func stepSetFieldValueIn(v externalapi.SetFieldStepValueInput) ruleaction.Value 
 		switch p.Subject.OneOf.Type {
 		case externalapi.TriggerSourceInputStepPropertySourceInputSum:
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
+		case externalapi.AwaitedSourceInputStepPropertySourceInputSum:
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Name: string(p.Subject.OneOf.AwaitedSourceInput.Name), Key: p.Key}
 		case externalapi.HttpSourceInputStepPropertySourceInputSum:
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HttpSourceInput.Name), Key: p.Key}
 		}
@@ -65,8 +67,12 @@ func stepSetFieldValue(v ruleaction.Value) externalapi.SetFieldStepValue {
 			Kind: externalapi.SetFieldLiteralKindLiteral, Value: convert.RawOf(v.Literal)})}
 	case ruleaction.Property:
 		subject := externalapi.StepPropertySource{OneOf: externalapi.NewTriggerSourceStepPropertySourceSum(externalapi.TriggerSource{Kind: externalapi.TriggerSourceKindTrigger})}
-		if v.Source == conditiontree.SourceHttp {
+		switch v.Source {
+		case conditiontree.SourceAwaited:
+			subject = externalapi.StepPropertySource{OneOf: externalapi.NewAwaitedSourceStepPropertySourceSum(externalapi.AwaitedSource{Kind: externalapi.AwaitedSourceKindAwaited, Name: externalapi.StepName(v.Name)})}
+		case conditiontree.SourceHttp:
 			subject = externalapi.StepPropertySource{OneOf: externalapi.NewHttpSourceStepPropertySourceSum(externalapi.HttpSource{Kind: externalapi.HttpSourceKindHTTP, Name: externalapi.StepName(v.Name)})}
+		case conditiontree.SourceTrigger:
 		}
 		return externalapi.SetFieldStepValue{OneOf: externalapi.NewSetFieldStepPropertySetFieldStepValueSum(externalapi.SetFieldStepProperty{
 			Kind: externalapi.SetFieldStepPropertyKindProperty, Key: v.Key, Subject: subject})}

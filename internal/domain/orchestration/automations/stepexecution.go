@@ -523,7 +523,8 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 }
 
 // setFieldStep runs a Set field step (ADR 0125): the Contact's Custom field takes the literal, the
-// copy of a property of the Enrollment's `event`, or is cleared, as the Enrollment moves on, in the
+// copy of a property of the Enrollment's `event`, of the copy a Wait for event kept (`awaited`) or
+// of an HTTP step's body, or is cleared, as the Enrollment moves on, in the
 // same transaction and under the Contact's lock the move takes first. The write is the `system`
 // actor's, and the contact.field_changed it records carries the Enrollment's chain (the context
 // Step runs with), so a matcher or a Trigger reading it sees the cycle. A property the copy lacks,
@@ -532,13 +533,17 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 // read is the field having changed since the version was published (the save checked it): `no_field`.
 func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.SetField) error {
 	properties := run.EventProperties
-	if p.Value.Kind == ruleaction.Property && p.Value.Source == conditiontree.SourceHttp {
-		// The body the named HTTP step kept (ADR 0161); none kept leaves nothing to copy from.
+	if p.Value.Kind == ruleaction.Property && p.Value.Source != conditiontree.SourceTrigger {
+		// What the named Wait for event (ADR 0136) or HTTP step (ADR 0161) kept; none kept leaves
+		// nothing to copy from.
 		kept, err := keptOn(ctx, s, run.ID, at.index)
 		if err != nil {
 			return err
 		}
-		properties = kept.HTTP[p.Value.Name].Body
+		properties = kept.Awaited[p.Value.Name].Properties
+		if p.Value.Source == conditiontree.SourceHttp {
+			properties = kept.HTTP[p.Value.Name].Body
+		}
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		sys := m.out.AsSystem(ts)

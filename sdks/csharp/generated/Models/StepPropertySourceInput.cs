@@ -9,11 +9,27 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.HttpSourceInput"/>, <see cref="global::Sphericon.Generated.Models.TriggerSourceInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AwaitedSourceInput"/>, <see cref="global::Sphericon.Generated.Models.HttpSourceInput"/>, <see cref="global::Sphericon.Generated.Models.TriggerSourceInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class StepPropertySourceInput : IBackedModel, IComposedTypeWrapper, IParsable
     {
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AwaitedSourceInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AwaitedSourceInput? AwaitedSourceInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AwaitedSourceInput?>("AwaitedSourceInput"); }
+            set { BackingStore?.Set("AwaitedSourceInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AwaitedSourceInput AwaitedSourceInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AwaitedSourceInput>("AwaitedSourceInput"); }
+            set { BackingStore?.Set("AwaitedSourceInput", value); }
+        }
+#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.HttpSourceInput"/></summary>
@@ -65,7 +81,11 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
             var result = new global::Sphericon.Generated.Models.StepPropertySourceInput();
-            if("http".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("awaited".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.AwaitedSourceInput = new global::Sphericon.Generated.Models.AwaitedSourceInput();
+            }
+            else if("http".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.HttpSourceInput = new global::Sphericon.Generated.Models.HttpSourceInput();
             }
@@ -81,7 +101,11 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(HttpSourceInput != null)
+            if(AwaitedSourceInput != null)
+            {
+                return AwaitedSourceInput.GetFieldDeserializers();
+            }
+            else if(HttpSourceInput != null)
             {
                 return HttpSourceInput.GetFieldDeserializers();
             }
@@ -98,7 +122,11 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(HttpSourceInput != null)
+            if(AwaitedSourceInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.AwaitedSourceInput>(null, AwaitedSourceInput);
+            }
+            else if(HttpSourceInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.HttpSourceInput>(null, HttpSourceInput);
             }

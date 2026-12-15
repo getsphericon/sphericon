@@ -20,9 +20,9 @@ import (
 // (checkEffects).
 
 // validateSetField checks a Set field on its own: it names a field, and its value is a literal, a
-// clear or a property of the Event the Enrollment began with or of an HTTP step's response body,
-// which must name its step (checkAwaitedTests checks that one comes before). The awaited Event is
-// not read yet.
+// clear or a property of the Event the Enrollment began with, of the one a Wait for event arrived on
+// or of an HTTP step's response body, the last two of which must name their step (checkAwaitedTests
+// checks that one comes before).
 func validateSetField(st *automationstep.Step, s automationstep.SetField) error {
 	if s.Field == "" {
 		return refuse(st, "a set field step names the custom field it sets")
@@ -32,12 +32,12 @@ func validateSetField(st *automationstep.Step, s automationstep.SetField) error 
 	case ruleaction.Property:
 		switch s.Value.Source {
 		case conditiontree.SourceTrigger:
-		case conditiontree.SourceHttp:
+		case conditiontree.SourceAwaited, conditiontree.SourceHttp:
 			if s.Value.Name == "" {
-				return refuse(st, "a set field step copying from an http step names it")
+				return refuse(st, "a set field step copying from a wait for event or an http step names it")
 			}
 		default:
-			return refuse(st, "a set field step copies a property of the event the enrollment began with or of an http step's response")
+			return refuse(st, "a set field step copies a property of the event the enrollment began with an awaited event or an http step's response")
 		}
 		if s.Value.Key == "" {
 			return refuse(st, "a set field step needs the property's key")

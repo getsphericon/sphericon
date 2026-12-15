@@ -5,10 +5,19 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes HttpSourceInput, TriggerSourceInput
+      # Composed type wrapper for classes AwaitedSourceInput, HttpSourceInput, TriggerSourceInput
       class StepPropertySourceInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
+
+        # Composed type representation for type AwaitedSourceInput
+        def awaited_source_input
+          @backing_store.get("AwaitedSourceInput")
+        end
+
+        def awaited_source_input=(value)
+          @backing_store.set("AwaitedSourceInput", value)
+        end
 
         # Stores model information.
         attr_accessor :backing_store
@@ -45,11 +54,14 @@ module Sphericon
 
           result = StepPropertySourceInput.new
           mapping_value = parse_node.get_child_node("kind")&.get_string_value
-          if mapping_value&.downcase == "http".downcase
+          if mapping_value&.downcase == "awaited".downcase
+            result.awaited_source_input = Sphericon::Generated::Models::AwaitedSourceInput.new
+          elsif mapping_value&.downcase == "http".downcase
             result.http_source_input = Sphericon::Generated::Models::HttpSourceInput.new
           elsif mapping_value&.downcase == "trigger".downcase
             result.trigger_source_input = Sphericon::Generated::Models::TriggerSourceInput.new
           else
+            result.awaited_source_input = Sphericon::Generated::Models::AwaitedSourceInput.new
             result.http_source_input = Sphericon::Generated::Models::HttpSourceInput.new
             result.trigger_source_input = Sphericon::Generated::Models::TriggerSourceInput.new
           end
@@ -59,7 +71,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("HttpSourceInput"), @backing_store.get("TriggerSourceInput")) if @backing_store.get("HttpSourceInput") || @backing_store.get("TriggerSourceInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("AwaitedSourceInput"), @backing_store.get("HttpSourceInput"), @backing_store.get("TriggerSourceInput")) if @backing_store.get("AwaitedSourceInput") || @backing_store.get("HttpSourceInput") || @backing_store.get("TriggerSourceInput")
 
           {}
         end
@@ -70,7 +82,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("HttpSourceInput"), @backing_store.get("TriggerSourceInput")].compact
+          composed_values = [@backing_store.get("AwaitedSourceInput"), @backing_store.get("HttpSourceInput"), @backing_store.get("TriggerSourceInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end
