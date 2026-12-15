@@ -151,6 +151,8 @@ export interface BranchStep {
 export interface SplitStep {
   id: string
   kind: 'split'
+  // The Conversion window in days as typed (null while blank, ADR 0192).
+  conversionWindowDays: number | null
   paths: SplitPathDraft[]
 }
 
@@ -326,6 +328,7 @@ function flowStepOf(step: AutomationStep): FlowStep {
       return {
         id,
         kind: 'split',
+        conversionWindowDays: step.conversionWindowDays,
         paths: step.paths.map((path) => ({ ...flowPathOf(path), weight: path.weight })),
       }
     case 'wait_for_event':
@@ -768,7 +771,12 @@ function splitInput(step: SplitStep): AutomationStepInput | null {
     }
     paths.push({ ...input, weight: Math.trunc(Number(path.weight)) || 0 })
   }
-  return { id: step.id, type: 'split', paths }
+  return {
+    id: step.id,
+    type: 'split',
+    conversionWindowDays: Math.trunc(Number(step.conversionWindowDays)) || 0,
+    paths,
+  }
 }
 
 function branchInput(step: BranchStep): AutomationStepInput | null {

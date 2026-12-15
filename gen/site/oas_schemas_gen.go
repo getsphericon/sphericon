@@ -16,6 +16,76 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
+// A figure of a Split the comparison does not give, and why.
+// Ref: #/components/schemas/AbsentFigure
+type AbsentFigure struct {
+	Figure ComparedFigure     `json:"figure"`
+	Reason AbsentFigureReason `json:"reason"`
+}
+
+// GetFigure returns the value of Figure.
+func (s *AbsentFigure) GetFigure() ComparedFigure {
+	return s.Figure
+}
+
+// GetReason returns the value of Reason.
+func (s *AbsentFigure) GetReason() AbsentFigureReason {
+	return s.Reason
+}
+
+// SetFigure sets the value of Figure.
+func (s *AbsentFigure) SetFigure(val ComparedFigure) {
+	s.Figure = val
+}
+
+// SetReason sets the value of Reason.
+func (s *AbsentFigure) SetReason(val AbsentFigureReason) {
+	s.Reason = val
+}
+
+// Why a figure of a Split is not given.
+// Ref: #/components/schemas/AbsentFigureReason
+type AbsentFigureReason string
+
+const (
+	AbsentFigureReasonNoGoal      AbsentFigureReason = "no_goal"
+	AbsentFigureReasonPathsUnlike AbsentFigureReason = "paths_unlike"
+)
+
+// AllValues returns all AbsentFigureReason values.
+func (AbsentFigureReason) AllValues() []AbsentFigureReason {
+	return []AbsentFigureReason{
+		AbsentFigureReasonNoGoal,
+		AbsentFigureReasonPathsUnlike,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AbsentFigureReason) MarshalText() ([]byte, error) {
+	switch s {
+	case AbsentFigureReasonNoGoal:
+		return []byte(s), nil
+	case AbsentFigureReasonPathsUnlike:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AbsentFigureReason) UnmarshalText(data []byte) error {
+	switch AbsentFigureReason(data) {
+	case AbsentFigureReasonNoGoal:
+		*s = AbsentFigureReasonNoGoal
+		return nil
+	case AbsentFigureReasonPathsUnlike:
+		*s = AbsentFigureReasonPathsUnlike
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The metric of a Sending domain that is over a warning limit of the abuse detector.
 // Ref: #/components/schemas/AbuseMetric
 type AbuseMetric string
@@ -2998,6 +3068,11 @@ type AutomationReport struct {
 	// 0126). In Step id order: one entry per Wait until any enrollment left so, so one that every
 	// enrollment waited on has none.
 	WaitUntilSteps []AutomationWaitUntilFigures `json:"waitUntilSteps"`
+	// Each Split of the version read (the `version` query, the live one by default): its paths' figures
+	// over that version's enrollments and each path other than the first, the control, against the control
+	// (ADR 0192). Publishing a new version starts the comparison again, so an earlier version is read by
+	// its number. Empty for a version with no Split.
+	Splits []AutomationSplitFigures `json:"splits"`
 }
 
 // GetOpens returns the value of Opens.
@@ -3080,6 +3155,11 @@ func (s *AutomationReport) GetWaitUntilSteps() []AutomationWaitUntilFigures {
 	return s.WaitUntilSteps
 }
 
+// GetSplits returns the value of Splits.
+func (s *AutomationReport) GetSplits() []AutomationSplitFigures {
+	return s.Splits
+}
+
 // SetOpens sets the value of Opens.
 func (s *AutomationReport) SetOpens(val OpenCount) {
 	s.Opens = val
@@ -3158,6 +3238,11 @@ func (s *AutomationReport) SetPaths(val []AutomationPathFigures) {
 // SetWaitUntilSteps sets the value of WaitUntilSteps.
 func (s *AutomationReport) SetWaitUntilSteps(val []AutomationWaitUntilFigures) {
 	s.WaitUntilSteps = val
+}
+
+// SetSplits sets the value of Splits.
+func (s *AutomationReport) SetSplits(val []AutomationSplitFigures) {
+	s.Splits = val
 }
 
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
@@ -3453,6 +3538,138 @@ func (s *AutomationSkippedCounts) SetMissed(val int32) {
 // SetSendLocked sets the value of SendLocked.
 func (s *AutomationSkippedCounts) SetSendLocked(val int32) {
 	s.SendLocked = val
+}
+
+// A Split of one version, its paths compared with the first (ADR 0192). The figures are those of that
+// version's enrollments alone.
+// Ref: #/components/schemas/AutomationSplitFigures
+type AutomationSplitFigures struct {
+	// The Split's Step id, the same in every version.
+	StepId StepId `json:"stepId"`
+	// The version's number.
+	Version int32 `json:"version"`
+	// How long after an enrollment passes the Split its goal still counts for its path, in days.
+	ConversionWindowDays int32 `json:"conversionWindowDays"`
+	// The Split's paths in order, the control first.
+	Paths []AutomationSplitPathFigures `json:"paths"`
+	// Each path other than the first against it, on every figure given.
+	Comparisons []PathComparison `json:"comparisons"`
+	// The figures not given, each with its reason.
+	Absent []AbsentFigure `json:"absent"`
+}
+
+// GetStepId returns the value of StepId.
+func (s *AutomationSplitFigures) GetStepId() StepId {
+	return s.StepId
+}
+
+// GetVersion returns the value of Version.
+func (s *AutomationSplitFigures) GetVersion() int32 {
+	return s.Version
+}
+
+// GetConversionWindowDays returns the value of ConversionWindowDays.
+func (s *AutomationSplitFigures) GetConversionWindowDays() int32 {
+	return s.ConversionWindowDays
+}
+
+// GetPaths returns the value of Paths.
+func (s *AutomationSplitFigures) GetPaths() []AutomationSplitPathFigures {
+	return s.Paths
+}
+
+// GetComparisons returns the value of Comparisons.
+func (s *AutomationSplitFigures) GetComparisons() []PathComparison {
+	return s.Comparisons
+}
+
+// GetAbsent returns the value of Absent.
+func (s *AutomationSplitFigures) GetAbsent() []AbsentFigure {
+	return s.Absent
+}
+
+// SetStepId sets the value of StepId.
+func (s *AutomationSplitFigures) SetStepId(val StepId) {
+	s.StepId = val
+}
+
+// SetVersion sets the value of Version.
+func (s *AutomationSplitFigures) SetVersion(val int32) {
+	s.Version = val
+}
+
+// SetConversionWindowDays sets the value of ConversionWindowDays.
+func (s *AutomationSplitFigures) SetConversionWindowDays(val int32) {
+	s.ConversionWindowDays = val
+}
+
+// SetPaths sets the value of Paths.
+func (s *AutomationSplitFigures) SetPaths(val []AutomationSplitPathFigures) {
+	s.Paths = val
+}
+
+// SetComparisons sets the value of Comparisons.
+func (s *AutomationSplitFigures) SetComparisons(val []PathComparison) {
+	s.Comparisons = val
+}
+
+// SetAbsent sets the value of Absent.
+func (s *AutomationSplitFigures) SetAbsent(val []AbsentFigure) {
+	s.Absent = val
+}
+
+// One path of a Split over the version read.
+// Ref: #/components/schemas/AutomationSplitPathFigures
+type AutomationSplitPathFigures struct {
+	// The path's id, the same in every version that has it.
+	PathId StepId `json:"pathId"`
+	// Enrollments of the version that took the path.
+	Enrollments int32 `json:"enrollments"`
+	// Enrollments among them that left the Split at least the Conversion window ago: the ones read.
+	Counted int32 `json:"counted"`
+	// Counted enrollments whose contact recorded the version's goal action within the Conversion window
+	// after leaving the Split, whatever the enrollment did afterwards. Absent when the version has no goal.
+	Conversions OptInt32 `json:"conversions"`
+}
+
+// GetPathId returns the value of PathId.
+func (s *AutomationSplitPathFigures) GetPathId() StepId {
+	return s.PathId
+}
+
+// GetEnrollments returns the value of Enrollments.
+func (s *AutomationSplitPathFigures) GetEnrollments() int32 {
+	return s.Enrollments
+}
+
+// GetCounted returns the value of Counted.
+func (s *AutomationSplitPathFigures) GetCounted() int32 {
+	return s.Counted
+}
+
+// GetConversions returns the value of Conversions.
+func (s *AutomationSplitPathFigures) GetConversions() OptInt32 {
+	return s.Conversions
+}
+
+// SetPathId sets the value of PathId.
+func (s *AutomationSplitPathFigures) SetPathId(val StepId) {
+	s.PathId = val
+}
+
+// SetEnrollments sets the value of Enrollments.
+func (s *AutomationSplitPathFigures) SetEnrollments(val int32) {
+	s.Enrollments = val
+}
+
+// SetCounted sets the value of Counted.
+func (s *AutomationSplitPathFigures) SetCounted(val int32) {
+	s.Counted = val
+}
+
+// SetConversions sets the value of Conversions.
+func (s *AutomationSplitPathFigures) SetConversions(val OptInt32) {
+	s.Conversions = val
 }
 
 // One Step of an automation, by `type`.
@@ -8317,6 +8534,209 @@ func (s *CnameRecordType) UnmarshalText(data []byte) error {
 	switch CnameRecordType(data) {
 	case CnameRecordTypeCNAME:
 		*s = CnameRecordTypeCNAME
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded
+// the goal action within the Conversion window, the share of tracked messages clicked, or the revenue
+// per tracked message.
+// Ref: #/components/schemas/ComparedFigure
+type ComparedFigure string
+
+const (
+	ComparedFigureGoalRate            ComparedFigure = "goal_rate"
+	ComparedFigureClickRate           ComparedFigure = "click_rate"
+	ComparedFigureRevenuePerRecipient ComparedFigure = "revenue_per_recipient"
+)
+
+// AllValues returns all ComparedFigure values.
+func (ComparedFigure) AllValues() []ComparedFigure {
+	return []ComparedFigure{
+		ComparedFigureGoalRate,
+		ComparedFigureClickRate,
+		ComparedFigureRevenuePerRecipient,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ComparedFigure) MarshalText() ([]byte, error) {
+	switch s {
+	case ComparedFigureGoalRate:
+		return []byte(s), nil
+	case ComparedFigureClickRate:
+		return []byte(s), nil
+	case ComparedFigureRevenuePerRecipient:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ComparedFigure) UnmarshalText(data []byte) error {
+	switch ComparedFigure(data) {
+	case ComparedFigureGoalRate:
+		*s = ComparedFigureGoalRate
+		return nil
+	case ComparedFigureClickRate:
+		*s = ComparedFigureClickRate
+		return nil
+	case ComparedFigureRevenuePerRecipient:
+		*s = ComparedFigureRevenuePerRecipient
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One side of a comparison: a path, its counted samples, how many of them succeeded and the figure's
+// value over them.
+// Ref: #/components/schemas/ComparedPath
+type ComparedPath struct {
+	// The path's id, the same in every version that has it.
+	PathId StepId `json:"pathId"`
+	// Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion
+	// window ago.
+	Count int32 `json:"count"`
+	// Samples that succeeded: conversions, clicked messages or credited orders.
+	Successes int32 `json:"successes"`
+	// The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of
+	// the Reporting currency.
+	Value float64 `json:"value"`
+}
+
+// GetPathId returns the value of PathId.
+func (s *ComparedPath) GetPathId() StepId {
+	return s.PathId
+}
+
+// GetCount returns the value of Count.
+func (s *ComparedPath) GetCount() int32 {
+	return s.Count
+}
+
+// GetSuccesses returns the value of Successes.
+func (s *ComparedPath) GetSuccesses() int32 {
+	return s.Successes
+}
+
+// GetValue returns the value of Value.
+func (s *ComparedPath) GetValue() float64 {
+	return s.Value
+}
+
+// SetPathId sets the value of PathId.
+func (s *ComparedPath) SetPathId(val StepId) {
+	s.PathId = val
+}
+
+// SetCount sets the value of Count.
+func (s *ComparedPath) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetSuccesses sets the value of Successes.
+func (s *ComparedPath) SetSuccesses(val int32) {
+	s.Successes = val
+}
+
+// SetValue sets the value of Value.
+func (s *ComparedPath) SetValue(val float64) {
+	s.Value = val
+}
+
+// The sign of a significant difference: the path against the control.
+// Ref: #/components/schemas/ComparisonDirection
+type ComparisonDirection string
+
+const (
+	ComparisonDirectionBetter ComparisonDirection = "better"
+	ComparisonDirectionWorse  ComparisonDirection = "worse"
+)
+
+// AllValues returns all ComparisonDirection values.
+func (ComparisonDirection) AllValues() []ComparisonDirection {
+	return []ComparisonDirection{
+		ComparisonDirectionBetter,
+		ComparisonDirectionWorse,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ComparisonDirection) MarshalText() ([]byte, error) {
+	switch s {
+	case ComparisonDirectionBetter:
+		return []byte(s), nil
+	case ComparisonDirectionWorse:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ComparisonDirection) UnmarshalText(data []byte) error {
+	switch ComparisonDirection(data) {
+	case ComparisonDirectionBetter:
+		*s = ComparisonDirectionBetter
+		return nil
+	case ComparisonDirectionWorse:
+		*s = ComparisonDirectionWorse
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a comparison says: `collecting` until each side holds 100 counted samples and 10 successes,
+// then `significant` when its interval at 95% (shared over every comparison of the Split) excludes
+// zero, else `not_significant`. The reading stays valid however often it is read.
+// Ref: #/components/schemas/ComparisonStatus
+type ComparisonStatus string
+
+const (
+	ComparisonStatusCollecting     ComparisonStatus = "collecting"
+	ComparisonStatusSignificant    ComparisonStatus = "significant"
+	ComparisonStatusNotSignificant ComparisonStatus = "not_significant"
+)
+
+// AllValues returns all ComparisonStatus values.
+func (ComparisonStatus) AllValues() []ComparisonStatus {
+	return []ComparisonStatus{
+		ComparisonStatusCollecting,
+		ComparisonStatusSignificant,
+		ComparisonStatusNotSignificant,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ComparisonStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case ComparisonStatusCollecting:
+		return []byte(s), nil
+	case ComparisonStatusSignificant:
+		return []byte(s), nil
+	case ComparisonStatusNotSignificant:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ComparisonStatus) UnmarshalText(data []byte) error {
+	switch ComparisonStatus(data) {
+	case ComparisonStatusCollecting:
+		*s = ComparisonStatusCollecting
+		return nil
+	case ComparisonStatusSignificant:
+		*s = ComparisonStatusSignificant
+		return nil
+	case ComparisonStatusNotSignificant:
+		*s = ComparisonStatusNotSignificant
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -26942,6 +27362,71 @@ func (o OptBroadcastChannel) Ptr() *BroadcastChannel {
 	return &v
 }
 
+// NewOptComparisonDirection returns new OptComparisonDirection with value set to v.
+func NewOptComparisonDirection(v ComparisonDirection) OptComparisonDirection {
+	return OptComparisonDirection{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptComparisonDirection is optional ComparisonDirection.
+type OptComparisonDirection struct {
+	Value ComparisonDirection
+	Set   bool
+}
+
+// IsSet returns true if OptComparisonDirection was set.
+func (o OptComparisonDirection) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptComparisonDirection) Reset() {
+	var v ComparisonDirection
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptComparisonDirection) SetTo(v ComparisonDirection) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptComparisonDirection) Get() (v ComparisonDirection, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptComparisonDirection) Or(d ComparisonDirection) ComparisonDirection {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptComparisonDirectionFromPtr returns new OptComparisonDirection with value set to *v.
+//
+// A nil v is not set.
+func NewOptComparisonDirectionFromPtr(v *ComparisonDirection) OptComparisonDirection {
+	if v == nil {
+		return OptComparisonDirection{}
+	}
+	return NewOptComparisonDirection(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptComparisonDirection) Ptr() *ComparisonDirection {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptControlGroupShare returns new OptControlGroupShare with value set to v.
 func NewOptControlGroupShare(v ControlGroupShare) OptControlGroupShare {
 	return OptControlGroupShare{
@@ -27780,6 +28265,71 @@ func NewOptEventFilterInputFromPtr(v *EventFilterInput) OptEventFilterInput {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptEventFilterInput) Ptr() *EventFilterInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptFloat64 returns new OptFloat64 with value set to v.
+func NewOptFloat64(v float64) OptFloat64 {
+	return OptFloat64{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFloat64 is optional float64.
+type OptFloat64 struct {
+	Value float64
+	Set   bool
+}
+
+// IsSet returns true if OptFloat64 was set.
+func (o OptFloat64) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFloat64) Reset() {
+	var v float64
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFloat64) SetTo(v float64) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFloat64) Get() (v float64, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFloat64) Or(d float64) float64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFloat64FromPtr returns new OptFloat64 with value set to *v.
+//
+// A nil v is not set.
+func NewOptFloat64FromPtr(v *float64) OptFloat64 {
+	if v == nil {
+		return OptFloat64{}
+	}
+	return NewOptFloat64(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFloat64) Ptr() *float64 {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -33182,6 +33732,106 @@ func NewOrderLastTestOrderTestSum(v OrderLastTest) OrderTestSum {
 	var s OrderTestSum
 	s.SetOrderLastTest(v)
 	return s
+}
+
+// A path of a Split against the first on one figure.
+// Ref: #/components/schemas/PathComparison
+type PathComparison struct {
+	Figure ComparedFigure `json:"figure"`
+	// The first path of the Split.
+	Control ComparedPath `json:"control"`
+	// The path compared with it.
+	Path ComparedPath `json:"path"`
+	// The path's value minus the control's, given while collecting too.
+	Difference float64 `json:"difference"`
+	// The lower bound of the true difference at 95% shared over the Split's comparisons; absent while the
+	// interval has no width to give (a side with under two samples, or no variance at all).
+	Lower OptFloat64 `json:"lower"`
+	// The upper bound of the true difference, absent as `lower` is.
+	Upper  OptFloat64       `json:"upper"`
+	Status ComparisonStatus `json:"status"`
+	// Whether the path is better or worse than the control; present only when `status` is `significant`.
+	Direction OptComparisonDirection `json:"direction"`
+}
+
+// GetFigure returns the value of Figure.
+func (s *PathComparison) GetFigure() ComparedFigure {
+	return s.Figure
+}
+
+// GetControl returns the value of Control.
+func (s *PathComparison) GetControl() ComparedPath {
+	return s.Control
+}
+
+// GetPath returns the value of Path.
+func (s *PathComparison) GetPath() ComparedPath {
+	return s.Path
+}
+
+// GetDifference returns the value of Difference.
+func (s *PathComparison) GetDifference() float64 {
+	return s.Difference
+}
+
+// GetLower returns the value of Lower.
+func (s *PathComparison) GetLower() OptFloat64 {
+	return s.Lower
+}
+
+// GetUpper returns the value of Upper.
+func (s *PathComparison) GetUpper() OptFloat64 {
+	return s.Upper
+}
+
+// GetStatus returns the value of Status.
+func (s *PathComparison) GetStatus() ComparisonStatus {
+	return s.Status
+}
+
+// GetDirection returns the value of Direction.
+func (s *PathComparison) GetDirection() OptComparisonDirection {
+	return s.Direction
+}
+
+// SetFigure sets the value of Figure.
+func (s *PathComparison) SetFigure(val ComparedFigure) {
+	s.Figure = val
+}
+
+// SetControl sets the value of Control.
+func (s *PathComparison) SetControl(val ComparedPath) {
+	s.Control = val
+}
+
+// SetPath sets the value of Path.
+func (s *PathComparison) SetPath(val ComparedPath) {
+	s.Path = val
+}
+
+// SetDifference sets the value of Difference.
+func (s *PathComparison) SetDifference(val float64) {
+	s.Difference = val
+}
+
+// SetLower sets the value of Lower.
+func (s *PathComparison) SetLower(val OptFloat64) {
+	s.Lower = val
+}
+
+// SetUpper sets the value of Upper.
+func (s *PathComparison) SetUpper(val OptFloat64) {
+	s.Upper = val
+}
+
+// SetStatus sets the value of Status.
+func (s *PathComparison) SetStatus(val ComparisonStatus) {
+	s.Status = val
+}
+
+// SetDirection sets the value of Direction.
+func (s *PathComparison) SetDirection(val OptComparisonDirection) {
+	s.Direction = val
 }
 
 // One Step of a Branch's listed path, by `type`: the arms of AutomationStep.
@@ -70828,7 +71478,10 @@ type SplitStep struct {
 	// The Step's id.
 	ID   StepId        `json:"id"`
 	Type SplitStepType `json:"type"`
-	// The paths, in order.
+	// How long after an Enrollment passes the Split its goal still counts for the Split's path, in days
+	// (ADR 0192).
+	ConversionWindowDays int32 `json:"conversionWindowDays"`
+	// The paths, in order. The first is the control every other path is compared with.
 	Paths []SplitPath `json:"paths"`
 }
 
@@ -70840,6 +71493,11 @@ func (s *SplitStep) GetID() StepId {
 // GetType returns the value of Type.
 func (s *SplitStep) GetType() SplitStepType {
 	return s.Type
+}
+
+// GetConversionWindowDays returns the value of ConversionWindowDays.
+func (s *SplitStep) GetConversionWindowDays() int32 {
+	return s.ConversionWindowDays
 }
 
 // GetPaths returns the value of Paths.
@@ -70857,6 +71515,11 @@ func (s *SplitStep) SetType(val SplitStepType) {
 	s.Type = val
 }
 
+// SetConversionWindowDays sets the value of ConversionWindowDays.
+func (s *SplitStep) SetConversionWindowDays(val int32) {
+	s.ConversionWindowDays = val
+}
+
 // SetPaths sets the value of Paths.
 func (s *SplitStep) SetPaths(val []SplitPath) {
 	s.Paths = val
@@ -70868,7 +71531,10 @@ type SplitStepInput struct {
 	// The Step's id; omitted, the Step is given one.
 	ID   OptStepId          `json:"id"`
 	Type SplitStepInputType `json:"type"`
-	// The paths, in order: two to ten.
+	// How long after an Enrollment passes the Split its goal still counts for the Split's path, in days, 1
+	// to 30 (ADR 0192). 7 when omitted.
+	ConversionWindowDays OptInt32 `json:"conversionWindowDays"`
+	// The paths, in order: two to ten. The first is the control every other path is compared with.
 	Paths []SplitPathInput `json:"paths"`
 }
 
@@ -70880,6 +71546,11 @@ func (s *SplitStepInput) GetID() OptStepId {
 // GetType returns the value of Type.
 func (s *SplitStepInput) GetType() SplitStepInputType {
 	return s.Type
+}
+
+// GetConversionWindowDays returns the value of ConversionWindowDays.
+func (s *SplitStepInput) GetConversionWindowDays() OptInt32 {
+	return s.ConversionWindowDays
 }
 
 // GetPaths returns the value of Paths.
@@ -70895,6 +71566,11 @@ func (s *SplitStepInput) SetID(val OptStepId) {
 // SetType sets the value of Type.
 func (s *SplitStepInput) SetType(val SplitStepInputType) {
 	s.Type = val
+}
+
+// SetConversionWindowDays sets the value of ConversionWindowDays.
+func (s *SplitStepInput) SetConversionWindowDays(val OptInt32) {
+	s.ConversionWindowDays = val
 }
 
 // SetPaths sets the value of Paths.

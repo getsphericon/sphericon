@@ -15,6 +15,155 @@ import (
 )
 
 // Encode implements json.Marshaler.
+func (s *AbsentFigure) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AbsentFigure) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("figure")
+		s.Figure.Encode(e)
+	}
+	{
+		e.FieldStart("reason")
+		s.Reason.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfAbsentFigure = [2]string{
+	0: "figure",
+	1: "reason",
+}
+
+// Decode decodes AbsentFigure from json.
+func (s *AbsentFigure) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AbsentFigure to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "figure":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Figure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"figure\"")
+			}
+		case "reason":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Reason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reason\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AbsentFigure")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAbsentFigure) {
+					name = jsonFieldsNameOfAbsentFigure[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AbsentFigure) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AbsentFigure) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AbsentFigureReason as json.
+func (s AbsentFigureReason) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AbsentFigureReason from json.
+func (s *AbsentFigureReason) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AbsentFigureReason to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AbsentFigureReason(v) {
+	case AbsentFigureReasonNoGoal:
+		*s = AbsentFigureReasonNoGoal
+	case AbsentFigureReasonPathsUnlike:
+		*s = AbsentFigureReasonPathsUnlike
+	default:
+		*s = AbsentFigureReason(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AbsentFigureReason) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AbsentFigureReason) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *ApiTokenInfo) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -6022,9 +6171,17 @@ func (s *AutomationReport) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("splits")
+		e.ArrStart()
+		for _, elem := range s.Splits {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfAutomationReport = [16]string{
+var jsonFieldsNameOfAutomationReport = [17]string{
 	0:  "opens",
 	1:  "machineOpens",
 	2:  "clicks",
@@ -6041,6 +6198,7 @@ var jsonFieldsNameOfAutomationReport = [16]string{
 	13: "versionSteps",
 	14: "paths",
 	15: "waitUntilSteps",
+	16: "splits",
 }
 
 // Decode decodes AutomationReport from json.
@@ -6048,7 +6206,7 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode AutomationReport to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -6262,6 +6420,24 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"waitUntilSteps\"")
 			}
+		case "splits":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				s.Splits = make([]AutomationSplitFigures, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AutomationSplitFigures
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Splits = append(s.Splits, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"splits\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -6271,9 +6447,10 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -7128,6 +7305,360 @@ func (s *AutomationSkippedCounts) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *AutomationSplitFigures) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationSplitFigures) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("stepId")
+		s.StepId.Encode(e)
+	}
+	{
+		e.FieldStart("version")
+		e.Int32(s.Version)
+	}
+	{
+		e.FieldStart("conversionWindowDays")
+		e.Int32(s.ConversionWindowDays)
+	}
+	{
+		e.FieldStart("paths")
+		e.ArrStart()
+		for _, elem := range s.Paths {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("comparisons")
+		e.ArrStart()
+		for _, elem := range s.Comparisons {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("absent")
+		e.ArrStart()
+		for _, elem := range s.Absent {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfAutomationSplitFigures = [6]string{
+	0: "stepId",
+	1: "version",
+	2: "conversionWindowDays",
+	3: "paths",
+	4: "comparisons",
+	5: "absent",
+}
+
+// Decode decodes AutomationSplitFigures from json.
+func (s *AutomationSplitFigures) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationSplitFigures to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "stepId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.StepId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stepId\"")
+			}
+		case "version":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Version = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"version\"")
+			}
+		case "conversionWindowDays":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.ConversionWindowDays = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversionWindowDays\"")
+			}
+		case "paths":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				s.Paths = make([]AutomationSplitPathFigures, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AutomationSplitPathFigures
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Paths = append(s.Paths, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"paths\"")
+			}
+		case "comparisons":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.Comparisons = make([]PathComparison, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem PathComparison
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Comparisons = append(s.Comparisons, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"comparisons\"")
+			}
+		case "absent":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				s.Absent = make([]AbsentFigure, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AbsentFigure
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Absent = append(s.Absent, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"absent\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationSplitFigures")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAutomationSplitFigures) {
+					name = jsonFieldsNameOfAutomationSplitFigures[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationSplitFigures) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationSplitFigures) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AutomationSplitPathFigures) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationSplitPathFigures) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("pathId")
+		s.PathId.Encode(e)
+	}
+	{
+		e.FieldStart("enrollments")
+		e.Int32(s.Enrollments)
+	}
+	{
+		e.FieldStart("counted")
+		e.Int32(s.Counted)
+	}
+	{
+		if s.Conversions.Set {
+			e.FieldStart("conversions")
+			s.Conversions.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfAutomationSplitPathFigures = [4]string{
+	0: "pathId",
+	1: "enrollments",
+	2: "counted",
+	3: "conversions",
+}
+
+// Decode decodes AutomationSplitPathFigures from json.
+func (s *AutomationSplitPathFigures) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationSplitPathFigures to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "pathId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.PathId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pathId\"")
+			}
+		case "enrollments":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Enrollments = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enrollments\"")
+			}
+		case "counted":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.Counted = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"counted\"")
+			}
+		case "conversions":
+			if err := func() error {
+				s.Conversions.Reset()
+				if err := s.Conversions.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversions\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationSplitPathFigures")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAutomationSplitPathFigures) {
+					name = jsonFieldsNameOfAutomationSplitPathFigures[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationSplitPathFigures) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationSplitPathFigures) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *AutomationStep) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -7751,6 +8282,12 @@ func (s AutomationStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
+				if s.ConversionWindowDays.Set {
+					e.FieldStart("conversionWindowDays")
+					s.ConversionWindowDays.Encode(e)
+				}
+			}
+			{
 				e.FieldStart("paths")
 				e.ArrStart()
 				for _, elem := range s.Paths {
@@ -8191,6 +8728,10 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("id")
 				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("conversionWindowDays")
+				e.Int32(s.ConversionWindowDays)
 			}
 			{
 				e.FieldStart("paths")
@@ -17943,6 +18484,275 @@ func (s CnameRecordType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CnameRecordType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ComparedFigure as json.
+func (s ComparedFigure) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ComparedFigure from json.
+func (s *ComparedFigure) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ComparedFigure to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ComparedFigure(v) {
+	case ComparedFigureGoalRate:
+		*s = ComparedFigureGoalRate
+	case ComparedFigureClickRate:
+		*s = ComparedFigureClickRate
+	case ComparedFigureRevenuePerRecipient:
+		*s = ComparedFigureRevenuePerRecipient
+	default:
+		*s = ComparedFigure(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ComparedFigure) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ComparedFigure) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ComparedPath) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ComparedPath) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("pathId")
+		s.PathId.Encode(e)
+	}
+	{
+		e.FieldStart("count")
+		e.Int32(s.Count)
+	}
+	{
+		e.FieldStart("successes")
+		e.Int32(s.Successes)
+	}
+	{
+		e.FieldStart("value")
+		e.Float64(s.Value)
+	}
+}
+
+var jsonFieldsNameOfComparedPath = [4]string{
+	0: "pathId",
+	1: "count",
+	2: "successes",
+	3: "value",
+}
+
+// Decode decodes ComparedPath from json.
+func (s *ComparedPath) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ComparedPath to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "pathId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.PathId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pathId\"")
+			}
+		case "count":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Count = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"count\"")
+			}
+		case "successes":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.Successes = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"successes\"")
+			}
+		case "value":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Float64()
+				s.Value = float64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"value\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ComparedPath")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfComparedPath) {
+					name = jsonFieldsNameOfComparedPath[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ComparedPath) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ComparedPath) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ComparisonDirection as json.
+func (s ComparisonDirection) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ComparisonDirection from json.
+func (s *ComparisonDirection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ComparisonDirection to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ComparisonDirection(v) {
+	case ComparisonDirectionBetter:
+		*s = ComparisonDirectionBetter
+	case ComparisonDirectionWorse:
+		*s = ComparisonDirectionWorse
+	default:
+		*s = ComparisonDirection(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ComparisonDirection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ComparisonDirection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ComparisonStatus as json.
+func (s ComparisonStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ComparisonStatus from json.
+func (s *ComparisonStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ComparisonStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ComparisonStatus(v) {
+	case ComparisonStatusCollecting:
+		*s = ComparisonStatusCollecting
+	case ComparisonStatusSignificant:
+		*s = ComparisonStatusSignificant
+	case ComparisonStatusNotSignificant:
+		*s = ComparisonStatusNotSignificant
+	default:
+		*s = ComparisonStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ComparisonStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ComparisonStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -52216,6 +53026,46 @@ func (s *OptBroadcastChannel) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ComparisonDirection as json.
+func (o OptComparisonDirection) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ComparisonDirection from json.
+func (o *OptComparisonDirection) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptComparisonDirection to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptComparisonDirection) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptComparisonDirection) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptComparisonDirection{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ConsentChannel as json.
 func (o OptConsentChannel) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -52770,6 +53620,48 @@ func (s OptEventFilterInput) MarshalJSON() ([]byte, error) {
 func (s *OptEventFilterInput) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptEventFilterInput{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes float64 as json.
+func (o OptFloat64) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Float64(float64(o.Value))
+}
+
+// Decode decodes float64 from json.
+func (o *OptFloat64) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptFloat64 to nil")
+	}
+	o.Set = true
+	v, err := d.Float64()
+	if err != nil {
+		return err
+	}
+	o.Value = float64(v)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptFloat64) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptFloat64) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptFloat64{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -57246,6 +58138,213 @@ func (s *OrderTestSum) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *PathComparison) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *PathComparison) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("figure")
+		s.Figure.Encode(e)
+	}
+	{
+		e.FieldStart("control")
+		s.Control.Encode(e)
+	}
+	{
+		e.FieldStart("path")
+		s.Path.Encode(e)
+	}
+	{
+		e.FieldStart("difference")
+		e.Float64(s.Difference)
+	}
+	{
+		if s.Lower.Set {
+			e.FieldStart("lower")
+			s.Lower.Encode(e)
+		}
+	}
+	{
+		if s.Upper.Set {
+			e.FieldStart("upper")
+			s.Upper.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
+		if s.Direction.Set {
+			e.FieldStart("direction")
+			s.Direction.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfPathComparison = [8]string{
+	0: "figure",
+	1: "control",
+	2: "path",
+	3: "difference",
+	4: "lower",
+	5: "upper",
+	6: "status",
+	7: "direction",
+}
+
+// Decode decodes PathComparison from json.
+func (s *PathComparison) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode PathComparison to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "figure":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Figure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"figure\"")
+			}
+		case "control":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Control.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"control\"")
+			}
+		case "path":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Path.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"path\"")
+			}
+		case "difference":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Float64()
+				s.Difference = float64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"difference\"")
+			}
+		case "lower":
+			if err := func() error {
+				s.Lower.Reset()
+				if err := s.Lower.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lower\"")
+			}
+		case "upper":
+			if err := func() error {
+				s.Upper.Reset()
+				if err := s.Upper.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"upper\"")
+			}
+		case "status":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "direction":
+			if err := func() error {
+				s.Direction.Reset()
+				if err := s.Direction.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"direction\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode PathComparison")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b01001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfPathComparison) {
+					name = jsonFieldsNameOfPathComparison[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *PathComparison) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *PathComparison) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *PathStep) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -57635,6 +58734,12 @@ func (s PathStepInputSum) encodeFields(e *jx.Encoder) {
 				if s.ID.Set {
 					e.FieldStart("id")
 					s.ID.Encode(e)
+				}
+			}
+			{
+				if s.ConversionWindowDays.Set {
+					e.FieldStart("conversionWindowDays")
+					s.ConversionWindowDays.Encode(e)
 				}
 			}
 			{
@@ -58078,6 +59183,10 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("id")
 				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("conversionWindowDays")
+				e.Int32(s.ConversionWindowDays)
 			}
 			{
 				e.FieldStart("paths")
@@ -75187,6 +76296,12 @@ func (s SplitPathStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
+				if s.ConversionWindowDays.Set {
+					e.FieldStart("conversionWindowDays")
+					s.ConversionWindowDays.Encode(e)
+				}
+			}
+			{
 				e.FieldStart("paths")
 				e.ArrStart()
 				for _, elem := range s.Paths {
@@ -75629,6 +76744,10 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				s.ID.Encode(e)
 			}
 			{
+				e.FieldStart("conversionWindowDays")
+				e.Int32(s.ConversionWindowDays)
+			}
+			{
 				e.FieldStart("paths")
 				e.ArrStart()
 				for _, elem := range s.Paths {
@@ -75834,6 +76953,10 @@ func (s *SplitStep) encodeFields(e *jx.Encoder) {
 		s.Type.Encode(e)
 	}
 	{
+		e.FieldStart("conversionWindowDays")
+		e.Int32(s.ConversionWindowDays)
+	}
+	{
 		e.FieldStart("paths")
 		e.ArrStart()
 		for _, elem := range s.Paths {
@@ -75843,10 +76966,11 @@ func (s *SplitStep) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSplitStep = [3]string{
+var jsonFieldsNameOfSplitStep = [4]string{
 	0: "id",
 	1: "type",
-	2: "paths",
+	2: "conversionWindowDays",
+	3: "paths",
 }
 
 // Decode decodes SplitStep from json.
@@ -75878,8 +77002,20 @@ func (s *SplitStep) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
-		case "paths":
+		case "conversionWindowDays":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.ConversionWindowDays = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversionWindowDays\"")
+			}
+		case "paths":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				s.Paths = make([]SplitPath, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -75906,7 +77042,7 @@ func (s *SplitStep) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -75972,6 +77108,12 @@ func (s *SplitStepInput) encodeFields(e *jx.Encoder) {
 		s.Type.Encode(e)
 	}
 	{
+		if s.ConversionWindowDays.Set {
+			e.FieldStart("conversionWindowDays")
+			s.ConversionWindowDays.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("paths")
 		e.ArrStart()
 		for _, elem := range s.Paths {
@@ -75981,10 +77123,11 @@ func (s *SplitStepInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSplitStepInput = [3]string{
+var jsonFieldsNameOfSplitStepInput = [4]string{
 	0: "id",
 	1: "type",
-	2: "paths",
+	2: "conversionWindowDays",
+	3: "paths",
 }
 
 // Decode decodes SplitStepInput from json.
@@ -75993,6 +77136,7 @@ func (s *SplitStepInput) Decode(d *jx.Decoder) error {
 		return errors.New("invalid: unable to decode SplitStepInput to nil")
 	}
 	var requiredBitSet [1]uint8
+	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -76016,8 +77160,18 @@ func (s *SplitStepInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
+		case "conversionWindowDays":
+			if err := func() error {
+				s.ConversionWindowDays.Reset()
+				if err := s.ConversionWindowDays.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversionWindowDays\"")
+			}
 		case "paths":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				s.Paths = make([]SplitPathInput, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -76044,7 +77198,7 @@ func (s *SplitStepInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000110,
+		0b00001010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

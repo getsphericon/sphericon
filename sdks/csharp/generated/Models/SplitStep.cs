@@ -22,13 +22,19 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>How long after an Enrollment passes the Split its goal still counts for the Split&apos;s path, indays (ADR 0192)</summary>
+        public int? ConversionWindowDays
+        {
+            get { return BackingStore?.Get<int?>("conversionWindowDays"); }
+            set { BackingStore?.Set("conversionWindowDays", value); }
+        }
         /// <summary>The Step&apos;s id</summary>
         public Guid? Id
         {
             get { return BackingStore?.Get<Guid?>("id"); }
             set { BackingStore?.Set("id", value); }
         }
-        /// <summary>The paths, in order</summary>
+        /// <summary>The paths, in order. The first is the control every other path is compared with.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.SplitPath>? Paths
@@ -76,6 +82,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "conversionWindowDays", n => { ConversionWindowDays = n.GetIntValue(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "paths", n => { Paths = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SplitPath>(global::Sphericon.Generated.Models.SplitPath.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.SplitStep_type>(); } },
@@ -88,6 +95,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteIntValue("conversionWindowDays", ConversionWindowDays);
             writer.WriteGuidValue("id", Id);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SplitPath>("paths", Paths);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SplitStep_type>("type", Type);

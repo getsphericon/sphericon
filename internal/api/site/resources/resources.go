@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -484,6 +485,21 @@ type Converter interface {
 	AutomationReportToResource(source automations.Report) siteapi.AutomationReport
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
+	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
+	// its direction while it is not significant.
+	// goverter:map Lower Lower | optFloat64
+	// goverter:map Upper Upper | optFloat64
+	// goverter:map Direction Direction | optComparisonDirection
+	PathComparisonToResource(source automations.PathComparison) siteapi.PathComparison
+	// goverter:enum:transform value
+	ComparedFigureToResource(source automations.Figure) siteapi.ComparedFigure
+	// goverter:enum:transform value
+	AbsentFigureReasonToResource(source automations.AbsentReason) siteapi.AbsentFigureReason
+	// goverter:enum:transform value
+	ComparisonStatusToResource(source statistics.Status) siteapi.ComparisonStatus
+	// goverter:enum:transform value
+	// goverter:enum:map NoDirection @ignore
+	ComparisonDirectionToResource(source statistics.Direction) siteapi.ComparisonDirection
 	// goverter:autoMap ResultCounts
 	// goverter:map AverageDuration AverageDurationSeconds
 	AutomationPeriodResultsToResource(source automations.PeriodResults) siteapi.AutomationPeriodResults
@@ -2849,4 +2865,14 @@ func addressPtrString(a *emailaddress.Address) *string {
 		return nil
 	}
 	return new(a.String())
+}
+
+func optFloat64(v *float64) siteapi.OptFloat64 { return siteapi.NewOptFloat64FromPtr(v) }
+
+// optComparisonDirection is the direction of a significant comparison, absent with none.
+func optComparisonDirection(c Converter, d statistics.Direction) siteapi.OptComparisonDirection {
+	if d == statistics.NoDirection {
+		return siteapi.OptComparisonDirection{}
+	}
+	return siteapi.NewOptComparisonDirection(c.ComparisonDirectionToResource(d))
 }

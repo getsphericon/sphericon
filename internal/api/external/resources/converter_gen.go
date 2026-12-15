@@ -60,6 +60,7 @@ import (
 	etag "github.com/getsphericon/sphericon/internal/kernel/etag"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -88,6 +89,18 @@ import (
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) AbsentFigureReasonToResource(source automations.AbsentReason) external.AbsentFigureReason {
+	var externalapiAbsentFigureReason external.AbsentFigureReason
+	switch source {
+	case automations.NoGoal:
+		externalapiAbsentFigureReason = external.AbsentFigureReasonNoGoal
+	case automations.PathsUnlike:
+		externalapiAbsentFigureReason = external.AbsentFigureReasonPathsUnlike
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAbsentFigureReason
+}
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external.PostalAddress {
 	var externalapiPostalAddress external.PostalAddress
 	externalapiPostalAddress.Country = source.Country
@@ -499,6 +512,12 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 		externalapiAutomationReport.WaitUntilSteps = make([]external.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
 		for m := 0; m < len(source.WaitUntilSteps); m++ {
 			externalapiAutomationReport.WaitUntilSteps[m] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[m])
+		}
+	}
+	if source.Splits != nil {
+		externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
+		for n := 0; n < len(source.Splits); n++ {
+			externalapiAutomationReport.Splits[n] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[n])
 		}
 	}
 	return externalapiAutomationReport
@@ -1072,6 +1091,47 @@ func (c *ConverterImpl) CnameRecordToResource(source trackingdomains.Record) ext
 	externalapiCnameRecord.Host = source.Host
 	externalapiCnameRecord.Target = source.Target
 	return externalapiCnameRecord
+}
+func (c *ConverterImpl) ComparedFigureToResource(source automations.Figure) external.ComparedFigure {
+	var externalapiComparedFigure external.ComparedFigure
+	switch source {
+	case automations.ClickRate:
+		externalapiComparedFigure = external.ComparedFigureClickRate
+	case automations.GoalRate:
+		externalapiComparedFigure = external.ComparedFigureGoalRate
+	case automations.RevenuePerRecipient:
+		externalapiComparedFigure = external.ComparedFigureRevenuePerRecipient
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiComparedFigure
+}
+func (c *ConverterImpl) ComparisonDirectionToResource(source statistics.Direction) external.ComparisonDirection {
+	var externalapiComparisonDirection external.ComparisonDirection
+	switch source {
+	case statistics.Better:
+		externalapiComparisonDirection = external.ComparisonDirectionBetter
+	case statistics.NoDirection: // ignored
+	case statistics.Worse:
+		externalapiComparisonDirection = external.ComparisonDirectionWorse
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiComparisonDirection
+}
+func (c *ConverterImpl) ComparisonStatusToResource(source statistics.Status) external.ComparisonStatus {
+	var externalapiComparisonStatus external.ComparisonStatus
+	switch source {
+	case statistics.Collecting:
+		externalapiComparisonStatus = external.ComparisonStatusCollecting
+	case statistics.NotSignificant:
+		externalapiComparisonStatus = external.ComparisonStatusNotSignificant
+	case statistics.Significant:
+		externalapiComparisonStatus = external.ComparisonStatusSignificant
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiComparisonStatus
 }
 func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) external.CustomFieldConditionTests {
 	var externalapiCustomFieldConditionTests external.CustomFieldConditionTests
@@ -2484,6 +2544,18 @@ func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.Ownersh
 	externalapiDnsRecord.Value = source.Value
 	return externalapiDnsRecord
 }
+func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparison) external.PathComparison {
+	var externalapiPathComparison external.PathComparison
+	externalapiPathComparison.Figure = c.ComparedFigureToResource(source.Figure)
+	externalapiPathComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.Control)
+	externalapiPathComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.Path)
+	externalapiPathComparison.Difference = source.Difference
+	externalapiPathComparison.Lower = optFloat64(source.Lower)
+	externalapiPathComparison.Upper = optFloat64(source.Upper)
+	externalapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
+	externalapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
+	return externalapiPathComparison
+}
 func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.PathStepSum {
 	var externalapiPathStepSum external.PathStepSum
 	externalapiPathStepSum.Type = c.PathStepType(source.Type)
@@ -3357,6 +3429,7 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (exter
 	var externalapiSplitStep external.SplitStep
 	externalapiSplitStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiSplitStep.Type = splitStepType(source.Type)
+	externalapiSplitStep.ConversionWindowDays = count(source.ConversionWindowDays)
 	if source.Paths != nil {
 		externalapiSplitStep.Paths = make([]external.SplitPath, len(source.Paths))
 		for i := 0; i < len(source.Paths); i++ {
@@ -4054,6 +4127,20 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 	}
 	return externalapiWorkspaceResource
 }
+func (c *ConverterImpl) automationsAbsentFigureToExternalapiAbsentFigure(source automations.AbsentFigure) external.AbsentFigure {
+	var externalapiAbsentFigure external.AbsentFigure
+	externalapiAbsentFigure.Figure = c.ComparedFigureToResource(source.Figure)
+	externalapiAbsentFigure.Reason = c.AbsentFigureReasonToResource(source.Reason)
+	return externalapiAbsentFigure
+}
+func (c *ConverterImpl) automationsComparedPathToExternalapiComparedPath(source automations.ComparedPath) external.ComparedPath {
+	var externalapiComparedPath external.ComparedPath
+	externalapiComparedPath.PathId = c.automationstepIDToExternalapiStepId(source.PathID)
+	externalapiComparedPath.Count = count(source.Count)
+	externalapiComparedPath.Successes = count(source.Successes)
+	externalapiComparedPath.Value = source.Value
+	return externalapiComparedPath
+}
 func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures(source automations.PathFigures) external.AutomationPathFigures {
 	var externalapiAutomationPathFigures external.AutomationPathFigures
 	externalapiAutomationPathFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
@@ -4073,6 +4160,39 @@ func (c *ConverterImpl) automationsSkippedCountsToExternalapiAutomationSkippedCo
 	externalapiAutomationSkippedCounts.Missed = count(source.Missed)
 	externalapiAutomationSkippedCounts.SendLocked = count(source.SendLocked)
 	return externalapiAutomationSkippedCounts
+}
+func (c *ConverterImpl) automationsSplitFiguresToExternalapiAutomationSplitFigures(source automations.SplitFigures) external.AutomationSplitFigures {
+	var externalapiAutomationSplitFigures external.AutomationSplitFigures
+	externalapiAutomationSplitFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationSplitFigures.Version = count(source.Version)
+	externalapiAutomationSplitFigures.ConversionWindowDays = count(source.ConversionWindowDays)
+	if source.Paths != nil {
+		externalapiAutomationSplitFigures.Paths = make([]external.AutomationSplitPathFigures, len(source.Paths))
+		for i := 0; i < len(source.Paths); i++ {
+			externalapiAutomationSplitFigures.Paths[i] = c.automationsSplitPathFiguresToExternalapiAutomationSplitPathFigures(source.Paths[i])
+		}
+	}
+	if source.Comparisons != nil {
+		externalapiAutomationSplitFigures.Comparisons = make([]external.PathComparison, len(source.Comparisons))
+		for j := 0; j < len(source.Comparisons); j++ {
+			externalapiAutomationSplitFigures.Comparisons[j] = c.PathComparisonToResource(source.Comparisons[j])
+		}
+	}
+	if source.Absent != nil {
+		externalapiAutomationSplitFigures.Absent = make([]external.AbsentFigure, len(source.Absent))
+		for k := 0; k < len(source.Absent); k++ {
+			externalapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToExternalapiAbsentFigure(source.Absent[k])
+		}
+	}
+	return externalapiAutomationSplitFigures
+}
+func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitPathFigures(source automations.SplitPathFigures) external.AutomationSplitPathFigures {
+	var externalapiAutomationSplitPathFigures external.AutomationSplitPathFigures
+	externalapiAutomationSplitPathFigures.PathId = c.automationstepIDToExternalapiStepId(source.PathID)
+	externalapiAutomationSplitPathFigures.Enrollments = count(source.Enrollments)
+	externalapiAutomationSplitPathFigures.Counted = count(source.Counted)
+	externalapiAutomationSplitPathFigures.Conversions = optInt32(source.Conversions)
+	return externalapiAutomationSplitPathFigures
 }
 func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures(source automations.StepFigures) external.AutomationStepFigures {
 	var externalapiAutomationStepFigures external.AutomationStepFigures

@@ -60,3 +60,35 @@ func trackedOf(ctx context.Context, s *ent.Scoped, ids []int64, where ...predica
 	}
 	return ts, nil
 }
+
+// messageSamples is what the report reads of the tracked messages of each send Step beside their
+// count and revenue: the ones a person clicked, and the spread of their revenue, by version and
+// Step id.
+type messageSamples struct {
+	clicked map[automationstep.VersionStep]int
+	spreads map[automationstep.VersionStep]orders.Spread
+}
+
+// clickedOf counts the Automation's tracked messages (outboundmessages.SentTracked) that a person
+// clicked, by the version and the Step id that sent them: a message's clicked_at is its earliest
+// human click, a machine's never stamping it (outboundmessages.ObservationOf), so each counts once.
+func clickedOf(ctx context.Context, s *ent.Scoped, id int64) (map[automationstep.VersionStep]int, error) {
+	var rows []struct {
+		VersionID int64             `json:"automation_version_id"`
+		StepID    automationstep.ID `json:"automation_step_id"`
+		Count     int               `json:"count"`
+	}
+	err := s.OutboundMessage().Query().
+		Where(outboundmessage.AutomationID(id), outboundmessages.SentTracked(), outboundmessage.ClickedAtNotNil()).
+		GroupBy(outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID).
+		Aggregate(ent.Count()).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	clicked := map[automationstep.VersionStep]int{}
+	for _, r := range rows {
+		clicked[automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID}] = r.Count
+	}
+	return clicked, nil
+}

@@ -245,6 +245,7 @@ function AutomationReportContent() {
         automationId={automationId}
         liveSteps={automation.live?.steps.steps ?? []}
         hasGoal={Boolean(automation.live?.goalEvent)}
+        liveNumber={automation.live?.number}
         enrollments={enrollments}
         liveVersion={
           automation.live ? (

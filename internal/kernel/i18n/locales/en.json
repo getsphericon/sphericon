@@ -532,6 +532,7 @@
   "errors.oauth_client_unknown": "unknown client",
   "errors.oauth_request_invalid": "invalid authorization request",
   "errors.enrollment_not_found": "enrollment not found",
+  "errors.automation_version_not_found": "the automation has no such version",
   "errors.tracking_link_invalid": "invalid link",
   "errors.tracking_link_expired": "this confirmation link has expired, request a new one"
 }

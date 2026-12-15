@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -721,6 +722,21 @@ type Converter interface {
 	AutomationReportToResource(source automations.Report) externalapi.AutomationReport
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
+	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
+	// its direction while it is not significant.
+	// goverter:map Lower Lower | optFloat64
+	// goverter:map Upper Upper | optFloat64
+	// goverter:map Direction Direction | optComparisonDirection
+	PathComparisonToResource(source automations.PathComparison) externalapi.PathComparison
+	// goverter:enum:transform value
+	ComparedFigureToResource(source automations.Figure) externalapi.ComparedFigure
+	// goverter:enum:transform value
+	AbsentFigureReasonToResource(source automations.AbsentReason) externalapi.AbsentFigureReason
+	// goverter:enum:transform value
+	ComparisonStatusToResource(source statistics.Status) externalapi.ComparisonStatus
+	// goverter:enum:transform value
+	// goverter:enum:map NoDirection @ignore
+	ComparisonDirectionToResource(source statistics.Direction) externalapi.ComparisonDirection
 	// goverter:autoMap ResultCounts
 	// goverter:map AverageDuration AverageDurationSeconds
 	AutomationPeriodResultsToResource(source automations.PeriodResults) externalapi.AutomationPeriodResults
@@ -2338,4 +2354,14 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 // lintErrors is the one finding a message that cannot render carries, none for one that renders.
 func lintErrors(c Converter, report emailrender.Report) []externalapi.LintFinding {
 	return c.LintFindingsToResource(report.Errors())
+}
+
+func optFloat64(v *float64) externalapi.OptFloat64 { return externalapi.NewOptFloat64FromPtr(v) }
+
+// optComparisonDirection is the direction of a significant comparison, absent with none.
+func optComparisonDirection(c Converter, d statistics.Direction) externalapi.OptComparisonDirection {
+	if d == statistics.NoDirection {
+		return externalapi.OptComparisonDirection{}
+	}
+	return externalapi.NewOptComparisonDirection(c.ComparisonDirectionToResource(d))
 }

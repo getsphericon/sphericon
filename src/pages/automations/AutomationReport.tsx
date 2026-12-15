@@ -29,6 +29,7 @@ import { zAutomationReportPeriod, zBroadcastChannel } from '../../generated/site
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
+import { SplitComparisons } from './SplitComparisons.tsx'
 import { reportedStepLabel } from './stepLabel.ts'
 
 const PERIODS = zAutomationReportPeriod.options
@@ -271,6 +272,7 @@ export function AutomationReport({
   automationId,
   liveSteps,
   hasGoal,
+  liveNumber,
   enrollments,
   liveVersion,
 }: {
@@ -278,6 +280,7 @@ export function AutomationReport({
   automationId: string
   liveSteps: AutomationStep[]
   hasGoal: boolean
+  liveNumber: number | undefined
   enrollments: ReactNode
   liveVersion: ReactNode
 }) {
@@ -298,6 +301,7 @@ export function AutomationReport({
         automationId={automationId}
         liveSteps={liveSteps}
         hasGoal={hasGoal}
+        liveNumber={liveNumber}
         options={reportOptions}
         picked={picked}
         // A transition, so the report of the period on screen stays while the next one loads.
@@ -314,6 +318,7 @@ function ReportView({
   automationId,
   liveSteps,
   hasGoal,
+  liveNumber,
   options,
   picked,
   onPick,
@@ -324,6 +329,7 @@ function ReportView({
   automationId: string
   liveSteps: AutomationStep[]
   hasGoal: boolean
+  liveNumber: number | undefined
   options: ReturnType<typeof siteAutomationReportsGetOptions>
   picked: AutomationReportPeriod | undefined
   onPick: (period: AutomationReportPeriod | undefined) => void
@@ -378,6 +384,7 @@ function ReportView({
         <Tabs.List>
           <Tabs.Tab value="figures">{t(($) => $.automations.report.allFigures)}</Tabs.Tab>
           <Tabs.Tab value="steps">{t(($) => $.automations.stepsLabel)}</Tabs.Tab>
+          <Tabs.Tab value="splits">{t(($) => $.automations.report.tabs.splits)}</Tabs.Tab>
           <Tabs.Tab value="engagement">{t(($) => $.automations.report.tabs.engagement)}</Tabs.Tab>
           <Tabs.Tab value="links">{t(($) => $.linkClicks.title)}</Tabs.Tab>
           <Tabs.Tab value="enrollments">{t(($) => $.automations.enrollmentsTitle)}</Tabs.Tab>
@@ -402,6 +409,14 @@ function ReportView({
               <WaitUntilFigures report={report} liveSteps={liveSteps} />
             </Stack>
           )}
+        </Tabs.Panel>
+        <Tabs.Panel value="splits" pt="md">
+          <SplitComparisons
+            workspaceId={workspaceId}
+            automationId={automationId}
+            report={report}
+            liveNumber={liveNumber}
+          />
         </Tabs.Panel>
         <Tabs.Panel value="engagement" pt="md">
           <Engagement workspaceId={workspaceId} automationId={automationId} report={report} />

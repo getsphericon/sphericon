@@ -469,6 +469,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   versionSteps: [],
   paths: [],
   waitUntilSteps: [],
+  splits: [],
   results: NO_AUTOMATION_RESULTS,
 }
 

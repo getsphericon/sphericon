@@ -1,0 +1,18 @@
+id: path-comparison-reading
+valid:
+  - <PathComparisonFigure comparison={comparison} />
+  - <PathComparisonMark comparison={split.comparisons[0]} />
+  - comparison.figure
+  - comparison.path.pathId
+  - comparisons.map((comparison) => comparison.control)
+  - response.status
+  - const { status } = response
+  - report.splits[0].version
+invalid:
+  - comparison.status
+  - split.comparisons[0].status
+  - comparison?.difference
+  - pathComparison.difference
+  - "comparison['status']"
+  - const { status } = comparison
+  - 'const { difference: gap } = split.comparisons[0]'

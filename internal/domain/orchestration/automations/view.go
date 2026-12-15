@@ -116,9 +116,10 @@ type BranchPathView struct {
 
 // SplitView is a Split: its paths in order, each with its weight; each path's Steps are views too.
 type SplitView struct {
-	ID    automationstep.ID
-	Type  automationstep.Kind
-	Paths []SplitPathView
+	ID                   automationstep.ID
+	Type                 automationstep.Kind
+	ConversionWindowDays int
+	Paths                []SplitPathView
 }
 
 // SplitPathView is a path of a Split: its id, its weight and its Steps.
@@ -199,7 +200,7 @@ func branchView(id automationstep.ID, b automationstep.Branch) (StepView, error)
 
 // splitView is the view of a Split, each of its paths viewed (View).
 func splitView(id automationstep.ID, sp automationstep.Split) (StepView, error) {
-	v := SplitView{ID: id, Type: automationstep.KindSplit, Paths: make([]SplitPathView, len(sp.Paths))}
+	v := SplitView{ID: id, Type: automationstep.KindSplit, ConversionWindowDays: sp.ConversionWindowDays, Paths: make([]SplitPathView, len(sp.Paths))}
 	for i, p := range sp.Paths {
 		steps, err := View(automationstep.Path{ID: p.ID, Steps: p.Steps})
 		if err != nil {

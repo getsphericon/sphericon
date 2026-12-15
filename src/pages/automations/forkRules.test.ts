@@ -34,6 +34,7 @@ function split(...weights: (number | null)[]): SplitStep {
   return {
     id: stepId(20),
     kind: 'split',
+    conversionWindowDays: 7,
     paths: weights.map((weight, i) => ({ id: stepId(30 + i), weight, steps: [] })),
   }
 }
@@ -51,6 +52,20 @@ test("a Split's error is a weight that is blank or below 1, before weights that 
   expect(forkError(split(50.5, 49.5))).toEqual({ kind: 'weight', index: 0 })
   expect(forkError(split(50, 49))).toEqual({ kind: 'sum', sum: 99 })
   expect(forkError(split(60, 41))).toEqual({ kind: 'sum', sum: 101 })
+})
+
+// A Split of two paths with the Conversion window as typed.
+const withWindow = (days: number | null): SplitStep => ({
+  ...split(30, 70),
+  conversionWindowDays: days,
+})
+
+test("a Split's error is a Conversion window outside 1 to 30 days or blank", () => {
+  expect(forkError(withWindow(1))).toBeNull()
+  expect(forkError(withWindow(30))).toBeNull()
+  expect(forkError(withWindow(0))).toEqual({ kind: 'window' })
+  expect(forkError(withWindow(31))).toEqual({ kind: 'window' })
+  expect(forkError(withWindow(null))).toEqual({ kind: 'window' })
 })
 
 test("a Split's weights sum with a blank one counting nothing", () => {

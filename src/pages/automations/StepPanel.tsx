@@ -46,6 +46,7 @@ export interface ForkControls {
   onWaitForEvent: (id: string, draft: WaitForEventDraft) => void
   onAwaitedForm: (id: string, form: AwaitedForm) => void
   onPaths: (id: string, patches: PathPatch[]) => void
+  onConversionWindow: (id: string, days: number | null) => void
   onAddPath: (id: string) => void
   onRemovePath: (id: string, pathId: string) => void
   onMovePath: (id: string, move: { pathId: string; by: -1 | 1 }) => void
@@ -71,6 +72,7 @@ function StepBody({
     .join(':')
   const forkProps = {
     onPaths: (patches: PathPatch[]) => forks.onPaths(step.id, patches),
+    onConversionWindow: (days: number | null) => forks.onConversionWindow(step.id, days),
     onAddPath: () => forks.onAddPath(step.id),
     onRemovePath: (pathId: string) => forks.onRemovePath(step.id, pathId),
     onMovePath: (pathId: string, by: -1 | 1) => forks.onMovePath(step.id, { pathId, by }),

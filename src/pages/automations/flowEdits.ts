@@ -2,6 +2,7 @@ import { sumBy } from 'es-toolkit'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import type { EmailBlock, MessageStyle } from '../../generated/site/types.gen.ts'
+import { zSplitStepInput } from '../../generated/site/zod.gen.ts'
 import {
   allSteps,
   forkPaths,
@@ -34,6 +35,8 @@ import type {
 const NEW_WAIT_SECONDS = 3600
 // A new Split shares its Contacts evenly between its two paths.
 const NEW_SPLIT_WEIGHT = 50
+// The Conversion window a new Split starts with: the contract's default (ADR 0192).
+const NEW_SPLIT_WINDOW = zSplitStepInput.shape.conversionWindowDays.parse(undefined)
 // A new Wait for event waits a day.
 const NEW_TIMEOUT_SECONDS = 86_400
 
@@ -126,7 +129,7 @@ export function newStep(
   }
   if (kind === 'split') {
     const paths = [newPath(), newPath()].map((path) => ({ ...path, weight: NEW_SPLIT_WEIGHT }))
-    return { id: newId(), kind, paths }
+    return { id: newId(), kind, conversionWindowDays: NEW_SPLIT_WINDOW, paths }
   }
   if (kind === 'wait_for_event') {
     const draft = newWaitForEventDraft()
@@ -300,6 +303,13 @@ export function updateFork(flow: Flow, id: string, patches: PathPatch[]): Flow {
     step.kind === 'branch'
       ? { ...step, paths: step.paths.map((path) => patched(path)) }
       : { ...step, paths: step.paths.map((path) => patched(path)) },
+  )
+}
+
+// setConversionWindow sets the Conversion window of the Split of the id, in days as typed.
+export function setConversionWindow(flow: Flow, id: string, days: number | null): Flow {
+  return mapStep(flow, id, (step) =>
+    step.kind === 'split' ? { ...step, conversionWindowDays: days } : step,
   )
 }
 

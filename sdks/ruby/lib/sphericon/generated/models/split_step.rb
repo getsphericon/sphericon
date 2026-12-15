@@ -23,6 +23,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # How long after an Enrollment passes the Split its goal still counts for the Split's path, indays (ADR 0192)
+        def conversion_window_days
+          @backing_store.get("conversionWindowDays")
+        end
+
+        def conversion_window_days=(value)
+          @backing_store.set("conversionWindowDays", value)
+        end
+
         # The Step's id
         def id
           @backing_store.get("id")
@@ -32,7 +41,7 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
-        # The paths, in order
+        # The paths, in order. The first is the control every other path is compared with.
         def paths
           @backing_store.get("paths")
         end
@@ -70,6 +79,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "conversionWindowDays" => ->(n) { @backing_store.set("conversionWindowDays", n.get_number_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_guid_value) },
             "paths" => ->(n) { @backing_store.set("paths", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SplitPath.create_from_discriminator_value(pn) })) },
             "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::SplitStepType)) }
@@ -82,6 +92,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_number_value("conversionWindowDays", @backing_store.get("conversionWindowDays"))
           writer.write_guid_value("id", @backing_store.get("id"))
           writer.write_collection_of_object_values("paths", @backing_store.get("paths"))
           writer.write_enum_value("type", @backing_store.get("type"))

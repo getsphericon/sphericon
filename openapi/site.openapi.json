@@ -6440,6 +6440,17 @@
               "default": "30d"
             },
             "explode": false
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "description": "The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -20257,6 +20268,24 @@
       }
     },
     "schemas": {
+      "AbsentFigure": {
+        "type": "object",
+        "required": ["figure", "reason"],
+        "properties": {
+          "figure": {
+            "$ref": "#/components/schemas/ComparedFigure"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AbsentFigureReason"
+          }
+        },
+        "description": "A figure of a Split the comparison does not give, and why"
+      },
+      "AbsentFigureReason": {
+        "type": "string",
+        "enum": ["no_goal", "paths_unlike"],
+        "description": "Why a figure of a Split is not given"
+      },
       "AbuseMetric": {
         "type": "string",
         "enum": ["complaint", "bounce"],
@@ -21229,7 +21258,8 @@
           "steps",
           "versionSteps",
           "paths",
-          "waitUntilSteps"
+          "waitUntilSteps",
+          "splits"
         ],
         "properties": {
           "opens": {
@@ -21315,6 +21345,13 @@
               "$ref": "#/components/schemas/AutomationWaitUntilFigures"
             },
             "description": "Each Wait until by its Step id, summed over every version that had it: the enrollments that\nleft it in the current period without waiting, because its date had no moment ahead within 366\ndays (ADR 0126). In Step id order: one entry per Wait until any enrollment left so, so one that\nevery enrollment waited on has none"
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationSplitFigures"
+            },
+            "description": "Each Split of the version read (the `version` query, the live one by default): its paths'\nfigures over that version's enrollments and each path other than the first, the control,\nagainst the control (ADR 0192). Publishing a new version starts the comparison again, so an\nearlier version is read by its number. Empty for a version with no Split"
           }
         },
         "description": "An automation's engagement figures over its whole history and its results over a period",
@@ -21429,7 +21466,8 @@
             "steps": [],
             "versionSteps": [],
             "paths": [],
-            "waitUntilSteps": []
+            "waitUntilSteps": [],
+            "splits": []
           }
         ]
       },
@@ -21587,6 +21625,74 @@
           }
         },
         "description": "How many entries into an automation were skipped, by reason"
+      },
+      "AutomationSplitFigures": {
+        "type": "object",
+        "required": ["stepId", "version", "conversionWindowDays", "paths", "comparisons", "absent"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Split's Step id, the same in every version"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The version's number"
+          },
+          "conversionWindowDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long after an enrollment passes the Split its goal still counts for its path, in days"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationSplitPathFigures"
+            },
+            "description": "The Split's paths in order, the control first"
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathComparison"
+            },
+            "description": "Each path other than the first against it, on every figure given"
+          },
+          "absent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbsentFigure"
+            },
+            "description": "The figures not given, each with its reason"
+          }
+        },
+        "description": "A Split of one version, its paths compared with the first (ADR 0192). The figures are those of\nthat version's enrollments alone"
+      },
+      "AutomationSplitPathFigures": {
+        "type": "object",
+        "required": ["pathId", "enrollments", "counted"],
+        "properties": {
+          "pathId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The path's id, the same in every version that has it"
+          },
+          "enrollments": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments of the version that took the path"
+          },
+          "counted": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments among them that left the Split at least the Conversion window ago: the ones read"
+          },
+          "conversions": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Counted enrollments whose contact recorded the version's goal action within the Conversion window after leaving the Split, whatever the enrollment did afterwards. Absent when the version has no goal"
+          }
+        },
+        "description": "One path of a Split over the version read"
       },
       "AutomationStep": {
         "type": "object",
@@ -23077,6 +23183,47 @@
           }
         },
         "description": "The CNAME record to publish: `host` must point at `target`"
+      },
+      "ComparedFigure": {
+        "type": "string",
+        "enum": ["goal_rate", "click_rate", "revenue_per_recipient"],
+        "description": "What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded\nthe goal action within the Conversion window, the share of tracked messages clicked, or the\nrevenue per tracked message"
+      },
+      "ComparedPath": {
+        "type": "object",
+        "required": ["pathId", "count", "successes", "value"],
+        "properties": {
+          "pathId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The path's id, the same in every version that has it"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago"
+          },
+          "successes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Samples that succeeded: conversions, clicked messages or credited orders"
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "description": "The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency"
+          }
+        },
+        "description": "One side of a comparison: a path, its counted samples, how many of them succeeded and the\nfigure's value over them"
+      },
+      "ComparisonDirection": {
+        "type": "string",
+        "enum": ["better", "worse"],
+        "description": "The sign of a significant difference: the path against the control"
+      },
+      "ComparisonStatus": {
+        "type": "string",
+        "enum": ["collecting", "significant", "not_significant"],
+        "description": "What a comparison says: `collecting` until each side holds 100 counted samples and 10\nsuccesses, then `significant` when its interval at 95% (shared over every comparison of the Split)\nexcludes zero, else `not_significant`. The reading stays valid however often it is read."
       },
       "ConditionCombinator": {
         "type": "string",
@@ -29736,6 +29883,46 @@
           }
         },
         "description": "What an `order` test measures, by `measure`"
+      },
+      "PathComparison": {
+        "type": "object",
+        "required": ["figure", "control", "path", "difference", "status"],
+        "properties": {
+          "figure": {
+            "$ref": "#/components/schemas/ComparedFigure"
+          },
+          "control": {
+            "$ref": "#/components/schemas/ComparedPath",
+            "description": "The first path of the Split"
+          },
+          "path": {
+            "$ref": "#/components/schemas/ComparedPath",
+            "description": "The path compared with it"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double",
+            "description": "The path's value minus the control's, given while collecting too"
+          },
+          "lower": {
+            "type": "number",
+            "format": "double",
+            "description": "The lower bound of the true difference at 95% shared over the Split's comparisons; absent while the interval has no width to give (a side with under two samples, or no variance at all)"
+          },
+          "upper": {
+            "type": "number",
+            "format": "double",
+            "description": "The upper bound of the true difference, absent as `lower` is"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ComparisonStatus"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/ComparisonDirection",
+            "description": "Whether the path is better or worse than the control; present only when `status` is `significant`"
+          }
+        },
+        "description": "A path of a Split against the first on one figure"
       },
       "PathStep": {
         "type": "object",
@@ -45236,7 +45423,7 @@
       },
       "SplitStep": {
         "type": "object",
-        "required": ["id", "type", "paths"],
+        "required": ["id", "type", "conversionWindowDays", "paths"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/StepId",
@@ -45246,12 +45433,17 @@
             "type": "string",
             "enum": ["split"]
           },
+          "conversionWindowDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long after an Enrollment passes the Split its goal still counts for the Split's path, in\ndays (ADR 0192)"
+          },
           "paths": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SplitPath"
             },
-            "description": "The paths, in order"
+            "description": "The paths, in order. The first is the control every other path is compared with."
           }
         },
         "description": "A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the\nContact, the Split and the Enrollment's ordinal chooses the path, so the same Enrollment always\ntakes the same path and a new Enrollment of the Contact draws again. In an Automation with a\nyearly date Trigger the anniversary year takes the ordinal's place, so the Contact draws again\neach year (ADR 0126). An empty path is a holdout. The paths rejoin at the Step after the Split."
@@ -45268,6 +45460,14 @@
             "type": "string",
             "enum": ["split"]
           },
+          "conversionWindowDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "How long after an Enrollment passes the Split its goal still counts for the Split's path, in\ndays, 1 to 30 (ADR 0192). 7 when omitted.",
+            "default": 7
+          },
           "paths": {
             "type": "array",
             "items": {
@@ -45275,7 +45475,7 @@
             },
             "minItems": 2,
             "maxItems": 10,
-            "description": "The paths, in order: two to ten"
+            "description": "The paths, in order: two to ten. The first is the control every other path is compared with."
           }
         },
         "description": "A Split, as a request writes it. Its paths' weights sum to 100.",

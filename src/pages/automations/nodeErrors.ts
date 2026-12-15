@@ -12,7 +12,7 @@ import type {
   WaitForEventDraft,
 } from './definition.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
-import { forkError } from './forkRules.ts'
+import { CONVERSION_WINDOW, forkError } from './forkRules.ts'
 import type { ForkError } from './forkRules.ts'
 import { messageStepsOf } from './messageSteps.ts'
 import { namesDate, timeOfDaySchema, useDateSchema, useDatetimeFields } from './momentRules.ts'
@@ -90,6 +90,11 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
         return t(($) => $.automations.forkConditionError, { number: error.index + 1 })
       case 'weight':
         return t(($) => $.automations.forkWeightError, { number: error.index + 1 })
+      case 'window':
+        return t(($) => $.automations.forkWindowError, {
+          min: CONVERSION_WINDOW.min,
+          max: CONVERSION_WINDOW.max,
+        })
       case 'sum':
       default:
         return t(($) => $.automations.weightSumError, { sum: error.sum })

@@ -48,6 +48,7 @@ import {
   removePath,
   removeStep,
   setAwaitedForm,
+  setConversionWindow,
   setUnknownPath,
   updateFork,
   updateStep,
@@ -333,6 +334,7 @@ export function AutomationBuilder({
       )
     },
     onPaths: (id, patches) => edit((current) => updateFork(current, id, patches)),
+    onConversionWindow: (id, days) => edit((current) => setConversionWindow(current, id, days)),
     onAddPath: (id) => edit((current) => addPath(current, id).flow),
     onRemovePath: (id, pathId) => {
       const fork = allSteps(flow.path).find((step) => step.id === id)
