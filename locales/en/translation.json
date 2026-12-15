@@ -2746,6 +2746,7 @@
   },
   "rules": {
     "actionAutomationLabel": "Automation",
+    "actionNumbered": "Action {{number}}",
     "actionRemove": "Remove action",
     "actions": "Rule actions",
     "actionsHint": "Run in order each time the rule fires",
@@ -2757,7 +2758,7 @@
       "http": "Call a URL",
       "remove_tag": "Remove tag"
     },
-    "actionTypeLabel": "Action",
+    "actionTypeLabel": "Type",
     "addAction": "Add action",
     "addRule": "Add rule",
     "conditionHint": "Leave empty to fire for every contact",

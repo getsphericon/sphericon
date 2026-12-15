@@ -1,6 +1,7 @@
 import {
   Alert,
   Badge,
+  Box,
   Button,
   Card,
   Group,
@@ -81,20 +82,23 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
 
   return (
     <SaveForm form={form} pending={mutation.isPending}>
-      <Group align="flex-end">
-        <form.AppField name="title">
-          {(field) => (
-            <field.TextField
-              label={t(($) => $.console.signupItem.titleLabel)}
-              description={t(($) => $.console.signupItem.titleDescription)}
-              miw={260}
-            />
-          )}
-        </form.AppField>
-        <Button type="submit" variant="default" loading={mutation.isPending}>
-          {t(($) => $.console.signupItem.saveTitle)}
-        </Button>
-      </Group>
+      <form.AppField name="title">
+        {(field) => (
+          <field.TextField
+            label={t(($) => $.console.signupItem.titleLabel)}
+            description={t(($) => $.console.signupItem.titleDescription)}
+            miw={260}
+            inputContainer={(input) => (
+              <Group gap="xs" wrap="nowrap">
+                <Box flex={1}>{input}</Box>
+                <Button type="submit" variant="default" loading={mutation.isPending}>
+                  {t(($) => $.console.signupItem.saveTitle)}
+                </Button>
+              </Group>
+            )}
+          />
+        )}
+      </form.AppField>
     </SaveForm>
   )
 }
@@ -294,23 +298,26 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack gap="xs">
-        <Group align="flex-end">
-          <form.AppField name="label">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.console.signupItem.labelLabel)}
-                description={t(($) => $.console.signupItem.labelDescription)}
-              />
-            )}
-          </form.AppField>
-          <Button
-            type="submit"
-            loading={mutation.isPending}
-            disabled={item.draft.trim() === '' || unsaved}
-          >
-            {t(($) => $.console.signupItem.publish)}
-          </Button>
-        </Group>
+        <form.AppField name="label">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.console.signupItem.labelLabel)}
+              description={t(($) => $.console.signupItem.labelDescription)}
+              inputContainer={(input) => (
+                <Group gap="xs" wrap="nowrap">
+                  <Box flex={1}>{input}</Box>
+                  <Button
+                    type="submit"
+                    loading={mutation.isPending}
+                    disabled={item.draft.trim() === '' || unsaved}
+                  >
+                    {t(($) => $.console.signupItem.publish)}
+                  </Button>
+                </Group>
+              )}
+            />
+          )}
+        </form.AppField>
         {unsaved ? (
           <Text size="xs" c="dimmed">
             {t(($) => $.console.signupItem.saveBeforePublishing)}

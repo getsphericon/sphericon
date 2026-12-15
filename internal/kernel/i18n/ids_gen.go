@@ -397,6 +397,8 @@ var (
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}
 	ErrorsReportDayInvalid                                = ID{key: "errors.report_day_invalid"}
 	ErrorsResetLinkInvalid                                = ID{key: "errors.reset_link_invalid"}
+	ErrorsRuleActionAutomationRequired                    = ID{key: "errors.rule_action_automation_required"}
+	ErrorsRuleActionTagRequired                           = ID{key: "errors.rule_action_tag_required"}
 	ErrorsRuleInvalid                                     = ID{key: "errors.rule_invalid"}
 	ErrorsRuleNotFound                                    = ID{key: "errors.rule_not_found"}
 	ErrorsRuleNothingToPublish                            = ID{key: "errors.rule_nothing_to_publish"}

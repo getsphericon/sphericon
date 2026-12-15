@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Alert, Box, Button, Group, Stack, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -67,24 +67,31 @@ export function HttpDryRun({ body }: { body: string }) {
 
   return (
     <Stack gap="xs">
-      <Group align="flex-end" wrap="nowrap">
-        <form.AppField name="contactId">
-          {(f) => (
-            <f.SelectField
-              label={t(($) => $.automations.httpDryRunContactLabel)}
-              placeholder={t(($) => $.automations.httpDryRunContactPlaceholder)}
-              searchable
-              data={(contacts.data?.items ?? []).map((contact) => ({
-                value: contact.id,
-                label: contactIdentifier(contact) ?? contact.id,
-              }))}
-            />
-          )}
-        </form.AppField>
-        <Button variant="default" loading={dryRun.isPending} onClick={() => void submitForm(form)}>
-          {t(($) => $.automations.httpDryRun)}
-        </Button>
-      </Group>
+      <form.AppField name="contactId">
+        {(f) => (
+          <f.SelectField
+            label={t(($) => $.automations.httpDryRunContactLabel)}
+            placeholder={t(($) => $.automations.httpDryRunContactPlaceholder)}
+            searchable
+            data={(contacts.data?.items ?? []).map((contact) => ({
+              value: contact.id,
+              label: contactIdentifier(contact) ?? contact.id,
+            }))}
+            inputContainer={(input) => (
+              <Group gap="xs" wrap="nowrap">
+                <Box flex={1}>{input}</Box>
+                <Button
+                  variant="default"
+                  loading={dryRun.isPending}
+                  onClick={() => void submitForm(form)}
+                >
+                  {t(($) => $.automations.httpDryRun)}
+                </Button>
+              </Group>
+            )}
+          />
+        )}
+      </form.AppField>
       {result?.errorKind ? (
         <Alert color="red" title={t(($) => $.automations.httpDryRunInvalid)}>
           {result.detail}

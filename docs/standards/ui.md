@@ -227,6 +227,14 @@ page writes nothing for it.
   (Mantine `description`); the error says which requirement failed. The description sits under the
   input, above the error (the theme's `inputWrapperOrder`), so fields side by side keep their inputs
   on one line whether they have a description or not.
+- Fields side by side are a `Group align="flex-start"` (or a `SimpleGrid`), never `flex-end`: the
+  labels line up, and an error or description under one field moves no other. A button that acts
+  on one input or removes it (Send beside an address, Remove at the end of a row) goes in that
+  input's `inputContainer`, an `ActionIcon` there `size="input-sm"`: it stays on the input's line,
+  under its label and over its error, with no margin added by hand.
+- An item of a list made of several fields (a Rule's Action) is a `Fieldset` whose legend numbers
+  it ("Action 2", the number a refusal of it names) and holds its Remove. A list's description
+  stands under its label, over the items (`inputWrapperOrder` on its `Input.Wrapper`).
 - A label, description or error over a control that is not a Mantine input (a Condition builder, a
   list of rows, a `SegmentedControl`, a `Chip.Group`, an editor) is an `Input.Wrapper` with
   `withBlockChildren`: Mantine then spaces the control from its description and error as it spaces an
