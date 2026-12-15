@@ -37,6 +37,8 @@ const (
 	FieldSkipReason = "skip_reason"
 	// FieldEntrySkipReason holds the string denoting the entry_skip_reason field in the database.
 	FieldEntrySkipReason = "entry_skip_reason"
+	// FieldEffectSkipReason holds the string denoting the effect_skip_reason field in the database.
+	FieldEffectSkipReason = "effect_skip_reason"
 	// FieldPathID holds the string denoting the path_id field in the database.
 	FieldPathID = "path_id"
 	// FieldPathOutcomes holds the string denoting the path_outcomes field in the database.
@@ -96,6 +98,7 @@ var Columns = []string{
 	FieldOutcome,
 	FieldSkipReason,
 	FieldEntrySkipReason,
+	FieldEffectSkipReason,
 	FieldPathID,
 	FieldPathOutcomes,
 	FieldDueAt,
@@ -192,6 +195,33 @@ func EntrySkipReasonValidator(esr EntrySkipReason) error {
 	}
 }
 
+// EffectSkipReason defines the type for the "effect_skip_reason" enum field.
+type EffectSkipReason string
+
+// EffectSkipReason values.
+const (
+	EffectSkipReasonNoProperty     EffectSkipReason = "no_property"
+	EffectSkipReasonTypeMismatch   EffectSkipReason = "type_mismatch"
+	EffectSkipReasonNoField        EffectSkipReason = "no_field"
+	EffectSkipReasonNoMembers      EffectSkipReason = "no_members"
+	EffectSkipReasonNotifyCap      EffectSkipReason = "notify_cap"
+	EffectSkipReasonNoSystemSender EffectSkipReason = "no_system_sender"
+)
+
+func (esr EffectSkipReason) String() string {
+	return string(esr)
+}
+
+// EffectSkipReasonValidator is a validator for the "effect_skip_reason" field enum values. It is called by the builders before save.
+func EffectSkipReasonValidator(esr EffectSkipReason) error {
+	switch esr {
+	case EffectSkipReasonNoProperty, EffectSkipReasonTypeMismatch, EffectSkipReasonNoField, EffectSkipReasonNoMembers, EffectSkipReasonNotifyCap, EffectSkipReasonNoSystemSender:
+		return nil
+	default:
+		return fmt.Errorf("automationsteprecord: invalid enum value for effect_skip_reason field: %q", esr)
+	}
+}
+
 // WentOnValidator is a validator for the "went_on" field enum values. It is called by the builders before save.
 func WentOnValidator(wo automationstep.WentOn) error {
 	switch wo {
@@ -268,6 +298,11 @@ func BySkipReason(opts ...sql.OrderTermOption) OrderOption {
 // ByEntrySkipReason orders the results by the entry_skip_reason field.
 func ByEntrySkipReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEntrySkipReason, opts...).ToFunc()
+}
+
+// ByEffectSkipReason orders the results by the effect_skip_reason field.
+func ByEffectSkipReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEffectSkipReason, opts...).ToFunc()
 }
 
 // ByPathID orders the results by the path_id field.
@@ -357,4 +392,9 @@ func (Outcome) Values() []string {
 // Values is every value of the EntrySkipReason enum, in the schema's order.
 func (EntrySkipReason) Values() []string {
 	return []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger"}
+}
+
+// Values is every value of the EffectSkipReason enum, in the schema's order.
+func (EffectSkipReason) Values() []string {
+	return []string{"no_property", "type_mismatch", "no_field", "no_members", "notify_cap", "no_system_sender"}
 }

@@ -701,6 +701,10 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.HttpStepInput.ID), Payload: c.HttpStepIn(s.HttpStepInput)}, nil
 	case externalapi.EnrollStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EnrollStepInput.ID), Payload: c.EnrollStepIn(s.EnrollStepInput)}, nil
+	case externalapi.SetFieldStepInputAutomationStepInputSum:
+		return setFieldStepIn(s.SetFieldStepInput), nil
+	case externalapi.NotifyStepInputAutomationStepInputSum:
+		return notifyStepIn(s.NotifyStepInput), nil
 	case externalapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case externalapi.BranchStepInputAutomationStepInputSum:

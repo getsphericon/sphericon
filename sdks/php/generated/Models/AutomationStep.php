@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, RemoveTagStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+ * Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
 */
 class AutomationStep implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -49,8 +49,12 @@ class AutomationStep implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setEnrollStep(new EnrollStep());
             } else if ('http' === $mappingValue) {
                 $result->setHttpStep(new HttpStep());
+            } else if ('notify' === $mappingValue) {
+                $result->setNotifyStep(new NotifyStep());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagStep(new RemoveTagStep());
+            } else if ('set_field' === $mappingValue) {
+                $result->setSetFieldStep(new SetFieldStep());
             } else if ('sms' === $mappingValue) {
                 $result->setSmsStep(new SmsStep());
             } else if ('split' === $mappingValue) {
@@ -153,8 +157,12 @@ class AutomationStep implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getEnrollStep()->getFieldDeserializers();
         } else if ($this->getHttpStep() !== null) {
             return $this->getHttpStep()->getFieldDeserializers();
+        } else if ($this->getNotifyStep() !== null) {
+            return $this->getNotifyStep()->getFieldDeserializers();
         } else if ($this->getRemoveTagStep() !== null) {
             return $this->getRemoveTagStep()->getFieldDeserializers();
+        } else if ($this->getSetFieldStep() !== null) {
+            return $this->getSetFieldStep()->getFieldDeserializers();
         } else if ($this->getSmsStep() !== null) {
             return $this->getSmsStep()->getFieldDeserializers();
         } else if ($this->getSplitStep() !== null) {
@@ -184,6 +192,18 @@ class AutomationStep implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the NotifyStep property value. Composed type representation for type NotifyStep
+     * @return NotifyStep|null
+    */
+    public function getNotifyStep(): ?NotifyStep {
+        $val = $this->getBackingStore()->get('notifyStep');
+        if (is_null($val) || $val instanceof NotifyStep) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'notifyStep'");
+    }
+
+    /**
      * Gets the RemoveTagStep property value. Composed type representation for type RemoveTagStep
      * @return RemoveTagStep|null
     */
@@ -193,6 +213,18 @@ class AutomationStep implements BackedModel, ComposedTypeWrapper, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'removeTagStep'");
+    }
+
+    /**
+     * Gets the SetFieldStep property value. Composed type representation for type SetFieldStep
+     * @return SetFieldStep|null
+    */
+    public function getSetFieldStep(): ?SetFieldStep {
+        $val = $this->getBackingStore()->get('setFieldStep');
+        if (is_null($val) || $val instanceof SetFieldStep) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'setFieldStep'");
     }
 
     /**
@@ -284,8 +316,12 @@ class AutomationStep implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getEnrollStep());
         } else if ($this->getHttpStep() !== null) {
             $writer->writeObjectValue(null, $this->getHttpStep());
+        } else if ($this->getNotifyStep() !== null) {
+            $writer->writeObjectValue(null, $this->getNotifyStep());
         } else if ($this->getRemoveTagStep() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagStep());
+        } else if ($this->getSetFieldStep() !== null) {
+            $writer->writeObjectValue(null, $this->getSetFieldStep());
         } else if ($this->getSmsStep() !== null) {
             $writer->writeObjectValue(null, $this->getSmsStep());
         } else if ($this->getSplitStep() !== null) {
@@ -358,11 +394,27 @@ class AutomationStep implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Sets the NotifyStep property value. Composed type representation for type NotifyStep
+     * @param NotifyStep|null $value Value to set for the NotifyStep property.
+    */
+    public function setNotifyStep(?NotifyStep $value): void {
+        $this->getBackingStore()->set('notifyStep', $value);
+    }
+
+    /**
      * Sets the RemoveTagStep property value. Composed type representation for type RemoveTagStep
      * @param RemoveTagStep|null $value Value to set for the RemoveTagStep property.
     */
     public function setRemoveTagStep(?RemoveTagStep $value): void {
         $this->getBackingStore()->set('removeTagStep', $value);
+    }
+
+    /**
+     * Sets the SetFieldStep property value. Composed type representation for type SetFieldStep
+     * @param SetFieldStep|null $value Value to set for the SetFieldStep property.
+    */
+    public function setSetFieldStep(?SetFieldStep $value): void {
+        $this->getBackingStore()->set('setFieldStep', $value);
     }
 
     /**

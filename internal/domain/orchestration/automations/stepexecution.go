@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -25,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // RunStepArgs is the job that executes one step of one Enrollment. StepID is the id of the Step
@@ -80,6 +82,8 @@ type StepExecution struct {
 	now    func() time.Time
 	// contacts changes a Contact's Tags for a tag step, in the transaction of the step's move.
 	contacts *contacts.Module
+	// notify does a Notify step (notifyStep).
+	notify *notifies.Module
 	// locks takes the Contact's row lock that orders its Enrollments (lockContact).
 	locks *contactlock.Module
 	// firings reads which Event the Firing whose Enroll Action made an Enrollment fired on.
@@ -92,13 +96,14 @@ type StepExecution struct {
 
 // NewStepExecution builds the Step execution. The bus runs a move and the job that follows it in
 // one transaction; out sends an email step and acts as the `system` actor for a tag step; people
-// is the contacts module, which changes a Contact's Tags for a tag step and publishes in the
-// transaction of the bus the move runs in, so it is built over the same bus; fence orders a send
+// is the contacts module, which changes a Contact's Tags for a tag step and a Custom field for a
+// Set field step and publishes in the transaction of the bus the move runs in, so it is built over
+// the same bus; notify does a Notify step; fence orders a send
 // against an exit of the Enrollment; cipher opens an HTTP step's sealed secrets and client makes
 // its call; now is the Instance clock, read to honour an Enrollment's resume time and to time a
 // wait.
-func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, people *contacts.Module, fence Fencer, cipher *secrets.Cipher, client webhook.Doer, now func() time.Time) *StepExecution {
-	return &StepExecution{bus: bus, out: out, contacts: people, fence: fence, cipher: cipher, client: client, now: now,
+func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, people *contacts.Module, notify *notifies.Module, fence Fencer, cipher *secrets.Cipher, client webhook.Doer, now func() time.Time) *StepExecution {
+	return &StepExecution{bus: bus, out: out, contacts: people, notify: notify, fence: fence, cipher: cipher, client: client, now: now,
 		locks: contactlock.New(), firings: rules.NewFirings(), conditions: condition.New(now), trees: newVersionTrees()}
 }
 
@@ -318,6 +323,12 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 	case automationstep.Enroll:
 		return m.enrollStep(ctx, s, run, at, p)
 
+	case automationstep.SetField:
+		return m.setFieldStep(ctx, s, run, at, p)
+
+	case automationstep.Notify:
+		return m.notifyStep(ctx, s, run, at, p)
+
 	case automationstep.End:
 		// An End finishes the path and completes the Enrollment at once (ADR 0124): whatever
 		// its path holds after it is never reached.
@@ -509,6 +520,74 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 		}
 		return leaving{}, nil
 	}})
+}
+
+// setFieldStep runs a Set field step (ADR 0125): the Contact's Custom field takes the literal, the
+// copy of a property of the Enrollment's `event`, or is cleared, as the Enrollment moves on, in the
+// same transaction and under the Contact's lock the move takes first. The write is the `system`
+// actor's, and the contact.field_changed it records carries the Enrollment's chain (the context
+// Step runs with), so a matcher or a Trigger reading it sees the cycle. A property the copy lacks,
+// a value the field's type does not read and a field the catalogue has no longer are each a skip
+// with its reason, and the Enrollment goes on in every case. A literal the field's type does not
+// read is the field having changed since the version was published (the save checked it): `no_field`.
+func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.SetField) error {
+	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+		sys := m.out.AsSystem(ts)
+		var err error
+		switch p.Value.Kind {
+		case ruleaction.Clear:
+			err = m.contacts.ClearFieldIn(ctx, sys, run.ContactID, p.Field)
+		case ruleaction.Literal:
+			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: p.Value.Literal})
+			if errors.Is(err, contacts.ErrCustomFieldType) {
+				err = contacts.ErrCustomFieldNotFound
+			}
+		case ruleaction.Property:
+			value, ok := run.EventProperties[p.Value.Key]
+			if !ok {
+				return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoProperty}, nil
+			}
+			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: value})
+		}
+		switch {
+		case errors.Is(err, contacts.ErrCustomFieldNotFound):
+			return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoField}, nil
+		case errors.Is(err, contacts.ErrCustomFieldType):
+			return leaving{effectSkipped: automationsteprecord.EffectSkipReasonTypeMismatch}, nil
+		}
+		return leaving{}, err
+	}})
+}
+
+// notifyStep runs a Notify step (ADR 0125): the Notify writes its row and the Notice's event as the
+// Enrollment moves on, in the same transaction, so a Step that lost a race notifies nobody and one
+// run twice notifies once. The Notice is delivered off the Enrollment, which an exit right after the
+// Step cannot recall and a failed delivery never fails. A Notify with no Member left, no System
+// sender or over the Workspace's cap is a skip with its reason; one whose text cannot be rendered
+// fails the Enrollment.
+func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Notify) error {
+	err := m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, pub events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+		a, err := ts.Automation().Get(ctx, run.AutomationID)
+		if err != nil {
+			return leaving{}, err
+		}
+		out, err := m.notify.ForStep(ctx, ts, pub, notifies.StepNotify{
+			RunID: run.ID, StepID: at.step, ContactID: run.ContactID, AutomationName: a.Name,
+			EventAction: lo.FromPtr(run.EventAction), EventProperties: run.EventProperties,
+			MembershipIDs: p.MembershipIDs, Text: p.Text,
+		})
+		if err != nil {
+			return leaving{}, err
+		}
+		if !out.Queued() {
+			return leaving{effectSkipped: automationsteprecord.EffectSkipReason(out.Skipped)}, nil
+		}
+		return leaving{}, nil
+	}})
+	if errors.Is(err, notifies.ErrRender) {
+		return m.fail(ctx, s, run.ID, err)
+	}
+	return err
 }
 
 // tag runs a tag step: change changes the Contact's Tags, and the Enrollment moves straight on;

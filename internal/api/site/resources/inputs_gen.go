@@ -1157,6 +1157,8 @@ func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.Automat
 	siteapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	siteapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
 	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
+	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
+	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.AutomationStepInputSumType {
@@ -1174,8 +1176,12 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 		siteapiAutomationStepInputSumType = site.EnrollStepInputAutomationStepInputSum
 	case site.HttpStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
+	case site.NotifyStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
+	case site.SetFieldStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.SetFieldStepInputAutomationStepInputSum
 	case site.SmsStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.SmsStepInputAutomationStepInputSum
 	case site.SplitStepInputPathStepInputSum:
@@ -1785,6 +1791,8 @@ func (c *InputsImpl) SplitPathStepInputSum(source site.SplitPathStepInputSum) si
 	siteapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	siteapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
 	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
+	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
+	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumType) site.AutomationStepInputSumType {
@@ -1802,8 +1810,12 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		siteapiAutomationStepInputSumType = site.EnrollStepInputAutomationStepInputSum
 	case site.HttpStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
+	case site.NotifyStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
+	case site.SetFieldStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.SetFieldStepInputAutomationStepInputSum
 	case site.SmsStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.SmsStepInputAutomationStepInputSum
 	case site.SplitStepInputSplitPathStepInputSum:

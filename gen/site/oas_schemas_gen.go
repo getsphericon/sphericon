@@ -2845,6 +2845,100 @@ func (s *AutomationHttpHeaderInput) SetValue(val OptString) {
 	s.Value = val
 }
 
+// What one Notify step did in the current period, over every version that had it.
+// Ref: #/components/schemas/AutomationNotifyFigures
+type AutomationNotifyFigures struct {
+	// The Notify step's id, the same in every version.
+	StepId StepId `json:"stepId"`
+	// Enrollments whose Notice the Step queued.
+	Done int32 `json:"done"`
+	// Enrollments the Step skipped, the sum of `skipped`.
+	SkippedTotal int32 `json:"skippedTotal"`
+	// The skips by reason.
+	Skipped AutomationNotifySkippedCounts `json:"skipped"`
+}
+
+// GetStepId returns the value of StepId.
+func (s *AutomationNotifyFigures) GetStepId() StepId {
+	return s.StepId
+}
+
+// GetDone returns the value of Done.
+func (s *AutomationNotifyFigures) GetDone() int32 {
+	return s.Done
+}
+
+// GetSkippedTotal returns the value of SkippedTotal.
+func (s *AutomationNotifyFigures) GetSkippedTotal() int32 {
+	return s.SkippedTotal
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *AutomationNotifyFigures) GetSkipped() AutomationNotifySkippedCounts {
+	return s.Skipped
+}
+
+// SetStepId sets the value of StepId.
+func (s *AutomationNotifyFigures) SetStepId(val StepId) {
+	s.StepId = val
+}
+
+// SetDone sets the value of Done.
+func (s *AutomationNotifyFigures) SetDone(val int32) {
+	s.Done = val
+}
+
+// SetSkippedTotal sets the value of SkippedTotal.
+func (s *AutomationNotifyFigures) SetSkippedTotal(val int32) {
+	s.SkippedTotal = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *AutomationNotifyFigures) SetSkipped(val AutomationNotifySkippedCounts) {
+	s.Skipped = val
+}
+
+// How many times a Notify step was skipped, by reason.
+// Ref: #/components/schemas/AutomationNotifySkippedCounts
+type AutomationNotifySkippedCounts struct {
+	// Every Member the Step names had left the Workspace.
+	NoMembers int32 `json:"noMembers"`
+	// The Workspace's hourly cap of Notices was reached.
+	NotifyCap int32 `json:"notifyCap"`
+	// The Instance has no outbound mail, so no System sender.
+	NoSystemSender int32 `json:"noSystemSender"`
+}
+
+// GetNoMembers returns the value of NoMembers.
+func (s *AutomationNotifySkippedCounts) GetNoMembers() int32 {
+	return s.NoMembers
+}
+
+// GetNotifyCap returns the value of NotifyCap.
+func (s *AutomationNotifySkippedCounts) GetNotifyCap() int32 {
+	return s.NotifyCap
+}
+
+// GetNoSystemSender returns the value of NoSystemSender.
+func (s *AutomationNotifySkippedCounts) GetNoSystemSender() int32 {
+	return s.NoSystemSender
+}
+
+// SetNoMembers sets the value of NoMembers.
+func (s *AutomationNotifySkippedCounts) SetNoMembers(val int32) {
+	s.NoMembers = val
+}
+
+// SetNotifyCap sets the value of NotifyCap.
+func (s *AutomationNotifySkippedCounts) SetNotifyCap(val int32) {
+	s.NotifyCap = val
+}
+
+// SetNoSystemSender sets the value of NoSystemSender.
+func (s *AutomationNotifySkippedCounts) SetNoSystemSender(val int32) {
+	s.NoSystemSender = val
+}
+
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
 // Ref: #/components/schemas/AutomationPath
 type AutomationPath struct {
@@ -3167,6 +3261,16 @@ type AutomationReport struct {
 	// the entries it skipped, by reason, counted in the current period on the moment the Enrollment left
 	// the Step (ADR 0125). In Step id order: one entry per Enroll step any Enrollment left in the period.
 	EnrollSteps []AutomationEnrollFigures `json:"enrollSteps"`
+	// Each Set field step by its Step id, summed over every version that had it: the Enrollments it wrote
+	// for and those it skipped, by reason, counted in the current period on the moment the Enrollment left
+	// the Step (ADR 0125). In Step id order: one entry per Set field step any Enrollment left in the
+	// period.
+	SetFieldSteps []AutomationSetFieldFigures `json:"setFieldSteps"`
+	// Each Notify step by its Step id, summed over every version that had it: the Enrollments whose Notice
+	// it queued and those it skipped, by reason, counted in the current period on the moment the
+	// Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any Enrollment left
+	// in the period.
+	NotifySteps []AutomationNotifyFigures `json:"notifySteps"`
 }
 
 // GetOpens returns the value of Opens.
@@ -3254,6 +3358,16 @@ func (s *AutomationReport) GetEnrollSteps() []AutomationEnrollFigures {
 	return s.EnrollSteps
 }
 
+// GetSetFieldSteps returns the value of SetFieldSteps.
+func (s *AutomationReport) GetSetFieldSteps() []AutomationSetFieldFigures {
+	return s.SetFieldSteps
+}
+
+// GetNotifySteps returns the value of NotifySteps.
+func (s *AutomationReport) GetNotifySteps() []AutomationNotifyFigures {
+	return s.NotifySteps
+}
+
 // SetOpens sets the value of Opens.
 func (s *AutomationReport) SetOpens(val OpenCount) {
 	s.Opens = val
@@ -3337,6 +3451,16 @@ func (s *AutomationReport) SetWaitUntilSteps(val []AutomationWaitUntilFigures) {
 // SetEnrollSteps sets the value of EnrollSteps.
 func (s *AutomationReport) SetEnrollSteps(val []AutomationEnrollFigures) {
 	s.EnrollSteps = val
+}
+
+// SetSetFieldSteps sets the value of SetFieldSteps.
+func (s *AutomationReport) SetSetFieldSteps(val []AutomationSetFieldFigures) {
+	s.SetFieldSteps = val
+}
+
+// SetNotifySteps sets the value of NotifySteps.
+func (s *AutomationReport) SetNotifySteps(val []AutomationNotifyFigures) {
+	s.NotifySteps = val
 }
 
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
@@ -3527,6 +3651,100 @@ func (s *AutomationResultsPoint) SetFailed(val int32) {
 // SetDate sets the value of Date.
 func (s *AutomationResultsPoint) SetDate(val string) {
 	s.Date = val
+}
+
+// What one Set field step did in the current period, over every version that had it.
+// Ref: #/components/schemas/AutomationSetFieldFigures
+type AutomationSetFieldFigures struct {
+	// The Set field step's id, the same in every version.
+	StepId StepId `json:"stepId"`
+	// Enrollments the Step wrote the field for, or cleared it.
+	Done int32 `json:"done"`
+	// Enrollments the Step skipped, the sum of `skipped`.
+	SkippedTotal int32 `json:"skippedTotal"`
+	// The skips by reason.
+	Skipped AutomationSetFieldSkippedCounts `json:"skipped"`
+}
+
+// GetStepId returns the value of StepId.
+func (s *AutomationSetFieldFigures) GetStepId() StepId {
+	return s.StepId
+}
+
+// GetDone returns the value of Done.
+func (s *AutomationSetFieldFigures) GetDone() int32 {
+	return s.Done
+}
+
+// GetSkippedTotal returns the value of SkippedTotal.
+func (s *AutomationSetFieldFigures) GetSkippedTotal() int32 {
+	return s.SkippedTotal
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *AutomationSetFieldFigures) GetSkipped() AutomationSetFieldSkippedCounts {
+	return s.Skipped
+}
+
+// SetStepId sets the value of StepId.
+func (s *AutomationSetFieldFigures) SetStepId(val StepId) {
+	s.StepId = val
+}
+
+// SetDone sets the value of Done.
+func (s *AutomationSetFieldFigures) SetDone(val int32) {
+	s.Done = val
+}
+
+// SetSkippedTotal sets the value of SkippedTotal.
+func (s *AutomationSetFieldFigures) SetSkippedTotal(val int32) {
+	s.SkippedTotal = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *AutomationSetFieldFigures) SetSkipped(val AutomationSetFieldSkippedCounts) {
+	s.Skipped = val
+}
+
+// How many times a Set field step was skipped, by reason.
+// Ref: #/components/schemas/AutomationSetFieldSkippedCounts
+type AutomationSetFieldSkippedCounts struct {
+	// The `event` the Enrollment began with lacked the property.
+	NoProperty int32 `json:"noProperty"`
+	// The field's type does not read the value copied.
+	TypeMismatch int32 `json:"typeMismatch"`
+	// The field is gone from the catalogue, or its type changed since the version was published.
+	NoField int32 `json:"noField"`
+}
+
+// GetNoProperty returns the value of NoProperty.
+func (s *AutomationSetFieldSkippedCounts) GetNoProperty() int32 {
+	return s.NoProperty
+}
+
+// GetTypeMismatch returns the value of TypeMismatch.
+func (s *AutomationSetFieldSkippedCounts) GetTypeMismatch() int32 {
+	return s.TypeMismatch
+}
+
+// GetNoField returns the value of NoField.
+func (s *AutomationSetFieldSkippedCounts) GetNoField() int32 {
+	return s.NoField
+}
+
+// SetNoProperty sets the value of NoProperty.
+func (s *AutomationSetFieldSkippedCounts) SetNoProperty(val int32) {
+	s.NoProperty = val
+}
+
+// SetTypeMismatch sets the value of TypeMismatch.
+func (s *AutomationSetFieldSkippedCounts) SetTypeMismatch(val int32) {
+	s.TypeMismatch = val
+}
+
+// SetNoField sets the value of NoField.
+func (s *AutomationSetFieldSkippedCounts) SetNoField(val int32) {
+	s.NoField = val
 }
 
 // How many entries into an automation were skipped, by reason.
@@ -3791,6 +4009,8 @@ type AutomationStepInputSum struct {
 	SplitStepInput        SplitStepInput
 	WaitForEventStepInput WaitForEventStepInput
 	EnrollStepInput       EnrollStepInput
+	SetFieldStepInput     SetFieldStepInput
+	NotifyStepInput       NotifyStepInput
 }
 
 // AutomationStepInputSumType is oneOf type of AutomationStepInputSum.
@@ -3811,6 +4031,8 @@ const (
 	SplitStepInputAutomationStepInputSum        AutomationStepInputSumType = "split"
 	WaitForEventStepInputAutomationStepInputSum AutomationStepInputSumType = "wait_for_event"
 	EnrollStepInputAutomationStepInputSum       AutomationStepInputSumType = "enroll"
+	SetFieldStepInputAutomationStepInputSum     AutomationStepInputSumType = "set_field"
+	NotifyStepInputAutomationStepInputSum       AutomationStepInputSumType = "notify"
 )
 
 // IsEmailStepInput reports whether AutomationStepInputSum is EmailStepInput.
@@ -3876,6 +4098,16 @@ func (s AutomationStepInputSum) IsWaitForEventStepInput() bool {
 // IsEnrollStepInput reports whether AutomationStepInputSum is EnrollStepInput.
 func (s AutomationStepInputSum) IsEnrollStepInput() bool {
 	return s.Type == EnrollStepInputAutomationStepInputSum
+}
+
+// IsSetFieldStepInput reports whether AutomationStepInputSum is SetFieldStepInput.
+func (s AutomationStepInputSum) IsSetFieldStepInput() bool {
+	return s.Type == SetFieldStepInputAutomationStepInputSum
+}
+
+// IsNotifyStepInput reports whether AutomationStepInputSum is NotifyStepInput.
+func (s AutomationStepInputSum) IsNotifyStepInput() bool {
+	return s.Type == NotifyStepInputAutomationStepInputSum
 }
 
 // SetEmailStepInput sets AutomationStepInputSum to EmailStepInput.
@@ -4151,6 +4383,48 @@ func NewEnrollStepInputAutomationStepInputSum(v EnrollStepInput) AutomationStepI
 	return s
 }
 
+// SetSetFieldStepInput sets AutomationStepInputSum to SetFieldStepInput.
+func (s *AutomationStepInputSum) SetSetFieldStepInput(v SetFieldStepInput) {
+	s.Type = SetFieldStepInputAutomationStepInputSum
+	s.SetFieldStepInput = v
+}
+
+// GetSetFieldStepInput returns SetFieldStepInput and true boolean if AutomationStepInputSum is SetFieldStepInput.
+func (s AutomationStepInputSum) GetSetFieldStepInput() (v SetFieldStepInput, ok bool) {
+	if !s.IsSetFieldStepInput() {
+		return v, false
+	}
+	return s.SetFieldStepInput, true
+}
+
+// NewSetFieldStepInputAutomationStepInputSum returns new AutomationStepInputSum from SetFieldStepInput.
+func NewSetFieldStepInputAutomationStepInputSum(v SetFieldStepInput) AutomationStepInputSum {
+	var s AutomationStepInputSum
+	s.SetSetFieldStepInput(v)
+	return s
+}
+
+// SetNotifyStepInput sets AutomationStepInputSum to NotifyStepInput.
+func (s *AutomationStepInputSum) SetNotifyStepInput(v NotifyStepInput) {
+	s.Type = NotifyStepInputAutomationStepInputSum
+	s.NotifyStepInput = v
+}
+
+// GetNotifyStepInput returns NotifyStepInput and true boolean if AutomationStepInputSum is NotifyStepInput.
+func (s AutomationStepInputSum) GetNotifyStepInput() (v NotifyStepInput, ok bool) {
+	if !s.IsNotifyStepInput() {
+		return v, false
+	}
+	return s.NotifyStepInput, true
+}
+
+// NewNotifyStepInputAutomationStepInputSum returns new AutomationStepInputSum from NotifyStepInput.
+func NewNotifyStepInputAutomationStepInputSum(v NotifyStepInput) AutomationStepInputSum {
+	var s AutomationStepInputSum
+	s.SetNotifyStepInput(v)
+	return s
+}
+
 // AutomationStepSum represents sum type.
 type AutomationStepSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -4168,6 +4442,8 @@ type AutomationStepSum struct {
 	SplitStep        SplitStep
 	WaitForEventStep WaitForEventStep
 	EnrollStep       EnrollStep
+	SetFieldStep     SetFieldStep
+	NotifyStep       NotifyStep
 }
 
 // AutomationStepSumType is oneOf type of AutomationStepSum.
@@ -4188,6 +4464,8 @@ const (
 	SplitStepAutomationStepSum        AutomationStepSumType = "split"
 	WaitForEventStepAutomationStepSum AutomationStepSumType = "wait_for_event"
 	EnrollStepAutomationStepSum       AutomationStepSumType = "enroll"
+	SetFieldStepAutomationStepSum     AutomationStepSumType = "set_field"
+	NotifyStepAutomationStepSum       AutomationStepSumType = "notify"
 )
 
 // IsEmailStep reports whether AutomationStepSum is EmailStep.
@@ -4230,6 +4508,12 @@ func (s AutomationStepSum) IsWaitForEventStep() bool {
 
 // IsEnrollStep reports whether AutomationStepSum is EnrollStep.
 func (s AutomationStepSum) IsEnrollStep() bool { return s.Type == EnrollStepAutomationStepSum }
+
+// IsSetFieldStep reports whether AutomationStepSum is SetFieldStep.
+func (s AutomationStepSum) IsSetFieldStep() bool { return s.Type == SetFieldStepAutomationStepSum }
+
+// IsNotifyStep reports whether AutomationStepSum is NotifyStep.
+func (s AutomationStepSum) IsNotifyStep() bool { return s.Type == NotifyStepAutomationStepSum }
 
 // SetEmailStep sets AutomationStepSum to EmailStep.
 func (s *AutomationStepSum) SetEmailStep(v EmailStep) {
@@ -4501,6 +4785,48 @@ func (s AutomationStepSum) GetEnrollStep() (v EnrollStep, ok bool) {
 func NewEnrollStepAutomationStepSum(v EnrollStep) AutomationStepSum {
 	var s AutomationStepSum
 	s.SetEnrollStep(v)
+	return s
+}
+
+// SetSetFieldStep sets AutomationStepSum to SetFieldStep.
+func (s *AutomationStepSum) SetSetFieldStep(v SetFieldStep) {
+	s.Type = SetFieldStepAutomationStepSum
+	s.SetFieldStep = v
+}
+
+// GetSetFieldStep returns SetFieldStep and true boolean if AutomationStepSum is SetFieldStep.
+func (s AutomationStepSum) GetSetFieldStep() (v SetFieldStep, ok bool) {
+	if !s.IsSetFieldStep() {
+		return v, false
+	}
+	return s.SetFieldStep, true
+}
+
+// NewSetFieldStepAutomationStepSum returns new AutomationStepSum from SetFieldStep.
+func NewSetFieldStepAutomationStepSum(v SetFieldStep) AutomationStepSum {
+	var s AutomationStepSum
+	s.SetSetFieldStep(v)
+	return s
+}
+
+// SetNotifyStep sets AutomationStepSum to NotifyStep.
+func (s *AutomationStepSum) SetNotifyStep(v NotifyStep) {
+	s.Type = NotifyStepAutomationStepSum
+	s.NotifyStep = v
+}
+
+// GetNotifyStep returns NotifyStep and true boolean if AutomationStepSum is NotifyStep.
+func (s AutomationStepSum) GetNotifyStep() (v NotifyStep, ok bool) {
+	if !s.IsNotifyStep() {
+		return v, false
+	}
+	return s.NotifyStep, true
+}
+
+// NewNotifyStepAutomationStepSum returns new AutomationStepSum from NotifyStep.
+func NewNotifyStepAutomationStepSum(v NotifyStep) AutomationStepSum {
+	var s AutomationStepSum
+	s.SetNotifyStep(v)
 	return s
 }
 
@@ -26106,6 +26432,187 @@ func (o NilVisitorNamespace) Ptr() *VisitorNamespace {
 	return &v
 }
 
+// A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System
+// sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125).
+// It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the
+// Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed
+// delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no
+// System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`.
+// Ref: #/components/schemas/NotifyStep
+type NotifyStep struct {
+	// The Step's id.
+	ID   StepId         `json:"id"`
+	Type NotifyStepType `json:"type"`
+	// The Memberships to mail, one to ten, as saved: one of a Member who left is still listed.
+	MembershipIds []EntityId `json:"membershipIds"`
+	// The author's text, Liquid in plain text that names the Contact's fields and `event`.
+	Text string `json:"text"`
+}
+
+// GetID returns the value of ID.
+func (s *NotifyStep) GetID() StepId {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *NotifyStep) GetType() NotifyStepType {
+	return s.Type
+}
+
+// GetMembershipIds returns the value of MembershipIds.
+func (s *NotifyStep) GetMembershipIds() []EntityId {
+	return s.MembershipIds
+}
+
+// GetText returns the value of Text.
+func (s *NotifyStep) GetText() string {
+	return s.Text
+}
+
+// SetID sets the value of ID.
+func (s *NotifyStep) SetID(val StepId) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *NotifyStep) SetType(val NotifyStepType) {
+	s.Type = val
+}
+
+// SetMembershipIds sets the value of MembershipIds.
+func (s *NotifyStep) SetMembershipIds(val []EntityId) {
+	s.MembershipIds = val
+}
+
+// SetText sets the value of Text.
+func (s *NotifyStep) SetText(val string) {
+	s.Text = val
+}
+
+// A Step that notifies Members, as a request writes it.
+// Ref: #/components/schemas/NotifyStepInput
+type NotifyStepInput struct {
+	// The Step's id; omitted, the Step is given one.
+	ID   OptStepId           `json:"id"`
+	Type NotifyStepInputType `json:"type"`
+	// The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership
+	// that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it
+	// is saved again.
+	MembershipIds []EntityId `json:"membershipIds"`
+	// The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and
+	// `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever
+	// a Contact or an Event supplied is cut to 200 characters in the mail and never a link.
+	Text string `json:"text"`
+}
+
+// GetID returns the value of ID.
+func (s *NotifyStepInput) GetID() OptStepId {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *NotifyStepInput) GetType() NotifyStepInputType {
+	return s.Type
+}
+
+// GetMembershipIds returns the value of MembershipIds.
+func (s *NotifyStepInput) GetMembershipIds() []EntityId {
+	return s.MembershipIds
+}
+
+// GetText returns the value of Text.
+func (s *NotifyStepInput) GetText() string {
+	return s.Text
+}
+
+// SetID sets the value of ID.
+func (s *NotifyStepInput) SetID(val OptStepId) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *NotifyStepInput) SetType(val NotifyStepInputType) {
+	s.Type = val
+}
+
+// SetMembershipIds sets the value of MembershipIds.
+func (s *NotifyStepInput) SetMembershipIds(val []EntityId) {
+	s.MembershipIds = val
+}
+
+// SetText sets the value of Text.
+func (s *NotifyStepInput) SetText(val string) {
+	s.Text = val
+}
+
+type NotifyStepInputType string
+
+const (
+	NotifyStepInputTypeNotify NotifyStepInputType = "notify"
+)
+
+// AllValues returns all NotifyStepInputType values.
+func (NotifyStepInputType) AllValues() []NotifyStepInputType {
+	return []NotifyStepInputType{
+		NotifyStepInputTypeNotify,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NotifyStepInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case NotifyStepInputTypeNotify:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NotifyStepInputType) UnmarshalText(data []byte) error {
+	switch NotifyStepInputType(data) {
+	case NotifyStepInputTypeNotify:
+		*s = NotifyStepInputTypeNotify
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type NotifyStepType string
+
+const (
+	NotifyStepTypeNotify NotifyStepType = "notify"
+)
+
+// AllValues returns all NotifyStepType values.
+func (NotifyStepType) AllValues() []NotifyStepType {
+	return []NotifyStepType{
+		NotifyStepTypeNotify,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NotifyStepType) MarshalText() ([]byte, error) {
+	switch s {
+	case NotifyStepTypeNotify:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NotifyStepType) UnmarshalText(data []byte) error {
+	switch NotifyStepType(data) {
+	case NotifyStepTypeNotify:
+		*s = NotifyStepTypeNotify
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // How a number test compares the value with its own: greater than, greater than or equal, less than,
 // or less than or equal.
 // Ref: #/components/schemas/NumberOperator
@@ -33685,6 +34192,8 @@ type PathStepInputSum struct {
 	SplitStepInput        SplitStepInput
 	WaitForEventStepInput WaitForEventStepInput
 	EnrollStepInput       EnrollStepInput
+	SetFieldStepInput     SetFieldStepInput
+	NotifyStepInput       NotifyStepInput
 }
 
 // PathStepInputSumType is oneOf type of PathStepInputSum.
@@ -33705,6 +34214,8 @@ const (
 	SplitStepInputPathStepInputSum        PathStepInputSumType = "split"
 	WaitForEventStepInputPathStepInputSum PathStepInputSumType = "wait_for_event"
 	EnrollStepInputPathStepInputSum       PathStepInputSumType = "enroll"
+	SetFieldStepInputPathStepInputSum     PathStepInputSumType = "set_field"
+	NotifyStepInputPathStepInputSum       PathStepInputSumType = "notify"
 )
 
 // IsEmailStepInput reports whether PathStepInputSum is EmailStepInput.
@@ -33755,6 +34266,14 @@ func (s PathStepInputSum) IsWaitForEventStepInput() bool {
 
 // IsEnrollStepInput reports whether PathStepInputSum is EnrollStepInput.
 func (s PathStepInputSum) IsEnrollStepInput() bool { return s.Type == EnrollStepInputPathStepInputSum }
+
+// IsSetFieldStepInput reports whether PathStepInputSum is SetFieldStepInput.
+func (s PathStepInputSum) IsSetFieldStepInput() bool {
+	return s.Type == SetFieldStepInputPathStepInputSum
+}
+
+// IsNotifyStepInput reports whether PathStepInputSum is NotifyStepInput.
+func (s PathStepInputSum) IsNotifyStepInput() bool { return s.Type == NotifyStepInputPathStepInputSum }
 
 // SetEmailStepInput sets PathStepInputSum to EmailStepInput.
 func (s *PathStepInputSum) SetEmailStepInput(v EmailStepInput) {
@@ -34029,6 +34548,48 @@ func NewEnrollStepInputPathStepInputSum(v EnrollStepInput) PathStepInputSum {
 	return s
 }
 
+// SetSetFieldStepInput sets PathStepInputSum to SetFieldStepInput.
+func (s *PathStepInputSum) SetSetFieldStepInput(v SetFieldStepInput) {
+	s.Type = SetFieldStepInputPathStepInputSum
+	s.SetFieldStepInput = v
+}
+
+// GetSetFieldStepInput returns SetFieldStepInput and true boolean if PathStepInputSum is SetFieldStepInput.
+func (s PathStepInputSum) GetSetFieldStepInput() (v SetFieldStepInput, ok bool) {
+	if !s.IsSetFieldStepInput() {
+		return v, false
+	}
+	return s.SetFieldStepInput, true
+}
+
+// NewSetFieldStepInputPathStepInputSum returns new PathStepInputSum from SetFieldStepInput.
+func NewSetFieldStepInputPathStepInputSum(v SetFieldStepInput) PathStepInputSum {
+	var s PathStepInputSum
+	s.SetSetFieldStepInput(v)
+	return s
+}
+
+// SetNotifyStepInput sets PathStepInputSum to NotifyStepInput.
+func (s *PathStepInputSum) SetNotifyStepInput(v NotifyStepInput) {
+	s.Type = NotifyStepInputPathStepInputSum
+	s.NotifyStepInput = v
+}
+
+// GetNotifyStepInput returns NotifyStepInput and true boolean if PathStepInputSum is NotifyStepInput.
+func (s PathStepInputSum) GetNotifyStepInput() (v NotifyStepInput, ok bool) {
+	if !s.IsNotifyStepInput() {
+		return v, false
+	}
+	return s.NotifyStepInput, true
+}
+
+// NewNotifyStepInputPathStepInputSum returns new PathStepInputSum from NotifyStepInput.
+func NewNotifyStepInputPathStepInputSum(v NotifyStepInput) PathStepInputSum {
+	var s PathStepInputSum
+	s.SetNotifyStepInput(v)
+	return s
+}
+
 // PathStepSum represents sum type.
 type PathStepSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -34046,6 +34607,8 @@ type PathStepSum struct {
 	SplitStep        SplitStep
 	WaitForEventStep WaitForEventStep
 	EnrollStep       EnrollStep
+	SetFieldStep     SetFieldStep
+	NotifyStep       NotifyStep
 }
 
 // PathStepSumType is oneOf type of PathStepSum.
@@ -34066,6 +34629,8 @@ const (
 	SplitStepPathStepSum        PathStepSumType = "split"
 	WaitForEventStepPathStepSum PathStepSumType = "wait_for_event"
 	EnrollStepPathStepSum       PathStepSumType = "enroll"
+	SetFieldStepPathStepSum     PathStepSumType = "set_field"
+	NotifyStepPathStepSum       PathStepSumType = "notify"
 )
 
 // IsEmailStep reports whether PathStepSum is EmailStep.
@@ -34106,6 +34671,12 @@ func (s PathStepSum) IsWaitForEventStep() bool { return s.Type == WaitForEventSt
 
 // IsEnrollStep reports whether PathStepSum is EnrollStep.
 func (s PathStepSum) IsEnrollStep() bool { return s.Type == EnrollStepPathStepSum }
+
+// IsSetFieldStep reports whether PathStepSum is SetFieldStep.
+func (s PathStepSum) IsSetFieldStep() bool { return s.Type == SetFieldStepPathStepSum }
+
+// IsNotifyStep reports whether PathStepSum is NotifyStep.
+func (s PathStepSum) IsNotifyStep() bool { return s.Type == NotifyStepPathStepSum }
 
 // SetEmailStep sets PathStepSum to EmailStep.
 func (s *PathStepSum) SetEmailStep(v EmailStep) {
@@ -34377,6 +34948,48 @@ func (s PathStepSum) GetEnrollStep() (v EnrollStep, ok bool) {
 func NewEnrollStepPathStepSum(v EnrollStep) PathStepSum {
 	var s PathStepSum
 	s.SetEnrollStep(v)
+	return s
+}
+
+// SetSetFieldStep sets PathStepSum to SetFieldStep.
+func (s *PathStepSum) SetSetFieldStep(v SetFieldStep) {
+	s.Type = SetFieldStepPathStepSum
+	s.SetFieldStep = v
+}
+
+// GetSetFieldStep returns SetFieldStep and true boolean if PathStepSum is SetFieldStep.
+func (s PathStepSum) GetSetFieldStep() (v SetFieldStep, ok bool) {
+	if !s.IsSetFieldStep() {
+		return v, false
+	}
+	return s.SetFieldStep, true
+}
+
+// NewSetFieldStepPathStepSum returns new PathStepSum from SetFieldStep.
+func NewSetFieldStepPathStepSum(v SetFieldStep) PathStepSum {
+	var s PathStepSum
+	s.SetSetFieldStep(v)
+	return s
+}
+
+// SetNotifyStep sets PathStepSum to NotifyStep.
+func (s *PathStepSum) SetNotifyStep(v NotifyStep) {
+	s.Type = NotifyStepPathStepSum
+	s.NotifyStep = v
+}
+
+// GetNotifyStep returns NotifyStep and true boolean if PathStepSum is NotifyStep.
+func (s PathStepSum) GetNotifyStep() (v NotifyStep, ok bool) {
+	if !s.IsNotifyStep() {
+		return v, false
+	}
+	return s.NotifyStep, true
+}
+
+// NewNotifyStepPathStepSum returns new PathStepSum from NotifyStep.
+func NewNotifyStepPathStepSum(v NotifyStep) PathStepSum {
+	var s PathStepSum
+	s.SetNotifyStep(v)
 	return s
 }
 
@@ -40128,6 +40741,693 @@ func (s *SesEventPublishingSecret) UnmarshalText(data []byte) error {
 	}
 }
 
+// A Set field that removes the Custom field's value from the Contact.
+// Ref: #/components/schemas/SetFieldClear
+type SetFieldClear struct {
+	Kind SetFieldClearKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldClear) GetKind() SetFieldClearKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldClear) SetKind(val SetFieldClearKind) {
+	s.Kind = val
+}
+
+// A Set field that removes the value, as a request writes it.
+// Ref: #/components/schemas/SetFieldClearInput
+type SetFieldClearInput struct {
+	Kind SetFieldClearInputKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldClearInput) GetKind() SetFieldClearInputKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldClearInput) SetKind(val SetFieldClearInputKind) {
+	s.Kind = val
+}
+
+type SetFieldClearInputKind string
+
+const (
+	SetFieldClearInputKindClear SetFieldClearInputKind = "clear"
+)
+
+// AllValues returns all SetFieldClearInputKind values.
+func (SetFieldClearInputKind) AllValues() []SetFieldClearInputKind {
+	return []SetFieldClearInputKind{
+		SetFieldClearInputKindClear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldClearInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldClearInputKindClear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldClearInputKind) UnmarshalText(data []byte) error {
+	switch SetFieldClearInputKind(data) {
+	case SetFieldClearInputKindClear:
+		*s = SetFieldClearInputKindClear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldClearKind string
+
+const (
+	SetFieldClearKindClear SetFieldClearKind = "clear"
+)
+
+// AllValues returns all SetFieldClearKind values.
+func (SetFieldClearKind) AllValues() []SetFieldClearKind {
+	return []SetFieldClearKind{
+		SetFieldClearKindClear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldClearKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldClearKindClear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldClearKind) UnmarshalText(data []byte) error {
+	switch SetFieldClearKind(data) {
+	case SetFieldClearKindClear:
+		*s = SetFieldClearKindClear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a boolean,
+// a number field a number, a string field a string and a datetime field a string in an ISO form; a
+// value of another type, an object, a list and null are refused on save.
+// Ref: #/components/schemas/SetFieldLiteral
+type SetFieldLiteral struct {
+	Kind SetFieldLiteralKind `json:"kind"`
+	// The value to write, as the author saved it.
+	Value jx.Raw `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldLiteral) GetKind() SetFieldLiteralKind {
+	return s.Kind
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldLiteral) GetValue() jx.Raw {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldLiteral) SetKind(val SetFieldLiteralKind) {
+	s.Kind = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldLiteral) SetValue(val jx.Raw) {
+	s.Value = val
+}
+
+// A Set field's literal, as a request writes it.
+// Ref: #/components/schemas/SetFieldLiteralInput
+type SetFieldLiteralInput struct {
+	Kind SetFieldLiteralInputKind `json:"kind"`
+	// The value to write: a JSON value the Custom field's type reads, with no coercion (`"42"` is no
+	// number).
+	Value jx.Raw `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldLiteralInput) GetKind() SetFieldLiteralInputKind {
+	return s.Kind
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldLiteralInput) GetValue() jx.Raw {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldLiteralInput) SetKind(val SetFieldLiteralInputKind) {
+	s.Kind = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldLiteralInput) SetValue(val jx.Raw) {
+	s.Value = val
+}
+
+type SetFieldLiteralInputKind string
+
+const (
+	SetFieldLiteralInputKindLiteral SetFieldLiteralInputKind = "literal"
+)
+
+// AllValues returns all SetFieldLiteralInputKind values.
+func (SetFieldLiteralInputKind) AllValues() []SetFieldLiteralInputKind {
+	return []SetFieldLiteralInputKind{
+		SetFieldLiteralInputKindLiteral,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldLiteralInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldLiteralInputKindLiteral:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldLiteralInputKind) UnmarshalText(data []byte) error {
+	switch SetFieldLiteralInputKind(data) {
+	case SetFieldLiteralInputKindLiteral:
+		*s = SetFieldLiteralInputKindLiteral
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldLiteralKind string
+
+const (
+	SetFieldLiteralKindLiteral SetFieldLiteralKind = "literal"
+)
+
+// AllValues returns all SetFieldLiteralKind values.
+func (SetFieldLiteralKind) AllValues() []SetFieldLiteralKind {
+	return []SetFieldLiteralKind{
+		SetFieldLiteralKindLiteral,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldLiteralKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldLiteralKindLiteral:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldLiteralKind) UnmarshalText(data []byte) error {
+	switch SetFieldLiteralKind(data) {
+	case SetFieldLiteralKindLiteral:
+		*s = SetFieldLiteralKindLiteral
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Set field that copies one property of an Event: whose it is in `subject`, its key in a field of
+// its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where the
+// Event lacks the property, the Action is skipped with `no_property`; where the Custom field's type
+// does not read the value, with `type_mismatch`.
+// Ref: #/components/schemas/SetFieldProperty
+type SetFieldProperty struct {
+	Kind SetFieldPropertyKind `json:"kind"`
+	// Whose property it is.
+	Subject RulePropertySource `json:"subject"`
+	// The property's key.
+	Key string `json:"key"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldProperty) GetKind() SetFieldPropertyKind {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SetFieldProperty) GetSubject() RulePropertySource {
+	return s.Subject
+}
+
+// GetKey returns the value of Key.
+func (s *SetFieldProperty) GetKey() string {
+	return s.Key
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldProperty) SetKind(val SetFieldPropertyKind) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SetFieldProperty) SetSubject(val RulePropertySource) {
+	s.Subject = val
+}
+
+// SetKey sets the value of Key.
+func (s *SetFieldProperty) SetKey(val string) {
+	s.Key = val
+}
+
+// A Set field that copies one property of an Event, as a request writes it.
+// Ref: #/components/schemas/SetFieldPropertyInput
+type SetFieldPropertyInput struct {
+	Kind SetFieldPropertyInputKind `json:"kind"`
+	// Whose property it is: a Rule admits only `trigger`, the Event it fired on.
+	Subject RulePropertySourceInput `json:"subject"`
+	// The property's key.
+	Key string `json:"key"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldPropertyInput) GetKind() SetFieldPropertyInputKind {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SetFieldPropertyInput) GetSubject() RulePropertySourceInput {
+	return s.Subject
+}
+
+// GetKey returns the value of Key.
+func (s *SetFieldPropertyInput) GetKey() string {
+	return s.Key
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldPropertyInput) SetKind(val SetFieldPropertyInputKind) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SetFieldPropertyInput) SetSubject(val RulePropertySourceInput) {
+	s.Subject = val
+}
+
+// SetKey sets the value of Key.
+func (s *SetFieldPropertyInput) SetKey(val string) {
+	s.Key = val
+}
+
+type SetFieldPropertyInputKind string
+
+const (
+	SetFieldPropertyInputKindProperty SetFieldPropertyInputKind = "property"
+)
+
+// AllValues returns all SetFieldPropertyInputKind values.
+func (SetFieldPropertyInputKind) AllValues() []SetFieldPropertyInputKind {
+	return []SetFieldPropertyInputKind{
+		SetFieldPropertyInputKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldPropertyInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldPropertyInputKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldPropertyInputKind) UnmarshalText(data []byte) error {
+	switch SetFieldPropertyInputKind(data) {
+	case SetFieldPropertyInputKindProperty:
+		*s = SetFieldPropertyInputKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldPropertyKind string
+
+const (
+	SetFieldPropertyKindProperty SetFieldPropertyKind = "property"
+)
+
+// AllValues returns all SetFieldPropertyKind values.
+func (SetFieldPropertyKind) AllValues() []SetFieldPropertyKind {
+	return []SetFieldPropertyKind{
+		SetFieldPropertyKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldPropertyKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldPropertyKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldPropertyKind) UnmarshalText(data []byte) error {
+	switch SetFieldPropertyKind(data) {
+	case SetFieldPropertyKindProperty:
+		*s = SetFieldPropertyKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on
+// to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never
+// creates a Custom field and never writes a core attribute. The write is the `system` actor's and
+// records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began
+// with lacks the property, the Step is skipped with `no_property`; where the field's type does not
+// read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type
+// since the version was published, with `no_field`. The Enrollment goes on in every case.
+// Ref: #/components/schemas/SetFieldStep
+type SetFieldStep struct {
+	// The Step's id.
+	ID   StepId           `json:"id"`
+	Type SetFieldStepType `json:"type"`
+	// The Custom field's key, one of the Workspace's catalogue.
+	Field string `json:"field"`
+	// What it writes.
+	Value SetFieldValue `json:"value"`
+}
+
+// GetID returns the value of ID.
+func (s *SetFieldStep) GetID() StepId {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SetFieldStep) GetType() SetFieldStepType {
+	return s.Type
+}
+
+// GetField returns the value of Field.
+func (s *SetFieldStep) GetField() string {
+	return s.Field
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldStep) GetValue() SetFieldValue {
+	return s.Value
+}
+
+// SetID sets the value of ID.
+func (s *SetFieldStep) SetID(val StepId) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SetFieldStep) SetType(val SetFieldStepType) {
+	s.Type = val
+}
+
+// SetField sets the value of Field.
+func (s *SetFieldStep) SetField(val string) {
+	s.Field = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldStep) SetValue(val SetFieldValue) {
+	s.Value = val
+}
+
+// A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a
+// literal the field's type does not read, are refused.
+// Ref: #/components/schemas/SetFieldStepInput
+type SetFieldStepInput struct {
+	// The Step's id; omitted, the Step is given one.
+	ID   OptStepId             `json:"id"`
+	Type SetFieldStepInputType `json:"type"`
+	// The Custom field's key, one of the Workspace's catalogue.
+	Field string `json:"field"`
+	// What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with.
+	Value SetFieldValueInput `json:"value"`
+}
+
+// GetID returns the value of ID.
+func (s *SetFieldStepInput) GetID() OptStepId {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SetFieldStepInput) GetType() SetFieldStepInputType {
+	return s.Type
+}
+
+// GetField returns the value of Field.
+func (s *SetFieldStepInput) GetField() string {
+	return s.Field
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldStepInput) GetValue() SetFieldValueInput {
+	return s.Value
+}
+
+// SetID sets the value of ID.
+func (s *SetFieldStepInput) SetID(val OptStepId) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SetFieldStepInput) SetType(val SetFieldStepInputType) {
+	s.Type = val
+}
+
+// SetField sets the value of Field.
+func (s *SetFieldStepInput) SetField(val string) {
+	s.Field = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldStepInput) SetValue(val SetFieldValueInput) {
+	s.Value = val
+}
+
+type SetFieldStepInputType string
+
+const (
+	SetFieldStepInputTypeSetField SetFieldStepInputType = "set_field"
+)
+
+// AllValues returns all SetFieldStepInputType values.
+func (SetFieldStepInputType) AllValues() []SetFieldStepInputType {
+	return []SetFieldStepInputType{
+		SetFieldStepInputTypeSetField,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldStepInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldStepInputTypeSetField:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldStepInputType) UnmarshalText(data []byte) error {
+	switch SetFieldStepInputType(data) {
+	case SetFieldStepInputTypeSetField:
+		*s = SetFieldStepInputTypeSetField
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldStepType string
+
+const (
+	SetFieldStepTypeSetField SetFieldStepType = "set_field"
+)
+
+// AllValues returns all SetFieldStepType values.
+func (SetFieldStepType) AllValues() []SetFieldStepType {
+	return []SetFieldStepType{
+		SetFieldStepTypeSetField,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldStepType) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldStepTypeSetField:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldStepType) UnmarshalText(data []byte) error {
+	switch SetFieldStepType(data) {
+	case SetFieldStepTypeSetField:
+		*s = SetFieldStepTypeSetField
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an
+// Event.
+// Ref: #/components/schemas/SetFieldValue
+type SetFieldValue struct {
+	OneOf SetFieldValueSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SetFieldValue) GetOneOf() SetFieldValueSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SetFieldValue) SetOneOf(val SetFieldValueSum) {
+	s.OneOf = val
+}
+
+// What a Set field writes, by `kind`, as a request writes it.
+// Ref: #/components/schemas/SetFieldValueInput
+type SetFieldValueInput struct {
+	OneOf SetFieldValueInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SetFieldValueInput) GetOneOf() SetFieldValueInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SetFieldValueInput) SetOneOf(val SetFieldValueInputSum) {
+	s.OneOf = val
+}
+
+// SetFieldValueInputSum represents sum type.
+type SetFieldValueInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                  SetFieldValueInputSumType
+	SetFieldLiteralInput  SetFieldLiteralInput
+	SetFieldClearInput    SetFieldClearInput
+	SetFieldPropertyInput SetFieldPropertyInput
+}
+
+// SetFieldValueInputSumType is oneOf type of SetFieldValueInputSum.
+type SetFieldValueInputSumType string
+
+// Possible values for SetFieldValueInputSumType.
+const (
+	SetFieldLiteralInputSetFieldValueInputSum  SetFieldValueInputSumType = "literal"
+	SetFieldClearInputSetFieldValueInputSum    SetFieldValueInputSumType = "clear"
+	SetFieldPropertyInputSetFieldValueInputSum SetFieldValueInputSumType = "property"
+)
+
+// IsSetFieldLiteralInput reports whether SetFieldValueInputSum is SetFieldLiteralInput.
+func (s SetFieldValueInputSum) IsSetFieldLiteralInput() bool {
+	return s.Type == SetFieldLiteralInputSetFieldValueInputSum
+}
+
+// IsSetFieldClearInput reports whether SetFieldValueInputSum is SetFieldClearInput.
+func (s SetFieldValueInputSum) IsSetFieldClearInput() bool {
+	return s.Type == SetFieldClearInputSetFieldValueInputSum
+}
+
+// IsSetFieldPropertyInput reports whether SetFieldValueInputSum is SetFieldPropertyInput.
+func (s SetFieldValueInputSum) IsSetFieldPropertyInput() bool {
+	return s.Type == SetFieldPropertyInputSetFieldValueInputSum
+}
+
+// SetSetFieldLiteralInput sets SetFieldValueInputSum to SetFieldLiteralInput.
+func (s *SetFieldValueInputSum) SetSetFieldLiteralInput(v SetFieldLiteralInput) {
+	s.Type = SetFieldLiteralInputSetFieldValueInputSum
+	s.SetFieldLiteralInput = v
+}
+
+// GetSetFieldLiteralInput returns SetFieldLiteralInput and true boolean if SetFieldValueInputSum is SetFieldLiteralInput.
+func (s SetFieldValueInputSum) GetSetFieldLiteralInput() (v SetFieldLiteralInput, ok bool) {
+	if !s.IsSetFieldLiteralInput() {
+		return v, false
+	}
+	return s.SetFieldLiteralInput, true
+}
+
+// NewSetFieldLiteralInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldLiteralInput.
+func NewSetFieldLiteralInputSetFieldValueInputSum(v SetFieldLiteralInput) SetFieldValueInputSum {
+	var s SetFieldValueInputSum
+	s.SetSetFieldLiteralInput(v)
+	return s
+}
+
+// SetSetFieldClearInput sets SetFieldValueInputSum to SetFieldClearInput.
+func (s *SetFieldValueInputSum) SetSetFieldClearInput(v SetFieldClearInput) {
+	s.Type = SetFieldClearInputSetFieldValueInputSum
+	s.SetFieldClearInput = v
+}
+
+// GetSetFieldClearInput returns SetFieldClearInput and true boolean if SetFieldValueInputSum is SetFieldClearInput.
+func (s SetFieldValueInputSum) GetSetFieldClearInput() (v SetFieldClearInput, ok bool) {
+	if !s.IsSetFieldClearInput() {
+		return v, false
+	}
+	return s.SetFieldClearInput, true
+}
+
+// NewSetFieldClearInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldClearInput.
+func NewSetFieldClearInputSetFieldValueInputSum(v SetFieldClearInput) SetFieldValueInputSum {
+	var s SetFieldValueInputSum
+	s.SetSetFieldClearInput(v)
+	return s
+}
+
+// SetSetFieldPropertyInput sets SetFieldValueInputSum to SetFieldPropertyInput.
+func (s *SetFieldValueInputSum) SetSetFieldPropertyInput(v SetFieldPropertyInput) {
+	s.Type = SetFieldPropertyInputSetFieldValueInputSum
+	s.SetFieldPropertyInput = v
+}
+
+// GetSetFieldPropertyInput returns SetFieldPropertyInput and true boolean if SetFieldValueInputSum is SetFieldPropertyInput.
+func (s SetFieldValueInputSum) GetSetFieldPropertyInput() (v SetFieldPropertyInput, ok bool) {
+	if !s.IsSetFieldPropertyInput() {
+		return v, false
+	}
+	return s.SetFieldPropertyInput, true
+}
+
+// NewSetFieldPropertyInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldPropertyInput.
+func NewSetFieldPropertyInputSetFieldValueInputSum(v SetFieldPropertyInput) SetFieldValueInputSum {
+	var s SetFieldValueInputSum
+	s.SetSetFieldPropertyInput(v)
+	return s
+}
+
 // How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated.
 // Ref: #/components/schemas/SetFieldValueKind
 type SetFieldValueKind string
@@ -40176,6 +41476,99 @@ func (s *SetFieldValueKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// SetFieldValueSum represents sum type.
+type SetFieldValueSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type             SetFieldValueSumType
+	SetFieldLiteral  SetFieldLiteral
+	SetFieldClear    SetFieldClear
+	SetFieldProperty SetFieldProperty
+}
+
+// SetFieldValueSumType is oneOf type of SetFieldValueSum.
+type SetFieldValueSumType string
+
+// Possible values for SetFieldValueSumType.
+const (
+	SetFieldLiteralSetFieldValueSum  SetFieldValueSumType = "literal"
+	SetFieldClearSetFieldValueSum    SetFieldValueSumType = "clear"
+	SetFieldPropertySetFieldValueSum SetFieldValueSumType = "property"
+)
+
+// IsSetFieldLiteral reports whether SetFieldValueSum is SetFieldLiteral.
+func (s SetFieldValueSum) IsSetFieldLiteral() bool { return s.Type == SetFieldLiteralSetFieldValueSum }
+
+// IsSetFieldClear reports whether SetFieldValueSum is SetFieldClear.
+func (s SetFieldValueSum) IsSetFieldClear() bool { return s.Type == SetFieldClearSetFieldValueSum }
+
+// IsSetFieldProperty reports whether SetFieldValueSum is SetFieldProperty.
+func (s SetFieldValueSum) IsSetFieldProperty() bool {
+	return s.Type == SetFieldPropertySetFieldValueSum
+}
+
+// SetSetFieldLiteral sets SetFieldValueSum to SetFieldLiteral.
+func (s *SetFieldValueSum) SetSetFieldLiteral(v SetFieldLiteral) {
+	s.Type = SetFieldLiteralSetFieldValueSum
+	s.SetFieldLiteral = v
+}
+
+// GetSetFieldLiteral returns SetFieldLiteral and true boolean if SetFieldValueSum is SetFieldLiteral.
+func (s SetFieldValueSum) GetSetFieldLiteral() (v SetFieldLiteral, ok bool) {
+	if !s.IsSetFieldLiteral() {
+		return v, false
+	}
+	return s.SetFieldLiteral, true
+}
+
+// NewSetFieldLiteralSetFieldValueSum returns new SetFieldValueSum from SetFieldLiteral.
+func NewSetFieldLiteralSetFieldValueSum(v SetFieldLiteral) SetFieldValueSum {
+	var s SetFieldValueSum
+	s.SetSetFieldLiteral(v)
+	return s
+}
+
+// SetSetFieldClear sets SetFieldValueSum to SetFieldClear.
+func (s *SetFieldValueSum) SetSetFieldClear(v SetFieldClear) {
+	s.Type = SetFieldClearSetFieldValueSum
+	s.SetFieldClear = v
+}
+
+// GetSetFieldClear returns SetFieldClear and true boolean if SetFieldValueSum is SetFieldClear.
+func (s SetFieldValueSum) GetSetFieldClear() (v SetFieldClear, ok bool) {
+	if !s.IsSetFieldClear() {
+		return v, false
+	}
+	return s.SetFieldClear, true
+}
+
+// NewSetFieldClearSetFieldValueSum returns new SetFieldValueSum from SetFieldClear.
+func NewSetFieldClearSetFieldValueSum(v SetFieldClear) SetFieldValueSum {
+	var s SetFieldValueSum
+	s.SetSetFieldClear(v)
+	return s
+}
+
+// SetSetFieldProperty sets SetFieldValueSum to SetFieldProperty.
+func (s *SetFieldValueSum) SetSetFieldProperty(v SetFieldProperty) {
+	s.Type = SetFieldPropertySetFieldValueSum
+	s.SetFieldProperty = v
+}
+
+// GetSetFieldProperty returns SetFieldProperty and true boolean if SetFieldValueSum is SetFieldProperty.
+func (s SetFieldValueSum) GetSetFieldProperty() (v SetFieldProperty, ok bool) {
+	if !s.IsSetFieldProperty() {
+		return v, false
+	}
+	return s.SetFieldProperty, true
+}
+
+// NewSetFieldPropertySetFieldValueSum returns new SetFieldValueSum from SetFieldProperty.
+func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
+	var s SetFieldValueSum
+	s.SetSetFieldProperty(v)
+	return s
 }
 
 // Set the Workspace's Tracking domain.
@@ -70954,6 +72347,8 @@ type SplitPathStepInputSum struct {
 	SplitStepInput        SplitStepInput
 	WaitForEventStepInput WaitForEventStepInput
 	EnrollStepInput       EnrollStepInput
+	SetFieldStepInput     SetFieldStepInput
+	NotifyStepInput       NotifyStepInput
 }
 
 // SplitPathStepInputSumType is oneOf type of SplitPathStepInputSum.
@@ -70974,6 +72369,8 @@ const (
 	SplitStepInputSplitPathStepInputSum        SplitPathStepInputSumType = "split"
 	WaitForEventStepInputSplitPathStepInputSum SplitPathStepInputSumType = "wait_for_event"
 	EnrollStepInputSplitPathStepInputSum       SplitPathStepInputSumType = "enroll"
+	SetFieldStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "set_field"
+	NotifyStepInputSplitPathStepInputSum       SplitPathStepInputSumType = "notify"
 )
 
 // IsEmailStepInput reports whether SplitPathStepInputSum is EmailStepInput.
@@ -71039,6 +72436,16 @@ func (s SplitPathStepInputSum) IsWaitForEventStepInput() bool {
 // IsEnrollStepInput reports whether SplitPathStepInputSum is EnrollStepInput.
 func (s SplitPathStepInputSum) IsEnrollStepInput() bool {
 	return s.Type == EnrollStepInputSplitPathStepInputSum
+}
+
+// IsSetFieldStepInput reports whether SplitPathStepInputSum is SetFieldStepInput.
+func (s SplitPathStepInputSum) IsSetFieldStepInput() bool {
+	return s.Type == SetFieldStepInputSplitPathStepInputSum
+}
+
+// IsNotifyStepInput reports whether SplitPathStepInputSum is NotifyStepInput.
+func (s SplitPathStepInputSum) IsNotifyStepInput() bool {
+	return s.Type == NotifyStepInputSplitPathStepInputSum
 }
 
 // SetEmailStepInput sets SplitPathStepInputSum to EmailStepInput.
@@ -71314,6 +72721,48 @@ func NewEnrollStepInputSplitPathStepInputSum(v EnrollStepInput) SplitPathStepInp
 	return s
 }
 
+// SetSetFieldStepInput sets SplitPathStepInputSum to SetFieldStepInput.
+func (s *SplitPathStepInputSum) SetSetFieldStepInput(v SetFieldStepInput) {
+	s.Type = SetFieldStepInputSplitPathStepInputSum
+	s.SetFieldStepInput = v
+}
+
+// GetSetFieldStepInput returns SetFieldStepInput and true boolean if SplitPathStepInputSum is SetFieldStepInput.
+func (s SplitPathStepInputSum) GetSetFieldStepInput() (v SetFieldStepInput, ok bool) {
+	if !s.IsSetFieldStepInput() {
+		return v, false
+	}
+	return s.SetFieldStepInput, true
+}
+
+// NewSetFieldStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from SetFieldStepInput.
+func NewSetFieldStepInputSplitPathStepInputSum(v SetFieldStepInput) SplitPathStepInputSum {
+	var s SplitPathStepInputSum
+	s.SetSetFieldStepInput(v)
+	return s
+}
+
+// SetNotifyStepInput sets SplitPathStepInputSum to NotifyStepInput.
+func (s *SplitPathStepInputSum) SetNotifyStepInput(v NotifyStepInput) {
+	s.Type = NotifyStepInputSplitPathStepInputSum
+	s.NotifyStepInput = v
+}
+
+// GetNotifyStepInput returns NotifyStepInput and true boolean if SplitPathStepInputSum is NotifyStepInput.
+func (s SplitPathStepInputSum) GetNotifyStepInput() (v NotifyStepInput, ok bool) {
+	if !s.IsNotifyStepInput() {
+		return v, false
+	}
+	return s.NotifyStepInput, true
+}
+
+// NewNotifyStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from NotifyStepInput.
+func NewNotifyStepInputSplitPathStepInputSum(v NotifyStepInput) SplitPathStepInputSum {
+	var s SplitPathStepInputSum
+	s.SetNotifyStepInput(v)
+	return s
+}
+
 // SplitPathStepSum represents sum type.
 type SplitPathStepSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -71331,6 +72780,8 @@ type SplitPathStepSum struct {
 	SplitStep        SplitStep
 	WaitForEventStep WaitForEventStep
 	EnrollStep       EnrollStep
+	SetFieldStep     SetFieldStep
+	NotifyStep       NotifyStep
 }
 
 // SplitPathStepSumType is oneOf type of SplitPathStepSum.
@@ -71351,6 +72802,8 @@ const (
 	SplitStepSplitPathStepSum        SplitPathStepSumType = "split"
 	WaitForEventStepSplitPathStepSum SplitPathStepSumType = "wait_for_event"
 	EnrollStepSplitPathStepSum       SplitPathStepSumType = "enroll"
+	SetFieldStepSplitPathStepSum     SplitPathStepSumType = "set_field"
+	NotifyStepSplitPathStepSum       SplitPathStepSumType = "notify"
 )
 
 // IsEmailStep reports whether SplitPathStepSum is EmailStep.
@@ -71393,6 +72846,12 @@ func (s SplitPathStepSum) IsWaitForEventStep() bool {
 
 // IsEnrollStep reports whether SplitPathStepSum is EnrollStep.
 func (s SplitPathStepSum) IsEnrollStep() bool { return s.Type == EnrollStepSplitPathStepSum }
+
+// IsSetFieldStep reports whether SplitPathStepSum is SetFieldStep.
+func (s SplitPathStepSum) IsSetFieldStep() bool { return s.Type == SetFieldStepSplitPathStepSum }
+
+// IsNotifyStep reports whether SplitPathStepSum is NotifyStep.
+func (s SplitPathStepSum) IsNotifyStep() bool { return s.Type == NotifyStepSplitPathStepSum }
 
 // SetEmailStep sets SplitPathStepSum to EmailStep.
 func (s *SplitPathStepSum) SetEmailStep(v EmailStep) {
@@ -71664,6 +73123,48 @@ func (s SplitPathStepSum) GetEnrollStep() (v EnrollStep, ok bool) {
 func NewEnrollStepSplitPathStepSum(v EnrollStep) SplitPathStepSum {
 	var s SplitPathStepSum
 	s.SetEnrollStep(v)
+	return s
+}
+
+// SetSetFieldStep sets SplitPathStepSum to SetFieldStep.
+func (s *SplitPathStepSum) SetSetFieldStep(v SetFieldStep) {
+	s.Type = SetFieldStepSplitPathStepSum
+	s.SetFieldStep = v
+}
+
+// GetSetFieldStep returns SetFieldStep and true boolean if SplitPathStepSum is SetFieldStep.
+func (s SplitPathStepSum) GetSetFieldStep() (v SetFieldStep, ok bool) {
+	if !s.IsSetFieldStep() {
+		return v, false
+	}
+	return s.SetFieldStep, true
+}
+
+// NewSetFieldStepSplitPathStepSum returns new SplitPathStepSum from SetFieldStep.
+func NewSetFieldStepSplitPathStepSum(v SetFieldStep) SplitPathStepSum {
+	var s SplitPathStepSum
+	s.SetSetFieldStep(v)
+	return s
+}
+
+// SetNotifyStep sets SplitPathStepSum to NotifyStep.
+func (s *SplitPathStepSum) SetNotifyStep(v NotifyStep) {
+	s.Type = NotifyStepSplitPathStepSum
+	s.NotifyStep = v
+}
+
+// GetNotifyStep returns NotifyStep and true boolean if SplitPathStepSum is NotifyStep.
+func (s SplitPathStepSum) GetNotifyStep() (v NotifyStep, ok bool) {
+	if !s.IsNotifyStep() {
+		return v, false
+	}
+	return s.NotifyStep, true
+}
+
+// NewNotifyStepSplitPathStepSum returns new SplitPathStepSum from NotifyStep.
+func NewNotifyStepSplitPathStepSum(v NotifyStep) SplitPathStepSum {
+	var s SplitPathStepSum
+	s.SetNotifyStep(v)
 	return s
 }
 

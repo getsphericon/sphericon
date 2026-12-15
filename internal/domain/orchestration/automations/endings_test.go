@@ -2,6 +2,7 @@ package automations_test
 
 import (
 	"encoding/json"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"testing"
 	"time"
 
@@ -225,7 +226,7 @@ func TestAStepEndsAnEnrollmentAtTheStepExecutionsClock(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Date(2026, 3, 12, 9, 30, 0, 0, time.UTC)
-	steps := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), noFence, env.Cipher, nil, func() time.Time { return at })
+	steps := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), noFence, env.Cipher, nil, func() time.Time { return at })
 
 	// The Enrollment walks its two tag steps and completes.
 	firstStep := env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)

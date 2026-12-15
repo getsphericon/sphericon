@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // Notify is the model entity for the Notify schema.
@@ -32,6 +33,10 @@ type Notify struct {
 	FiringID *int64 `json:"firing_id,omitempty"`
 	// ActionIndex holds the value of the "action_index" field.
 	ActionIndex *int `json:"action_index,omitempty"`
+	// RunID holds the value of the "run_id" field.
+	RunID *int64 `json:"run_id,omitempty"`
+	// StepID holds the value of the "step_id" field.
+	StepID *automationstep.ID `json:"step_id,omitempty"`
 	// Outcome holds the value of the "outcome" field.
 	Outcome notify.Outcome `json:"outcome,omitempty"`
 	// SkipReason holds the value of the "skip_reason" field.
@@ -93,7 +98,9 @@ func (*Notify) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case notify.FieldID, notify.FieldWorkspaceID, notify.FieldContactID, notify.FieldFiringID, notify.FieldActionIndex:
+		case notify.FieldStepID:
+			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
+		case notify.FieldID, notify.FieldWorkspaceID, notify.FieldContactID, notify.FieldFiringID, notify.FieldActionIndex, notify.FieldRunID:
 			values[i] = new(sql.NullInt64)
 		case notify.FieldOutcome, notify.FieldSkipReason:
 			values[i] = new(sql.NullString)
@@ -157,6 +164,20 @@ func (_m *Notify) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ActionIndex = new(int)
 				*_m.ActionIndex = int(value.Int64)
+			}
+		case notify.FieldRunID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field run_id", values[i])
+			} else if value.Valid {
+				_m.RunID = new(int64)
+				*_m.RunID = value.Int64
+			}
+		case notify.FieldStepID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field step_id", values[i])
+			} else if value.Valid {
+				_m.StepID = new(automationstep.ID)
+				*_m.StepID = *value.S.(*automationstep.ID)
 			}
 		case notify.FieldOutcome:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -241,6 +262,16 @@ func (_m *Notify) String() string {
 	builder.WriteString(", ")
 	if v := _m.ActionIndex; v != nil {
 		builder.WriteString("action_index=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.RunID; v != nil {
+		builder.WriteString("run_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.StepID; v != nil {
+		builder.WriteString("step_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

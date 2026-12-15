@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagStepInput}, {@link BranchStepInput}, {@link EmailStepInput}, {@link EndStepInput}, {@link EnrollStepInput}, {@link HttpStepInput}, {@link RemoveTagStepInput}, {@link SmsStepInput}, {@link SplitStepInput}, {@link TelegramStepInput}, {@link WaitForEventStepInput}, {@link WaitStepInput}, {@link WaitUntilStepInput}
+ * Composed type wrapper for classes {@link ApplyTagStepInput}, {@link BranchStepInput}, {@link EmailStepInput}, {@link EndStepInput}, {@link EnrollStepInput}, {@link HttpStepInput}, {@link NotifyStepInput}, {@link RemoveTagStepInput}, {@link SetFieldStepInput}, {@link SmsStepInput}, {@link SplitStepInput}, {@link TelegramStepInput}, {@link WaitForEventStepInput}, {@link WaitStepInput}, {@link WaitUntilStepInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -50,8 +50,12 @@ public class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Pa
                 result.setEnrollStepInput(new EnrollStepInput());
             } else if ("http".equalsIgnoreCase(mappingValue)) {
                 result.setHttpStepInput(new HttpStepInput());
+            } else if ("notify".equalsIgnoreCase(mappingValue)) {
+                result.setNotifyStepInput(new NotifyStepInput());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagStepInput(new RemoveTagStepInput());
+            } else if ("set_field".equalsIgnoreCase(mappingValue)) {
+                result.setSetFieldStepInput(new SetFieldStepInput());
             } else if ("sms".equalsIgnoreCase(mappingValue)) {
                 result.setSmsStepInput(new SmsStepInput());
             } else if ("split".equalsIgnoreCase(mappingValue)) {
@@ -134,8 +138,12 @@ public class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Pa
             return this.getEnrollStepInput().getFieldDeserializers();
         } else if (this.getHttpStepInput() != null) {
             return this.getHttpStepInput().getFieldDeserializers();
+        } else if (this.getNotifyStepInput() != null) {
+            return this.getNotifyStepInput().getFieldDeserializers();
         } else if (this.getRemoveTagStepInput() != null) {
             return this.getRemoveTagStepInput().getFieldDeserializers();
+        } else if (this.getSetFieldStepInput() != null) {
+            return this.getSetFieldStepInput().getFieldDeserializers();
         } else if (this.getSmsStepInput() != null) {
             return this.getSmsStepInput().getFieldDeserializers();
         } else if (this.getSplitStepInput() != null) {
@@ -160,12 +168,28 @@ public class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Pa
         return this.backingStore.get("httpStepInput");
     }
     /**
+     * Gets the NotifyStepInput property value. Composed type representation for type {@link NotifyStepInput}
+     * @return a {@link NotifyStepInput}
+     */
+    @jakarta.annotation.Nullable
+    public NotifyStepInput getNotifyStepInput() {
+        return this.backingStore.get("notifyStepInput");
+    }
+    /**
      * Gets the RemoveTagStepInput property value. Composed type representation for type {@link RemoveTagStepInput}
      * @return a {@link RemoveTagStepInput}
      */
     @jakarta.annotation.Nullable
     public RemoveTagStepInput getRemoveTagStepInput() {
         return this.backingStore.get("removeTagStepInput");
+    }
+    /**
+     * Gets the SetFieldStepInput property value. Composed type representation for type {@link SetFieldStepInput}
+     * @return a {@link SetFieldStepInput}
+     */
+    @jakarta.annotation.Nullable
+    public SetFieldStepInput getSetFieldStepInput() {
+        return this.backingStore.get("setFieldStepInput");
     }
     /**
      * Gets the SmsStepInput property value. Composed type representation for type {@link SmsStepInput}
@@ -233,8 +257,12 @@ public class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Pa
             writer.writeObjectValue(null, this.getEnrollStepInput());
         } else if (this.getHttpStepInput() != null) {
             writer.writeObjectValue(null, this.getHttpStepInput());
+        } else if (this.getNotifyStepInput() != null) {
+            writer.writeObjectValue(null, this.getNotifyStepInput());
         } else if (this.getRemoveTagStepInput() != null) {
             writer.writeObjectValue(null, this.getRemoveTagStepInput());
+        } else if (this.getSetFieldStepInput() != null) {
+            writer.writeObjectValue(null, this.getSetFieldStepInput());
         } else if (this.getSmsStepInput() != null) {
             writer.writeObjectValue(null, this.getSmsStepInput());
         } else if (this.getSplitStepInput() != null) {
@@ -300,11 +328,25 @@ public class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Pa
         this.backingStore.set("httpStepInput", value);
     }
     /**
+     * Sets the NotifyStepInput property value. Composed type representation for type {@link NotifyStepInput}
+     * @param value Value to set for the NotifyStepInput property.
+     */
+    public void setNotifyStepInput(@jakarta.annotation.Nullable final NotifyStepInput value) {
+        this.backingStore.set("notifyStepInput", value);
+    }
+    /**
      * Sets the RemoveTagStepInput property value. Composed type representation for type {@link RemoveTagStepInput}
      * @param value Value to set for the RemoveTagStepInput property.
      */
     public void setRemoveTagStepInput(@jakarta.annotation.Nullable final RemoveTagStepInput value) {
         this.backingStore.set("removeTagStepInput", value);
+    }
+    /**
+     * Sets the SetFieldStepInput property value. Composed type representation for type {@link SetFieldStepInput}
+     * @param value Value to set for the SetFieldStepInput property.
+     */
+    public void setSetFieldStepInput(@jakarta.annotation.Nullable final SetFieldStepInput value) {
+        this.backingStore.set("setFieldStepInput", value);
     }
     /**
      * Sets the SmsStepInput property value. Composed type representation for type {@link SmsStepInput}

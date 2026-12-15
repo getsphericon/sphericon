@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // NotifyCreate is the builder for creating a Notify entity.
@@ -89,6 +90,34 @@ func (_c *NotifyCreate) SetActionIndex(v int) *NotifyCreate {
 func (_c *NotifyCreate) SetNillableActionIndex(v *int) *NotifyCreate {
 	if v != nil {
 		_c.SetActionIndex(*v)
+	}
+	return _c
+}
+
+// SetRunID sets the "run_id" field.
+func (_c *NotifyCreate) SetRunID(v int64) *NotifyCreate {
+	_c.mutation.SetRunID(v)
+	return _c
+}
+
+// SetNillableRunID sets the "run_id" field if the given value is not nil.
+func (_c *NotifyCreate) SetNillableRunID(v *int64) *NotifyCreate {
+	if v != nil {
+		_c.SetRunID(*v)
+	}
+	return _c
+}
+
+// SetStepID sets the "step_id" field.
+func (_c *NotifyCreate) SetStepID(v automationstep.ID) *NotifyCreate {
+	_c.mutation.SetStepID(v)
+	return _c
+}
+
+// SetNillableStepID sets the "step_id" field if the given value is not nil.
+func (_c *NotifyCreate) SetNillableStepID(v *automationstep.ID) *NotifyCreate {
+	if v != nil {
+		_c.SetStepID(*v)
 	}
 	return _c
 }
@@ -257,6 +286,14 @@ func (_c *NotifyCreate) createSpec() (*Notify, *sqlgraph.CreateSpec) {
 		_spec.SetField(notify.FieldActionIndex, field.TypeInt, value)
 		_node.ActionIndex = &value
 	}
+	if value, ok := _c.mutation.RunID(); ok {
+		_spec.SetField(notify.FieldRunID, field.TypeInt64, value)
+		_node.RunID = &value
+	}
+	if value, ok := _c.mutation.StepID(); ok {
+		_spec.SetField(notify.FieldStepID, field.TypeUUID, value)
+		_node.StepID = &value
+	}
 	if value, ok := _c.mutation.Outcome(); ok {
 		_spec.SetField(notify.FieldOutcome, field.TypeEnum, value)
 		_node.Outcome = value
@@ -411,6 +448,12 @@ func (u *NotifyUpsertOne) UpdateNewValues() *NotifyUpsertOne {
 		}
 		if _, exists := u.create.mutation.ActionIndex(); exists {
 			s.SetIgnore(notify.FieldActionIndex)
+		}
+		if _, exists := u.create.mutation.RunID(); exists {
+			s.SetIgnore(notify.FieldRunID)
+		}
+		if _, exists := u.create.mutation.StepID(); exists {
+			s.SetIgnore(notify.FieldStepID)
 		}
 		if _, exists := u.create.mutation.Outcome(); exists {
 			s.SetIgnore(notify.FieldOutcome)
@@ -659,6 +702,12 @@ func (u *NotifyUpsertBulk) UpdateNewValues() *NotifyUpsertBulk {
 			}
 			if _, exists := b.mutation.ActionIndex(); exists {
 				s.SetIgnore(notify.FieldActionIndex)
+			}
+			if _, exists := b.mutation.RunID(); exists {
+				s.SetIgnore(notify.FieldRunID)
+			}
+			if _, exists := b.mutation.StepID(); exists {
+				s.SetIgnore(notify.FieldStepID)
 			}
 			if _, exists := b.mutation.Outcome(); exists {
 				s.SetIgnore(notify.FieldOutcome)

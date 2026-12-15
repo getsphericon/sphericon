@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // ID filters vertices based on their ID field.
@@ -83,6 +84,16 @@ func FiringID(v int64) predicate.Notify {
 // ActionIndex applies equality check predicate on the "action_index" field. It's identical to ActionIndexEQ.
 func ActionIndex(v int) predicate.Notify {
 	return predicate.Notify(sql.FieldEQ(FieldActionIndex, v))
+}
+
+// RunID applies equality check predicate on the "run_id" field. It's identical to RunIDEQ.
+func RunID(v int64) predicate.Notify {
+	return predicate.Notify(sql.FieldEQ(FieldRunID, v))
+}
+
+// StepID applies equality check predicate on the "step_id" field. It's identical to StepIDEQ.
+func StepID(v automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldEQ(FieldStepID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -283,6 +294,106 @@ func ActionIndexIsNil() predicate.Notify {
 // ActionIndexNotNil applies the NotNil predicate on the "action_index" field.
 func ActionIndexNotNil() predicate.Notify {
 	return predicate.Notify(sql.FieldNotNull(FieldActionIndex))
+}
+
+// RunIDEQ applies the EQ predicate on the "run_id" field.
+func RunIDEQ(v int64) predicate.Notify {
+	return predicate.Notify(sql.FieldEQ(FieldRunID, v))
+}
+
+// RunIDNEQ applies the NEQ predicate on the "run_id" field.
+func RunIDNEQ(v int64) predicate.Notify {
+	return predicate.Notify(sql.FieldNEQ(FieldRunID, v))
+}
+
+// RunIDIn applies the In predicate on the "run_id" field.
+func RunIDIn(vs ...int64) predicate.Notify {
+	return predicate.Notify(sql.FieldIn(FieldRunID, vs...))
+}
+
+// RunIDNotIn applies the NotIn predicate on the "run_id" field.
+func RunIDNotIn(vs ...int64) predicate.Notify {
+	return predicate.Notify(sql.FieldNotIn(FieldRunID, vs...))
+}
+
+// RunIDGT applies the GT predicate on the "run_id" field.
+func RunIDGT(v int64) predicate.Notify {
+	return predicate.Notify(sql.FieldGT(FieldRunID, v))
+}
+
+// RunIDGTE applies the GTE predicate on the "run_id" field.
+func RunIDGTE(v int64) predicate.Notify {
+	return predicate.Notify(sql.FieldGTE(FieldRunID, v))
+}
+
+// RunIDLT applies the LT predicate on the "run_id" field.
+func RunIDLT(v int64) predicate.Notify {
+	return predicate.Notify(sql.FieldLT(FieldRunID, v))
+}
+
+// RunIDLTE applies the LTE predicate on the "run_id" field.
+func RunIDLTE(v int64) predicate.Notify {
+	return predicate.Notify(sql.FieldLTE(FieldRunID, v))
+}
+
+// RunIDIsNil applies the IsNil predicate on the "run_id" field.
+func RunIDIsNil() predicate.Notify {
+	return predicate.Notify(sql.FieldIsNull(FieldRunID))
+}
+
+// RunIDNotNil applies the NotNil predicate on the "run_id" field.
+func RunIDNotNil() predicate.Notify {
+	return predicate.Notify(sql.FieldNotNull(FieldRunID))
+}
+
+// StepIDEQ applies the EQ predicate on the "step_id" field.
+func StepIDEQ(v automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldEQ(FieldStepID, v))
+}
+
+// StepIDNEQ applies the NEQ predicate on the "step_id" field.
+func StepIDNEQ(v automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldNEQ(FieldStepID, v))
+}
+
+// StepIDIn applies the In predicate on the "step_id" field.
+func StepIDIn(vs ...automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldIn(FieldStepID, vs...))
+}
+
+// StepIDNotIn applies the NotIn predicate on the "step_id" field.
+func StepIDNotIn(vs ...automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldNotIn(FieldStepID, vs...))
+}
+
+// StepIDGT applies the GT predicate on the "step_id" field.
+func StepIDGT(v automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldGT(FieldStepID, v))
+}
+
+// StepIDGTE applies the GTE predicate on the "step_id" field.
+func StepIDGTE(v automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldGTE(FieldStepID, v))
+}
+
+// StepIDLT applies the LT predicate on the "step_id" field.
+func StepIDLT(v automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldLT(FieldStepID, v))
+}
+
+// StepIDLTE applies the LTE predicate on the "step_id" field.
+func StepIDLTE(v automationstep.ID) predicate.Notify {
+	return predicate.Notify(sql.FieldLTE(FieldStepID, v))
+}
+
+// StepIDIsNil applies the IsNil predicate on the "step_id" field.
+func StepIDIsNil() predicate.Notify {
+	return predicate.Notify(sql.FieldIsNull(FieldStepID))
+}
+
+// StepIDNotNil applies the NotNil predicate on the "step_id" field.
+func StepIDNotNil() predicate.Notify {
+	return predicate.Notify(sql.FieldNotNull(FieldStepID))
 }
 
 // OutcomeEQ applies the EQ predicate on the "outcome" field.

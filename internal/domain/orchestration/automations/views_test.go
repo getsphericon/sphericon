@@ -2,6 +2,7 @@ package automations_test
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"testing"
 	"time"
 
@@ -60,7 +61,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 	}, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, out,
-		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*orders.Revenues](env), time.Now)
+		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*orders.Revenues](env), time.Now)
 	v := automations.NewViews(m)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
 	// test writes: the Create under test: its result warns of an email step whose Integration sends from a no-reply address

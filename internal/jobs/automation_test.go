@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"testing"
 	"time"
 
@@ -52,7 +53,7 @@ func stepperWith(env *testhelper.TestEnv, mod *outboundmessages.Module) *automat
 
 // stepperAt is the Step execution over mod, on the clock now.
 func stepperAt(env *testhelper.TestEnv, mod *outboundmessages.Module, now func() time.Time) *automations.StepExecution {
-	return automations.NewStepExecution(env.Bus, mod, testhelper.Module[*contacts.Module](env), noFence, env.Cipher, nil, now)
+	return automations.NewStepExecution(env.Bus, mod, testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), noFence, env.Cipher, nil, now)
 }
 
 // queueStep queues the step job of an Enrollment standing on a fixture, as the enroll or the

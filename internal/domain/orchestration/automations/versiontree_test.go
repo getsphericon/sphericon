@@ -2,6 +2,7 @@ package automations_test
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"net/http"
 	"slices"
 	"sync"
@@ -66,7 +67,7 @@ func (l *versionLoads) all() []int64 {
 // so that every execution leaves it where it is.
 func pendingHTTPStep(t *testing.T, env *testhelper.TestEnv, cipher *secrets.Cipher) (*automations.StepExecution, automations.ExecuteHTTPInput) {
 	t.Helper()
-	steps := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), noFence, cipher,
+	steps := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), noFence, cipher,
 		httpResponse{status: http.StatusTooManyRequests, retryAfter: "120"}, executionNow)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	return steps, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()}

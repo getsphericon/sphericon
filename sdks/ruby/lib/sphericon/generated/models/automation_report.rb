@@ -95,6 +95,15 @@ module Sphericon
           @backing_store.set("machineOpens", value)
         end
 
+        # Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
+        def notify_steps
+          @backing_store.get("notifySteps")
+        end
+
+        def notify_steps=(value)
+          @backing_store.set("notifySteps", value)
+        end
+
         # Human opens recorded on the automation's emails, every open counted
         def opens
           @backing_store.get("opens")
@@ -138,6 +147,15 @@ module Sphericon
 
         def revenue_per_recipient=(value)
           @backing_store.set("revenuePerRecipient", value)
+        end
+
+        # Each Set field step by its Step id, summed over every version that had it: the Enrollments itwrote for and those it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step anyEnrollment left in the period.
+        def set_field_steps
+          @backing_store.get("setFieldSteps")
+        end
+
+        def set_field_steps=(value)
+          @backing_store.set("setFieldSteps", value)
         end
 
         # The send Steps' messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation's messages was sent from or an active enrollment's send waits at now
@@ -204,11 +222,13 @@ module Sphericon
             "enrollSteps" => ->(n) { @backing_store.set("enrollSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationEnrollFigures.create_from_discriminator_value(pn) })) },
             "links" => ->(n) { @backing_store.set("links", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::LinkClicks.create_from_discriminator_value(pn) })) },
             "machineOpens" => ->(n) { @backing_store.set("machineOpens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
+            "notifySteps" => ->(n) { @backing_store.set("notifySteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationNotifyFigures.create_from_discriminator_value(pn) })) },
             "opens" => ->(n) { @backing_store.set("opens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "paths" => ->(n) { @backing_store.set("paths", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationPathFigures.create_from_discriminator_value(pn) })) },
             "results" => ->(n) { @backing_store.set("results", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationResults.create_from_discriminator_value(pn) })) },
             "revenue" => ->(n) { @backing_store.set("revenue", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageRevenue.create_from_discriminator_value(pn) })) },
             "revenuePerRecipient" => ->(n) { @backing_store.set("revenuePerRecipient", n.get_object_value(->(pn) { Sphericon::Generated::Models::RevenuePerRecipient.create_from_discriminator_value(pn) })) },
+            "setFieldSteps" => ->(n) { @backing_store.set("setFieldSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationSetFieldFigures.create_from_discriminator_value(pn) })) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationStepFigures.create_from_discriminator_value(pn) })) },
             "unsubscribed" => ->(n) { @backing_store.set("unsubscribed", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationUnsubscribed.create_from_discriminator_value(pn) })) },
             "versionSteps" => ->(n) { @backing_store.set("versionSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationVersionStepFigures.create_from_discriminator_value(pn) })) },
@@ -230,11 +250,13 @@ module Sphericon
           writer.write_collection_of_object_values("enrollSteps", @backing_store.get("enrollSteps"))
           writer.write_collection_of_object_values("links", @backing_store.get("links"))
           writer.write_object_value("machineOpens", @backing_store.get("machineOpens"))
+          writer.write_collection_of_object_values("notifySteps", @backing_store.get("notifySteps"))
           writer.write_object_value("opens", @backing_store.get("opens"))
           writer.write_collection_of_object_values("paths", @backing_store.get("paths"))
           writer.write_object_value("results", @backing_store.get("results"))
           writer.write_object_value("revenue", @backing_store.get("revenue"))
           writer.write_object_value("revenuePerRecipient", @backing_store.get("revenuePerRecipient"))
+          writer.write_collection_of_object_values("setFieldSteps", @backing_store.get("setFieldSteps"))
           writer.write_collection_of_object_values("steps", @backing_store.get("steps"))
           writer.write_object_value("unsubscribed", @backing_store.get("unsubscribed"))
           writer.write_collection_of_object_values("versionSteps", @backing_store.get("versionSteps"))

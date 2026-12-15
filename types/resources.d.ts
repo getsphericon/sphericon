@@ -739,7 +739,9 @@ export default interface Resources {
         "waiting": "Waiting now"
       },
       "stepHttp": "Call a URL",
+      "stepNotify": "Notify the team",
       "stepRemoveTag": "Remove tag",
+      "stepSetField": "Set a field",
       "stepSms": "Send SMS",
       "stepSplit": "Split",
       "stepTelegram": "Send Telegram message",

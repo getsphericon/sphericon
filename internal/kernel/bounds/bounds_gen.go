@@ -98,14 +98,14 @@ const (
 )
 
 // NotifyMembers are the Memberships a Notify mails.
-// From external NotifyActionInput.membershipIds.
+// From external NotifyActionInput.membershipIds, external NotifyStepInput.membershipIds.
 const (
 	NotifyMembersMinItems = 1
 	NotifyMembersMaxItems = 10
 )
 
 // NotifyText is the author's text of a Notify, Liquid in plain text.
-// From external NotifyActionInput.text, site SiteRuleActionInput.text, site SiteRuleActionEdit.text.
+// From external NotifyActionInput.text, external NotifyStepInput.text, site SiteRuleActionInput.text, site SiteRuleActionEdit.text.
 const (
 	NotifyTextMaxLength = 1000
 )

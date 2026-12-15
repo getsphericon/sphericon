@@ -18,6 +18,8 @@ export function stepLabel(t: TFunction, step: AutomationStep): string {
     split: t(($) => $.automations.stepSplit),
     wait_for_event: t(($) => $.automations.stepWaitForEvent),
     enroll: t(($) => $.automations.stepEnroll),
+    set_field: t(($) => $.automations.stepSetField),
+    notify: t(($) => $.automations.stepNotify),
   }
   const detail = stepDetail(step)
   return detail ? `${kind[step.type]}: ${detail}` : kind[step.type]
@@ -34,6 +36,8 @@ function stepDetail(step: AutomationStep): string {
     case 'remove_tag':
       return step.tag
     case 'enroll':
+    case 'set_field':
+    case 'notify':
     case 'end':
     case 'branch':
     case 'split':

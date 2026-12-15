@@ -1828,6 +1828,10 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 		return siteapi.NewEndStepAutomationStepSum(c.EndStepToResource(v)), nil
 	case automations.EnrollView:
 		return siteapi.NewEnrollStepAutomationStepSum(c.EnrollStepToResource(v)), nil
+	case automations.SetFieldView:
+		return setFieldStepSum(v), nil
+	case automations.NotifyView:
+		return notifyStepSum(v), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {

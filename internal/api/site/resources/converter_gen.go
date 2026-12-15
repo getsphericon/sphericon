@@ -796,6 +796,18 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 			siteapiAutomationReport.EnrollSteps[m] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[m])
 		}
 	}
+	if source.SetFieldSteps != nil {
+		siteapiAutomationReport.SetFieldSteps = make([]site.AutomationSetFieldFigures, len(source.SetFieldSteps))
+		for n := 0; n < len(source.SetFieldSteps); n++ {
+			siteapiAutomationReport.SetFieldSteps[n] = c.automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source.SetFieldSteps[n])
+		}
+	}
+	if source.NotifySteps != nil {
+		siteapiAutomationReport.NotifySteps = make([]site.AutomationNotifyFigures, len(source.NotifySteps))
+		for o := 0; o < len(source.NotifySteps); o++ {
+			siteapiAutomationReport.NotifySteps[o] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[o])
+		}
+	}
 	return siteapiAutomationReport
 }
 func (c *ConverterImpl) AutomationResultsPointToResource(source automations.ResultsPoint) site.AutomationResultsPoint {
@@ -3876,6 +3888,8 @@ func (c *ConverterImpl) PathStepSum(source site.AutomationStepSum) site.PathStep
 	siteapiPathStepSum.SplitStep = source.SplitStep
 	siteapiPathStepSum.WaitForEventStep = source.WaitForEventStep
 	siteapiPathStepSum.EnrollStep = source.EnrollStep
+	siteapiPathStepSum.SetFieldStep = source.SetFieldStep
+	siteapiPathStepSum.NotifyStep = source.NotifyStep
 	return siteapiPathStepSum
 }
 func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.PathStepSumType {
@@ -3893,8 +3907,12 @@ func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.Pat
 		siteapiPathStepSumType = site.EnrollStepPathStepSum
 	case site.HttpStepAutomationStepSum:
 		siteapiPathStepSumType = site.HttpStepPathStepSum
+	case site.NotifyStepAutomationStepSum:
+		siteapiPathStepSumType = site.NotifyStepPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
 		siteapiPathStepSumType = site.RemoveTagStepPathStepSum
+	case site.SetFieldStepAutomationStepSum:
+		siteapiPathStepSumType = site.SetFieldStepPathStepSum
 	case site.SmsStepAutomationStepSum:
 		siteapiPathStepSumType = site.SmsStepPathStepSum
 	case site.SplitStepAutomationStepSum:
@@ -5248,6 +5266,8 @@ func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.Spl
 	siteapiSplitPathStepSum.SplitStep = source.SplitStep
 	siteapiSplitPathStepSum.WaitForEventStep = source.WaitForEventStep
 	siteapiSplitPathStepSum.EnrollStep = source.EnrollStep
+	siteapiSplitPathStepSum.SetFieldStep = source.SetFieldStep
+	siteapiSplitPathStepSum.NotifyStep = source.NotifyStep
 	return siteapiSplitPathStepSum
 }
 func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) site.SplitPathStepSumType {
@@ -5265,8 +5285,12 @@ func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) sit
 		siteapiSplitPathStepSumType = site.EnrollStepSplitPathStepSum
 	case site.HttpStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.HttpStepSplitPathStepSum
+	case site.NotifyStepAutomationStepSum:
+		siteapiSplitPathStepSumType = site.NotifyStepSplitPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.RemoveTagStepSplitPathStepSum
+	case site.SetFieldStepAutomationStepSum:
+		siteapiSplitPathStepSumType = site.SetFieldStepSplitPathStepSum
 	case site.SmsStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.SmsStepSplitPathStepSum
 	case site.SplitStepAutomationStepSum:
@@ -6451,6 +6475,21 @@ func (c *ConverterImpl) automationsEnrollSkippedToSiteapiAutomationEnrollSkipped
 	siteapiAutomationEnrollSkippedCounts.DateTrigger = count(source.DateTrigger)
 	return siteapiAutomationEnrollSkippedCounts
 }
+func (c *ConverterImpl) automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source automations.NotifyFigures) site.AutomationNotifyFigures {
+	var siteapiAutomationNotifyFigures site.AutomationNotifyFigures
+	siteapiAutomationNotifyFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiAutomationNotifyFigures.Done = count(source.Done)
+	siteapiAutomationNotifyFigures.SkippedTotal = count(source.SkippedTotal)
+	siteapiAutomationNotifyFigures.Skipped = c.automationsNotifySkippedToSiteapiAutomationNotifySkippedCounts(source.Skipped)
+	return siteapiAutomationNotifyFigures
+}
+func (c *ConverterImpl) automationsNotifySkippedToSiteapiAutomationNotifySkippedCounts(source automations.NotifySkipped) site.AutomationNotifySkippedCounts {
+	var siteapiAutomationNotifySkippedCounts site.AutomationNotifySkippedCounts
+	siteapiAutomationNotifySkippedCounts.NoMembers = count(source.NoMembers)
+	siteapiAutomationNotifySkippedCounts.NotifyCap = count(source.NotifyCap)
+	siteapiAutomationNotifySkippedCounts.NoSystemSender = count(source.NoSystemSender)
+	return siteapiAutomationNotifySkippedCounts
+}
 func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(source automations.PathFigures) site.AutomationPathFigures {
 	var siteapiAutomationPathFigures site.AutomationPathFigures
 	siteapiAutomationPathFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
@@ -6458,6 +6497,21 @@ func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(sou
 	siteapiAutomationPathFigures.Enrollments = count(source.Enrollments)
 	siteapiAutomationPathFigures.GoalReached = count(source.GoalReached)
 	return siteapiAutomationPathFigures
+}
+func (c *ConverterImpl) automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source automations.SetFieldFigures) site.AutomationSetFieldFigures {
+	var siteapiAutomationSetFieldFigures site.AutomationSetFieldFigures
+	siteapiAutomationSetFieldFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiAutomationSetFieldFigures.Done = count(source.Done)
+	siteapiAutomationSetFieldFigures.SkippedTotal = count(source.SkippedTotal)
+	siteapiAutomationSetFieldFigures.Skipped = c.automationsSetFieldSkippedToSiteapiAutomationSetFieldSkippedCounts(source.Skipped)
+	return siteapiAutomationSetFieldFigures
+}
+func (c *ConverterImpl) automationsSetFieldSkippedToSiteapiAutomationSetFieldSkippedCounts(source automations.SetFieldSkipped) site.AutomationSetFieldSkippedCounts {
+	var siteapiAutomationSetFieldSkippedCounts site.AutomationSetFieldSkippedCounts
+	siteapiAutomationSetFieldSkippedCounts.NoProperty = count(source.NoProperty)
+	siteapiAutomationSetFieldSkippedCounts.TypeMismatch = count(source.TypeMismatch)
+	siteapiAutomationSetFieldSkippedCounts.NoField = count(source.NoField)
+	return siteapiAutomationSetFieldSkippedCounts
 }
 func (c *ConverterImpl) automationsSkippedCountsToSiteapiAutomationSkippedCounts(source automations.SkippedCounts) site.AutomationSkippedCounts {
 	var siteapiAutomationSkippedCounts site.AutomationSkippedCounts
