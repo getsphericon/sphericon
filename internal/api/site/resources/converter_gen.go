@@ -6429,6 +6429,7 @@ func (c *ConverterImpl) automationsEnrollSkippedToSiteapiAutomationEnrollSkipped
 	siteapiAutomationEnrollSkippedCounts.Cooldown = count(source.Cooldown)
 	siteapiAutomationEnrollSkippedCounts.EnrollmentCeiling = count(source.EnrollmentCeiling)
 	siteapiAutomationEnrollSkippedCounts.InactiveTarget = count(source.InactiveTarget)
+	siteapiAutomationEnrollSkippedCounts.DateTrigger = count(source.DateTrigger)
 	return siteapiAutomationEnrollSkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(source automations.PathFigures) site.AutomationPathFigures {

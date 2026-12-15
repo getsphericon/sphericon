@@ -491,6 +491,12 @@ const (
 	AutomationEnrollRingSecondName = "Enroll RingSecond"
 	// AutomationEnrollRingSecondVersionID is from fixtures/automation_versions.
 	AutomationEnrollRingSecondVersionID = 1777008
+	// AutomationEnrollSourceDatedID is from fixtures/automations.
+	AutomationEnrollSourceDatedID = 1777010
+	// AutomationEnrollSourceDatedName is from fixtures/automations.
+	AutomationEnrollSourceDatedName = "Enroll SourceDated"
+	// AutomationEnrollSourceDatedVersionID is from fixtures/automation_versions.
+	AutomationEnrollSourceDatedVersionID = 1777010
 	// AutomationEnrollSourceID is from fixtures/automations.
 	AutomationEnrollSourceID = 1777001
 	// AutomationEnrollSourceInactiveID is from fixtures/automations.
@@ -515,6 +521,12 @@ const (
 	AutomationEnrollSourceThirdVersionID = 1777003
 	// AutomationEnrollSourceVersionID is from fixtures/automation_versions.
 	AutomationEnrollSourceVersionID = 1777001
+	// AutomationEnrollTargetDatedID is from fixtures/automations.
+	AutomationEnrollTargetDatedID = 1777009
+	// AutomationEnrollTargetDatedName is from fixtures/automations.
+	AutomationEnrollTargetDatedName = "Enroll TargetDated"
+	// AutomationEnrollTargetDatedVersionID is from fixtures/automation_versions.
+	AutomationEnrollTargetDatedVersionID = 1777009
 	// AutomationEnrollTargetID is from fixtures/automations.
 	AutomationEnrollTargetID = 1777004
 	// AutomationEnrollTargetInactiveID is from fixtures/automations.

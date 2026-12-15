@@ -70,11 +70,11 @@ func (AutomationStepRecord) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// Why an Enroll step (ADR 0125) was skipped, the reason of the entry check that refused the
-		// entry into its target, or `inactive_target` when the target was inactive or archived and no
-		// check was made. Set with the outcome `skipped`, which an Enroll step's skip shares with a
+		// entry into its target, or, when no check was made, `inactive_target` (the target was inactive or
+		// archived) or `date_trigger` (its live version has a date Trigger, ADR 0126). Set with the outcome `skipped`, which an Enroll step's skip shares with a
 		// send's (skip_reason is a send's and stays null here). Null for any other Step.
 		field.Enum("entry_skip_reason").
-			Values("no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target").
+			Values("no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger").
 			Optional().
 			Nillable(),
 		// The path of its fork the Enrollment was sent down, by the path's id (ADR 0124): decided

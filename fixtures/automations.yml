@@ -2895,3 +2895,20 @@
   workspace_id: 1777000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# Published a date Trigger after EnrollSourceDated's live version named it: the Enroll step of that older
+# version meets a target that takes no entry but its occurrences (ADR 0126, ADR 0125).
+- id: 1777009 # fixture: AutomationEnrollTargetDated
+  revision: 1
+  name: Enroll TargetDated
+  activity_state: active
+  activated_at: '{{daysAgo 12}}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777010 # fixture: AutomationEnrollSourceDated
+  revision: 1
+  name: Enroll SourceDated
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

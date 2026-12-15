@@ -175,6 +175,7 @@ const (
 	EntrySkipReasonCooldown          EntrySkipReason = "cooldown"
 	EntrySkipReasonEnrollmentCeiling EntrySkipReason = "enrollment_ceiling"
 	EntrySkipReasonInactiveTarget    EntrySkipReason = "inactive_target"
+	EntrySkipReasonDateTrigger       EntrySkipReason = "date_trigger"
 )
 
 func (esr EntrySkipReason) String() string {
@@ -184,7 +185,7 @@ func (esr EntrySkipReason) String() string {
 // EntrySkipReasonValidator is a validator for the "entry_skip_reason" field enum values. It is called by the builders before save.
 func EntrySkipReasonValidator(esr EntrySkipReason) error {
 	switch esr {
-	case EntrySkipReasonNoEnrollmentKey, EntrySkipReasonCycle, EntrySkipReasonActiveEnrollment, EntrySkipReasonOnce, EntrySkipReasonCooldown, EntrySkipReasonEnrollmentCeiling, EntrySkipReasonInactiveTarget:
+	case EntrySkipReasonNoEnrollmentKey, EntrySkipReasonCycle, EntrySkipReasonActiveEnrollment, EntrySkipReasonOnce, EntrySkipReasonCooldown, EntrySkipReasonEnrollmentCeiling, EntrySkipReasonInactiveTarget, EntrySkipReasonDateTrigger:
 		return nil
 	default:
 		return fmt.Errorf("automationsteprecord: invalid enum value for entry_skip_reason field: %q", esr)
@@ -355,5 +356,5 @@ func (Outcome) Values() []string {
 
 // Values is every value of the EntrySkipReason enum, in the schema's order.
 func (EntrySkipReason) Values() []string {
-	return []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target"}
+	return []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger"}
 }

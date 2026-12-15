@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// How many entries an Enroll step skipped, by reason. They are the entry checks&apos; reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+    /// How many entries an Enroll step skipped, by reason. They are the entry checks&apos; reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target&apos;s live version having a date Trigger: no check is made then, and nothing is recorded in the target.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AutomationEnrollSkippedCounts : IAdditionalDataHolder, IBackedModel, IParsable
@@ -39,6 +39,12 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<int?>("cycle"); }
             set { BackingStore?.Set("cycle", value); }
+        }
+        /// <summary>The target&apos;s live version has a date Trigger, which only its occurrences enroll into, so no entry check was made</summary>
+        public int? DateTrigger
+        {
+            get { return BackingStore?.Get<int?>("dateTrigger"); }
+            set { BackingStore?.Set("dateTrigger", value); }
         }
         /// <summary>The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day</summary>
         public int? EnrollmentCeiling
@@ -93,6 +99,7 @@ namespace Sphericon.Generated.Models
                 { "activeEnrollment", n => { ActiveEnrollment = n.GetIntValue(); } },
                 { "cooldown", n => { Cooldown = n.GetIntValue(); } },
                 { "cycle", n => { Cycle = n.GetIntValue(); } },
+                { "dateTrigger", n => { DateTrigger = n.GetIntValue(); } },
                 { "enrollmentCeiling", n => { EnrollmentCeiling = n.GetIntValue(); } },
                 { "inactiveTarget", n => { InactiveTarget = n.GetIntValue(); } },
                 { "noEnrollmentKey", n => { NoEnrollmentKey = n.GetIntValue(); } },
@@ -109,6 +116,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("activeEnrollment", ActiveEnrollment);
             writer.WriteIntValue("cooldown", Cooldown);
             writer.WriteIntValue("cycle", Cycle);
+            writer.WriteIntValue("dateTrigger", DateTrigger);
             writer.WriteIntValue("enrollmentCeiling", EnrollmentCeiling);
             writer.WriteIntValue("inactiveTarget", InactiveTarget);
             writer.WriteIntValue("noEnrollmentKey", NoEnrollmentKey);

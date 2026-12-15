@@ -8,7 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class AutomationEnrollSkippedCounts(AdditionalDataHolder, BackedModel, Parsable):
     """
-    How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+    How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -21,6 +21,8 @@ class AutomationEnrollSkippedCounts(AdditionalDataHolder, BackedModel, Parsable)
     cooldown: Optional[int] = None
     # The enrolling Enrollment's chain already passed through the target
     cycle: Optional[int] = None
+    # The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+    date_trigger: Optional[int] = None
     # The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day
     enrollment_ceiling: Optional[int] = None
     # The target was inactive or archived, so no entry check was made
@@ -50,6 +52,7 @@ class AutomationEnrollSkippedCounts(AdditionalDataHolder, BackedModel, Parsable)
             "activeEnrollment": lambda n : setattr(self, 'active_enrollment', n.get_int_value()),
             "cooldown": lambda n : setattr(self, 'cooldown', n.get_int_value()),
             "cycle": lambda n : setattr(self, 'cycle', n.get_int_value()),
+            "dateTrigger": lambda n : setattr(self, 'date_trigger', n.get_int_value()),
             "enrollmentCeiling": lambda n : setattr(self, 'enrollment_ceiling', n.get_int_value()),
             "inactiveTarget": lambda n : setattr(self, 'inactive_target', n.get_int_value()),
             "noEnrollmentKey": lambda n : setattr(self, 'no_enrollment_key', n.get_int_value()),
@@ -68,6 +71,7 @@ class AutomationEnrollSkippedCounts(AdditionalDataHolder, BackedModel, Parsable)
         writer.write_int_value("activeEnrollment", self.active_enrollment)
         writer.write_int_value("cooldown", self.cooldown)
         writer.write_int_value("cycle", self.cycle)
+        writer.write_int_value("dateTrigger", self.date_trigger)
         writer.write_int_value("enrollmentCeiling", self.enrollment_ceiling)
         writer.write_int_value("inactiveTarget", self.inactive_target)
         writer.write_int_value("noEnrollmentKey", self.no_enrollment_key)

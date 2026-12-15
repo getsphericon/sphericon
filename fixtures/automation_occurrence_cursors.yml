@@ -90,3 +90,11 @@
   workspace_id: 913020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EnrollStep: the cursor of AutomationEnrollTargetDated, the date-triggered target of an older version's Enroll step.
+- id: 1777009
+  automation_id: 1777009
+  span_started_at: '{{daysAgo 12}}'
+  decided_through_at: '{{daysAgo 12}}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

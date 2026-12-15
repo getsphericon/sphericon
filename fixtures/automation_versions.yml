@@ -4338,3 +4338,26 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
+- id: 1777009 # fixture: AutomationEnrollTargetDatedVersion
+  automation_id: 1777009
+  trigger_action: ''
+  trigger_date: '{"field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}'
+  version: 1
+  publication_state: live
+  steps: '{"id":"a3d1c4b2-7e10-5f6a-9b21-1777009000a1","steps":[{"id":"a3d1c4b2-7e10-5f6a-9b21-1777009000a2","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 1777010 # fixture: AutomationEnrollSourceDatedVersion
+  automation_id: 1777010
+  trigger_action: en_go_dated
+  version: 1
+  publication_state: live
+  steps: '{"id":"a3d1c4b2-7e10-5f6a-9b21-1777010000a1","steps":[{"id":"a3d1c4b2-7e10-5f6a-9b21-1777010000a2","type":"enroll","automationId":1777009},{"id":"a3d1c4b2-7e10-5f6a-9b21-1777010000a3","type":"wait","seconds":3600}]}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  entry_policy: once
+  cooldown_seconds: 3600

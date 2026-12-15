@@ -473,7 +473,8 @@ func chosen(b automationstep.Branch, truths []conditiontree.Truth) *pathTaken {
 // takes first. The new Enrollment begins at the Step's moment and copies this one's `event`, and its
 // chain is this one's with the target added (enroll). The target's entry checks judge the entry; a
 // refusal skips the Step with its reason and the Enrollment goes on. An inactive or archived target
-// takes no entry, so none is judged or recorded there (`inactive_target`). The Enrollment made has
+// takes no entry, so none is judged or recorded there (`inactive_target`), nor does one whose live version
+// has a date Trigger since this version was published (`date_trigger`, ADR 0126). The Enrollment made has
 // its first Step's job queued with it.
 func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Enroll) error {
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer, now time.Time) (leaving, error) {
@@ -481,14 +482,18 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 			Action: lo.FromPtr(run.EventAction), OccurredAt: now, Properties: run.EventProperties,
 			Cause: byStep{runID: run.ID, step: at.step}, Chain: run.Chain, BegunOnRunID: run.ID,
 		}
-		inactive := false
+		inactive, dated := false, false
 		e, err := m.enroll(ctx, ts, pub, p.AutomationID, run.ContactID, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
 			inactive = !active(a)
-			return !inactive, nil
+			dated = a.LiveVersion().TriggerDate != nil
+			return !inactive && !dated, nil
 		})
 		if errors.Is(err, ErrNoVersion) || inactive {
 			// An Automation never published is as inactive as a deactivated one.
 			return leaving{entrySkipped: automationsteprecord.EntrySkipReasonInactiveTarget}, nil
+		}
+		if dated {
+			return leaving{entrySkipped: automationsteprecord.EntrySkipReasonDateTrigger}, nil
 		}
 		if err != nil {
 			return leaving{}, err

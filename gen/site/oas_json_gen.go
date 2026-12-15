@@ -3515,9 +3515,13 @@ func (s *AutomationEnrollSkippedCounts) encodeFields(e *jx.Encoder) {
 		e.FieldStart("inactiveTarget")
 		e.Int32(s.InactiveTarget)
 	}
+	{
+		e.FieldStart("dateTrigger")
+		e.Int32(s.DateTrigger)
+	}
 }
 
-var jsonFieldsNameOfAutomationEnrollSkippedCounts = [7]string{
+var jsonFieldsNameOfAutomationEnrollSkippedCounts = [8]string{
 	0: "noEnrollmentKey",
 	1: "cycle",
 	2: "activeEnrollment",
@@ -3525,6 +3529,7 @@ var jsonFieldsNameOfAutomationEnrollSkippedCounts = [7]string{
 	4: "cooldown",
 	5: "enrollmentCeiling",
 	6: "inactiveTarget",
+	7: "dateTrigger",
 }
 
 // Decode decodes AutomationEnrollSkippedCounts from json.
@@ -3620,6 +3625,18 @@ func (s *AutomationEnrollSkippedCounts) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"inactiveTarget\"")
 			}
+		case "dateTrigger":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int32()
+				s.DateTrigger = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"dateTrigger\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -3630,7 +3647,7 @@ func (s *AutomationEnrollSkippedCounts) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
