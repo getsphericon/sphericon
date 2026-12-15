@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -36,8 +35,8 @@ const (
 	adminAddress = "alice@acme.test"
 )
 
-// notifyRule publishes a Rule on "notify_demo" whose one Action is a Notify, and returns it.
-func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text string) int64 {
+// notifyRule publishes a Rule on "notify_demo" whose one Action is a Notify.
+func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text string) {
 	t.Helper()
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -51,7 +50,6 @@ func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text str
 	// test writes: the Publish under test of a Rule with a Notify
 	_, err = m.Publish(ctx, s, r.ID, env.RuleRevision(ctx, t, r.ID))
 	require.NoError(t, err)
-	return r.ID
 }
 
 // notifyContact is a Contact of Acme with the first name and a city.
@@ -121,7 +119,7 @@ func TestWhatAContactSuppliedIsInertInTheNotice(t *testing.T) {
 
 func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.NotifyCapPerHour = 2 }))
-	ruleID := notifyRule(t, env, notifyMembers[:1], "hello")
+	notifyRule(t, env, notifyMembers[:1], "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 
 	results := make([]ruleaction.Result, 0, 3)
@@ -133,7 +131,6 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 		lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status }))
 	assert.Equal(t, string(notify.SkipReasonNotifyCap), results[2].Detail)
 	assert.Equal(t, []string{ownerAddress, ownerAddress}, recipients(env), "the skipped one sent nothing")
-	_ = ruleID
 }
 
 func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {
@@ -255,11 +252,6 @@ func TestANotifyIsRefusedAtSaveForItsMembersAndText(t *testing.T) {
 	require.ErrorIs(t, save(notifyOf([]int64{fixtures.GlobexOwnerMembershipID}, "ok")), rules.ErrInvalid, "a Membership of another Workspace")
 	require.ErrorIs(t, save(notifyOf(notifyMembers, "{% if %}")), rules.ErrInvalid, "a text that does not parse")
 	require.ErrorIs(t, save(notifyOf(notifyMembers, strings.Repeat("x", 1001))), rules.ErrInvalid, "a text over 1,000 characters")
-}
-
-// mailedTo are the addresses the System sender mailed, in the order it sent.
-func mailedTo(env *testhelper.TestEnv) []string {
-	return lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })
 }
 
 // notifyOutcomes are the outcomes of the Contact's Notify rows, one each.
