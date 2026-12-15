@@ -13,8 +13,8 @@ import (
 
 // Below the minimum the answer is "collecting", yet the estimate and its interval are given.
 func TestBelowTheMinimumTheComparisonIsCollecting(t *testing.T) {
-	min := statistics.Minimum{Samples: 100, Successes: 10}
-	opts := statistics.Options{Comparisons: 1, Minimum: min}
+	floor := statistics.Minimum{Samples: 100, Successes: 10}
+	opts := statistics.Options{Comparisons: 1, Minimum: floor}
 
 	got := statistics.Compare(statistics.Proportion(99, 40), statistics.Proportion(500, 10), opts)
 	assert.Equal(t, statistics.Collecting, got.Status, "one arm is short of samples")
@@ -108,7 +108,7 @@ func run(rng *rand.Rand, pControl, pVariant float64, controlN, variantN int, vis
 
 // everSignificant is how many of runs no-effect streams were significant at some reading.
 func everSignificant(seed uint64, runs int, p float64, controlN, variantN int) int {
-	rng := rand.New(rand.NewPCG(1833, seed))
+	rng := rand.New(rand.NewPCG(1833, seed)) //nolint:gosec // a seeded generator: the simulation must repeat
 	ever := 0
 	for range runs {
 		run(rng, p, p, controlN, variantN, func(c statistics.Comparison) bool {
@@ -125,7 +125,7 @@ func everSignificant(seed uint64, runs int, p float64, controlN, variantN int) i
 // coveredThroughout is how many of runs streams had the true effect inside the interval at every
 // reading.
 func coveredThroughout(seed uint64, runs int, p, effect float64, n int) int {
-	rng := rand.New(rand.NewPCG(1833, seed))
+	rng := rand.New(rand.NewPCG(1833, seed)) //nolint:gosec // a seeded generator: the simulation must repeat
 	covered := 0
 	for range runs {
 		ok := true
