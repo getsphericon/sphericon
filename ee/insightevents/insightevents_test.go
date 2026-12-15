@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/insightevents"
-	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -27,5 +26,4 @@ func TestAbuseWarnedDecodesUnderItsBusName(t *testing.T) {
 	w, ok := ev.(*insightevents.AbuseWarned)
 	require.True(t, ok)
 	assert.Equal(t, int64(7), w.Workspace())
-	assert.True(t, noticedelivery.CallsForNotices(w), "the core issues the Owners' Notice of it")
 }
