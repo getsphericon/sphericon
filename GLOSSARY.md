@@ -251,7 +251,7 @@ A connected **Event source** that delivered in the last 7 days and has delivered
 hours: its platform stopped forwarding to it. To deliver is to have an Event or an Identify taken,
 a **Backfill** included; a call refused delivers nothing. A disconnected Event source is not quiet, since it
 receives nothing by a member's choice, and one that never delivered is not quiet either. It is a
-**Needs attention** item, and it ends with the source's next delivery.
+**Needs attention** item, which lists the Automations it left quiet, and it ends with the source's next delivery.
 _Avoid_: Silent source (silent is a Backfill's word), stale source, dead source, unhealthy source
 
 **Import**:
@@ -2064,11 +2064,12 @@ The Workspace completes the checklist permanently when both steps are first foun
 _Avoid_: Onboarding wizard, getting started, tour
 
 **Recommendation**:
-What the assistant observed in a Workspace's figures when one of its fixed detectors fired (an item
-that Needs attention, a Trigger that went quiet, a Segment whose engaged share fell), at most one
-open per detector and object, with the reports it rests
-on and, if the Workspace lets it, drafts it made; `open`, `accepted` once a Member sends or publishes
-what it proposed, `dismissed`, or `expired`. The assistant never schedules, publishes or sends.
+An action the assistant proposes when one of its fixed detectors fires on a Workspace's figures
+(Contacts to sunset, a Segment whose engaged share fell): what it observed, with the reports it rests
+on, and a Segment it wrote for the proposal; at most one open per detector and object. `open`,
+`accepted` once a Member schedules a Broadcast or publishes an Automation to its Segment,
+`dismissed`, or `expired`. What is broken is an item of **Needs attention**, never a Recommendation.
+The assistant never schedules, publishes or sends.
 _Avoid_: Insight, notification, task, suggestion, alert
 
 **Needs attention**:
@@ -2082,7 +2083,7 @@ postal address); degraded, mail goes out later, in part or at risk (the abuse de
 tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
 sandbox, a Sending domain without DMARC, an email Integration with no Inbound adapter, so no bounce or
-complaint of its mail comes back, a **Quiet Event source**, so Automations its Events trigger do not start); notice, sending is not hurt now (what failed without a
+complaint of its mail comes back, a **Quiet Event source**, so Automations its Events trigger do not start, listing them, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
