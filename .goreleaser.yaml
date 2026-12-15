@@ -46,11 +46,10 @@ checksum:
 dockers_v2:
   - images:
       - ghcr.io/getsphericon/sphericon
-    # `latest` only for the newest release: a rebuild of an older one (workflow_dispatch) sets
-    # SPHERICON_RELEASE_LATEST=false, and an empty tag is ignored. Unset, the template fails.
+    # `latest` is not pushed here: the release workflow's `latest` job points it at the newest release,
+    # whichever tag this build is for.
     tags:
       - '{{ .Version }}'
-      - '{{ if eq .Env.SPHERICON_RELEASE_LATEST "true" }}latest{{ end }}'
     dockerfile: Dockerfile.release
     platforms:
       - linux/amd64
