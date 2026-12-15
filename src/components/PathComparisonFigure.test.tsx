@@ -98,3 +98,24 @@ test('shows the canvas mark only once the difference is significant', async () =
   )
   await expect.element(marked.getByText('Better')).toBeInTheDocument()
 })
+
+test('shows a Revenue per recipient difference as money in the Reporting currency', async () => {
+  const screen = await renderWithProviders(
+    <PathComparisonFigure
+      currency="USD"
+      comparison={comparison({
+        figure: 'revenue_per_recipient',
+        status: 'significant',
+        direction: 'better',
+        difference: 1090,
+        lower: 400,
+        upper: 1780,
+      })}
+    />,
+  )
+
+  await expect.element(screen.getByText('$10.90 per recipient')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('img', { name: '95% interval $4.00 to $17.80 per recipient' }))
+    .toBeInTheDocument()
+})

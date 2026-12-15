@@ -62,7 +62,7 @@ export function SplitComparisons({
         )}
       </Group>
       {picked === undefined ? (
-        <SplitList splits={report.splits} />
+        <SplitList splits={report.splits} currency={report.revenuePerRecipient.reportingCurrency} />
       ) : (
         <QueryBoundary
           fallback={<BlockSkeleton />}
@@ -88,10 +88,16 @@ function EarlierSplits({
   const { data } = useSuspenseQuery(
     siteAutomationReportsGetOptions({ path: { workspaceId, automationId }, query: { version } }),
   )
-  return <SplitList splits={data.splits} />
+  return <SplitList splits={data.splits} currency={data.revenuePerRecipient.reportingCurrency} />
 }
 
-function SplitList({ splits }: { splits: AutomationSplitFigures[] }) {
+function SplitList({
+  splits,
+  currency,
+}: {
+  splits: AutomationSplitFigures[]
+  currency: string | null
+}) {
   const { t } = useTranslation()
   if (splits.length === 0) {
     return (
@@ -101,11 +107,19 @@ function SplitList({ splits }: { splits: AutomationSplitFigures[] }) {
     )
   }
   return splits.map((split, index) => (
-    <SplitSection key={split.stepId} split={split} number={index + 1} />
+    <SplitSection key={split.stepId} split={split} number={index + 1} currency={currency} />
   ))
 }
 
-function SplitSection({ split, number }: { split: AutomationSplitFigures; number: number }) {
+function SplitSection({
+  split,
+  number,
+  currency,
+}: {
+  split: AutomationSplitFigures
+  number: number
+  currency: string | null
+}) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const place = (pathId: string) => split.paths.findIndex((path) => path.pathId === pathId) + 1
@@ -144,9 +158,13 @@ function SplitSection({ split, number }: { split: AutomationSplitFigures; number
       </Table.ScrollContainer>
       {split.absent.map((absent) => (
         <Text key={absent.figure} size="sm" c="dimmed">
-          {t(($) => $.automations.report.splits.absentNoGoal, {
-            figure: t(($) => $.automations.report.splits.absent[absent.figure]),
-          })}
+          {t(
+            ($) =>
+              absent.reason === 'no_goal'
+                ? $.automations.report.splits.absentNoGoal
+                : $.automations.report.splits.absentPathsUnlike,
+            { figure: t(($) => $.automations.report.splits.absent[absent.figure]) },
+          )}
         </Text>
       ))}
       {split.comparisons.length > 0 && (
@@ -159,7 +177,7 @@ function SplitSection({ split, number }: { split: AutomationSplitFigures; number
           <Text size="sm">
             {t(($) => $.automations.pathNumbered, { number: place(comparison.path.pathId) })}
           </Text>
-          <PathComparisonFigure comparison={comparison} />
+          <PathComparisonFigure comparison={comparison} currency={currency} />
         </Stack>
       ))}
     </Stack>

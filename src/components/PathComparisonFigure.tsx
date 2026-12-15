@@ -12,11 +12,25 @@ const BAR_HEIGHT = 12
 // reader of its `status` and `difference` (ast-grep path-comparison-reading): the estimate in
 // percentage points, the interval as a bar around zero, the status and, once the difference is
 // significant, which way it goes. While collecting, the estimate and the interval are still shown,
-// said not to be judged yet.
-export function PathComparisonFigure({ comparison }: { comparison: PathComparison }) {
+// said not to be judged yet. The Revenue per recipient's difference is money, not points: in the
+// Reporting currency the screen names, a hyphen without one.
+export function PathComparisonFigure({
+  comparison,
+  currency,
+}: {
+  comparison: PathComparison
+  currency?: string | null
+}) {
   const { t } = useTranslation()
-  const { formatPointChange } = useFormat()
+  const { formatPointChange, formatMoney } = useFormat()
   const { difference, lower, upper, status, direction } = comparison
+  const money = comparison.figure === 'revenue_per_recipient'
+  const show = (value: number) => {
+    if (!money) {
+      return formatPointChange(value, 0)
+    }
+    return currency === undefined || currency === null ? '-' : formatMoney(value, currency)
+  }
   return (
     <Stack gap={4}>
       <Group gap="xs" wrap="nowrap">
@@ -24,7 +38,9 @@ export function PathComparisonFigure({ comparison }: { comparison: PathCompariso
           {t(($) => $.automations.comparison.figures[comparison.figure])}
         </Text>
         <Text size="sm" fw={700}>
-          {t(($) => $.automations.comparison.points, { value: formatPointChange(difference, 0) })}
+          {money
+            ? t(($) => $.automations.comparison.perRecipient, { value: show(difference) })
+            : t(($) => $.automations.comparison.points, { value: show(difference) })}
         </Text>
         <Badge variant="light" color={statusColor(status, direction)}>
           {status === 'significant' && direction !== undefined
@@ -39,10 +55,13 @@ export function PathComparisonFigure({ comparison }: { comparison: PathCompariso
         label={
           lower === undefined || upper === undefined
             ? t(($) => $.automations.comparison.noInterval)
-            : t(($) => $.automations.comparison.interval, {
-                lower: formatPointChange(lower, 0),
-                upper: formatPointChange(upper, 0),
-              })
+            : t(
+                ($) =>
+                  money
+                    ? $.automations.comparison.intervalAmount
+                    : $.automations.comparison.interval,
+                { lower: show(lower), upper: show(upper) },
+              )
         }
       />
     </Stack>

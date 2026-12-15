@@ -517,7 +517,9 @@
         "revenue_per_recipient": "Revenue per recipient"
       },
       "interval": "95% interval {{lower}} to {{upper}} points",
+      "intervalAmount": "95% interval {{lower}} to {{upper}} per recipient",
       "noInterval": "No interval yet",
+      "perRecipient": "{{value}} per recipient",
       "points": "{{value}} points",
       "significant": {
         "better": "Better",
@@ -719,7 +721,8 @@
           "revenue_per_recipient": "Revenue per recipient"
         },
         "absentNoGoal": "{{figure}} is not given: the automation has no goal. Add a goal event to compare the paths.",
-        "collectingNote": "A comparison is judged once each path has 100 counted enrollments and 10 conversions.",
+        "absentPathsUnlike": "{{figure}} is not given: the paths do not each send one message on one channel, so their messages are not comparable.",
+        "collectingNote": "A comparison is judged once each path has 100 counted samples and 10 successes: conversions, or for the message figures clicked emails and credited orders.",
         "control": "Control",
         "conversions": "Conversions",
         "counted": "Counted",
