@@ -74,7 +74,7 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, UnsubscribeList::createFromDiscriminatorValue);
     }
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+     * Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
      * @param body Request body for recording an unsubscribe
      * @return a {@link UnsubscribeResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -84,7 +84,7 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+     * Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
      * @param body Request body for recording an unsubscribe
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link UnsubscribeResource}
@@ -119,7 +119,7 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+     * Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
      * @param body Request body for recording an unsubscribe
      * @return a {@link RequestInformation}
      */
@@ -128,7 +128,7 @@ public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+     * Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
      * @param body Request body for recording an unsubscribe
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

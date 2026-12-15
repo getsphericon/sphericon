@@ -1325,9 +1325,10 @@ export const unsubscribesList = <ThrowOnError extends boolean = false>(options?:
 });
 
 /**
- * Record that a destination unsubscribed from a sending source (default
- * `broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is not
- * available through the API.
+ * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
+ * by any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,
+ * an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`
+ * and may be left out. Idempotent. Resubscribing is not available through the API.
  */
 export const unsubscribesCreate = <ThrowOnError extends boolean = false>(options: Options<UnsubscribesCreateData, ThrowOnError>): RequestResult<UnsubscribesCreateResponses, UnsubscribesCreateErrors, ThrowOnError> => (options.client ?? client).post<UnsubscribesCreateResponses, UnsubscribesCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
