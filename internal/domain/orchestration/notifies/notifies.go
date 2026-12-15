@@ -5,7 +5,7 @@
 //
 // The recipients are Memberships, never addresses. The module checks them and the author's text
 // when a version is saved or published (Check, CheckSender), and decides at the effect (Notify):
-// no Member left, no System sender and the Workspace's hourly cap are each a skip with its reason,
+// no Member left, no System sender, the Workspace's hourly cap and a text that cannot be rendered are each a skip with its reason,
 // recorded in the row. Whatever a Contact, an Event or a response supplied is inert in the text and
 // the frame (Inert).
 package notifies
@@ -18,7 +18,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/samber/lo"
 
@@ -31,7 +30,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
@@ -41,18 +42,19 @@ var _ = db.Declare(
 	db.Fault("notifies_workspace_run_step", "a Notify row is written with ON CONFLICT DO NOTHING: a Notify step of an Enrollment notifies once"),
 )
 
-// InvalidError is a Notify that cannot be saved: the request field and what is wrong with it. The
-// caller (the Rules module) makes it its own refusal.
-type InvalidError struct {
-	Field  string
-	Detail string
-}
-
-func (e *InvalidError) Error() string { return e.Detail }
-
-// ErrRender is the author's text failing to render at the effect (a budget it passes only with
-// this Contact's data): the Action is Failed, not retried.
-var ErrRender = errors.New("the text of a notify cannot be rendered")
+// The refusals of a Notify that cannot be saved or published. A bound of the contract (how many
+// Members, how long a text) is the kernel's refusal of its field (validation.Items, MaxLength); the
+// caller reports each under the Action or the Step that holds the Notify.
+var (
+	// ErrMembersRepeated: a Member named twice.
+	ErrMembersRepeated = validation.RefuseField(fieldname.MembershipIDs, "notifies: a member is named twice", i18n.ErrorsNotifyMembersRepeated)
+	// ErrNotAMember: a Membership that is not the Workspace's; a Member who left must be dropped.
+	ErrNotAMember = validation.RefuseField(fieldname.MembershipIDs, "notifies: not a member of the workspace", i18n.ErrorsNotifyNotAMember)
+	// ErrTextUnparsable: a text that does not parse as Liquid.
+	ErrTextUnparsable = validation.RefuseField(fieldname.Text, "notifies: the text does not parse", i18n.ErrorsNotifyTextUnparsable)
+	// ErrNoSystemSender: a Publish on an Instance with no outbound mail; it names no field.
+	ErrNoSystemSender = validation.Refuse("notifies: the instance has no system sender", i18n.ErrorsNotifyNoSystemSender)
+)
 
 // Module is the Notify.
 type Module struct {
@@ -73,27 +75,26 @@ func New(bus *events.Bus, now func() time.Time, capPerHour int, systemSender boo
 
 // Check refuses a Notify that cannot be saved or published: not one to ten Memberships, one twice,
 // a Membership that is not the Workspace's (a Member who left must be dropped), or a text over the
-// bound or that does not parse. The first problem is returned as an *InvalidError.
+// bound or that does not parse. The first problem is returned as a refusal of its field.
 func (m *Module) Check(ctx context.Context, s *ent.Scoped, membershipIDs []int64, text string) error {
-	if n := len(membershipIDs); n < bounds.NotifyMembersMinItems || n > bounds.NotifyMembersMaxItems {
-		return &InvalidError{Field: fieldname.MembershipIDs, Detail: fmt.Sprintf("a notify action mails %d to %d members, this one has %d",
-			bounds.NotifyMembersMinItems, bounds.NotifyMembersMaxItems, n)}
+	if err := validation.Items(fieldname.MembershipIDs, len(membershipIDs), bounds.NotifyMembersMinItems, bounds.NotifyMembersMaxItems); err != nil {
+		return err
 	}
 	if len(lo.Uniq(membershipIDs)) != len(membershipIDs) {
-		return &InvalidError{Field: fieldname.MembershipIDs, Detail: "a notify action names a member once"}
+		return ErrMembersRepeated
 	}
-	if n := utf8.RuneCountInString(text); n > bounds.NotifyTextMaxLength {
-		return &InvalidError{Field: fieldname.Text, Detail: fmt.Sprintf("the text of a notify action has at most %d characters, this one has %d", bounds.NotifyTextMaxLength, n)}
+	if err := validation.MaxLength(fieldname.Text, text, bounds.NotifyTextMaxLength); err != nil {
+		return err
 	}
 	if _, err := liquid.Render(text, outboundmessages.Bindings(nil, outboundmessages.EventVariables("", nil))); err != nil {
-		return &InvalidError{Field: fieldname.Text, Detail: "the text of a notify action does not parse: " + err.Error()}
+		return ErrTextUnparsable.Args(map[string]any{"Reason": err.Error()})
 	}
 	found, err := s.Membership().Query().Where(membership.IDIn(membershipIDs...)).IDs(ctx)
 	if err != nil {
 		return fmt.Errorf("read the memberships of a notify: %w", err)
 	}
 	if missing, ok := lo.Find(membershipIDs, func(id int64) bool { return !slices.Contains(found, id) }); ok {
-		return &InvalidError{Field: fieldname.MembershipIDs, Detail: "membership " + strconv.FormatInt(missing, 10) + " is not a member of this workspace"}
+		return ErrNotAMember.Args(map[string]any{"ID": missing})
 	}
 	return nil
 }
@@ -101,7 +102,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, membershipIDs []int64
 // CheckSender refuses a Publish of a version holding a Notify on an Instance with no System sender.
 func (m *Module) CheckSender() error {
 	if !m.systemSender {
-		return &InvalidError{Field: "actions", Detail: "this instance has no outbound mail, so a notify action cannot be published"}
+		return ErrNoSystemSender
 	}
 	return nil
 }
@@ -114,6 +115,9 @@ const (
 	NoMembers      = notify.SkipReasonNoMembers
 	NoSystemSender = notify.SkipReasonNoSystemSender
 	NotifyCap      = notify.SkipReasonNotifyCap
+	// RenderFailed: the author's text cannot be rendered with this Contact's data (a budget it passes
+	// only with other data): missing data never fails a flow.
+	RenderFailed = notify.SkipReasonRenderFailed
 )
 
 // RuleNotify is a Rule's Notify Action as a Firing runs it: the Action's position in the version
@@ -150,6 +154,24 @@ type Outcome struct {
 	Skipped SkipReason
 }
 
+// StepReason is the reason the Notify was skipped as a Step record and a Firing's result keep it
+// (automationstep.SkipReason); "" when its Notice was queued.
+func (o Outcome) StepReason() automationstep.SkipReason {
+	switch o.Skipped {
+	case "":
+		return ""
+	case NoMembers:
+		return automationstep.SkipNoMembers
+	case NoSystemSender:
+		return automationstep.SkipNoSystemSender
+	case NotifyCap:
+		return automationstep.SkipNotifyCap
+	case RenderFailed:
+		return automationstep.SkipRenderFailed
+	}
+	return ""
+}
+
 // Queued reports whether the Notify queued its Notice.
 func (o Outcome) Queued() bool { return o.Skipped == "" }
 
@@ -160,7 +182,8 @@ type request struct {
 	source    source
 	contactID int64
 	// kind and name say what ran, for the Notice's frame.
-	kind, name string
+	kind events.NotifySource
+	name string
 	// variables are the merge tags bound besides the Contact's.
 	variables     map[string]any
 	membershipIDs []int64
@@ -179,8 +202,8 @@ type source struct {
 // Action, which a second run leaves as it is, or decides (no Member left, no System sender, the
 // hourly cap) and writes the row, with the Workspace event of the Notice when it is queued. The cap
 // counts the Workspace's queued rows of the last hour with no lock of its own: two runs at once may
-// pass it by a few, a safety valve and not a promise. A text that cannot be rendered is an error
-// and writes nothing.
+// pass it by a few, a safety valve and not a promise. A text that cannot be rendered with this
+// Contact's data is a skip, `render_failed`.
 func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Outcome, error) {
 	var out Outcome
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
@@ -286,11 +309,11 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 	}
 	bindings, ok := inertBindings(outboundmessages.Bindings(contact, in.variables)).(map[string]any)
 	if !ok {
-		return Outcome{}, fmt.Errorf("%w: the bindings are no map", ErrRender)
+		return Outcome{}, errors.New("the bindings of a notify are no map")
 	}
 	text, err := liquid.Render(in.text, bindings)
 	if err != nil {
-		return Outcome{}, fmt.Errorf("%w: %w", ErrRender, err)
+		return skip(RenderFailed)
 	}
 	raced, err := record(nil)
 	if err != nil {

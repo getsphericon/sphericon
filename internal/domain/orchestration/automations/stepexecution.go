@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -501,16 +500,20 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 		})
 		if errors.Is(err, ErrNoVersion) || inactive {
 			// An Automation never published is as inactive as a deactivated one.
-			return leaving{entrySkipped: automationsteprecord.EntrySkipReasonInactiveTarget}, nil
+			return leaving{skipped: automationstep.SkipInactiveTarget}, nil
 		}
 		if dated {
-			return leaving{entrySkipped: automationsteprecord.EntrySkipReasonDateTrigger}, nil
+			return leaving{skipped: automationstep.SkipDateTrigger}, nil
 		}
 		if err != nil {
 			return leaving{}, err
 		}
 		if e.skipped != "" {
-			return leaving{entrySkipped: automationsteprecord.EntrySkipReason(e.skipped)}, nil
+			reason, ok := entrySkip(e.skipped)
+			if !ok {
+				return leaving{}, errNoStepEntrySkip(e.skipped)
+			}
+			return leaving{skipped: reason}, nil
 		}
 		if e.stepping {
 			err := q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
@@ -530,7 +533,8 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 // Step runs with), so a matcher or a Trigger reading it sees the cycle. A property the copy lacks,
 // a value the field's type does not read and a field the catalogue has no longer are each a skip
 // with its reason, and the Enrollment goes on in every case. A literal the field's type does not
-// read is the field having changed since the version was published (the save checked it): `no_field`.
+// read is the field having changed type since the version was published (the save checked it):
+// `type_mismatch`, as for a copied value; `no_field` is only a field gone from the catalogue.
 func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.SetField) error {
 	properties := run.EventProperties
 	if p.Value.Kind == ruleaction.Property && p.Value.Source != conditiontree.SourceTrigger {
@@ -546,27 +550,9 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 		}
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
-		sys := m.out.AsSystem(ts)
-		var err error
-		catalogueRefused := false
-		switch p.Value.Kind {
-		case ruleaction.Clear:
-			err = m.contacts.ClearFieldIn(ctx, sys, run.ContactID, p.Field)
-		case ruleaction.Literal:
-			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: p.Value.Literal})
-			catalogueRefused = errors.Is(err, contacts.ErrCustomFieldType)
-		case ruleaction.Property:
-			value, ok := properties[p.Value.Key]
-			if !ok {
-				return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoProperty}, nil
-			}
-			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: value})
-		}
-		switch {
-		case catalogueRefused, errors.Is(err, contacts.ErrCustomFieldNotFound):
-			return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoField}, nil
-		case errors.Is(err, contacts.ErrCustomFieldType):
-			return leaving{effectSkipped: automationsteprecord.EffectSkipReasonTypeMismatch}, nil
+		err := m.contacts.WriteFieldIn(ctx, m.out.AsSystem(ts), run.ContactID, ruleaction.SetFieldMember(p), properties)
+		if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+			return leaving{skipped: reason}, nil
 		}
 		return leaving{}, err
 	}})
@@ -576,14 +562,14 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 // Enrollment moves on, in the same transaction, so a Step that lost a race notifies nobody and one
 // run twice notifies once. The Notice is delivered off the Enrollment, which an exit right after the
 // Step cannot recall and a failed delivery never fails. A Notify with no Member left, no System
-// sender or over the Workspace's cap is a skip with its reason; one whose text cannot be rendered
-// fails the Enrollment.
+// sender, over the Workspace's cap or whose text cannot be rendered with this Contact's data is a
+// skip with its reason: missing data never fails a flow.
 func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Notify) error {
 	kept, err := keptOn(ctx, s, run.ID, at.index)
 	if err != nil {
 		return err
 	}
-	err = m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+	return m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		a, err := ts.Automation().Get(ctx, run.AutomationID)
 		if err != nil {
 			return leaving{}, err
@@ -597,14 +583,10 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 			return leaving{}, err
 		}
 		if !out.Queued() {
-			return leaving{effectSkipped: automationsteprecord.EffectSkipReason(out.Skipped)}, nil
+			return leaving{skipped: out.StepReason()}, nil
 		}
 		return leaving{}, nil
 	}})
-	if errors.Is(err, notifies.ErrRender) {
-		return m.fail(ctx, s, run.ID, err)
-	}
-	return err
 }
 
 // tag runs a tag step: change changes the Contact's Tags, and the Enrollment moves straight on;
@@ -680,7 +662,7 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 		// No Destination on the step's Channel, an opt-out from the Channel or from this
 		// Automation, or a Suppression: the sequence goes on with its next step, so one Channel's
 		// absence never ends it, and the step's record says why it was skipped.
-		return m.advance(ctx, s, run.ID, at, stepMove{skipped: res.SkippedReason})
+		return m.advance(ctx, s, run.ID, at, stepMove{leaving: leaving{skipped: sendSkip(res.SkippedReason)}})
 	default: // outboundmessages.Failed
 		if res.MessageOnly() {
 			// The provider refused this one message (an invalid number, an answer that concerns no

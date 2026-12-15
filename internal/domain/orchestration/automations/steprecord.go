@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // A Step record is what an Enrollment keeps of one Step it reached (ADR 0124). The move that puts
@@ -179,13 +178,9 @@ func reach(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 // down the path of a fork when path is set (ADR 0124); an HTTP step done with the response it
 // keeps when response is set (ADR 0161).
 type leaving struct {
-	skipped skipreason.Reason
-	// entrySkipped is why an Enroll step skipped its entry (ADR 0125).
-	entrySkipped automationsteprecord.EntrySkipReason
-	// effectSkipped is why a Set field or a Notify step skipped what it does (ADR 0125).
-	effectSkipped automationsteprecord.EffectSkipReason
-	path          *pathTaken
-	response      *responseKept
+	skipped  automationstep.SkipReason
+	path     *pathTaken
+	response *responseKept
 }
 
 // responseKept is what an HTTP step keeps of its 2xx response (ADR 0161): the status, and the body
@@ -263,10 +258,6 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 			SetLeftAt(now).
 			SetOutcome(automationsteprecord.OutcomeDone)
 		switch {
-		case how.entrySkipped != "":
-			u.SetOutcome(automationsteprecord.OutcomeSkipped).SetEntrySkipReason(how.entrySkipped)
-		case how.effectSkipped != "":
-			u.SetOutcome(automationsteprecord.OutcomeSkipped).SetEffectSkipReason(how.effectSkipped)
 		case how.skipped != "":
 			u.SetOutcome(automationsteprecord.OutcomeSkipped).SetSkipReason(how.skipped)
 		case how.response != nil:

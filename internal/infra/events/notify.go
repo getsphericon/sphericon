@@ -16,9 +16,9 @@ type NotifyQueued struct {
 	WorkspaceID int64 `json:"workspaceId"`
 	// ContactID names the Contact, so an Erasure purges the queued job (namesContact).
 	ContactID int64 `json:"contactId"`
-	// Source is what ran: "rule" or "automation".
-	Source     string `json:"source"`
-	SourceName string `json:"sourceName"`
+	// Source is what ran.
+	Source     NotifySource `json:"source"`
+	SourceName string       `json:"sourceName"`
 	// ContactLabel is the Contact as the Notice names it.
 	ContactLabel  string  `json:"contactLabel"`
 	MembershipIDs []int64 `json:"membershipIds"`
@@ -26,10 +26,13 @@ type NotifyQueued struct {
 	Text string `json:"text"`
 }
 
+// NotifySource is the kind of source a Notify runs from.
+type NotifySource string
+
 // The kinds of source a Notify runs from.
 const (
-	NotifySourceRule       = "rule"
-	NotifySourceAutomation = "automation"
+	NotifySourceRule       NotifySource = "rule"
+	NotifySourceAutomation NotifySource = "automation"
 )
 
 func (*NotifyQueued) EventName() string  { return NameNotifyQueued }

@@ -2,14 +2,13 @@ package automations
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -48,11 +47,9 @@ func validateSetField(st *automationstep.Step, s automationstep.SetField) error 
 	return nil
 }
 
-// checkEffects refuses a Set field whose Custom field the Workspace's catalogue has none of, which a
-// Set field never creates and a core attribute is not, or whose literal the field's type does not
-// read (contacts.TypeReads, the one type check of a Custom field's value); and a Notify whose Members
-// or text the Notify module refuses, which at Publish (publish true) is also one on an Instance
-// with no System sender.
+// checkEffects refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,
+// the one check of it), and a Notify whose Members or text the Notify module refuses, which at
+// Publish (publish true) is also one on an Instance with no System sender.
 func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automationstep.Path, publish bool) error {
 	var keys []string
 	for _, st := range automationstep.All(steps) {
@@ -60,42 +57,28 @@ func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automati
 			keys = append(keys, set.Field)
 		}
 	}
-	fields := map[string]*ent.CustomField{}
-	if len(keys) > 0 {
-		var err error
-		if fields, err = m.people.CustomFieldsByKey(ctx, s, lo.Uniq(keys)); err != nil {
-			return err
-		}
+	fields, err := m.people.CustomFieldsByKey(ctx, s, lo.Uniq(keys))
+	if err != nil {
+		return err
 	}
 	for _, st := range automationstep.All(steps) {
 		switch p := st.Payload.(type) {
 		case automationstep.SetField:
-			field, ok := fields[p.Field]
-			if !ok {
-				return refuse(st, fmt.Sprintf("%q is no custom field of the Workspace", p.Field))
-			}
-			if p.Value.Kind == ruleaction.Literal && !contacts.TypeReads(field.Type, p.Value.Literal) {
-				return refuse(st, fmt.Sprintf("the %s field %q does not read this value", field.Type, p.Field))
+			if err := contacts.CheckFieldWrite(fields[p.Field], ruleaction.SetFieldMember(p)); err != nil {
+				return refuse(st, validation.Message(err))
 			}
 		case automationstep.Notify:
-			if err := m.checkNotify(ctx, s, st, p, publish); err != nil {
+			err := m.notify.Check(ctx, s, p.MembershipIDs, p.Text)
+			if err == nil && publish {
+				err = m.notify.CheckSender()
+			}
+			if validation.IsRefusal(err) {
+				return refuse(st, validation.Message(err))
+			}
+			if err != nil {
 				return err
 			}
 		}
 	}
 	return nil
-}
-
-func (m *Module) checkNotify(ctx context.Context, s *ent.Scoped, st *automationstep.Step, p automationstep.Notify, publish bool) error {
-	if m.notify == nil {
-		return refuse(st, "this module cannot notify")
-	}
-	err := m.notify.Check(ctx, s, p.MembershipIDs, p.Text)
-	if err == nil && publish {
-		err = m.notify.CheckSender()
-	}
-	if bad, ok := errors.AsType[*notifies.InvalidError](err); ok {
-		return refuse(st, bad.Detail)
-	}
-	return err
 }
