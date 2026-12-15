@@ -17,6 +17,7 @@ import { createContext, use, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PathComparisonMark } from '../../components/PathComparisonFigure.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { keptWarnings } from './awaitedNames.ts'
 import type { CanvasFigures } from './canvasFigures.ts'
@@ -323,9 +324,12 @@ function PathNodeView({ data: { fork, pathId, role } }: NodeProps<PathNode>) {
       <Handles />
       <Paper withBorder radius="xl" w="100%" h="100%" px="sm">
         <UnstyledButton w="100%" h="100%" onClick={() => select(fork.id)}>
-          <Text size="xs" fw={500} ta="center" truncate>
-            {label}
-          </Text>
+          <Group gap={4} justify="center" wrap="nowrap">
+            <Text size="xs" fw={500} ta="center" truncate>
+              {label}
+            </Text>
+            {counts?.comparison ? <PathComparisonMark comparison={counts.comparison} /> : null}
+          </Group>
           {counts !== null && (
             <Text size="xs" c="dimmed" ta="center" truncate>
               {t(($) => $.automations.pathFigures, {

@@ -485,6 +485,25 @@ export default interface Resources {
       "captured": "Captured, not delivered",
       "clicks": "Clicks",
       "closePanel": "Close panel",
+      "comparison": {
+        "figures": {
+          "click_rate": "Click rate",
+          "goal_rate": "Goal rate",
+          "revenue_per_recipient": "Revenue per recipient"
+        },
+        "interval": "95% interval {{lower}} to {{upper}} points",
+        "noInterval": "No interval yet",
+        "points": "{{value}} points",
+        "significant": {
+          "better": "Better",
+          "worse": "Worse"
+        },
+        "status": {
+          "collecting": "Collecting",
+          "not_significant": "Not significant",
+          "significant": "Significant"
+        }
+      },
       "complained": "Complained",
       "conversionWindowHint": "How long after a Contact passes the Split a goal still counts for its path",
       "conversionWindowLabel": "Conversion window",
@@ -663,9 +682,32 @@ export default interface Resources {
         "refused": "Refused at entry",
         "refusedCount": "{{count, number}} refused" | "{{count, number}} refused",
         "seeRefused": "See the refused entries",
+        "splits": {
+          "absent": {
+            "click_rate": "Click rate",
+            "goal_rate": "Goal rate",
+            "revenue_per_recipient": "Revenue per recipient"
+          },
+          "absentNoGoal": "{{figure}} is not given: the automation has no goal. Add a goal event to compare the paths.",
+          "collectingNote": "A comparison is judged once each path has 100 counted enrollments and 10 conversions.",
+          "control": "Control",
+          "conversions": "Conversions",
+          "counted": "Counted",
+          "empty": "This version has no Split.",
+          "enrollments": "Enrollments",
+          "loadError": "The Split could not be loaded",
+          "path": "Path",
+          "restart": "Publishing a new version starts the comparison again.",
+          "title": "Split {{number}}",
+          "versionLabel": "Version",
+          "versionLive": "Version {{number}} (live)",
+          "versionOption": "Version {{number}}",
+          "window": "Conversion window: {{days}} days"
+        },
         "tabs": {
           "engagement": "Engagement · all time",
-          "liveVersion": "Live version"
+          "liveVersion": "Live version",
+          "splits": "Splits"
         }
       },
       "results": {
