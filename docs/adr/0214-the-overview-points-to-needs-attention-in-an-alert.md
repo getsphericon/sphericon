@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR 0275 (the overview says nothing of Needs attention; the navigation does)
 build: done
 ---
 

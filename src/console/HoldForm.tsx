@@ -94,7 +94,11 @@ export function HoldForm({
         </form.AppField>
         <form.AppField name="message">
           {(field) => (
-            <field.TextareaField label={t(($) => $.console.workspace.holds.message)} withAsterisk />
+            <field.TextareaField
+              label={t(($) => $.console.workspace.holds.message)}
+              description={t(($) => $.console.workspace.holds.messageDescription)}
+              withAsterisk
+            />
           )}
         </form.AppField>
         <form.AppField name="actionUrl">

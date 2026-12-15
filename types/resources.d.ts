@@ -21,6 +21,7 @@ export default interface Resources {
       "resizeNavigation": "Resize navigation",
       "skipToMain": "Skip to main content",
       "toggleNavigation": "Toggle navigation",
+      "toggleNavigationAttention": "Toggle navigation, {{count, number}} thing needs your attention" | "Toggle navigation, {{count, number}} things need your attention",
       "workspace": "Workspace"
     },
     "account": {
@@ -1767,6 +1768,7 @@ export default interface Resources {
           "expires": "Expires",
           "key": "Key",
           "message": "Message",
+          "messageDescription": "Members of the workspace see only this text: say why sending is on hold and what happens next",
           "reasonCode": "Reason code",
           "renew": "Renew hold",
           "saveError": "Could not save the hold",
@@ -2618,8 +2620,6 @@ export default interface Resources {
       }
     },
     "overview": {
-      "attention": "{{count, number}} thing needs your attention" | "{{count, number}} things need your attention",
-      "attentionReview": "Review",
       "channels": {
         "channel": "Channel",
         "note": "A click rate and a revenue per recipient are their Channel's own: the total has neither, as an average over several Channels moves with their mix",
@@ -4175,7 +4175,6 @@ export default interface Resources {
     "workspaceHold": {
       "actionContact": "To resolve it, contact an Owner or Admin of this workspace",
       "actionLink": "Resolve",
-      "description": "Outbound email is on hold for this workspace. Scheduled broadcasts and automations wait and continue on their own when the hold lifts. You can still sign in and view your data.",
       "title": "Sending is on hold"
     },
     "workspaceSuspension": {

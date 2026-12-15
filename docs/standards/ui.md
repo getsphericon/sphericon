@@ -105,7 +105,8 @@ tables and controls use the width their layout provides.
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
   the info alert from replacing regular content. A text about one field is that field's
   `description`. An alert is for a state the person has to know about now (an error, a missing
-  prerequisite of the page or its main action); a note about one control is an `InlineHint` under
+  prerequisite of the page or its main action), in the component's default variant, and above the
+  page only for a state of the whole Workspace (ADR 0275); a note about one control is an `InlineHint` under
   it ("Disabled actions").
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then one `Button.Group` of Revert (while a draft is pending), Edit

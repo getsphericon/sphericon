@@ -2110,8 +2110,7 @@ _Avoid_: Insight, notification, task, suggestion, alert
 
 **Needs attention**:
 What in a Workspace needs a member's action now: a page of its own, whose entry in the Workspace
-navigation counts its rows; the Overview only says how many there are and links to it, and says
-nothing while there is none. Its items are ordered by severity, then the oldest first, and the
+navigation counts its rows, and says nothing while there is none. Its items are ordered by severity, then the oldest first, and the
 console shows severity by that order alone: blocked, some mail does not go out (a Sending domain that
 lost its DKIM record, an Integration whose provider stopped the account, a Broadcast held by a check
 of its own, an active Automation whose email steps a send would hold now, a Workspace without a
