@@ -32,7 +32,7 @@ are the words to use.
   SNS message, and `crypto/hmac` and constant-time comparison for Mailgun's signature, the basic
   auth of Postmark and SES event publishing, and Telegram's secret token.
 - **Amazon SES is one adapter**, `ses`, reading two forms: `sns` (the SNS topic's notifications) and
-  `eventPublishing` (the event posted as it is, under basic auth). They share what they read of an
+  `eventPublishing` (the Amazon EventBridge event that carries it, under basic auth). They share what they read of an
   SES event but not their settings. The adapter's name is the provider of what it reads, which the
   Event's `provider` and the metrics carry.
 - **An Integration stores** `inbound_adapter` (the `internal/vocabulary/inboundadapter` enum),

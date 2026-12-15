@@ -507,7 +507,7 @@ model SesSnsFormInput {
   topic: SnsTopicArn;
 }
 
-/** SES's event-publishing form (`eventPublishing`): the SES event JSON posted straight to the hook URL (by an EventBridge API destination or your own forwarder), verified by HTTP basic auth */
+/** SES's event-publishing form (`eventPublishing`): the Amazon EventBridge event that carries an SES event, posted to the hook URL by an EventBridge API destination (or by your own forwarder in the same shape: the SES event as `detail`, and an `id` that stays the same on a retry), verified by HTTP basic auth */
 model SesEventPublishingFormInputOf<Secret extends string> {
   form: "eventPublishing";
 
