@@ -28,7 +28,7 @@ that window up.
 - **The goal rate of a path** is the share of its Enrollments that reached the goal within the
   Split's **Conversion window** of passing the Split, counted over the Enrollments that passed it at
   least that long ago. An Enrollment still inside the window is not counted yet, so a path with longer
-  delays is not read as worse; an Enrollment that exited or failed inside it counts as not converted.
+  delays is not read as worse; a Contact counts as converted by the goal Event within the window, whatever its Enrollment did.
   It is the one figure an empty path, a holdout, has.
 - **The Conversion window** is a setting of the Split, 1 to 30 days, 7 by default, part of its
   version. The Attribution window is not reused: it credits an Order to a click, a different question.
@@ -58,7 +58,7 @@ that window up.
 
 - The goal rate needs each path's Enrollments and goals from the report of a fork; the content
   variant's figures need a Step's figures by Step id and its Revenue per recipient.
-- The test is implemented from the paper's closed form over a standard distributions package; a
+- The test is implemented from the paper's closed form in closed form, with no dependency; a
   simulation test keeps its false-positive rate under continuous reading at or below 5%.
 - The readout is one contract model for every figure, drawn by one console component.
 
