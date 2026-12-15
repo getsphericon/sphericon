@@ -19,13 +19,16 @@ opt-out is lost; WhatsApp's policy requires honouring a request to stop made on 
 Meta requires supporting the id.
 
 What Meta documents: a webhook carries the number when that business number exchanged messages or calls
-with the person in the last 30 days, or the person is in the portfolio's contact book, which Meta fills
-on its own once the business messages the number (it can be switched off; no API adds to it). A status
-webhook for a message sent to a number carries the user id, except a `failed` one. The id is regenerated
-when the person changes number, announced by a `user_changed_number` message carrying the previous id.
-A send may address the number, the id or both, and Meta recommends the number so that webhooks keep
-carrying it. A `user_preferences` webhook reports a person turning marketing messages from the business
-off or on inside WhatsApp.
+with the person in the last 30 days (counted per business number, not per portfolio, so one business
+number of a Workspace may see the number while another does not), or the person is in the portfolio's
+contact book, which Meta fills on its own once the business messages the number (it can be switched off;
+no API adds to it). A status webhook for a message sent to a number carries the user id, except a
+`failed` one. The id is regenerated when the person changes number, announced by a `user_changed_number`
+message carrying the new number and the previous id, or by a `user_changed_user_id` message carrying the
+new and the previous id and no number when the new number cannot be shared (since 2026-08-11). A send
+may address the number, the id or both (a send to the id alone is possible since July 2026), and Meta
+recommends the number so that webhooks keep carrying it. A `user_preferences` webhook reports a person
+turning marketing messages from the business off or on inside WhatsApp.
 
 ## Decisions
 
@@ -49,9 +52,14 @@ off or on inside WhatsApp.
   the old one. Consent stays with the number it was given for: the new number has no Confirmation and
   receives no WhatsApp marketing until the person opts in with it. `Contact.phone` is not changed, since
   it is also the SMS address and the customer's data; a Rule or an Automation can act on the Event.
-- **Nobody known only by the id is sent to.** An inbound message with only the id binds to nobody and
-  matters only as a consent observation. Replies inside the customer service window are a separate
-  decision.
+  `user_changed_user_id` is the same change with the new number unknown: the old id's key ends, the new
+  id is keyed to no number until a webhook carries both, an observation under it waits as one under an
+  unknown id does, and `whatsapp.number_changed` is recorded on the Contact of the old number with no new
+  number.
+- **Nobody known only by the id is sent to.** This is sphericon's choice, not Meta's limit: consent is
+  given for a number, so an id with no number has no Confirmation to send under. An inbound message with
+  only the id binds to nobody and matters only as a consent observation. Replies inside the customer
+  service window are a separate decision.
 - **Turning marketing off inside WhatsApp is a Channel stop**: an Unsubscribe with WhatsApp's
   `everything` scope; turning it on again lifts it, ordered by the webhook's time.
 - **Erasure**: the key is personal data. It is deleted with the Destination unless an opt-out stands; then
