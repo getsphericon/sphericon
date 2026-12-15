@@ -11,11 +11,12 @@ if TYPE_CHECKING:
     from .http_action_input import HttpActionInput
     from .notify_action_input import NotifyActionInput
     from .remove_tag_action_input import RemoveTagActionInput
+    from .set_field_action_input import SetFieldActionInput
 
 @dataclass
 class RuleActionInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput
+    Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput, SetFieldActionInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -30,6 +31,8 @@ class RuleActionInput(BackedModel, ComposedTypeWrapper, Parsable):
     notify_action_input: Optional[NotifyActionInput] = None
     # Composed type representation for type RemoveTagActionInput
     remove_tag_action_input: Optional[RemoveTagActionInput] = None
+    # Composed type representation for type SetFieldActionInput
+    set_field_action_input: Optional[SetFieldActionInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> RuleActionInput:
@@ -66,6 +69,10 @@ class RuleActionInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .remove_tag_action_input import RemoveTagActionInput
 
             result.remove_tag_action_input = RemoveTagActionInput()
+        elif mapping_value and mapping_value.casefold() == "set_field".casefold():
+            from .set_field_action_input import SetFieldActionInput
+
+            result.set_field_action_input = SetFieldActionInput()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -78,6 +85,7 @@ class RuleActionInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .http_action_input import HttpActionInput
         from .notify_action_input import NotifyActionInput
         from .remove_tag_action_input import RemoveTagActionInput
+        from .set_field_action_input import SetFieldActionInput
 
         if self.apply_tag_action_input:
             return self.apply_tag_action_input.get_field_deserializers()
@@ -89,6 +97,8 @@ class RuleActionInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.notify_action_input.get_field_deserializers()
         if self.remove_tag_action_input:
             return self.remove_tag_action_input.get_field_deserializers()
+        if self.set_field_action_input:
+            return self.set_field_action_input.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -109,5 +119,7 @@ class RuleActionInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.notify_action_input)
         elif self.remove_tag_action_input is not None:
             writer.write_object_value(None, self.remove_tag_action_input)
+        elif self.set_field_action_input is not None:
+            writer.write_object_value(None, self.set_field_action_input)
     
 

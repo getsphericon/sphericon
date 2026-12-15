@@ -35,6 +35,32 @@ func RawMap[M ~map[string]jx.Raw](m M) map[string]any {
 	return out
 }
 
+// RawValue decodes one ogen `unknown` value into a plain value (float64 for a number, bool, string,
+// nested maps and lists): nil for none, JSON null and a value that does not decode.
+func RawValue(v jx.Raw) any {
+	if len(v) == 0 {
+		return nil
+	}
+	var decoded any
+	if err := json.Unmarshal(v, &decoded); err != nil {
+		return nil
+	}
+	return decoded
+}
+
+// RawOf is a stored value as an ogen `unknown` (the reverse of RawValue): empty for none. A value
+// that does not encode is left out.
+func RawOf(v any) jx.Raw {
+	if v == nil {
+		return nil
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil
+	}
+	return jx.Raw(b)
+}
+
 // NumberMap is RawMap keeping each number as the text that was sent (json.Number): an amount of an
 // order Event is checked for its decimal places (ADR 0064), which a float64 would blur.
 func NumberMap[M ~map[string]jx.Raw](m M) map[string]any {

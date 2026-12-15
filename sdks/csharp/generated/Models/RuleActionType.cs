@@ -27,5 +27,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Notify,
         #pragma warning restore CS1591
+        [EnumMember(Value = "set_field")]
+        #pragma warning disable CS1591
+        Set_field,
+        #pragma warning restore CS1591
     }
 }

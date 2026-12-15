@@ -20,10 +20,18 @@ import {
 } from '../../hooks/useEventActionLabel.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
-import { ruleActionKinds, takesAutomation, takesCall, takesNotify, takesTag } from './actions.ts'
+import {
+  ruleActionKinds,
+  takesAutomation,
+  takesCall,
+  takesNotify,
+  takesSetField,
+  takesTag,
+} from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
 import { NotifyActionFields } from './NotifyActionFields.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
+import { SetFieldActionFields } from './SetFieldActionFields.tsx'
 
 // The fields of a Rule, which its create page and its edit page both render in a form of their
 // own: its name, its Trigger events, its Condition and its Actions. Each Action holds the fields of
@@ -155,6 +163,9 @@ export const RuleFields = withForm({
                       </SimpleGrid>
                       {takesCall(type) ? <HttpActionFields form={form} index={index} /> : null}
                       {takesNotify(type) ? <NotifyActionFields form={form} index={index} /> : null}
+                      {takesSetField(type) ? (
+                        <SetFieldActionFields form={form} index={index} />
+                      ) : null}
                     </Stack>
                   </Fieldset>
                 ))}

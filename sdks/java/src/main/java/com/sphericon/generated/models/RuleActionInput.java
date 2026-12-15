@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagActionInput}, {@link EnrollActionInput}, {@link HttpActionInput}, {@link NotifyActionInput}, {@link RemoveTagActionInput}
+ * Composed type wrapper for classes {@link ApplyTagActionInput}, {@link EnrollActionInput}, {@link HttpActionInput}, {@link NotifyActionInput}, {@link RemoveTagActionInput}, {@link SetFieldActionInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -48,6 +48,8 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
                 result.setNotifyActionInput(new NotifyActionInput());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagActionInput(new RemoveTagActionInput());
+            } else if ("set_field".equalsIgnoreCase(mappingValue)) {
+                result.setSetFieldActionInput(new SetFieldActionInput());
             }
         }
         return result;
@@ -92,6 +94,8 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
             return this.getNotifyActionInput().getFieldDeserializers();
         } else if (this.getRemoveTagActionInput() != null) {
             return this.getRemoveTagActionInput().getFieldDeserializers();
+        } else if (this.getSetFieldActionInput() != null) {
+            return this.getSetFieldActionInput().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
     }
@@ -120,6 +124,14 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
         return this.backingStore.get("removeTagActionInput");
     }
     /**
+     * Gets the SetFieldActionInput property value. Composed type representation for type {@link SetFieldActionInput}
+     * @return a {@link SetFieldActionInput}
+     */
+    @jakarta.annotation.Nullable
+    public SetFieldActionInput getSetFieldActionInput() {
+        return this.backingStore.get("setFieldActionInput");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -135,6 +147,8 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
             writer.writeObjectValue(null, this.getNotifyActionInput());
         } else if (this.getRemoveTagActionInput() != null) {
             writer.writeObjectValue(null, this.getRemoveTagActionInput());
+        } else if (this.getSetFieldActionInput() != null) {
+            writer.writeObjectValue(null, this.getSetFieldActionInput());
         }
     }
     /**
@@ -179,5 +193,12 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
      */
     public void setRemoveTagActionInput(@jakarta.annotation.Nullable final RemoveTagActionInput value) {
         this.backingStore.set("removeTagActionInput", value);
+    }
+    /**
+     * Sets the SetFieldActionInput property value. Composed type representation for type {@link SetFieldActionInput}
+     * @param value Value to set for the SetFieldActionInput property.
+     */
+    public void setSetFieldActionInput(@jakarta.annotation.Nullable final SetFieldActionInput value) {
+        this.backingStore.set("setFieldActionInput", value);
     }
 }

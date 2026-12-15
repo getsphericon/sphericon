@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagAction"/>, <see cref="global::Sphericon.Generated.Models.EnrollAction"/>, <see cref="global::Sphericon.Generated.Models.HttpAction"/>, <see cref="global::Sphericon.Generated.Models.NotifyAction"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagAction"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagAction"/>, <see cref="global::Sphericon.Generated.Models.EnrollAction"/>, <see cref="global::Sphericon.Generated.Models.HttpAction"/>, <see cref="global::Sphericon.Generated.Models.NotifyAction"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagAction"/>, <see cref="global::Sphericon.Generated.Models.SetFieldAction"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RuleAction : IBackedModel, IComposedTypeWrapper, IParsable
@@ -96,6 +96,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("RemoveTagAction", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SetFieldAction"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SetFieldAction? SetFieldAction
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldAction?>("SetFieldAction"); }
+            set { BackingStore?.Set("SetFieldAction", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SetFieldAction SetFieldAction
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldAction>("SetFieldAction"); }
+            set { BackingStore?.Set("SetFieldAction", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.RuleAction"/> and sets the default values.
         /// </summary>
@@ -133,6 +149,10 @@ namespace Sphericon.Generated.Models
             {
                 result.RemoveTagAction = new global::Sphericon.Generated.Models.RemoveTagAction();
             }
+            else if("set_field".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SetFieldAction = new global::Sphericon.Generated.Models.SetFieldAction();
+            }
             return result;
         }
         /// <summary>
@@ -160,6 +180,10 @@ namespace Sphericon.Generated.Models
             else if(RemoveTagAction != null)
             {
                 return RemoveTagAction.GetFieldDeserializers();
+            }
+            else if(SetFieldAction != null)
+            {
+                return SetFieldAction.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -189,6 +213,10 @@ namespace Sphericon.Generated.Models
             else if(RemoveTagAction != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.RemoveTagAction>(null, RemoveTagAction);
+            }
+            else if(SetFieldAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldAction>(null, SetFieldAction);
             }
         }
     }

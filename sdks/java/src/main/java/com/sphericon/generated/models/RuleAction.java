@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagAction}, {@link EnrollAction}, {@link HttpAction}, {@link NotifyAction}, {@link RemoveTagAction}
+ * Composed type wrapper for classes {@link ApplyTagAction}, {@link EnrollAction}, {@link HttpAction}, {@link NotifyAction}, {@link RemoveTagAction}, {@link SetFieldAction}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -48,6 +48,8 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
                 result.setNotifyAction(new NotifyAction());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagAction(new RemoveTagAction());
+            } else if ("set_field".equalsIgnoreCase(mappingValue)) {
+                result.setSetFieldAction(new SetFieldAction());
             }
         }
         return result;
@@ -92,6 +94,8 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
             return this.getNotifyAction().getFieldDeserializers();
         } else if (this.getRemoveTagAction() != null) {
             return this.getRemoveTagAction().getFieldDeserializers();
+        } else if (this.getSetFieldAction() != null) {
+            return this.getSetFieldAction().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
     }
@@ -120,6 +124,14 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
         return this.backingStore.get("removeTagAction");
     }
     /**
+     * Gets the SetFieldAction property value. Composed type representation for type {@link SetFieldAction}
+     * @return a {@link SetFieldAction}
+     */
+    @jakarta.annotation.Nullable
+    public SetFieldAction getSetFieldAction() {
+        return this.backingStore.get("setFieldAction");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -135,6 +147,8 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
             writer.writeObjectValue(null, this.getNotifyAction());
         } else if (this.getRemoveTagAction() != null) {
             writer.writeObjectValue(null, this.getRemoveTagAction());
+        } else if (this.getSetFieldAction() != null) {
+            writer.writeObjectValue(null, this.getSetFieldAction());
         }
     }
     /**
@@ -179,5 +193,12 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
      */
     public void setRemoveTagAction(@jakarta.annotation.Nullable final RemoveTagAction value) {
         this.backingStore.set("removeTagAction", value);
+    }
+    /**
+     * Sets the SetFieldAction property value. Composed type representation for type {@link SetFieldAction}
+     * @param value Value to set for the SetFieldAction property.
+     */
+    public void setSetFieldAction(@jakarta.annotation.Nullable final SetFieldAction value) {
+        this.backingStore.set("setFieldAction", value);
     }
 }

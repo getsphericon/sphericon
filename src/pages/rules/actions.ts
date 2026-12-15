@@ -20,3 +20,7 @@ export function takesCall(type: RuleActionType): boolean {
 export function takesNotify(type: RuleActionType): boolean {
   return type === RuleActionType.NOTIFY
 }
+
+export function takesSetField(type: RuleActionType): boolean {
+  return type === RuleActionType.SET_FIELD
+}

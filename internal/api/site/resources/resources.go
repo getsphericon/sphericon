@@ -2351,6 +2351,10 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			Headers:      []siteapi.SiteRuleHttpHeader{},
 			// A Member who left is still listed: the console shows them as a Member who left.
 			MembershipIds: []siteapi.EntityId{},
+			ValueKind:     siteapi.SetFieldValueKindLiteral,
+		}
+		if a.Type == ruleaction.SetField {
+			out.Field, out.ValueKind, out.Literal, out.PropertyKey = a.Field, siteSetValueKind(a.Value.Kind), convert.RawOf(a.Value.Literal), a.Value.Key
 		}
 		if a.Type == ruleaction.Notify {
 			out.MembershipIds, out.Text = convert.IDs[siteapi.EntityId](a.MembershipIDs), a.Text
@@ -2366,6 +2370,18 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 		}
 		return out
 	})
+}
+
+// siteSetValueKind is the kind of what a Set field writes as the console's flat Action names it.
+func siteSetValueKind(k ruleaction.ValueKind) siteapi.SetFieldValueKind {
+	switch k {
+	case ruleaction.Clear:
+		return siteapi.SetFieldValueKindClear
+	case ruleaction.Property:
+		return siteapi.SetFieldValueKindProperty
+	case ruleaction.Literal:
+	}
+	return siteapi.SetFieldValueKindLiteral
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.NilOptOutVia {

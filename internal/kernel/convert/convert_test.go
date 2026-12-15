@@ -188,3 +188,14 @@ func TestDocumentReadsADocumentByTheModelsDecoderAndFailsOnOneItRefuses(t *testi
 	assert.Equal(t, group{Entries: []int{1, 2}}, read)
 	require.ErrorContains(t, refused, "entries are required")
 }
+
+func TestRawValueAndRawOfRoundTripAValue(t *testing.T) {
+	for raw, want := range map[string]any{`42`: float64(42), `true`: true, `"pro"`: "pro", `{"a":[1]}`: map[string]any{"a": []any{float64(1)}}} {
+		assert.Equal(t, want, convert.RawValue(jx.Raw(raw)), raw)
+		assert.JSONEq(t, raw, string(convert.RawOf(want)), raw)
+	}
+	assert.Nil(t, convert.RawValue(nil), "none")
+	assert.Nil(t, convert.RawValue(jx.Raw(`null`)), "null")
+	assert.Nil(t, convert.RawValue(jx.Raw(`{nope`)), "undecodable")
+	assert.Empty(t, convert.RawOf(nil))
+}

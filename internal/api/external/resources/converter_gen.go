@@ -2678,6 +2678,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 		externalapiRuleActionType = external.RuleActionTypeNotify
 	case ruleaction.RemoveTag:
 		externalapiRuleActionType = external.RuleActionTypeRemoveTag
+	case ruleaction.SetField:
+		externalapiRuleActionType = external.RuleActionTypeSetField
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

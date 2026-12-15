@@ -867,8 +867,35 @@ func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action 
 	case externalapi.NotifyActionInputRuleActionInputSum:
 		n := a.NotifyActionInput
 		return ruleaction.Action{Type: ruleaction.Notify, MembershipIDs: convert.Keys(n.MembershipIds), Text: n.Text}
+	case externalapi.SetFieldActionInputRuleActionInputSum:
+		f := a.SetFieldActionInput
+		return ruleaction.Action{Type: ruleaction.SetField, Field: f.Field, Value: setFieldValueIn(f.Value)}
 	}
 	panic(fmt.Sprintf("unexpected rule action type: %v", a.Type))
+}
+
+// setFieldValueIn is what a Set field writes, by the member of the union its `kind` selects. A
+// subject is the Event the Rule fired on, the only one the contract takes of a Rule.
+func setFieldValueIn(v externalapi.SetFieldValueInput) ruleaction.Value {
+	switch v.OneOf.Type {
+	case externalapi.SetFieldLiteralInputSetFieldValueInputSum:
+		return ruleaction.Value{Kind: ruleaction.Literal, Literal: convert.RawValue(v.OneOf.SetFieldLiteralInput.Value)}
+	case externalapi.SetFieldClearInputSetFieldValueInputSum:
+		return ruleaction.Value{Kind: ruleaction.Clear}
+	case externalapi.SetFieldPropertyInputSetFieldValueInputSum:
+		p := v.OneOf.SetFieldPropertyInput
+		return ruleaction.Value{Kind: ruleaction.Property, Source: ruleSourceIn(p.Subject), Key: p.Key}
+	}
+	panic(fmt.Sprintf("unexpected set field value kind: %v", v.OneOf.Type))
+}
+
+// ruleSourceIn is whose properties a Rule reads, by the member of the union its `kind` selects: the
+// Event it fired on, the one subject the contract takes of a Rule.
+func ruleSourceIn(s externalapi.RulePropertySourceInput) conditiontree.Source {
+	if s.OneOf.Type == externalapi.TriggerSourceInputRulePropertySourceInputSum {
+		return conditiontree.SourceTrigger
+	}
+	panic(fmt.Sprintf("unexpected rule property source: %v", s.OneOf.Type))
 }
 
 // segmentConditionIn is a Segment's Condition the request may leave out; nil when it is absent.

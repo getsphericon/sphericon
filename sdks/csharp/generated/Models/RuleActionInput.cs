@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagActionInput"/>, <see cref="global::Sphericon.Generated.Models.EnrollActionInput"/>, <see cref="global::Sphericon.Generated.Models.HttpActionInput"/>, <see cref="global::Sphericon.Generated.Models.NotifyActionInput"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagActionInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagActionInput"/>, <see cref="global::Sphericon.Generated.Models.EnrollActionInput"/>, <see cref="global::Sphericon.Generated.Models.HttpActionInput"/>, <see cref="global::Sphericon.Generated.Models.NotifyActionInput"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagActionInput"/>, <see cref="global::Sphericon.Generated.Models.SetFieldActionInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RuleActionInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -96,6 +96,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("RemoveTagActionInput", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SetFieldActionInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SetFieldActionInput? SetFieldActionInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldActionInput?>("SetFieldActionInput"); }
+            set { BackingStore?.Set("SetFieldActionInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SetFieldActionInput SetFieldActionInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldActionInput>("SetFieldActionInput"); }
+            set { BackingStore?.Set("SetFieldActionInput", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.RuleActionInput"/> and sets the default values.
         /// </summary>
@@ -133,6 +149,10 @@ namespace Sphericon.Generated.Models
             {
                 result.RemoveTagActionInput = new global::Sphericon.Generated.Models.RemoveTagActionInput();
             }
+            else if("set_field".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SetFieldActionInput = new global::Sphericon.Generated.Models.SetFieldActionInput();
+            }
             return result;
         }
         /// <summary>
@@ -160,6 +180,10 @@ namespace Sphericon.Generated.Models
             else if(RemoveTagActionInput != null)
             {
                 return RemoveTagActionInput.GetFieldDeserializers();
+            }
+            else if(SetFieldActionInput != null)
+            {
+                return SetFieldActionInput.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -189,6 +213,10 @@ namespace Sphericon.Generated.Models
             else if(RemoveTagActionInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.RemoveTagActionInput>(null, RemoveTagActionInput);
+            }
+            else if(SetFieldActionInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldActionInput>(null, SetFieldActionInput);
             }
         }
     }

@@ -20,6 +20,7 @@ enum RuleActionType {
   enroll,
   http,
   notify,
+  set_field,
 }
 
 // The Actions of a Rule are a union by `type` (ADR 0125). Each member is one model, and a Step of
@@ -103,6 +104,99 @@ model NotifyActionInput {
   text: string;
 }
 
+/** A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a
+ * boolean, a number field a number, a string field a string and a datetime field a string in an
+ * ISO form; a value of another type, an object, a list and null are refused on save. */
+model SetFieldLiteral {
+  kind: "literal";
+
+  /** The value to write, as the author saved it */
+  @untrusted
+  value: unknown;
+}
+
+/** A Set field's literal, as a request writes it */
+model SetFieldLiteralInput {
+  kind: "literal";
+
+  /** The value to write: a JSON value the Custom field's type reads, with no coercion (`"42"` is
+   * no number) */
+  value: unknown;
+}
+
+/** A Set field that removes the Custom field's value from the Contact */
+model SetFieldClear {
+  kind: "clear";
+}
+
+/** A Set field that removes the value, as a request writes it */
+model SetFieldClearInput is SetFieldClear;
+
+/** A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
+ * of its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where
+ * the Event lacks the property, the Action is skipped with `no_property`; where the Custom
+ * field's type does not read the value, with `type_mismatch`. */
+model SetFieldProperty {
+  kind: "property";
+
+  /** Whose property it is */
+  subject: RulePropertySource;
+
+  /** The property's key */
+  key: string;
+}
+
+/** A Set field that copies one property of an Event, as a request writes it */
+model SetFieldPropertyInput {
+  kind: "property";
+
+  /** Whose property it is: a Rule admits only `trigger`, the Event it fired on */
+  subject: RulePropertySourceInput;
+
+  /** The property's key */
+  key: string;
+}
+
+/** What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SetFieldValue {
+  literal: SetFieldLiteral,
+  clear: SetFieldClear,
+  property: SetFieldProperty,
+}
+
+/** What a Set field writes, by `kind`, as a request writes it */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SetFieldValueInput {
+  literal: SetFieldLiteralInput,
+  clear: SetFieldClearInput,
+  property: SetFieldPropertyInput,
+}
+
+/** An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
+ * Custom field and never writes a core attribute. */
+model SetFieldAction {
+  type: "set_field";
+
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+
+  /** What it writes */
+  value: SetFieldValue;
+}
+
+/** An Action that sets a Custom field, as a request writes it. A key the catalogue has no field
+ * of, and a literal the field's type does not read, are refused. */
+model SetFieldActionInput {
+  type: "set_field";
+
+  /** The Custom field's key, one of the Workspace's catalogue */
+  field: string;
+
+  /** What it writes */
+  value: SetFieldValueInput;
+}
+
 /** An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret
  * are secrets: never read back. */
 model HttpAction {
@@ -153,6 +247,7 @@ union RuleAction {
   enroll: EnrollAction,
   http: HttpAction,
   notify: NotifyAction,
+  set_field: SetFieldAction,
 }
 
 // The action a request sends is closed at every depth, the one a response returns stays open (ADR
@@ -166,6 +261,7 @@ union RuleActionInput {
   enroll: EnrollActionInput,
   http: HttpActionInput,
   notify: NotifyActionInput,
+  set_field: SetFieldActionInput,
 }
 
 /** One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions */

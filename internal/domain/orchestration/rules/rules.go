@@ -283,6 +283,9 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		if err := m.checkNotifies(ctx, s, actions, false); err != nil {
 			return definition{}, err
 		}
+		if err := m.checkSetFields(ctx, s, actions); err != nil {
+			return definition{}, err
+		}
 		def.actions = actions
 	}
 	return def, nil
@@ -534,6 +537,13 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		case ruleaction.Notify:
 			// Its Members and text are checked against the Workspace (checkNotifies).
 			out = append(out, ruleaction.Action{Type: a.Type, MembershipIDs: slices.Clone(a.MembershipIDs), Text: a.Text})
+		case ruleaction.SetField:
+			value, err := setFieldValue(i, a.Value)
+			if err != nil {
+				return nil, err
+			}
+			// Its field and literal are checked against the Workspace's catalogue (checkSetFields).
+			out = append(out, ruleaction.Action{Type: a.Type, Field: a.Field, Value: value})
 		case ruleaction.HTTP:
 			if len(seen) >= MaxHTTPActionsPerRule {
 				return nil, ErrInvalid.With(fmt.Sprintf("a Rule has at most %d http Actions", MaxHTTPActionsPerRule))
@@ -555,6 +565,57 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		}
 	}
 	return out, nil
+}
+
+// setFieldValue is what a Set field of the Action at index i writes as stored, dropping the fields
+// that do not belong to its kind. A property is read from the Event the Rule fired on only: another
+// subject (an Enrollment's `awaited` Event, an HTTP step's body) is no place of a Rule.
+func setFieldValue(i int, v ruleaction.Value) (ruleaction.Value, error) {
+	switch v.Kind {
+	case ruleaction.Literal:
+		return ruleaction.Value{Kind: v.Kind, Literal: v.Literal}, nil
+	case ruleaction.Clear:
+		return ruleaction.Value{Kind: v.Kind}, nil
+	case ruleaction.Property:
+		if !slices.Contains(conditiontree.RuleSources, v.Source) {
+			return ruleaction.Value{}, ErrInvalid.On(actionField(i, "value.subject")).With(fmt.Sprintf("action %d: a Rule copies a property of the Event it fired on only", i+1))
+		}
+		if strings.TrimSpace(v.Key) == "" {
+			return ruleaction.Value{}, ErrInvalid.On(actionField(i, "value.key")).With(fmt.Sprintf("action %d: a set field action needs the property's key", i+1))
+		}
+		return ruleaction.Value{Kind: v.Kind, Source: v.Source, Key: v.Key}, nil
+	}
+	return ruleaction.Value{}, ErrInvalid.On(actionField(i, "value.kind")).With(fmt.Sprintf("action %d: unknown set field value %q", i+1, v.Kind))
+}
+
+// checkSetFields refuses a Set field whose Custom field the Workspace's catalogue has none of, which
+// a Set field never creates and a core attribute is not, and whose literal the field's type does not
+// read (contacts.TypeReads, the one type check of a Custom field's value).
+func (m *Module) checkSetFields(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
+	keys := lo.FilterMap(actions, func(a ruleaction.Action, _ int) (string, bool) { return a.Field, a.Type == ruleaction.SetField })
+	if len(keys) == 0 {
+		return nil
+	}
+	fields, err := m.tags.CustomFieldsByKey(ctx, s, lo.Uniq(keys))
+	if err != nil {
+		return err
+	}
+	for i := range actions {
+		a := &actions[i]
+		if a.Type != ruleaction.SetField {
+			continue
+		}
+		field, ok := fields[a.Field]
+		if !ok {
+			return ErrInvalid.On(actionField(i, "field")).With(fmt.Sprintf("action %d: %q is no custom field of the Workspace", i+1, a.Field))
+		}
+		if a.Value.Kind == ruleaction.Literal && !contacts.TypeReads(field.Type, a.Value.Literal) {
+			// Named by the field: a literal is a different member of the contract on each surface,
+			// while the Custom field the value does not fit is the same on both.
+			return ErrInvalid.On(actionField(i, "field")).With(fmt.Sprintf("action %d: the %s field %q does not read this value", i+1, field.Type, a.Field))
+		}
+	}
+	return nil
 }
 
 // refuseAction is ErrInvalid of field of the Action at index i for reason: under the field it says
@@ -837,6 +898,9 @@ func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring
 		return res, nil, err
 	case ruleaction.Notify:
 		return r.notify(ctx, s, f, index, a)
+	case ruleaction.SetField:
+		res, err = r.setField(ctx, s, f, a)
+		return res, nil, err
 	case ruleaction.Enroll:
 		made, err := r.enroller.Enroll(ctx, s, EnrollInput{
 			AutomationID: a.AutomationID, ContactID: f.ContactID, FiringID: f.ID, SourceID: f.SourceID,
@@ -1038,4 +1102,32 @@ func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, i
 		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(out.Skipped)}, nil, nil
 	}
 	return ruleaction.Result{Status: ruleaction.Succeeded}, nil, nil
+}
+
+// setField does a set_field Action as the `system` actor, as a tag Action does, in its own
+// transaction under the Contact's lock (contacts.Module.SetField): a literal is written as saved
+// and a property is read from the Event the Rule fired on. It is Skipped, naming why, when the Event
+// lacks the property (ruleaction.SkipNoProperty) or the field's type does not read the value
+// (ruleaction.SkipTypeMismatch, the writer's one type check): no data arrived, nothing broke. What
+// it records carries the Firing's cause (Run), so it fires no Rule.
+func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
+	m := r.m
+	as := m.asSystem(s)
+	var err error
+	switch a.Value.Kind {
+	case ruleaction.Clear:
+		err = m.tags.ClearField(ctx, as, f.ContactID, a.Field)
+	case ruleaction.Literal:
+		err = m.tags.SetField(ctx, as, f.ContactID, contacts.FieldValue{Key: a.Field, Value: a.Value.Literal})
+	case ruleaction.Property:
+		value, ok := f.Properties[a.Value.Key]
+		if !ok {
+			return ruleaction.Result{Status: ruleaction.Skipped, Detail: ruleaction.SkipNoProperty}, nil
+		}
+		err = m.tags.SetField(ctx, as, f.ContactID, contacts.FieldValue{Key: a.Field, Value: value})
+	}
+	if errors.Is(err, contacts.ErrCustomFieldType) {
+		return ruleaction.Result{Status: ruleaction.Skipped, Detail: ruleaction.SkipTypeMismatch}, nil
+	}
+	return actionResult(err)
 }

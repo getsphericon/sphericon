@@ -26,6 +26,13 @@ model SiteRuleHttpHeaderInput {
   value: string;
 }
 
+/** How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated */
+enum SetFieldValueKind {
+  literal,
+  clear,
+  property,
+}
+
 /**
  * One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every
  * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
@@ -50,6 +57,19 @@ model SiteRuleActionFields {
   /** The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused. */
   @maxLength(1000)
   text: string = "";
+
+  /** The Custom field to write (set_field): its key, one of the Workspace's catalogue */
+  field: string = "";
+
+  /** What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on */
+  valueKind: SetFieldValueKind = SetFieldValueKind.literal;
+
+  /** The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given */
+  @untrusted
+  literal?: unknown;
+
+  /** The key of the property a set_field copies from the Event the Rule fired on (set_field with a property) */
+  propertyKey: string = "";
 
   /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
   id: string = "";
