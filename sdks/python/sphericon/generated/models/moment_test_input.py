@@ -13,16 +13,16 @@ if TYPE_CHECKING:
 @dataclass
 class MomentTestInput(BackedModel, Parsable):
     """
-    A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: amissing value, a date without a time, a date-time without an offset or a value that is not adate-time fails it.
+    A test of a moment: before or after a calendar day. The day begins and ends in the workspace'stime zone, where a date without a time, or a date-time without a UTC offset, is read too; abirthday is a date, compared with the day as one. A missing value, or one that is neither a datenor a date-time, fails it.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The moment compared with
-    at: Optional[datetime.datetime] = None
+    # The calendar day compared with
+    day: Optional[datetime.date] = None
     # The kind property
     kind: Optional[MomentTestInput_kind] = None
-    # Which side of `at` the moment is on
+    # Which side of `day` the moment is on
     operator: Optional[MomentOperator] = None
     
     @staticmethod
@@ -48,7 +48,7 @@ class MomentTestInput(BackedModel, Parsable):
         from .moment_test_input_kind import MomentTestInput_kind
 
         fields: dict[str, Callable[[Any], None]] = {
-            "at": lambda n : setattr(self, 'at', n.get_datetime_value()),
+            "day": lambda n : setattr(self, 'day', n.get_date_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(MomentTestInput_kind)),
             "operator": lambda n : setattr(self, 'operator', n.get_enum_value(MomentOperator)),
         }
@@ -62,7 +62,7 @@ class MomentTestInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_datetime_value("at", self.at)
+        writer.write_date_value("day", self.day)
         writer.write_enum_value("kind", self.kind)
         writer.write_enum_value("operator", self.operator)
     

@@ -441,3 +441,12 @@
   workspace_id: 930100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Beirut (workspace 1160000): a datetime field of Wonka's seen_at's key.
+- id: 1160000 # fixture: CustomFieldBeirutSeenAt
+  revision: 1
+  key: seen_at
+  name: Seen at
+  type: datetime
+  workspace_id: 1160000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

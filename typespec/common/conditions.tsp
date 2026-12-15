@@ -55,24 +55,25 @@ model NumberTest {
   value: float64;
 }
 
-/** Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two
- * split time at `at` */
+/** Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is on
+ * neither: before is earlier than the start of the day, after is from the start of the next day */
 enum MomentOperator {
   before,
   after,
 }
 
-/** A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
- * missing value, a date without a time, a date-time without an offset or a value that is not a
- * date-time fails it. */
+/** A test of a moment: before or after a calendar day. The day begins and ends in the workspace's
+ * time zone, where a date without a time, or a date-time without a UTC offset, is read too; a
+ * birthday is a date, compared with the day as one. A missing value, or one that is neither a date
+ * nor a date-time, fails it. */
 model MomentTest {
   kind: "moment";
 
-  /** Which side of `at` the moment is on */
+  /** Which side of `day` the moment is on */
   operator: MomentOperator;
 
-  /** The moment compared with */
-  at: Timestamp;
+  /** The calendar day compared with */
+  day: plainDate;
 }
 
 /** A test of a moment: within the last `days` days up to now, so a moment still to come is not
@@ -619,7 +620,7 @@ model OrderRevenueTestOf<Filter> {
 model OrderRevenueTest is OrderRevenueTestOf<LineFilter>;
 model OrderRevenueTestInput is OrderRevenueTestOf<LineFilterInput>;
 
-/** When the last Order was placed, as a moment test or a window: before or after a moment, or
+/** When the last Order was placed, as a moment test or a window: before or after a day, or
  * within the last days, by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union OrderLastWhen {
@@ -639,7 +640,7 @@ union OrderLastWhenInput {
 model OrderLastTestOf<When, Filter> {
   measure: "last";
 
-  /** Before or after a moment, or within the last days, of the placement of the last Order */
+  /** Before or after a day, or within the last days, of the placement of the last Order */
   when: When;
 
   /** Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An

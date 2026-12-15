@@ -69,8 +69,9 @@ import {
   zCustomFieldTestInput,
   zEngagementTrackingTestInput,
   zEventFilterInput,
-  zLineFilterInput,
   zEventLeaf,
+  zLineFilterInput,
+  zMomentTestInput,
   zOrderLastWhenInput,
   zOrderRevenueTestInput,
   zPropertyTestInput,
@@ -78,7 +79,6 @@ import {
   zSegmentConditionInput,
   zWaitForEventConditionInput,
 } from '../../generated/site/zod.gen.ts'
-import { dayOf, nextDay, startOfDay } from '../../utils/datetime.ts'
 
 // The places a Condition is edited in (ADR 0181): a Segment's tests the Contact, a Rule's also the
 // Event that fired it, a Branch path's and a Wait for event's also the Event its Enrollment began
@@ -470,40 +470,12 @@ type AnyTest =
   | WithinLastTestInput
   | PresenceTestInput
 
-// The builder picks a day for before and after, and a day is whole on both sides: before D is
-// before the start of D, after D is from the start of the next day, both in the User time zone. The
-// API's before is strictly earlier than `at` and its after at or later, so the two split time there.
-const zDay = z.iso.date()
-
-function momentOfSide(operator: MomentOperator, value: unknown, timeZone?: string) {
-  const day = zDay.safeParse(value)
-  if (!day.success) {
-    return undefined
-  }
-  const from = operator === MomentOperator.AFTER ? nextDay(day.data) : day.data
-  return startOfDay(from, timeZone)
-}
-
-// The day a loaded moment test shows: the one `at` starts for before, the one it ends for after;
-// none while it is blank.
-export function dayOfSide(test: Blank<MomentTestInput, 'at'>, timeZone?: string): string {
-  const at = test.at === undefined ? Number.NaN : Date.parse(test.at)
-  if (Number.isNaN(at)) {
-    return ''
-  }
-  const lastOfDay = test.operator === MomentOperator.AFTER ? at - 1 : at
-  return dayOf(lastOfDay, timeZone)
-}
-
 // The switches below narrow a union of the contract by its kind, one case per member, and return
 // once after the switch: tsc refuses the read of the result while a case is missing, so a kind
 // added to the contract and not here fails to compile, and no arm is left that nothing reaches.
 
 // The builder rule's operator and value of a test, read or still being typed.
-function testRule(
-  test: AnyTest | TestDraft,
-  timeZone?: string,
-): Pick<RuleType, 'operator' | 'value'> {
+function testRule(test: AnyTest | TestDraft): Pick<RuleType, 'operator' | 'value'> {
   let rule: Pick<RuleType, 'operator' | 'value'>
   switch (test.kind) {
     case 'text':
@@ -513,7 +485,7 @@ function testRule(
       rule = { operator: test.operator, value: test.value }
       break
     case 'moment':
-      rule = { operator: test.operator, value: dayOfSide(test, timeZone) }
+      rule = { operator: test.operator, value: test.day ?? '' }
       break
     case 'withinLast':
       rule = { operator: withinLastOperator, value: test.days }
@@ -530,7 +502,7 @@ type OrderNode = OrderLeaf | OrderLeafInput | Extract<NodeDraft, { kind: 'order'
 
 // The builder rule of an order leaf: a count as an event count's value (its operator is the
 // bound's), the last Order's placement as the moment or the window it is tested by.
-function toOrderRule(node: OrderNode, timeZone?: string): Omit<RuleType, 'id'> {
+function toOrderRule(node: OrderNode): Omit<RuleType, 'id'> {
   const { test } = node
   let rule: Omit<RuleType, 'id'>
   switch (test.measure) {
@@ -554,7 +526,7 @@ function toOrderRule(node: OrderNode, timeZone?: string): Omit<RuleType, 'id'> {
       }
       break
     case 'last': {
-      const when = testRule(test.when, timeZone)
+      const when = testRule(test.when)
       rule = {
         field: orderFields.last,
         operator: when.operator,
@@ -569,18 +541,14 @@ function toOrderRule(node: OrderNode, timeZone?: string): Omit<RuleType, 'id'> {
 // A node of a Condition the builder loads: read, sent, or a draft it handed out.
 type AnyNode = BranchConditionNode | EventFilterNode | LineFilterNode | NodeDraft
 
-function toRule(
-  node: Exclude<AnyNode, { kind: 'group' }>,
-  id: string,
-  timeZone?: string,
-): RuleType {
+function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string): RuleType {
   let rule: Omit<RuleType, 'id'>
   switch (node.kind) {
     case 'attribute':
-      rule = { field: node.attribute, ...testRule(node.test, timeZone) }
+      rule = { field: node.attribute, ...testRule(node.test) }
       break
     case 'birthday':
-      rule = { field: subjectFields.birthday, ...testRule(node.test, timeZone) }
+      rule = { field: subjectFields.birthday, ...testRule(node.test) }
       break
     case 'tag':
       rule = { field: subjectFields.tag, operator: node.operator, value: node.name }
@@ -593,19 +561,19 @@ function toRule(
       }
       break
     case 'engagementTracking':
-      rule = { field: trackingFieldId(node.channel), ...testRule(node.test, timeZone) }
+      rule = { field: trackingFieldId(node.channel), ...testRule(node.test) }
       break
     case 'customField':
-      rule = { field: customFieldId(node.key), ...testRule(node.test, timeZone) }
+      rule = { field: customFieldId(node.key), ...testRule(node.test) }
       break
     case 'event':
       rule = toEventRule(node)
       break
     case 'order':
-      rule = toOrderRule(node, timeZone)
+      rule = toOrderRule(node)
       break
     case 'property': {
-      const { operator, value } = testRule(node.test, timeZone)
+      const { operator, value } = testRule(node.test)
       rule = {
         field: propertyFieldOf('of' in node ? node.of : undefined),
         operator,
@@ -625,24 +593,17 @@ function toRule(
 
 // react-querybuilder edits a plain {combinator, rules} tree of field, operator and value; the API's
 // tree is typed by leaf and by test. toQuery loads a Condition into the builder, and toDraft reads
-// the builder's tree back. timeZone is the User time zone the days of before and after are read in
-// (ADR 0068), undefined for the browser's. Each rule and group is named by its place ("root.1.0"):
+// the builder's tree back. Each rule and group is named by its place ("root.1.0"):
 // react-querybuilder keys its rows by id and gives a row with none a random one on each render, so a
 // Condition loaded twice keeps its rows, and the inputs in them.
-export function toQuery(
-  condition: AnyCondition | ConditionDraft,
-  timeZone?: string,
-  id = 'root',
-): RuleGroupType {
+export function toQuery(condition: AnyCondition | ConditionDraft, id = 'root'): RuleGroupType {
   const entries: readonly AnyNode[] = condition.entries
   return {
     id,
     combinator: condition.combinator,
     ...(condition.not === undefined ? {} : { not: condition.not }),
     rules: entries.map((node, at) =>
-      node.kind === 'group'
-        ? toQuery(node, timeZone, `${id}.${at}`)
-        : toRule(node, `${id}.${at}`, timeZone),
+      node.kind === 'group' ? toQuery(node, `${id}.${at}`) : toRule(node, `${id}.${at}`),
     ),
   }
 }
@@ -655,10 +616,10 @@ type TestDraft =
   | TextTestInput
   | PresenceTestInput
   | Blank<NumberTestInput, 'value'>
-  | Blank<MomentTestInput, 'at'>
+  | Blank<MomentTestInput, 'day'>
   | Blank<WithinLastTestInput, 'days'>
 type Tested<T extends { test: unknown }> = Omit<T, 'test'> & { test: TestDraft }
-type OrderLastDraft = Blank<MomentTestInput, 'at'> | Blank<WithinLastTestInput, 'days'>
+type OrderLastDraft = Blank<MomentTestInput, 'day'> | Blank<WithinLastTestInput, 'days'>
 // An order test's line filter is a draft too: the builder of the lines hands it out as one.
 interface LineDraft {
   line?: ConditionDraft
@@ -712,7 +673,7 @@ function textOf(value: unknown): string {
 
 // toTest reads the test a builder operator names, with the value it compares with, or undefined
 // for an operator that names no test.
-function toTest(operator: string, value: unknown, timeZone?: string): TestDraft | undefined {
+function toTest(operator: string, value: unknown): TestDraft | undefined {
   const named = namedOperator(operator)
   if (named === undefined) {
     return undefined
@@ -732,8 +693,12 @@ function toTest(operator: string, value: unknown, timeZone?: string): TestDraft 
       break
     }
     case 'moment': {
-      const at = momentOfSide(named.operator, value, timeZone)
-      test = { kind: 'moment', operator: named.operator, ...(at === undefined ? {} : { at }) }
+      const day = zMomentTestInput.shape.day.safeParse(value)
+      test = {
+        kind: 'moment',
+        operator: named.operator,
+        ...(day.success ? { day: day.data } : {}),
+      }
       break
     }
     case 'withinLast': {
@@ -773,7 +738,7 @@ function toEventLeaf(action: string, rule: RuleType): NodeDraft[] {
 }
 
 // toOrderLeaf reads a builder rule on an order field as the order leaf its operator names.
-function toOrderLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
+function toOrderLeaf(rule: RuleType): NodeDraft[] {
   const operator = eventOperatorByName.get(rule.operator)
   let leaf: NodeDraft[] = []
   switch (orderMeasureOf(rule.field)) {
@@ -807,7 +772,7 @@ function toOrderLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
     }
     case 'last': {
       const last = orderLast(rule.value)
-      const when = takes(leafTests.orderLast, toTest(rule.operator, last.when, timeZone))
+      const when = takes(leafTests.orderLast, toTest(rule.operator, last.when))
       const line = last.filter === undefined ? {} : { line: last.filter }
       if (when?.kind === 'moment' || when?.kind === 'withinLast') {
         leaf = [{ kind: 'order', test: { measure: 'last', when, ...line } }]
@@ -866,9 +831,9 @@ function toChannelStateLeaf(rule: RuleType): NodeDraft[] {
     : [{ kind: 'channelState', channel, operator, states }]
 }
 
-function toPropertyLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
+function toPropertyLeaf(rule: RuleType): NodeDraft[] {
   const { key, value } = propertyValue(rule.value)
-  const test = takes(leafTests.property, toTest(rule.operator, value, timeZone))
+  const test = takes(leafTests.property, toTest(rule.operator, value))
   if (test === undefined) {
     return []
   }
@@ -891,7 +856,7 @@ type LeafKind = Exclude<NodeDraft['kind'], 'group'>
 
 // How a builder rule reads as a leaf of each kind, or as nothing when its operator names no test
 // the leaf takes. tsc checks that every kind of leaf is here.
-const leaves: Record<LeafKind, (rule: RuleType, timeZone?: string) => NodeDraft[]> = {
+const leaves: Record<LeafKind, (rule: RuleType) => NodeDraft[]> = {
   event: (rule) => toEventLeaf(eventActionOf(rule.field), rule),
   order: toOrderLeaf,
   tag: (rule) =>
@@ -900,25 +865,25 @@ const leaves: Record<LeafKind, (rule: RuleType, timeZone?: string) => NodeDraft[
   property: toPropertyLeaf,
   sentBy: toSentByLeaf,
   stepMessage: toStepMessageLeaf,
-  engagementTracking: (rule, timeZone) => {
+  engagementTracking: (rule) => {
     const channel = trackingChannelByName.get(rule.field.slice(trackingFieldPrefix.length))
-    const test = takes(leafTests.engagementTracking, toTest(rule.operator, rule.value, timeZone))
+    const test = takes(leafTests.engagementTracking, toTest(rule.operator, rule.value))
     return channel === undefined || test === undefined
       ? []
       : [{ kind: 'engagementTracking', channel, test }]
   },
-  customField: (rule, timeZone) => {
-    const test = takes(leafTests.customField, toTest(rule.operator, rule.value, timeZone))
+  customField: (rule) => {
+    const test = takes(leafTests.customField, toTest(rule.operator, rule.value))
     const key = rule.field.slice(customFieldIdPrefix.length)
     return test === undefined ? [] : [{ kind: 'customField', key, test }]
   },
-  birthday: (rule, timeZone) => {
-    const test = takes(leafTests.birthday, toTest(rule.operator, rule.value, timeZone))
+  birthday: (rule) => {
+    const test = takes(leafTests.birthday, toTest(rule.operator, rule.value))
     return test === undefined ? [] : [{ kind: 'birthday', test }]
   },
-  attribute: (rule, timeZone) => {
+  attribute: (rule) => {
     const attribute = attributeByName.get(rule.field)
-    const test = takes(leafTests.attribute, toTest(rule.operator, rule.value, timeZone))
+    const test = takes(leafTests.attribute, toTest(rule.operator, rule.value))
     return attribute === undefined || test === undefined
       ? []
       : [{ kind: 'attribute', attribute, test }]
@@ -960,12 +925,12 @@ export function leafKindOf(field: string): LeafKind | undefined {
 
 // toLeaf reads a builder rule as the leaf its field and operator name, or as nothing when they
 // name none.
-function toLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
+function toLeaf(rule: RuleType): NodeDraft[] {
   const kind = leafKindOf(rule.field)
-  return kind === undefined ? [] : leaves[kind](rule, timeZone)
+  return kind === undefined ? [] : leaves[kind](rule)
 }
 
-export function toDraft(query: RuleGroupType, timeZone?: string): ConditionDraft {
+export function toDraft(query: RuleGroupType): ConditionDraft {
   return {
     kind: 'group',
     combinator: combinatorByName.get(query.combinator) ?? ConditionCombinator.AND,
@@ -975,9 +940,9 @@ export function toDraft(query: RuleGroupType, timeZone?: string): ConditionDraft
         return []
       }
       if (isRuleGroupType(node)) {
-        return [toDraft(node, timeZone)]
+        return [toDraft(node)]
       }
-      return toLeaf(node, timeZone)
+      return toLeaf(node)
     }),
   }
 }

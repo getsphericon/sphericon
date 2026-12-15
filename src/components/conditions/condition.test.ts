@@ -413,13 +413,10 @@ test('a value that is no finite number leaves a number test blank', () => {
   expect(toCondition(words, 'segment')).toBeUndefined()
 })
 
-// Paris is an hour ahead of UTC in March: a day there starts at 23:00 UTC the evening before.
-const paris = 'Europe/Paris'
-
-const dated = (operator: MomentOperator, at: string): SegmentCondition => ({
+const dated = (operator: MomentOperator, day: string): SegmentCondition => ({
   kind: 'group',
   combinator: 'and',
-  entries: [{ kind: 'customField', key: 'renews_at', test: { kind: 'moment', operator, at } }],
+  entries: [{ kind: 'customField', key: 'renews_at', test: { kind: 'moment', operator, day } }],
 })
 
 const picked = (operator: string, day: string): RuleGroupType => ({
@@ -427,32 +424,27 @@ const picked = (operator: string, day: string): RuleGroupType => ({
   rules: [{ field: 'customField:renews_at', operator, value: day }],
 })
 
-test('before a day is before its start and after a day is from the next day, in the User zone', () => {
-  const before = toDraft(picked('before', '2026-03-01'), paris)
-  const after = toDraft(picked('after', '2026-03-01'), paris)
+test.each(Object.values(MomentOperator))(
+  'the day picked for %s is the day of the Condition, and loads as it is',
+  (operator) => {
+    const condition = toCondition(toDraft(picked(operator, '2026-03-01')), 'segment')
+    const loaded = toQuery(dated(operator, '2026-03-01'))
 
-  expect(toCondition(before, 'segment')).toEqual(dated('before', '2026-02-28T23:00:00.000Z'))
-  expect(toCondition(after, 'segment')).toEqual(dated('after', '2026-03-01T23:00:00.000Z'))
-})
+    expect(condition).toEqual(dated(operator, '2026-03-01'))
+    expect(loaded.rules).toEqual([
+      { id: 'root.0', field: 'customField:renews_at', operator, value: '2026-03-01' },
+    ])
+  },
+)
 
-test('a loaded before or after shows the day it bounds, in the User zone', () => {
-  const before = toQuery(dated('before', '2026-02-28T23:00:00Z'), paris)
-  const after = toQuery(dated('after', '2026-03-01T23:00:00Z'), paris)
-  const afterInUtc = toQuery(dated('after', '2026-03-01T23:00:00Z'), 'UTC')
-  const notAMoment = toQuery(dated('before', 'not a moment'), paris)
+test('a value kept from another operator that is no day leaves the day blank', () => {
+  const draft = toDraft(picked('before', '7'))
+  const condition = toCondition(draft, 'segment')
 
-  expect(before.rules).toEqual([
-    { id: 'root.0', field: 'customField:renews_at', operator: 'before', value: '2026-03-01' },
+  expect(draft.entries).toEqual([
+    { kind: 'customField', key: 'renews_at', test: { kind: 'moment', operator: 'before' } },
   ])
-  expect(after.rules).toEqual([
-    { id: 'root.0', field: 'customField:renews_at', operator: 'after', value: '2026-03-01' },
-  ])
-  expect(afterInUtc.rules).toEqual([
-    { id: 'root.0', field: 'customField:renews_at', operator: 'after', value: '2026-03-01' },
-  ])
-  expect(notAMoment.rules).toEqual([
-    { id: 'root.0', field: 'customField:renews_at', operator: 'before', value: '' },
-  ])
+  expect(condition).toBeUndefined()
 })
 
 test('the birthday takes a moment or a window of days, and a blank one is no Condition yet', () => {
@@ -635,19 +627,21 @@ const orderQuery = (field: string, operator: string, value: unknown): RuleGroupT
   rules: [{ field, operator, value }],
 })
 
-test('the last Order placed before a day is before its start, in the User zone', () => {
-  const draft = toDraft(orderQuery('order:last', 'before', '2026-03-01'), paris)
+test('the last Order placed before a day is tested by that day', () => {
+  const draft = toDraft(orderQuery('order:last', 'before', '2026-03-01'))
+  const condition = toCondition(draft, 'segment')
+  const loaded = toQuery(condition ?? emptyGroup)
 
-  expect(toCondition(draft, 'segment')?.entries).toEqual([
+  expect(condition?.entries).toEqual([
     {
       kind: 'order',
       test: {
         measure: 'last',
-        when: { kind: 'moment', operator: 'before', at: '2026-02-28T23:00:00.000Z' },
+        when: { kind: 'moment', operator: 'before', day: '2026-03-01' },
       },
     },
   ])
-  expect(toQuery(toCondition(draft, 'segment') ?? emptyGroup, paris).rules).toEqual([
+  expect(loaded.rules).toEqual([
     { id: 'root.0', field: 'order:last', operator: 'before', value: '2026-03-01' },
   ])
 })

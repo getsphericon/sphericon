@@ -68,7 +68,7 @@ func TestDateLeafTestsADatetimeCustomField(t *testing.T) {
 	const ten, nine, minus, list = fixtures.WonkaTenEmail, fixtures.WonkaNineAndAHalfEmail, fixtures.WonkaMinusEmail, fixtures.WonkaListEmail
 	const zulu, offset = fixtures.WonkaZuluEmail, fixtures.WonkaOffsetEmail
 	const flag = fixtures.WonkaFlagEmail // a bare date
-	fiveDaysAgo := time.Now().AddDate(0, 0, -5)
+	fiveDaysAgo := time.Now().UTC().AddDate(0, 0, -5).Format(time.DateOnly)
 
 	for name, tc := range map[string]struct {
 		test leaf
@@ -85,53 +85,68 @@ func TestDateLeafTestsADatetimeCustomField(t *testing.T) {
 	}
 }
 
-// A moment is compared as an instant whatever its offset: Offset (2019-12-31 22:00:00.5 UTC) is
-// before midnight UTC of 2020 and Zulu is that midnight. Before is strictly earlier and after is at
-// or later, so Zulu is after midnight and not before it.
+// A value with an offset is placed by the instant it names: Offset (2019-12-31 22:00:00.5 UTC) is on
+// the last day of 2019 in UTC, and Zulu is the midnight that begins 2020. A day is whole on both
+// sides: before it is before its start, after it is from the start of the next day.
 func TestDateLeafReadsAZuluAndAnOffsetMoment(t *testing.T) {
 	env := testhelper.Setup(t)
-	midnight := time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)
-	window := segmentOf(
-		customField(seenAt, moment("after", midnight.Add(-3*time.Hour))),
-		customField(seenAt, moment("before", midnight.Add(time.Hour))),
-	)
+	match := func(tests ...any) []string { return emailsIn(t, env, fixtures.WonkaID, segmentOf(tests...)) }
 
-	before := emailsIn(t, env, fixtures.WonkaID, segmentOf(customField(seenAt, moment("before", midnight))))
-	after := emailsIn(t, env, fixtures.WonkaID, segmentOf(customField(seenAt, moment("after", midnight))))
-	inWindow := emailsIn(t, env, fixtures.WonkaID, window)
+	before := match(customField(seenAt, moment("before", "2020-01-01")))
+	after := match(customField(seenAt, moment("after", "2019-12-31")))
+	between := match(customField(seenAt, moment("after", "2019-12-30")), customField(seenAt, moment("before", "2020-01-02")))
 
 	assert.Equal(t, []string{fixtures.WonkaOffsetEmail}, before)
 	assert.Contains(t, after, fixtures.WonkaZuluEmail)
 	assert.NotContains(t, after, fixtures.WonkaOffsetEmail)
-	assert.Equal(t, []string{fixtures.WonkaOffsetEmail, fixtures.WonkaZuluEmail}, inWindow)
+	assert.Equal(t, []string{fixtures.WonkaOffsetEmail, fixtures.WonkaZuluEmail}, between)
 }
 
-// A value without an offset is a moment in the Workspace time zone (ADR 0087): Flag's bare date
-// 2026-01-01 is the start of that day there, so against 23:00 UTC of the evening before it is after
-// that bound in UTC and before it in Tokyo, where the day began at 15:00 UTC of the 31st (WonkaTokyo
-// holds the same date in the Tokyo zone).
-func TestDateLeafReadsAValueWithoutAnOffsetInTheWorkspaceTimeZone(t *testing.T) {
+// A bare date is the day it names in every Workspace time zone (ADR 0087, ADR 0206): Flag's
+// 2026-01-01 is neither before nor after that day, in UTC and in Tokyo alike.
+func TestABareDateIsOnItsOwnDayInEveryTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
-	eve := time.Date(2025, time.December, 31, 23, 0, 0, 0, time.UTC)
-	beforeEve := segmentOf(customField(seenAt, moment("before", eve)))
-	utc := emailsIn(t, env, fixtures.WonkaID, beforeEve)
-	tokyo := emailsIn(t, env, fixtures.DomWonkaTokyoID, beforeEve)
+	before := func(day string) conditiontree.Segment { return segmentOf(customField(seenAt, moment("before", day))) }
+	after := func(day string) conditiontree.Segment { return segmentOf(customField(seenAt, moment("after", day))) }
 
-	assert.NotContains(t, utc, fixtures.WonkaFlagEmail)
-	assert.Equal(t, []string{fixtures.WonkaTokyoFlagEmail}, tokyo, "text is no moment")
+	for name, tc := range map[string]struct {
+		workspace int64
+		flag      string
+	}{
+		"UTC":   {fixtures.WonkaID, fixtures.WonkaFlagEmail},
+		"Tokyo": {fixtures.DomWonkaTokyoID, fixtures.WonkaTokyoFlagEmail},
+	} {
+		beforeItsDay := emailsIn(t, env, tc.workspace, before("2026-01-01"))
+		afterItsDay := emailsIn(t, env, tc.workspace, after("2026-01-01"))
+		beforeTheNext := emailsIn(t, env, tc.workspace, before("2026-01-02"))
+		afterThePrevious := emailsIn(t, env, tc.workspace, after("2025-12-31"))
+
+		assert.NotContains(t, beforeItsDay, tc.flag, name)
+		assert.NotContains(t, afterItsDay, tc.flag, name)
+		assert.Contains(t, beforeTheNext, tc.flag, name)
+		assert.Contains(t, afterThePrevious, tc.flag, name)
+	}
 }
 
-// The moment of before and after keeps its offset: the same instant written in another zone
-// selects the same Contacts.
-func TestDateLeafComparesInstantsWhateverTheirZone(t *testing.T) {
+// A day begins and ends in the Workspace time zone (ADR 0206). In Beirut 29 March 2026 begins at
+// 22:00 UTC of the 28th, at 01:00 there, since the clocks skip its midnight. Evening was seen, and
+// ordered, a second before that and Morning at it; Bare was seen on the bare date of the 29th.
+func TestADayIsReadInTheWorkspaceTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
-	at := time.Now().AddDate(0, 0, -5)
-	elsewhere := at.In(time.FixedZone("UTC-11", -11*60*60))
+	const evening, morning, bare = fixtures.BeirutEveningEmail, fixtures.BeirutMorningEmail, fixtures.BeirutBareEmail
 
-	utc := emailsIn(t, env, fixtures.WonkaID, segmentOf(customField(seenAt, moment("before", at.UTC()))))
-	zoned := emailsIn(t, env, fixtures.WonkaID, segmentOf(customField(seenAt, moment("before", elsewhere))))
-
-	assert.Equal(t, utc, zoned)
+	for name, tc := range map[string]struct {
+		test leaf
+		want []string
+	}{
+		"seen before the 29th":    {customField(seenAt, moment("before", "2026-03-29")), []string{evening}},
+		"seen after the 28th":     {customField(seenAt, moment("after", "2026-03-28")), []string{bare, morning}},
+		"ordered before the 29th": {orderLast(moment("before", "2026-03-29")), []string{evening}},
+		"ordered after the 28th":  {orderLast(moment("after", "2026-03-28")), []string{morning}},
+	} {
+		got := emailsIn(t, env, fixtures.DomBeirutID, segmentOf(tc.test))
+		assert.Equal(t, tc.want, got, name)
+	}
 }
 
 // A collected Event keeps its numbers as json.Number; a stored one decodes them to float64.
@@ -169,14 +184,14 @@ func TestCompileRefusesANumberTestThatDoesNotFit(t *testing.T) {
 	}
 }
 
-// Anna was born on 1990-05-01, Bella on 1985-11-20, and Andy has no birthday.
+// Anna was born on 1990-05-01, Bella on 1985-11-20, and Andy has no birthday. A birthday is a date, so
+// the day itself is neither before nor after it.
 func TestBirthdayLeafPlacesTheDateOfBirth(t *testing.T) {
 	env := testhelper.Setup(t)
 	match := func(test leaf) []string { return emailsIn(t, env, fixtures.OscorpID, segmentOf(birthday(test))) }
-	cut := time.Date(1988, time.January, 1, 0, 0, 0, 0, time.UTC)
 
-	before := match(moment("before", cut))
-	after := match(moment("after", cut))
+	before := match(moment("before", "1990-05-01"))
+	after := match(moment("after", "1985-11-20"))
 	lastWeek := match(withinLast(7))
 
 	assert.Equal(t, []string{fixtures.OscorpBellaEmail}, before)
@@ -185,17 +200,19 @@ func TestBirthdayLeafPlacesTheDateOfBirth(t *testing.T) {
 }
 
 // A moment test on a Custom field that is not a datetime, one the Workspace does not have, or a
-// window of no days, is refused, naming its entry.
+// window of no days, is refused, naming its entry, and so is a day that is no calendar date.
 func TestCompileRefusesAMomentTestThatDoesNotFit(t *testing.T) {
 	env := testhelper.Setup(t)
-	now := time.Now()
 
 	for name, tc := range map[string]struct {
 		leaf leaf
 		msg  string
 	}{
 		"a number field":            {customField(score, withinLast(7)), "of type number takes no withinLast test"},
-		"a string field":            {customField(fixtures.CustomFieldWonkaPlanKey, moment("before", now)), `of type string takes no moment test "before"`},
+		"a string field":            {customField(fixtures.CustomFieldWonkaPlanKey, moment("before", "2026-01-01")), `of type string takes no moment test "before"`},
+		"no day":                    {customField(seenAt, leaf{"kind": "moment", "operator": "before"}), "moment test day is required"},
+		"an instant":                {customField(seenAt, moment("before", "2026-01-01T00:00:00Z")), "moment test day"},
+		"a day no month has":        {customField(seenAt, moment("before", "2026-02-30")), "moment test day"},
 		"an unknown field":          {customField("nobody", withinLast(7)), "unknown custom field"},
 		"a window of no days":       {customField(seenAt, withinLast(0)), "days must be at least 1"},
 		"a window of negative days": {customField(seenAt, withinLast(-1)), "days must be at least 1"},
@@ -261,7 +278,7 @@ func listedTests(typ customfield.Type, tests condition.Tests) []leaf {
 		out = append(out, number(string(op), 1))
 	}
 	for _, op := range tests.Moment {
-		out = append(out, moment(string(op), time.Now()))
+		out = append(out, moment(string(op), "2026-01-01"))
 	}
 	for _, op := range tests.Presence {
 		out = append(out, presence(string(op)))

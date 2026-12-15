@@ -60,8 +60,8 @@ func (l orderRevenueLeaf) compile(_ context.Context, c *compiler) (predicate.Con
 	return c.orderRevenue(l), nil
 }
 
-func (l orderLastLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
-	return c.orderLast(l)
+func (l orderLastLeaf) compile(ctx context.Context, c *compiler) (predicate.Contact, error) {
+	return c.orderLast(ctx, l)
 }
 
 // storedOrder is an order leaf's stored `test`, with the fields of every measure.
@@ -260,15 +260,19 @@ func (c *compiler) orderRevenue(l orderRevenueLeaf) predicate.Contact {
 
 // orderLast is: the Contact's last Order was placed as when says. The last one is the latest
 // placed, so "after" and "within" hold when an Order was placed in their range, and "before" when
-// there is an Order and none was placed at or after the moment.
-func (c *compiler) orderLast(l orderLastLeaf) (predicate.Contact, error) {
+// there is an Order and none was placed at or after the start of the day.
+func (c *compiler) orderLast(ctx context.Context, l orderLastLeaf) (predicate.Contact, error) {
 	var since time.Time
 	var before bool
 	switch t := l.when.(type) {
 	case withinLastTest:
 		since = c.since(t.days)
 	case momentTest:
-		since, before = t.at, t.op == conditiontree.MomentBefore
+		at, err := c.startOf(ctx, t.bound)
+		if err != nil {
+			return nil, err
+		}
+		since, before = at, t.op == conditiontree.MomentBefore
 	default:
 		return nil, fmt.Errorf("unsupported test %T for the last Order", l.when)
 	}

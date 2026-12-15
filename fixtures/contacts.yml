@@ -6720,3 +6720,29 @@
   workspace_id: 87
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Beirut (workspace 1160000): seen_at in the last second of 28 March, in the first of the 29th, and the bare date of the 29th
+# (compare_test.go in condition).
+- id: 1160000 # fixture: BeirutEvening
+  source: manual
+  revision: 1
+  email: evening@beirut.test
+  custom_fields: '{"seen_at":"2026-03-28T21:59:59Z"}'
+  workspace_id: 1160000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1160001 # fixture: BeirutMorning
+  source: manual
+  revision: 1
+  email: morning@beirut.test
+  custom_fields: '{"seen_at":"2026-03-28T22:00:00Z"}'
+  workspace_id: 1160000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1160002 # fixture: BeirutBare
+  source: manual
+  revision: 1
+  email: bare@beirut.test
+  custom_fields: '{"seen_at":"2026-03-29"}'
+  workspace_id: 1160000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

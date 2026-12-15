@@ -22,7 +22,7 @@ func FuzzDecodeReadsAnyDocument(f *testing.F) {
 	f.Add(`{"kind":"customField","key":"plan","test":{"kind":"text","operator":"contains","value":"pro"}}`)
 	f.Add(`{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"presence","operator":"notSet"}}`)
 	f.Add(`{"kind":"customField","key":"score","test":{"kind":"number","operator":"gte","value":9.5}}`)
-	f.Add(`{"kind":"birthday","test":{"kind":"moment","operator":"before","at":"1990-01-01T00:00:00Z"}}`)
+	f.Add(`{"kind":"birthday","test":{"kind":"moment","operator":"before","day":"1990-01-01"}}`)
 	f.Add(`{"kind":"customField","key":"seen_at","test":{"kind":"withinLast","days":7}}`)
 	f.Add(`{"kind":"event","action":"email.opened","operator":"atLeast","times":1,"withinDays":30}`)
 	f.Add(`{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"event","action":"sms.clicked","operator":"atMost","times":0}]}`)

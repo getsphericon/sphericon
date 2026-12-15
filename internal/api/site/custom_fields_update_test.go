@@ -90,28 +90,27 @@ func TestAContactWriteMakesADatetimeFieldFromAnISODate(t *testing.T) {
 	assert.Equal(t, want, made)
 }
 
-// A moment test matches a Contact holding each ISO form, an offset-less one judged in the Workspace
-// time zone, and not text or Unix seconds in the field. Against the bound 2026-01-14T23:00:00Z
-// (the evening before 2026-01-15), "2026-01-15" is after it in UTC and before it in Tokyo, where
-// that day began at 15:00 UTC of the 14th; "2026-01-15T10:00:00" is after it in both. Duff's
-// trial_ends holds zulu, bare and local ISO forms, text and Unix seconds, one Contact each, and so
-// does Tokyo's, a Workspace in Asia/Tokyo.
-func TestADateLeafReadsEachISOFormInTheWorkspaceTimeZone(t *testing.T) {
+// A moment test matches a Contact holding each ISO form, and not text or Unix seconds in the field.
+// A bare date and a local time are on the day they name in every Workspace time zone (ADR 0087, ADR
+// 0206), and 10:00 UTC of the 15th is on the 15th in UTC and in Tokyo. Duff's trial_ends holds zulu,
+// bare and local ISO forms, text and Unix seconds, one Contact each, and so does Tokyo's, a Workspace
+// in Asia/Tokyo.
+func TestADateLeafReadsEachISOFormOnItsDay(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
-	const beforeEve = `{"kind":"customField","key":"trial_ends","test":{"kind":"moment","operator":"before","at":"2026-01-14T23:00:00Z"}}`
-	const afterEve = `{"kind":"customField","key":"trial_ends","test":{"kind":"moment","operator":"after","at":"2026-01-14T23:00:00Z"}}`
+	const before15th = `{"kind":"customField","key":"trial_ends","test":{"kind":"moment","operator":"before","day":"2026-01-15"}}`
+	const after14th = `{"kind":"customField","key":"trial_ends","test":{"kind":"moment","operator":"after","day":"2026-01-14"}}`
 
-	utcBefore := previewDuff(t, c, beforeEve)
-	utcAfter := previewDuff(t, c, afterEve)
+	utcBefore := previewDuff(t, c, before15th)
+	utcAfter := previewDuff(t, c, after14th)
 	tokyo := env.SiteActor(t, fixtures.TokyoOwnerEmail)
-	tokyoBefore := previewIn(t, tokyo, fixtures.TokyoID, beforeEve)
-	tokyoAfter := previewIn(t, tokyo, fixtures.TokyoID, afterEve)
+	tokyoBefore := previewIn(t, tokyo, fixtures.TokyoID, before15th)
+	tokyoAfter := previewIn(t, tokyo, fixtures.TokyoID, after14th)
 
 	assert.Equal(t, int32(0), utcBefore)
 	assert.Equal(t, int32(3), utcAfter, "zulu, bare and local: not text, not Unix seconds")
-	assert.Equal(t, int32(1), tokyoBefore, "only bare: that day began at 15:00 UTC of the 14th in Tokyo")
-	assert.Equal(t, int32(2), tokyoAfter, "zulu, which has its own offset, and local: 10:00 in Tokyo is 01:00 UTC")
+	assert.Equal(t, int32(0), tokyoBefore)
+	assert.Equal(t, int32(3), tokyoAfter, "zulu, bare and local, though the 15th began there at 15:00 UTC of the 14th")
 }
 
 // Changing a field's type to datetime makes its earlier ISO string values match the date leaves,
@@ -127,7 +126,7 @@ func TestChangingATypeToDatetimeMakesEarlierISOStringsMatch(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, updated.Type)
 	assert.Equal(t, field.Key, updated.Key)
-	count := previewDuff(t, c, `{"kind":"customField","key":"renewal","test":{"kind":"moment","operator":"after","at":"2026-01-01T00:00:00Z"}}`)
+	count := previewDuff(t, c, `{"kind":"customField","key":"renewal","test":{"kind":"moment","operator":"after","day":"2025-12-31"}}`)
 	assert.Equal(t, int32(1), count, "the ISO string matches, the text does not")
 }
 

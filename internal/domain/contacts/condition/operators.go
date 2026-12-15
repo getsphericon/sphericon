@@ -138,8 +138,8 @@ const (
 // with the offset written out, never "Z".
 const momentLayout = "2006-01-02T15:04:05.999999-07:00"
 
-// localLayout writes a bound of a moment test as the wall-clock time in the Workspace time zone,
-// without an offset, which jsonpath's datetime() reads as a timestamp without a time zone.
+// localLayout writes a bound without an offset, as the Workspace's clock names it (a moment test's is
+// its date's 00:00, even where a daylight-saving change skips it), which jsonpath's datetime() reads as a timestamp without a time zone.
 const localLayout = "2006-01-02T15:04:05.999999"
 
 // eitherKind is the jsonpath filter that holds when @ is a moment with an offset and zoned holds,
@@ -149,12 +149,14 @@ func eitherKind(zoned, local string) string {
 }
 
 // side is what one operator of a moment test means: before is strictly earlier than the bound,
-// after is at or later, so the two split time at it. filter is its jsonpath test of a datetime
-// Custom field against the bound $at ($atLocal for a value without an offset), birthday its
-// predicate on the Contact's date of birth.
+// after is at or later. daysToBound is how many days after the test's day the bound begins: none for
+// before and one for after, so the day itself is on neither side. filter is its jsonpath test of a
+// datetime Custom field against the bound $at ($atLocal for a value without an offset), birthday
+// its predicate on the Contact's date of birth.
 type side struct {
-	filter   string
-	birthday func(time.Time) predicate.Contact
+	daysToBound int
+	filter      string
+	birthday    func(time.Time) predicate.Contact
 }
 
 // sideOf is what op means, or a refusal of an operator outside the contract.
@@ -167,8 +169,9 @@ func sideOf(op conditiontree.MomentOperator) (side, error) {
 		}, nil
 	case conditiontree.MomentAfter:
 		return side{
-			filter:   eitherKind("@.datetime() >= $at.datetime()", "@.datetime() >= $atLocal.datetime()"),
-			birthday: contact.BirthdayGTE,
+			daysToBound: 1,
+			filter:      eitherKind("@.datetime() >= $at.datetime()", "@.datetime() >= $atLocal.datetime()"),
+			birthday:    contact.BirthdayGTE,
 		}, nil
 	}
 	return side{}, fmt.Errorf("unknown moment operator %q", op)

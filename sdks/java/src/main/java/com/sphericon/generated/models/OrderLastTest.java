@@ -87,7 +87,7 @@ public class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore.get("measure");
     }
     /**
-     * Gets the when property value. Before or after a moment, or within the last days, of the placement of the last Order
+     * Gets the when property value. Before or after a day, or within the last days, of the placement of the last Order
      * @return a {@link OrderLastWhen}
      */
     @jakarta.annotation.Nullable
@@ -135,7 +135,7 @@ public class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsabl
         this.backingStore.set("measure", value);
     }
     /**
-     * Sets the when property value. Before or after a moment, or within the last days, of the placement of the last Order
+     * Sets the when property value. Before or after a day, or within the last days, of the placement of the last Order
      * @param value Value to set for the when property.
      */
     public void setWhen(@jakarta.annotation.Nullable final OrderLastWhen value) {

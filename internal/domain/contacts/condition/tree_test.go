@@ -2,7 +2,6 @@ package condition_test
 
 import (
 	"encoding/json"
-	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -83,7 +82,13 @@ func number(op string, value float64) leaf {
 	return leaf{"kind": "number", "operator": op, "value": value}
 }
 
-func moment(op string, at time.Time) leaf { return leaf{"kind": "moment", "operator": op, "at": at} }
+// moment is a moment test against a calendar day, YYYY-MM-DD.
+func moment(op, day string) leaf { return leaf{"kind": "moment", "operator": op, "day": day} }
+
+// orderLast is a test of when the last Order was placed.
+func orderLast(when leaf) leaf {
+	return leaf{"kind": "order", "test": leaf{"measure": "last", "when": when}}
+}
 
 func withinLast(days int) leaf { return leaf{"kind": "withinLast", "days": days} }
 

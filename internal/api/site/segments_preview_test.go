@@ -103,12 +103,12 @@ func TestSiteSegmentsStoreAnEventCount(t *testing.T) {
 func TestSiteSegmentsPreviewComparesNumbersAndDates(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-	monthAgo := time.Now().AddDate(0, 0, -30).UTC().Format(time.RFC3339)
+	monthAgo := time.Now().AddDate(0, 0, -30).UTC().Format(time.DateOnly)
 
 	atLeastTen := previewOne(t, c, `{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gte","value":10}}`)
 	moreThanTwelve := previewOne(t, c, `{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gt","value":12}}`)
 	thisWeek := previewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":7}}`)
-	beforeAMonthAgo := previewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"before","at":"`+monthAgo+`"}}`)
+	beforeAMonthAgo := previewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"before","day":"`+monthAgo+`"}}`)
 
 	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 1}, atLeastTen)
 	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 0}, moreThanTwelve)
@@ -210,7 +210,7 @@ func everyTest() []typedTest {
 			func(l siteapi.CustomFieldConditionTests) bool { return slices.Contains(l.Number, op) }})
 	}
 	for _, op := range siteapi.MomentOperator("").AllValues() {
-		out = append(out, typedTest{`{"kind":"moment","operator":"` + string(op) + `","at":"2026-01-02T03:04:05Z"}`,
+		out = append(out, typedTest{`{"kind":"moment","operator":"` + string(op) + `","day":"2026-01-02"}`,
 			func(l siteapi.CustomFieldConditionTests) bool { return slices.Contains(l.Moment, op) }})
 	}
 	for _, op := range siteapi.PresenceOperator("").AllValues() {
@@ -228,7 +228,7 @@ func TestSiteSegmentsStoreNumberAndMomentTests(t *testing.T) {
 	ctx := t.Context()
 	const def = `{"kind":"group","combinator":"and","entries":[` +
 		`{"kind":"customField","key":"seats","test":{"kind":"number","operator":"lte","value":2.5}},` +
-		`{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"after","at":"2026-01-02T03:04:05Z"}},` +
+		`{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"after","day":"2026-01-02"}},` +
 		`{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":30}}]}`
 	sent := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)
 

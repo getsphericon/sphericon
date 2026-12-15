@@ -42,6 +42,12 @@ their keys, so the contract takes over each of them.
   times, a personal token's lifetime in days, a cooldown in hours, an Integration's config as a
   union on its credential kind, an import column as its input model, a condition's day as a
   calendar date.
+- **A Condition's day is read in the Workspace time zone**, on `/site` and `/api` alike, since a
+  Condition has one shape on both ([[0181-a-conditions-shape-is-typed-by-the-place-it-is-used]]). It
+  is whole on both sides: before it is before its start, after it is from the start of the next day.
+  A value without an offset is read in the same zone
+  ([[0087-a-date-without-an-offset-is-read-in-the-workspace-time-zone]]), so a bare date is on the
+  day it names, and a birthday is compared as a date, with no zone.
 - **A problem's field paths are written as the form names its fields**: `entries[1].name`, an index
   in brackets, on every surface (`internal/api/problem`). The path names the field refused, not its
   parent (an import column's `dateFormat`, not the column).
@@ -57,6 +63,8 @@ their keys, so the contract takes over each of them.
 - What stays is a widget's own shape: the query builder's tree, the Automation canvas's flow,
   Mantine `Select`'s string values and a `NumberInput`'s blank, which its bound field hands to the
   form as `null`.
+- An `/api` client sends a Condition's moment test as a `day`, no longer an instant, and a change of
+  the Workspace time zone moves where that day begins and ends.
 - An `/api` client reads the bracketed paths: its problems change too, and the changelog says so.
 - Each area's contract change lands before its pages move to TanStack Form (ADR 0205).
 
@@ -66,5 +74,7 @@ their keys, so the contract takes over each of them.
   path that did not line up dropped a refusal to a toast without a word.
 - **Keep dotted paths and convert them in the form.** One function, but the client then keeps a
   second naming of every field, which is what this ADR removes.
+- **Read a Condition's day in the User time zone.** Two members who pick one day then save two
+  Segments, and a Condition read by a third shows another day.
 - **Keep the schedule in the browser's zone.** A team across zones then reads one Broadcast's time
   differently; the Workspace's zone is the one its reports and series use (ADR 0135).

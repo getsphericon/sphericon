@@ -1980,10 +1980,34 @@ export const zMessageStyleInput = z.strictObject({
 export const zMinuteOfDay = z.int().gte(0).lte(1440);
 
 /**
- * Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two
- * split time at `at`
+ * Which side of `day` a moment is on. The day is whole on both sides, so a moment on it is on
+ * neither: before is earlier than the start of the day, after is from the start of the next day
  */
 export const zMomentOperator = z.enum(['before', 'after']);
+
+/**
+ * A test of a moment: before or after a calendar day. The day begins and ends in the workspace's
+ * time zone, where a date without a time, or a date-time without a UTC offset, is read too; a
+ * birthday is a date, compared with the day as one. A missing value, or one that is neither a date
+ * nor a date-time, fails it.
+ */
+export const zMomentTest = z.object({
+  kind: z.enum(['moment']),
+  operator: zMomentOperator,
+  day: z.iso.date()
+});
+
+/**
+ * A test of a moment: before or after a calendar day. The day begins and ends in the workspace's
+ * time zone, where a date without a time, or a date-time without a UTC offset, is read too; a
+ * birthday is a date, compared with the day as one. A missing value, or one that is neither a date
+ * nor a date-time, fails it.
+ */
+export const zMomentTestInput = z.strictObject({
+  kind: z.enum(['moment']),
+  operator: zMomentOperator,
+  day: z.iso.date()
+});
 
 /**
  * What SES does with a send while the custom MAIL FROM domain's MX record fails
@@ -7486,28 +7510,6 @@ export const zBroadcastScheduleInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
- * missing value, a date without a time, a date-time without an offset or a value that is not a
- * date-time fails it.
- */
-export const zMomentTest = z.object({
-  kind: z.enum(['moment']),
-  operator: zMomentOperator,
-  at: zTimestamp
-});
-
-/**
- * A test of a moment: before or after `at`. Only a date-time with a UTC offset is a moment: a
- * missing value, a date without a time, a date-time without an offset or a value that is not a
- * date-time fails it.
- */
-export const zMomentTestInput = z.strictObject({
-  kind: z.enum(['moment']),
-  operator: zMomentOperator,
-  at: zTimestamp
-});
-
-/**
  * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
  * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
  * since, counts on neither side, and an Order in another currency in no sum. A credit of a message
@@ -9786,7 +9788,7 @@ export const zCustomFieldLeaf = z.object({
 });
 
 /**
- * When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * When the last Order was placed, as a moment test or a window: before or after a day, or
  * within the last days, by `kind`
  */
 export const zOrderLastWhen = z.discriminatedUnion('kind', [

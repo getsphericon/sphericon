@@ -174,7 +174,7 @@ test("a Branch path's stored Condition of every leaf kind is saved back as read"
       {
         kind: 'customField',
         key: 'renews_at',
-        test: { kind: 'moment', operator: 'before', at: '2026-01-01T00:00:00Z' },
+        test: { kind: 'moment', operator: 'before', day: '2026-01-01' },
       },
       {
         kind: 'attribute',

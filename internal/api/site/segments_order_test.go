@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"strconv"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -73,10 +72,10 @@ func TestTheLastOrderIsReadAtItsPlacementNotWhenItWasRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.SegOrdersRecordedMemberEmail)
 	const ws = fixtures.SegOrdersRecordedID
-	sixtyDaysAgo := noonDaysAgo(60).Format(time.RFC3339)
+	sixtyDaysAgo := reportDay(60)
 
-	before := previewCountIn(t, c, ws, orderLast(`{"kind":"moment","operator":"before","at":"`+sixtyDaysAgo+`"}`))
-	after := previewCountIn(t, c, ws, orderLast(`{"kind":"moment","operator":"after","at":"`+sixtyDaysAgo+`"}`))
+	before := previewCountIn(t, c, ws, orderLast(`{"kind":"moment","operator":"before","day":"`+sixtyDaysAgo+`"}`))
+	after := previewCountIn(t, c, ws, orderLast(`{"kind":"moment","operator":"after","day":"`+sixtyDaysAgo+`"}`))
 	within := previewCountIn(t, c, ws, orderLast(`{"kind":"withinLast","days":90}`))
 
 	assert.Equal(t, int32(1), before)

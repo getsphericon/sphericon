@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("measure", value)
         end
 
-        # Before or after a moment, or within the last days, of the placement of the last Order
+        # Before or after a day, or within the last days, of the placement of the last Order
         def when_escaped
           @backing_store.get("when")
         end

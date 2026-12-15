@@ -44,7 +44,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderLastTest_measure?>("measure"); }
             set { BackingStore?.Set("measure", value); }
         }
-        /// <summary>Before or after a moment, or within the last days, of the placement of the last Order</summary>
+        /// <summary>Before or after a day, or within the last days, of the placement of the last Order</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.OrderLastWhen? When

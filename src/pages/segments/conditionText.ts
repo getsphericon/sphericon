@@ -1,6 +1,5 @@
 import type { TFunction } from 'i18next'
 
-import { dayOfSide } from '../../components/conditions/condition.ts'
 import { operatorLabel } from '../../components/conditions/fieldOperators.ts'
 import {
   ConditionCombinator,
@@ -21,15 +20,14 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { eventSubject } from './conditionSubjects.ts'
 
-// What conditionText writes with: the catalog, the words of an Event action (useEventActionLabel),
-// the User's Regional format, and the User time zone a day of before and after is read in (ADR 0068).
+// What conditionText writes with: the catalog, the words of an Event action (useEventActionLabel)
+// and the User's Regional format.
 export interface ConditionWords {
   t: TFunction
   labelOf: (action: string) => string
   formatDay: (day: string) => string
   formatNumber: (value: number) => string
   formatMoney: (minorUnits: number, currency: string) => string
-  timeZone: string | undefined
 }
 
 type Group = SegmentCondition | EventFilter | LineFilter
@@ -56,7 +54,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
         text = `${subject} ${operatorLabel(t, test)} ${words.formatNumber(test.value)}`
         break
       case 'moment':
-        text = `${subject} ${operatorLabel(t, test)} ${words.formatDay(dayOfSide(test, words.timeZone))}`
+        text = `${subject} ${operatorLabel(t, test)} ${words.formatDay(test.day)}`
         break
       case 'withinLast':
         text = t(($) => $.segments.conditionText.withinLast, { subject, count: test.days })
