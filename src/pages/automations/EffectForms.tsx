@@ -1,0 +1,232 @@
+import { Select, Stack } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
+import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
+import { SetFieldLiteralInput } from '../../components/SetFieldLiteralInput.tsx'
+import {
+  siteAutomationsListOptions,
+  siteCustomFieldsListOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { CustomFieldType, SetFieldValueKind } from '../../generated/site/types.gen.ts'
+import { zNotifyStepInput, zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
+import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
+import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { maxItemsOf, maxPageSize } from '../../utils/bounds.ts'
+import { CONTACT_TAGS, EVENT, insertTag } from '../../utils/mergeTags.ts'
+import type { BoundTags } from '../../utils/mergeTags.ts'
+import type { EditedStep } from './definition.ts'
+import { stepSchemas } from './stepSchemas.ts'
+import { usePanelForm } from './stepValidator.ts'
+
+// The forms of the three Steps of ADR 0125 that act on the Contact or the flow without sending: Set
+// field, Enroll and Notify. A Set field and a Notify are the forms of a Rule's Actions of the same
+// name, over the Step's draft.
+
+type StepOf<K extends EditedStep['kind']> = Extract<EditedStep, { kind: K }>
+
+interface EffectFormProps<K extends EditedStep['kind']> {
+  step: StepOf<K>
+  // Every edit of the panel, as the Step with its new draft: the flow holds what is saved.
+  onEdit: (step: StepOf<K>) => void
+}
+
+// An Enroll's panel: the Workspace's Automations, but this one, which a save refuses, and one whose
+// live version has a date Trigger, which cannot be enrolled into (ADR 0126).
+export function EnrollForm({ step, onEdit }: EffectFormProps<'enroll'>) {
+  const { t } = useTranslation()
+  const { workspaceId, automationId } = automationsEditRoute.useParams()
+  const automations = useQuery(
+    siteAutomationsListOptions({
+      path: { workspaceId },
+      query: { pageSize: maxPageSize(zSiteAutomationsListQuery) },
+    }),
+  )
+  const form = usePanelForm({
+    draft: step.draft,
+    schema: stepSchemas.enroll,
+    onEdit: (draft) => onEdit({ ...step, draft }),
+  })
+  const options = (automations.data?.items ?? [])
+    .filter(({ id, live }) => id !== automationId && live?.trigger.kind !== 'date')
+    .map(({ id, name }) => ({ value: id, label: name }))
+
+  return (
+    <form.AppField name="automationId">
+      {(field) => (
+        <field.SelectField
+          label={t(($) => $.automations.enrollAutomationLabel)}
+          description={t(($) => $.automations.enrollAutomationHint)}
+          searchable
+          allowDeselect={false}
+          data={options}
+        />
+      )}
+    </form.AppField>
+  )
+}
+
+// A Set field's panel: a Custom field of the catalogue, a literal fit for its type, a clear, or a
+// property of a source Event (`bound.sources`, effectSources.ts). A write reads the draft of its own
+// kind and ignores the others.
+export function SetFieldForm({
+  step,
+  onEdit,
+  bound,
+}: EffectFormProps<'set_field'> & { bound: BoundTags }) {
+  const { t } = useTranslation()
+  const { workspaceId } = automationsEditRoute.useParams()
+  const catalogue = useQuery(siteCustomFieldsListOptions({ path: { workspaceId } }))
+  const form = usePanelForm({
+    draft: step.draft,
+    schema: stepSchemas.set_field,
+    onEdit: (draft) => onEdit({ ...step, draft }),
+  })
+  const fields = catalogue.data?.items ?? []
+  const sources = bound.sources.map((source) => ({
+    value: source,
+    label: source === EVENT ? t(($) => $.automations.setField.sourceEvent) : source,
+  }))
+
+  return (
+    <Stack>
+      <form.AppField
+        name="field"
+        listeners={{
+          // A value typed for the previous field's type is not the new one's.
+          onChange: () => form.setFieldValue('literal', undefined),
+        }}
+      >
+        {(field) => (
+          <field.SelectField
+            label={t(($) => $.automations.setField.fieldLabel)}
+            description={t(($) => $.automations.setField.fieldHint)}
+            searchable
+            allowDeselect={false}
+            data={fields.map((candidate) => ({ value: candidate.key, label: candidate.name }))}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="write">
+        {(field) => (
+          <field.SelectField
+            label={t(($) => $.rules.setField.valueKindLabel)}
+            allowDeselect={false}
+            data={Object.values(SetFieldValueKind).map((kind) => ({
+              value: kind,
+              label: t(($) => $.rules.setField.valueKind[kind]),
+            }))}
+          />
+        )}
+      </form.AppField>
+      <form.Subscribe selector={(state) => state.values}>
+        {({ write, field }) => {
+          const type: CustomFieldType | undefined = fields.find(
+            (candidate) => candidate.key === field,
+          )?.type
+          if (write === SetFieldValueKind.LITERAL) {
+            return (
+              <form.AppField name="literal">
+                {() => (
+                  <SetFieldLiteralInput
+                    type={type}
+                    label={t(($) => $.rules.setField.literalLabel)}
+                  />
+                )}
+              </form.AppField>
+            )
+          }
+          if (write === SetFieldValueKind.PROPERTY) {
+            return (
+              <>
+                <form.AppField name="source">
+                  {(source) => (
+                    <Select
+                      label={t(($) => $.automations.setField.sourceLabel)}
+                      allowDeselect={false}
+                      data={sources}
+                      // The one source kind the contract admits is the Event (`trigger`); a new kind adds its own value here.
+                      value={EVENT}
+                      onChange={(picked) => {
+                        if (picked === EVENT) {
+                          source.handleChange({ kind: 'trigger' })
+                        }
+                      }}
+                    />
+                  )}
+                </form.AppField>
+                <form.AppField name="key">
+                  {(key) => (
+                    <key.TextField
+                      label={t(($) => $.automations.setField.propertyKeyLabel)}
+                      description={t(($) => $.automations.setField.propertyKeyHint)}
+                    />
+                  )}
+                </form.AppField>
+              </>
+            )
+          }
+          return null
+        }}
+      </form.Subscribe>
+    </Stack>
+  )
+}
+
+// The most Members a Notify mails, as the contract declares it.
+const MEMBERS_LIMIT = maxItemsOf(zNotifyStepInput.shape.membershipIds)
+
+// A Notify's panel: the Workspace's Members (one who left shown as such, useNotifyMembers) and the
+// text of the Notice, which binds the Contact's fields and the Events `bound` names, inserted at the
+// caret.
+export function NotifyForm({
+  step,
+  onEdit,
+  bound,
+}: EffectFormProps<'notify'> & { bound: BoundTags }) {
+  const { t } = useTranslation()
+  const form = usePanelForm({
+    draft: step.draft,
+    schema: stepSchemas.notify,
+    onEdit: (draft) => onEdit({ ...step, draft }),
+  })
+  const members = useNotifyMembers(step.draft.membershipIds)
+  const text = useRef<HTMLTextAreaElement>(null)
+
+  return (
+    <Stack>
+      <form.AppField name="membershipIds">
+        {(field) => (
+          <field.MultiSelectField
+            label={t(($) => $.automations.notify.membersLabel)}
+            description={t(($) => $.automations.notify.membersHint)}
+            searchable
+            maxValues={MEMBERS_LIMIT}
+            data={members}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="text">
+        {(field) => (
+          <Stack gap="xs">
+            <field.TextareaField
+              ref={text}
+              label={t(($) => $.automations.notify.textLabel)}
+              description={t(($) => $.automations.notify.textHint)}
+              autosize
+              minRows={3}
+            />
+            <MergeTagMenu
+              tags={[...CONTACT_TAGS, ...bound.tags]}
+              sources={bound.sources}
+              onInsert={(tag) =>
+                field.handleChange(insertTag(field.state.value, text.current, tag))
+              }
+            />
+          </Stack>
+        )}
+      </form.AppField>
+    </Stack>
+  )
+}

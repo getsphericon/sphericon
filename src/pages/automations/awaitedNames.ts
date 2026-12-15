@@ -157,8 +157,13 @@ function refsUsed(step: FlowStep): string[] {
       // Only the Event form saves its Condition.
       names = step.draft.form === 'event' ? refsInCondition(step.draft.condition) : []
       break
+    case 'notify':
+      names = refsInText(step.draft.text)
+      break
     case 'wait':
     case 'wait_until':
+    case 'enroll':
+    case 'set_field':
     case 'apply_tag':
     case 'remove_tag':
     case 'split':

@@ -552,6 +552,8 @@
     "endingRemove": "Remove",
     "endNodeDescription": "Finish the path and complete the contact's enrollment",
     "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Delivered, bounced and complained count each message once.",
+    "enrollAutomationHint": "The automation the contact is enrolled in while this one goes on. One that starts on a date cannot be enrolled into.",
+    "enrollAutomationLabel": "Automation",
     "enrolledAt": "Enrolled at",
     "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
     "enrollmentKeyLabel": "Enrollment key",
@@ -563,6 +565,7 @@
       "goal_reached": "Reached goal"
     },
     "enrollmentsTitle": "Enrollments",
+    "enrollNodeDescription": "Enroll the contact in another automation, then go on to the next step",
     "entryPolicy": {
       "again": "Again after each enrollment ends",
       "once": "Once"
@@ -631,6 +634,13 @@
     "noFailedEnrollments": "No failed enrollments",
     "noRecords": "No automations",
     "noSkippedEntries": "No entries were skipped",
+    "notify": {
+      "membersHint": "Each one gets the notice by mail when a contact reaches this step",
+      "membersLabel": "Members to notify",
+      "textHint": "Added to the notice, below the automation and the contact. Merge tags are filled in from the contact and the event.",
+      "textLabel": "Text"
+    },
+    "notifyNodeDescription": "Mail members of the workspace a notice about the contact",
     "opens": "Opens",
     "pathArrived": "Arrived",
     "pathConditionLabel": "Condition",
@@ -727,6 +737,15 @@
       "skippedSendLocked": "Skipped: the date was set by an agent that may not send"
     },
     "searchPlaceholder": "Search by name",
+    "setField": {
+      "fieldHint": "A custom field of the workspace. A step never creates one.",
+      "fieldLabel": "Custom field",
+      "propertyKeyHint": "The key of one property of the source event. A property the event lacks skips the step.",
+      "propertyKeyLabel": "Event property",
+      "sourceEvent": "The event that started the automation",
+      "sourceLabel": "Source"
+    },
+    "setFieldNodeDescription": "Give a custom field of the contact a value, or clear it",
     "skippedEntriesContactFilter": "Contact ID",
     "skippedEntriesLoadError": "Failed to load the skipped entries",
     "skippedEntriesTitle": "Skipped entries",

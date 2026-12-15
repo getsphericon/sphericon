@@ -29,6 +29,7 @@ import type {
   TriggerDraft,
   WaitForEventDraft,
 } from './definition.ts'
+import { effectBound } from './effectSources.ts'
 import type { PathPatch } from './flowEdits.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { BranchForm, SplitForm } from './ForkForms.tsx'
@@ -104,7 +105,12 @@ function StepBody({
     <StepForm
       step={step}
       onEdit={onStep}
-      bound={automationTags(awaitedBefore(root, step.id), httpBefore(root, step.id))}
+      bound={
+        // A Set field and a Notify bind what their contract admits (effectSources.ts), a message what it can.
+        step.kind === 'set_field' || step.kind === 'notify'
+          ? effectBound(root, step.id)
+          : automationTags(awaitedBefore(root, step.id), httpBefore(root, step.id))
+      }
       storedName={forks.storedName(step.id)}
     />
   )
