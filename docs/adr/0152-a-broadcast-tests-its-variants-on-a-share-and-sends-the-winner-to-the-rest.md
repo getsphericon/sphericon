@@ -5,6 +5,8 @@ build: [1597, 1598, 1599]
 
 # A Broadcast tests its Variants on a share and sends the Winner to the rest
 
+> **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry, so the rule on a Retry's Variant falls.
+
 > **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:**
 > the revenue Winner metric is the Variant's Revenue per recipient, read from the one computation
 > of it.
