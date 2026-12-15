@@ -310,11 +310,13 @@ the confirmation.
   and opens in a new tab; `open` for a row shown in a modal (its edit form, a Sending domain's DNS
   records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
   for a row whose details open under it, by a click on the row or the grid's chevron. The click is
-  the grid's own `onRowClick`, and a clickable row highlights on hover (`highlightOnHover`). A click
+  the grid's own `onRowClick`, and a clickable row highlights on hover (`highlightOnHover`)
+  and shows the pointer, as Mantine's row-click demos set it (`styles={{ tbody: { cursor: 'pointer' } }}`). A click
   on a control in a row (a link, a filter, a menu) does its own thing and never opens the row, nor
   does a click that ends a selection of the row's text; a click on a linked row with Ctrl, Cmd or
-  Shift opens it in a new tab, as the same click on its `RowLink` does. The name is the plain
-  Mantine link, with no style of our own. A row whose target is gone (a Suppression without a
+  Shift opens it in a new tab, as the same click on its `RowLink` does. The name reads as the
+  row's text, not as a link (Anchor's `c="inherit"`, `underline="never"`): the whole row is the
+  target, and a blue underlined name would mark one cell as it. A row whose target is gone (a Suppression without a
   Contact) shows its name as plain text and opens nothing, as does a row that has no details. A row
   with nothing to open (a member, a token, a line of a deliverability report) declares `'none'`,
   and a table that is not a list (key-value pairs, figures, an import preview) is a Mantine
