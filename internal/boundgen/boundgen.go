@@ -1,6 +1,7 @@
-// Package boundgen writes the value bounds of the TypeSpec contract into Go constants of the kernel
-// package bounds (ADR 0107): the contract stays the one place a bound is written, and the domain
-// module that owns the field checks every write against the constant, whichever driver made it.
+// Package boundgen writes the value bounds of the TypeSpec contract into Go constants, each group
+// into a package of its owner under internal/kernel/bounds (ADR 0107, ADR 0264): the contract stays
+// the one place a bound is written, and the domain module that owns the field checks every write
+// against the constant, whichever driver made it.
 // Bounds lists the bounds the core checks, each with the schema and property the contract declares
 // it on and its owner; a bound the contract does not declare fails generation. Every bound of every
 // document on what a client sends is accounted for: an entry of Bounds generates it, or one of
@@ -15,14 +16,19 @@ import (
 	"go/format"
 	"maps"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 )
 
-// Out is the file tools/boundgen writes, relative to the repository root.
-const Out = "internal/kernel/bounds/bounds_gen.go"
+// Dir is the directory tools/boundgen writes the packages of bounds into, relative to the repository
+// root: a package <owner>bounds in a directory of its own, a file bounds_gen.go in it.
+const Dir = "internal/kernel/bounds"
+
+// file is the generated file of a package of bounds.
+const file = "bounds_gen.go"
 
 // Bound is one bounded value of the contract: the length, range, item count, pattern or default the
 // schema (or the property of the schema, or the shared parameter) declares, written as constants
@@ -102,18 +108,19 @@ var TSTargets = []TSTarget{
 	{Owner: "packages/analytics/src", Out: "packages/analytics/src/bounds.gen.ts"},
 }
 
-// Write reads the documents and writes Out and the file of every TSTarget, from the repository
-// root.
+// Write reads the documents and writes the package of every owner of a Go bound and the file of
+// every TSTarget, from the repository root. A package a previous run wrote and this one does not
+// is removed, and so is the shared file the packages replaced.
 func Write() error {
 	specs, err := ReadSpecs(".")
 	if err != nil {
 		return err
 	}
-	src, err := Generate(specs, Bounds, TransportOnly)
+	pkgs, err := Generate(specs, Bounds, TransportOnly)
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(Out, src, 0o600); err != nil {
+	if err := writePackages(pkgs); err != nil {
 		return err
 	}
 	for _, t := range TSTargets {
@@ -122,6 +129,36 @@ func Write() error {
 			return err
 		}
 		if err := os.WriteFile(t.Out, ts, 0o600); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// writePackages writes each package of bounds to its directory under Dir and removes the generated
+// file of a directory that has no package left.
+func writePackages(pkgs map[string][]byte) error {
+	stale, err := filepath.Glob(filepath.Join(Dir, "*", file))
+	if err != nil {
+		return err
+	}
+	if err := os.Remove(filepath.Join(Dir, file)); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	for name, src := range pkgs {
+		dir := filepath.Join(Dir, name)
+		if err := os.MkdirAll(dir, 0o750); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, file), src, 0o600); err != nil {
+			return err
+		}
+	}
+	for _, path := range stale {
+		if _, ok := pkgs[filepath.Base(filepath.Dir(path))]; ok {
+			continue
+		}
+		if err := os.RemoveAll(filepath.Dir(path)); err != nil {
 			return err
 		}
 	}
@@ -187,10 +224,12 @@ func parse(raw []byte) (document, error) {
 	return doc, nil
 }
 
-// Generate renders the bounds package for the documents, by path. It fails unless every bound of
-// what a client sends, in every document, is accounted for by an entry of bounds or of transport,
-// and names every one left over.
-func Generate(specs map[string][]byte, bounds []Bound, transport []TransportBound) ([]byte, error) {
+// Generate renders the packages of bounds for the documents, by package name: each group is written
+// into the package of its first owner, the one that writes the field (ADR 0264), without the owner's
+// name as a prefix of its constants. A group whose owners are all TypeScript packages has no Go
+// constants. It fails unless every bound of what a client sends, in every document, is accounted
+// for by an entry of bounds or of transport, and names every one left over.
+func Generate(specs map[string][]byte, bounds []Bound, transport []TransportBound) (map[string][]byte, error) {
 	docs := map[string]document{}
 	for path, raw := range specs {
 		doc, err := parse(raw)
@@ -207,33 +246,92 @@ func Generate(specs map[string][]byte, bounds []Bound, transport []TransportBoun
 		return nil, err
 	}
 
-	var consts, owners strings.Builder
+	type written struct{ consts, owners strings.Builder }
+	pkgs := map[string]*written{}
+	taken := map[string]string{}
 	for _, b := range stems {
-		fmt.Fprintf(&consts, "\n// %s %s\n// From %s.\nconst (\n", b.Name, b.Doc, strings.Join(placesOf(bounds, b.Name), ", "))
+		owner, ok := firstGoOwner(b.Owners)
+		if !ok {
+			continue
+		}
+		pkg := packageOf(owner)
+		w := pkgs[pkg]
+		if w == nil {
+			w = &written{}
+			pkgs[pkg] = w
+		}
+		stem := withoutOwner(b.Name, owner)
+		fmt.Fprintf(&w.consts, "\n// %s %s\n// From %s.\nconst (\n", stem, b.Doc, strings.Join(placesOf(bounds, b.Name), ", "))
 		for _, k := range kinds {
 			v, ok := values[b.Name][k.keyword]
 			if !ok {
 				continue
 			}
-			fmt.Fprintf(&consts, "\t%s%s = %s\n", b.Name, k.suffix, v)
+			name := stem + k.suffix
+			if other, dup := taken[pkg+"."+name]; dup {
+				return nil, fmt.Errorf("boundgen: %s and %s are both %s in %s", other, b.Name, name, pkg)
+			}
+			taken[pkg+"."+name] = b.Name
+			fmt.Fprintf(&w.consts, "\t%s = %s\n", name, v)
 			quoted := make([]string, len(b.Owners))
 			for i, o := range b.Owners {
 				quoted[i] = strconv.Quote(o)
 			}
-			fmt.Fprintf(&owners, "\t%q: {%s},\n", b.Name+k.suffix, strings.Join(quoted, ", "))
+			fmt.Fprintf(&w.owners, "\t%q: {%s},\n", name, strings.Join(quoted, ", "))
 		}
-		consts.WriteString(")\n")
+		w.consts.WriteString(")\n")
 	}
 
-	var out bytes.Buffer
-	out.WriteString("// Code generated by tools/boundgen. DO NOT EDIT.\n\npackage bounds\n")
-	out.WriteString(consts.String())
-	out.WriteString("\n// Owners names what checks each bound: an ent entity, whose owner writes the field, or the\n")
-	out.WriteString("// package that owns it when no column holds the value. A test refuses a bound its owner does not use.\n")
-	out.WriteString("var Owners = map[string][]string{\n")
-	out.WriteString(owners.String())
-	out.WriteString("}\n")
-	return format.Source(out.Bytes())
+	out := map[string][]byte{}
+	for pkg, w := range pkgs {
+		var buf bytes.Buffer
+		fmt.Fprintf(&buf, "// Code generated by tools/boundgen. DO NOT EDIT.\n\n// Package %s is the bounds of the contract that its owner checks (ADR 0264).\npackage %s\n", pkg, pkg)
+		buf.WriteString(w.consts.String())
+		buf.WriteString("\n// Owners names what checks each bound: an ent entity, whose owner writes the field, or the\n")
+		buf.WriteString("// package that owns it when no column holds the value. A test refuses a bound its owner does not use.\n")
+		buf.WriteString("var Owners = map[string][]string{\n")
+		buf.WriteString(w.owners.String())
+		buf.WriteString("}\n")
+		src, err := format.Source(buf.Bytes())
+		if err != nil {
+			return nil, fmt.Errorf("boundgen: %s: %w", pkg, err)
+		}
+		out[pkg] = src
+	}
+	return out, nil
+}
+
+// firstGoOwner is the first owner that is not a TypeScript package boundgen writes for: the one that
+// writes the field.
+func firstGoOwner(owners []string) (string, bool) {
+	for _, o := range owners {
+		if !slices.ContainsFunc(TSTargets, func(t TSTarget) bool { return t.Owner == o }) {
+			return o, true
+		}
+	}
+	return "", false
+}
+
+// packageOf is the name of the package of an owner's bounds: the entity's name, or the last element
+// of the package's path, in lower case, and bounds.
+func packageOf(owner string) string {
+	return strings.ToLower(path.Base(owner)) + "bounds"
+}
+
+// withoutOwner is the group's name without the owner's name as its prefix (`City` of `ContactCity`
+// in the Contact's package), so a call reads as the owner's field. A name that is the owner's
+// alone, or that does not begin with it at a word, stays whole.
+func withoutOwner(name, owner string) string {
+	prefix := strings.ToLower(path.Base(owner))
+	rest, ok := strings.CutPrefix(strings.ToLower(name), prefix)
+	if !ok || rest == "" {
+		return name
+	}
+	tail := name[len(prefix):]
+	if tail[0] < 'A' || tail[0] > 'Z' {
+		return name
+	}
+	return tail
 }
 
 // readBounds reads the values of every bound, by Name, and returns the first entry of each Name

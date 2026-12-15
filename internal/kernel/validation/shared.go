@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/validationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -45,8 +45,8 @@ func Name(raw string) (string, error) {
 	if name == "" {
 		return "", ErrNameBlank
 	}
-	if utf8.RuneCountInString(name) > bounds.NameMaxLength {
-		return "", ErrNameTooLong.Args(map[string]any{argMax: bounds.NameMaxLength})
+	if utf8.RuneCountInString(name) > validationbounds.NameMaxLength {
+		return "", ErrNameTooLong.Args(map[string]any{argMax: validationbounds.NameMaxLength})
 	}
 	return name, nil
 }
@@ -85,7 +85,7 @@ func UserName(raw string) (string, error) {
 		return "", ErrUserNameRequired
 	}
 	if !IsDisplayName(name) {
-		return "", ErrUserNameInvalid.Args(map[string]any{argNameMax: bounds.UserNameMaxLength})
+		return "", ErrUserNameInvalid.Args(map[string]any{argNameMax: validationbounds.UserNameMaxLength})
 	}
 	return name, nil
 }

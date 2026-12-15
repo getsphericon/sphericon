@@ -637,9 +637,10 @@ components:
   # The vocabulary (ADR 0253): the types a table stores and the packages they are built from, below
   # the kernel so that ent, which stores them, does not import the catalogues the kernel generates.
   vocabulary: { in: internal/vocabulary }
-  # The bounds of what a client sends, generated from the contract: the one kernel package the
-  # vocabulary and ent may import, since a stored value's length is part of its rule (ADR 0253).
-  kernel-bounds: { in: internal/kernel/bounds }
+  # The bounds of what a client sends, generated from the contract into a package of each owner: the
+  # only kernel packages the vocabulary and ent may import, since a stored value's length is part of
+  # its rule (ADR 0253, ADR 0264).
+  kernel-bounds: { in: internal/kernel/bounds/* }
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
@@ -879,7 +880,7 @@ rules:
     must_not_depend_on:
       - name: kernel
         because: ent stores the vocabulary's types and reads the bounds; a kernel package would rebuild it, and the 186 packages above it, with every new message, field name or error code (ADR 0253)
-    because: the ent schema reads its Go types from the vocabulary and its bounds from internal/kernel/bounds, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module
+    because: the ent schema reads its Go types from the vocabulary and its bounds from the packages of internal/kernel/bounds of the columns it sizes, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module
   tools:
     may_depend_on: []
     because: a tool package reads files and contracts, never the application's modules; what it needs from the application is the kernel

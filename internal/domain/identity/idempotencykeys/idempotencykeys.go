@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/idempotencykeysbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -140,7 +140,7 @@ type attempt struct {
 // first one with the key (or has taken a lapsed one over), and the stored Answer when the key's first
 // request finished with the same request.
 func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (attempt, *Answer, error) {
-	if err := validation.HeaderLength(fieldname.IdempotencyKey, req.Key, bounds.IdempotencyKeyMinLength, bounds.IdempotencyKeyMaxLength); err != nil {
+	if err := validation.HeaderLength(fieldname.IdempotencyKey, req.Key, idempotencykeysbounds.IdempotencyKeyMinLength, idempotencykeysbounds.IdempotencyKeyMaxLength); err != nil {
 		return attempt{}, nil, err
 	}
 	now := m.now()

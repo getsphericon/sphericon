@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/localcalendarbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
@@ -56,8 +56,8 @@ func refuseCalendar(err error) error {
 	case errors.Is(err, localcalendar.ErrOffsetDays):
 		return ErrOutOfRange.On(fieldname.OffsetDays).Args(map[string]any{
 			argField: fieldname.OffsetDays,
-			argMin:   bounds.DateOffsetDaysMin,
-			argMax:   bounds.DateOffsetDaysMax,
+			argMin:   localcalendarbounds.DateOffsetDaysMin,
+			argMax:   localcalendarbounds.DateOffsetDaysMax,
 		})
 	case errors.Is(err, localcalendar.ErrLocalTime):
 		return patternRefusal(fieldname.LocalTime)

@@ -7,7 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -35,7 +35,7 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 		SetName(name).
 		SetCollectKey(credentials.GenerateCollectKey()).
 		SetEngagementTrackingDefault(workspace.EngagementTrackingDefaultTrack).
-		SetAttributionWindowDays(bounds.NewAttributionWindowDaysDefault).
+		SetAttributionWindowDays(workspacebounds.NewAttributionWindowDaysDefault).
 		SetNillableSendCap(sendCap).
 		Save(ctx)
 	if err != nil {
