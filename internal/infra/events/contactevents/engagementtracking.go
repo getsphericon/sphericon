@@ -1,8 +1,9 @@
 package contactevents
 
 import (
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
