@@ -2,6 +2,7 @@ import { ActionIcon, Button, Fieldset, Group, Input, SimpleGrid, Stack } from '@
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
@@ -12,6 +13,7 @@ import {
   siteAutomationsListOptions,
   siteEventsActionsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { RuleActionType } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationsListQuery, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import {
   codeGroups,
@@ -20,18 +22,17 @@ import {
 } from '../../hooks/useEventActionLabel.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
-import {
-  ruleActionKinds,
-  takesAutomation,
-  takesCall,
-  takesNotify,
-  takesSetField,
-  takesTag,
-} from './actions.ts'
+import { ruleActionKinds, takesAutomation } from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
 import { NotifyActionFields } from './NotifyActionFields.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
 import { SetFieldActionFields } from './SetFieldActionFields.tsx'
+
+// The fields of one Action: those beside its type picker and those under it.
+interface ActionFields {
+  beside: ReactNode
+  below: ReactNode
+}
 
 // The fields of a Rule, which its create page and its edit page both render in a form of their
 // own: its name, its Trigger events, its Condition and its Actions. Each Action holds the fields of
@@ -60,6 +61,45 @@ export const RuleFields = withForm({
       value: automation.id,
       label: automation.name,
     }))
+
+    // The fields each kind of Action shows, beside its type or under it: an exhaustive table, so a
+    // new kind of the contract's enum is refused here until it has its fields.
+    const tagField = (index: number) => (
+      <form.AppField name={`actions[${index}].tag`}>
+        {(field) => <field.TextField label={t(($) => $.rules.actionTagLabel)} />}
+      </form.AppField>
+    )
+    const actionFields: Record<RuleActionType, (index: number) => ActionFields> = {
+      [RuleActionType.APPLY_TAG]: (index) => ({ beside: tagField(index), below: null }),
+      [RuleActionType.REMOVE_TAG]: (index) => ({ beside: tagField(index), below: null }),
+      [RuleActionType.ENROLL]: (index) => ({
+        beside: (
+          <form.AppField name={`actions[${index}].automationId`}>
+            {(field) => (
+              <field.SelectField
+                label={t(($) => $.rules.actionAutomationLabel)}
+                searchable
+                allowDeselect={false}
+                data={automationOptions}
+              />
+            )}
+          </form.AppField>
+        ),
+        below: null,
+      }),
+      [RuleActionType.HTTP]: (index) => ({
+        beside: null,
+        below: <HttpActionFields form={form} index={index} />,
+      }),
+      [RuleActionType.NOTIFY]: (index) => ({
+        beside: null,
+        below: <NotifyActionFields form={form} index={index} />,
+      }),
+      [RuleActionType.SET_FIELD]: (index) => ({
+        beside: null,
+        below: <SetFieldActionFields form={form} index={index} />,
+      }),
+    }
 
     return (
       <Stack>
@@ -141,31 +181,9 @@ export const RuleFields = withForm({
                             />
                           )}
                         </form.AppField>
-                        {takesTag(type) ? (
-                          <form.AppField name={`actions[${index}].tag`}>
-                            {(field) => (
-                              <field.TextField label={t(($) => $.rules.actionTagLabel)} />
-                            )}
-                          </form.AppField>
-                        ) : null}
-                        {takesAutomation(type) ? (
-                          <form.AppField name={`actions[${index}].automationId`}>
-                            {(field) => (
-                              <field.SelectField
-                                label={t(($) => $.rules.actionAutomationLabel)}
-                                searchable
-                                allowDeselect={false}
-                                data={automationOptions}
-                              />
-                            )}
-                          </form.AppField>
-                        ) : null}
+                        {actionFields[type](index).beside}
                       </SimpleGrid>
-                      {takesCall(type) ? <HttpActionFields form={form} index={index} /> : null}
-                      {takesNotify(type) ? <NotifyActionFields form={form} index={index} /> : null}
-                      {takesSetField(type) ? (
-                        <SetFieldActionFields form={form} index={index} />
-                      ) : null}
+                      {actionFields[type](index).below}
                     </Stack>
                   </Fieldset>
                 ))}
