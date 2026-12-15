@@ -110,6 +110,22 @@ func TestAStoredEndHoldsNoFieldsOfItsOwn(t *testing.T) {
 	assert.Error(t, refused)
 }
 
+// An Enroll names its target by id (ADR 0125): it is stored as such and read back, and a field
+// beside them is refused.
+func TestAStoredEnrollHoldsTheTargetAutomationAndNothingElse(t *testing.T) {
+	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"enroll","automationId":42}`
+	var st automationstep.Step
+	require.NoError(t, json.Unmarshal([]byte(stored), &st))
+	written, err := json.Marshal(st)
+	require.NoError(t, err)
+	var extra automationstep.Step
+	refused := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"enroll","automationId":42,"seconds":60}`), &extra)
+
+	assert.Equal(t, automationstep.Enroll{AutomationID: 42}, st.Payload)
+	assert.JSONEq(t, stored, string(written))
+	assert.Error(t, refused)
+}
+
 // A Wait until is stored with its moment as a union by form (ADR 0126): the time-of-day form keeps
 // its local time and weekdays, and reads back as it was.
 func TestAStoredWaitUntilRoundTripsWithItsForm(t *testing.T) {

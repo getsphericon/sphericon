@@ -3043,6 +3043,40 @@ func (m *AutomationRunMutation) OldOccurrence(ctx context.Context) (v *datetrigg
 	return oldValue.Occurrence, nil
 }
 
+// OldEnrollingRunID returns the old "enrolling_run_id" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldEnrollingRunID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEnrollingRunID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEnrollingRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnrollingRunID: %w", err)
+	}
+	return oldValue.EnrollingRunID, nil
+}
+
+// OldEnrollingStepID returns the old "enrolling_step_id" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldEnrollingStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEnrollingStepID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEnrollingStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnrollingStepID: %w", err)
+	}
+	return oldValue.EnrollingStepID, nil
+}
+
 // OldChain returns the old "chain" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -3261,6 +3295,10 @@ func (m *AutomationRunMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldFiringID(ctx)
 	case automationrun.FieldOccurrence:
 		return m.OldOccurrence(ctx)
+	case automationrun.FieldEnrollingRunID:
+		return m.OldEnrollingRunID(ctx)
+	case automationrun.FieldEnrollingStepID:
+		return m.OldEnrollingStepID(ctx)
 	case automationrun.FieldChain:
 		return m.OldChain(ctx)
 	case automationrun.FieldOrdinal:
@@ -3517,6 +3555,40 @@ func (m *AutomationSkippedEntryMutation) OldFiringID(ctx context.Context) (v *in
 	return oldValue.FiringID, nil
 }
 
+// OldEnrollingRunID returns the old "enrolling_run_id" field's value of the AutomationSkippedEntry entity.
+// If the AutomationSkippedEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSkippedEntryMutation) OldEnrollingRunID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEnrollingRunID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEnrollingRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnrollingRunID: %w", err)
+	}
+	return oldValue.EnrollingRunID, nil
+}
+
+// OldEnrollingStepID returns the old "enrolling_step_id" field's value of the AutomationSkippedEntry entity.
+// If the AutomationSkippedEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSkippedEntryMutation) OldEnrollingStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEnrollingStepID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEnrollingStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnrollingStepID: %w", err)
+	}
+	return oldValue.EnrollingStepID, nil
+}
+
 // OldOccurrence returns the old "occurrence" field's value of the AutomationSkippedEntry entity.
 // If the AutomationSkippedEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -3587,6 +3659,10 @@ func (m *AutomationSkippedEntryMutation) OldField(ctx context.Context, name stri
 		return m.OldSourceID(ctx)
 	case automationskippedentry.FieldFiringID:
 		return m.OldFiringID(ctx)
+	case automationskippedentry.FieldEnrollingRunID:
+		return m.OldEnrollingRunID(ctx)
+	case automationskippedentry.FieldEnrollingStepID:
+		return m.OldEnrollingStepID(ctx)
 	case automationskippedentry.FieldOccurrence:
 		return m.OldOccurrence(ctx)
 	case automationskippedentry.FieldReason:
@@ -3861,6 +3937,23 @@ func (m *AutomationStepRecordMutation) OldSkipReason(ctx context.Context) (v *sk
 	return oldValue.SkipReason, nil
 }
 
+// OldEntrySkipReason returns the old "entry_skip_reason" field's value of the AutomationStepRecord entity.
+// If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationStepRecordMutation) OldEntrySkipReason(ctx context.Context) (v *automationsteprecord.EntrySkipReason, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEntrySkipReason is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEntrySkipReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntrySkipReason: %w", err)
+	}
+	return oldValue.EntrySkipReason, nil
+}
+
 // OldPathID returns the old "path_id" field's value of the AutomationStepRecord entity.
 // If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4088,6 +4181,8 @@ func (m *AutomationStepRecordMutation) OldField(ctx context.Context, name string
 		return m.OldOutcome(ctx)
 	case automationsteprecord.FieldSkipReason:
 		return m.OldSkipReason(ctx)
+	case automationsteprecord.FieldEntrySkipReason:
+		return m.OldEntrySkipReason(ctx)
 	case automationsteprecord.FieldPathID:
 		return m.OldPathID(ctx)
 	case automationsteprecord.FieldPathOutcomes:

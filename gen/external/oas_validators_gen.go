@@ -1971,6 +1971,17 @@ func (s *AutomationReport) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if s.EnrollSteps == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enrollSteps",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -2339,6 +2350,11 @@ func (s AutomationStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case EnrollStepInputAutomationStepInputSum:
+		if err := s.EnrollStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -2403,6 +2419,11 @@ func (s AutomationStepSum) Validate() error {
 		return nil
 	case WaitForEventStepAutomationStepSum:
 		if err := s.WaitForEventStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case EnrollStepAutomationStepSum:
+		if err := s.EnrollStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -11426,6 +11447,92 @@ func (s EnrollActionType) Validate() error {
 	}
 }
 
+func (s *EnrollStep) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.AutomationId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "automationId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *EnrollStepInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.AutomationId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "automationId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EnrollStepInputType) Validate() error {
+	switch s {
+	case "enroll":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s EnrollStepType) Validate() error {
+	switch s {
+	case "enroll":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *EnrollmentFailure) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -16500,6 +16607,11 @@ func (s PathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case EnrollStepInputPathStepInputSum:
+		if err := s.EnrollStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -16564,6 +16676,11 @@ func (s PathStepSum) Validate() error {
 		return nil
 	case WaitForEventStepPathStepSum:
 		if err := s.WaitForEventStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case EnrollStepPathStepSum:
+		if err := s.EnrollStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -21339,6 +21456,11 @@ func (s SplitPathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case EnrollStepInputSplitPathStepInputSum:
+		if err := s.EnrollStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -21403,6 +21525,11 @@ func (s SplitPathStepSum) Validate() error {
 		return nil
 	case WaitForEventStepSplitPathStepSum:
 		if err := s.WaitForEventStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case EnrollStepSplitPathStepSum:
+		if err := s.EnrollStep.Validate(); err != nil {
 			return err
 		}
 		return nil

@@ -280,6 +280,10 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < bounds.TagStepTagMinLength {
 			return refuse(st, "a tag step needs a tag name")
 		}
+	case automationstep.Enroll:
+		if s.AutomationID < 1 {
+			return refuse(st, "an enroll step names the automation to enroll in")
+		}
 	case automationstep.End:
 	case automationstep.Branch:
 		if err := validateBranch(st, s); err != nil {
@@ -1222,10 +1226,15 @@ func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.Auto
 		if err != nil {
 			return definition{}, place(err)
 		}
+		self := int64(0)
 		if base != nil {
+			self = base.AutomationID
 			if err := checkStepNamesHeld(ctx, ts, base.AutomationID, steps); err != nil {
 				return definition{}, place(err)
 			}
+		}
+		if err := checkEnrollTargets(ctx, ts, self, steps); err != nil {
+			return definition{}, place(err)
 		}
 		def.steps = steps
 	}
@@ -1235,6 +1244,62 @@ func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.Auto
 		}
 	}
 	return def, nil
+}
+
+// checkEnrollTargets refuses an Enroll step (ADR 0125) that names the Automation self, the one being
+// saved (0 for a new one), or an Automation the Workspace does not have; an archived one is the
+// Workspace's own and is Publish's to refuse (checkEnrollTargetsKept).
+func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps automationstep.Path) error {
+	named := enrollTargets(steps)
+	if len(named) == 0 {
+		return nil
+	}
+	held, err := ts.Automation().QueryWithArchived().Where(automation.IDIn(lo.Keys(named)...)).IDs(ctx)
+	if err != nil {
+		return err
+	}
+	for id, st := range named {
+		if id == self {
+			return refuse(st, "an enroll step cannot enroll the Contact in its own automation")
+		}
+		if !slices.Contains(held, id) {
+			return refuse(st, fmt.Sprintf("automation %d not found", id))
+		}
+	}
+	return nil
+}
+
+// enrollTargets are the Automations the Enroll steps of the tree name, each with the first Step
+// that names it.
+func enrollTargets(steps automationstep.Path) map[int64]*automationstep.Step {
+	named := map[int64]*automationstep.Step{}
+	for _, st := range automationstep.All(steps) {
+		if e, ok := st.Payload.(automationstep.Enroll); ok {
+			if _, seen := named[e.AutomationID]; !seen {
+				named[e.AutomationID] = st
+			}
+		}
+	}
+	return named
+}
+
+// automationsEnrollingInto returns the active Automations whose live version has an Enroll step
+// naming the Automation, in id order: Live use of it beside the Rules (ActiveEnrollingInto), which
+// refuses its Archive (ADR 0125). A draft enrolls nobody until it is published, and an inactive
+// Automation enrolls nobody, so neither holds it. It reads under the Workspace lock, as the Rules are.
+func (m *Module) automationsEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Automation, error) {
+	active, err := l.Automation().Query().
+		Where(automation.ActivityStateEQ(automation.ActivityStateActive), automation.HasLiveVersion()).
+		WithLiveVersion().
+		Order(ent.Asc(automation.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Filter(active, func(a *ent.Automation, _ int) bool {
+		_, names := enrollTargets(a.LiveVersion().Steps)[automationID]
+		return names
+	}), nil
 }
 
 // mergeSteps renders the email steps an edit writes over the stored ones (build: a step written
@@ -1437,6 +1502,9 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 	if err := checkUnknownPaths(version.Steps); err != nil {
 		return err
 	}
+	if err := v.checkEnrollTargetsKept(ctx, ts, version.Steps); err != nil {
+		return err
+	}
 	sends := sendSteps(version)
 	for i := range sends {
 		st := &sends[i]
@@ -1488,6 +1556,26 @@ func (v versioned) requireVerifiedFrom(ctx context.Context, ts *ent.Scoped, st *
 		return ErrUnverifiedFrom.With(fmt.Sprintf("%s sends from %s", unverified.Integration, unverified.Address))
 	}
 	return err
+}
+
+// checkEnrollTargetsKept refuses to publish a version whose Enroll step names an archived
+// Automation (ADR 0125): an archived Automation enrolls nobody, and Archive and Publish read it under
+// the Workspace lock, so neither slips past the other.
+func (v versioned) checkEnrollTargetsKept(ctx context.Context, ts *ent.Scoped, steps automationstep.Path) error {
+	named := enrollTargets(steps)
+	if len(named) == 0 {
+		return nil
+	}
+	kept, err := ts.Automation().Query().Where(automation.IDIn(lo.Keys(named)...)).IDs(ctx)
+	if err != nil {
+		return err
+	}
+	for id, st := range named {
+		if !slices.Contains(kept, id) {
+			return refuse(st, fmt.Sprintf("automation %d is archived", id))
+		}
+	}
+	return nil
 }
 
 // refuseEnrollers refuses to publish a date Trigger on the Automation while an active Rule enrolls
@@ -1557,8 +1645,12 @@ func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *en
 	if err != nil {
 		return err
 	}
-	if len(enrolling) > 0 {
-		return &liveuse.Error{What: liveuse.SubjectAutomation, Users: liveuse.Rules(enrolling)}
+	enrollers, err := v.m.automationsEnrollingInto(ctx, l, a.ID)
+	if err != nil {
+		return err
+	}
+	if users := slices.Concat(liveuse.Rules(enrolling), liveuse.Automations(enrollers)); len(users) > 0 {
+		return &liveuse.Error{What: liveuse.SubjectAutomation, Users: users}
 	}
 	active, err := l.AutomationRun().Query().
 		Where(automationrun.AutomationID(a.ID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).

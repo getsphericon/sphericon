@@ -442,6 +442,36 @@ func SkipReasonNotNil() predicate.AutomationStepRecord {
 	return predicate.AutomationStepRecord(sql.FieldNotNull(FieldSkipReason))
 }
 
+// EntrySkipReasonEQ applies the EQ predicate on the "entry_skip_reason" field.
+func EntrySkipReasonEQ(v EntrySkipReason) predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldEntrySkipReason, v))
+}
+
+// EntrySkipReasonNEQ applies the NEQ predicate on the "entry_skip_reason" field.
+func EntrySkipReasonNEQ(v EntrySkipReason) predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldEntrySkipReason, v))
+}
+
+// EntrySkipReasonIn applies the In predicate on the "entry_skip_reason" field.
+func EntrySkipReasonIn(vs ...EntrySkipReason) predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldIn(FieldEntrySkipReason, vs...))
+}
+
+// EntrySkipReasonNotIn applies the NotIn predicate on the "entry_skip_reason" field.
+func EntrySkipReasonNotIn(vs ...EntrySkipReason) predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldEntrySkipReason, vs...))
+}
+
+// EntrySkipReasonIsNil applies the IsNil predicate on the "entry_skip_reason" field.
+func EntrySkipReasonIsNil() predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldIsNull(FieldEntrySkipReason))
+}
+
+// EntrySkipReasonNotNil applies the NotNil predicate on the "entry_skip_reason" field.
+func EntrySkipReasonNotNil() predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldNotNull(FieldEntrySkipReason))
+}
+
 // PathIDEQ applies the EQ predicate on the "path_id" field.
 func PathIDEQ(v automationstep.ID) predicate.AutomationStepRecord {
 	return predicate.AutomationStepRecord(sql.FieldEQ(FieldPathID, v))

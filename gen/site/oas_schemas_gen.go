@@ -2593,6 +2593,151 @@ func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
+// What one Enroll step did in the current period, over every version that had it.
+// Ref: #/components/schemas/AutomationEnrollFigures
+type AutomationEnrollFigures struct {
+	// The Enroll step's id, the same in every version.
+	StepId StepId `json:"stepId"`
+	// Enrollments the Step made in the target.
+	Done int32 `json:"done"`
+	// Entries the Step skipped, the sum of `skipped`.
+	SkippedTotal int32 `json:"skippedTotal"`
+	// The skipped entries by reason.
+	Skipped AutomationEnrollSkippedCounts `json:"skipped"`
+}
+
+// GetStepId returns the value of StepId.
+func (s *AutomationEnrollFigures) GetStepId() StepId {
+	return s.StepId
+}
+
+// GetDone returns the value of Done.
+func (s *AutomationEnrollFigures) GetDone() int32 {
+	return s.Done
+}
+
+// GetSkippedTotal returns the value of SkippedTotal.
+func (s *AutomationEnrollFigures) GetSkippedTotal() int32 {
+	return s.SkippedTotal
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *AutomationEnrollFigures) GetSkipped() AutomationEnrollSkippedCounts {
+	return s.Skipped
+}
+
+// SetStepId sets the value of StepId.
+func (s *AutomationEnrollFigures) SetStepId(val StepId) {
+	s.StepId = val
+}
+
+// SetDone sets the value of Done.
+func (s *AutomationEnrollFigures) SetDone(val int32) {
+	s.Done = val
+}
+
+// SetSkippedTotal sets the value of SkippedTotal.
+func (s *AutomationEnrollFigures) SetSkippedTotal(val int32) {
+	s.SkippedTotal = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *AutomationEnrollFigures) SetSkipped(val AutomationEnrollSkippedCounts) {
+	s.Skipped = val
+}
+
+// How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their
+// order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and
+// nothing is recorded in the target.
+// Ref: #/components/schemas/AutomationEnrollSkippedCounts
+type AutomationEnrollSkippedCounts struct {
+	// The entry was refused as no key: the Event copied lacks the property the target's Enrollment key
+	// names.
+	NoEnrollmentKey int32 `json:"noEnrollmentKey"`
+	// The enrolling Enrollment's chain already passed through the target.
+	Cycle int32 `json:"cycle"`
+	// The Contact had an active Enrollment in the target.
+	ActiveEnrollment int32 `json:"activeEnrollment"`
+	// The Contact had been enrolled in the target before, under its `once` Entry policy.
+	Once int32 `json:"once"`
+	// The Contact's previous Enrollment in the target began sooner than its cooldown.
+	Cooldown int32 `json:"cooldown"`
+	// The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day.
+	EnrollmentCeiling int32 `json:"enrollmentCeiling"`
+	// The target was inactive or archived, so no entry check was made.
+	InactiveTarget int32 `json:"inactiveTarget"`
+}
+
+// GetNoEnrollmentKey returns the value of NoEnrollmentKey.
+func (s *AutomationEnrollSkippedCounts) GetNoEnrollmentKey() int32 {
+	return s.NoEnrollmentKey
+}
+
+// GetCycle returns the value of Cycle.
+func (s *AutomationEnrollSkippedCounts) GetCycle() int32 {
+	return s.Cycle
+}
+
+// GetActiveEnrollment returns the value of ActiveEnrollment.
+func (s *AutomationEnrollSkippedCounts) GetActiveEnrollment() int32 {
+	return s.ActiveEnrollment
+}
+
+// GetOnce returns the value of Once.
+func (s *AutomationEnrollSkippedCounts) GetOnce() int32 {
+	return s.Once
+}
+
+// GetCooldown returns the value of Cooldown.
+func (s *AutomationEnrollSkippedCounts) GetCooldown() int32 {
+	return s.Cooldown
+}
+
+// GetEnrollmentCeiling returns the value of EnrollmentCeiling.
+func (s *AutomationEnrollSkippedCounts) GetEnrollmentCeiling() int32 {
+	return s.EnrollmentCeiling
+}
+
+// GetInactiveTarget returns the value of InactiveTarget.
+func (s *AutomationEnrollSkippedCounts) GetInactiveTarget() int32 {
+	return s.InactiveTarget
+}
+
+// SetNoEnrollmentKey sets the value of NoEnrollmentKey.
+func (s *AutomationEnrollSkippedCounts) SetNoEnrollmentKey(val int32) {
+	s.NoEnrollmentKey = val
+}
+
+// SetCycle sets the value of Cycle.
+func (s *AutomationEnrollSkippedCounts) SetCycle(val int32) {
+	s.Cycle = val
+}
+
+// SetActiveEnrollment sets the value of ActiveEnrollment.
+func (s *AutomationEnrollSkippedCounts) SetActiveEnrollment(val int32) {
+	s.ActiveEnrollment = val
+}
+
+// SetOnce sets the value of Once.
+func (s *AutomationEnrollSkippedCounts) SetOnce(val int32) {
+	s.Once = val
+}
+
+// SetCooldown sets the value of Cooldown.
+func (s *AutomationEnrollSkippedCounts) SetCooldown(val int32) {
+	s.Cooldown = val
+}
+
+// SetEnrollmentCeiling sets the value of EnrollmentCeiling.
+func (s *AutomationEnrollSkippedCounts) SetEnrollmentCeiling(val int32) {
+	s.EnrollmentCeiling = val
+}
+
+// SetInactiveTarget sets the value of InactiveTarget.
+func (s *AutomationEnrollSkippedCounts) SetInactiveTarget(val int32) {
+	s.InactiveTarget = val
+}
+
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
 type AutomationHttpErrorKind string
@@ -3005,6 +3150,10 @@ type AutomationReport struct {
 	// 0126). In Step id order: one entry per Wait until any enrollment left so, so one that every
 	// enrollment waited on has none.
 	WaitUntilSteps []AutomationWaitUntilFigures `json:"waitUntilSteps"`
+	// Each Enroll step by its Step id, summed over every version that had it: the Enrollments it made and
+	// the entries it skipped, by reason, counted in the current period on the moment the Enrollment left
+	// the Step (ADR 0125). In Step id order: one entry per Enroll step any Enrollment left in the period.
+	EnrollSteps []AutomationEnrollFigures `json:"enrollSteps"`
 }
 
 // GetOpens returns the value of Opens.
@@ -3087,6 +3236,11 @@ func (s *AutomationReport) GetWaitUntilSteps() []AutomationWaitUntilFigures {
 	return s.WaitUntilSteps
 }
 
+// GetEnrollSteps returns the value of EnrollSteps.
+func (s *AutomationReport) GetEnrollSteps() []AutomationEnrollFigures {
+	return s.EnrollSteps
+}
+
 // SetOpens sets the value of Opens.
 func (s *AutomationReport) SetOpens(val OpenCount) {
 	s.Opens = val
@@ -3165,6 +3319,11 @@ func (s *AutomationReport) SetPaths(val []AutomationPathFigures) {
 // SetWaitUntilSteps sets the value of WaitUntilSteps.
 func (s *AutomationReport) SetWaitUntilSteps(val []AutomationWaitUntilFigures) {
 	s.WaitUntilSteps = val
+}
+
+// SetEnrollSteps sets the value of EnrollSteps.
+func (s *AutomationReport) SetEnrollSteps(val []AutomationEnrollFigures) {
+	s.EnrollSteps = val
 }
 
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
@@ -3618,6 +3777,7 @@ type AutomationStepInputSum struct {
 	BranchStepInput       BranchStepInput
 	SplitStepInput        SplitStepInput
 	WaitForEventStepInput WaitForEventStepInput
+	EnrollStepInput       EnrollStepInput
 }
 
 // AutomationStepInputSumType is oneOf type of AutomationStepInputSum.
@@ -3637,6 +3797,7 @@ const (
 	BranchStepInputAutomationStepInputSum       AutomationStepInputSumType = "branch"
 	SplitStepInputAutomationStepInputSum        AutomationStepInputSumType = "split"
 	WaitForEventStepInputAutomationStepInputSum AutomationStepInputSumType = "wait_for_event"
+	EnrollStepInputAutomationStepInputSum       AutomationStepInputSumType = "enroll"
 )
 
 // IsEmailStepInput reports whether AutomationStepInputSum is EmailStepInput.
@@ -3697,6 +3858,11 @@ func (s AutomationStepInputSum) IsSplitStepInput() bool {
 // IsWaitForEventStepInput reports whether AutomationStepInputSum is WaitForEventStepInput.
 func (s AutomationStepInputSum) IsWaitForEventStepInput() bool {
 	return s.Type == WaitForEventStepInputAutomationStepInputSum
+}
+
+// IsEnrollStepInput reports whether AutomationStepInputSum is EnrollStepInput.
+func (s AutomationStepInputSum) IsEnrollStepInput() bool {
+	return s.Type == EnrollStepInputAutomationStepInputSum
 }
 
 // SetEmailStepInput sets AutomationStepInputSum to EmailStepInput.
@@ -3951,6 +4117,27 @@ func NewWaitForEventStepInputAutomationStepInputSum(v WaitForEventStepInput) Aut
 	return s
 }
 
+// SetEnrollStepInput sets AutomationStepInputSum to EnrollStepInput.
+func (s *AutomationStepInputSum) SetEnrollStepInput(v EnrollStepInput) {
+	s.Type = EnrollStepInputAutomationStepInputSum
+	s.EnrollStepInput = v
+}
+
+// GetEnrollStepInput returns EnrollStepInput and true boolean if AutomationStepInputSum is EnrollStepInput.
+func (s AutomationStepInputSum) GetEnrollStepInput() (v EnrollStepInput, ok bool) {
+	if !s.IsEnrollStepInput() {
+		return v, false
+	}
+	return s.EnrollStepInput, true
+}
+
+// NewEnrollStepInputAutomationStepInputSum returns new AutomationStepInputSum from EnrollStepInput.
+func NewEnrollStepInputAutomationStepInputSum(v EnrollStepInput) AutomationStepInputSum {
+	var s AutomationStepInputSum
+	s.SetEnrollStepInput(v)
+	return s
+}
+
 // AutomationStepSum represents sum type.
 type AutomationStepSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -3967,6 +4154,7 @@ type AutomationStepSum struct {
 	BranchStep       BranchStep
 	SplitStep        SplitStep
 	WaitForEventStep WaitForEventStep
+	EnrollStep       EnrollStep
 }
 
 // AutomationStepSumType is oneOf type of AutomationStepSum.
@@ -3986,6 +4174,7 @@ const (
 	BranchStepAutomationStepSum       AutomationStepSumType = "branch"
 	SplitStepAutomationStepSum        AutomationStepSumType = "split"
 	WaitForEventStepAutomationStepSum AutomationStepSumType = "wait_for_event"
+	EnrollStepAutomationStepSum       AutomationStepSumType = "enroll"
 )
 
 // IsEmailStep reports whether AutomationStepSum is EmailStep.
@@ -4025,6 +4214,9 @@ func (s AutomationStepSum) IsSplitStep() bool { return s.Type == SplitStepAutoma
 func (s AutomationStepSum) IsWaitForEventStep() bool {
 	return s.Type == WaitForEventStepAutomationStepSum
 }
+
+// IsEnrollStep reports whether AutomationStepSum is EnrollStep.
+func (s AutomationStepSum) IsEnrollStep() bool { return s.Type == EnrollStepAutomationStepSum }
 
 // SetEmailStep sets AutomationStepSum to EmailStep.
 func (s *AutomationStepSum) SetEmailStep(v EmailStep) {
@@ -4275,6 +4467,27 @@ func (s AutomationStepSum) GetWaitForEventStep() (v WaitForEventStep, ok bool) {
 func NewWaitForEventStepAutomationStepSum(v WaitForEventStep) AutomationStepSum {
 	var s AutomationStepSum
 	s.SetWaitForEventStep(v)
+	return s
+}
+
+// SetEnrollStep sets AutomationStepSum to EnrollStep.
+func (s *AutomationStepSum) SetEnrollStep(v EnrollStep) {
+	s.Type = EnrollStepAutomationStepSum
+	s.EnrollStep = v
+}
+
+// GetEnrollStep returns EnrollStep and true boolean if AutomationStepSum is EnrollStep.
+func (s AutomationStepSum) GetEnrollStep() (v EnrollStep, ok bool) {
+	if !s.IsEnrollStep() {
+		return v, false
+	}
+	return s.EnrollStep, true
+}
+
+// NewEnrollStepAutomationStepSum returns new AutomationStepSum from EnrollStep.
+func NewEnrollStepAutomationStepSum(v EnrollStep) AutomationStepSum {
+	var s AutomationStepSum
+	s.SetEnrollStep(v)
 	return s
 }
 
@@ -17326,6 +17539,159 @@ func NewPresenceTestEngagementTrackingTestSum(v PresenceTest) EngagementTracking
 	var s EngagementTrackingTestSum
 	s.SetPresenceTest(v)
 	return s
+}
+
+// A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step
+// (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the
+// target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and
+// meets the target's own entry checks: a refused entry skips the Step with its reason and the
+// Enrollment goes on.
+// Ref: #/components/schemas/EnrollStep
+type EnrollStep struct {
+	// The Step's id.
+	ID   StepId         `json:"id"`
+	Type EnrollStepType `json:"type"`
+	// The Automation to enroll the Contact in.
+	AutomationId EntityId `json:"automationId"`
+}
+
+// GetID returns the value of ID.
+func (s *EnrollStep) GetID() StepId {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EnrollStep) GetType() EnrollStepType {
+	return s.Type
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EnrollStep) GetAutomationId() EntityId {
+	return s.AutomationId
+}
+
+// SetID sets the value of ID.
+func (s *EnrollStep) SetID(val StepId) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EnrollStep) SetType(val EnrollStepType) {
+	s.Type = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EnrollStep) SetAutomationId(val EntityId) {
+	s.AutomationId = val
+}
+
+// A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the
+// Automation itself and one the Workspace does not have, and Publish one that is archived.
+// Ref: #/components/schemas/EnrollStepInput
+type EnrollStepInput struct {
+	// The Step's id; omitted, the Step is given one.
+	ID   OptStepId           `json:"id"`
+	Type EnrollStepInputType `json:"type"`
+	// The Automation to enroll the Contact in.
+	AutomationId EntityId `json:"automationId"`
+}
+
+// GetID returns the value of ID.
+func (s *EnrollStepInput) GetID() OptStepId {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EnrollStepInput) GetType() EnrollStepInputType {
+	return s.Type
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EnrollStepInput) GetAutomationId() EntityId {
+	return s.AutomationId
+}
+
+// SetID sets the value of ID.
+func (s *EnrollStepInput) SetID(val OptStepId) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EnrollStepInput) SetType(val EnrollStepInputType) {
+	s.Type = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EnrollStepInput) SetAutomationId(val EntityId) {
+	s.AutomationId = val
+}
+
+type EnrollStepInputType string
+
+const (
+	EnrollStepInputTypeEnroll EnrollStepInputType = "enroll"
+)
+
+// AllValues returns all EnrollStepInputType values.
+func (EnrollStepInputType) AllValues() []EnrollStepInputType {
+	return []EnrollStepInputType{
+		EnrollStepInputTypeEnroll,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnrollStepInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case EnrollStepInputTypeEnroll:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnrollStepInputType) UnmarshalText(data []byte) error {
+	switch EnrollStepInputType(data) {
+	case EnrollStepInputTypeEnroll:
+		*s = EnrollStepInputTypeEnroll
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EnrollStepType string
+
+const (
+	EnrollStepTypeEnroll EnrollStepType = "enroll"
+)
+
+// AllValues returns all EnrollStepType values.
+func (EnrollStepType) AllValues() []EnrollStepType {
+	return []EnrollStepType{
+		EnrollStepTypeEnroll,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnrollStepType) MarshalText() ([]byte, error) {
+	switch s {
+	case EnrollStepTypeEnroll:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnrollStepType) UnmarshalText(data []byte) error {
+	switch EnrollStepType(data) {
+	case EnrollStepTypeEnroll:
+		*s = EnrollStepTypeEnroll
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
@@ -32803,6 +33169,7 @@ type PathStepInputSum struct {
 	BranchStepInput       BranchStepInput
 	SplitStepInput        SplitStepInput
 	WaitForEventStepInput WaitForEventStepInput
+	EnrollStepInput       EnrollStepInput
 }
 
 // PathStepInputSumType is oneOf type of PathStepInputSum.
@@ -32822,6 +33189,7 @@ const (
 	BranchStepInputPathStepInputSum       PathStepInputSumType = "branch"
 	SplitStepInputPathStepInputSum        PathStepInputSumType = "split"
 	WaitForEventStepInputPathStepInputSum PathStepInputSumType = "wait_for_event"
+	EnrollStepInputPathStepInputSum       PathStepInputSumType = "enroll"
 )
 
 // IsEmailStepInput reports whether PathStepInputSum is EmailStepInput.
@@ -32869,6 +33237,9 @@ func (s PathStepInputSum) IsSplitStepInput() bool { return s.Type == SplitStepIn
 func (s PathStepInputSum) IsWaitForEventStepInput() bool {
 	return s.Type == WaitForEventStepInputPathStepInputSum
 }
+
+// IsEnrollStepInput reports whether PathStepInputSum is EnrollStepInput.
+func (s PathStepInputSum) IsEnrollStepInput() bool { return s.Type == EnrollStepInputPathStepInputSum }
 
 // SetEmailStepInput sets PathStepInputSum to EmailStepInput.
 func (s *PathStepInputSum) SetEmailStepInput(v EmailStepInput) {
@@ -33122,6 +33493,27 @@ func NewWaitForEventStepInputPathStepInputSum(v WaitForEventStepInput) PathStepI
 	return s
 }
 
+// SetEnrollStepInput sets PathStepInputSum to EnrollStepInput.
+func (s *PathStepInputSum) SetEnrollStepInput(v EnrollStepInput) {
+	s.Type = EnrollStepInputPathStepInputSum
+	s.EnrollStepInput = v
+}
+
+// GetEnrollStepInput returns EnrollStepInput and true boolean if PathStepInputSum is EnrollStepInput.
+func (s PathStepInputSum) GetEnrollStepInput() (v EnrollStepInput, ok bool) {
+	if !s.IsEnrollStepInput() {
+		return v, false
+	}
+	return s.EnrollStepInput, true
+}
+
+// NewEnrollStepInputPathStepInputSum returns new PathStepInputSum from EnrollStepInput.
+func NewEnrollStepInputPathStepInputSum(v EnrollStepInput) PathStepInputSum {
+	var s PathStepInputSum
+	s.SetEnrollStepInput(v)
+	return s
+}
+
 // PathStepSum represents sum type.
 type PathStepSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -33138,6 +33530,7 @@ type PathStepSum struct {
 	BranchStep       BranchStep
 	SplitStep        SplitStep
 	WaitForEventStep WaitForEventStep
+	EnrollStep       EnrollStep
 }
 
 // PathStepSumType is oneOf type of PathStepSum.
@@ -33157,6 +33550,7 @@ const (
 	BranchStepPathStepSum       PathStepSumType = "branch"
 	SplitStepPathStepSum        PathStepSumType = "split"
 	WaitForEventStepPathStepSum PathStepSumType = "wait_for_event"
+	EnrollStepPathStepSum       PathStepSumType = "enroll"
 )
 
 // IsEmailStep reports whether PathStepSum is EmailStep.
@@ -33194,6 +33588,9 @@ func (s PathStepSum) IsSplitStep() bool { return s.Type == SplitStepPathStepSum 
 
 // IsWaitForEventStep reports whether PathStepSum is WaitForEventStep.
 func (s PathStepSum) IsWaitForEventStep() bool { return s.Type == WaitForEventStepPathStepSum }
+
+// IsEnrollStep reports whether PathStepSum is EnrollStep.
+func (s PathStepSum) IsEnrollStep() bool { return s.Type == EnrollStepPathStepSum }
 
 // SetEmailStep sets PathStepSum to EmailStep.
 func (s *PathStepSum) SetEmailStep(v EmailStep) {
@@ -33444,6 +33841,27 @@ func (s PathStepSum) GetWaitForEventStep() (v WaitForEventStep, ok bool) {
 func NewWaitForEventStepPathStepSum(v WaitForEventStep) PathStepSum {
 	var s PathStepSum
 	s.SetWaitForEventStep(v)
+	return s
+}
+
+// SetEnrollStep sets PathStepSum to EnrollStep.
+func (s *PathStepSum) SetEnrollStep(v EnrollStep) {
+	s.Type = EnrollStepPathStepSum
+	s.EnrollStep = v
+}
+
+// GetEnrollStep returns EnrollStep and true boolean if PathStepSum is EnrollStep.
+func (s PathStepSum) GetEnrollStep() (v EnrollStep, ok bool) {
+	if !s.IsEnrollStep() {
+		return v, false
+	}
+	return s.EnrollStep, true
+}
+
+// NewEnrollStepPathStepSum returns new PathStepSum from EnrollStep.
+func NewEnrollStepPathStepSum(v EnrollStep) PathStepSum {
+	var s PathStepSum
+	s.SetEnrollStep(v)
 	return s
 }
 
@@ -67217,6 +67635,7 @@ type SplitPathStepInputSum struct {
 	BranchStepInput       BranchStepInput
 	SplitStepInput        SplitStepInput
 	WaitForEventStepInput WaitForEventStepInput
+	EnrollStepInput       EnrollStepInput
 }
 
 // SplitPathStepInputSumType is oneOf type of SplitPathStepInputSum.
@@ -67236,6 +67655,7 @@ const (
 	BranchStepInputSplitPathStepInputSum       SplitPathStepInputSumType = "branch"
 	SplitStepInputSplitPathStepInputSum        SplitPathStepInputSumType = "split"
 	WaitForEventStepInputSplitPathStepInputSum SplitPathStepInputSumType = "wait_for_event"
+	EnrollStepInputSplitPathStepInputSum       SplitPathStepInputSumType = "enroll"
 )
 
 // IsEmailStepInput reports whether SplitPathStepInputSum is EmailStepInput.
@@ -67296,6 +67716,11 @@ func (s SplitPathStepInputSum) IsSplitStepInput() bool {
 // IsWaitForEventStepInput reports whether SplitPathStepInputSum is WaitForEventStepInput.
 func (s SplitPathStepInputSum) IsWaitForEventStepInput() bool {
 	return s.Type == WaitForEventStepInputSplitPathStepInputSum
+}
+
+// IsEnrollStepInput reports whether SplitPathStepInputSum is EnrollStepInput.
+func (s SplitPathStepInputSum) IsEnrollStepInput() bool {
+	return s.Type == EnrollStepInputSplitPathStepInputSum
 }
 
 // SetEmailStepInput sets SplitPathStepInputSum to EmailStepInput.
@@ -67550,6 +67975,27 @@ func NewWaitForEventStepInputSplitPathStepInputSum(v WaitForEventStepInput) Spli
 	return s
 }
 
+// SetEnrollStepInput sets SplitPathStepInputSum to EnrollStepInput.
+func (s *SplitPathStepInputSum) SetEnrollStepInput(v EnrollStepInput) {
+	s.Type = EnrollStepInputSplitPathStepInputSum
+	s.EnrollStepInput = v
+}
+
+// GetEnrollStepInput returns EnrollStepInput and true boolean if SplitPathStepInputSum is EnrollStepInput.
+func (s SplitPathStepInputSum) GetEnrollStepInput() (v EnrollStepInput, ok bool) {
+	if !s.IsEnrollStepInput() {
+		return v, false
+	}
+	return s.EnrollStepInput, true
+}
+
+// NewEnrollStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from EnrollStepInput.
+func NewEnrollStepInputSplitPathStepInputSum(v EnrollStepInput) SplitPathStepInputSum {
+	var s SplitPathStepInputSum
+	s.SetEnrollStepInput(v)
+	return s
+}
+
 // SplitPathStepSum represents sum type.
 type SplitPathStepSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -67566,6 +68012,7 @@ type SplitPathStepSum struct {
 	BranchStep       BranchStep
 	SplitStep        SplitStep
 	WaitForEventStep WaitForEventStep
+	EnrollStep       EnrollStep
 }
 
 // SplitPathStepSumType is oneOf type of SplitPathStepSum.
@@ -67585,6 +68032,7 @@ const (
 	BranchStepSplitPathStepSum       SplitPathStepSumType = "branch"
 	SplitStepSplitPathStepSum        SplitPathStepSumType = "split"
 	WaitForEventStepSplitPathStepSum SplitPathStepSumType = "wait_for_event"
+	EnrollStepSplitPathStepSum       SplitPathStepSumType = "enroll"
 )
 
 // IsEmailStep reports whether SplitPathStepSum is EmailStep.
@@ -67624,6 +68072,9 @@ func (s SplitPathStepSum) IsSplitStep() bool { return s.Type == SplitStepSplitPa
 func (s SplitPathStepSum) IsWaitForEventStep() bool {
 	return s.Type == WaitForEventStepSplitPathStepSum
 }
+
+// IsEnrollStep reports whether SplitPathStepSum is EnrollStep.
+func (s SplitPathStepSum) IsEnrollStep() bool { return s.Type == EnrollStepSplitPathStepSum }
 
 // SetEmailStep sets SplitPathStepSum to EmailStep.
 func (s *SplitPathStepSum) SetEmailStep(v EmailStep) {
@@ -67874,6 +68325,27 @@ func (s SplitPathStepSum) GetWaitForEventStep() (v WaitForEventStep, ok bool) {
 func NewWaitForEventStepSplitPathStepSum(v WaitForEventStep) SplitPathStepSum {
 	var s SplitPathStepSum
 	s.SetWaitForEventStep(v)
+	return s
+}
+
+// SetEnrollStep sets SplitPathStepSum to EnrollStep.
+func (s *SplitPathStepSum) SetEnrollStep(v EnrollStep) {
+	s.Type = EnrollStepSplitPathStepSum
+	s.EnrollStep = v
+}
+
+// GetEnrollStep returns EnrollStep and true boolean if SplitPathStepSum is EnrollStep.
+func (s SplitPathStepSum) GetEnrollStep() (v EnrollStep, ok bool) {
+	if !s.IsEnrollStep() {
+		return v, false
+	}
+	return s.EnrollStep, true
+}
+
+// NewEnrollStepSplitPathStepSum returns new SplitPathStepSum from EnrollStep.
+func NewEnrollStepSplitPathStepSum(v EnrollStep) SplitPathStepSum {
+	var s SplitPathStepSum
+	s.SetEnrollStep(v)
 	return s
 }
 

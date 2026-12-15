@@ -16209,6 +16209,81 @@
           }
         ]
       },
+      "AutomationEnrollFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Enroll step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step made in the target"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Entries the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationEnrollSkippedCounts",
+            "description": "The skipped entries by reason"
+          }
+        },
+        "description": "What one Enroll step did in the current period, over every version that had it"
+      },
+      "AutomationEnrollSkippedCounts": {
+        "type": "object",
+        "required": [
+          "noEnrollmentKey",
+          "cycle",
+          "activeEnrollment",
+          "once",
+          "cooldown",
+          "enrollmentCeiling",
+          "inactiveTarget"
+        ],
+        "properties": {
+          "noEnrollmentKey": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names"
+          },
+          "cycle": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The enrolling Enrollment's chain already passed through the target"
+          },
+          "activeEnrollment": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had an active Enrollment in the target"
+          },
+          "once": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had been enrolled in the target before, under its `once` Entry policy"
+          },
+          "cooldown": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact's previous Enrollment in the target began sooner than its cooldown"
+          },
+          "enrollmentCeiling": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day"
+          },
+          "inactiveTarget": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The target was inactive or archived, so no entry check was made"
+          }
+        },
+        "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target."
+      },
       "AutomationEnrolledWebhookEvent": {
         "type": "object",
         "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
@@ -16625,7 +16700,8 @@
           "steps",
           "versionSteps",
           "paths",
-          "waitUntilSteps"
+          "waitUntilSteps",
+          "enrollSteps"
         ],
         "properties": {
           "opens": {
@@ -16711,6 +16787,13 @@
               "$ref": "#/components/schemas/AutomationWaitUntilFigures"
             },
             "description": "Each Wait until by its Step id, summed over every version that had it: the enrollments that\nleft it in the current period without waiting, because its date had no moment ahead within 366\ndays (ADR 0126). In Step id order: one entry per Wait until any enrollment left so, so one that\nevery enrollment waited on has none"
+          },
+          "enrollSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationEnrollFigures"
+            },
+            "description": "Each Enroll step by its Step id, summed over every version that had it: the Enrollments it\nmade and the entries it skipped, by reason, counted in the current period on the moment the\nEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any\nEnrollment left in the period."
           }
         },
         "description": "An automation's engagement figures over its whole history and its results over a period",
@@ -16825,7 +16908,8 @@
             "steps": [],
             "versionSteps": [],
             "paths": [],
-            "waitUntilSteps": []
+            "waitUntilSteps": [],
+            "enrollSteps": []
           }
         ]
       },
@@ -17135,6 +17219,9 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStep"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStep"
           }
         ],
         "discriminator": {
@@ -17151,7 +17238,8 @@
             "end": "#/components/schemas/EndStep",
             "branch": "#/components/schemas/BranchStep",
             "split": "#/components/schemas/SplitStep",
-            "wait_for_event": "#/components/schemas/WaitForEventStep"
+            "wait_for_event": "#/components/schemas/WaitForEventStep",
+            "enroll": "#/components/schemas/EnrollStep"
           }
         },
         "description": "One Step of an automation, by `type`"
@@ -17252,6 +17340,9 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStepInput"
           }
         ],
         "discriminator": {
@@ -17268,7 +17359,8 @@
             "end": "#/components/schemas/EndStepInput",
             "branch": "#/components/schemas/BranchStepInput",
             "split": "#/components/schemas/SplitStepInput",
-            "wait_for_event": "#/components/schemas/WaitForEventStepInput"
+            "wait_for_event": "#/components/schemas/WaitForEventStepInput",
+            "enroll": "#/components/schemas/EnrollStepInput"
           }
         },
         "description": "One Step of an automation, by `type`, as a request writes it. A field of another kind is refused."
@@ -25998,6 +26090,45 @@
         "description": "An Action that enrolls the Contact in an Automation, as a request writes it",
         "additionalProperties": false
       },
+      "EnrollStep": {
+        "type": "object",
+        "required": ["id", "type", "automationId"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on."
+      },
+      "EnrollStepInput": {
+        "type": "object",
+        "required": ["type", "automationId"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived.",
+        "additionalProperties": false
+      },
       "EnrollmentFailure": {
         "type": "object",
         "required": ["kind"],
@@ -29172,6 +29303,9 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStep"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStep"
           }
         ],
         "discriminator": {
@@ -29188,6 +29322,7 @@
             "end": "#/components/schemas/EndStep",
             "split": "#/components/schemas/SplitStep",
             "wait_for_event": "#/components/schemas/WaitForEventStep",
+            "enroll": "#/components/schemas/EnrollStep",
             "branch": "#/components/schemas/BranchStep"
           }
         },
@@ -29231,6 +29366,9 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStepInput"
           }
         ],
         "discriminator": {
@@ -29247,6 +29385,7 @@
             "end": "#/components/schemas/EndStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
+            "enroll": "#/components/schemas/EnrollStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }
         },
@@ -33456,6 +33595,9 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStep"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStep"
           }
         ],
         "discriminator": {
@@ -33471,6 +33613,7 @@
             "http": "#/components/schemas/HttpStep",
             "end": "#/components/schemas/EndStep",
             "wait_for_event": "#/components/schemas/WaitForEventStep",
+            "enroll": "#/components/schemas/EnrollStep",
             "split": "#/components/schemas/SplitStep",
             "branch": "#/components/schemas/BranchStep"
           }
@@ -33515,6 +33658,9 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStepInput"
           }
         ],
         "discriminator": {
@@ -33530,6 +33676,7 @@
             "http": "#/components/schemas/HttpStepInput",
             "end": "#/components/schemas/EndStepInput",
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
+            "enroll": "#/components/schemas/EnrollStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }

@@ -355,6 +355,7 @@ type Inputs interface {
 	MessageEngagementIn(source externalapi.MessageEngagement) conditiontree.Engagement
 	ApplyTagStepIn(source externalapi.ApplyTagStepInput) automationstep.ApplyTag
 	RemoveTagStepIn(source externalapi.RemoveTagStepInput) automationstep.RemoveTag
+	EnrollStepIn(source externalapi.EnrollStepInput) automationstep.Enroll
 	// goverter:map . Call
 	HttpStepIn(source externalapi.HttpStepInput) automationstep.HTTP
 	TelegramButton(source externalapi.TelegramButtonInput) telegram.Button
@@ -691,6 +692,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.RemoveTagStepInput.ID), Payload: c.RemoveTagStepIn(s.RemoveTagStepInput)}, nil
 	case externalapi.HttpStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.HttpStepInput.ID), Payload: c.HttpStepIn(s.HttpStepInput)}, nil
+	case externalapi.EnrollStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.EnrollStepInput.ID), Payload: c.EnrollStepIn(s.EnrollStepInput)}, nil
 	case externalapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case externalapi.BranchStepInputAutomationStepInputSum:

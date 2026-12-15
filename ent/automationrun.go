@@ -52,6 +52,10 @@ type AutomationRun struct {
 	FiringID *int64 `json:"firing_id,omitempty"`
 	// Occurrence holds the value of the "occurrence" field.
 	Occurrence *datetrigger.StoredOccurrence `json:"occurrence,omitempty"`
+	// EnrollingRunID holds the value of the "enrolling_run_id" field.
+	EnrollingRunID *int64 `json:"enrolling_run_id,omitempty"`
+	// EnrollingStepID holds the value of the "enrolling_step_id" field.
+	EnrollingStepID *automationstep.ID `json:"enrolling_step_id,omitempty"`
 	// Chain holds the value of the "chain" field.
 	Chain []int64 `json:"chain,omitempty"`
 	// Ordinal holds the value of the "ordinal" field.
@@ -168,11 +172,11 @@ func (*AutomationRun) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case automationrun.FieldCurrentStepID:
+		case automationrun.FieldEnrollingStepID, automationrun.FieldCurrentStepID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case automationrun.FieldEventProperties, automationrun.FieldChain:
 			values[i] = new([]byte)
-		case automationrun.FieldID, automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldVersionID, automationrun.FieldFiringID, automationrun.FieldOccurrence, automationrun.FieldOrdinal, automationrun.FieldFailureStatus:
+		case automationrun.FieldID, automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldVersionID, automationrun.FieldFiringID, automationrun.FieldOccurrence, automationrun.FieldEnrollingRunID, automationrun.FieldOrdinal, automationrun.FieldFailureStatus:
 			values[i] = new(sql.NullInt64)
 		case automationrun.FieldProgressState, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
 			values[i] = new(sql.NullString)
@@ -282,6 +286,20 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Occurrence = new(datetrigger.StoredOccurrence)
 				*_m.Occurrence = datetrigger.StoredOccurrence(value.Int64)
+			}
+		case automationrun.FieldEnrollingRunID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field enrolling_run_id", values[i])
+			} else if value.Valid {
+				_m.EnrollingRunID = new(int64)
+				*_m.EnrollingRunID = value.Int64
+			}
+		case automationrun.FieldEnrollingStepID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field enrolling_step_id", values[i])
+			} else if value.Valid {
+				_m.EnrollingStepID = new(automationstep.ID)
+				*_m.EnrollingStepID = *value.S.(*automationstep.ID)
 			}
 		case automationrun.FieldChain:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -470,6 +488,16 @@ func (_m *AutomationRun) String() string {
 	builder.WriteString(", ")
 	if v := _m.Occurrence; v != nil {
 		builder.WriteString("occurrence=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EnrollingRunID; v != nil {
+		builder.WriteString("enrolling_run_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EnrollingStepID; v != nil {
+		builder.WriteString("enrolling_step_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

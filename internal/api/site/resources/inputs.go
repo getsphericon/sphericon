@@ -511,6 +511,7 @@ type Inputs interface {
 	WeekdayIn(source siteapi.Weekday) localcalendar.Weekday
 	ApplyTagStepIn(source siteapi.ApplyTagStepInput) automationstep.ApplyTag
 	RemoveTagStepIn(source siteapi.RemoveTagStepInput) automationstep.RemoveTag
+	EnrollStepIn(source siteapi.EnrollStepInput) automationstep.Enroll
 	// goverter:map . Call
 	HttpStepIn(source siteapi.HttpStepInput) automationstep.HTTP
 	TelegramButton(source siteapi.TelegramButtonInput) telegram.Button
@@ -830,6 +831,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return automationstep.Step{ID: stepIDIn(s.RemoveTagStepInput.ID), Payload: c.RemoveTagStepIn(s.RemoveTagStepInput)}, nil
 	case siteapi.HttpStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.HttpStepInput.ID), Payload: c.HttpStepIn(s.HttpStepInput)}, nil
+	case siteapi.EnrollStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.EnrollStepInput.ID), Payload: c.EnrollStepIn(s.EnrollStepInput)}, nil
 	case siteapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case siteapi.BranchStepInputAutomationStepInputSum:

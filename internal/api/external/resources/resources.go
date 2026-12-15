@@ -187,6 +187,8 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 		return externalapi.NewHttpStepAutomationStepSum(c.HttpStepToResource(v)), nil
 	case automations.EndView:
 		return externalapi.NewEndStepAutomationStepSum(c.EndStepToResource(v)), nil
+	case automations.EnrollView:
+		return externalapi.NewEnrollStepAutomationStepSum(c.EnrollStepToResource(v)), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {
@@ -264,7 +266,10 @@ func removeTagStepType(automationstep.Kind) externalapi.RemoveTagStepType {
 	return externalapi.RemoveTagStepTypeRemoveTag
 }
 func httpStepType(automationstep.Kind) externalapi.HttpStepType { return externalapi.HttpStepTypeHTTP }
-func endStepType(automationstep.Kind) externalapi.EndStepType   { return externalapi.EndStepTypeEnd }
+func enrollStepType(automationstep.Kind) externalapi.EnrollStepType {
+	return externalapi.EnrollStepTypeEnroll
+}
+func endStepType(automationstep.Kind) externalapi.EndStepType { return externalapi.EndStepTypeEnd }
 func branchStepType(automationstep.Kind) externalapi.BranchStepType {
 	return externalapi.BranchStepTypeBranch
 }
@@ -412,6 +417,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend removeTagStepType
 // goverter:extend httpStepType
 // goverter:extend endStepType
+// goverter:extend enrollStepType
 // goverter:extend branchStepType
 // goverter:extend splitStepType
 // goverter:extend waitForEventStepType
@@ -825,6 +831,7 @@ type Converter interface {
 	// goverter:map Secret | blank
 	HttpStepToResource(source automations.HTTPView) externalapi.HttpStep
 	EndStepToResource(source automations.EndView) externalapi.EndStep
+	EnrollStepToResource(source automations.EnrollView) externalapi.EnrollStep
 	BranchStepToResource(source automations.BranchView) (externalapi.BranchStep, error)
 	BranchPathToResource(source automations.BranchPathView) (externalapi.BranchPath, error)
 	// A Step of the root's union as a Step of a fork's path: the two unions have the same arms, so

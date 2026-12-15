@@ -179,9 +179,11 @@ func reach(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 // down the path of a fork when path is set (ADR 0124); an HTTP step done with the response it
 // keeps when response is set (ADR 0161).
 type leaving struct {
-	skipped  skipreason.Reason
-	path     *pathTaken
-	response *responseKept
+	skipped skipreason.Reason
+	// entrySkipped is why an Enroll step skipped its entry (ADR 0125).
+	entrySkipped automationsteprecord.EntrySkipReason
+	path         *pathTaken
+	response     *responseKept
 }
 
 // responseKept is what an HTTP step keeps of its 2xx response (ADR 0161): the status, and the body
@@ -259,6 +261,8 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 			SetLeftAt(now).
 			SetOutcome(automationsteprecord.OutcomeDone)
 		switch {
+		case how.entrySkipped != "":
+			u.SetOutcome(automationsteprecord.OutcomeSkipped).SetEntrySkipReason(how.entrySkipped)
 		case how.skipped != "":
 			u.SetOutcome(automationsteprecord.OutcomeSkipped).SetSkipReason(how.skipped)
 		case how.response != nil:

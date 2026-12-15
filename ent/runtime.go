@@ -329,7 +329,7 @@ func init() {
 	// automationrun.DefaultBeganAt holds the default value on creation for the began_at field.
 	automationrun.DefaultBeganAt = automationrunDescBeganAt.Default.(func() time.Time)
 	// automationrunDescChain is the schema descriptor for chain field.
-	automationrunDescChain := automationrunFields[11].Descriptor()
+	automationrunDescChain := automationrunFields[13].Descriptor()
 	// automationrun.DefaultChain holds the default value on creation for the chain field.
 	automationrun.DefaultChain = automationrunDescChain.Default.([]int64)
 	automationskippedentryMixin := schema.AutomationSkippedEntry{}.Mixin()

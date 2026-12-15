@@ -48,6 +48,8 @@ func SiteStep(st any) siteapi.AutomationStepInput {
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewRemoveTagStepInputAutomationStepInputSum(v)}
 	case siteapi.HttpStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewHttpStepInputAutomationStepInputSum(v)}
+	case siteapi.EnrollStepInput:
+		return siteapi.AutomationStepInput{OneOf: siteapi.NewEnrollStepInputAutomationStepInputSum(v)}
 	case siteapi.EndStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewEndStepInputAutomationStepInputSum(v)}
 	case siteapi.BranchStepInput:
@@ -96,6 +98,8 @@ func ExternalStep(st any) externalapi.AutomationStepInput {
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewRemoveTagStepInputAutomationStepInputSum(v)}
 	case externalapi.HttpStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewHttpStepInputAutomationStepInputSum(v)}
+	case externalapi.EnrollStepInput:
+		return externalapi.AutomationStepInput{OneOf: externalapi.NewEnrollStepInputAutomationStepInputSum(v)}
 	case externalapi.EndStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewEndStepInputAutomationStepInputSum(v)}
 	case externalapi.BranchStepInput:

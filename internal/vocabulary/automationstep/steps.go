@@ -38,6 +38,8 @@ const (
 	KindSplit     Kind = "split"
 	// KindWaitForEvent holds an Enrollment until an awaited Event or its timeout (ADR 0124).
 	KindWaitForEvent Kind = "wait_for_event"
+	// KindEnroll enrolls the Contact in another Automation while the Enrollment goes on (ADR 0125).
+	KindEnroll Kind = "enroll"
 )
 
 // Channel is the Channel a send step of the kind sends on (ADR 0081: the step's kind fixes its
@@ -89,7 +91,7 @@ type Step struct {
 func New(p Payload) Step { return Step{Payload: p} }
 
 // Payload is what a Step does, one type per kind: Email, Telegram, SMS, Wait, WaitUntil, ApplyTag,
-// RemoveTag, HTTP, End, Branch, Split and WaitForEvent.
+// RemoveTag, HTTP, End, Branch, Split, WaitForEvent and Enroll.
 type Payload interface {
 	Kind() Kind
 	// Stored is the payload as a version stores it: tag names, a Telegram step's image and
@@ -190,6 +192,12 @@ type Tagging interface {
 
 func (p ApplyTag) TagName() string  { return p.Tag }
 func (p RemoveTag) TagName() string { return p.Tag }
+
+// Enroll enrolls the Contact in the Automation AutomationID, by its live version, while the
+// Enrollment goes on to its next Step (ADR 0125). It is no fork and holds no path.
+type Enroll struct {
+	AutomationID int64 `json:"automationId"`
+}
 
 // HTTP calls a hook (ADR 0039): the call, stored beside Name. In a step being saved, the call's
 // empty URL, header value or secret keeps the stored value of the step with the same id. Name is
@@ -384,7 +392,8 @@ func (p HTTP) Stored() Payload {
 	p.ClearSecret = false
 	return p
 }
-func (p End) Stored() Payload { return p }
+func (p End) Stored() Payload    { return p }
+func (p Enroll) Stored() Payload { return p }
 
 // Stored is the Branch as it is: the walker stores the Steps of its paths (Rewrite).
 func (b Branch) Stored() Payload { return b }
@@ -400,6 +409,7 @@ func (ApplyTag) Kind() Kind  { return KindApplyTag }
 func (RemoveTag) Kind() Kind { return KindRemoveTag }
 func (HTTP) Kind() Kind      { return KindHTTP }
 func (End) Kind() Kind       { return KindEnd }
+func (Enroll) Kind() Kind    { return KindEnroll }
 func (Branch) Kind() Kind    { return KindBranch }
 func (Split) Kind() Kind     { return KindSplit }
 
@@ -417,6 +427,7 @@ var decoders = map[Kind]func([]byte) (Payload, error){
 	KindBranch:       decodeAs[Branch],
 	KindSplit:        decodeAs[Split],
 	KindWaitForEvent: decodeAs[WaitForEvent],
+	KindEnroll:       decodeAs[Enroll],
 }
 
 func decodeAs[P Payload](b []byte) (Payload, error) {

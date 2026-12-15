@@ -438,6 +438,28 @@ model EndStepInput {
   type: "end";
 }
 
+/** A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on. */
+model EnrollStep {
+  /** The Step's id */
+  id: StepId;
+
+  type: "enroll";
+
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+/** A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived. */
+model EnrollStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+
+  type: "enroll";
+
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
 /** A path of a Branch: the Condition that sends an Enrollment down it and its Steps */
 model BranchPath {
   /** The path's id */
@@ -718,6 +740,7 @@ union AutomationStep {
   branch: BranchStep,
   split: SplitStep,
   wait_for_event: WaitForEventStep,
+  enroll: EnrollStep,
 }
 
 /** One Step of an automation, by `type`, as a request writes it. A field of another kind is refused. */
@@ -735,6 +758,7 @@ union AutomationStepInput {
   branch: BranchStepInput,
   split: SplitStepInput,
   wait_for_event: WaitForEventStepInput,
+  enroll: EnrollStepInput,
 }
 
 // A fork's listed paths hold their Steps through a union of their own, the same arms as
@@ -757,6 +781,7 @@ union PathStep {
   branch: BranchStep,
   split: SplitStep,
   wait_for_event: WaitForEventStep,
+  enroll: EnrollStep,
 }
 
 /** One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput */
@@ -774,6 +799,7 @@ union PathStepInput {
   branch: BranchStepInput,
   split: SplitStepInput,
   wait_for_event: WaitForEventStepInput,
+  enroll: EnrollStepInput,
 }
 
 /** One Step of a Split's path, by `type`: the arms of AutomationStep */
@@ -791,6 +817,7 @@ union SplitPathStep {
   branch: BranchStep,
   split: SplitStep,
   wait_for_event: WaitForEventStep,
+  enroll: EnrollStep,
 }
 
 /** One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput */
@@ -808,6 +835,7 @@ union SplitPathStepInput {
   branch: BranchStepInput,
   split: SplitStepInput,
   wait_for_event: WaitForEventStepInput,
+  enroll: EnrollStepInput,
 }
 
 /** A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path. */
@@ -1205,6 +1233,7 @@ model AutomationUnsubscribed {
   versionSteps: #[],
   paths: #[],
   waitUntilSteps: #[],
+  enrollSteps: #[],
 })
 model AutomationReport {
   /** Human opens recorded on the automation's emails, every open counted */
@@ -1266,6 +1295,51 @@ model AutomationReport {
    * days (ADR 0126). In Step id order: one entry per Wait until any enrollment left so, so one that
    * every enrollment waited on has none */
   waitUntilSteps: AutomationWaitUntilFigures[];
+
+  /** Each Enroll step by its Step id, summed over every version that had it: the Enrollments it
+   * made and the entries it skipped, by reason, counted in the current period on the moment the
+   * Enrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any
+   * Enrollment left in the period. */
+  enrollSteps: AutomationEnrollFigures[];
+}
+
+/** What one Enroll step did in the current period, over every version that had it */
+model AutomationEnrollFigures {
+  /** The Enroll step's id, the same in every version */
+  stepId: StepId;
+
+  /** Enrollments the Step made in the target */
+  done: int32;
+
+  /** Entries the Step skipped, the sum of `skipped` */
+  skippedTotal: int32;
+
+  /** The skipped entries by reason */
+  skipped: AutomationEnrollSkippedCounts;
+}
+
+/** How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target. */
+model AutomationEnrollSkippedCounts {
+  /** The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names */
+  noEnrollmentKey: int32;
+
+  /** The enrolling Enrollment's chain already passed through the target */
+  cycle: int32;
+
+  /** The Contact had an active Enrollment in the target */
+  activeEnrollment: int32;
+
+  /** The Contact had been enrolled in the target before, under its `once` Entry policy */
+  once: int32;
+
+  /** The Contact's previous Enrollment in the target began sooner than its cooldown */
+  cooldown: int32;
+
+  /** The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day */
+  enrollmentCeiling: int32;
+
+  /** The target was inactive or archived, so no entry check was made */
+  inactiveTarget: int32;
 }
 
 /** The enrollments that went on at once from one Wait until on a date instead of waiting, by why:

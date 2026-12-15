@@ -35,6 +35,8 @@ const (
 	FieldOutcome = "outcome"
 	// FieldSkipReason holds the string denoting the skip_reason field in the database.
 	FieldSkipReason = "skip_reason"
+	// FieldEntrySkipReason holds the string denoting the entry_skip_reason field in the database.
+	FieldEntrySkipReason = "entry_skip_reason"
 	// FieldPathID holds the string denoting the path_id field in the database.
 	FieldPathID = "path_id"
 	// FieldPathOutcomes holds the string denoting the path_outcomes field in the database.
@@ -93,6 +95,7 @@ var Columns = []string{
 	FieldLeftAt,
 	FieldOutcome,
 	FieldSkipReason,
+	FieldEntrySkipReason,
 	FieldPathID,
 	FieldPathOutcomes,
 	FieldDueAt,
@@ -157,6 +160,34 @@ func SkipReasonValidator(sr skipreason.Reason) error {
 		return nil
 	default:
 		return fmt.Errorf("automationsteprecord: invalid enum value for skip_reason field: %q", sr)
+	}
+}
+
+// EntrySkipReason defines the type for the "entry_skip_reason" enum field.
+type EntrySkipReason string
+
+// EntrySkipReason values.
+const (
+	EntrySkipReasonNoEnrollmentKey   EntrySkipReason = "no_enrollment_key"
+	EntrySkipReasonCycle             EntrySkipReason = "cycle"
+	EntrySkipReasonActiveEnrollment  EntrySkipReason = "active_enrollment"
+	EntrySkipReasonOnce              EntrySkipReason = "once"
+	EntrySkipReasonCooldown          EntrySkipReason = "cooldown"
+	EntrySkipReasonEnrollmentCeiling EntrySkipReason = "enrollment_ceiling"
+	EntrySkipReasonInactiveTarget    EntrySkipReason = "inactive_target"
+)
+
+func (esr EntrySkipReason) String() string {
+	return string(esr)
+}
+
+// EntrySkipReasonValidator is a validator for the "entry_skip_reason" field enum values. It is called by the builders before save.
+func EntrySkipReasonValidator(esr EntrySkipReason) error {
+	switch esr {
+	case EntrySkipReasonNoEnrollmentKey, EntrySkipReasonCycle, EntrySkipReasonActiveEnrollment, EntrySkipReasonOnce, EntrySkipReasonCooldown, EntrySkipReasonEnrollmentCeiling, EntrySkipReasonInactiveTarget:
+		return nil
+	default:
+		return fmt.Errorf("automationsteprecord: invalid enum value for entry_skip_reason field: %q", esr)
 	}
 }
 
@@ -231,6 +262,11 @@ func ByOutcome(opts ...sql.OrderTermOption) OrderOption {
 // BySkipReason orders the results by the skip_reason field.
 func BySkipReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSkipReason, opts...).ToFunc()
+}
+
+// ByEntrySkipReason orders the results by the entry_skip_reason field.
+func ByEntrySkipReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntrySkipReason, opts...).ToFunc()
 }
 
 // ByPathID orders the results by the path_id field.
@@ -315,4 +351,9 @@ const (
 // Values is every value of the Outcome enum, in the schema's order.
 func (Outcome) Values() []string {
 	return []string{"done", "skipped", "path"}
+}
+
+// Values is every value of the EntrySkipReason enum, in the schema's order.
+func (EntrySkipReason) Values() []string {
+	return []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target"}
 }

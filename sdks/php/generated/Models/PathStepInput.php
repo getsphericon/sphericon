@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, HttpStepInput, RemoveTagStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
+ * Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, RemoveTagStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
 */
 class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -45,6 +45,8 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setEmailStepInput(new EmailStepInput());
             } else if ('end' === $mappingValue) {
                 $result->setEndStepInput(new EndStepInput());
+            } else if ('enroll' === $mappingValue) {
+                $result->setEnrollStepInput(new EnrollStepInput());
             } else if ('http' === $mappingValue) {
                 $result->setHttpStepInput(new HttpStepInput());
             } else if ('remove_tag' === $mappingValue) {
@@ -123,6 +125,18 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the EnrollStepInput property value. Composed type representation for type EnrollStepInput
+     * @return EnrollStepInput|null
+    */
+    public function getEnrollStepInput(): ?EnrollStepInput {
+        $val = $this->getBackingStore()->get('enrollStepInput');
+        if (is_null($val) || $val instanceof EnrollStepInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'enrollStepInput'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -135,6 +149,8 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getEmailStepInput()->getFieldDeserializers();
         } else if ($this->getEndStepInput() !== null) {
             return $this->getEndStepInput()->getFieldDeserializers();
+        } else if ($this->getEnrollStepInput() !== null) {
+            return $this->getEnrollStepInput()->getFieldDeserializers();
         } else if ($this->getHttpStepInput() !== null) {
             return $this->getHttpStepInput()->getFieldDeserializers();
         } else if ($this->getRemoveTagStepInput() !== null) {
@@ -264,6 +280,8 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getEmailStepInput());
         } else if ($this->getEndStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getEndStepInput());
+        } else if ($this->getEnrollStepInput() !== null) {
+            $writer->writeObjectValue(null, $this->getEnrollStepInput());
         } else if ($this->getHttpStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getHttpStepInput());
         } else if ($this->getRemoveTagStepInput() !== null) {
@@ -321,6 +339,14 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setEndStepInput(?EndStepInput $value): void {
         $this->getBackingStore()->set('endStepInput', $value);
+    }
+
+    /**
+     * Sets the EnrollStepInput property value. Composed type representation for type EnrollStepInput
+     * @param EnrollStepInput|null $value Value to set for the EnrollStepInput property.
+    */
+    public function setEnrollStepInput(?EnrollStepInput $value): void {
+        $this->getBackingStore()->set('enrollStepInput', $value);
     }
 
     /**

@@ -330,6 +330,8 @@ function flowStepOf(step: AutomationStep): FlowStep {
       }
     case 'wait_for_event':
       return waitForEventOf(step)
+    // An Enroll step (ADR 0125) is not edited here yet: the version holding one is kept as stored.
+    case 'enroll':
     default:
       return { id, kind: 'kept', step }
   }
