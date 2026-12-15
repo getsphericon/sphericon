@@ -1,4 +1,4 @@
-import { Button, EmptyState, Menu, Stack, Text, Tooltip } from '@mantine/core'
+import { Button, EmptyState, Menu, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -25,16 +25,12 @@ import {
   siteSegmentsGetOptions,
   siteSegmentsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
-import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
-import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
-import { conditionText } from './conditionText.ts'
 import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 
 const PAGE_SIZE = 25
@@ -86,9 +82,7 @@ function SegmentDetail() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      {/* The status line under the name, then the Condition in words, so the page says whom it
-          holds without the editor; a long one is cut to two lines, and shows whole on hover. */}
-      <Stack gap="xs">
+      <Stack gap={0}>
         <PageHeader title={segmentQuery.data.name} kind={kind}>
           {segmentQuery.data.archivedAt ? (
             <ResourceActionsMenu label={t(($) => $.segments.actions)}>
@@ -116,7 +110,6 @@ function SegmentDetail() {
           )}
         </PageHeader>
         <SegmentStatusLine segment={segmentQuery.data} />
-        <SegmentCondition condition={segmentQuery.data.condition} />
       </Stack>
 
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
@@ -127,27 +120,6 @@ function SegmentDetail() {
         />
       </QueryBoundary>
     </Stack>
-  )
-}
-
-function SegmentCondition({ condition }: { condition: SiteSegmentResource['condition'] }) {
-  const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
-  const { formatDay, formatNumber, formatMoney } = useFormat()
-  const timeZone = useTimeZone()
-  const text = conditionText(
-    { t, labelOf, formatDay, formatNumber, formatMoney, timeZone },
-    condition,
-  )
-  return (
-    <Tooltip label={text} multiline maw={480}>
-      <Text size="sm" lineClamp={2}>
-        <Text span inherit c="dimmed">
-          {t(($) => $.segments.conditionLabel)}:
-        </Text>{' '}
-        {text}
-      </Text>
-    </Tooltip>
   )
 }
 
