@@ -5,6 +5,7 @@ import { page as browserPage } from 'vitest/browser'
 
 import { siteTagsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import {
+  handleSiteAttentionGet,
   handleSiteInstanceGetRelease,
   handleSiteTagsList,
   handleSiteWorkspacesList,
@@ -17,8 +18,9 @@ import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { page, testId, workspace as workspacePayload } from '../test/payloads.ts'
+import { attentionItem, page, testId, workspace as workspacePayload } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { idle } from '../test/queryClients.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -203,6 +205,42 @@ test('a hold without an action URL shows no link and no contact line, even to a 
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Resolve' })).not.toBeInTheDocument()
   await expect.element(screen.getByText(/contact an Owner or Admin/)).not.toBeInTheDocument()
+})
+
+const FAILED_RUNS = attentionItem(
+  { kind: 'enrollmentsFailed', severity: 'notice' },
+  testId(9),
+  'Welcome series',
+)
+
+test('a hidden sidebar leaves its count of what needs attention to the burger', async () => {
+  worker.use(list([workspace({})]), handleSiteAttentionGet({ body: { items: [FAILED_RUNS] } }))
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+
+  const burger = screen.getByRole('button', {
+    name: 'Toggle navigation, 1 thing needs your attention',
+  })
+  await expect.element(burger).toBeVisible()
+  await expectAccessible()
+
+  await burger.click()
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Toggle navigation', exact: true }))
+    .toBeVisible()
+})
+
+test('the burger says nothing of what needs attention in the settings, whose sidebar has no entry of it', async () => {
+  worker.use(list([workspace({})]), handleSiteAttentionGet({ body: { items: [FAILED_RUNS] } }))
+  const { screen } = await renderWithRouter(
+    <WorkspaceLayout />,
+    routeMount(teamRoute, { workspaceId: '1' }),
+  )
+  await idle()
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Toggle navigation', exact: true }))
+    .toBeVisible()
 })
 
 test('the switcher navigates to the chosen workspace overview', async () => {

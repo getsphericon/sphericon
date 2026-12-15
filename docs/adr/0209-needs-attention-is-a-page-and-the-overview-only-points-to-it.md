@@ -8,6 +8,9 @@ build: [2191, 2192, 2193]
 > **Amended by [[0214-the-overview-points-to-needs-attention-in-an-alert]]:** the overview's pointer
 > is an alert in the theme's colour, still one sentence with the count that names no item.
 
+> **Amended by [[0275-one-alert-above-the-page-and-attention-in-the-navigation]]:** the overview no longer
+> points to the page, and the badge is yellow.
+
 > **Amended by [[0219-needs-attention-sits-at-the-foot-of-the-navigation]]:** the entry sits at the
 > foot of the Workspace navigation, above the settings, no longer right below the overview.
 

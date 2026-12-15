@@ -1,4 +1,4 @@
-import { Alert, Anchor, Group, Select, Text } from '@mantine/core'
+import { Alert, Button, Group, Select, Stack, Text } from '@mantine/core'
 import { IconPlayerPause, IconPlus, IconSettings } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useMatches, useNavigate } from '@tanstack/react-router'
@@ -8,6 +8,7 @@ import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
 import { siteWorkspacesListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import { useAttentionCount } from '../hooks/useAttentionRows.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -111,37 +112,36 @@ function HoldAction({
     return null
   }
   return canResolve ? (
-    <Anchor size="sm" display="block" href={actionUrl}>
+    <Button component="a" href={actionUrl} variant="light" color="yellow">
       {t(($) => $.workspaceHold.actionLink)}
-    </Anchor>
+    </Button>
   ) : (
     <Text size="sm">{t(($) => $.workspaceHold.actionContact)}</Text>
   )
 }
 
-// HoldBanner tells every member that outbound sending is held (ADR 0009) and shows each
-// setter's message as given, with the link to resolve it when the setter gave one. It is
-// deliberately not the suspension banner: another color and icon, another title.
+// HoldBanner tells every member that outbound sending is held (ADR 0009): each setter's message as
+// given, which says why and what happens next (ADR 0275), with the button to resolve it when the
+// setter gave an address. It is deliberately not the suspension banner: another color and icon,
+// another title.
 function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const canResolve = can(workspace, 'holds:resolve')
   return (
     <Alert
       color="yellow"
-      variant="outline"
       icon={<IconPlayerPause />}
       title={t(($) => $.workspaceHold.title)}
       mb="md"
     >
-      <Text size="sm">{t(($) => $.workspaceHold.description)}</Text>
-      {workspace.holds.map((hold) => (
-        <div key={hold.id}>
-          <Text size="sm" fw={500} mt="xs">
-            {hold.message}
-          </Text>
-          <HoldAction canResolve={canResolve} actionUrl={hold.actionUrl} />
-        </div>
-      ))}
+      <Stack>
+        {workspace.holds.map((hold) => (
+          <Stack key={hold.id} gap="xs" align="flex-start">
+            <Text size="sm">{hold.message}</Text>
+            <HoldAction canResolve={canResolve} actionUrl={hold.actionUrl} />
+          </Stack>
+        ))}
+      </Stack>
     </Alert>
   )
 }
@@ -162,9 +162,12 @@ export function WorkspaceLayout() {
   const { data: workspaces = [] } = useQuery(siteWorkspacesListOptions())
   const current = workspaces.find((w) => w.id === workspaceId)
   const standing = secondFactorStanding(current)
+  const attentionCount = useAttentionCount(workspaceId)
 
   return (
     <DashboardShell
+      // The settings' own sidebar has no entry of Needs attention to lead to.
+      attentionCount={inSettings ? 0 : attentionCount}
       context={<WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />}
       // Needs attention and the settings stand apart from the workspace's sections, at the bottom;
       // inside the settings their own sidebar leads back.

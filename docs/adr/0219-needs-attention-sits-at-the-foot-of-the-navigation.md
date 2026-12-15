@@ -8,6 +8,9 @@ build: done
 > Amends [[0209-needs-attention-is-a-page-and-the-overview-only-points-to-it]] (the page's entry
 > right below the overview in the Workspace navigation).
 
+> **Amended by [[0275-one-alert-above-the-page-and-attention-in-the-navigation]]:** the badge is yellow,
+> and ADR 0214's alert on the overview is gone.
+
 ## Context
 
 ADR 0209 put the entry of Needs attention right below the overview in the Workspace navigation,

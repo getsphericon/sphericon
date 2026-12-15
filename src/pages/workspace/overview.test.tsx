@@ -30,7 +30,6 @@ import {
   SUMMARY_FIGURES,
   testId,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -153,79 +152,26 @@ beforeEach(() => {
   )
 })
 
-// dmarc is an item about a Sending domain without DMARC, a kind the page says once for all of them.
-const dmarc = (id: string, name: string) =>
-  attentionItem({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, id, name)
-
-test('nothing that needs attention says nothing about it', async () => {
+test("what needs attention is the navigation's to say, not the overview's", async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          attentionItem(
+            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+            testId(1),
+            'mail.acme.com',
+          ),
+        ],
+      },
+    }),
+  )
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
-  await expectAccessible()
-
   await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText(/need.* your attention/)).not.toBeInTheDocument()
-})
-
-test('open items are one alert that counts the rows of the page and links to it', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          dmarc(testId(1), 'mail.acme.com'),
-          dmarc(testId(2), 'news.acme.com'),
-          dmarc(testId(3), 'shop.acme.com'),
-          {
-            ...attentionItem(
-              { kind: 'enrollmentsFailed', severity: 'notice' },
-              testId(4),
-              'Welcome series',
-            ),
-            count: 2,
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  const alert = screen.getByRole('alert')
-  await expect.element(alert.getByText('2 things need your attention')).toBeVisible()
-  await expect
-    .element(alert.getByRole('link', { name: 'Review' }))
-    .toHaveAttribute('href', '/workspaces/101/attention')
-  await expect.element(screen.getByText(/mail.acme.com/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
   await expectAccessible()
-})
-
-test('items of one grouped kind count one', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          dmarc(testId(1), 'mail.acme.com'),
-          dmarc(testId(2), 'news.acme.com'),
-          dmarc(testId(3), 'shop.acme.com'),
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(screen.getByRole('alert').getByText('1 thing needs your attention'))
-    .toBeVisible()
-})
-
-test('a failed read of what needs attention leaves the overview as it is', async () => {
-  worker.use(handleSiteAttentionGet(() => problem(500)))
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText(/attention/)).not.toBeInTheDocument()
 })
 
 test('an unfinished checklist shows the progress and the completed channel', async () => {

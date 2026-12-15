@@ -4,6 +4,7 @@ import {
   Burger,
   Button,
   Group,
+  Indicator,
   NavLink,
   ScrollArea,
   Stack,
@@ -25,6 +26,35 @@ const NAVBAR_WIDTH = 260
 const NAVBAR_OPENED_KEY = 'sphericon-navbar-opened'
 const NAVBAR_SIZES_KEY = 'sphericon-navbar-sizes'
 
+// SidebarBurger shows and hides the sidebar. A hidden sidebar hides its count of what needs attention,
+// so the burger then carries a dot, and its name says the count (ADR 0275).
+function SidebarBurger({
+  opened,
+  onClick,
+  attentionCount,
+}: {
+  opened: boolean
+  onClick: () => void
+  attentionCount: number
+}) {
+  const { t } = useTranslation()
+  const marked = !opened && attentionCount > 0
+  return (
+    <Indicator color="yellow" disabled={!marked}>
+      <Burger
+        opened={opened}
+        onClick={onClick}
+        size="sm"
+        aria-label={
+          marked
+            ? t(($) => $.accessibility.toggleNavigationAttention, { count: attentionCount })
+            : t(($) => $.accessibility.toggleNavigation)
+        }
+      />
+    </Indicator>
+  )
+}
+
 // DashboardShell is the common authenticated chrome shared by the workspace-scoped, account
 // (workspace-independent) and console layouts. The header holds at the left the brand and the
 // documentation, and at the right what the pages apply to (`context`, the Workspace switcher), the
@@ -42,6 +72,7 @@ export function DashboardShell({
   headerRight,
   banner,
   content,
+  attentionCount = 0,
 }: {
   /** What the pages apply to (e.g. the Workspace switcher): at the right of the header, or on top
    * of the sidebar on a narrow viewport. */
@@ -56,6 +87,8 @@ export function DashboardShell({
   /** Shown instead of the bare routed page (e.g. a Workspace withheld by its Two-factor requirement,
    * or the routed page in a column of its own width). */
   content?: ReactNode
+  /** How many things the sidebar says need attention: while it is hidden, its burger says so. */
+  attentionCount?: number
 }) {
   const { t } = useTranslation()
   const [opened, { toggle, close }] = useDisclosure(false)
@@ -111,20 +144,16 @@ export function DashboardShell({
       <AppShell.Header>
         <Group h="100%" px={{ base: 'xs', sm: 'md' }} gap="sm" wrap="nowrap">
           <Group gap="sm" wrap="nowrap" flex={1}>
-            <Burger
-              opened={opened}
-              onClick={toggle}
-              hiddenFrom="sm"
-              size="sm"
-              aria-label={t(($) => $.accessibility.toggleNavigation)}
-            />
-            <Burger
-              opened={desktopOpened}
-              onClick={() => setDesktopOpened((current) => !current)}
-              visibleFrom="sm"
-              size="sm"
-              aria-label={t(($) => $.accessibility.toggleNavigation)}
-            />
+            <Box hiddenFrom="sm">
+              <SidebarBurger opened={opened} onClick={toggle} attentionCount={attentionCount} />
+            </Box>
+            <Box visibleFrom="sm">
+              <SidebarBurger
+                opened={desktopOpened}
+                onClick={() => setDesktopOpened((current) => !current)}
+                attentionCount={attentionCount}
+              />
+            </Box>
             <Title order={3}>{t(($) => $.app.name)}</Title>
             {/* A word, not an icon: the header's other controls are icons already, and a row of
                 them reads as a puzzle. */}
