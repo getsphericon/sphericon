@@ -75,6 +75,18 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      # The image's `latest` tag follows the newest release only (.goreleaser.yaml). A cut release is
+      # the newest; a dispatch rebuilds an older one as often as the newest, and must not move `latest`
+      # back to it.
+      - name: Is this the newest release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+        run: |
+          newest=$(gh release view -R "$REPO" --json tagName --jq .tagName)
+          echo "value=$([ "$newest" = "$TAG" ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: '~> v2'
@@ -82,26 +94,29 @@ jobs:
           args: release --clean --parallelism 2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SPHERICON_RELEASE_LATEST: ${{ steps.latest.outputs.value }}
 
   # The chart is published as an OCI artifact with its version equal to the app version, so
   # `helm upgrade sphericon oci://ghcr.io/getsphericon/charts/sphericon --version X --reuse-values`
-  # is the whole Upgrade on Kubernetes (ADR 0034).
+  # is the whole Upgrade on Kubernetes (ADR 0034). It waits for GoReleaser: a chart is published only
+  # for a release whose image is, so a failed build (v0.11.0, Rekor down) leaves no chart pointing at it,
+  # and the dispatch that rebuilds the release publishes its chart too.
   chart:
-    needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    needs: [release-please, goreleaser]
+    if: "!cancelled() && needs.goreleaser.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       packages: write
     env:
-      SPHERICON_TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+      SPHERICON_TAG_NAME: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
       SPHERICON_REGISTRY_USER: ${{ github.actor }}
       SPHERICON_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ env.SPHERICON_TAG_NAME }}
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
@@ -110,3 +125,48 @@ jobs:
         run: |
           printf '%s' "$SPHERICON_REGISTRY_TOKEN" | helm registry login ghcr.io --username "$SPHERICON_REGISTRY_USER" --password-stdin
           mise run release:chart -- "${SPHERICON_TAG_NAME#v}" oci://ghcr.io/getsphericon/charts
+
+  # A failed release used to be seen only by whoever looked at the run list: v0.11.0 went out with no
+  # archives for three days. As in nightly.yml, a red run opens "release is red" (needs-triage), a later
+  # red run comments on it, and a run that built and published a release closes it. An ordinary push,
+  # which builds nothing, closes nothing.
+  report:
+    needs: [release-please, goreleaser, chart]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Open, update or close the release issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+          PUBLISHED: ${{ needs.goreleaser.result == 'success' && needs.chart.result == 'success' }}
+          TITLE: release is red
+        run: |
+          failed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name != "report")
+              | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | "- " + .name')
+          existing=$(gh issue list -R "$REPO" --state open --search "\"$TITLE\" in:title" \
+            --json number,title --jq "[.[] | select(.title == \"$TITLE\")] | .[0].number // empty")
+
+          if [ -n "$failed" ]; then
+            rebuild="\`gh workflow run release-please.yml -f tag=${TAG:-<tag>}\`"
+            body=$(printf 'The release run failed%s: %s\n\nFailed jobs:\n\n%s\n\nOnce the cause is gone, rebuild the release from main: %s.\n' \
+              "${TAG:+ for $TAG}" "$RUN_URL" "$failed" "$rebuild")
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" -R "$REPO" --body "$body"
+            else
+              gh issue create -R "$REPO" --title "$TITLE" --label needs-triage --body "$body"
+            fi
+          elif [ -n "$existing" ] && [ "$PUBLISHED" = true ]; then
+            gh issue comment "$existing" -R "$REPO" --body "$TAG is built and published: $RUN_URL"
+            gh issue close "$existing" -R "$REPO"
+          else
+            echo "Nothing failed and nothing to close."
+          fi
