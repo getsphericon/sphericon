@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -1091,7 +1092,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		if err != nil {
 			return 0, err
 		}
-		err = m.bus.PublishIn(ctx, ts, &events.AutomationCreated{
+		err = m.bus.PublishIn(ctx, ts, &orchestrationevents.AutomationCreated{
 			WorkspaceID: ts.WorkspaceID(), AutomationID: a.ID, UserID: userID, OccurredAt: a.CreatedAt,
 		})
 		return a.ID, err
@@ -1522,7 +1523,7 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 	return ErrDateTriggerEnrolledInto.With("enrolled into by the active rules " + strings.Join(names, ", "))
 }
 
-// Published publishes the successful Publish (events.AutomationPublished). For a date Trigger,
+// Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
 func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion, wasActive bool) error {
 	s := l.Scope()
@@ -1536,7 +1537,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 	if err != nil {
 		return err
 	}
-	return v.m.bus.PublishIn(ctx, s, &events.AutomationPublished{
+	return v.m.bus.PublishIn(ctx, s, &orchestrationevents.AutomationPublished{
 		WorkspaceID: s.WorkspaceID(), AutomationID: version.AutomationID, WasActive: wasActive,
 		UserID: userID, OccurredAt: now,
 	})

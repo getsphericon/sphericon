@@ -41,6 +41,13 @@ const (
 	sampleURL         = "https://example.com/offer"
 )
 
+// WebhookSampled is a DomainEvent capability of a type that builds its own sample for a test
+// delivery (SampleWebhook): an event of the type name, with every field set. A type of a context's
+// events package has it; the types still in the bus are built by sampleEvent.
+type WebhookSampled interface {
+	WebhookSample(workspaceID int64, name string, at time.Time) DomainEvent
+}
+
 // sampleEvent is an event of the type name with every field set, the way the type sets it.
 //
 //nolint:gocyclo // one case per event type a Webhook endpoint receives, flat on purpose
@@ -55,7 +62,11 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 	}
 	step := &automationstep.Sent{Version: 1}
 	step.VersionID, step.StepID = 1, automationstep.NewID()
-	switch ev := newEvent().(type) {
+	sample := newEvent()
+	if sampled, ok := sample.(WebhookSampled); ok {
+		return sampled.WebhookSample(ws, name, at)
+	}
+	switch ev := sample.(type) {
 	case *ContactCreated:
 		*ev = ContactCreated{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail}
 		return ev
@@ -100,9 +111,6 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 		return ev
 	case *ContactFieldChanged:
 		*ev = ContactFieldChanged{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Key: "plan", Value: "pro"}
-		return ev
-	case *EnrollmentChange:
-		*ev = EnrollmentChange{Action: name, WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, AutomationID: sampleAutomation}
 		return ev
 	case *BindingChange:
 		*ev = BindingChange{Action: name, WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, IntegrationID: sampleIntegration}

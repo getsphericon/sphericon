@@ -60,27 +60,6 @@ func (e *ContactFieldChanged) Project() Projection {
 	}
 }
 
-// EnrollmentChange is a Contact's Enrollment in an Automation beginning (automation.enrolled) or
-// ending completed, at its goal or exited. The Automation is the Event's automation_id, and its
-// `automationId` property too, which a Rule's trigger leaf and the feeds read.
-type EnrollmentChange struct {
-	Action       string `json:"action"` // automation.enrolled|completed|goal_reached|exited
-	WorkspaceID  int64  `json:"workspaceId"`
-	ContactID    int64  `json:"contactId"`
-	Email        string `json:"email,omitempty"`
-	AutomationID int64  `json:"automationId"`
-}
-
-func (e *EnrollmentChange) EventName() string { return e.Action }
-func (*EnrollmentChange) EventVersion() int   { return 1 }
-func (e *EnrollmentChange) Workspace() int64  { return e.WorkspaceID }
-func (e *EnrollmentChange) Project() Projection {
-	return Projection{
-		Subject: e.Email, Action: e.Action, Email: e.Email, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, Properties: map[string]any{"automationId": e.AutomationID},
-	}
-}
-
 // BindingChange is a Binding becoming a Contact's (`<channel>.bound`) or leaving it for another
 // (`<channel>.unbound`), recorded in the transaction that moved it: on Telegram the `/start`'s, and
 // on any Channel a proven Identify's that hands a Visitor's Bindings over (ADR 0179). The
