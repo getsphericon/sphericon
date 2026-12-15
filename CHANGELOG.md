@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.16.0](https://github.com/getsphericon/sphericon/compare/v0.15.0...v0.16.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **conditions:** a Condition's moment test takes `day` (YYYY-MM-DD) in place of `at`. Upgrade: send `day` instead of `at` in a Condition's moment test. Stored Conditions are not migrated, and one that still holds `at` fails to load: install on a new database, or before upgrading remove the before and after date tests from every Segment, Rule, Automation, Broadcast series and scheduled Broadcast, and add them again after.
+* **sending:** the migration drops the Integration's preset and params_encrypted columns, which v0.15.0 stopped reading. Upgrade: upgrade a database of v0.14.0 or earlier straight to this release, not to v0.15.0, and run sphericon migrate; the same command repairs a database already upgraded to v0.15.0. Then set each Integration's inbound adapter and its settings in the console or through inbound in the API.
+* **sending:** the event-publishing form refuses a bare SES event with an `eventId`. Upgrade: let the EventBridge API destination post the whole event, with no input path or transformer; a forwarder of your own posts `{"id": ..., "detail": <the SES event>}`, with an `id` that stays the same on a retry.
+
+### Features
+
+* **conditions:** take a Condition's day as a calendar date (ADR 0206) ([#2835](https://github.com/getsphericon/sphericon/issues/2835)) ([1ed941a](https://github.com/getsphericon/sphericon/commit/1ed941a1cc7e89df7046dde99bb3cd6ea905271a)), closes [#2157](https://github.com/getsphericon/sphericon/issues/2157)
+* **console:** a Condition's value editors take their error from the form (ADR 0203) ([#2834](https://github.com/getsphericon/sphericon/issues/2834)) ([f4fc315](https://github.com/getsphericon/sphericon/commit/f4fc3158e577ee0ec9c950525d73da9aa69ae720))
+* **console:** deleting a Sending domain says which DNS records to remove ([#2824](https://github.com/getsphericon/sphericon/issues/2824)) ([23487d4](https://github.com/getsphericon/sphericon/commit/23487d4139e758c23793349989c869427e4c8eef)), closes [#2810](https://github.com/getsphericon/sphericon/issues/2810)
+
+
+### Bug Fixes
+
+* **sending:** a Test send moves no deliverability rate ([#2818](https://github.com/getsphericon/sphericon/issues/2818)) ([f88d4fc](https://github.com/getsphericon/sphericon/commit/f88d4fc62192ebae487082e64f11418862bb0afa))
+* **sending:** add the Integration's inbound columns to a database made before v0.15.0 ([f9efab2](https://github.com/getsphericon/sphericon/commit/f9efab2e02dbd0200d9d895289607b4010a8e500))
+* **sending:** read SES event publishing as the EventBridge event it arrives in ([#2820](https://github.com/getsphericon/sphericon/issues/2820)) ([56d39bb](https://github.com/getsphericon/sphericon/commit/56d39bb8b51ebd9be41c3b222888edb7dad0d3b8))
+
 ## [0.15.0](https://github.com/getsphericon/sphericon/compare/v0.14.0...v0.15.0) (2026-12-15)
 
 
