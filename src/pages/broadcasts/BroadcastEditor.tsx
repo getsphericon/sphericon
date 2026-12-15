@@ -1,4 +1,4 @@
-import { Button, Divider, Group, Modal, SegmentedControl, Stack } from '@mantine/core'
+import { Button, Divider, Group, Modal, Radio, SegmentedControl, Stack } from '@mantine/core'
 import { IconSend } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
@@ -27,17 +27,19 @@ import {
 import type {
   BroadcastChannel,
   SiteBroadcastFields,
+  SiteBroadcastScheduleInput,
   SiteBroadcastState,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import type { ChecklistProps } from './BroadcastForm.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
-import { scheduleSchema } from './broadcastValues.ts'
+import { scheduleOf, scheduleSchema } from './broadcastValues.ts'
 import type { ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
 import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
@@ -45,24 +47,24 @@ import { TestSend } from './TestSendForm.tsx'
 
 const BROADCAST_FORM_ID = 'broadcast-form'
 
-// The submits of a Broadcast's form besides its Save: the review of a delivery (when it goes out,
-// `at`, null for now), then the Send once the review is confirmed, on the revision it was read on.
+// The submits of a Broadcast's form besides its Save: the review of a delivery (what it is scheduled
+// by, null for now), then the Send once the review is confirmed, on the revision it was read on.
 export type BroadcastAction =
-  | { action: 'review'; at: string | null }
+  | { action: 'review'; schedule: SiteBroadcastScheduleInput | null }
   | { action: 'send'; revision: number }
 export type BroadcastSubmits = ReturnType<typeof useSubmitActions<BroadcastAction>>
 interface ScheduleAction {
   action: 'schedule'
-  at: string
+  schedule: SiteBroadcastScheduleInput
   revision: number
 }
 interface Confirming {
-  at: string | null
+  schedule: SiteBroadcastScheduleInput | null
   revision: number
 }
 
 // No time picked yet: Schedule's form starts blank.
-const NO_TIME: ScheduleValues = { schedule: { kind: 'moment', at: '' } }
+const NO_TIME: ScheduleValues = { kind: 'moment', at: '', date: null, time: '' }
 
 // The confirmation of a delivery: what the review found and who would receive it, for Send now or
 // for Schedule at the time chosen.
@@ -82,7 +84,7 @@ function DeliveryModal({
   onConfirm: (delivery: Confirming) => void
 }) {
   const { t } = useTranslation()
-  const now = confirming?.at === null
+  const now = confirming?.schedule === null
   return (
     <Modal
       opened={confirming !== null}
@@ -98,7 +100,7 @@ function DeliveryModal({
           broadcast={broadcast}
           channel={channel}
           notes={notes}
-          scheduledAt={confirming.at}
+          schedule={confirming.schedule}
           {...(now && { consequence: t(($) => $.broadcasts.sendConfirm.consequence) })}
           confirmLabel={
             now
@@ -148,6 +150,7 @@ export function BroadcastEditor({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatLocalDateTime } = useFormat()
+  const { localTimeText } = useScheduleText()
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const path = { workspaceId, id: broadcastId }
@@ -177,11 +180,11 @@ export function BroadcastEditor({
     // submit of the confirmed schedule names its action, and has nothing more to do.
     onSubmit: ({ value, meta }) => {
       if (meta === undefined) {
-        void submits.submit(form, { action: 'review', at: value.schedule.at })
+        void submits.submit(form, { action: 'review', schedule: scheduleOf(value) })
       }
     },
   })
-  const scheduledAt = useSelector(scheduleForm.store, (state) => state.values.schedule.at)
+  const picked = useSelector(scheduleForm.store, (state) => state.values)
 
   const toReport = async () => navigate({ to: report, params: { workspaceId, broadcastId } })
   // The Broadcast's Send and the review of each delivery are writes of its form, the form's submits
@@ -219,7 +222,7 @@ export function BroadcastEditor({
   // What each action of the Broadcast's submit does, besides its Save (the page's).
   submits.handle(async (meta) => {
     if (meta.action === 'review') {
-      setConfirming({ at: meta.at, revision: await review.mutateAsync() })
+      setConfirming({ schedule: meta.schedule, revision: await review.mutateAsync() })
       return
     }
     await send.mutateAsync({ path, body: { revision: meta.revision } })
@@ -227,7 +230,7 @@ export function BroadcastEditor({
   scheduleSubmits.handle(async (meta) => {
     await schedule.mutateAsync({
       path,
-      body: { schedule: { kind: 'moment', at: meta.at }, revision: meta.revision },
+      body: { schedule: meta.schedule, revision: meta.revision },
     })
   })
   const confirmation = (
@@ -239,12 +242,12 @@ export function BroadcastEditor({
       onClose={() => setConfirming(null)}
       onConfirm={(delivery) => {
         setConfirming(null)
-        if (delivery.at === null) {
+        if (delivery.schedule === null) {
           void submits.submit(form, { action: 'send', revision: delivery.revision })
         } else {
           void scheduleSubmits.submit(scheduleForm, {
             action: 'schedule',
-            at: delivery.at,
+            schedule: delivery.schedule,
             revision: delivery.revision,
           })
         }
@@ -264,19 +267,25 @@ export function BroadcastEditor({
     if (mode === 'now') {
       return t(($) => $.broadcasts.checklist.sendNow)
     }
-    return scheduledAt
-      ? formatLocalDateTime(scheduledAt)
-      : t(($) => $.broadcasts.checklist.sendAtNone)
+    if (picked.kind === 'localTime') {
+      return picked.date && picked.time
+        ? localTimeText(picked.date, picked.time)
+        : t(($) => $.broadcasts.checklist.sendAtNone)
+    }
+    return picked.at ? formatLocalDateTime(picked.at) : t(($) => $.broadcasts.checklist.sendAtNone)
   }
+  const sendFields = picked.kind === 'localTime' ? ['date', 'time'] : ['at']
+  const sendPicked =
+    picked.kind === 'localTime' ? picked.date !== null && picked.time !== '' : picked.at !== ''
 
   // The time is Schedule's own form, whose errors the row shows.
   const sendRow: ChecklistRow = {
     value: 'send',
     label: t(($) => $.broadcasts.checklist.send),
     summary: sendSummary(),
-    done: mode === 'now' || scheduledAt !== '',
+    done: mode === 'now' || sendPicked,
     form: scheduleForm,
-    fields: mode === 'at' ? ['schedule.at'] : [],
+    fields: mode === 'at' ? sendFields : [],
     panel: (
       <Stack gap="xs">
         <SegmentedControl
@@ -288,24 +297,58 @@ export function BroadcastEditor({
           ]}
         />
         {mode === 'at' ? (
-          <scheduleForm.AppField name="schedule.at">
-            {(field) => (
-              <field.DateTimeField
-                valueFormat="L LT"
-                clearable
-                clearButtonProps={{ 'aria-label': t(($) => $.actions.clear) }}
-                timePickerProps={{
-                  'aria-label': t(($) => $.activity.time),
-                  hoursInputLabel: t(($) => $.broadcasts.scheduleHours),
-                  minutesInputLabel: t(($) => $.broadcasts.scheduleMinutes),
-                }}
-                label={t(($) => $.broadcasts.scheduleLabel)}
-                {...(zone !== undefined && {
-                  description: t(($) => $.broadcasts.scheduleZone, { zone }),
-                })}
-              />
+          <>
+            <scheduleForm.AppField name="kind">
+              {(field) => (
+                <field.RadioGroupField label={t(($) => $.broadcasts.scheduleFormLabel)}>
+                  <Stack gap="xs" mt="xs">
+                    <Radio value="moment" label={t(($) => $.broadcasts.scheduleFormMoment)} />
+                    <Radio
+                      value="localTime"
+                      label={t(($) => $.broadcasts.scheduleFormLocalTime)}
+                      description={t(($) => $.broadcasts.scheduleFormLocalTimeHint)}
+                    />
+                  </Stack>
+                </field.RadioGroupField>
+              )}
+            </scheduleForm.AppField>
+            {picked.kind === 'moment' ? (
+              <scheduleForm.AppField name="at">
+                {(field) => (
+                  <field.DateTimeField
+                    valueFormat="L LT"
+                    clearable
+                    clearButtonProps={{ 'aria-label': t(($) => $.actions.clear) }}
+                    timePickerProps={{
+                      'aria-label': t(($) => $.activity.time),
+                      hoursInputLabel: t(($) => $.broadcasts.scheduleHours),
+                      minutesInputLabel: t(($) => $.broadcasts.scheduleMinutes),
+                    }}
+                    label={t(($) => $.broadcasts.scheduleLabel)}
+                    {...(zone !== undefined && {
+                      description: t(($) => $.broadcasts.scheduleZone, { zone }),
+                    })}
+                  />
+                )}
+              </scheduleForm.AppField>
+            ) : (
+              <Group align="flex-start" grow>
+                <scheduleForm.AppField name="date">
+                  {(field) => (
+                    <field.DateField
+                      valueFormat="L"
+                      clearable
+                      clearButtonProps={{ 'aria-label': t(($) => $.actions.clear) }}
+                      label={t(($) => $.broadcasts.scheduleDateLabel)}
+                    />
+                  )}
+                </scheduleForm.AppField>
+                <scheduleForm.AppField name="time">
+                  {(field) => <field.TimeField label={t(($) => $.broadcasts.scheduleTimeLabel)} />}
+                </scheduleForm.AppField>
+              </Group>
             )}
-          </scheduleForm.AppField>
+          </>
         ) : null}
       </Stack>
     ),
@@ -351,7 +394,7 @@ export function BroadcastEditor({
             disabled={changed || saving || uploading}
             onClick={() => {
               if (mode === 'now') {
-                void submits.submit(form, { action: 'review', at: null })
+                void submits.submit(form, { action: 'review', schedule: null })
                 return
               }
               void submitForm(scheduleForm)

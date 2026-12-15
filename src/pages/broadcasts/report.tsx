@@ -26,9 +26,9 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { scheduleStart } from '../../utils/broadcastSchedule.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import type { ChannelFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
@@ -134,6 +134,7 @@ export function BroadcastReportView({
 }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
+  const { scheduleText } = useScheduleText()
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
@@ -207,7 +208,15 @@ export function BroadcastReportView({
         {broadcast.sendState === BroadcastSendState.SCHEDULED && broadcast.schedule ? (
           <Text size="sm">
             {t(($) => $.broadcasts.scheduledFor, {
-              date: formatDateTime(scheduleStart(broadcast.schedule)),
+              date: scheduleText(broadcast.schedule),
+            })}
+          </Text>
+        ) : null}
+        {stats.firstDueAt && stats.lastDueAt ? (
+          <Text size="sm">
+            {t(($) => $.broadcastReport.dueSpan, {
+              from: formatDateTime(stats.firstDueAt),
+              to: formatDateTime(stats.lastDueAt),
             })}
           </Text>
         ) : null}
@@ -223,7 +232,9 @@ export function BroadcastReportView({
         />
       </StatusLine>
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}
-      {broadcast.progress && <BroadcastProgress progress={broadcast.progress} />}
+      {broadcast.progress && (
+        <BroadcastProgress progress={broadcast.progress} notYetDueCount={stats.notYetDueCount} />
+      )}
 
       <BroadcastHeadline stats={stats} channel={figures} />
 

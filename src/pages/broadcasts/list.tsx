@@ -19,6 +19,7 @@ import {
 import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastSendState } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
@@ -28,6 +29,7 @@ import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
 export function BroadcastsListPage() {
   const { t } = useTranslation()
+  const { scheduleText } = useScheduleText()
   const { workspaceId } = broadcastsRoute.useParams()
   const broadcastReport = (record: SiteBroadcastSummary) =>
     linkOptions({
@@ -115,6 +117,11 @@ export function BroadcastsListPage() {
               <Group gap="xs">
                 <BroadcastSendStateBadge sendState={record.sendState} />
                 {record.holdReason && <BroadcastHoldBadge />}
+                {record.sendState === 'scheduled' && record.schedule && (
+                  <Text size="sm" c="dimmed">
+                    {scheduleText(record.schedule)}
+                  </Text>
+                )}
                 {record.sendState === 'cancelled' && (
                   <Text size="sm" c="dimmed">
                     {t(($) => $.broadcasts.cancel.unsent, { count: record.stats.cancelledCount })}

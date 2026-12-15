@@ -20,6 +20,7 @@ import {
   openRow,
   REVIEWED,
   scheduleAt,
+  scheduleForLocalTime,
 } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -189,6 +190,31 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
   expect(asked).toEqual([
     { condition: EVERYONE.condition, channel: 'sms', scheduledAt: '2030-05-06T21:00' },
   ])
+})
+
+// A local-time schedule asks the share at each Recipient's own due moment (ADR 0157): the date and
+// time of day go in place of the Workspace-local moment.
+test('scheduling an SMS broadcast for a local time asks the Sending window share by it', async () => {
+  const asked: unknown[] = []
+  serve()
+  worker.use(
+    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
+    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0 })),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await scheduleForLocalTime(screen, '2030-05-06', '21:00')
+
+  await expect.element(screen.getByText(/10 recipients/)).toBeVisible()
+  await expect
+    .poll(() => asked)
+    .toEqual([
+      {
+        condition: EVERYONE.condition,
+        channel: 'sms',
+        localTime: { date: '2030-05-06', time: '21:00' },
+      },
+    ])
 })
 
 // On SMS, Send now's confirmation reads the Sending window at the moment it opened.

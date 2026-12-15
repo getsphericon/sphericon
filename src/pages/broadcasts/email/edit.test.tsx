@@ -36,6 +36,7 @@ import {
   openRow,
   REVIEWED,
   scheduleAt,
+  scheduleForLocalTime,
 } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -501,6 +502,79 @@ test("scheduling a draft posts the chosen time as the Workspace's clock reads it
     { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
   ])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
+})
+
+// The Local-time form (ADR 0157) sends the date and the time of day as picked, and the confirmation
+// says when the send starts and ends in the User's zone: 10:00 reaches UTC+14 first and UTC-12 last.
+test('scheduling for a local time posts the union and shows the start and end of the span', async () => {
+  const bodies: unknown[] = []
+  serveDraft()
+  worker.use(
+    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
+  )
+  const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await scheduleForLocalTime(screen, '2030-05-06', '10:00')
+
+  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+  await expect
+    .element(
+      dialog.getByText(
+        `The send starts ${formatDateTime('2030-05-05T20:00:00Z', 'en')} and ends ${formatDateTime('2030-05-06T22:00:00Z', 'en')}, in your time zone.`,
+      ),
+    )
+    .toBeVisible()
+  expect(bodies).toEqual([])
+  await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
+
+  await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
+  expect(bodies).toEqual([
+    { schedule: { kind: 'localTime', date: '2030-05-06', time: '10:00' }, revision: REVIEWED },
+  ])
+  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
+})
+
+// A local time whose start has come is a 409 local_time_passed: its detail names the earliest date.
+test('a local time that has passed shows the detail of the 409', async () => {
+  serveDraft()
+  worker.use(
+    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
+    handleSiteBroadcastsSchedule(() =>
+      problem(409, {
+        code: 'local_time_passed',
+        title: 'Local time passed',
+        detail: 'That time has passed in every zone; the earliest date is 2030-05-07',
+      }),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await scheduleForLocalTime(screen, '2030-05-06', '10:00')
+  await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
+
+  await expect
+    .element(
+      screen.getByText('That time has passed in every zone; the earliest date is 2030-05-07'),
+    )
+    .toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(EDIT_ROUTE.initialPath)
+})
+
+// The form needs its date and time of day before it asks.
+test('a local time with no date is refused at its field before anything is asked', async () => {
+  serveDraft()
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openRow(screen, 'Send')
+  await screen.getByText('At a time').click()
+  await screen.getByLabelText("Local time in each recipient's zone").click()
+  await screen.getByRole('button', { name: 'Schedule…' }).click()
+
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Schedule this broadcast?' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByLabelText('Date', { exact: true })).toBeInvalid()
 })
 
 // Schedule first shows the Recipients the saved Broadcast would take now (ADR 0149), on a Workspace

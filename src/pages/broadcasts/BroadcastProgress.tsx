@@ -43,13 +43,15 @@ function limitText(t: TFunction, limitedBy: SiteBroadcastLimit): string {
 
 interface BroadcastProgressProps {
   progress: SiteBroadcastProgress
+  // The pending Recipients whose due moment is still ahead, under a Local-time schedule (ADR 0157).
+  notYetDueCount?: number
 }
 
 /**
  * "Sent X of N, about H remaining" for a sending broadcast, and what slows it. A spent Provider
  * limit or Send cap is not a blocked state: the bar just advances at the limit's pace.
  */
-export function BroadcastProgress({ progress }: BroadcastProgressProps) {
+export function BroadcastProgress({ progress, notYetDueCount = 0 }: BroadcastProgressProps) {
   const { t } = useTranslation()
   const total = progress.processedCount + progress.remainingCount
   const percent = total === 0 ? 0 : (progress.processedCount / total) * 100
@@ -74,6 +76,11 @@ export function BroadcastProgress({ progress }: BroadcastProgressProps) {
         animated={progress.remainingCount > 0}
         aria-label={t(($) => $.broadcasts.progress.label)}
       />
+      {notYetDueCount > 0 ? (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.broadcasts.progress.notYetDue, { count: notYetDueCount })}
+        </Text>
+      ) : null}
       {progress.limitedBy ? (
         <Text size="sm" c="dimmed">
           {limitText(t, progress.limitedBy)}

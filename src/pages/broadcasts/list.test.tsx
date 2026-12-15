@@ -14,6 +14,7 @@ import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { formatDate, formatDateTime, formatLocalTime } from '../../utils/datetime.ts'
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: '101' })
@@ -54,6 +55,51 @@ test('lists broadcasts with status, hold badge and recipients', async () => {
   await expect.element(held.getByText('On hold')).toBeInTheDocument()
   await expect.element(draft.getByText('120')).toBeInTheDocument()
   await expect.element(held.getByText('120')).toBeInTheDocument()
+})
+
+// A scheduled Broadcast's row says when it goes: a local time as the Recipient's own, a moment as
+// the instant (ADR 0157).
+test("shows a scheduled local time as the recipient's local time and a moment as the moment", async () => {
+  const local = {
+    id: testId(3),
+    name: 'Local launch',
+    channel: 'email',
+    sendState: 'scheduled',
+    stats: STATS,
+    schedule: {
+      kind: 'localTime',
+      date: '2030-05-06',
+      time: '10:00',
+      startsAt: '2030-05-05T20:00:00Z',
+      endsAt: '2030-05-06T22:00:00Z',
+    },
+  }
+  const moment = {
+    ...local,
+    id: testId(4),
+    name: 'Moment launch',
+    schedule: { kind: 'moment', at: '2030-05-06T07:08:00Z' },
+  }
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([local, moment]))))
+
+  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+
+  await expect
+    .element(
+      screen
+        .getByRole('row', { name: /Local launch/ })
+        .getByText(
+          `${formatDate('2030-05-06', 'en')}, ${formatLocalTime('10:00', 'en')} recipient's local time`,
+        ),
+    )
+    .toBeInTheDocument()
+  await expect
+    .element(
+      screen
+        .getByRole('row', { name: /Moment launch/ })
+        .getByText(formatDateTime('2030-05-06T07:08:00Z', 'en')),
+    )
+    .toBeInTheDocument()
 })
 
 test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {

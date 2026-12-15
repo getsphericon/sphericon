@@ -35,6 +35,7 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { formatDate, formatLocalTime } from '../../utils/datetime.ts'
 import { OverviewPage } from './overview.tsx'
 
 const finished = {
@@ -294,6 +295,44 @@ test('one table lists what is going out soonest first, then what went out last w
   expect(cells(3)).toEqual(['Spring launch', 'Email', 'Sent', expect.any(String), '100', '12%'])
   await expectAccessible()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
+})
+
+test("a Broadcast scheduled for a local time shows it as the recipient's local time", async () => {
+  const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
+    ['sentLatest', []],
+    [
+      'scheduledSoonest',
+      [
+        broadcast({
+          name: 'Autumn sale',
+          sendState: 'scheduled',
+          schedule: {
+            kind: 'localTime',
+            date: '2030-05-06',
+            time: '10:00',
+            startsAt: '2030-05-05T20:00:00Z',
+            endsAt: '2030-05-06T22:00:00Z',
+          },
+        }),
+      ],
+    ],
+  ])
+  worker.use(
+    handleSiteBroadcastsList(({ request }) => {
+      const items = answerOf(byOrder, new URL(request.url).searchParams.get('order'))
+      return HttpResponse.json({ items, totalItems: items.length })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  await expect
+    .element(
+      screen.getByText(
+        `${formatDate('2030-05-06', 'en')}, ${formatLocalTime('10:00', 'en')} recipient's local time`,
+      ),
+    )
+    .toBeInTheDocument()
 })
 
 test('a Broadcast sending to an audience not counted yet shows no count, and a held one says so', async () => {

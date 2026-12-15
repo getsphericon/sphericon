@@ -16,10 +16,12 @@ import type {
   BroadcastChannel,
   SiteBroadcastFields,
   SiteBroadcastOutsideWindowInput,
+  SiteBroadcastScheduleInput,
   SiteBroadcastState,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { localTimeSpan } from '../../utils/broadcastSchedule.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 
 // What the confirmation reads of a Broadcast of any Channel (ADR 0210): its audience and Integration.
@@ -28,8 +30,9 @@ type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id'> &
 
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
 // take now (ADR 0149), whether or not a Send cap applies, and on SMS how many of them the Sending
-// window would hold when it goes out (ADR 0134): at scheduledAt, the local date and time Schedule
-// names on the Workspace's clock (ADR 0206), or now for Send now (null); its review, who wrote it
+// window would hold when it goes out (ADR 0134): at the schedule Schedule names, a local date and
+// time on the Workspace's clock (ADR 0206) or a local time in each Recipient's zone (ADR 0157), whose
+// start and end it shows in the User's zone, or now for Send now (null); its review, who wrote it
 // and where it links (ADR 0132); and what its Channel's page adds under them (`notes`: email's lint
 // warnings of the saved message, ADR 0188). The count and the review are two reads, each under its
 // own boundary, and neither holds the confirm button back: the review and the notes warn. Nothing
@@ -38,7 +41,7 @@ export function DeliveryConfirmation({
   broadcast,
   channel,
   notes,
-  scheduledAt,
+  schedule,
   consequence,
   confirmLabel,
   onConfirm,
@@ -47,7 +50,7 @@ export function DeliveryConfirmation({
   broadcast: ConfirmedBroadcast
   channel: BroadcastChannel
   notes: ReactNode
-  scheduledAt: string | null
+  schedule: SiteBroadcastScheduleInput | null
   // What confirming does, when the title does not say it all (Send now starts at once).
   consequence?: string
   confirmLabel: string
@@ -55,9 +58,20 @@ export function DeliveryConfirmation({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
+  // A local time starts and ends being reached around the world: UTC+14 is the first time zone to
+  // reach it and UTC-12 the last. The span is shown in the User's zone.
+  const span = schedule?.kind === 'localTime' ? localTimeSpan(schedule.date, schedule.time) : null
   return (
     <ReviewConfirmation
-      consequence={consequence}
+      consequence={
+        span === null
+          ? consequence
+          : t(($) => $.broadcasts.scheduleConfirm.span, {
+              startsAt: formatDateTime(span.startsAt),
+              endsAt: formatDateTime(span.endsAt),
+            })
+      }
       summary={
         <QueryBoundary
           fallback={<Skeleton height={40} />}
@@ -68,7 +82,7 @@ export function DeliveryConfirmation({
               broadcast={broadcast}
               channel={channel}
               segmentId={broadcast.segmentId}
-              scheduledAt={scheduledAt}
+              schedule={schedule}
             />
           ) : null}
         </QueryBoundary>
@@ -101,12 +115,12 @@ function Recipients({
   broadcast,
   channel,
   segmentId,
-  scheduledAt,
+  schedule,
 }: {
   broadcast: ConfirmedBroadcast
   channel: BroadcastChannel
   segmentId: string
-  scheduledAt: string | null
+  schedule: SiteBroadcastScheduleInput | null
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -130,7 +144,7 @@ function Recipients({
           fallback={<Skeleton height={24} />}
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.outsideWindowError)}
         >
-          <OutsideWindow audience={audience} scheduledAt={scheduledAt} recipients={recipients} />
+          <OutsideWindow audience={audience} schedule={schedule} recipients={recipients} />
         </QueryBoundary>
       )}
     </>
@@ -141,11 +155,11 @@ function Recipients({
 // audience as the count, and when the last of them is reached; nothing while none is held.
 function OutsideWindow({
   audience,
-  scheduledAt,
+  schedule,
   recipients,
 }: {
-  audience: Omit<SiteBroadcastOutsideWindowInput, 'scheduledAt'>
-  scheduledAt: string | null
+  audience: Omit<SiteBroadcastOutsideWindowInput, 'scheduledAt' | 'localTime'>
+  schedule: SiteBroadcastScheduleInput | null
   recipients: number
 }) {
   const { t } = useTranslation()
@@ -154,7 +168,7 @@ function OutsideWindow({
   const { data } = useSuspenseQuery(
     siteBroadcastsOutsideWindowOptions({
       path: { workspaceId },
-      body: { ...audience, ...(scheduledAt !== null && { scheduledAt }) },
+      body: { ...audience, ...windowMoment(schedule) },
     }),
   )
   if (data.held === 0 || data.reachedAt === undefined) {
@@ -169,4 +183,18 @@ function OutsideWindow({
       })}
     </Text>
   )
+}
+
+// The moment a Sending window is asked at: the Workspace-local date and time of a moment, the date
+// and time of day of a local time (each Recipient is judged at its own due moment, ADR 0157), or none
+// for now.
+function windowMoment(
+  schedule: SiteBroadcastScheduleInput | null,
+): Pick<SiteBroadcastOutsideWindowInput, 'scheduledAt' | 'localTime'> {
+  if (schedule === null) {
+    return {}
+  }
+  return schedule.kind === 'moment'
+    ? { scheduledAt: schedule.at }
+    : { localTime: { date: schedule.date, time: schedule.time } }
 }

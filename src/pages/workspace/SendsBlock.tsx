@@ -21,6 +21,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange, SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
@@ -50,6 +51,7 @@ const when = (b: SiteBroadcastSummary) => {
 function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAnalyticsRange }) {
   const { t } = useTranslation()
   const { formatNumber, formatPercent } = useFormat()
+  const { scheduleText } = useScheduleText()
   const broadcastReport = (record: SiteBroadcastSummary) =>
     linkOptions({
       to: broadcastRoutes[record.channel].report,
@@ -127,6 +129,10 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
               id: 'when',
               header: t(($) => $.overview.sends.when),
               cell: ({ row: { original: b } }) => {
+                // A local time is the Recipient's own: it reads as such, not as the instant it starts.
+                if (b.sendState === 'scheduled' && b.schedule?.kind === 'localTime') {
+                  return scheduleText(b.schedule)
+                }
                 const at = when(b)
                 return at ? <RelativeTime value={at} /> : '-'
               },
