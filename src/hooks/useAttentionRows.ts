@@ -6,7 +6,7 @@ import type { AttentionRow } from '../utils/attention.ts'
 
 // attentionRowsOptions reads the Workspace's Needs attention items as rows: the one read the
 // navigation's badge and the page count with (ADR 0209).
-export const attentionRowsOptions = (workspaceId: string) =>
+const attentionRowsOptions = (workspaceId: string) =>
   queryOptions({
     ...siteAttentionGetOptions({ path: { workspaceId } }),
     select: (data) => attentionRows(data.items),
