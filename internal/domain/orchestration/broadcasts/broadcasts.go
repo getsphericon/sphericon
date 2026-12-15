@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -669,7 +670,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		if err != nil {
 			return err
 		}
-		return m.bus.PublishIn(ctx, ts, &events.BroadcastCreated{
+		return m.bus.PublishIn(ctx, ts, &orchestrationevents.BroadcastCreated{
 			WorkspaceID: created.WorkspaceID, BroadcastID: created.ID, UserID: userID, OccurredAt: created.CreatedAt,
 		})
 	})

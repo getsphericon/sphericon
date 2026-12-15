@@ -97,7 +97,7 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 	assert.Equal(t, events.NameCollected, envlp.Name)
 	assert.EqualValues(t, fixtures.AcmeID, envlp.WorkspaceID) // scoped to the key's workspace
 
-	decoded, err := events.Decode(envlp)
+	decoded, err := env.Bus.Registry().Decode(envlp)
 	require.NoError(t, err)
 	ce, ok := decoded.(*events.CollectedEvent)
 	require.Truef(t, ok, "got %T", decoded)
@@ -163,7 +163,7 @@ func TestCollectSkipsAFieldItDoesNotKnow(t *testing.T) {
 	require.NoError(t, err)
 	queued := env.QueuedEnvelopes(t)
 	require.NotEmpty(t, queued)
-	decoded, err := events.Decode(queued[len(queued)-1])
+	decoded, err := env.Bus.Registry().Decode(queued[len(queued)-1])
 	require.NoError(t, err)
 	ce, ok := decoded.(*events.CollectedEvent)
 	require.Truef(t, ok, "got %T", decoded)

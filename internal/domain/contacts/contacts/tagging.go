@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -213,7 +214,7 @@ func touch(ctx context.Context, s *ent.Scoped, contactID int64) error {
 
 // publishTagChange records the change of the Contact's Tags as the System event action.
 func (m *Module) publishTagChange(ctx context.Context, s *ent.Scoped, action string, c *ent.Contact, t *ent.Tag) error {
-	return m.bus.PublishIn(ctx, s, &events.ContactTagChange{
+	return m.bus.PublishIn(ctx, s, &contactevents.ContactTagChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Tag: t.Name,
 	})
 }

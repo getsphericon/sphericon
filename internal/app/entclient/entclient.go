@@ -15,11 +15,11 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
 )
 
 // Clients builds the ent client of one Instance: with the core's recorded logs, then the
@@ -72,7 +72,7 @@ func Revision(next ent.Mutator) ent.Mutator {
 			return next.Mutate(ctx, m)
 		}
 		reread, conditioned := ent.IfChanged(m)
-		if err := m.AddField(schema.RevisionColumn, int64(1)); err != nil {
+		if err := m.AddField(tablecolumn.Revision, int64(1)); err != nil {
 			return nil, fmt.Errorf("moving the revision of %s: %w", m.Type(), err)
 		}
 		if !conditioned {

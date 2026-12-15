@@ -40,7 +40,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/trackingdomainbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -327,7 +328,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		return nil, ErrOff
 	}
 	raw = strings.TrimSpace(raw)
-	if err := validation.MinLength("host", raw, bounds.TrackingDomainHostMinLength); err != nil {
+	if err := validation.MinLength("host", raw, trackingdomainbounds.HostMinLength); err != nil {
 		return nil, err
 	}
 	host, ok := CanonicalHost(raw)
@@ -428,7 +429,7 @@ func (m *Module) stepDown(ctx context.Context, ts *ent.Scoped, row *ent.Tracking
 }
 
 // promote makes a serving replacement the current host, stepping the current one down, and returns
-// the new current row. Replacing a current host publishes events.TrackingDomainReplaced on pub,
+// the new current row. Replacing a current host publishes sendingevents.TrackingDomainReplaced on pub,
 // which tells the Owners.
 func (m *Module) promote(ctx context.Context, ts *ent.Scoped, pub events.Publisher, rep *ent.TrackingDomain) (*ent.TrackingDomain, error) {
 	replaced, err := ts.TrackingDomain().Query().Where(trackingdomain.RotationStateEQ(trackingdomain.RotationStateCurrent)).Only(ctx)
@@ -447,7 +448,7 @@ func (m *Module) promote(ctx context.Context, ts *ent.Scoped, pub events.Publish
 	if err != nil || replaced == nil {
 		return now, err
 	}
-	return now, pub.Publish(ctx, &events.TrackingDomainReplaced{
+	return now, pub.Publish(ctx, &sendingevents.TrackingDomainReplaced{
 		WorkspaceID: now.WorkspaceID, TrackingDomainID: now.ID, Host: now.Host, Old: replaced.Host,
 	})
 }
@@ -524,7 +525,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 		if err := constraints.Write(ctx, ts, func() error { return servingMachine(ts, row, now).FireCtx(ctx, next) }); err != nil {
 			return err
 		}
-		if err := pub.Publish(ctx, &events.TrackingDomainChanged{
+		if err := pub.Publish(ctx, &sendingevents.TrackingDomainChanged{
 			WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host,
 			From: string(row.ServingState), To: string(next),
 			Regressed: row.RotationState == trackingdomain.RotationStateCurrent && servingRank(next) < servingRank(row.ServingState),
@@ -556,7 +557,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 }
 
 // checkRetired keeps a retired host while its CNAME reaches the edge and its TXT names this
-// Workspace, and deletes it once either does not, publishing events.TrackingDomainRemoved, which
+// Workspace, and deletes it once either does not, publishing sendingevents.TrackingDomainRemoved, which
 // tells the Owners. A failed probe does not end it: DNS does (ADR 0071, ADR 0173).
 func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.TrackingDomain) error {
 	ok, err := m.check.held(ctx, row)
@@ -573,7 +574,7 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 		if err != nil || gone == 0 {
 			return err
 		}
-		return pub.Publish(ctx, &events.TrackingDomainRemoved{WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host})
+		return pub.Publish(ctx, &sendingevents.TrackingDomainRemoved{WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host})
 	})
 }
 

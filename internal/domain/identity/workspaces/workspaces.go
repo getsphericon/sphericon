@@ -26,7 +26,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -100,10 +101,10 @@ func PostalAddress(ws *ent.Workspace) *postaladdress.Address {
 
 // SetAuditRetention sets (or, with nil, clears) the number of days the Audit log is
 // kept (the EE advanced-retention window, ADR 0014). A number of days outside the contract's
-// bounds (bounds.RetentionDays) is refused. It is an edit made on revision, as every edit of its settings is (ADR 0119).
+// bounds (workspacebounds.RetentionDays) is refused. It is an edit made on revision, as every edit of its settings is (ADR 0119).
 func (m *Module) SetAuditRetention(ctx context.Context, s *ent.Scoped, revision *int64, days *int) (*ent.Workspace, error) {
 	if days != nil {
-		if err := validation.Range(fieldname.RetentionDays, *days, bounds.RetentionDaysMin, bounds.RetentionDaysMax); err != nil {
+		if err := validation.Range(fieldname.RetentionDays, *days, workspacebounds.RetentionDaysMin, workspacebounds.RetentionDaysMax); err != nil {
 			return nil, err
 		}
 	}
@@ -162,12 +163,12 @@ func (m *Module) SetLinkIdentity(ctx context.Context, s *ent.Scoped, revision *i
 
 // linkIdentityHosts is raw normalized, each host once, or the refusal of the list or of a host.
 func linkIdentityHosts(raw []string) ([]string, error) {
-	if err := validation.Items(fieldname.LinkIdentityHosts, len(raw), 0, bounds.LinkIdentityHostsMaxItems); err != nil {
+	if err := validation.Items(fieldname.LinkIdentityHosts, len(raw), 0, workspacebounds.LinkIdentityHostsMaxItems); err != nil {
 		return nil, err
 	}
 	hosts := make([]string, 0, len(raw))
 	for _, r := range raw {
-		if err := validation.Length(fieldname.LinkIdentityHosts, r, bounds.LinkIdentityHostMinLength, bounds.LinkIdentityHostMaxLength); err != nil {
+		if err := validation.Length(fieldname.LinkIdentityHosts, r, workspacebounds.LinkIdentityHostMinLength, workspacebounds.LinkIdentityHostMaxLength); err != nil {
 			return nil, err
 		}
 		host, ok := domainname.Normalize(r)
@@ -219,20 +220,20 @@ type SetRevenueSettingsInput struct {
 }
 
 // SetRevenueSettings changes the Reporting currency and the Attribution window (a nil field stays
-// as it is, ADR 0064). A code not in the contract's form (bounds.CurrencyCode) is refused, one
+// as it is, ADR 0064). A code not in the contract's form (workspacebounds.CurrencyCode) is refused, one
 // outside ISO 4217 with ErrUnknownCurrency, and a window outside the contract's bounds
-// (bounds.AttributionWindowDays) too.
+// (workspacebounds.AttributionWindowDays) too.
 // It is an edit made on in.Revision, as every edit of its settings is (ADR 0119): one that names neither writes nothing.
 func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRevenueSettingsInput) (*ent.Workspace, error) {
 	code, windowDays := in.ReportingCurrency, in.AttributionWindowDays
 	if windowDays != nil {
 		if err := validation.Range(fieldname.AttributionWindowDays, *windowDays,
-			bounds.AttributionWindowDaysMin, bounds.AttributionWindowDaysMax); err != nil {
+			workspacebounds.AttributionWindowDaysMin, workspacebounds.AttributionWindowDaysMax); err != nil {
 			return nil, err
 		}
 	}
 	if code != nil {
-		if err := validation.Pattern(fieldname.ReportingCurrency, *code, bounds.CurrencyCodePattern); err != nil {
+		if err := validation.Pattern(fieldname.ReportingCurrency, *code, workspacebounds.CurrencyCodePattern); err != nil {
 			return nil, err
 		}
 		unit, err := currency.ParseISO(*code)
@@ -303,7 +304,7 @@ type SetSecondFactorRequirementInput struct {
 // (ADR 0020) on, starting now, or off. Switching it on while it is on keeps the
 // original start, so no member's grace restarts. A change is recorded as a
 // `workspace.update` Audit entry of the scope's actor, and switching it on publishes
-// events.SecondFactorRequired in the same transaction, which tells the members without a Second
+// identityevents.SecondFactorRequired in the same transaction, which tells the members without a Second
 // factor (ADR 0105). Switching it on is an edit made on in.Revision,
 // as every edit of its settings is (ADR 0119); lifting it names none (nil): it is the one operation a member withheld by the
 // requirement may still perform, and it takes away a demand rather than writing over anything an
@@ -329,7 +330,7 @@ func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, 
 		if err != nil || !in.Required || before.SecondFactorRequiredAt != nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.SecondFactorRequired{WorkspaceID: ts.WorkspaceID()})
+		return pub.Publish(ctx, &identityevents.SecondFactorRequired{WorkspaceID: ts.WorkspaceID()})
 	})
 	return updated, err
 }

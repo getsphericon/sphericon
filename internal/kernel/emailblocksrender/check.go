@@ -18,7 +18,7 @@ import (
 	"golang.org/x/text/language"
 	"golang.org/x/text/message"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/emailblocksrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -228,8 +228,8 @@ func violationsOf(e *jsonschema.ValidationError, value any) []violation {
 
 // patternReasons word the patterns of the schemas, which a person cannot be expected to read.
 var patternReasons = map[string]string{
-	bounds.HexColorPattern: "A color is written #rrggbb, got %s.",
-	bounds.FontFamilyPattern: `A font is a CSS font-family list of web-safe families, such as "Arial, Helvetica, sans-serif": ` +
+	emailblocksrenderbounds.HexColorPattern: "A color is written #rrggbb, got %s.",
+	emailblocksrenderbounds.FontFamilyPattern: `A font is a CSS font-family list of web-safe families, such as "Arial, Helvetica, sans-serif": ` +
 		"letters, digits, spaces, commas and hyphens, got %s.",
 	notBlank: "Must not be blank.",
 }

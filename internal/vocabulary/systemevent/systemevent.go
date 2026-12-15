@@ -7,6 +7,7 @@ package systemevent
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -66,10 +67,22 @@ var UnsubscribedActions = map[channels.Channel]string{
 	channels.Email: EmailUnsubscribed, channels.SMS: SmsUnsubscribed, channels.Telegram: TelegramUnsubscribed,
 }
 
+// EngagementTrackingGrantedActions and EngagementTrackingDeniedActions are the Event of an Engagement
+// tracking decision on each Channel: `<channel>.engagement_tracking_granted` and
+// `<channel>.engagement_tracking_denied`.
+var (
+	EngagementTrackingGrantedActions = map[channels.Channel]string{
+		channels.Email: EmailEngagementTrackingGranted, channels.SMS: SmsEngagementTrackingGranted, channels.Telegram: TelegramEngagementTrackingGranted,
+	}
+	EngagementTrackingDeniedActions = map[channels.Channel]string{
+		channels.Email: EmailEngagementTrackingDenied, channels.SMS: SmsEngagementTrackingDenied, channels.Telegram: TelegramEngagementTrackingDenied,
+	}
+)
+
 // ConsentFactActions are the actions of the evidentiary consent Events a Destination's Consent
 // history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
 // decisions, and the observations that changed nothing (ADR 0154). The partial indexes that find
-// them by Destination are declared over this list (ent/schema.ConsentFactEventPredicate).
+// them by Destination are declared over this list (ConsentFactPredicate).
 var ConsentFactActions = []string{
 	MarketingConfirmed, SmsConfirmed,
 	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed,
@@ -79,3 +92,9 @@ var ConsentFactActions = []string{
 	TelegramEngagementTrackingGranted, TelegramEngagementTrackingDenied,
 	ContactConsentSuperseded,
 }
+
+// ConsentFactPredicate selects the consent Events (ConsentFactActions) a Destination's Consent
+// history is read from (ADR 0141). It is the single source of truth for the partial indexes on
+// their email and phone, which ent/schema declares over it, and for the history's read
+// (internal/infra/events.IsConsentFact), so the read can always use them.
+var ConsentFactPredicate = "action IN ('" + strings.Join(ConsentFactActions, "', '") + "')"

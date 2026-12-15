@@ -19,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -67,9 +69,9 @@ func TestAnErasureCancelsTheQueuedJobsThatNameTheContact(t *testing.T) {
 	var erasedID, bystanderID int64 = fixtures.ContactErasableID, fixtures.ContactBystanderID
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
 		for _, ev := range []events.DomainEvent{
-			&events.EmailEngagement{Action: systemevent.EmailSent, WorkspaceID: fixtures.InitechID, ContactID: erasedID, Email: fixtures.ContactErasableEmail},
-			&events.ContactCreated{WorkspaceID: fixtures.InitechID, Email: "Erin@Initech.test"}, // by address only
-			&events.EmailEngagement{Action: systemevent.EmailSent, WorkspaceID: fixtures.InitechID, ContactID: bystanderID, Email: fixtures.ContactBystanderEmail},
+			&sendingevents.EmailEngagement{Action: systemevent.EmailSent, WorkspaceID: fixtures.InitechID, ContactID: erasedID, Email: fixtures.ContactErasableEmail},
+			&contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, Email: "Erin@Initech.test"}, // by address only
+			&sendingevents.EmailEngagement{Action: systemevent.EmailSent, WorkspaceID: fixtures.InitechID, ContactID: bystanderID, Email: fixtures.ContactBystanderEmail},
 		} {
 			if err := pub.Publish(ctx, ev); err != nil {
 				return err

@@ -2,8 +2,8 @@
 // Event log. Record resolves each Event's identity to an existing Contact (contacts, ADR 0002),
 // checks an order Event's shape (orders) and publishes the batch on the bus in a single
 // transaction. It is a domain module of the contacts context without a table (ADR 0112): the bus
-// stores the Events, and the Event log's reads are the bus's (events.ListLog,
-// events.DistinctActions).
+// stores the Events, and the Event log's reads are the bus's (eventlogpage.ListLog,
+// eventlogpage.DistinctActions).
 //
 // Publishing an Event writes its row in Record's transaction; what reacts to it
 // (Automations, Rules, webhooks) runs asynchronously, so Record is accept-then-process.
@@ -22,10 +22,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/eventrecordingbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -114,19 +116,19 @@ func (m *Module) settled(in Input) Input {
 // Backfill without a time that has passed, and a live Event old enough to be history.
 func (m *Module) validate(in Input) error {
 	if strings.TrimSpace(in.SubjectID) == "" {
-		return events.Reject("subject id and action are required")
+		return eventintake.Reject("subject id and action are required")
 	}
 	return m.validateEvent(in)
 }
 
 // validateEvent is validate for what an Event is, whoever it is of.
 func (m *Module) validateEvent(in Input) error {
-	if err := events.CheckAction(in.Action); err != nil {
+	if err := eventintake.CheckAction(in.Action); err != nil {
 		return err
 	}
 	if in.ClientEventID != "" {
 		if err := validation.Length(fieldname.ClientEventID, in.ClientEventID,
-			bounds.ClientEventIDMinLength, bounds.ClientEventIDMaxLength); err != nil {
+			visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength); err != nil {
 			return err
 		}
 	}
@@ -141,11 +143,11 @@ func (m *Module) validateTime(in Input) error {
 	now := m.live.Now()
 	switch {
 	case in.Backfill && in.OccurredAt.IsZero():
-		return events.Reject("a backfilled event needs occurredAt")
+		return eventintake.Reject("a backfilled event needs occurredAt")
 	case in.Backfill && in.OccurredAt.After(now):
-		return events.Reject("occurredAt of a backfilled event must not be in the future")
+		return eventintake.Reject("occurredAt of a backfilled event must not be in the future")
 	case !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(now.Add(-m.live.Window)):
-		return events.Reject(fmt.Sprintf("occurredAt is more than %d hours ago: send history with backfill", int(m.live.Window.Hours())))
+		return eventintake.Reject(fmt.Sprintf("occurredAt is more than %d hours ago: send history with backfill", int(m.live.Window.Hours())))
 	}
 	return nil
 }
@@ -300,15 +302,15 @@ func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64,
 func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) (batch.Result[struct{}], error) {
 	// The external API's entry (ADR 0260): each Event is counted as it is read, stored or refused.
 	var result batch.Result[struct{}]
-	err := events.Intake(ctx, intakemetrics.APIEntry, len(inputs), func(ctx context.Context) error {
-		if err := validation.Items(fieldname.Events, len(inputs), bounds.EventBatchMinItems, bounds.EventBatchMaxItems); err != nil {
+	err := eventintake.Intake(ctx, intakemetrics.APIEntry, len(inputs), func(ctx context.Context) error {
+		if err := validation.Items(fieldname.Events, len(inputs), eventrecordingbounds.EventBatchMinItems, eventrecordingbounds.EventBatchMaxItems); err != nil {
 			return err
 		}
 		result.Items = make([]batch.Item[struct{}], len(inputs))
 		for i, in := range inputs {
 			result.Items[i].Err = m.record(ctx, s, []Input{in}, i)
 			if result.Items[i].Err != nil {
-				events.RefuseEach(ctx, result.Items[i].Err)
+				eventintake.RefuseEach(ctx, result.Items[i].Err)
 			}
 		}
 		return nil

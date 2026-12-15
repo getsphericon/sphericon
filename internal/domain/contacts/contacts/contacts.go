@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -599,12 +600,12 @@ func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, 
 			continue
 		}
 		// It is not an unsubscribe: the person stopped nothing today (ADR 0265).
-		sources := lo.Map(carried, func(src sendingsource.Source, _ int) events.CarriedSource {
+		sources := lo.Map(carried, func(src sendingsource.Source, _ int) contactevents.CarriedSource {
 			automationID, _ := src.AutomationID()
-			return events.CarriedSource{Kind: src.Kind(), AutomationID: automationID}
+			return contactevents.CarriedSource{Kind: src.Kind(), AutomationID: automationID}
 		})
-		carriedEvent := (&events.OptOutsCarried{
-			WorkspaceID: s.WorkspaceID(), ContactID: after.ID, Sources: sources, Via: events.CarriedByAddressChange, ObservedAt: m.now(),
+		carriedEvent := (&contactevents.OptOutsCarried{
+			WorkspaceID: s.WorkspaceID(), ContactID: after.ID, Sources: sources, Via: contactevents.CarriedByAddressChange, ObservedAt: m.now(),
 		}).On(key.channel, *key.to)
 		if err := m.bus.PublishIn(ctx, s, carriedEvent); err != nil {
 			return err
@@ -929,7 +930,7 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
-	return m.bus.PublishIn(ctx, s, &events.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String()})
+	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String()})
 }
 
 // normalized trims the alias keys and lowercases the email; one set blank keeps the stored value.

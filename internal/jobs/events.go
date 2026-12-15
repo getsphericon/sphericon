@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
@@ -35,7 +36,7 @@ func EventConsumers() []events.Consumer {
 		{Wants: firesRules, Job: evaluateRules, QueuedBy: OrderEventArgs{}.Kind()},
 		{Wants: events.ReachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
 		{Wants: countsOnBroadcast, Job: func(p events.Published) (river.JobArgs, error) {
-			e, _ := p.Event.(*events.MessageUnsubscribed) // countsOnBroadcast established the type.
+			e, _ := p.Event.(*contactevents.MessageUnsubscribed) // countsOnBroadcast established the type.
 			return BroadcastUnsubscribeEventArgs{WorkspaceID: p.Envelope.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}, nil
 		}, Replay: events.RetainForReplay[BroadcastUnsubscribeEventArgs](1)},
 		{Wants: callsForNotices, Job: events.EnvelopeJob[NoticeEventArgs]},
@@ -61,16 +62,17 @@ type WebhookEventWorker struct {
 
 	ent        *ent.Client
 	dispatcher events.WebhookDispatcher
+	registry   *events.Registry
 }
 
 // NewWebhookEventWorker is the webhooks consumer's worker over the raw client and dispatcher.
-func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatcher) *WebhookEventWorker {
-	return &WebhookEventWorker{ent: client, dispatcher: dispatcher}
+func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
+	return &WebhookEventWorker{ent: client, dispatcher: dispatcher, registry: registry}
 }
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
 	env := job.Args.Envelope
-	d, err := events.WebhookDeliveryOf(env)
+	d, err := w.registry.WebhookDeliveryOf(env)
 	if err != nil {
 		return err
 	}
@@ -309,7 +311,7 @@ func (BroadcastUnsubscribeEventArgs) InsertOpts() river.InsertOpts {
 
 // countsOnBroadcast selects the internal, anonymous attribution fact.
 func countsOnBroadcast(p events.Published) bool {
-	e, ok := p.Event.(*events.MessageUnsubscribed)
+	e, ok := p.Event.(*contactevents.MessageUnsubscribed)
 	return ok && e.OutboundMessageID != 0
 }
 

@@ -8,7 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -20,7 +20,7 @@ func TestErasingAContactLeavesItsAddressInNoSourceIdOfItsDeliveryNotices(t *test
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	address := fixtures.ContactBobEmail
-	require.NoError(t, env.Bus.Publish(ctx, &events.EmailDelivery{
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.EmailDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,
 		Email: address, Provider: "ses", BounceKind: systemevent.BounceKindHard, DedupID: "sns-erasure/" + address,
 	}))

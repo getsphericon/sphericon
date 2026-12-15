@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -57,7 +58,7 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	assert.False(t, decision.Eligible, "an old START cannot undo a new STOP either")
 	newStop := optOutOf(t, env, knownNumber)
 	require.NotNil(t, newStop)
-	changes := env.QueuedMatching(t, events.NameSmsOptOutRecorded, nil)
+	changes := env.QueuedMatching(t, contactevents.NameSmsOptOutRecorded, nil)
 	changed := lo.Map(changes, func(m testhelper.QueuedMessage, _ int) any { return m.Data["phone"] })
 	assert.Equal(t, []any{knownNumber, knownNumber}, changed, "observations of a standing opt-out do not repeat its transition")
 	public := env.QueuedMatching(t, systemevent.SmsUnsubscribed, map[string]any{

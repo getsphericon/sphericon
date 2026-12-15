@@ -23,7 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/frequencycapbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -35,7 +35,7 @@ const LockKind = "frequency-cap"
 
 // Retention is how long a count row is kept: the longest period a cap may have, past which no cap
 // counts it.
-const Retention = bounds.FrequencyCapPeriodMinutesMax * time.Minute
+const Retention = frequencycapbounds.PeriodMinutesMax * time.Minute
 
 // Module is the Frequency cap module.
 type Module struct {

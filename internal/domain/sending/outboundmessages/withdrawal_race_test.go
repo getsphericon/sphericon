@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -52,6 +53,6 @@ func TestAMessageRenderedWhileARefusalIsInFlightIsWithdrawnByItsReachBack(t *tes
 	assert.Contains(t, sent[0].HTML, "/e/o/", "the render read the consent before the refusal committed")
 	msg := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.False(t, outboundmessages.IsTracked(msg), "the reach-back withdrew the message")
-	opens := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
 	assert.Empty(t, opens, "an open of the withdrawn message records nothing")
 }

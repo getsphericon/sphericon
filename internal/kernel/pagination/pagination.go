@@ -11,14 +11,14 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/paginationbounds"
 )
 
 // DefaultPage and DefaultPageSize are what a caller that asks for no page gets: the contract's
 // defaults (PageQuery), generated into package bounds.
 const (
-	DefaultPage     = bounds.PageDefault
-	DefaultPageSize = bounds.PageSizeDefault
+	DefaultPage     = paginationbounds.PageDefault
+	DefaultPageSize = paginationbounds.PageSizeDefault
 )
 
 type Page[T any] struct {
@@ -61,11 +61,11 @@ type optional interface{ Get() (int32, bool) }
 // contract's maximum held to it.
 func ParamsOf(page, pageSize optional) Params {
 	p := Params{Page: DefaultPage, PageSize: DefaultPageSize}
-	if v, ok := page.Get(); ok && v >= bounds.PageMin {
+	if v, ok := page.Get(); ok && v >= paginationbounds.PageMin {
 		p.Page = int(v)
 	}
-	if v, ok := pageSize.Get(); ok && v >= bounds.PageSizeMin {
-		p.PageSize = min(int(v), bounds.PageSizeMax)
+	if v, ok := pageSize.Get(); ok && v >= paginationbounds.PageSizeMin {
+		p.PageSize = min(int(v), paginationbounds.PageSizeMax)
 	}
 	return p
 }

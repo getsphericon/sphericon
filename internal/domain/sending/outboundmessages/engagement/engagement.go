@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -211,7 +212,7 @@ func (r *Recorder) record(ctx context.Context, m messagetoken.Message, hit Hit, 
 // engaged is the Outbound message a hit names, with the Contact it went to when there is one. A
 // Transactional send to an address with no Contact is kept by address. email is the message's own
 // Destination on email, never the Contact's current address; a click on another Channel names the
-// message's Destination too (events.LinkClick).
+// message's Destination too (sendingevents.LinkClick).
 type engaged struct {
 	msg     *ent.OutboundMessage
 	contact *ent.Contact // nil: the message has no Contact
@@ -286,9 +287,9 @@ func (e engaged) source() source {
 	}
 }
 
-func (e engaged) engagement(action, dest string, machine bool, at time.Time) *events.EmailEngagement {
+func (e engaged) engagement(action, dest string, machine bool, at time.Time) *sendingevents.EmailEngagement {
 	from := e.source()
-	return &events.EmailEngagement{
+	return &sendingevents.EmailEngagement{
 		ObservedAt: at, Action: action, WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(),
 		Email: e.email, BroadcastID: from.broadcastID, URL: dest,
 		AutomationID: from.automationID, AutomationStep: from.step,
@@ -301,7 +302,7 @@ func (e engaged) engagement(action, dest string, machine bool, at time.Time) *ev
 func clickOn(dest string) func(e engaged, machine bool, at time.Time) events.DomainEvent {
 	return func(e engaged, machine bool, at time.Time) events.DomainEvent {
 		from := e.source()
-		click := events.LinkClick{
+		click := sendingevents.LinkClick{
 			ObservedAt:  at,
 			WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(), Destination: e.msg.Destination,
 			IntegrationID: lo.FromPtr(e.msg.IntegrationID), URL: dest,
@@ -310,9 +311,9 @@ func clickOn(dest string) func(e engaged, machine bool, at time.Time) events.Dom
 		}
 		switch e.msg.Channel {
 		case channels.Telegram:
-			return new(events.TelegramClicked(click))
+			return new(sendingevents.TelegramClicked(click))
 		case channels.SMS:
-			return new(events.SmsClicked(click))
+			return new(sendingevents.SmsClicked(click))
 		case channels.Email:
 			// An email click is the Email engagement below, as is a value outside the set.
 		}

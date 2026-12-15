@@ -692,9 +692,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*noticedelivery.Module](injector), systemSender))
+		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
-		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, edition.Webhooks(jobs.NewWebhookDispatcher())))
+		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[*events.Registry](injector))), do.MustInvoke[*events.Registry](injector)))
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
 		// through the jobs that carry it.

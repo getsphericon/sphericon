@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -160,7 +160,7 @@ func (_c *CapturedMessageCreate) SetText(v string) *CapturedMessageCreate {
 }
 
 // SetHeaders sets the "headers" field.
-func (_c *CapturedMessageCreate) SetHeaders(v []schema.CapturedHeader) *CapturedMessageCreate {
+func (_c *CapturedMessageCreate) SetHeaders(v []capturedheader.Header) *CapturedMessageCreate {
 	_c.mutation.SetHeaders(v)
 	return _c
 }

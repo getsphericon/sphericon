@@ -29,7 +29,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/legaldocumentdraftbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/legaldocumentversionbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupitembounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -221,15 +223,15 @@ func checkedTitle(raw string) (string, error) {
 	if title == "" {
 		return "", ErrTitleBlank
 	}
-	return title, validation.Length(fieldname.Title, title, bounds.SignupItemTitleMinLength, bounds.SignupItemTitleMaxLength)
+	return title, validation.Length(fieldname.Title, title, signupitembounds.TitleMinLength, signupitembounds.TitleMaxLength)
 }
 
 // checkKey refuses a key outside the contract's length and pattern.
 func checkKey(key string) error {
-	if err := validation.Length(fieldname.Key, key, bounds.SignupItemKeyMinLength, bounds.SignupItemKeyMaxLength); err != nil {
+	if err := validation.Length(fieldname.Key, key, signupitembounds.KeyMinLength, signupitembounds.KeyMaxLength); err != nil {
 		return err
 	}
-	return validation.Pattern(fieldname.Key, key, bounds.SignupItemKeyPattern)
+	return validation.Pattern(fieldname.Key, key, signupitembounds.KeyPattern)
 }
 
 // LockKey is the advisory lock of the Instance's Sign-up items, taken by every write that reads
@@ -622,7 +624,7 @@ func mailingsKind(kind signupitem.Kind, on bool) error {
 // SaveDraft replaces the draft of the item's Legal document. A visitor sees nothing of it until it
 // is published. ErrNotFound for an unknown or a deleted id.
 func (m *Module) SaveDraft(ctx context.Context, id int64, markdown string) (Item, error) {
-	if err := validation.MaxLength(fieldname.Draft, markdown, bounds.LegalDocumentMarkdownMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.Draft, markdown, legaldocumentdraftbounds.LegalDocumentMarkdownMaxLength); err != nil {
 		return Item{}, err
 	}
 	if _, err := m.inUse(ctx, id); err != nil {
@@ -654,7 +656,7 @@ type PublishInput struct {
 // recorded in the Instance audit log too, beside the version's own publisher.
 func (m *Module) Publish(ctx context.Context, staffID int64, in PublishInput) (Item, error) {
 	id, label := in.ID, strings.TrimSpace(in.Label)
-	if err := validation.Length(fieldname.Label, label, bounds.LegalDocumentLabelMinLength, bounds.LegalDocumentLabelMaxLength); err != nil {
+	if err := validation.Length(fieldname.Label, label, legaldocumentversionbounds.LegalDocumentLabelMinLength, legaldocumentversionbounds.LegalDocumentLabelMaxLength); err != nil {
 		return Item{}, err
 	}
 	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).WithDraft().Only(ctx)

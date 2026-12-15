@@ -35,14 +35,25 @@ type Bus struct {
 
 	// now is the Instance clock an envelope is stamped by.
 	now func() time.Time
+
+	registry *Registry
 }
 
 // New builds a Bus over the application's client (internal/app/entclient), whose transactions
 // carry its hooks. now is the Instance clock (app.Clock) that dates an envelope: when it is
-// recorded, and when it occurred unless the event says.
-func New(client *ent.Client, now func() time.Time) *Bus {
-	return &Bus{client: client, now: now}
+// recorded, and when it occurred unless the event says. registry is the one the composition root
+// built (ADR 0263); New panics when it is not sound (Validate), so a binary that registers a wrong
+// set does not start.
+func New(client *ent.Client, now func() time.Time, registry *Registry) *Bus {
+	if err := registry.Validate(); err != nil {
+		panic(err)
+	}
+	return &Bus{client: client, now: now, registry: registry}
 }
+
+// Registry is the registry of event types the Bus was built with: what decodes an envelope and
+// answers what the bus reads of a type's policy.
+func (b *Bus) Registry() *Registry { return b.registry }
 
 // OnStored registers what runs for every Event newly stored, once the transaction that stored
 // it committed: neither a repeat nor a rolled-back Event reaches it. It runs in the publisher's
@@ -200,7 +211,7 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 		}
 		if rowID == 0 {
 			if reserved {
-				return Reject("event conflicts with an accepted Event identity")
+				return &RejectedError{Reason: "event conflicts with an accepted Event identity"}
 			}
 			trackingintake.Duplicate(ctx)
 			return nil // a repeat: published when it first arrived

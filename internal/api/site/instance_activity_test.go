@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
@@ -275,7 +276,7 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactActivityOrdinaryEmail, ordinary.Email)
 
-	err = env.Bus.Publish(t.Context(), &events.BroadcastCreated{WorkspaceID: testhelper.Key(first), BroadcastID: 1, UserID: userID, OccurredAt: clock.Now()})
+	err = env.Bus.Publish(t.Context(), &orchestrationevents.BroadcastCreated{WorkspaceID: testhelper.Key(first), BroadcastID: 1, UserID: userID, OccurredAt: clock.Now()})
 	require.NoError(t, err)
 	after := env.ActivityEvents(t, globex, fixtures.GlobexID, "instance_activity.broadcast_created")
 	// The delayed occurrence is recorded exactly once, with no Contact: the original one went with

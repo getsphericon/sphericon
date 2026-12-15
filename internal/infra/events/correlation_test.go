@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -67,7 +68,7 @@ func TestAnEventCarriesTheAutomationsItsChainPassedThrough(t *testing.T) {
 func publishIn(ctx context.Context, t *testing.T, env *testhelper.TestEnv, email string) {
 	t.Helper()
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email})
+		return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email})
 	}))
 }
 
@@ -99,7 +100,7 @@ func TestAJobKeepsTheChainItWasQueuedIn(t *testing.T) {
 	require.NoError(t, err)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), cfg, river.WorkFunc(func(ctx context.Context, _ *river.Job[chainedArgs]) error {
 		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
+			return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
 		})
 	}))
 
@@ -131,7 +132,7 @@ func TestAJobKeepsTheAutomationsItsChainPassedThrough(t *testing.T) {
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), cfg, river.WorkFunc(func(ctx context.Context, _ *river.Job[chainedArgs]) error {
 		during = events.AutomationsOf(ctx)
 		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
+			return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
 		})
 	}))
 

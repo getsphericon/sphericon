@@ -14,6 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -36,10 +38,10 @@ func TestAnSMSStartOlderThanTheStopItFollowsLeavesTheNumberOptedOut(t *testing.T
 	env := testhelper.Setup(t)
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	t2 := t1.Add(time.Minute)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStopObserved{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStopObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "late-stop", ObservedAt: t2,
 	}))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStartObserved{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "early-start", ObservedAt: t1,
 	}))
 	consent := smsConsent(t, env)
@@ -58,18 +60,18 @@ func TestAStopOlderThanTheReturnThatLiftedAnOptOutChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	publish := func(ev events.DomainEvent) { t.Helper(); require.NoError(t, env.Bus.Publish(t.Context(), ev)) }
-	publish(&events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1})
-	publish(&events.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1.Add(2 * time.Minute)})
-	publish(&events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "late-stop", ObservedAt: t1.Add(time.Minute)})
+	publish(&sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1})
+	publish(&sendingevents.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1.Add(2 * time.Minute)})
+	publish(&sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "late-stop", ObservedAt: t1.Add(time.Minute)})
 
 	consent := smsConsent(t, env)
-	unsubscribed := testhelper.Queued[*events.SmsUnsubscribed](t, env, systemevent.SmsUnsubscribed)
-	transitions := testhelper.Queued[*events.SmsOptOutRecorded](t, env, events.NameSmsOptOutRecorded)
+	unsubscribed := testhelper.Queued[*contactevents.SmsUnsubscribed](t, env, systemevent.SmsUnsubscribed)
+	transitions := testhelper.Queued[*contactevents.SmsOptOutRecorded](t, env, contactevents.NameSmsOptOutRecorded)
 	history := superseded(t, env, fixtures.ContactTexterID)
 
 	assert.Nil(t, consent.OptOut, "the return lifted the opt-out after the late STOP occurred")
 	assert.NotNil(t, consent.Confirmation)
-	unsubscribedContacts := lo.Map(unsubscribed, func(e *events.SmsUnsubscribed, _ int) int64 { return e.ContactID })
+	unsubscribedContacts := lo.Map(unsubscribed, func(e *contactevents.SmsUnsubscribed, _ int) int64 { return e.ContactID })
 	assert.Equal(t, []int64{fixtures.ContactTexterID}, unsubscribedContacts, "the late STOP is no transition")
 	assert.Equal(t, []time.Time{t1}, transitionTimes(transitions), "only the first STOP is a transition")
 	observations := lo.Map(history, eventProperties)
@@ -80,8 +82,8 @@ func TestAStopOlderThanTheReturnThatLiftedAnOptOutChangesNothing(t *testing.T) {
 func TestAStopOfTheSameMomentAsAReturnStands(t *testing.T) {
 	env := testhelper.Setup(t)
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1}))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStopObserved{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStopObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1,
 	}))
 	consent := smsConsent(t, env)
@@ -92,12 +94,12 @@ func TestConcurrentObservationsOfANumberApplyInTheOrderTheyOccurred(t *testing.T
 	env := testhelper.Setup(t, testhelper.Committed())
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(_ *ent.Scoped, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &events.SmsStopObserved{
+		return pub.Publish(t.Context(), &sendingevents.SmsStopObserved{
 			WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1.Add(time.Minute),
 		})
 	})
 	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "older start", Run: func() error {
-		return env.Bus.Publish(t.Context(), &events.SmsStartObserved{
+		return env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{
 			WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1,
 		})
 	}})
@@ -111,12 +113,12 @@ func TestAStopSaidAgainKeepsAnOlderStartFromLiftingIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	publish := func(ev events.DomainEvent) { t.Helper(); require.NoError(t, env.Bus.Publish(t.Context(), ev)) }
-	publish(&events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1})
-	publish(&events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop-again", ObservedAt: t1.Add(2 * time.Minute)})
-	publish(&events.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1.Add(time.Minute)})
+	publish(&sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1})
+	publish(&sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop-again", ObservedAt: t1.Add(2 * time.Minute)})
+	publish(&sendingevents.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1.Add(time.Minute)})
 
 	consent := smsConsent(t, env)
-	transitions := testhelper.Queued[*events.SmsOptOutRecorded](t, env, events.NameSmsOptOutRecorded)
+	transitions := testhelper.Queued[*contactevents.SmsOptOutRecorded](t, env, contactevents.NameSmsOptOutRecorded)
 	assert.NotNil(t, consent.OptOut, "the person stopped again after the START")
 	assert.Equal(t, []time.Time{t1}, transitionTimes(transitions), "the second STOP is no transition")
 }
@@ -125,7 +127,7 @@ func TestAStopSaidAgainKeepsAnOlderStartFromLiftingIt(t *testing.T) {
 // Erasure has nothing of it left to find (ADR 0021).
 func TestTheStampOfANumberKeepsOnlyItsHash(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStopObserved{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStopObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop",
 	}))
 
@@ -141,10 +143,10 @@ func TestTheStampOfANumberKeepsOnlyItsHash(t *testing.T) {
 func TestALaterObservationStillTransitions(t *testing.T) {
 	env := testhelper.Setup(t)
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStopObserved{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStopObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1,
 	}))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStartObserved{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1.Add(time.Second),
 	}))
 	consent := smsConsent(t, env)
@@ -159,8 +161,8 @@ func TestALaterObservationStillTransitions(t *testing.T) {
 func eventProperties(e *ent.Event, _ int) map[string]any { return e.Properties }
 
 // transitionTimes are the times of the opt-out transitions, in the order they were recorded.
-func transitionTimes(recorded []*events.SmsOptOutRecorded) []time.Time {
-	return lo.Map(recorded, func(e *events.SmsOptOutRecorded, _ int) time.Time { return e.ObservedAt.UTC() })
+func transitionTimes(recorded []*contactevents.SmsOptOutRecorded) []time.Time {
+	return lo.Map(recorded, func(e *contactevents.SmsOptOutRecorded, _ int) time.Time { return e.ObservedAt.UTC() })
 }
 
 func superseded(t *testing.T, env *testhelper.TestEnv, contactID int64) []*ent.Event {

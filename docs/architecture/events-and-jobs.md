@@ -9,7 +9,7 @@ a reaction to a domain event. A module or a use case that changes something a pe
 of (a User's account, an Invitation, the Two-factor requirement, a suspension, an abuse warning, a
 lost Join domain or Sending domain verification, a replaced or removed Tracking host, a disabled
 Webhook endpoint) publishes its event in the transaction of the change
-(`internal/infra/events/account.go`, `workspace_changes.go`), and knows neither the recipients nor
+(`internal/infra/events` and the `<context>events` packages under it), and knows neither the recipients nor
 the sender; a request that changes no state publishes with `events.Bus.Publish`: an account's
 requests for a mailed link (a password reset, the verification link sent again, an email change,
 a deletion link) are `users.Requests`, which take the address's mail budget and publish the same

@@ -17,9 +17,9 @@ import (
 // queue is declared by the job's args, so a consumer whose args forget it would share the default
 // queue's workers with everything else.
 func TestEveryConsumersJobRunsInTheEventsQueue(t *testing.T) {
-	for _, name := range events.Names() {
+	for _, name := range registry.Names() {
 		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(`{"action":"` + name + `"}`)}
-		ev, err := events.Decode(env)
+		ev, err := registry.Decode(env)
 		require.NoError(t, err, name)
 		published := events.PublishedOf(env, ev)
 		wanting := lo.Filter(jobs.EventConsumers(), func(c events.Consumer, _ int) bool { return c.Wants(published) })

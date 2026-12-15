@@ -20,6 +20,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -43,7 +46,7 @@ func TestReplayQueueFailureRollsBackEvenAnInsertedPrefix(t *testing.T) {
 	at := time.Date(2026, 11, 8, 2, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	s := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID}))
 	removeReportJobs(t, env.Bus, s, jobs.MessageObservationArgs{})
 	queue := testhelper.RiverClientOn(t, env.SQLDB)
 	boom := errors.New("queue failed after inserting")
@@ -73,7 +76,7 @@ func TestReplayReappliesOnlyTheSelectedReportWithItsOriginalObservation(t *testi
 	now := at
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	s := env.DB.Scoped(fixtures.AcmeID)
-	for _, fact := range []*events.EmailEngagement{
+	for _, fact := range []*sendingevents.EmailEngagement{
 		{Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, ObservedAt: at.Add(-time.Minute)},
 		{Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at.Add(-2 * time.Minute)},
 		{Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, Machine: true},
@@ -83,7 +86,7 @@ func TestReplayReappliesOnlyTheSelectedReportWithItsOriginalObservation(t *testi
 	}
 	// A later recording belongs to neither the requested half-open interval nor its replay.
 	now = at.Add(time.Hour)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{Action: systemevent.EmailClicked, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{Action: systemevent.EmailClicked, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID}))
 	removeReportJobs(t, env.Bus, s, jobs.MessageObservationArgs{})
 	beforeJournal := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).Order(eventjournalentry.ByID()).IDsX(t.Context())
 	beforeWebhooks := env.JobsOf(t, jobs.WebhookEventArgs{}.Kind())
@@ -115,7 +118,7 @@ func TestReplayRefusesUnsupportedConsumersVersionsAndOversizedRangesWithoutParti
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	s := env.DB.Scoped(fixtures.AcmeID)
 	for range 2 {
-		require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID}))
+		require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID}))
 	}
 	removeReportJobs(t, env.Bus, s, jobs.MessageObservationArgs{})
 	in := events.ReplayRequest{Consumer: jobs.MessageObservationArgs{}.Kind(), From: at, Before: at.Add(time.Minute), Limit: 1}
@@ -131,7 +134,7 @@ func TestReplayRefusesUnsupportedConsumersVersionsAndOversizedRangesWithoutParti
 
 	// The same consumer after an unsupported input-schema change must refuse the retained
 	// history, rather than silently decoding it under the new schema. Dry runs validate too.
-	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at })
+	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at }, registry)
 	consumers := jobs.EventConsumers()
 	consumers[0].Replay = events.RetainForReplay[jobs.MessageObservationArgs](2)
 	bus.UseConsumers(consumers...)
@@ -159,8 +162,8 @@ func TestReplayMeasurementsSurviveContactErasureAndNeverRestoreIdentity(t *testi
 			at := time.Date(2026, 11, 8, 2, 0, 0, 0, time.UTC)
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 			s := env.DB.Scoped(fixtures.InitechID)
-			require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, Email: fixtures.ContactErasableEmail, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID}))
-			require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: at}))
+			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, Email: fixtures.ContactErasableEmail, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID}))
+			require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: at}))
 			removeReportJobs(t, env.Bus, s, jobs.MessageObservationArgs{}, jobs.BroadcastUnsubscribeEventArgs{})
 			erase := func() {
 				client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
@@ -200,17 +203,17 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 	at := time.Date(2026, 11, 8, 2, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	for _, ws := range []int64{fixtures.AcmeID, fixtures.InitechID} {
-		require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: ws, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
+		require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: ws, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
 	}
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.PasskeyChange{Action: events.NameUserPasskeyAdded, Email: "private@example.com"}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, Email: "private@example.com"}))
 	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(t.Context(), func(_ *ent.Client, purger events.WorkspacePurger) error {
 		return purger.PurgeWorkspaceJobs(t.Context(), fixtures.InitechID)
 	}))
 	erased := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).IDsX(t.Context())
 	assert.Empty(t, erased)
 	acme := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).AllX(t.Context())
-	assert.Contains(t, lo.Map(acme, func(e *ent.EventJournalEntry, _ int) string { return e.Name }), events.NameMessageUnsubscribed)
-	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).Only(t.Context())
+	assert.Contains(t, lo.Map(acme, func(e *ent.EventJournalEntry, _ int) string { return e.Name }), contactevents.NameMessageUnsubscribed)
+	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(identityevents.NameUserPasskeyAdded)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, instance.WorkspaceID)
 	result, err := env.Bus.Replay(t.Context(), fixtures.InitechID, events.ReplayRequest{Consumer: jobs.BroadcastUnsubscribeEventArgs{}.Kind(), From: at, Before: at.Add(time.Minute)})
@@ -243,7 +246,7 @@ func TestReplayBroadcastAttributionConvergesAcrossDistinctFactsInEitherOrder(t *
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 			s := env.DB.Scoped(fixtures.InitechID)
 			for _, observed := range []time.Time{at.Add(-time.Minute), at} {
-				require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: observed}))
+				require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: fixtures.InitechID, OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: observed}))
 			}
 			removeReportJobs(t, env.Bus, s, jobs.BroadcastUnsubscribeEventArgs{})
 			for range 2 {

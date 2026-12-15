@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -493,7 +494,7 @@ func (l *Links) DeclinePendingSignup(ctx context.Context, reference string) erro
 }
 
 // EmailRecoveryLink mints the former mailbox's link for a confirmed change.
-func (l *Links) EmailRecoveryLink(ctx context.Context, change *events.EmailChanged) (string, error) {
+func (l *Links) EmailRecoveryLink(ctx context.Context, change *identityevents.EmailChanged) (string, error) {
 	// A later recovery may already have invalidated this queued Notice's link.
 	n, err := l.users.ent.EmailChangeRecovery.Update().Where(emailchangerecovery.ID(change.RecoveryID), emailchangerecovery.UserID(change.UserID)).SetExpiresAt(l.users.now().Add(notMeLinkTTL)).Save(ctx)
 	if err != nil || n == 0 {

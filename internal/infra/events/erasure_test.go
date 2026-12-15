@@ -26,10 +26,10 @@ var deletedOnErasure = []string{
 // Every event with an Event row says what a Contact's Erasure does with it, so a new one is kept
 // anonymous or deleted on purpose, never by a list it was left out of.
 func TestEveryEventSaysWhetherErasureKeepsIt(t *testing.T) {
-	stored := lo.Filter(events.Names(), func(name string, _ int) bool { return !events.IsUnprojected(name) })
-	kept := lo.Filter(stored, func(name string, _ int) bool { return events.KeptOnErasure(name) })
+	stored := lo.Filter(registry.Names(), func(name string, _ int) bool { return !registry.IsUnprojected(name) })
+	kept := lo.Filter(stored, func(name string, _ int) bool { return registry.KeptOnErasure(name) })
 
 	assert.ElementsMatch(t, stored, append(kept, deletedOnErasure...),
 		"each event with an Event row is keptOnErasure or listed in deletedOnErasure, never both")
-	assert.False(t, events.KeptOnErasure("purchase"), "a customer's own action is deleted")
+	assert.False(t, registry.KeptOnErasure("purchase"), "a customer's own action is deleted")
 }

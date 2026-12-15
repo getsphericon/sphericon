@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -30,7 +31,7 @@ func deliveryBody(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) 
 	envelopes := env.QueuedEnvelopes(t, ev.EventName())
 	var matches []events.Envelope
 	for i := range envelopes {
-		queued, err := events.Decode(envelopes[i])
+		queued, err := registry.Decode(envelopes[i])
 		require.NoError(t, err)
 		if reflect.DeepEqual(queued, ev) {
 			matches = append(matches, envelopes[i])
@@ -72,18 +73,18 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	byID := deliveryBody(t, env, &events.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID})
+	byID := deliveryBody(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID})
 	byAddress := deliveryBody(t, env, &events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "page_view", Email: "Erin@Initech.test"})
 	// Consent the Contact's number gave before any Contact had it names the number alone.
-	byNumber := deliveryBody(t, env, &events.SmsConfirmed{WorkspaceID: fixtures.InitechID, Phone: erasablePhone, Provenance: "keyword"})
+	byNumber := deliveryBody(t, env, &contactevents.SmsConfirmed{WorkspaceID: fixtures.InitechID, Phone: erasablePhone, Provenance: "keyword"})
 	// Tracking consent the number gave before any Contact had it names the number as its Destination.
-	byDestination := deliveryBody(t, env, &events.EngagementTrackingGranted{
+	byDestination := deliveryBody(t, env, &contactevents.EngagementTrackingGranted{
 		WorkspaceID: fixtures.InitechID, Channel: channels.SMS, Destination: erasablePhone, Provenance: "manual",
 	})
-	otherNumber := deliveryBody(t, env, &events.SmsConfirmed{WorkspaceID: fixtures.InitechID, Phone: "+14155550198", Provenance: "keyword"})
-	bystander := deliveryBody(t, env, &events.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactBystanderID, Email: fixtures.ContactBystanderEmail})
+	otherNumber := deliveryBody(t, env, &contactevents.SmsConfirmed{WorkspaceID: fixtures.InitechID, Phone: "+14155550198", Provenance: "keyword"})
+	bystander := deliveryBody(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactBystanderID, Email: fixtures.ContactBystanderEmail})
 	nobody := deliveryBody(t, env, &events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "page_view", VisitorID: "anon-visitor"})
-	otherTenant := deliveryBody(t, env, &events.ContactCreated{WorkspaceID: fixtures.GlobexID, ContactID: fixtures.ContactGlobexID, Email: fixtures.ContactErasableEmail})
+	otherTenant := deliveryBody(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.GlobexID, ContactID: fixtures.ContactGlobexID, Email: fixtures.ContactErasableEmail})
 
 	// Each Contact id path alone must be enough to match, so removing either clause of the
 	// purge fails here.

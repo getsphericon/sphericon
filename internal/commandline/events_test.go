@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -73,7 +74,7 @@ func TestListEventsRefusesAnUnknownWorkspaceInsteadOfReadingTheInstance(t *testi
 func TestReplayEventsReportsWhatItMatchedAndQueued(t *testing.T) {
 	at := time.Date(2026, 11, 8, 2, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
 	var out bytes.Buffer
 
 	err := eventHistory(env).Replay(t.Context(), &out, fixtures.AcmeID, unsubscribeReplay(at))

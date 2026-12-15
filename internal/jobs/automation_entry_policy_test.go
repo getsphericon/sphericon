@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -122,8 +122,8 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	onClick := int64(fixtures.AutomationJbOuroborosOnClickAgainID)
-	click := func(at time.Time) *events.EmailEngagement {
-		return &events.EmailEngagement{
+	click := func(at time.Time) *sendingevents.EmailEngagement {
+		return &sendingevents.EmailEngagement{
 			Action: systemevent.EmailClicked, WorkspaceID: fixtures.JcClickAgainID, ContactID: fixtures.ContactJcClickAgainUmaID,
 			Email: fixtures.ContactJcClickAgainUmaEmail, AutomationID: onClick, ObservedAt: at,
 		}

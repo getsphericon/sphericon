@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
 
 // The rules of a delivery are the endpoint's (ADR 0107): which endpoints an event goes to, and
@@ -18,28 +19,30 @@ import (
 
 // Subscriptions reads which endpoints receive an event, for the dispatcher that queues their
 // deliveries. It needs nothing but the scope it is given.
-type Subscriptions struct{}
+type Subscriptions struct{ registry *events.Registry }
 
 // NewSubscriptions builds the reader of the endpoints' subscriptions.
-func NewSubscriptions() *Subscriptions { return &Subscriptions{} }
+func NewSubscriptions(registry *events.Registry) *Subscriptions {
+	return &Subscriptions{registry: registry}
+}
 
 // Subscribed returns the Workspace's enabled endpoints that receive the event named eventName: an
 // endpoint with no filter receives every customer-facing Event, and an event that is not Projected
 // (an Audit entry, ADR 0022) only when its filter names it.
-func (*Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, eventName string) ([]*ent.WebhookEndpoint, error) {
+func (subs *Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, eventName string) ([]*ent.WebhookEndpoint, error) {
 	endpoints, err := s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	return slices.DeleteFunc(endpoints, func(e *ent.WebhookEndpoint) bool {
-		return !receives(e.EventTypes, eventName)
+		return !receives(subs.registry, e.EventTypes, eventName)
 	}), nil
 }
 
 // receives reports whether an endpoint with the given filter receives the event.
-func receives(filter []string, name string) bool {
+func receives(registry *events.Registry, filter []string, name string) bool {
 	if len(filter) == 0 {
-		return !events.IsUnprojected(name)
+		return !registry.IsUnprojected(name)
 	}
 	return slices.Contains(filter, name)
 }
@@ -48,8 +51,8 @@ func receives(filter []string, name string) bool {
 func AttentionSubscriber() predicate.WebhookEndpoint {
 	return webhookendpoint.And(webhookendpoint.DisabledAtIsNil(), func(s *sql.Selector) {
 		s.Where(sql.Or(
-			sqljson.ValueContains(webhookendpoint.FieldEventTypes, events.NameAttentionOpened),
-			sqljson.ValueContains(webhookendpoint.FieldEventTypes, events.NameAttentionResolved),
+			sqljson.ValueContains(webhookendpoint.FieldEventTypes, orchestrationevents.NameAttentionOpened),
+			sqljson.ValueContains(webhookendpoint.FieldEventTypes, orchestrationevents.NameAttentionResolved),
 		))
 	})
 }

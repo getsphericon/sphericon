@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -45,6 +46,51 @@ func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via 
 	return change, nil
 }
 
+// smsStop is a number's stop as the module applies it, whether the channel observed it (the
+// sendingevents.SmsStopObserved its subscriber reacts to) or a person recorded it by hand
+// (SMSUnsubscribe): the number, how the person stopped, the text whose link they followed and
+// whom it was sent to, and when.
+type smsStop struct {
+	Phone, Via, DedupID                                     string
+	OutboundMessageID, ContactID, BroadcastID, AutomationID int64
+	At                                                      time.Time
+}
+
+// recordSMSStop applies a stop of an SMS number in the order it occurred (ADR 0154): one older than
+// the consent standing changes nothing and is recorded as contact.consent_superseded; a new one
+// records the opt-out, the Contact's sms.unsubscribed and, for a link of a text, the Broadcast's or
+// Automation's count. Run it inside the transaction s is bound to.
+func (m *Module) recordSMSStop(ctx context.Context, s *ent.Scoped, stop smsStop) error {
+	number, err := unsubscribes.SMSNumber(stop.Phone)
+	if err != nil {
+		return err
+	}
+	change, err := m.stopSMS(ctx, s, number, unsubscribe.Via(stop.Via), consentstamps.At(stop.At))
+	if err != nil {
+		return err
+	}
+	if change.Superseded {
+		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.SMS, number), contactevents.ConsentSuperseded{
+			Observation: events.ObservationStop, Via: stop.Via, DedupID: stop.DedupID, ObservedAt: stop.At,
+		})
+	}
+	if change.ID == 0 {
+		return nil
+	}
+	if err := m.bus.PublishIn(ctx, s, &contactevents.SmsOptOutRecorded{WorkspaceID: s.WorkspaceID(), Phone: stop.Phone, ObservedAt: stop.At}); err != nil {
+		return err
+	}
+	// The public Event is the Contact's projection of the transition; the Broadcast's count
+	// follows the internal fact below alone, so it counts the opt-out once.
+	if err := m.publishSMSUnsubscribed(ctx, s, stop, number, change.ID); err != nil {
+		return err
+	}
+	if attributesSMSStop(stop) {
+		return m.bus.PublishIn(ctx, s, &contactevents.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: stop.OutboundMessageID, ObservedAt: stop.At})
+	}
+	return nil
+}
+
 // publishSMSUnsubscribed records sms.unsubscribed for the Contact whose phone the number is (a
 // number is one Contact's at most in a Workspace); a number no Contact has gets none. The Event is
 // keyed by the opt-out it reports: a new stop after a START is a new Event. Only a person following
@@ -52,7 +98,7 @@ func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via 
 // only on the Event of the Contact the text was sent to: a number that has moved to another Contact
 // since records that Contact's opt-out, naming none. A STOP, a refused send or an opt-out by hand
 // names none either.
-func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop *events.SmsStopObserved, number string, optOutID int64) error {
+func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop smsStop, number string, optOutID int64) error {
 	c, err := contactlock.New().Reference(ctx, s, contact.Phone(number))
 	if ent.IsNotFound(err) {
 		return nil
@@ -60,7 +106,7 @@ func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop
 	if err != nil {
 		return fmt.Errorf("find the number's contact: %w", err)
 	}
-	e := &events.SmsUnsubscribed{
+	e := &contactevents.SmsUnsubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		Via: stop.Via, DedupID: fmt.Sprintf("opt-out:%d", optOutID),
 	}
@@ -72,7 +118,7 @@ func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop
 
 // attributesSMSStop reports whether the stop is a person's action on a text they received: only
 // that attributes the opt-out to the text's Broadcast or Automation (ADR 0115).
-func attributesSMSStop(stop *events.SmsStopObserved) bool {
+func attributesSMSStop(stop smsStop) bool {
 	return stop.Via == events.UnsubscribedByLink && stop.OutboundMessageID != 0
 }
 
@@ -126,7 +172,8 @@ func (m *Module) Unsubscribe(ctx context.Context, s *ent.Scoped, channel channel
 
 // SMSUnsubscribe records an SMS opt-out that reached the Workspace by another route: the number
 // gets no more texts, whichever sender. Such an opt-out is Channel-wide, so only the `everything`
-// source is accepted. Idempotent.
+// source is accepted. Idempotent. The stop is the module's own fact: it is applied here, as the
+// Telegram twin's is, and publishes the Contact's events, not the channel's observation.
 func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
 	number, err := unsubscribes.SMSNumber(in.Destination)
 	if err != nil {
@@ -135,13 +182,12 @@ func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop)
 	if !AcceptsHand(channels.SMS, in.Source, in.Via) {
 		return nil, ErrSMSSource
 	}
-	stop := &events.SmsStopObserved{Phone: number, Via: in.Via, ObservedAt: in.At}
-	if stop.ObservedAt.IsZero() {
-		stop.ObservedAt = m.now()
+	stop := smsStop{Phone: number, Via: in.Via, At: in.At}
+	if stop.At.IsZero() {
+		stop.At = m.now()
 	}
 	if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		stop.WorkspaceID = ts.WorkspaceID()
-		return m.bus.PublishIn(ctx, ts, stop)
+		return m.recordSMSStop(ctx, ts, stop)
 	}); err != nil {
 		return nil, err
 	}

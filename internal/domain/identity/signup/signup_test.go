@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -41,10 +42,10 @@ type requests struct{ env *testhelper.TestEnv }
 // published are the mail events published so far, oldest first.
 func (q requests) published(t *testing.T) []events.DomainEvent {
 	t.Helper()
-	envelopes := q.env.QueuedEnvelopes(t, events.NameUserVerificationRequested, events.NameUserAddressClaimed, events.NameUserSignedUp)
+	envelopes := q.env.QueuedEnvelopes(t, identityevents.NameUserVerificationRequested, identityevents.NameUserAddressClaimed, identityevents.NameUserSignedUp)
 	out := make([]events.DomainEvent, 0, len(envelopes))
 	for i := range envelopes {
-		ev, err := events.Decode(envelopes[i])
+		ev, err := q.env.Bus.Registry().Decode(envelopes[i])
 		require.NoError(t, err)
 		out = append(out, ev)
 	}
@@ -53,9 +54,9 @@ func (q requests) published(t *testing.T) []events.DomainEvent {
 
 // verificationRequested is the request of a verification link for the User id at email that
 // trusts the Sign-up browser of the answer res at the registration's session epoch.
-func verificationRequested(id int64, email string, res signup.SignUpResult, epoch int64) *events.LinkRequested {
-	return &events.LinkRequested{
-		Action: events.NameUserVerificationRequested, UserID: id, Email: email,
+func verificationRequested(id int64, email string, res signup.SignUpResult, epoch int64) *identityevents.LinkRequested {
+	return &identityevents.LinkRequested{
+		Action: identityevents.NameUserVerificationRequested, UserID: id, Email: email,
 		BrowserHash: users.BrowserHash(res.Browser), SessionEpoch: epoch, Deliver: true,
 	}
 }
@@ -194,7 +195,7 @@ func TestEverySignUpDoesTheSameWorkWhateverTheAddress(t *testing.T) {
 	assert.Equal(t, []events.DomainEvent{
 		verificationRequested(grace.ID, "grace@example.com", fresh, 0),
 		verificationRequested(fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, unverified, 1),
-		&events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true},
+		&identityevents.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true},
 	}, published, "one event each, and the taken address's asks for no link")
 	after := r.user(t, fixtures.OwnerJohnEmail)
 	assert.Equal(t, john.PasswordHash, after.PasswordHash, "a Verified User's password is never replaced")
@@ -281,7 +282,7 @@ func TestWithVerificationOffASignUpMakesAVerifiedUserAndWelcomesIt(t *testing.T)
 	u := r.user(t, "grace@example.com")
 	assert.NotNil(t, u.EmailVerifiedAt)
 	published := r.queue.published(t)
-	assert.Equal(t, []events.DomainEvent{&events.UserSignedUp{UserID: u.ID, Email: "grace@example.com", Name: "Grace"}}, published)
+	assert.Equal(t, []events.DomainEvent{&identityevents.UserSignedUp{UserID: u.ID, Email: "grace@example.com", Name: "Grace"}}, published)
 }
 
 // ADR 0031's one exception: with no mail to tell the owner, a Taken address is the answer.

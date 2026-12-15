@@ -43,7 +43,7 @@ func New(bus *events.Bus, instance *instancestates.Module, intake *eventrecordin
 // Record records the fact the event of env tells, in the Activity Workspace as it is selected now,
 // and nothing when none is. A delivery repeated adds no Event.
 func (u *UseCase) Record(ctx context.Context, env events.Envelope) error {
-	ev, err := events.Decode(env)
+	ev, err := u.bus.Registry().Decode(env)
 	if err != nil {
 		return err
 	}

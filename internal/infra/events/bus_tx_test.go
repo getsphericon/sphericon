@@ -13,15 +13,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // createdFor returns every ContactCreated for the address in queue order.
-func createdFor(t *testing.T, env *testhelper.TestEnv, email string) []*events.ContactCreated {
+func createdFor(t *testing.T, env *testhelper.TestEnv, email string) []*contactevents.ContactCreated {
 	t.Helper()
-	queued := testhelper.Queued[*events.ContactCreated](t, env, systemevent.ContactCreated)
-	var matching []*events.ContactCreated
+	queued := testhelper.Queued[*contactevents.ContactCreated](t, env, systemevent.ContactCreated)
+	var matching []*contactevents.ContactCreated
 	for _, ev := range queued {
 		if ev.Email == email {
 			matching = append(matching, ev)
@@ -39,7 +40,7 @@ func TestWithinTxRollsBackOnError(t *testing.T) {
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		// test writes: transaction commit and rollback through the bus is the subject
 		testhelper.UnscopedOf(tx).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("rolled-back@example.com").SetAction("x").ExecX(ctx)
-		require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "rolled-back@example.com"}))
+		require.NoError(t, pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "rolled-back@example.com"}))
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
@@ -60,7 +61,7 @@ func TestWithinTxOwnsTheCommitOfAnUpdate(t *testing.T) {
 		return env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 			// test writes: an update committing or rolling back with the bus transaction is the subject
 			testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName(name).ExecX(ctx)
-			require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}))
+			require.NoError(t, pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}))
 			return result
 		})
 	}
@@ -71,7 +72,7 @@ func TestWithinTxOwnsTheCommitOfAnUpdate(t *testing.T) {
 
 	assert.Equal(t, "Committed", *env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).FirstName)
 	committedCreated := createdFor(t, env, "committed@example.com")
-	assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "committed@example.com"}}, committedCreated, "the event commits with the update")
+	assert.Equal(t, []*contactevents.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "committed@example.com"}}, committedCreated, "the event commits with the update")
 	matchingCreated := createdFor(t, env, "discarded@example.com")
 	assert.Empty(t, matchingCreated)
 }
@@ -83,7 +84,7 @@ func TestWithinTxRollsBackAndRepanics(t *testing.T) {
 
 	assert.PanicsWithValue(t, "kaboom", func() {
 		err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "panicked@example.com"}))
+			require.NoError(t, pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "panicked@example.com"}))
 			panic("kaboom")
 		})
 		require.NoError(t, err) // not reached: the callback panics, and WithinTx rolls back and repanics

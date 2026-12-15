@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -132,7 +132,7 @@ func (m *Module) Import(ctx context.Context, s *ent.Scoped, in ImportInput) (bat
 // rows writes each item through an unaudited scope, in order, each in a transaction of its own
 // (intake), after reading the mail verdicts of their domains once.
 func (m *Module) rows(ctx context.Context, s *ent.Scoped, src contact.Source, items []IntakeInput, mode intakeMode) (batch.Result[Result], error) {
-	if err := validation.Items(fieldname.Contacts, len(items), bounds.ContactBatchMinItems, bounds.ContactBatchMaxItems); err != nil {
+	if err := validation.Items(fieldname.Contacts, len(items), contactbounds.BatchMinItems, contactbounds.BatchMaxItems); err != nil {
 		return batch.Result[Result]{}, err
 	}
 	rows := events.Unaudited(s)

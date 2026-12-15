@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users/usersunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,7 +58,7 @@ func TestTheDeletionRefusesAProofThatPredatesAPasswordChange(t *testing.T) {
 			require.ErrorAs(t, err, &refused)
 			_, err = env.DB.User.Get(ctx, tc.userID)
 			require.NoError(t, err, "the User is not deleted")
-			published := env.QueuedEnvelopes(t, events.NameUserDeleted)
+			published := env.QueuedEnvelopes(t, identityevents.NameUserDeleted)
 			assert.Empty(t, published, "nothing is published")
 		})
 	}
@@ -76,7 +77,7 @@ func TestApplyingTheDeletionOfAProofThatStillFitsRemovesTheUser(t *testing.T) {
 	_, err = env.DB.User.Get(ctx, fixtures.PasskeyOnlyPegID)
 	notFound := ent.IsNotFound(err)
 	assert.True(t, notFound, "the User is deleted")
-	published := testhelper.Queued[*events.UserDeleted](t, env, events.NameUserDeleted)
-	deletedIDs := lo.Map(published, func(e *events.UserDeleted, _ int) int64 { return e.UserID })
+	published := testhelper.Queued[*identityevents.UserDeleted](t, env, identityevents.NameUserDeleted)
+	deletedIDs := lo.Map(published, func(e *identityevents.UserDeleted, _ int) int64 { return e.UserID })
 	assert.Equal(t, []int64{fixtures.PasskeyOnlyPegID}, deletedIDs)
 }

@@ -1,0 +1,174 @@
+package identityevents
+
+import "time"
+
+// The events of a User's account. They belong to the Instance, not to a Workspace: a Sign-up, a
+// password reset or a Passkey is the User's, whatever Workspaces they hold. None is Projected,
+// so none has an Event row or reaches a Webhook endpoint; the consumers that ask for them (the
+// Notices) read them from their jobs.
+const (
+	NameUserEmailChanged    = "user.email_changed"
+	NameUserPasswordChanged = "user.password_changed"
+	// NameUserVerificationRequested: the verification link of an Unverified User is asked for, by
+	// a Sign-up or by a request to send it again (ADR 0030).
+	NameUserVerificationRequested = "user.verification_requested"
+	// NameUserPasswordResetRequested: a password reset link is asked for (forgot-password).
+	NameUserPasswordResetRequested = "user.password_reset_requested"
+	// NameUserEmailChangeRequested: a change of the login address is asked for; the link goes to
+	// the new address.
+	NameUserEmailChangeRequested = "user.email_change_requested"
+	// NameUserDeletionRequested: the one-time deletion link of a User with no password is asked
+	// for (ADR 0050).
+	NameUserDeletionRequested = "user.deletion_requested"
+	// NameUserAddressClaimed: a Sign-up or an email change asked for an address a Verified User
+	// holds (ADR 0031).
+	NameUserAddressClaimed = "user.address_claimed"
+	// NameUserSignUpStarted: a Sign-up created an Unverified User.
+	NameUserSignUpStarted = "user.signup_started"
+	// NameUserSignedUp: a Sign-up completed: the User is Verified with their first Workspace.
+	NameUserSignedUp = "user.signed_up"
+	// NameUserEmailConfirmed: the User proved their address, by a Sign-up link or a Sign-in
+	// provider's proof.
+	NameUserEmailConfirmed = "user.email_confirmed"
+	// NameUserIdentityLinked: a Sign-in provider was linked to the account, at a sign-in or by the
+	// User (ADR 0048, ADR 0176).
+	NameUserIdentityLinked = "user.identity_linked"
+	// NameUserDeleted: a User was deleted (ADR 0050).
+	NameUserDeleted = "user.deleted"
+	// NameUserPasskeyAdded and NameUserPasskeyRemoved: a Passkey of the User was added or removed
+	// (ADR 0052).
+	NameUserPasskeyAdded   = "user.passkey_added"
+	NameUserPasskeyRemoved = "user.passkey_removed"
+	// NameUserSecondFactorReset: the Second factor, Recovery codes and Passkeys of the User were
+	// cleared by a Second factor reset, of an Owner or Admin or of a Staff member (ADR 0177).
+	NameUserSecondFactorReset = "user.second_factor_reset"
+)
+
+// LinkRequested is a request for a one-time link to the address Email: a verification, a
+// password reset, an email change (to the new address) or a User deletion, by Action. A request
+// that must not reveal whether the address holds a User, or whether its mail budget is spent,
+// publishes it all the same, with Deliver false: the request does the same work either way, and
+// only a delivered one is mailed. UserID is the User the link is for, 0 when the address holds
+// none. The link is minted when it is mailed, bound to the User as they are then, so the event
+// carries no token.
+type LinkRequested struct {
+	Action string `json:"action"`
+	UserID int64  `json:"userId,omitempty"`
+	Email  string `json:"email"`
+	// BrowserHash is the hash of the Sign-up browser a verification link trusts (ADR 0030), ""
+	// for none and for the other links.
+	BrowserHash string `json:"browserHash,omitempty"`
+	// SessionEpoch is the generation at which a verification request was made or the
+	// password authorized an email change.
+	SessionEpoch int64 `json:"sessionEpoch,omitempty"`
+	Deliver      bool  `json:"deliver"`
+}
+
+func (e *LinkRequested) EventName() string { return e.Action }
+func (*LinkRequested) EventVersion() int   { return 1 }
+
+// AddressClaimed is a Sign-up or an email change that asked for the address Email, which a
+// Verified User holds. Like LinkRequested, it is published whether or not the address's mail
+// budget allows a mail, and Deliver says which.
+type AddressClaimed struct {
+	Email   string `json:"email"`
+	Deliver bool   `json:"deliver"`
+}
+
+func (*AddressClaimed) EventName() string { return NameUserAddressClaimed }
+func (*AddressClaimed) EventVersion() int { return 1 }
+
+// UserSignUpStarted is a Sign-up creating the Unverified User UserID at OccurredAt. It is published
+// in the transaction that creates the User, so the fact is never lost with a mail request.
+type UserSignUpStarted struct {
+	UserID     int64     `json:"userId"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+func (*UserSignUpStarted) EventName() string { return NameUserSignUpStarted }
+func (*UserSignUpStarted) EventVersion() int { return 1 }
+
+// UserSignedUp is a completed Sign-up: the User at Email is Verified with their first Workspace.
+type UserSignedUp struct {
+	UserID int64  `json:"userId"`
+	Email  string `json:"email"`
+	Name   string `json:"name"`
+}
+
+func (*UserSignedUp) EventName() string { return NameUserSignedUp }
+func (*UserSignedUp) EventVersion() int { return 1 }
+
+// IdentityLinked is the Sign-in provider Provider (its registry name) linked to the account of the
+// User at Email, at a sign-in or by the User; IdentityID is the linked identity, which the "this
+// was not me" link undoes.
+type IdentityLinked struct {
+	UserID     int64  `json:"userId"`
+	Email      string `json:"email"`
+	Provider   string `json:"provider"`
+	IdentityID int64  `json:"identityId"`
+}
+
+func (*IdentityLinked) EventName() string { return NameUserIdentityLinked }
+func (*IdentityLinked) EventVersion() int { return 1 }
+
+// UserDeleted is the deletion of the User who held the address Email.
+type UserDeleted struct {
+	UserID int64  `json:"userId"`
+	Email  string `json:"email"`
+}
+
+func (*UserDeleted) EventName() string { return NameUserDeleted }
+func (*UserDeleted) EventVersion() int { return 1 }
+
+// PasskeyChange is a Passkey named Name added to or removed from the account of the User at
+// Email, by Action.
+type PasskeyChange struct {
+	Action string `json:"action"`
+	UserID int64  `json:"userId"`
+	Email  string `json:"email"`
+	Name   string `json:"name"`
+}
+
+func (e *PasskeyChange) EventName() string { return e.Action }
+func (*PasskeyChange) EventVersion() int   { return 1 }
+
+// SecondFactorReset is a Second factor reset of the User at Email: their Second factor, Recovery
+// codes and Passkeys are gone and every session of theirs ended (ADR 0177).
+type SecondFactorReset struct {
+	UserID int64  `json:"userId"`
+	Email  string `json:"email"`
+}
+
+func (*SecondFactorReset) EventName() string { return NameUserSecondFactorReset }
+func (*SecondFactorReset) EventVersion() int { return 1 }
+
+// PasswordChanged records a password change through the profile.
+type PasswordChanged struct {
+	UserID int64  `json:"userId"`
+	Email  string `json:"email"`
+}
+
+func (*PasswordChanged) EventName() string { return NameUserPasswordChanged }
+func (*PasswordChanged) EventVersion() int { return 1 }
+
+// EmailChanged names the previous mailbox and the confirmed replacement. A recovery id
+// is present only when the previous mailbox had proven ownership.
+type EmailChanged struct {
+	UserID     int64  `json:"userId"`
+	Email      string `json:"email"`
+	NewEmail   string `json:"newEmail"`
+	RecoveryID int64  `json:"recoveryId,omitempty"`
+}
+
+func (*EmailChanged) EventName() string { return NameUserEmailChanged }
+func (*EmailChanged) EventVersion() int { return 1 }
+
+// UserEmailConfirmed is the User UserID proving their address at OccurredAt, whichever way: the
+// Sign-up link, a reset link or a Sign-in provider. Unlike UserSignedUp it welcomes no one.
+type UserEmailConfirmed struct {
+	UserID     int64     `json:"userId"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+func (*UserEmailConfirmed) EventName() string { return NameUserEmailConfirmed }
+func (*UserEmailConfirmed) EventVersion() int { return 1 }

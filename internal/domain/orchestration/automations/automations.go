@@ -41,7 +41,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -248,7 +249,7 @@ func placeStep(err error, steps automationstep.Path) error {
 }
 
 // MaxStepsPerVersion bounds a version's tree (ADR 0122, ADR 0124): its Steps over all paths. The
-// paths of one fork are the contract's (bounds.BranchPaths, bounds.SplitPaths); nesting has no bound
+// paths of one fork are the contract's (automationversionbounds.BranchPaths, automationversionbounds.SplitPaths); nesting has no bound
 // of its own.
 const MaxStepsPerVersion = 100
 
@@ -285,15 +286,15 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 			return err
 		}
 	case automationstep.Wait:
-		if s.Seconds < bounds.WaitSecondsMin {
-			return refuse(st, fmt.Sprintf("a wait lasts at least %d seconds", bounds.WaitSecondsMin))
+		if s.Seconds < automationversionbounds.WaitSecondsMin {
+			return refuse(st, fmt.Sprintf("a wait lasts at least %d seconds", automationversionbounds.WaitSecondsMin))
 		}
 	case automationstep.WaitUntil:
 		if err := checkUntil(s.Until); err != nil {
 			return refusePart(st, fieldname.Until, err)
 		}
 	case automationstep.Tagging:
-		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < bounds.TagStepTagMinLength {
+		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < automationversionbounds.TagStepTagMinLength {
 			return refuse(st, "a tag step needs a tag name")
 		}
 	case automationstep.Enroll:
@@ -367,12 +368,12 @@ func dateProblem(d datetrigger.Date) error {
 }
 
 // validateBranch checks the shape of a Branch (ADR 0124): the contract's count of listed paths
-// besides otherwise (bounds.BranchPaths), and a Condition that tests something on each path.
+// besides otherwise (automationversionbounds.BranchPaths), and a Condition that tests something on each path.
 // Whether each Condition names what the Workspace holds is checkBranches'.
 func validateBranch(st *automationstep.Step, b automationstep.Branch) error {
-	if n := len(b.Paths); n < bounds.BranchPathsMinItems || n > bounds.BranchPathsMaxItems {
+	if n := len(b.Paths); n < automationversionbounds.BranchPathsMinItems || n > automationversionbounds.BranchPathsMaxItems {
 		return refuse(st, fmt.Sprintf("a branch has %d to %d paths besides otherwise, this one has %d",
-			bounds.BranchPathsMinItems, bounds.BranchPathsMaxItems, n))
+			automationversionbounds.BranchPathsMinItems, automationversionbounds.BranchPathsMaxItems, n))
 	}
 	for i, p := range b.Paths {
 		if !p.Condition.Tests() {
@@ -648,7 +649,7 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 		if sp, isSplit := st.Payload.(automationstep.Split); isSplit && sp.ConversionWindowDays == 0 {
 			// A Split saved with no Conversion window gets the contract's default (ADR 0192): the module
 			// applies it, so every driver that leaves it out meets it once.
-			sp.ConversionWindowDays = bounds.SplitConversionWindowDefault
+			sp.ConversionWindowDays = automationversionbounds.SplitConversionWindowDefault
 			return automationstep.Step{ID: st.ID, Payload: sp}, nil
 		}
 		e, ok := st.Payload.(automationstep.Email)
@@ -681,19 +682,19 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 }
 
 // validateSplit checks the shape of a Split (ADR 0124): the contract's count of paths
-// (bounds.SplitPaths), its Conversion window (bounds.SplitConversionWindow, ADR 0192) and least
-// weight (bounds.SplitWeight), and the weights summing to 100.
+// (automationversionbounds.SplitPaths), its Conversion window (automationversionbounds.SplitConversionWindow, ADR 0192) and least
+// weight (automationversionbounds.SplitWeight), and the weights summing to 100.
 func validateSplit(st *automationstep.Step, sp automationstep.Split) error {
-	if n := len(sp.Paths); n < bounds.SplitPathsMinItems || n > bounds.SplitPathsMaxItems {
-		return refuse(st, fmt.Sprintf("a split has %d to %d paths, this one has %d", bounds.SplitPathsMinItems, bounds.SplitPathsMaxItems, n))
+	if n := len(sp.Paths); n < automationversionbounds.SplitPathsMinItems || n > automationversionbounds.SplitPathsMaxItems {
+		return refuse(st, fmt.Sprintf("a split has %d to %d paths, this one has %d", automationversionbounds.SplitPathsMinItems, automationversionbounds.SplitPathsMaxItems, n))
 	}
-	if d := sp.ConversionWindowDays; d < bounds.SplitConversionWindowMin || d > bounds.SplitConversionWindowMax {
-		return refuse(st, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, bounds.SplitConversionWindowMin, bounds.SplitConversionWindowMax))
+	if d := sp.ConversionWindowDays; d < automationversionbounds.SplitConversionWindowMin || d > automationversionbounds.SplitConversionWindowMax {
+		return refuse(st, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, automationversionbounds.SplitConversionWindowMin, automationversionbounds.SplitConversionWindowMax))
 	}
 	sum := 0
 	for i, p := range sp.Paths {
-		if p.Weight < bounds.SplitWeightMin {
-			return refuse(st, fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, bounds.SplitWeightMin, p.Weight))
+		if p.Weight < automationversionbounds.SplitWeightMin {
+			return refuse(st, fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, automationversionbounds.SplitWeightMin, p.Weight))
 		}
 		sum += p.Weight
 	}
@@ -992,22 +993,22 @@ const secondsPerHour = 3600
 // defaultEntry is the Entry settings a version stores with no Entry given: `once`, the default
 // cooldown and no Enrollment key. A date Trigger stores them.
 var defaultEntry = entrySettings{
-	policy: automationversion.EntryPolicyOnce, cooldown: bounds.TriggerCooldownHoursDefault * secondsPerHour,
+	policy: automationversion.EntryPolicyOnce, cooldown: automationversionbounds.TriggerCooldownHoursDefault * secondsPerHour,
 }
 
 // normalizeEntry turns an Entry into its stored form, the defaults filled in, and refuses a
-// cooldown out of its bounds (bounds.EntryCooldownHours). The Enrollment key is trimmed, and a
+// cooldown out of its bounds (automationversionbounds.EntryCooldownHours). The Enrollment key is trimmed, and a
 // blank one is none (ADR 0206): any other text is a property name, as a filter's keys are.
 func normalizeEntry(e Entry) (entrySettings, error) {
 	policy := cmp.Or(e.Policy, automationversion.EntryPolicyOnce)
 	if err := automationversion.EntryPolicyValidator(policy); err != nil {
 		return entrySettings{}, ErrInvalidTrigger.With(fmt.Sprintf("%q is not an entry policy", policy))
 	}
-	hours := bounds.TriggerCooldownHoursDefault
+	hours := automationversionbounds.TriggerCooldownHoursDefault
 	if e.CooldownHours != nil {
 		hours = *e.CooldownHours
 	}
-	if err := validation.Range(fieldname.CooldownHours, hours, bounds.EntryCooldownHoursMin, bounds.EntryCooldownHoursMax); err != nil {
+	if err := validation.Range(fieldname.CooldownHours, hours, automationversionbounds.EntryCooldownHoursMin, automationversionbounds.EntryCooldownHoursMax); err != nil {
 		return entrySettings{}, err
 	}
 	var key *string
@@ -1123,7 +1124,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		if err != nil {
 			return 0, err
 		}
-		err = m.bus.PublishIn(ctx, ts, &events.AutomationCreated{
+		err = m.bus.PublishIn(ctx, ts, &orchestrationevents.AutomationCreated{
 			WorkspaceID: ts.WorkspaceID(), AutomationID: a.ID, UserID: userID, OccurredAt: a.CreatedAt,
 		})
 		return a.ID, err
@@ -1677,7 +1678,7 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 	return ErrDateTriggerEnrolledInto.With("enrolled into by " + strings.Join(named, " and "))
 }
 
-// Published publishes the successful Publish (events.AutomationPublished). For a date Trigger,
+// Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
 func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion, wasActive bool) error {
 	s := l.Scope()
@@ -1691,7 +1692,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 	if err != nil {
 		return err
 	}
-	return v.m.bus.PublishIn(ctx, s, &events.AutomationPublished{
+	return v.m.bus.PublishIn(ctx, s, &orchestrationevents.AutomationPublished{
 		WorkspaceID: s.WorkspaceID(), AutomationID: version.AutomationID, WasActive: wasActive,
 		UserID: userID, OccurredAt: now,
 	})

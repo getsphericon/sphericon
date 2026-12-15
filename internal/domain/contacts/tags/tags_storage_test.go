@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -24,7 +25,7 @@ import (
 func closedClient(t *testing.T) (*ent.Client, *events.Bus) {
 	t.Helper()
 	sqlDB := testhelper.ClosedDB(t)
-	return entclient.Core.New(sqlDB), events.New(entclient.Core.New(sqlDB), time.Now)
+	return entclient.Core.New(sqlDB), events.New(entclient.Core.New(sqlDB), time.Now, app.EventRegistry())
 }
 
 // A storage failure surfaces as the underlying error: it is never mistaken for a

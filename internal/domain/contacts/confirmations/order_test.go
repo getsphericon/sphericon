@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -27,7 +28,7 @@ func TestAConfirmationOlderThanTheWithdrawalIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	number := fixtures.ContactTexterPhone
 	stopped := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SmsStopObserved{
+	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStopObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
 	}))
 

@@ -6,8 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/schema"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -36,13 +34,13 @@ const (
 )
 
 // IsConsentFact selects the consent Events (systemevent.ConsentFactActions) by the text of
-// schema.ConsentFactEventPredicate, the one the partial indexes on their email and phone are
+// systemevent.ConsentFactPredicate, the one the partial indexes on their email and phone are
 // declared with, so a read of a Destination's consent Events can always use them.
 func IsConsentFact() predicate.Event {
 	return predicate.Event(func(s *sql.Selector) {
 		// raw sql: the text of the partial indexes' WHERE, so the planner can use them; an ent
 		// predicate binds the actions as parameters, which a cached generic plan cannot match to it.
-		s.Where(sql.P(func(b *sql.Builder) { b.WriteString(schema.ConsentFactEventPredicate) }))
+		s.Where(sql.P(func(b *sql.Builder) { b.WriteString(systemevent.ConsentFactPredicate) }))
 	})
 }
 
@@ -88,7 +86,7 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	case systemevent.EmailResubscribed:
 		// The return's way is a vocabulary of its own (ResubscribedViaConfirmation), not an opt-out's.
 		f.Channel, f.Kind, f.Via = channels.Email, ConsentReturned, ""
-		src, err := validation.SendingSourceOf(sendingsource.Kind(text("source")), e.AutomationID)
+		src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID)
 		if err != nil {
 			// email.resubscribed carries the kind alone and names no Automation (a return to
 			// everything is the one recorded, ADR 0013): a source it does not say in full is none,
@@ -165,8 +163,8 @@ var confirmedChannels = map[string]channels.Channel{
 func actionFact(action string) (channels.Channel, ConsentFactKind, bool) {
 	for kind, actions := range map[ConsentFactKind]map[channels.Channel]string{
 		ConsentOptedOut:        systemevent.UnsubscribedActions,
-		ConsentTrackingGranted: grantedActions,
-		ConsentTrackingDenied:  deniedActions,
+		ConsentTrackingGranted: systemevent.EngagementTrackingGrantedActions,
+		ConsentTrackingDenied:  systemevent.EngagementTrackingDeniedActions,
 	} {
 		for ch, a := range actions {
 			if a == action {
@@ -201,3 +199,19 @@ func integerOf(e *ent.Event, key string) int64 {
 	}
 	return 0
 }
+
+// The ways a Consent observation went (contactevents.ConsentSuperseded.Observation).
+const (
+	// ObservationStop stopped consent: a STOP, a block, a button, a link, a refused send.
+	ObservationStop = "stop"
+	// ObservationStart gave it again: a START, an unblock, a bot started.
+	ObservationStart = "start"
+	// ObservationTrackingDenied refused Engagement tracking consent, ObservationTrackingGranted
+	// gave it (ADR 0120).
+	ObservationTrackingDenied  = "tracking_denied"
+	ObservationTrackingGranted = "tracking_granted"
+)
+
+// ResubscribedViaConfirmation is how an email address returned to everything: by confirming a fresh
+// confirmation link (ADR 0013). The Preference page adds its own way when it is built (ADR 0121).
+const ResubscribedViaConfirmation = "confirmation"

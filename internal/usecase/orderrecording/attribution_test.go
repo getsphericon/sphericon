@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -241,7 +242,7 @@ func TestAClickStoredAfterTheOrderCreditsNothingThoughDatedBeforeIt(t *testing.T
 	record(t, env, ev)
 
 	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &events.EmailEngagement{
+		return pub.Publish(t.Context(), &sendingevents.EmailEngagement{
 			Action: systemevent.EmailClicked, WorkspaceID: fixtures.EmporiumID, BroadcastID: fixtures.BroadcastEmporiumID,
 			ContactID: fixtures.ContactClickerNoneID, Email: fixtures.ContactClickerNoneEmail, URL: "https://shop.test/",
 			OutboundMessageID: fixtures.OutboundEmporiumClickerNoneID,

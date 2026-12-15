@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -28,7 +29,7 @@ func TestTelegramResumeFailureRollsBackTokenBindingConsentAndReceipt(t *testing.
 	fail := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			_, ok := ev.(*events.TelegramResumeObserved)
+			_, ok := ev.(*sendingevents.TelegramResumeObserved)
 			return ok
 		},
 		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
@@ -51,7 +52,7 @@ func TestTelegramResumeFailureRollsBackTokenBindingConsentAndReceipt(t *testing.
 	assert.True(t, stopped)
 	boundEvents := env.QueuedEnvelopes(t, systemevent.TelegramBound)
 	assert.Empty(t, boundEvents)
-	resumes := env.QueuedEnvelopes(t, events.NameTelegramResumeObserved)
+	resumes := env.QueuedEnvelopes(t, sendingevents.NameTelegramResumeObserved)
 	assert.Empty(t, resumes)
 	fail = false
 
@@ -84,7 +85,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	fail := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			_, ok := ev.(*events.TelegramStopObserved)
+			_, ok := ev.(*sendingevents.TelegramStopObserved)
 			return ok
 		},
 		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
@@ -136,7 +137,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	attributed := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	attributedMessages := lo.Map(attributed, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
 	assert.Equal(t, []int64{fixtures.OutboundMessageTelegramLiamStopID}, attributedMessages)
-	observations := testhelper.Queued[*events.TelegramStopObserved](t, env, events.NameTelegramStopObserved)
-	observedUpdates := lo.Map(observations, func(e *events.TelegramStopObserved, _ int) int64 { return e.Sequence })
+	observations := testhelper.Queued[*sendingevents.TelegramStopObserved](t, env, sendingevents.NameTelegramStopObserved)
+	observedUpdates := lo.Map(observations, func(e *sendingevents.TelegramStopObserved, _ int) int64 { return e.Sequence })
 	assert.Equal(t, []int64{5}, observedUpdates)
 }

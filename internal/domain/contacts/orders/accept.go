@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -52,7 +53,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		return err
 	}
 	if input.conflict != "" {
-		return events.Reject(input.conflict)
+		return eventintake.Reject(input.conflict)
 	}
 	first := len(input.seen) == 0
 	if ev.DedupID == "" && first {
@@ -60,9 +61,10 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		input.eventKey = financialKey(s.WorkspaceID(), "event", ev.DedupID)
 		input.keys = append(input.keys, input.eventKey)
 	}
-	return m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
+	// The bus's own rejection is a plain error; it is worded as the refusal it is here (ADR 0263).
+	return eventintake.Refusal(m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
 		if input.eventKey != "" && !input.seen[input.eventKey] && !available {
-			return false, events.Reject("order fact conflicts with an accepted Event identity")
+			return false, eventintake.Reject("order fact conflicts with an accepted Event identity")
 		}
 		at := input.occurred
 		if at == "" {
@@ -87,13 +89,13 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 			return false, nil
 		}
 		return true, prepare(ctx)
-	})
+	}))
 }
 
 // An ordinary Event keeps its receipt deduplication unless that client ID already names a
 // financial fact. Waiting on the receipt before the lookup also observes a racing acceptance.
 func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) error {
-	return m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
+	return eventintake.Refusal(m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
 		if ev.DedupID != "" {
 			key := financialKey(s.WorkspaceID(), "event", ev.DedupID)
 			bound, err := s.OrderFactIdentity().Query().Where(orderfactidentity.IdentityKey(key)).Exist(ctx)
@@ -101,7 +103,7 @@ func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.Collect
 				return false, fmt.Errorf("check the Event's financial identity: %w", err)
 			}
 			if bound {
-				return false, events.Reject("event conflicts with an accepted financial identity")
+				return false, eventintake.Reject("event conflicts with an accepted financial identity")
 			}
 		}
 		if !available {
@@ -109,5 +111,5 @@ func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.Collect
 			return false, nil
 		}
 		return true, prepare(ctx)
-	})
+	}))
 }

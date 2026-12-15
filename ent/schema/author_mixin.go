@@ -2,8 +2,6 @@ package schema
 
 import (
 	"reflect"
-	"regexp"
-	"strings"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
@@ -14,6 +12,7 @@ import (
 	"entgo.io/ent/schema/mixin"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
 // Authored marks a content field of an entity (ADR 0132, GLOSSARY: Author): a write that changes it
@@ -81,23 +80,7 @@ func (m AuthorMixin) object() string {
 }
 
 // AuthorObjectColumn is the column of an author table that names its object: broadcast_id.
-func AuthorObjectColumn(object string) string { return snake(object) + "_id" }
-
-// AuthorsUnapprovedIndex names the unique index of an author table's unapproved rows, one per
-// distinct author, which counts its NULLs as one value (NULLS NOT DISTINCT).
-func AuthorsUnapprovedIndex(object string) string { return snake(object) + "_authors_unapproved" }
-
-// AuthorsUnapprovedFault is why no client can break that index, as each author table's owner
-// declares it a fault (ADR 0106): the scoped client records an author with ON CONFLICT on it.
-const AuthorsUnapprovedFault = "the scoped client records an author with ON CONFLICT on it: a later write of the same author moves its row"
-
-// AuthorsUnapprovedWhere is the predicate of that index: an unapproved row whose User and token,
-// each that it names, still exist. A row whose User was deleted or whose token went keeps its
-// snapshot names and leaves the index, so two authors whose references were set null never collide
-// on it; no write upserts such a row again, since its User or token can no longer write.
-const AuthorsUnapprovedWhere = "approved_at IS NULL" +
-	" AND (user_id IS NOT NULL OR user_name IS NULL)" +
-	" AND (token_id IS NOT NULL OR token_name IS NULL)"
+func AuthorObjectColumn(object string) string { return authortable.ObjectColumn(object) }
 
 func (m AuthorMixin) Fields() []ent.Field {
 	return []ent.Field{
@@ -141,7 +124,7 @@ func (m AuthorMixin) Fields() []ent.Field {
 func (m AuthorMixin) Edges() []ent.Edge {
 	object := m.object()
 	return []ent.Edge{
-		edge.To(snake(object), m.Of).
+		edge.To(authortable.Table(object), m.Of).
 			Field(AuthorObjectColumn(object)).
 			Unique().
 			Required().
@@ -165,8 +148,8 @@ func (m AuthorMixin) Indexes() []ent.Index {
 		// null one value): the scoped client's recording upserts on it.
 		index.Fields(WorkspaceColumn, object, AuthorKindColumn, AuthorUserColumn, AuthorTokenColumn).
 			Unique().
-			Annotations(entsql.IndexWhere(AuthorsUnapprovedWhere), entsql.IndexNullsNotDistinct()).
-			StorageKey(AuthorsUnapprovedIndex(m.object())),
+			Annotations(entsql.IndexWhere(authortable.UnapprovedWhere), entsql.IndexNullsNotDistinct()).
+			StorageKey(authortable.UnapprovedIndex(m.object())),
 		index.Fields(WorkspaceColumn, object),
 		// The objects by the kinds of their authors (ADR 0139's list filter).
 		index.Fields(WorkspaceColumn, AuthorKindColumn, object),
@@ -179,11 +162,4 @@ func (m AuthorMixin) Indexes() []ent.Index {
 func (m AuthorMixin) Annotations() []schema.Annotation {
 	// The authorship of a write is recorded with an upsert (ent/template/scoped_author.tmpl).
 	return []schema.Annotation{AuthorsOf{Entity: m.object()}, entsql.WithUpsert(true)}
-}
-
-var camelBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])`)
-
-// snake is the snake_case of an entity's name, as ent names its table and columns.
-func snake(name string) string {
-	return strings.ToLower(camelBoundary.ReplaceAllString(name, "${1}_${2}"))
 }

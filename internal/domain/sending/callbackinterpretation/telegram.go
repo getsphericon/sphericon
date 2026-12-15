@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
@@ -97,7 +98,7 @@ func (telegram) stop(ctx context.Context, tx Tx, m inbound.InboundMessage, via s
 	if err != nil {
 		return err
 	}
-	e := &events.TelegramStopObserved{
+	e := &sendingevents.TelegramStopObserved{
 		WorkspaceID: tx.Scoped.WorkspaceID(), Destination: m.Destination, IntegrationID: tx.Integration.ID,
 		Sequence: seq, Via: via, ObservedAt: occurred(tx, m.OccurredAt), DedupID: tx.DedupKey(m.ID),
 	}
@@ -117,7 +118,7 @@ func (telegram) stop(ctx context.Context, tx Tx, m inbound.InboundMessage, via s
 func (t telegram) ReachabilityChange(ctx context.Context, tx Tx, c inbound.ReachabilityChange) error {
 	switch {
 	case c.Reachable:
-		return t.resume(ctx, tx, resumption{destination: c.Destination, id: c.ID, at: c.OccurredAt, by: events.ResumedByUnblock})
+		return t.resume(ctx, tx, resumption{destination: c.Destination, id: c.ID, at: c.OccurredAt, by: sendingevents.ResumedByUnblock})
 	case c.Reason == inbound.Deactivated:
 		return t.chats.Remove(ctx, tx.Scoped, tx.Integration.ID, bindings.Removal{Destination: c.Destination, DedupKey: tx.DedupKey(c.ID)})
 	default:
@@ -125,7 +126,7 @@ func (t telegram) ReachabilityChange(ctx context.Context, tx Tx, c inbound.Reach
 		if err != nil {
 			return err
 		}
-		return tx.Pub.Publish(ctx, &events.TelegramStopObserved{
+		return tx.Pub.Publish(ctx, &sendingevents.TelegramStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(),
 			Destination: c.Destination, IntegrationID: tx.Integration.ID, Sequence: seq, Via: events.UnsubscribedByBlock,
 			ObservedAt: occurred(tx, c.OccurredAt), DedupID: tx.DedupKey(c.ID),
@@ -169,16 +170,16 @@ func command(text string) string {
 type resumption struct {
 	destination, id string
 	at              time.Time
-	by              events.TelegramResumption
+	by              sendingevents.TelegramResumption
 }
 
 // startedBy is how a `/start` asked: by binding the chat anew when it did, else by the command
 // alone.
-func startedBy(bound bool) events.TelegramResumption {
+func startedBy(bound bool) sendingevents.TelegramResumption {
 	if bound {
-		return events.ResumedByBinding
+		return sendingevents.ResumedByBinding
 	}
-	return events.ResumedByStart
+	return sendingevents.ResumedByStart
 }
 
 func (telegram) resume(ctx context.Context, tx Tx, r resumption) error {
@@ -186,7 +187,7 @@ func (telegram) resume(ctx context.Context, tx Tx, r resumption) error {
 	if err != nil {
 		return err
 	}
-	return tx.Pub.Publish(ctx, &events.TelegramResumeObserved{
+	return tx.Pub.Publish(ctx, &sendingevents.TelegramResumeObserved{
 		WorkspaceID: tx.Scoped.WorkspaceID(), Destination: r.destination, IntegrationID: tx.Integration.ID,
 		Sequence: seq, By: r.by, DedupID: tx.DedupKey(r.id), ObservedAt: occurred(tx, r.at),
 	})

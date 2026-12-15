@@ -42,14 +42,15 @@ func callsForNotices(p events.Published) bool {
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
-	notices *noticedelivery.Module
-	sender  messaging.EmailSender
+	notices  *noticedelivery.Module
+	sender   messaging.EmailSender
+	registry *events.Registry
 }
 
 // NewNoticeEventWorker is the Notices' consumer's worker over Notice delivery and the System
 // sender (nil on an Instance with no outbound mail).
-func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.EmailSender) *NoticeEventWorker {
-	return &NoticeEventWorker{notices: notices, sender: sender}
+func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.EmailSender, registry *events.Registry) *NoticeEventWorker {
+	return &NoticeEventWorker{notices: notices, sender: sender, registry: registry}
 }
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
@@ -58,7 +59,7 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		slog.InfoContext(ctx, "notice: no system sender, the event's notices are not sent", "event", env.Name, "event_id", env.ID)
 		return nil
 	}
-	ev, err := events.Decode(env)
+	ev, err := w.registry.Decode(env)
 	if err != nil {
 		return err
 	}

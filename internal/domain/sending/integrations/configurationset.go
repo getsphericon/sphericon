@@ -7,7 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -23,10 +23,10 @@ func validConfigurationSet(set string) error {
 		return nil
 	}
 	if err := validation.Length(fieldConfigurationSet, set,
-		bounds.SesConfigurationSetMinLength, bounds.SesConfigurationSetMaxLength); err != nil {
+		integrationbounds.SesConfigurationSetMinLength, integrationbounds.SesConfigurationSetMaxLength); err != nil {
 		return err
 	}
-	return validation.Pattern(fieldConfigurationSet, set, bounds.SesConfigurationSetPattern)
+	return validation.Pattern(fieldConfigurationSet, set, integrationbounds.SesConfigurationSetPattern)
 }
 
 // checkConfigurationSet asks SES whether the configuration set an SES config about to be saved

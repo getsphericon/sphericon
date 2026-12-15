@@ -434,12 +434,17 @@ var infraPackage = do.Package(
 	do.Lazy(func(do.Injector) (addresscheck.Resolver, error) {
 		return net.DefaultResolver, nil
 	}),
+	// The registry of every domain event type, the one the bus and every reader of the types are
+	// built with (ADR 0263), the same list the tests build.
+	do.Lazy(func(do.Injector) (*events.Registry, error) {
+		return EventRegistry(), nil
+	}),
 	// The domain-event bus over the main pool: a publish stores the Event and queues its jobs. The
 	// Channel stops react over this bus, so the consent modules their reaction runs in are built with
 	// it, here, and the container hands out these same ones.
 	do.Lazy(func(i do.Injector) (*consentBus, error) {
 		clock := do.MustInvoke[Clock](i)
-		bus := events.New(do.MustInvoke[*ent.Client](i), clock)
+		bus := events.New(do.MustInvoke[*ent.Client](i), clock, do.MustInvoke[*events.Registry](i))
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
 		unsubs := unsubscribes.New()
 		confs := confirmations.New(bus, unsubs, clock)

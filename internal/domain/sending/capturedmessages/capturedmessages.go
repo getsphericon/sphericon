@@ -15,7 +15,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -23,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -76,8 +76,8 @@ func (c capturer) Capture(ctx context.Context, captured messaging.Captured) erro
 		SetSubject(msg.Subject).
 		SetHTML(msg.HTML).
 		SetText(msg.Text).
-		SetHeaders(lo.Map(captured.Headers, func(h messaging.Header, _ int) schema.CapturedHeader {
-			return schema.CapturedHeader{Name: h.Name, Value: h.Value}
+		SetHeaders(lo.Map(captured.Headers, func(h messaging.Header, _ int) capturedheader.Header {
+			return capturedheader.Header{Name: h.Name, Value: h.Value}
 		})).
 		SetLinks(captured.Links).
 		SetFromUnverified(!verified)

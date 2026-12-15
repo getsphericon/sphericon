@@ -15,8 +15,8 @@ import (
 // collected event, which carries its own action.
 // A new contract System event, on either side, fails here until the other side has it too.
 func TestEverySystemEventIsTheContracts(t *testing.T) {
-	recorded := lo.Filter(events.Names(), func(name string, _ int) bool {
-		return !events.IsUnprojected(name) && name != events.NameCollected
+	recorded := lo.Filter(registry.Names(), func(name string, _ int) bool {
+		return !registry.IsUnprojected(name) && name != events.NameCollected
 	})
 
 	assert.ElementsMatch(t, systemevent.Actions, recorded)

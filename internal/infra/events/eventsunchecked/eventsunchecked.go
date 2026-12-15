@@ -38,10 +38,10 @@ var anonymousKeep = []string{"sendingDomain", systemevent.BounceKindProperty}
 
 // Module holds the Events steps of the operations that remove Events: a Contact's Erasure and a
 // refusal's reach-back. It holds nothing: every call takes the scope of its caller's transaction.
-type Module struct{}
+type Module struct{ registry *events.Registry }
 
-// New builds the module.
-func New() *Module { return &Module{} }
+// New builds the module over the registry that says which Events an Erasure keeps.
+func New(registry *events.Registry) *Module { return &Module{registry: registry} }
 
 // Subject is whom an Erasure erases the Events of: the Contact (0 for a subject without one), its
 // phone and addresses ("" and empty then) and its Visitors.
@@ -127,7 +127,7 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 	}
 	kept := map[string]*keptGroup{}
 	for _, e := range rows {
-		if !events.KeptOnErasure(e.Action) {
+		if !m.registry.KeptOnErasure(e.Action) {
 			doomed = append(doomed, e.ID)
 			continue
 		}

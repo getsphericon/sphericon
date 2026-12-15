@@ -240,6 +240,7 @@ func TestSMSConditions(t *testing.T) {
 	_, err := testhelper.Module[*confirmations.Module](env).ConfirmContactSMS(ctx, tyrell, fixtures.TyrellMatrixCleanID,
 		confirmations.Evidence{Wording: "Text me offers.", Source: "test", Brand: "Tyrell"})
 	require.NoError(t, err)
+	// test writes: the opt-out is the step under test: the audience must follow it live
 	_, err = testhelper.Module[*channelstop.Module](env).SMSUnsubscribe(ctx, tyrell, channelstop.HandStop{
 		Destination: fixtures.TyrellMatrixConfirmedPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByManual,
 	})

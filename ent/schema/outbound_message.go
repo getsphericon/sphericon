@@ -186,7 +186,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Time("clicked_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		// The first opt-out answering a link in the message: stamped once like the results above,
 		// whatever surface sent it, by the anonymous attribution fact an unsubscribe by a link
-		// publishes (events.MessageUnsubscribed). An opt-out by hand names no message and stamps
+		// publishes (contactevents.MessageUnsubscribed). An opt-out by hand names no message and stamps
 		// none. The row outlives the Contact's Erasure, so an Automation's unsubscribe figure keeps
 		// counting (as a Broadcast's does on its recipient).
 		field.Time("unsubscribed_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),

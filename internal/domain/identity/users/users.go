@@ -38,7 +38,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/userbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -100,7 +101,7 @@ func canonicalRegionalFormat(typed string) (string, error) {
 	if tag == "" {
 		return "", ErrMalformedRegionalFormat
 	}
-	if err := validation.MaxLength(fieldname.RegionalFormat, tag, bounds.RegionalFormatMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.RegionalFormat, tag, userbounds.RegionalFormatMaxLength); err != nil {
 		return "", err
 	}
 	parsed, err := language.Parse(tag)
@@ -234,7 +235,7 @@ func (a *Module) CreateUnverifiedIn(ctx context.Context, tx *ent.Client, n NewUs
 	if err != nil {
 		return nil, err
 	}
-	if err := a.bus.PublishIn(ctx, tx, &events.UserSignUpStarted{UserID: created.ID, OccurredAt: created.CreatedAt}); err != nil {
+	if err := a.bus.PublishIn(ctx, tx, &identityevents.UserSignUpStarted{UserID: created.ID, OccurredAt: created.CreatedAt}); err != nil {
 		return nil, err
 	}
 	return created, a.consents.Write(ctx, tx, created.ID, n.Consents)
@@ -463,7 +464,7 @@ func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileW
 		if err != nil || w.PasswordHash == nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.PasswordChanged{UserID: saved.ID, Email: saved.Email.String()})
+		return pub.Publish(ctx, &identityevents.PasswordChanged{UserID: saved.ID, Email: saved.Email.String()})
 	})
 	return saved, err
 }
@@ -694,7 +695,7 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, typed string
 		if _, err = a.ApplyDomainJoinIn(ctx, tx, u); err != nil {
 			return err
 		}
-		change := &events.EmailChanged{UserID: id, Email: held.Email.String(), NewEmail: u.Email.String()}
+		change := &identityevents.EmailChanged{UserID: id, Email: held.Email.String(), NewEmail: u.Email.String()}
 		if held.EmailProvenAt != nil {
 			if _, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(id), emailchangerecovery.ExpiresAtLTE(now)).Exec(ctx); err != nil {
 				return err

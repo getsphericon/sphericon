@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -43,7 +44,7 @@ func TestACustomerEventWebhookNamesTheNamespaceOfItsVisitor(t *testing.T) {
 func TestAContactErasedWebhookNamesTheNamespaceOfEachErasedVisitor(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	raw := deliveryBody(t, env, &events.ContactErased{
+	raw := deliveryBody(t, env, &contactevents.ContactErased{
 		WorkspaceID: fixtures.InitechID, SubjectID: "s-1", IdentifierKind: "visitor_id", RequesterKind: "api_token", RequesterID: 1,
 		Visitors: []visitornamespace.Visitor{
 			{VisitorID: "same-id", Namespace: visitornamespace.Tracker},

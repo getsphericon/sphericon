@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -234,7 +235,7 @@ func (AutomationRun) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id", "contact_id", "key_value").
 			Unique().
 			Annotations(entsql.IndexWhere("progress_state = 'active'"), entsql.IndexNullsNotDistinct()).
-			StorageKey(ActiveEnrollmentIndex),
+			StorageKey(automationindex.ActiveEnrollment),
 		// The Contact's Enrollments in the Automation, numbered: the entry checks read them, and
 		// one ordinal is one Enrollment.
 		index.Fields("workspace_id", "automation_id", "contact_id", "ordinal").
@@ -252,7 +253,7 @@ func (AutomationRun) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id", "contact_id", "occurrence").
 			Unique().
 			Annotations(entsql.IndexWhere("occurrence IS NOT NULL")).
-			StorageKey(OccurrenceEnrollmentIndex),
+			StorageKey(automationindex.OccurrenceEnrollment),
 		// One Enrollment per Automation, enrolling Enrollment and Enroll step (ADR 0125): a Step job
 		// delivered again makes nothing. Both columns are null for any other Enrollment, and a null
 		// is distinct, so no other Enrollment meets it.
@@ -276,11 +277,3 @@ func (AutomationRun) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id", "ended_at"),
 	}
 }
-
-// OccurrenceEnrollmentIndex is the partial unique index of a Contact's Enrollment in an Automation
-// per occurrence of its date Trigger.
-const OccurrenceEnrollmentIndex = "automation_runs_occurrence"
-
-// ActiveEnrollmentIndex is the partial unique index of a Contact's active Enrollment in an
-// Automation per key value.
-const ActiveEnrollmentIndex = "automation_runs_active_enrollment"

@@ -11,10 +11,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 )
 
 // The entry checks (ADR 0127): before an Enrollment is made, under the Contact's lock it already
@@ -270,11 +270,11 @@ var _ = db.Declare(
 		"an Enrollment an Enroll step makes is written with ON CONFLICT DO NOTHING on this index: a Step job delivered again makes nothing"),
 	db.Fault("automation_skipped_entries_workspace_automation_enrolling_step",
 		"a skipped entry of an Enroll step is written with ON CONFLICT DO NOTHING on this index"),
-	db.Fault(schema.OccurrenceEnrollmentIndex,
+	db.Fault(automationindex.OccurrenceEnrollment,
 		"an Enrollment on an occurrence of a date Trigger is written with ON CONFLICT DO NOTHING on this index"),
-	db.Fault(schema.OccurrenceSkipIndex,
+	db.Fault(automationindex.OccurrenceSkip,
 		"a skipped entry deciding an occurrence is written with ON CONFLICT DO NOTHING on this index"),
-	db.Fault(schema.OccurrenceSendLockedIndex,
+	db.Fault(automationindex.OccurrenceSendLocked,
 		"a skipped entry of a send-locked occurrence is written with ON CONFLICT DO NOTHING on this index"),
 )
 

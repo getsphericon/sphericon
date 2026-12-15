@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -23,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -366,8 +366,8 @@ func listQuery(ws *ent.Scoped, filter ListFilter) *ent.SegmentQuery {
 
 // The unique constraint of the Segment's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
-	db.Fault(schema.AuthorsUnapprovedIndex("Segment"),
-		schema.AuthorsUnapprovedFault),
+	db.Fault(authortable.UnapprovedIndex("Segment"),
+		authortable.UnapprovedFault),
 )
 
 // Archive puts a Segment aside (ADR 0100): it leaves the lists and new work, and Unarchive brings

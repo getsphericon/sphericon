@@ -9,6 +9,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // Visitor is an anonymous device/browser identity — a visitor_id cookie, unique per
@@ -77,10 +79,7 @@ func (Visitor) Indexes() []ent.Index {
 		index.Fields("workspace_id", "event_source_id", "visitor_id").
 			Unique().
 			Annotations(entsql.IndexNullsNotDistinct()).
-			StorageKey(VisitorIndex),
+			StorageKey(visitornamespace.VisitorIndex),
 		index.Fields("workspace_id", "contact_id"),
 	}
 }
-
-// VisitorIndex is the unique index of a Visitor per Workspace, Event source (or none) and id.
-const VisitorIndex = "visitors_workspace_event_source_visitor_id"

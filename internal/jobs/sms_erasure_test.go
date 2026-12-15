@@ -30,6 +30,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -155,8 +157,8 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	assert.Equal(t, []erasedMessage{{}, {}}, anonymous, "the texts keep no Contact, number or Twilio SID")
 	followed := follow(t, env, paths[0], browserUA)
 	leadsNowhere(t, followed, "the short link leads nowhere")
-	erased := testhelper.Queued[*events.ContactErased](t, env, systemevent.ContactErased)
-	erasedContacts := lo.Map(erased, func(e *events.ContactErased, _ int) int64 { return e.ContactID })
+	erased := testhelper.Queued[*contactevents.ContactErased](t, env, systemevent.ContactErased)
+	erasedContacts := lo.Map(erased, func(e *contactevents.ContactErased, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactJcSmsTessID}, erasedContacts)
 	hash := erased[0].PhoneHash
 	sum := sha256.Sum256([]byte(number))
@@ -211,14 +213,14 @@ func TestAStartOlderThanAnErasedPersonsStopLiftsNothing(t *testing.T) {
 	number := fixtures.ContactTexterPhone
 	stopped := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	// test writes: the STOP is the stop whose time the Erasure keeps by the hash, and the Erasure that follows is the operation under test: its output is the opt-out and the stamp the START is compared with
-	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStopObserved{
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.SmsStopObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
 	}))
 
 	eraseContact(t, env, fixtures.ContactTexterID)
 
 	assertNothingNames(t, env, number)
-	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStartObserved{
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.SmsStartObserved{
 		WorkspaceID: fixtures.AcmeID, Phone: number, DedupID: "start", ObservedAt: stopped.Add(-time.Minute),
 	}))
 	dec, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})

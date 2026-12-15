@@ -23,9 +23,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitoridentificationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -102,7 +103,7 @@ var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity t
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
 func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
 	// The tracker's entry (ADR 0260): the call is counted as read, then stored or refused.
-	return events.Intake(ctx, intakemetrics.TrackerEntry, 1, func(ctx context.Context) error {
+	return eventintake.Intake(ctx, intakemetrics.TrackerEntry, 1, func(ctx context.Context) error {
 		return u.identify(ctx, s, input)
 	})
 }
@@ -205,13 +206,13 @@ func (u *UseCase) linkIdentityOf(token string) (id messagetoken.LinkIdentity, ok
 }
 
 // checkBounds refuses the keys and the browser's guesses of an Identify that are longer than the
-// contract allows (bounds.IdentifyPhone, IdentifySubjectID, IdentifyTimeZone, IdentifyLocale).
+// contract allows (visitoridentificationbounds.IdentifyPhone, IdentifySubjectID, IdentifyTimeZone, IdentifyLocale).
 func checkBounds(input Input) error {
 	return validation.Fields(
-		validation.MaxLength(fieldname.Phone, lo.FromPtr(input.Phone), bounds.IdentifyPhoneMaxLength),
-		validation.MaxLength(fieldname.SubjectID, lo.FromPtr(input.SubjectID), bounds.IdentifySubjectIDMaxLength),
-		validation.MaxLength(fieldname.TimeZone, lo.FromPtr(input.TimeZone), bounds.IdentifyTimeZoneMaxLength),
-		validation.MaxLength(fieldname.Locale, lo.FromPtr(input.Locale), bounds.IdentifyLocaleMaxLength),
+		validation.MaxLength(fieldname.Phone, lo.FromPtr(input.Phone), visitoridentificationbounds.IdentifyPhoneMaxLength),
+		validation.MaxLength(fieldname.SubjectID, lo.FromPtr(input.SubjectID), visitoridentificationbounds.IdentifySubjectIDMaxLength),
+		validation.MaxLength(fieldname.TimeZone, lo.FromPtr(input.TimeZone), visitoridentificationbounds.IdentifyTimeZoneMaxLength),
+		validation.MaxLength(fieldname.Locale, lo.FromPtr(input.Locale), visitoridentificationbounds.IdentifyLocaleMaxLength),
 	)
 }
 

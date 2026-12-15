@@ -8,6 +8,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ee/insightevents"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -159,7 +160,7 @@ func (d *Detector) warn(ctx context.Context, ws *ent.Workspace, b Breach) (bool,
 		if err := d.workspaces.MarkAbuseWarned(ctx, tx, ws.ID); err != nil {
 			return fmt.Errorf("record the warning of workspace %d: %w", ws.ID, err)
 		}
-		return pub.Publish(ctx, &events.AbuseWarned{
+		return pub.Publish(ctx, &insightevents.AbuseWarned{
 			WorkspaceID: ws.ID, Domain: b.Domain, Metric: i18n.T(metricNames[b.Metric], nil),
 			Rate: Percent(b.Rate()), Limit: Percent(float64(b.LimitBP) / 10000),
 			Count: int64(b.Numerator), Total: int64(b.Denominator),

@@ -772,7 +772,7 @@ func branchStepIn(c Inputs, in *externalapi.BranchStepInput) (automationstep.Ste
 // splitStepIn maps a Split: each path with its weight and its Steps. The save checks the weights.
 func splitStepIn(c Inputs, in *externalapi.SplitStepInput) (automationstep.Step, error) {
 	sp := automationstep.Split{
-		ConversionWindowDays: int(in.ConversionWindowDays.Or(0)), // 0: none given, which the module defaults
+		ConversionWindowDays: int(in.ConversionWindowDays.Or(0)), // 0: none given, which the module defaults,
 		Paths:                make([]automationstep.SplitPath, len(in.Paths)),
 	}
 	for i := range in.Paths {

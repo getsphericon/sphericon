@@ -6,6 +6,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -14,11 +16,11 @@ import (
 func Subscribers() []events.Subscriber {
 	return []events.Subscriber{emailSubscriber(), {
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			_, ok := ev.(*events.SmsDestinationUnreachable)
+			_, ok := ev.(*sendingevents.SmsDestinationUnreachable)
 			return ok
 		},
 		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
-			e, ok := ev.(*events.SmsDestinationUnreachable)
+			e, ok := ev.(*sendingevents.SmsDestinationUnreachable)
 			if !ok {
 				return nil
 			}
@@ -26,7 +28,7 @@ func Subscribers() []events.Subscriber {
 			if err != nil || !changed {
 				return err
 			}
-			return pub.Publish(ctx, &events.SmsSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt})
+			return pub.Publish(ctx, &contactevents.SmsSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt})
 		},
 	}}
 }
@@ -34,11 +36,11 @@ func Subscribers() []events.Subscriber {
 func emailSubscriber() events.Subscriber {
 	return events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			e, ok := ev.(*events.EmailDelivery)
+			e, ok := ev.(*sendingevents.EmailDelivery)
 			return ok && (e.Action == systemevent.EmailBounced || e.Action == systemevent.EmailComplained)
 		},
 		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
-			e, ok := ev.(*events.EmailDelivery)
+			e, ok := ev.(*sendingevents.EmailDelivery)
 			if !ok {
 				return nil
 			}

@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -266,7 +267,7 @@ func feedTail(t *testing.T, env *testhelper.TestEnv, cursor string) (entries []w
 func bounceIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) {
 	t.Helper()
 	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &events.EmailDelivery{
+		return pub.Publish(t.Context(), &sendingevents.EmailDelivery{
 			Action: systemevent.EmailBounced, WorkspaceID: workspaceID, Email: address,
 			BounceKind: systemevent.BounceKindHard, DedupID: fmt.Sprintf("bounce-%d", workspaceID),
 		})
@@ -317,7 +318,7 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 // lateOpen is a webhook fan-out a worker fetched before erasure and runs afterward.
 func lateOpen(t *testing.T, workspaceID int64) jobs.WebhookEventArgs {
 	t.Helper()
-	data, err := json.Marshal(&events.EmailEngagement{
+	data, err := json.Marshal(&sendingevents.EmailEngagement{
 		Action: systemevent.EmailOpened, WorkspaceID: workspaceID, Email: "late@example.com",
 	})
 	require.NoError(t, err)

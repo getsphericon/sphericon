@@ -37,7 +37,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -313,7 +314,7 @@ func destinationOf(channel channels.Channel, raw string) (string, error) {
 		return "", ErrChannel
 	}
 	// The consent's row bounds its Destination: its owner checks the bound, as the opt-outs do.
-	if err := validation.MaxLength(fieldname.Destination, raw, bounds.ConsentDestinationMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.Destination, raw, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return "", err
 	}
 	dest, err := unsubscribes.Destination(channel, raw)
@@ -346,13 +347,13 @@ func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.Engagem
 	if err != nil {
 		return nil, fmt.Errorf("record engagement tracking consent: %w", err)
 	}
-	fact := events.EngagementTracking{
+	fact := contactevents.EngagementTracking{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: in.Channel, Destination: in.Destination,
 		Provenance: string(in.Provenance), OccurredAt: in.OccurredAt,
 	}
-	var proof events.DomainEvent = &events.EngagementTrackingGranted{EngagementTracking: fact}
+	var proof events.DomainEvent = &contactevents.EngagementTrackingGranted{EngagementTracking: fact}
 	if in.State == Denied {
-		proof = &events.EngagementTrackingDenied{EngagementTracking: fact}
+		proof = &contactevents.EngagementTrackingDenied{EngagementTracking: fact}
 	}
 	if err := m.bus.PublishIn(ctx, s, proof); err != nil {
 		return nil, err
@@ -367,7 +368,7 @@ func (m *Module) publishSuperseded(ctx context.Context, s *ent.Scoped, in Record
 	if in.State == Denied {
 		observation = events.ObservationTrackingDenied
 	}
-	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, in.Destination), events.ConsentSuperseded{
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, in.Destination), contactevents.ConsentSuperseded{
 		Observation: observation, Provenance: string(in.Provenance), ObservedAt: in.OccurredAt, DedupID: supersededKey(in),
 	})
 }

@@ -119,7 +119,7 @@ func (l *Log) Record(ctx context.Context, env events.Envelope) error {
 	if !l.Licensed() {
 		return nil
 	}
-	ev, err := events.Decode(env)
+	ev, err := l.bus.Registry().Decode(env)
 	if err != nil {
 		return err
 	}

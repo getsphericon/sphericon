@@ -34,7 +34,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -625,11 +626,11 @@ func checkProviderLimit(perSecond, perDay *int) error {
 	var refusals []error
 	if perSecond != nil {
 		refusals = append(refusals, validation.Range(fieldname.MaxPerSecond, *perSecond,
-			bounds.MaxPerSecondMin, bounds.MaxPerSecondMax))
+			integrationbounds.MaxPerSecondMin, integrationbounds.MaxPerSecondMax))
 	}
 	if perDay != nil {
 		refusals = append(refusals, validation.Range(fieldname.MaxPerDay, *perDay,
-			bounds.MaxPerDayMin, bounds.MaxPerDayMax))
+			workspacebounds.MaxPerDayMin, workspacebounds.MaxPerDayMax))
 	}
 	return limitLabels.Fields(refusals...)
 }
@@ -791,15 +792,15 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 		if err := json.Unmarshal(plaintext, &c); err != nil {
 			return err
 		}
-		return requiredField(fieldname.Host, c.Host, bounds.SmtpHostMinLength)
+		return requiredField(fieldname.Host, c.Host, integrationbounds.SmtpHostMinLength)
 	case providers.SES:
 		var c ses.Config
 		if err := json.Unmarshal(plaintext, &c); err != nil {
 			return err
 		}
 		return cmp.Or(
-			requiredField(fieldname.Region, c.Region, bounds.SesRegionMinLength),
-			requiredField(fieldname.AccessKeyID, c.AccessKeyID, bounds.NewSecretMinLength),
+			requiredField(fieldname.Region, c.Region, integrationbounds.SesRegionMinLength),
+			requiredField(fieldname.AccessKeyID, c.AccessKeyID, integrationbounds.NewSecretMinLength),
 			validEndpoint(c.Endpoint))
 	case providers.Inbox, providers.Telegram, providers.Twilio:
 		// A Test inbox has no fields, and a bot's or an account's are checked with its provider.
@@ -823,10 +824,10 @@ func validEndpoint(endpoint string) error {
 		return nil
 	}
 	field := validation.Nested(fieldname.Config, fieldname.Endpoint)
-	if err := validation.MaxLength(field, endpoint, bounds.SesEndpointMaxLength); err != nil {
+	if err := validation.MaxLength(field, endpoint, integrationbounds.SesEndpointMaxLength); err != nil {
 		return err
 	}
-	return validation.Pattern(field, endpoint, bounds.SesEndpointPattern)
+	return validation.Pattern(field, endpoint, integrationbounds.SesEndpointPattern)
 }
 
 // missingCredential refuses a new Integration's credential left blank, on its field: a blank secret
@@ -835,10 +836,10 @@ func missingCredential(c ConfigInput) error {
 	switch {
 	case c.SES != nil:
 		return cmp.Or(
-			requiredField(fieldname.AccessKeyID, strings.TrimSpace(c.SES.AccessKeyID), bounds.NewSecretMinLength),
-			requiredField(fieldname.SecretAccessKey, c.SES.SecretAccessKey, bounds.NewSecretMinLength))
+			requiredField(fieldname.AccessKeyID, strings.TrimSpace(c.SES.AccessKeyID), integrationbounds.NewSecretMinLength),
+			requiredField(fieldname.SecretAccessKey, c.SES.SecretAccessKey, integrationbounds.NewSecretMinLength))
 	case c.Twilio != nil:
-		return requiredField(fieldname.Secret, strings.TrimSpace(c.Twilio.Secret), bounds.NewSecretMinLength)
+		return requiredField(fieldname.Secret, strings.TrimSpace(c.Twilio.Secret), integrationbounds.NewSecretMinLength)
 	}
 	return nil
 }

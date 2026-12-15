@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -78,7 +78,7 @@ func TestAnEmailChangeCarriesTheOldAddressUnsubscribesToTheNewOne(t *testing.T) 
 		map[string]any{"kind": "everything"},
 	}, sources, "the Channel's one Event names every source carried")
 	assert.Equal(t, []string{"new@followed.example.com"}, lo.Map(carried, func(e *ent.Event, _ int) string { return e.Email.String() }), "it names the new address")
-	assert.Equal(t, []any{events.CarriedByAddressChange}, lo.Map(carried, func(e *ent.Event, _ int) any { return e.Properties["via"] }))
+	assert.Equal(t, []any{contactevents.CarriedByAddressChange}, lo.Map(carried, func(e *ent.Event, _ int) any { return e.Properties["via"] }))
 	unsubscribed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.StarkID), event.ActionIn(systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed), event.ContactID(id)).AllX(ctx)
 	assert.Empty(t, unsubscribed, "an address change is no unsubscribe")
 

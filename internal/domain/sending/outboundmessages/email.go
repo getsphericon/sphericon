@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -368,7 +369,7 @@ func classifyEmail(err error) error {
 // publishSent publishes email.sent and, for a provider that confirmed delivery on acceptance (a
 // Test inbox), email.delivered: the Event a Delivery notice yields.
 func (a emailAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
-	if err := pub.Publish(ctx, &events.EmailEngagement{
+	if err := pub.Publish(ctx, &sendingevents.EmailEngagement{
 		Action:            systemevent.EmailSent,
 		WorkspaceID:       f.workspaceID,
 		ContactID:         f.contactID,
@@ -388,7 +389,7 @@ func (a emailAdapter) publishSent(ctx context.Context, pub events.Publisher, f s
 	if !f.receipt.DeliveryConfirmed {
 		return nil
 	}
-	return pub.Publish(ctx, &events.EmailDelivery{
+	return pub.Publish(ctx, &sendingevents.EmailDelivery{
 		ObservedAt:        f.observedAt,
 		Action:            systemevent.EmailDelivered,
 		WorkspaceID:       f.workspaceID,

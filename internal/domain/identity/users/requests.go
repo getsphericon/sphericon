@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -17,7 +18,7 @@ import (
 // reset, the verification link sent again, an email change and the deletion link of a User with no
 // password. A request changes no state of its own: it takes a slot of the address's mail budget
 // where the request has one, and publishes its event in a transaction of its own
-// (events.LinkRequested, events.AddressClaimed), which the Notices mail with a link minted then
+// (identityevents.LinkRequested, identityevents.AddressClaimed), which the Notices mail with a link minted then
 // (ADR 0105).
 //
 // A request that must not tell whether an address holds a User does the same work for every
@@ -62,7 +63,7 @@ func (r *Requests) PasswordReset(ctx context.Context, typed, botToken string) er
 	if err != nil {
 		return err
 	}
-	request := &events.LinkRequested{Action: events.NameUserPasswordResetRequested, Email: email}
+	request := &identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: email}
 	if found {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email.String(), granted
 	}
@@ -107,7 +108,7 @@ func (r *Requests) Verification(ctx context.Context, in ResendInput) (throttle.V
 	if err != nil {
 		return throttle.VerificationSchedule{}, err
 	}
-	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(in.Browser)}
+	request := &identityevents.LinkRequested{Action: identityevents.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(in.Browser)}
 	if found {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email.String(), granted && u.EmailVerifiedAt == nil
 		if request.Deliver {
@@ -153,9 +154,9 @@ func (r *Requests) EmailChange(ctx context.Context, u *ent.User, in EmailChangeI
 		return err
 	}
 	if taken {
-		r.publish(ctx, &events.AddressClaimed{Email: newEmail.String(), Deliver: granted})
+		r.publish(ctx, &identityevents.AddressClaimed{Email: newEmail.String(), Deliver: granted})
 	} else {
-		r.publish(ctx, &events.LinkRequested{Action: events.NameUserEmailChangeRequested, UserID: u.ID, Email: newEmail.String(), SessionEpoch: u.SessionEpoch, Deliver: granted})
+		r.publish(ctx, &identityevents.LinkRequested{Action: identityevents.NameUserEmailChangeRequested, UserID: u.ID, Email: newEmail.String(), SessionEpoch: u.SessionEpoch, Deliver: granted})
 	}
 	return nil
 }
@@ -176,7 +177,7 @@ func (r *Requests) DeletionLink(ctx context.Context, userID int64, typed string)
 	if err != nil {
 		return err
 	}
-	r.publish(ctx, &events.LinkRequested{Action: events.NameUserDeletionRequested, UserID: u.ID, Email: u.Email.String(), Deliver: granted})
+	r.publish(ctx, &identityevents.LinkRequested{Action: identityevents.NameUserDeletionRequested, UserID: u.ID, Email: u.Email.String(), Deliver: granted})
 	return nil
 }
 

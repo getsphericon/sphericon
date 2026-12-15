@@ -11,8 +11,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -22,6 +25,8 @@ import (
 // endpoints that want it; loaded history is not, and neither is an event of the Instance or a
 // change told only to a Workspace's people (an Invitation carries its link's token), which no
 // endpoint may receive.
+var registry = app.EventRegistry()
+
 func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.T) {
 	live := events.PublishedOf(events.Envelope{}, &events.CollectedEvent{})
 	consumers := lo.Filter(jobs.EventConsumers(), func(c events.Consumer, _ int) bool { return c.Wants(live) })
@@ -32,11 +37,11 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 	})
 	require.True(t, ok, "the webhooks consumer is registered")
 
-	for _, name := range events.Names() {
+	for _, name := range registry.Names() {
 		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(`{"action":"` + name + `"}`)}
-		ev, err := events.Decode(env)
+		ev, err := registry.Decode(env)
 		require.NoError(t, err, name)
-		reachesEndpoints := !events.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, events.NameAttentionOpened, events.NameAttentionResolved}, name)
+		reachesEndpoints := !registry.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, orchestrationevents.NameAttentionOpened, orchestrationevents.NameAttentionResolved}, name)
 		handed := webhooks.Wants(events.PublishedOf(env, ev))
 		assert.Equal(t, reachesEndpoints, handed, "%s: only live Events and opt-in changes leave through an endpoint", name)
 	}
@@ -71,7 +76,7 @@ func deliveryEndpoints(queued []jobs.DeliverWebhookArgs) []int64 {
 // workspaceId, subject, contactId and data, nothing else.
 func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	publishEvent(t, env, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail})
+	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail})
 	published := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
 	publishedNames := lo.Map(published, func(e events.Envelope, _ int) string { return e.Name })
 	require.Equal(t, []string{systemevent.ContactCreated}, publishedNames)
@@ -113,7 +118,7 @@ func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testin
 // identifies the person.
 func TestTheErasedContactsDeliveryCarriesItsSubject(t *testing.T) {
 	env := testhelper.Setup(t)
-	publishEvent(t, env, &events.ContactErased{
+	publishEvent(t, env, &contactevents.ContactErased{
 		WorkspaceID: fixtures.InitechID, SubjectID: "user-9", IdentifierKind: "contact_id", RequesterKind: "user", RequesterID: 4,
 	})
 
@@ -179,7 +184,7 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	env := testhelper.Setup(t)
 	start := env.FixturesNow().UTC().Truncate(time.Second)
 	resolved := start.Add(time.Minute)
-	change := events.AttentionChange{
+	change := orchestrationevents.AttentionChange{
 		WorkspaceID: fixtures.PacedID, Kind: "workspaceSuspended", ObjectType: "workspace",
 		ObjectID: testhelper.ID(fixtures.PacedID), StartedAt: start,
 	}

@@ -15,17 +15,18 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // Module resolves Visitors and collects their Events. The bus opens the transaction each collected
@@ -57,7 +58,7 @@ type CollectEventInput struct {
 var ErrVisitorIDRequired = validation.RefuseField(fieldname.VisitorID, "visitors: visitorId is required", i18n.ErrorsVisitorIdRequired)
 
 // VisitorID is the Visitor id raw names, trimmed: blank is ErrVisitorIDRequired, and one outside
-// the contract's bounds (bounds.VisitorID) is refused on visitorId. Every operation of the module
+// the contract's bounds (visitorbounds.ID) is refused on visitorId. Every operation of the module
 // reads a Visitor id through it; a caller that must refuse a blank one before anything else (an
 // Identify, before its token is read) asks it first.
 func VisitorID(raw string) (string, error) {
@@ -65,7 +66,7 @@ func VisitorID(raw string) (string, error) {
 	if id == "" {
 		return "", ErrVisitorIDRequired
 	}
-	if err := validation.Length(fieldname.VisitorID, id, bounds.VisitorIDMinLength, bounds.VisitorIDMaxLength); err != nil {
+	if err := validation.Length(fieldname.VisitorID, id, visitorbounds.IDMinLength, visitorbounds.IDMaxLength); err != nil {
 		return "", err
 	}
 	return id, nil
@@ -136,7 +137,7 @@ func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) 
 // The unique constraint of the Visitor's table (ADR 0106): one Visitor per Visitor id in the tracker's
 // namespace and in each Event source's, which EnsureIn and findOrCreateVisitor insert ON CONFLICT on.
 var _ = db.Declare(
-	db.Fault(schema.VisitorIndex, "a Visitor is inserted ON CONFLICT (workspace_id, event_source_id, visitor_id), and neither its Visitor id nor its Event source ever changes"),
+	db.Fault(visitornamespace.VisitorIndex, "a Visitor is inserted ON CONFLICT (workspace_id, event_source_id, visitor_id), and neither its Visitor id nor its Event source ever changes"),
 )
 
 // Collect refuses the whole batch when an event is outside the contract's bounds (its visitor id,
@@ -146,13 +147,13 @@ var _ = db.Declare(
 func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
 	// The tracker's entry (ADR 0260): each Event is counted as it is read, stored or refused; an
 	// Event after the one that failed is not stored either, so it counts as refused too.
-	return events.Intake(ctx, intakemetrics.TrackerEntry, len(evts), func(ctx context.Context) error {
+	return eventintake.Intake(ctx, intakemetrics.TrackerEntry, len(evts), func(ctx context.Context) error {
 		return m.collect(ctx, s, evts)
 	})
 }
 
 // collect is Collect without the counting. An error after some Events were taken in is a
-// events.PartialError.
+// eventintake.PartialError.
 func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
 	now := m.now()
 	for _, evt := range evts {
@@ -160,7 +161,7 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 			return err
 		}
 		if events.ReservedAction(evt.Action) {
-			return events.CheckAction(evt.Action)
+			return eventintake.CheckAction(evt.Action)
 		}
 	}
 	collected := make([]*events.CollectedEvent, 0, len(evts))
@@ -201,7 +202,7 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				return nil
 			})
 		}); err != nil {
-			return &events.PartialError{Done: i, Err: err}
+			return &eventintake.PartialError{Done: i, Err: err}
 		}
 		trackingintake.Committed(itemCtx)
 	}
@@ -279,18 +280,18 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time)
 }
 
 // checkEvent refuses a collected event outside the contract's bounds: its visitor id (VisitorID), its action
-// (bounds.CollectEventAction) and its client event id when it has one (bounds.ClientEventID).
+// (visitorbounds.CollectEventAction) and its client event id when it has one (visitorbounds.ClientEventID).
 func checkEvent(evt CollectEventInput) error {
 	if _, err := VisitorID(evt.VisitorID); err != nil {
 		return err
 	}
-	if err := validation.Length(fieldname.Action, evt.Action, bounds.CollectEventActionMinLength, bounds.CollectEventActionMaxLength); err != nil {
+	if err := validation.Length(fieldname.Action, evt.Action, visitorbounds.CollectEventActionMinLength, visitorbounds.CollectEventActionMaxLength); err != nil {
 		return err
 	}
 	if evt.ClientEventID == "" {
 		return nil
 	}
-	return validation.Length(fieldname.ClientEventID, evt.ClientEventID, bounds.ClientEventIDMinLength, bounds.ClientEventIDMaxLength)
+	return validation.Length(fieldname.ClientEventID, evt.ClientEventID, visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength)
 }
 
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one

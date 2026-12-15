@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -95,7 +96,7 @@ func (m *Module) checkDMARC(ctx context.Context, s *ent.Scoped, dom *ent.Sending
 // state the check read and lands only while the domain is still kept: a check that lost to another
 // one, or a domain deleted during the lookup, stores nothing, and the stored state is the answer.
 // It returns lost, whether this write took the verification away; a loss publishes
-// events.SendingDomainVerificationLost on pub, so the Owners are told once per loss (ADR 0046,
+// sendingevents.SendingDomainVerificationLost on pub, so the Owners are told once per loss (ADR 0046,
 // ADR 0105): s and pub are the transaction's. A check's outcome is not an edit by whoever asked
 // for it: the write is left out of the Audit log (events.Unaudited), as is recordDMARC's.
 func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publisher, dom *ent.SendingDomain, verified bool, now time.Time) (lost bool, err error) {
@@ -125,11 +126,11 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 		if err != nil {
 			return false, err
 		}
-		return false, pub.Publish(ctx, &events.SendingDomainVerified{
+		return false, pub.Publish(ctx, &sendingevents.SendingDomainVerified{
 			WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, UserID: userID, OccurredAt: now,
 		})
 	}
-	return true, pub.Publish(ctx, &events.SendingDomainVerificationLost{
+	return true, pub.Publish(ctx, &sendingevents.SendingDomainVerificationLost{
 		WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, Domain: dom.Domain,
 		Record: dom.DkimSelector + "._domainkey." + dom.Domain,
 	})

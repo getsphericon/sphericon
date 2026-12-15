@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
+	"github.com/getsphericon/sphericon/ee/insightevents"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
@@ -35,6 +36,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
+
+// RegisterEvents adds the event types only the Edition publishes to r (ADR 0263): the Abuse
+// warning. The composition root calls it beside the core's registration, so an edition built
+// without ee registers none.
+func RegisterEvents(r *events.Registry) {
+	insightevents.Register(r)
+}
 
 // Edition is the Enterprise surface of one running instance.
 type Edition struct {

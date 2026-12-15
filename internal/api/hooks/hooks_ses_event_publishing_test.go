@@ -14,7 +14,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -78,7 +78,7 @@ func TestSESEventPublishingHookAnswers2xxAndRecordsNothingForOtherEvents(t *test
 	}
 
 	assert.Equal(t, []int{200, 200, 200, 200}, statuses)
-	recorded := testhelper.Queued[*events.EmailDelivery](t, env, deliveryNames...)
+	recorded := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
 	assert.Empty(t, recorded)
 }
 
@@ -99,7 +99,7 @@ func TestSESEventPublishingHookRefusesBadCredentialsAndBodies(t *testing.T) {
 		"no credentials": http.StatusForbidden, "wrong password": http.StatusForbidden, "wrong user": http.StatusForbidden,
 		"no eventId": http.StatusBadRequest, "not JSON": http.StatusBadRequest,
 	}, statuses)
-	recorded := testhelper.Queued[*events.EmailDelivery](t, env, deliveryNames...)
+	recorded := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
 	assert.Empty(t, recorded)
 }
 
@@ -147,8 +147,8 @@ type notice struct {
 
 func noticesOf(t *testing.T, env *testhelper.TestEnv) []notice {
 	t.Helper()
-	recorded := testhelper.Queued[*events.EmailDelivery](t, env, deliveryNames...)
-	return lo.Map(recorded, func(e *events.EmailDelivery, _ int) notice {
+	recorded := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
+	return lo.Map(recorded, func(e *sendingevents.EmailDelivery, _ int) notice {
 		return notice{e.Email, e.Action, e.BounceKind, e.StatusCode, e.Reason, e.SendingDomain, e.Provider}
 	})
 }
@@ -252,8 +252,8 @@ func TestSESEventPublishingHookRecordsOneNoticePerRecipientOnceAcrossRedeliverie
 
 	require.Equal(t, http.StatusOK, first.Code)
 	require.Equal(t, http.StatusOK, second.Code)
-	recorded := testhelper.Queued[*events.EmailDelivery](t, env, deliveryNames...)
-	recipients := lo.Map(recorded, func(e *events.EmailDelivery, _ int) string { return e.Email })
+	recorded := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
+	recipients := lo.Map(recorded, func(e *sendingevents.EmailDelivery, _ int) string { return e.Email })
 	assert.Equal(t, []string{"a@example.com", "b@example.com"}, recipients, "one notice per recipient, none again for the redelivery")
 }
 
@@ -270,7 +270,7 @@ func TestSESEventPublishingHookRecognizesATestSendByTagOrHeaderWithoutAMessageID
 
 			require.Equal(t, http.StatusOK, rec.Code)
 			got := failuresFor(t, env, "preview@example.com")
-			surfaces := lo.Map(got, func(e events.EmailDelivery, _ int) string { return e.Surface })
+			surfaces := lo.Map(got, func(e sendingevents.EmailDelivery, _ int) string { return e.Surface })
 			assert.Equal(t, []string{"test"}, surfaces)
 		})
 	}
@@ -284,7 +284,7 @@ func TestSESEventPublishingHookLinksANoticeToTheOutboundMessageItNames(t *testin
 
 	require.Equal(t, http.StatusOK, rec.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	linked := lo.Map(got, func(e events.EmailDelivery, _ int) [2]int64 { return [2]int64{e.OutboundMessageID, e.ContactID} })
+	linked := lo.Map(got, func(e sendingevents.EmailDelivery, _ int) [2]int64 { return [2]int64{e.OutboundMessageID, e.ContactID} })
 	assert.Equal(t, [][2]int64{{fixtures.OutboundMessageSesAliceEventPublishingID, fixtures.ContactAliceID}}, linked)
 }
 

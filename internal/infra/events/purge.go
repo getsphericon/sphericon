@@ -105,10 +105,10 @@ func (p *txPublisher) PurgeEventJobs(ctx context.Context, workspaceID, contactID
 	}
 	// An event job's args are its envelope (EventJob): the Workspace at workspaceId, the event's name
 	// at name, the event at data, which names the Contact as contactId, the address as email, the
-	// phone as phone and the Destination of a message or of a consent as destination. Only an event that names a Contact is matched (namesContact).
+	// phone as phone and the Destination of a message or of a consent as destination. Only an event that names a Contact is matched (ContactNamer).
 	return p.deleteJobs(ctx, ofWorkspace(river.NewJobDeleteManyParams().Queues(QueueEvents), workspaceID).
 		// raw sql: the event's name inside the args; river's delete filters stop at a job's own columns.
-		Where("args->>'name' = any(@purge_event_names::text[])", river.NamedArgs{"purge_event_names": contactEventNames}).
+		Where("args->>'name' = any(@purge_event_names::text[])", river.NamedArgs{"purge_event_names": p.bus.registry.contactEventNames()}).
 		// raw sql: the event's fields inside the args, the address case-insensitively.
 		Where("(args->'data'->>'contactId' = @purge_event_contact::text"+
 			" OR lower(args->'data'->>'email') = any(@purge_event_addresses::text[])"+

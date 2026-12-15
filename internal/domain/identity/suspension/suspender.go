@@ -11,7 +11,7 @@ import (
 // Suspender suspends a Workspace (ADR 0007), the one operation the command line, the Staff console
 // and the abuse detector run, lifts a suspension, and sets the platform's other levers over the
 // Workspace's sending: the abuse exemption and the Send cap. The suspension publishes
-// events.WorkspaceSuspended in its transaction, and the Notices tell the owners (ADR 0105).
+// identityevents.WorkspaceSuspended in its transaction, and the Notices tell the owners (ADR 0105).
 type Suspender struct {
 	bus        *events.Bus
 	workspaces *workspaces.Module
@@ -29,7 +29,7 @@ func NewSuspender(bus *events.Bus, ws *workspaces.Module) *Suspender {
 // anything changed: suspending an already-suspended Workspace is a no-op and publishes nothing, so
 // the first actor and reason, the ones the owners were told about, are never overwritten and the
 // owners are not told twice. A change is recorded as `workspace.suspend` in the Workspace's Audit
-// log and published as events.WorkspaceSuspended, which tells its owners (ADR 0105), in the same
+// log and published as identityevents.WorkspaceSuspended, which tells its owners (ADR 0105), in the same
 // transaction.
 func (s *Suspender) Suspend(ctx context.Context, workspaceID int64, in SuspendInput) (bool, error) {
 	changed, err := s.suspend(ctx, workspaceID, in)

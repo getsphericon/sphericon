@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -39,7 +40,7 @@ func TestAnOpenThatMeetsAWithdrawalInFlightWaitsAndRecordsNothing(t *testing.T) 
 	}})
 
 	require.NoError(t, errs["open"])
-	opens := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
 	assert.Empty(t, opens, "the open came after the withdrawal and records nothing")
 }
 
@@ -61,6 +62,6 @@ func TestAnOpenThatMeetsTheWithdrawalByTheDefaultWaitsAndRecordsNothing(t *testi
 	}})
 
 	require.NoError(t, errs["open"])
-	opens := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
 	assert.Empty(t, opens, "the open came after the withdrawal and records nothing")
 }

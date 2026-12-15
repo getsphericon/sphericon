@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -54,7 +54,7 @@ type CapturedMessage struct {
 	// Text holds the value of the "text" field.
 	Text string `json:"text,omitempty"`
 	// Headers holds the value of the "headers" field.
-	Headers []schema.CapturedHeader `json:"headers,omitempty"`
+	Headers []capturedheader.Header `json:"headers,omitempty"`
 	// Links holds the value of the "links" field.
 	Links []string `json:"links,omitempty"`
 	// FromUnverified holds the value of the "from_unverified" field.

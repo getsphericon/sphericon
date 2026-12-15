@@ -47,7 +47,7 @@ type UseCase struct {
 // clears the Automations' kept copies of what it deletes. It builds the reach-back (ADR 0110: only
 // a use case imports it).
 func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module) *UseCase {
-	return &UseCase{bus: bus, messages: messages, orders: credits, reachBack: reachbackunchecked.New(messages, automationsModule, credits)}
+	return &UseCase{bus: bus, messages: messages, orders: credits, reachBack: reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits)}
 }
 
 // Refusal is the Destination that refused tracking, in the form its consent is stored in.

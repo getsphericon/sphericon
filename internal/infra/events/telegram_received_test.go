@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -34,9 +35,9 @@ func TestAMessageFromABoundContactIsRecordedAsReceived(t *testing.T) {
 	keys := lo.Map(env.QueuedEnvelopes(t, systemevent.TelegramReceived), func(e events.Envelope, _ int) string { return e.DedupKey })
 	assert.Equal(t, []string{fmt.Sprintf("telegram:%s:1", bot.Integration.ID)}, keys,
 		"a redelivered update carries the same key, so the Event is stored and published once")
-	messages := testhelper.Queued[*events.TelegramReceived](t, env, systemevent.TelegramReceived)
-	expected := &events.TelegramReceived{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Email: fixtures.ContactLiamEmail, IntegrationID: testhelper.Key(bot.Integration.ID), Text: "Where is my order?", DedupID: fmt.Sprintf("telegram:%s:1", bot.Integration.ID)}
-	assert.Equal(t, []*events.TelegramReceived{expected}, messages)
+	messages := testhelper.Queued[*contactevents.TelegramReceived](t, env, systemevent.TelegramReceived)
+	expected := &contactevents.TelegramReceived{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Email: fixtures.ContactLiamEmail, IntegrationID: testhelper.Key(bot.Integration.ID), Text: "Where is my order?", DedupID: fmt.Sprintf("telegram:%s:1", bot.Integration.ID)}
+	assert.Equal(t, []*contactevents.TelegramReceived{expected}, messages)
 }
 
 func TestAReceivedTextIsCutAtOneKiB(t *testing.T) {
@@ -95,8 +96,8 @@ func TestAnotherCommandIsReceivedLikeAnyText(t *testing.T) {
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(8, liamsChat, "/help me"))
 
-	messages := testhelper.Queued[*events.TelegramReceived](t, env, systemevent.TelegramReceived)
-	texts := lo.Map(messages, func(message *events.TelegramReceived, _ int) string { return message.Text })
+	messages := testhelper.Queued[*contactevents.TelegramReceived](t, env, systemevent.TelegramReceived)
+	texts := lo.Map(messages, func(message *contactevents.TelegramReceived, _ int) string { return message.Text })
 	assert.Equal(t, []string{"/help me"}, texts)
 }
 

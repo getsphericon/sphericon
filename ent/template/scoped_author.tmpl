@@ -24,6 +24,7 @@ import (
 	"{{ $.Config.Package }}/{{ $w.Package }}"
 	{{- end }}
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
 // Author is who wrote a change to an authored object (ADR 0132): a User in the app, an API token
@@ -270,8 +271,8 @@ func (s *Scoped) recordAuthor{{ $O }}(ctx context.Context, a Author, id int64) e
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
 		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
-		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
-		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
 			{{ $w.Package }}.FieldWorkspaceID, {{ $w.Package }}.Field{{ $o.Name }}ID, {{ $w.Package }}.FieldKind,
 			{{ $w.Package }}.FieldUserID, {{ $w.Package }}.FieldTokenID).
 		Update(func(u *{{ $W }}ScopedUpsert) {

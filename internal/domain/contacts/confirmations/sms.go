@@ -18,7 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -84,7 +85,7 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, in ConfirmInput) (*
 // recorded Confirmation.
 func confirmable(channel channels.Channel, raw string) (string, error) {
 	// The Confirmation's row bounds its Destination: its owner checks the bound.
-	if err := validation.MaxLength(fieldname.Destination, raw, bounds.ConsentDestinationMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.Destination, raw, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return "", err
 	}
 	switch channel {
@@ -143,7 +144,7 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ConfirmInput) e
 	if !errors.Is(err, ErrSuperseded) {
 		return err
 	}
-	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, destination), events.ConsentSuperseded{
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, destination), contactevents.ConsentSuperseded{
 		Observation: events.ObservationStart, Provenance: string(confirmation.ProvenanceImported), ObservedAt: m.occurred(in.Evidence),
 	})
 }
@@ -321,9 +322,9 @@ func (ev Evidence) checked() (Evidence, error) {
 		field, value string
 		lo, hi       int
 	}{
-		{"wording", out.Wording, bounds.ConsentWordingMinLength, bounds.ConsentWordingMaxLength},
-		{"source", out.Source, bounds.ConsentSourceMinLength, bounds.ConsentSourceMaxLength},
-		{"brand", out.Brand, bounds.ConsentBrandMinLength, bounds.ConsentBrandMaxLength},
+		{"wording", out.Wording, confirmationbounds.ConsentWordingMinLength, confirmationbounds.ConsentWordingMaxLength},
+		{"source", out.Source, confirmationbounds.ConsentSourceMinLength, confirmationbounds.ConsentSourceMaxLength},
+		{"brand", out.Brand, confirmationbounds.ConsentBrandMinLength, confirmationbounds.ConsentBrandMaxLength},
 	} {
 		if err := validation.Length(f.field, f.value, f.lo, f.hi); err != nil {
 			return Evidence{}, err

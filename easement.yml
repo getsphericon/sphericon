@@ -311,6 +311,14 @@ components:
     in: 'ee/*.go'
     allow_importers: [wiring]
     because: only the wiring assembles the Enterprise Edition
+  # The domain event types of the Enterprise Edition (ee/insightevents, ADR 0263): the Abuse warning,
+  # which the core neither declares nor registers. The Enterprise domain modules publish them and the
+  # wiring registers them (internal/app's EventRegistry); the core reads one by an interface of its
+  # own, so no core package imports it.
+  ee-events:
+    in: ee/insightevents
+    allow_importers: ['ee-domain-*', wiring, ee-edition]
+    because: an Enterprise event type is published by an Enterprise domain module and registered by the Edition's RegisterEvents, which the wiring calls (ADR 0263); the core never imports the Enterprise Edition and reads such an event through an interface of its own
   # The Enterprise job runner (ee/jobs, ADR 0111): the workers, periodic schedules and event
   # consumers of the Enterprise modules and use cases, a driver with the core runner's rules. Only
   # the wiring builds it and hands its jobextension.Extension to the core's job client.
@@ -637,12 +645,44 @@ components:
   # The vocabulary (ADR 0253): the types a table stores and the packages they are built from, below
   # the kernel so that ent, which stores them, does not import the catalogues the kernel generates.
   vocabulary: { in: internal/vocabulary }
-  # The bounds of what a client sends, generated from the contract: the one kernel package the
-  # vocabulary and ent may import, since a stored value's length is part of its rule (ADR 0253).
-  kernel-bounds: { in: internal/kernel/bounds }
+  # The bounds of what a client sends, generated from the contract into a package of each owner: the
+  # only kernel packages the vocabulary and ent may import, since a stored value's length is part of
+  # its rule (ADR 0253, ADR 0264).
+  kernel-bounds: { in: internal/kernel/bounds/* }
+  # The catalogues (ADR 0253, ADR 0263): the messages, the field names and the refusals, generated from
+  # the message files and the contract of the whole app. A new message changes one of them, so a
+  # package that imports one is rebuilt with it; the bus is the package that must not.
+  catalogues:
+    in: [internal/kernel/fieldname, internal/kernel/i18n, internal/kernel/validation]
+    priority: 1
+  # The bus (docs/design/domain-events.md): it stores and queues the Events of every context, so it
+  # names no catalogue and a new message leaves it, and the 146 packages above it, as they were (ADR 0263).
+  # The packages beside it (eventintake, and events/eventlogpage below it) wear the refusals and the pages the bus does not.
+  bus: { in: internal/infra/events, except: [internal/infra/events/eventlogpage] }
+  # The domain event types of the contexts (ADR 0263): one package per context under the bus's
+  # directory (contactevents, identityevents, orchestrationevents, sendingevents), each holding the
+  # types its context publishes, their webhook shapes and samples. The bus imports none of them, they
+  # import the bus and the vocabulary, and none another (internal/infra/events's deps_test holds that, since a component of siblings needs a placeholder easement's `isolated` takes only for a whole segment); the packages that
+  # publish or read an event import the one of its context.
+  event-types:
+    in:
+      - internal/infra/events/contactevents
+      - internal/infra/events/identityevents
+      - internal/infra/events/orchestrationevents
+      - internal/infra/events/sendingevents
+    priority: 1
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
+  # The schema's description of the tables (ADR 0102): the generated client is built from it, and
+  # only ent, which is built from it, and the generator that reads it (internal/entgen, in `tools`)
+  # import it. A module reaches a table through the client, and a constant the schema and a module
+  # share (an index's name, a conflict predicate, a stored type) lives in the vocabulary, which both read.
+  ent-schema:
+    in: ent/schema
+    priority: 1
+    allow_importers: [ent, tools]
+    because: only ent imports ent/schema, the schema's description of the tables (ADR 0102); a module or an API resource reaches a table through the generated client and its own types, and a constant it shares with the schema (an index's name, a predicate, a stored type) lives in the vocabulary, which ent/schema reads from there
   # The generated ogen packages of the API surfaces, which only the drivers, the wiring and the
   # Enterprise Edition import, and the Telemetry contract's client, which the Telemetry report of
   # the Instance state (instancestates) uses. `layers` puts the surfaces' packages above the use
@@ -759,6 +799,10 @@ layers:
   - domain-identity-unchecked
   - domain-identity
   - domain-identity-base
+  # The Enterprise Edition's event types, which only an Enterprise domain module and the wiring import.
+  - ee-events
+  # The core's event types, which the bus below them does not import.
+  - event-types
   # The infrastructure and the kernel.
   - infra-unchecked
   - infra
@@ -768,7 +812,7 @@ layers:
 
 # Every component may use the infrastructure (publish through the bus, among others), the kernel and
 # the vocabulary below it, and import the generated ent client.
-common: [infra, kernel, vocabulary, kernel-bounds, ent]
+common: [infra, kernel, catalogues, bus, vocabulary, kernel-bounds, ent]
 
 # Tests drive whole programs. The sdks directory contains independent consumer packages, each
 # compiled against the external HTTP contract by test:sdks, outside the app's component graph.
@@ -857,11 +901,24 @@ rules:
     must_not_depend_on:
       - name: kernel
         because: the vocabulary sits below the kernel and imports only the bounds (ADR 0253); a type refuses with its own error, and the wrapper in internal/kernel/validation that reads it from input gives the refusal its code and message
+      - name: catalogues
+        because: the vocabulary sits below the catalogues (ADR 0253); a type refuses with its own error
       - name: infra
         because: the vocabulary sits below the infrastructure (ADR 0253)
       - name: ent
         because: ent stores the vocabulary's types, so the vocabulary knows no table (ADR 0253)
     because: the vocabulary holds the types a table stores and what they are built from (ADR 0253); it imports nothing of ours but itself and the bounds
+  catalogues:
+    may_depend_on: [kernel, vocabulary, kernel-bounds]
+    because: a catalogue is generated from the contract and the message files and imports the kernel's helpers and the vocabulary, never the infrastructure or a domain module
+  bus:
+    may_depend_on: [infra, kernel, vocabulary, ent]
+    must_not_depend_on:
+      - name: catalogues
+        because: the bus imports no catalogue (ADR 0263); `events.ErrRejected` is a plain error, and internal/infra/eventintake words it. A new message or error code must not rebuild the bus and the packages above it
+      - name: event-types
+        because: the bus names no event type but AuditEntry and CollectedEvent (ADR 0263); a context's events import the bus and register themselves through the registry the composition root builds, so a new event rebuilds its context's package and its readers, not the packages that use only the machinery
+    because: the bus is infrastructure (ADR 0102) that imports no catalogue (ADR 0263)
   kernel-bounds:
     may_depend_on: []
     because: the bounds are generated from the contract and import nothing of ours, so the vocabulary and ent can read them (ADR 0253)
@@ -875,13 +932,19 @@ rules:
     # doc names, suppressed at its line.
     because: the kernel sits above only the vocabulary (ADR 0102, ADR 0253); it imports nothing of ours outside internal/kernel and internal/vocabulary, so every tier can use it
   ent:
-    may_depend_on: []
+    may_depend_on:
+      - name: ent-schema
+        because: the client is generated from the schema, and its runtime and manifest of kinds read it (ADR 0102); no other package imports it
     must_not_depend_on:
+      - name: catalogues
+        because: ent stores the vocabulary's types and reads the bounds; a catalogue would rebuild it with every new message, field name or error code (ADR 0253)
       - name: kernel
         because: ent stores the vocabulary's types and reads the bounds; a kernel package would rebuild it, and the 186 packages above it, with every new message, field name or error code (ADR 0253)
-    because: the ent schema reads its Go types from the vocabulary and its bounds from internal/kernel/bounds, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module
+    because: the ent schema reads its Go types from the vocabulary and its bounds from the packages of internal/kernel/bounds of the columns it sizes, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module
   tools:
-    may_depend_on: []
+    may_depend_on:
+      - name: ent-schema
+        because: internal/entgen reads the schema's mixins and annotations to classify every entity and check the schema against the rules of generation, which only it does
     because: a tool package reads files and contracts, never the application's modules; what it needs from the application is the kernel
   testsupport:
     may_depend_on: []
@@ -901,6 +964,11 @@ rules:
     because: the Edition builds the Enterprise modules and their surfaces on the core, never on the open surfaces' handlers
   ee-runner:
     because: the Enterprise job runner receives a job and calls an Enterprise module or use case (review rule 5, ADR 0111), never a surface, the Edition or the core's runner
+  event-types:
+    may_depend_on: [bus, vocabulary]
+    because: a context's event types are plain structs over the bus's interfaces and the vocabulary (ADR 0263); they import no other context's events, no domain module and no catalogue, so a message or another context's event never rebuilds them
+  ee-events:
+    because: an Enterprise event type is a plain struct over the bus's registry; it imports the infrastructure and the kernel, and a Notice reads it through an interface the core declares, so no core module imports it
   ee-licensekey:
     because: the License key's gate imports nothing of ours, so every Enterprise package can ask it what the License switches on
   ee-usecase:
@@ -957,6 +1025,15 @@ examples:
     to: internal/usecase/contacterasure/contacterasure.go
     expect: allowed
     because: a driver calls a use case
+  # The schema (ADR 0102).
+  - from: internal/domain/contacts/visitors/visitors.go
+    to: ent/schema/visitor.go
+    expect: rejected
+    because: only ent imports ent/schema; a module reaches a table through the generated client
+  - from: ent/runtime.go
+    to: ent/schema/visitor.go
+    expect: allowed
+    because: the client is generated from the schema and its runtime reads it
   # Unchecked operations (ADR 0110).
   - from: internal/api/site/access.go
     to: internal/domain/contacts/contacts/contactsunchecked/contactsunchecked.go
@@ -996,10 +1073,18 @@ examples:
     to: internal/usecase/contacterasure/contacterasure.go
     expect: rejected
     because: no other use case imports Contact Erasure
-  - from: internal/infra/events/account.go
+  - from: internal/infra/events/identityevents/account.go
     to: internal/domain/contacts/contacts/bounds.go
     expect: rejected
     because: the bus imports no domain module
+  - from: internal/infra/events/bus.go
+    to: internal/infra/events/contactevents/contacts.go
+    expect: rejected
+    because: the bus names no event type but AuditEntry and CollectedEvent (ADR 0263); a context's events import the bus, never the other way round
+  - from: internal/domain/contacts/contacts/bounds.go
+    to: internal/infra/events/contactevents/contacts.go
+    expect: allowed
+    because: a module publishes and reads the events of its context through their package (ADR 0263)
   - from: internal/domain/contacts/contacts/bounds.go
     external: github.com/samber/do/v2
     expect: rejected

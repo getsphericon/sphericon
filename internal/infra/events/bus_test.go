@@ -15,6 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -44,7 +47,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 			return err
 		}
 		created = c
-		return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: c.Email.String()})
+		return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: c.Email.String()})
 	})
 	require.NoError(t, err)
 
@@ -53,8 +56,8 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, created.ID, got.ID)
 	// ...and exactly one event was published in the same transaction.
-	published := testhelper.Queued[*events.ContactCreated](t, env, systemevent.ContactCreated)
-	assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: created.ID, Email: "bus-commit@example.com"}}, published)
+	published := testhelper.Queued[*contactevents.ContactCreated](t, env, systemevent.ContactCreated)
+	assert.Equal(t, []*contactevents.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: created.ID, Email: "bus-commit@example.com"}}, published)
 }
 
 // If the unit of work fails, neither the state nor the event is published.
@@ -72,7 +75,7 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 			Save(ctx); err != nil {
 			return err
 		}
-		if err := pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, Email: "bus-rollback@example.com"}); err != nil {
+		if err := pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, Email: "bus-rollback@example.com"}); err != nil {
 			return err
 		}
 		return boom
@@ -167,7 +170,7 @@ func TestDeletingAContactKeepsItsEvents(t *testing.T) {
 // error, and it is neither stored nor published again.
 func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	bounce := &events.EmailDelivery{
+	bounce := &sendingevents.EmailDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, Email: "repeat@example.com",
 		BounceKind: systemevent.BounceKindHard, DedupID: "sns-1/repeat@example.com",
 	}
@@ -178,10 +181,10 @@ func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	stored, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SourceID(systemevent.EmailBounced+":sns-1/repeat@example.com")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, bounce.Action, stored.Action)
-	published := testhelper.Queued[*events.EmailDelivery](t, env, systemevent.EmailBounced)
-	assert.Equal(t, []*events.EmailDelivery{bounce}, published)
-	recorded := testhelper.Queued[*events.EmailSuppressionRecorded](t, env, events.NameEmailSuppressionRecorded)
-	addresses := lo.Map(recorded, func(e *events.EmailSuppressionRecorded, _ int) string { return e.Email })
+	published := testhelper.Queued[*sendingevents.EmailDelivery](t, env, systemevent.EmailBounced)
+	assert.Equal(t, []*sendingevents.EmailDelivery{bounce}, published)
+	recorded := testhelper.Queued[*contactevents.EmailSuppressionRecorded](t, env, contactevents.NameEmailSuppressionRecorded)
+	addresses := lo.Map(recorded, func(e *contactevents.EmailSuppressionRecorded, _ int) string { return e.Email })
 	assert.Equal(t, []string{bounce.Email}, addresses)
 }
 
@@ -192,11 +195,11 @@ func TestAnEventOfTheInstanceNamesNoWorkspaceAndHasNoEventRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := logIDs(env.StoredEvents(t))
 
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.LinkRequested{
-		Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true,
+	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.LinkRequested{
+		Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true,
 	}))
 
-	published := env.QueuedEnvelopes(t, events.NameUserPasswordResetRequested)
+	published := env.QueuedEnvelopes(t, identityevents.NameUserPasswordResetRequested)
 	workspaces := lo.Map(published, func(envelope events.Envelope, _ int) int64 { return envelope.WorkspaceID })
 	require.Equal(t, []int64{0}, workspaces)
 	stored := logIDs(env.StoredEvents(t))
@@ -205,4 +208,8 @@ func TestAnEventOfTheInstanceNamesNoWorkspaceAndHasNoEventRow(t *testing.T) {
 	assert.Empty(t, webhooks)
 	notices := env.EventJobs(t, jobs.NoticeEventArgs{}.Kind())
 	assert.Equal(t, published, notices)
+}
+
+func logIDs(rows []*ent.Event) []int64 {
+	return lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.ID })
 }

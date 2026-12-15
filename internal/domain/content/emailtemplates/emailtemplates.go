@@ -14,7 +14,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -23,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -330,8 +330,8 @@ func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Wr
 
 // The unique constraint of the Template's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
-	db.Fault(schema.AuthorsUnapprovedIndex("EmailTemplate"),
-		schema.AuthorsUnapprovedFault),
+	db.Fault(authortable.UnapprovedIndex("EmailTemplate"),
+		authortable.UnapprovedFault),
 )
 
 // Delete removes a Template.

@@ -24,7 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -153,8 +153,8 @@ type emailSend struct {
 // emailSends are the queued email.sent Events, in the order they were published.
 func emailSends(t *testing.T, env *testhelper.TestEnv) []emailSend {
 	t.Helper()
-	sent := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailSent)
-	return lo.Map(sent, func(e *events.EmailEngagement, _ int) emailSend {
+	sent := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailSent)
+	return lo.Map(sent, func(e *sendingevents.EmailEngagement, _ int) emailSend {
 		return emailSend{To: e.Email, AutomationID: e.AutomationID}
 	})
 }

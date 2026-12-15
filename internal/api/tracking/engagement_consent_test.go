@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -200,8 +200,8 @@ func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *tes
 
 	trackingGet(t, env, pixel)
 
-	opens := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	openedBy := lo.Map(opens, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	openedBy := lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactGlobexReaderID}, openedBy)
 	assert.Equal(t, fixtures.ContactGlobexReaderEmail, opens[0].Email, "the address the message went to")
 	assert.EqualValues(t, fixtures.ContactGlobexReaderID, opens[0].ContactID)

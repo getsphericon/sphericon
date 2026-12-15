@@ -25,6 +25,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -41,8 +43,8 @@ func publishEvent(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) 
 }
 
 // notice is a provider's Delivery notice of email in Acme.
-func notice(action, bounceKind, email string) *events.EmailDelivery {
-	return &events.EmailDelivery{
+func notice(action, bounceKind, email string) *sendingevents.EmailDelivery {
+	return &sendingevents.EmailDelivery{
 		Action: action, WorkspaceID: fixtures.AcmeID, Email: email, BounceKind: bounceKind, DedupID: action + "/" + email,
 	}
 }
@@ -107,7 +109,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	// The handled event is published while handling another, the chain's root.
 	root := events.Handling(ctx, events.Envelope{ID: "01JROOT"})
 	err := bus.WithinTx(root, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(root, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "handled@example.com"})
+		return pub.Publish(root, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "handled@example.com"})
 	})
 	require.NoError(t, err)
 	queued, err := testhelper.RiverClientOn(t, sqlDB).JobList(ctx, river.NewJobListParams().Kinds(chainArgs{}.Kind()))
@@ -122,7 +124,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	t.Cleanup(func() { _ = tx.Rollback() })
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(), river.WorkFunc(func(ctx context.Context, _ *river.Job[chainArgs]) error {
 		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "caused@example.com"})
+			return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "caused@example.com"})
 		})
 	}))
 
@@ -177,7 +179,7 @@ func collectedActions(t *testing.T, envelopes []events.Envelope) []string {
 	t.Helper()
 	out := make([]string, 0, len(envelopes))
 	for i := range envelopes {
-		ev, err := events.Decode(envelopes[i])
+		ev, err := registry.Decode(envelopes[i])
 		require.NoError(t, err)
 		collected, ok := ev.(*events.CollectedEvent)
 		require.True(t, ok, "%s is not a collected event", envelopes[i].Name)

@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -57,7 +58,7 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 	if err := ms.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceCreate, nil)); err != nil {
 		return nil, err
 	}
-	if err := ms.bus.PublishIn(ctx, tx, &events.WorkspaceCreated{
+	if err := ms.bus.PublishIn(ctx, tx, &identityevents.WorkspaceCreated{
 		WorkspaceID: ws.ID, UserID: creator.ID, OccurredAt: ws.CreatedAt,
 	}); err != nil {
 		return nil, err

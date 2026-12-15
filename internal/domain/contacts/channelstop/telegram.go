@@ -18,6 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -147,7 +149,7 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		return TelegramStopped{}, err
 	}
 	if change.Superseded {
-		return TelegramStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), events.ConsentSuperseded{
+		return TelegramStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), contactevents.ConsentSuperseded{
 			Observation: events.ObservationStop, Via: st.Via, IntegrationID: st.IntegrationID, DedupID: st.DedupKey, ObservedAt: st.At,
 		})
 	}
@@ -172,7 +174,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	}
 	st := d.stop
 	err := eachContact(ctx, s, d.contactIDs, func(c *ent.Contact) error {
-		e := &events.TelegramUnsubscribed{
+		e := &contactevents.TelegramUnsubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: st.Destination,
 			IntegrationID: st.IntegrationID, Via: st.Via, DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
 		}
@@ -188,7 +190,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	// Only an action on a received message attributes the stop; a provider refusing a new send
 	// reports an existing refusal, not a reaction to that new Broadcast. A link's is its caller's.
 	if st.Via == events.UnsubscribedByButton && st.OutboundMessageID != 0 {
-		return m.bus.PublishIn(ctx, s, &events.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: st.OutboundMessageID, ObservedAt: st.At})
+		return m.bus.PublishIn(ctx, s, &contactevents.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: st.OutboundMessageID, ObservedAt: st.At})
 	}
 	return nil
 }
@@ -200,23 +202,23 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 // unblock counts as blocking counts as a stop, and restarting a blocked bot unblocks it before its
 // `/start`, which then lifts nothing. A `/start` that bound the chat anew has telegram.bound, its
 // caller's, as the evidence. Run it inside the bus transaction of the observation.
-func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
+func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
 	switch e.By {
-	case events.ResumedByStart, events.ResumedByUnblock:
+	case sendingevents.ResumedByStart, sendingevents.ResumedByUnblock:
 		return m.publishResubscribed(ctx, s, e, at)
-	case events.ResumedByBinding:
+	case sendingevents.ResumedByBinding:
 		return nil
 	}
 	return fmt.Errorf("telegram resumption %q is none of the known ones", e.By)
 }
 
-func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
+func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
 	contactIDs, err := contactsOf(ctx, s, e.Destination)
 	if err != nil {
 		return err
 	}
 	return eachContact(ctx, s, contactIDs, func(c *ent.Contact) error {
-		return m.bus.PublishIn(ctx, s, &events.TelegramResubscribed{
+		return m.bus.PublishIn(ctx, s, &contactevents.TelegramResubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: e.Destination, IntegrationID: e.IntegrationID,
 			DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
 		})

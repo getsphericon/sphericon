@@ -7,6 +7,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -23,28 +25,28 @@ type Observation struct {
 func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, bool) {
 	o := Observation{ObservedAt: env.OccurredAt}
 	switch e := ev.(type) {
-	case *events.EmailEngagement:
+	case *sendingevents.EmailEngagement:
 		if e.Machine || (e.Action != systemevent.EmailOpened && e.Action != systemevent.EmailClicked) {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, e.Action
-	case *events.EmailDelivery:
+	case *sendingevents.EmailDelivery:
 		if e.Action != systemevent.EmailDelivered && e.Action != systemevent.EmailBounced && e.Action != systemevent.EmailComplained {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, e.Action
-	case *events.SmsClicked:
+	case *sendingevents.SmsClicked:
 		if e.Machine {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, systemevent.SmsClicked
-	case *events.TelegramClicked:
+	case *sendingevents.TelegramClicked:
 		if e.Machine {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, systemevent.TelegramClicked
-	case *events.MessageUnsubscribed:
-		o.MessageID, o.Action = e.OutboundMessageID, events.NameMessageUnsubscribed
+	case *contactevents.MessageUnsubscribed:
+		o.MessageID, o.Action = e.OutboundMessageID, contactevents.NameMessageUnsubscribed
 		// The publisher's own moment of the opt-out (a Telegram stop carries the button press's);
 		// the envelope holds the same one when it is set, the moment of recording when it is not.
 		if !e.ObservedAt.IsZero() {
@@ -66,7 +68,7 @@ func (m *Module) RecordObservation(ctx context.Context, s *ent.Scoped, o Observa
 	case systemevent.EmailClicked, systemevent.SmsClicked, systemevent.TelegramClicked:
 		_, err := m.StampClicked(ctx, s, o.MessageID, o.ObservedAt)
 		return err
-	case events.NameMessageUnsubscribed:
+	case contactevents.NameMessageUnsubscribed:
 		_, err := m.StampUnsubscribed(ctx, s, o.MessageID, o.ObservedAt)
 		return err
 	case systemevent.EmailDelivered:

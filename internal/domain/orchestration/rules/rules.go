@@ -39,7 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/rulebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -463,7 +463,7 @@ func cleanTriggers(in []string) ([]string, error) {
 		a = strings.TrimSpace(a)
 		return a, a != ""
 	}))
-	if err := validation.MinItems(fieldname.TriggerEvents, len(out), bounds.RuleTriggerEventsMinItems); err != nil {
+	if err := validation.MinItems(fieldname.TriggerEvents, len(out), rulebounds.TriggerEventsMinItems); err != nil {
 		return nil, err
 	}
 	return out, nil
