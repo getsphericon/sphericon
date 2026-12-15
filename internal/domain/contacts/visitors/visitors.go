@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -281,18 +280,18 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time)
 }
 
 // checkEvent refuses a collected event outside the contract's bounds: its visitor id (VisitorID), its action
-// (visitorsbounds.CollectEventAction) and its client event id when it has one (visitorsbounds.ClientEventID).
+// (visitorbounds.CollectEventAction) and its client event id when it has one (visitorbounds.ClientEventID).
 func checkEvent(evt CollectEventInput) error {
 	if _, err := VisitorID(evt.VisitorID); err != nil {
 		return err
 	}
-	if err := validation.Length(fieldname.Action, evt.Action, visitorsbounds.CollectEventActionMinLength, visitorsbounds.CollectEventActionMaxLength); err != nil {
+	if err := validation.Length(fieldname.Action, evt.Action, visitorbounds.CollectEventActionMinLength, visitorbounds.CollectEventActionMaxLength); err != nil {
 		return err
 	}
 	if evt.ClientEventID == "" {
 		return nil
 	}
-	return validation.Length(fieldname.ClientEventID, evt.ClientEventID, visitorsbounds.ClientEventIDMinLength, visitorsbounds.ClientEventIDMaxLength)
+	return validation.Length(fieldname.ClientEventID, evt.ClientEventID, visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength)
 }
 
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -44,6 +45,8 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 	})
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
+	smsUnsubscribed := testhelper.Queued[*contactevents.SmsUnsubscribed](t, env, systemevent.SmsUnsubscribed)
+	observations := env.QueuedEnvelopes(t, sendingevents.NameSmsStopObserved)
 	sms, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(ctx, acme, fixtures.ContactTexterID)
 	require.NoError(t, err)
 
@@ -52,6 +55,10 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 	require.Equal(t, []int64{fixtures.ContactAliceID}, unsubscribedContacts)
 	assert.Equal(t, events.UnsubscribedByImported, unsubscribed[0].Via)
 	assert.True(t, left.Equal(unsubscribed[0].ObservedAt), "the time the import states")
+	smsContacts := lo.Map(smsUnsubscribed, func(e *contactevents.SmsUnsubscribed, _ int) int64 { return e.ContactID })
+	require.Equal(t, []int64{fixtures.ContactTexterID}, smsContacts, "the hand-recorded stop is the Contact's own event")
+	assert.Equal(t, events.UnsubscribedByImported, smsUnsubscribed[0].Via)
+	assert.Empty(t, observations, "the channel observed nothing: contacts does not publish the channel's observation")
 	require.NotNil(t, sms.OptOut)
 	assert.Equal(t, unsubscribe.ViaImported, sms.OptOut.Via)
 	assert.True(t, left.Equal(sms.OptOut.OptedOutAt), "the Contact's SMS consent shows the time the import states")

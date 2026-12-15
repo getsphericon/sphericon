@@ -14,6 +14,7 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/collect"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -141,7 +142,7 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 // acknowledged ingest.
 func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 	sqlDB := testhelper.ClosedDB(t)
-	bus := events.New(entclient.Core.New(sqlDB), time.Now)
+	bus := events.New(entclient.Core.New(sqlDB), time.Now, app.EventRegistry())
 	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), time.Now), nil)
 
 	err := h.CollectEventsCreate(

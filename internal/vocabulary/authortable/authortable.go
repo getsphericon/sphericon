@@ -11,14 +11,18 @@ import (
 
 var camelBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])`)
 
-// Snake is the snake_case of an entity's name, as ent names its table and columns.
-func Snake(name string) string {
-	return strings.ToLower(camelBoundary.ReplaceAllString(name, "${1}_${2}"))
+// Table is the name of an authored entity's table, and so of the edge to its author table: the
+// entity's name in snake_case, as ent names it.
+func Table(object string) string {
+	return strings.ToLower(camelBoundary.ReplaceAllString(object, "${1}_${2}"))
 }
+
+// ObjectColumn is the column of an author table that holds the id of the authored entity.
+func ObjectColumn(object string) string { return Table(object) + "_id" }
 
 // UnapprovedIndex names the unique index of an author table's unapproved rows, one per distinct
 // author, which counts its NULLs as one value (NULLS NOT DISTINCT).
-func UnapprovedIndex(object string) string { return Snake(object) + "_authors_unapproved" }
+func UnapprovedIndex(object string) string { return Table(object) + "_authors_unapproved" }
 
 // UnapprovedFault is why no client can break that index, as each author table's owner declares it
 // a fault (ADR 0106): the scoped client records an author with ON CONFLICT on it.

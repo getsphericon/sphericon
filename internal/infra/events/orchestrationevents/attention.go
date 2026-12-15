@@ -26,6 +26,11 @@ type AttentionChange struct {
 	ResolvedAt  *time.Time          `json:"resolvedAt,omitempty"`
 }
 
+// EventNames are the names the type answers to: an opening and a resolution (events.SharedNames).
+func (*AttentionChange) EventNames() []string {
+	return []string{NameAttentionOpened, NameAttentionResolved}
+}
+
 func (e *AttentionChange) EventName() string {
 	if e.ResolvedAt != nil {
 		return NameAttentionResolved

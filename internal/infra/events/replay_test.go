@@ -134,7 +134,7 @@ func TestReplayRefusesUnsupportedConsumersVersionsAndOversizedRangesWithoutParti
 
 	// The same consumer after an unsupported input-schema change must refuse the retained
 	// history, rather than silently decoding it under the new schema. Dry runs validate too.
-	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at })
+	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at }, registry)
 	consumers := jobs.EventConsumers()
 	consumers[0].Replay = events.RetainForReplay[jobs.MessageObservationArgs](2)
 	bus.UseConsumers(consumers...)

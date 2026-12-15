@@ -4,9 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -65,33 +63,10 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 			Observation: events.ObservationStart, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
 		})
 	case *sendingevents.SmsStopObserved:
-		number, err := unsubscribes.SMSNumber(e.Phone)
-		if err != nil {
-			return err
-		}
-		change, err := m.stopSMS(ctx, s, number, unsubscribe.Via(e.Via), consentstamps.At(env.OccurredAt))
-		if err != nil {
-			return err
-		}
-		if change.Superseded {
-			return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.SMS, number), contactevents.ConsentSuperseded{
-				Observation: events.ObservationStop, Via: e.Via, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
-			})
-		}
-		if change.ID == 0 {
-			return nil
-		}
-		if err := m.bus.PublishIn(ctx, s, &contactevents.SmsOptOutRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt}); err != nil {
-			return err
-		}
-		// The public Event is the Contact's projection of the transition; the Broadcast's count
-		// follows the internal fact below alone, so it counts the opt-out once.
-		if err := m.publishSMSUnsubscribed(ctx, s, e, number, change.ID); err != nil {
-			return err
-		}
-		if attributesSMSStop(e) {
-			return m.bus.PublishIn(ctx, s, &contactevents.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: e.OutboundMessageID, ObservedAt: env.OccurredAt})
-		}
+		return m.recordSMSStop(ctx, s, smsStop{
+			Phone: e.Phone, Via: e.Via, OutboundMessageID: e.OutboundMessageID, ContactID: e.ContactID,
+			BroadcastID: e.BroadcastID, AutomationID: e.AutomationID, DedupID: e.DedupID, At: env.OccurredAt,
+		})
 	}
 	return nil
 }

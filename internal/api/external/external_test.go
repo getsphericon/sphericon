@@ -36,7 +36,7 @@ func queuedCollected(t *testing.T, env *testhelper.TestEnv) []collectedRow {
 	for i := range envelopes {
 		envlp := &envelopes[i]
 		require.Equal(t, events.NameCollected, envlp.Name)
-		decoded, err := events.Decode(*envlp)
+		decoded, err := env.Bus.Registry().Decode(*envlp)
 		require.NoError(t, err)
 		ce, ok := decoded.(*events.CollectedEvent)
 		require.Truef(t, ok, "got %T", decoded)

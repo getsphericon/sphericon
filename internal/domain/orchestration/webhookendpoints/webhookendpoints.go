@@ -142,7 +142,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventTyp
 		return TestResult{}, err
 	}
 	deliveryID := "evt_test_" + strings.ToLower(rand.Text())
-	sample, err := events.SampleWebhook(s.WorkspaceID(), deliveryID, eventType, m.now().UTC())
+	sample, err := m.bus.Registry().SampleWebhook(s.WorkspaceID(), deliveryID, eventType, m.now().UTC())
 	if err != nil {
 		return TestResult{}, err
 	}

@@ -31,7 +31,7 @@ func deliveryBody(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) 
 	envelopes := env.QueuedEnvelopes(t, ev.EventName())
 	var matches []events.Envelope
 	for i := range envelopes {
-		queued, err := events.Decode(envelopes[i])
+		queued, err := registry.Decode(envelopes[i])
 		require.NoError(t, err)
 		if reflect.DeepEqual(queued, ev) {
 			matches = append(matches, envelopes[i])

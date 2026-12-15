@@ -45,7 +45,7 @@ func (q requests) published(t *testing.T) []events.DomainEvent {
 	envelopes := q.env.QueuedEnvelopes(t, identityevents.NameUserVerificationRequested, identityevents.NameUserAddressClaimed, identityevents.NameUserSignedUp)
 	out := make([]events.DomainEvent, 0, len(envelopes))
 	for i := range envelopes {
-		ev, err := events.Decode(envelopes[i])
+		ev, err := q.env.Bus.Registry().Decode(envelopes[i])
 		require.NoError(t, err)
 		out = append(out, ev)
 	}

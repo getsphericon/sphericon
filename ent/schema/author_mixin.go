@@ -80,7 +80,7 @@ func (m AuthorMixin) object() string {
 }
 
 // AuthorObjectColumn is the column of an author table that names its object: broadcast_id.
-func AuthorObjectColumn(object string) string { return authortable.Snake(object) + "_id" }
+func AuthorObjectColumn(object string) string { return authortable.ObjectColumn(object) }
 
 func (m AuthorMixin) Fields() []ent.Field {
 	return []ent.Field{
@@ -124,7 +124,7 @@ func (m AuthorMixin) Fields() []ent.Field {
 func (m AuthorMixin) Edges() []ent.Edge {
 	object := m.object()
 	return []ent.Edge{
-		edge.To(authortable.Snake(object), m.Of).
+		edge.To(authortable.Table(object), m.Of).
 			Field(AuthorObjectColumn(object)).
 			Unique().
 			Required().

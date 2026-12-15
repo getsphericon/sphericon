@@ -6,22 +6,18 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"sync"
-	"sync/atomic"
+	"strconv"
 )
 
 // Registry maps a bus event name to a constructor for its concrete type, so a serialized envelope
 // can be decoded back into the right Go type, and keeps the old names of renamed events as
-// aliases (ADR 0263). The composition root builds it (internal/app's EventRegistry) and installs
-// it once; the bus names no event type but through it. An unknown name stays an error.
+// aliases (ADR 0263). The composition root builds one (internal/app's EventRegistry) and injects it
+// into the bus and into every place that decodes or lists names; there is no process-wide one. The
+// bus names no event type but through it. An unknown name stays an error.
 type Registry struct {
 	ctors   map[string]func() DomainEvent
 	aliases map[string]string // an old name to the name now registered
 	clashes []error           // a name registered twice, found by Validate
-
-	derivedOnce sync.Once
-	contacts    []string        // names of the events that name a Contact, sorted
-	kept        map[string]bool // names whose Event a Contact's Erasure keeps
 }
 
 // NewRegistry is an empty Registry.
@@ -83,9 +79,17 @@ func (r *Registry) Decode(env Envelope) (DomainEvent, error) {
 	return ev, nil
 }
 
+// SharedNames is what a type declares when its EventName depends on its content (a Channel, a
+// resolution) and one type is registered under several names: every name it answers to. Validate
+// checks the registered name is one of them.
+type SharedNames interface {
+	EventNames() []string
+}
+
 // Validate reports what is wrong with the Registry: a name registered twice (an alias counts), an
 // alias of a name that is not registered, an event a Webhook endpoint may receive that has no
-// webhook shape (WebhookShaped), a name its type does not answer to. nil when it is sound.
+// webhook shape (WebhookShaped), a name its type does not answer to (EventName), a Projected event
+// that declares no erasure policy (ErasurePolicy). nil when it is sound.
 func (r *Registry) Validate() error {
 	errs := slices.Clone(r.clashes)
 	for oldName, name := range r.aliases {
@@ -95,65 +99,70 @@ func (r *Registry) Validate() error {
 	}
 	for _, name := range r.Names() {
 		ev := r.ctors[name]()
+		// A type several names share (an Action) answers by the field its envelope carries.
+		if err := json.Unmarshal([]byte(`{"action":`+strconv.Quote(name)+`}`), ev); err != nil {
+			errs = append(errs, fmt.Errorf("events: %q (%T) does not decode: %w", name, ev, err))
+		}
+		if shared, isShared := ev.(SharedNames); isShared {
+			if !slices.Contains(shared.EventNames(), name) {
+				errs = append(errs, fmt.Errorf("events: %q is registered for %T, which answers to %q", name, ev, shared.EventNames()))
+			}
+		} else if got := ev.EventName(); got != name {
+			errs = append(errs, fmt.Errorf("events: %q is registered for %T, which answers to %q", name, ev, got))
+		}
 		_, projected := ev.(Projected)
 		_, optIn := ev.(OptInWebhook)
 		if _, shaped := ev.(WebhookShaped); (projected || optIn) && !shaped {
 			errs = append(errs, fmt.Errorf("events: %q (%T) is received by a Webhook endpoint and has no WebhookShape", name, ev))
 		}
+		if _, declared := ev.(ErasurePolicy); projected && !declared {
+			errs = append(errs, fmt.Errorf("events: %q (%T) has an Event row and declares no erasure policy (ErasurePolicy)", name, ev))
+		}
 	}
 	return errors.Join(errs...)
 }
 
-// derive computes, once, what the bus reads of every registered type: the policy it declares.
-func (r *Registry) derive() {
-	r.derivedOnce.Do(func() {
-		r.kept = map[string]bool{}
-		for _, name := range r.Names() {
-			ev := r.ctors[name]()
-			_, projected := ev.(Projected)
-			_, names := ev.(ContactNamer)
-			if projected || names {
-				r.contacts = append(r.contacts, name)
-			}
-			_, kept := ev.(ErasureKept)
-			r.kept[name] = kept
-		}
-	})
-}
-
-// installed is the Registry of the process. Decode and the readers of the types are called from
-// places that hold no Bus (a consumer job, a test), so the composition root installs it once, and
-// every container of a process builds the same one.
-var installed atomic.Pointer[Registry]
-
-// Install makes r the Registry of the process; it panics when r is not sound (Validate), so a
-// binary that registers a wrong set does not start.
-func Install(r *Registry) {
-	if err := r.Validate(); err != nil {
-		panic(err)
+// IsUnprojected reports whether name is the bus type of events that are not Projected (an Audit
+// entry): a name that is no bus type (a customer's action, a System event's action) is not.
+func (r *Registry) IsUnprojected(name string) bool {
+	newEvent, ok := r.lookup(name)
+	if !ok {
+		return false
 	}
-	r.derive()
-	installed.Store(r)
+	_, projected := newEvent().(Projected)
+	return !projected
 }
 
-func current() *Registry {
-	r := installed.Load()
-	if r == nil {
-		panic("events: no Registry installed; the composition root installs the one internal/app's EventRegistry builds")
+// NamesContact reports whether the events called name are a Contact's (Projected, or a
+// ContactNamer), so Erasure purges their jobs.
+func (r *Registry) NamesContact(name string) bool {
+	newEvent, ok := r.lookup(name)
+	if !ok {
+		return false
 	}
-	return r
+	return namesContact(newEvent())
 }
 
-// Names are the bus types of every event Decode knows, sorted.
-func Names() []string { return current().Names() }
+func namesContact(ev DomainEvent) bool {
+	_, projected := ev.(Projected)
+	_, names := ev.(ContactNamer)
+	return projected || names
+}
 
-// Decode reconstructs the typed event from an envelope, by the installed Registry.
-func Decode(env Envelope) (DomainEvent, error) { return current().Decode(env) }
+// contactEventNames are the names of the events that name a Contact, sorted: the ones Erasure
+// purges the queued jobs of.
+func (r *Registry) contactEventNames() []string {
+	return slices.DeleteFunc(r.Names(), func(name string) bool { return !r.NamesContact(name) })
+}
 
-// ContactEventNames are the names of the events that name a Contact (Projected or a ContactNamer),
-// sorted: the ones Erasure purges the queued jobs of.
-func ContactEventNames() []string {
-	r := current()
-	r.derive()
-	return r.contacts
+// KeptOnErasure reports whether a Contact's Erasure keeps an Event of action as an anonymous row
+// (an ErasurePolicy of ErasureKept) rather than deleting it; a customer's own action, which is no
+// registered name, is never kept.
+func (r *Registry) KeptOnErasure(action string) bool {
+	newEvent, ok := r.lookup(action)
+	if !ok {
+		return false
+	}
+	p, declared := newEvent().(ErasurePolicy)
+	return declared && p.OnErasure() == ErasureKept
 }

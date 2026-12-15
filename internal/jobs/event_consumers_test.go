@@ -179,7 +179,7 @@ func collectedActions(t *testing.T, envelopes []events.Envelope) []string {
 	t.Helper()
 	out := make([]string, 0, len(envelopes))
 	for i := range envelopes {
-		ev, err := events.Decode(envelopes[i])
+		ev, err := registry.Decode(envelopes[i])
 		require.NoError(t, err)
 		collected, ok := ev.(*events.CollectedEvent)
 		require.True(t, ok, "%s is not a collected event", envelopes[i].Name)

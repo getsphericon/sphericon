@@ -27,6 +27,6 @@ func (e *EnrollmentChange) WebhookShape() any {
 func (*EnrollmentChange) WebhookSample(s events.Sample) events.DomainEvent {
 	return &EnrollmentChange{
 		Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		AutomationID: events.SampleAutomation,
+		AutomationID: sampleAutomation,
 	}
 }

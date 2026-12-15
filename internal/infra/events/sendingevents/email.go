@@ -179,14 +179,12 @@ func (e *EmailEngagement) WebhookShape() any {
 func (e *EmailEngagement) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = EmailEngagement{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		BroadcastID: events.SampleBroadcastID, URL: events.SampleURL, Machine: false, Surface: "broadcast",
-		SendingSource: sendingsource.KindBroadcasts, SendingDomain: "mail.example.com", AutomationID: events.SampleAutomation,
-		OutboundMessageID: events.SampleMessageID, ProviderMessageID: "provider-message-1", AutomationStep: s.Step, Via: events.UnsubscribedByLink,
+		BroadcastID: sampleBroadcastID, URL: sampleURL, Machine: false, Surface: "broadcast",
+		SendingSource: sendingsource.KindBroadcasts, SendingDomain: "mail.example.com", AutomationID: sampleAutomation,
+		OutboundMessageID: sampleMessageID, ProviderMessageID: "provider-message-1", AutomationStep: s.Step, Via: events.UnsubscribedByLink,
 	}
 	return e
 }
-
-func (*EmailEngagement) KeptOnErasure() {}
 
 type emailDeliveryData struct {
 	ObservedAt        *time.Time          `json:"observedAt"`
@@ -221,11 +219,9 @@ func (e *EmailDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = EmailDelivery{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
 		StatusCode: "5.1.1", BounceKind: "hard", Provider: "ses", SendingDomain: "mail.example.com",
-		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: events.SampleMessageID,
-		Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts, BroadcastID: events.SampleBroadcastID,
-		AutomationID: events.SampleAutomation,
+		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: sampleMessageID,
+		Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
+		AutomationID: sampleAutomation,
 	}
 	return e
 }
-
-func (*EmailDelivery) KeptOnErasure() {}

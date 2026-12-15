@@ -116,7 +116,7 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	fs := &fakeSender{}
 	mod := newMod(env, resolvingTo(fs))
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Outbound: mod, SystemSender: env.SystemMail,
+		Ent: env.DB, Bus: env.Bus, Outbound: mod, SystemSender: env.SystemMail,
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
@@ -205,19 +205,19 @@ func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
 	e := newRiverEnv(t)
 
 	// Endpoint 100 filters to three event types; 101 is disabled.
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
 	kinds := e.queued(t)
 	assert.Equal(t, []string{jobkind.DeliverWebhook.Kind}, kinds)
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// Filtered out: no endpoint of the workspace subscribes to it.
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// An endpoint with no filter receives every event (Globex's, workspace 2).
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID, fixtures.WebhookGlobexID}, endpoints)
 }
@@ -228,12 +228,12 @@ func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID, fixtures.WebhookInitechAuditID}, endpoints)
 }
@@ -257,12 +257,12 @@ func TestDispatchSendsAuditEntriesOnlyToEndpointsThatSelectThem(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
 	e.clearQueue(t)
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
+	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints, "an empty filter still receives customer events")
 }

@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	sphericon "github.com/getsphericon/sphericon"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // webhookContract is the contract's WebhookEvent union: each type's variant, and the variant of a
@@ -116,10 +115,10 @@ func closed(s *openapi3.Schema, value any, at string) error {
 func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 	contract := loadWebhookContract(t)
 	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
-	types := events.WebhookTypes()
+	types := registry.WebhookTypes()
 	for _, eventType := range append(slices.Clone(types), "purchase") {
 		t.Run(eventType, func(t *testing.T) {
-			d, err := events.SampleWebhook(7, "evt_1", eventType, at)
+			d, err := registry.SampleWebhook(7, "evt_1", eventType, at)
 			require.NoError(t, err)
 			require.Equal(t, eventType, d.Name)
 			body, err := d.Body(t.Context())
@@ -133,7 +132,7 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 // A delivery's payload carries its type, and the Workspace and Contact by their public ids.
 func TestWebhookPayloadNamesItsTypeAndIDs(t *testing.T) {
 	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
-	d, err := events.SampleWebhook(7, "evt_1", "contact.created", at)
+	d, err := registry.SampleWebhook(7, "evt_1", "contact.created", at)
 	require.NoError(t, err)
 	body, err := d.Body(t.Context())
 	require.NoError(t, err)

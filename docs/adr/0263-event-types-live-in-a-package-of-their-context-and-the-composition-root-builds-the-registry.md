@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2760, 2761, 2762, 2763, 2764, 2765, 2766, 2767]
+build: [2760, 2761, 2762, 2763, 2764, 2765, 2766, 2767, 2769]
 ---
 
 # Event types live in a package of their context, and the composition root builds the registry
@@ -34,8 +34,10 @@ bus's machinery needs them.
   journal, replay, purge, consumer jobs and subscribers stay in `internal/infra/events`, with the
   `Registry`, `Decode` and `AuditEntry`, which every context publishes and the bus itself names
   (`CollectedEvent`'s bus name is the other). It imports no catalogue: `events.ErrRejected` becomes a
-  plain exported error with no code or message, and a wrapper in `validation` turns it into the refusal
-  it is today, as `validation.ParseEmail` does for `emailaddress` (ADR 0253). The two calls of
+  plain exported error with no code or message, and a wrapper turns it into the refusal it is today, as
+  `validation.ParseEmail` does for `emailaddress` (ADR 0253). The wrapper lives in
+  `internal/infra/eventintake`, not in `validation`: `validation` is kernel and cannot import the
+  bus, which the wrapper must name to match `events.ErrRejected`. The two calls of
   `validation.SendingSourceOf` leave the bus: it works on the vocabulary's `sendingsource`, and a
   caller outside it turns a refusal into a field's. easement: `internal/infra/events` must not depend
   on `i18n`, `validation` or `fieldname`.
@@ -49,18 +51,32 @@ bus's machinery needs them.
 - **The registry is built at the composition root.** The bus exposes a `Registry`: names to
   constructors, plus aliases of renamed names. Each context package exports
   `Register(*events.Registry)`. One function of `internal/app` calls every context's `Register`; the
-  composition root and the test harness both call it, so the tests and the app cannot register
-  different events. The Enterprise Edition's composition adds `insightevents`. `Decode` behaves as
-  today: an unknown name is an error.
+  composition root and the test harness both build their registry from it, so the tests and the app
+  cannot register different events. The Enterprise Edition registers its own events itself:
+  `ee.RegisterEvents`, which calls `insightevents.Register`, is called from the same function, so
+  an edition built without `ee` drops that one line with the rest of it and registers none. There
+  is no process-wide registry: the composition root builds one `*events.Registry` and injects it
+  into the bus (`events.New` takes it, `Bus.Registry()` hands it out) and into every place that
+  decodes an envelope or lists names, as it injects the bus. `Decode` behaves as today: an unknown
+  name is an error.
 - **A renamed event keeps its old name as an alias**, so jobs and journal entries written under it
   still decode.
-- **A type's policy stays on the type.** The bus declares optional interfaces for a webhook shape and
-  an erasure policy, and checks them where it serializes a webhook payload or erases a Contact, as it
-  reaches the methods today. One test of the registry the app builds fails when a registered name
-  repeats (aliases included) or a type lacks what the bus requires.
-- **easement holds it.** A package may import another context's events only to read them, and the
-  bus imports no event package. Each move lands one context at a time behind an allowance that the
-  next slice removes; `check:arch` refuses an allowance no longer used.
+- **A type's policy stays on the type.** The bus declares interfaces for a webhook shape and an
+  erasure policy, and checks them where it serializes a webhook payload or erases a Contact, as it
+  reaches the methods today. A Projected event, the one with an Event row, declares its erasure
+  policy explicitly, kept or deleted (`ErasurePolicy`), so an erasure never guesses. `Registry.Validate`
+  fails when a registered name repeats (aliases included), a type does not answer to the name it
+  is registered under, a type a Webhook endpoint receives has no webhook shape, or a Projected
+  event declares no erasure policy; `events.New` panics on such a registry, and one test of the
+  registry the app builds holds it.
+- **easement holds what it can see; Go tests hold the rest.** A package may import another context's
+  events only to read them, and the bus imports no event package. Each move lands one context at a
+  time behind an allowance that the next slice removes; `check:arch` refuses an allowance no longer
+  used. Two rules are tests of `internal/infra/events`, since easement sees imports and not
+  declarations, and a component of sibling packages needs a placeholder that its `isolated` takes
+  only for a whole path segment: that the bus declares no event type but `AuditEntry` and
+  `CollectedEvent` (`TestTheBusDeclaresNoEventTypeButAuditEntryAndCollectedEvent`), and that a
+  context's event package imports no other's (`TestAContextsEventPackageImportsNoOtherContextsEvents`).
 
 ## Considered options
 

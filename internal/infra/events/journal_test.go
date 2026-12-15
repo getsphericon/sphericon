@@ -27,7 +27,7 @@ import (
 func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(t *testing.T) {
 	env := testhelper.Setup(t)
 	at := time.Date(2026, 11, 8, 1, 0, 0, 0, time.UTC)
-	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at })
+	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at }, registry)
 	ctx := logging.WithRequestID(t.Context(), "request-with-private-data@example.com")
 	for _, fact := range []events.DomainEvent{
 		&identityevents.InvitationCreated{WorkspaceID: fixtures.AcmeID, Email: "invitee@example.com", Token: "secret-invitation-token"},

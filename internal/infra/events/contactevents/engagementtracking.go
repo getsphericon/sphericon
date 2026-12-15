@@ -1,6 +1,8 @@
 package contactevents
 
 import (
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -56,6 +58,16 @@ type EngagementTrackingGranted struct {
 // row, as it keeps the refusal.
 type EngagementTrackingDenied struct {
 	EngagementTracking
+}
+
+// EventNames are the names the type answers to, one for each Channel (events.SharedNames).
+func (*EngagementTrackingGranted) EventNames() []string {
+	return slices.Collect(maps.Values(systemevent.EngagementTrackingGrantedActions))
+}
+
+// EventNames are the names the type answers to, one for each Channel (events.SharedNames).
+func (*EngagementTrackingDenied) EventNames() []string {
+	return slices.Collect(maps.Values(systemevent.EngagementTrackingDeniedActions))
 }
 
 func (e *EngagementTrackingGranted) EventName() string {

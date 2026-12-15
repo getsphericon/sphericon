@@ -59,7 +59,7 @@ func (env *TestEnv) QueuedEvents(t *testing.T, names ...string) []events.DomainE
 	envelopes := env.QueuedEnvelopes(t, names...)
 	out := make([]events.DomainEvent, 0, len(envelopes))
 	for i := range envelopes {
-		ev, err := events.Decode(envelopes[i])
+		ev, err := env.Bus.Registry().Decode(envelopes[i])
 		require.NoError(t, err)
 		out = append(out, ev)
 	}

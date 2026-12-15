@@ -14,28 +14,24 @@ import (
 // delivery a member sends to an endpoint: its payload has the shape a real event of that type has
 // (the contract's <Type>WebhookEvent), with placeholder values, under the delivery id given. A type
 // no System event, Audit entry or Needs attention change has is a customer's own action.
-func SampleWebhook(workspaceID int64, id, eventType string, at time.Time) (WebhookDelivery, error) {
-	ev := sampleEvent(workspaceID, eventType, at)
+func (r *Registry) SampleWebhook(workspaceID int64, id, eventType string, at time.Time) (WebhookDelivery, error) {
+	ev := r.sampleEvent(workspaceID, eventType, at)
 	data, err := json.Marshal(ev)
 	if err != nil {
 		return WebhookDelivery{}, fmt.Errorf("events: marshal sample %q: %w", eventType, err)
 	}
-	return WebhookDeliveryOf(Envelope{
+	return r.WebhookDeliveryOf(Envelope{
 		ID: id, Name: ev.EventName(), Version: ev.EventVersion(), WorkspaceID: workspaceID,
 		OccurredAt: at, RecordedAt: at, Data: data,
 	})
 }
 
-// The placeholder values of a sample event, which a context's own samples (WebhookSampled) use as well.
+// The placeholder values of a sample event the bus itself builds (a customer's own event), which a
+// context's own samples (WebhookSampled) use as well.
 const (
-	SampleContactID   = 1001
-	SampleEmail       = "person@example.com"
-	SamplePhone       = "+15555550100"
-	SampleBroadcastID = 2001
-	SampleAutomation  = 3001
-	SampleIntegration = 4001
-	SampleMessageID   = 5001
-	SampleURL         = "https://example.com/offer"
+	SampleContactID = 1001
+	SampleEmail     = "person@example.com"
+	SamplePhone     = "+15555550100"
 )
 
 // Sample is what a type needs to build its sample event: the Workspace, the name the sample has
@@ -56,8 +52,8 @@ type WebhookSampled interface {
 }
 
 // sampleEvent is an event of the type name with every field set, the way the type sets it.
-func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
-	newEvent, known := current().lookup(name)
+func (r *Registry) sampleEvent(ws int64, name string, at time.Time) DomainEvent {
+	newEvent, known := r.lookup(name)
 	if !known {
 		return &CollectedEvent{
 			WorkspaceID: ws, ContactID: SampleContactID, VisitorID: "visitor-1", SubjectID: "customer-1",

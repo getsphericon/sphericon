@@ -244,17 +244,6 @@ func SetNonZero[T comparable](props map[string]any, key string, v T) {
 	}
 }
 
-// IsUnprojected reports whether name is the bus type of events that are not Projected (an Audit
-// entry): a name that is no bus type (a customer's action, a System event's action) is not.
-func IsUnprojected(name string) bool {
-	newEvent, ok := current().lookup(name)
-	if !ok {
-		return false
-	}
-	_, projected := newEvent().(Projected)
-	return !projected
-}
-
 // ContactNamer is an optional DomainEvent capability of an event without an Event row that names a
 // Contact's data: its id or one of its destinations (an SMS or a Telegram observation). A Projected
 // event names its Contact through its projection. Erasure purges the queued jobs of these events
@@ -262,14 +251,6 @@ func IsUnprojected(name string) bool {
 // account) keeps its jobs, even when an address in it is a Contact's as well.
 type ContactNamer interface {
 	NamesContact()
-}
-
-// NamesContact reports whether the events called name are a Contact's, so Erasure purges their jobs.
-func NamesContact(name string) bool {
-	r := current()
-	r.derive()
-	_, found := slices.BinarySearch(r.contacts, name)
-	return found
 }
 
 // observed is an optional DomainEvent capability of an event without an Event row: when the
@@ -318,6 +299,10 @@ func (*CollectedEvent) EventName() string  { return NameCollected }
 func (*CollectedEvent) EventVersion() int  { return 1 }
 func (e *CollectedEvent) Workspace() int64 { return e.WorkspaceID }
 func (e *CollectedEvent) EventID() string  { return e.DedupID }
+
+// OnErasure deletes a customer's own Event: tracked, not ours to keep.
+func (*CollectedEvent) OnErasure() Erasure { return ErasureDeleted }
+
 func (e *CollectedEvent) Project() Projection {
 	return Projection{
 		Subject:       e.SubjectID,

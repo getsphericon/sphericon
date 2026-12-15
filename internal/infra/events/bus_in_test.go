@@ -132,7 +132,7 @@ func TestPublishInRunsOnStoredAfterTheCommit(t *testing.T) {
 func TestPublishInRefusesAClientOutsideABusTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	other := events.New(entclient.Core.New(env.SQLDB), time.Now)
+	other := events.New(entclient.Core.New(env.SQLDB), time.Now, registry)
 
 	refused := func(t *testing.T, in events.InTx) {
 		t.Helper()

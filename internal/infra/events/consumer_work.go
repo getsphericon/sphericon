@@ -41,8 +41,8 @@ type WebhookDelivery struct {
 // WebhookDeliveryOf is the webhook delivery of the event of env. Endpoints select it by its
 // semantic action (a customer's "purchase", "email.opened"), or by the envelope name for an
 // event with no projection (an Audit entry).
-func WebhookDeliveryOf(env Envelope) (WebhookDelivery, error) {
-	ev, err := Decode(env)
+func (r *Registry) WebhookDeliveryOf(env Envelope) (WebhookDelivery, error) {
+	ev, err := r.Decode(env)
 	if err != nil {
 		return WebhookDelivery{}, err
 	}
@@ -121,11 +121,10 @@ func BoundedProperties(props map[string]any) map[string]any {
 // WebhookTypes are the event types a Webhook endpoint may receive besides a customer's own
 // actions, sorted: the System events' actions and the events an endpoint opts into. Each is a
 // variant of the contract's WebhookEvent.
-func WebhookTypes() []string {
+func (r *Registry) WebhookTypes() []string {
 	var types []string
-	for _, name := range Names() {
-		newEvent, _ := current().lookup(name)
-		ev := newEvent()
+	for _, name := range r.Names() {
+		ev := r.ctors[name]()
 		_, projected := ev.(Projected)
 		_, optIn := ev.(OptInWebhook)
 		if (projected && name != NameCollected) || optIn {
