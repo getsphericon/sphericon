@@ -80,7 +80,7 @@ function serve(rule: SiteRuleResource) {
 // of the catalogue, what it writes, and the input of that kind.
 async function switchToSetField(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
-  await screen.getByRole('combobox', { name: 'Action' }).click()
+  await screen.getByRole('combobox', { name: 'Type' }).click()
   await screen.getByRole('option', { name: 'Set field' }).click()
 }
 
