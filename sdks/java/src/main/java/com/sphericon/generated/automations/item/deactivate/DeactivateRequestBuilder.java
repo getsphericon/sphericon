@@ -36,7 +36,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/automations/{automation%2Did}/deactivate", rawUrl);
     }
     /**
-     * Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope.
+     * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.
      * @return a {@link AutomationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -45,7 +45,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
         return post(null);
     }
     /**
-     * Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope.
+     * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -58,7 +58,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
     /**
-     * Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope.
+     * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -66,7 +66,7 @@ public class DeactivateRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(null);
     }
     /**
-     * Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope.
+     * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

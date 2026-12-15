@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -439,6 +441,7 @@ func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactI
 			automationrun.ContactID(contactID),
 			automationrun.ProgressStateEQ(automationrun.ProgressStateActive),
 		).
+		Order(ent.Asc(automationrun.FieldID)).
 		IDs(ctx)
 	if err != nil {
 		return false, err
@@ -455,6 +458,41 @@ func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactI
 		exited = true
 	}
 	return exited, nil
+}
+
+// endBatch bounds the Enrollments endActive ends in one round of statements, so the parameters of
+// a statement and the events published at once stay bounded however many Enrollments the
+// Automation has.
+const endBatch = 1000
+
+// endActive ends every active Enrollment of the Automation at now, as an exit does (endRuns: move
+// to exited, its System event published in the transaction s is bound to), and counts those it
+// ended: one another writer moved out of `active` first is left to that writer, and one erased with
+// its Contact meanwhile is skipped. It works in batches (endBatch) of statements over sets, not of
+// statements for each Enrollment, and locks each batch's rows first, in id order. Deactivate calls
+// it after its own lock and write of the Automation's row, which hold the row to the end of the
+// transaction: an Enrollment made meanwhile holds the share lock (shareLive), so the write waits
+// for it and finds it here, and one made later finds the Automation inactive. It takes no Contact
+// lock, since the Automation's row comes before the Enrollments' rows here and a Contact's lock
+// before the Automation's in enroll.
+func endActive(ctx context.Context, s *ent.Scoped, bus *events.Bus, automationID int64, now time.Time) (int, error) {
+	ended := 0
+	for {
+		runIDs, err := s.AutomationRun().Query().
+			Where(automationrun.AutomationID(automationID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+			Order(ent.Asc(automationrun.FieldID)).
+			Limit(endBatch).
+			ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
+			IDs(ctx)
+		if err != nil || len(runIDs) == 0 {
+			return ended, err
+		}
+		n, err := endRuns(ctx, s, bus, runIDs, triggerExit, now)
+		if err != nil {
+			return 0, err
+		}
+		ended += n
+	}
 }
 
 // exitRun ends one Enrollment by run id at now, the caller's clock, and publishes its end with bus
@@ -489,6 +527,9 @@ func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub event
 	}
 	runs, err := s.AutomationRun().Query().
 		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+		// In id order, as every writer of many Enrollments takes them (endActive), so two of them
+		// never wait for each other's rows.
+		Order(ent.Asc(automationrun.FieldID)).
 		// What endingFor reads of the version: its goal, exits and Enrollment key, not its steps.
 		WithVersion(func(q *ent.AutomationVersionQuery) {
 			q.Select(automationversion.FieldGoal, automationversion.FieldExits, automationversion.FieldEnrollmentKey)

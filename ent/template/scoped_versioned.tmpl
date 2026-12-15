@@ -73,6 +73,7 @@ type VersionedStore[O, V any] interface {
     Load(ctx context.Context, id int64) (*O, error)
     Read(ctx context.Context, id int64) (VersionState[O, V], error)
     Position(ctx context.Context, id int64) (VersionState[O, V], error)
+    Lock(ctx context.Context, id int64) error
     CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
     Newest(ctx context.Context, id int64) (int, error)
     DeleteDraft(ctx context.Context, id, versionID int64) error
@@ -90,6 +91,7 @@ const (
 	RoleOf_VersionedStore_Load           = RoleRead
 	RoleOf_VersionedStore_Read           = RoleRead
 	RoleOf_VersionedStore_Position       = RoleRead
+	RoleOf_VersionedStore_Lock           = RoleRead
 	RoleOf_VersionedStore_Newest         = RoleRead
 	RoleOf_VersionedStore_CompareAndSwap = RoleStep
 	RoleOf_VersionedStore_DeleteDraft    = RoleStep
@@ -215,6 +217,7 @@ const (
 	RoleOf_{{ $N }}VersionedStore_Load           = RoleRead
 	RoleOf_{{ $N }}VersionedStore_Read           = RoleRead
 	RoleOf_{{ $N }}VersionedStore_Position       = RoleRead
+	RoleOf_{{ $N }}VersionedStore_Lock           = RoleRead
 	RoleOf_{{ $N }}VersionedStore_Newest         = RoleRead
 	RoleOf_{{ $N }}VersionedStore_CompareAndSwap = RoleStart
 	RoleOf_{{ $N }}VersionedStore_DeleteDraft    = RoleStart
@@ -250,6 +253,18 @@ func (p *{{ $N }}VersionedStore) Position(ctx context.Context, id int64) (Versio
     st := row.VersionState()
     st.Live, st.Draft = nil, nil
     return st, nil
+}
+
+// Lock takes the {{ $N }}'s row for update, as the write of its position does, and holds it to the
+// end of the transaction: a Position read after it is the one no other writer changes before this
+// transaction ends, whether or not this transaction then writes it, and a writer of the row, or an
+// Enrollment-like reader that share-locks it, waits for this one. The {{ $N }} is NotFound when it
+// is gone.
+func (p *{{ $N }}VersionedStore) Lock(ctx context.Context, id int64) error {
+    _, err := p.t.all().Where({{ $P }}.ID(id)).
+        ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
+        OnlyID(ctx)
+    return err
 }
 
 // CompareAndSwap writes the activity state and the deletion markers in one conditional update of

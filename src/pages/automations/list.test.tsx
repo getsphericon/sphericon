@@ -9,6 +9,7 @@ import {
   handleSiteAutomationsGet,
   handleSiteAutomationsList,
   handleSiteAutomationsReview,
+  handleSiteEnrollmentsList,
   handleSiteAutomationsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { HostUse } from '../../generated/site/types.gen.ts'
@@ -325,13 +326,20 @@ test('a Publish refused for an unverified From links to Domains', async () => {
     .toBe(routeMount(domainsRoute, { workspaceId: '101' }).initialPath)
 })
 
-test('deactivating an active automation asks first, then calls the API', async () => {
+test('deactivating an active automation asks first with the active enrollments it ends, then calls the API', async () => {
   const deactivated: string[] = []
+  const counted: string[] = []
   worker.use(
     handleSiteAutomationsList({ body: page([WELCOME]) }),
+    handleSiteEnrollmentsList(({ request, params }) => {
+      counted.push(
+        `${params.automationId} ${new URL(request.url).searchParams.get('progressState')}`,
+      )
+      return HttpResponse.json(page([], 7))
+    }),
     handleSiteAutomationsDeactivate(({ params }) => {
       deactivated.push(params.id)
-      return HttpResponse.json({ ...WELCOME, status: 'inactive' })
+      return HttpResponse.json({ ...WELCOME, activityState: 'inactive', ended: 7 })
     }),
   )
 
@@ -339,11 +347,18 @@ test('deactivating an active automation asks first, then calls the API', async (
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog').getByText(/7 active enrollments end now/))
+    .toBeInTheDocument()
+  await expectAccessible()
+  expect(counted).toEqual([`${testId(1)} active`])
   expect(deactivated).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(1)])
-  await expect.element(screen.getByText('Automation deactivated')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Automation deactivated, 7 enrollments ended'))
+    .toBeInTheDocument()
 })
 
 test('the Archived chip filters the list through the URL, and a second press clears it', async () => {

@@ -117,14 +117,15 @@ func (h *Handlers) SiteAutomationsPublish(ctx context.Context, req *siteapi.Revi
 	return &res, nil
 }
 
-// SiteAutomationsDeactivate makes the Automation inactive: it stops new Enrollments.
+// SiteAutomationsDeactivate makes the Automation inactive and ends its active Enrollments (ADR
+// 0212); the answer carries how many it ended.
 func (h *Handlers) SiteAutomationsDeactivate(ctx context.Context, params siteapi.SiteAutomationsDeactivateParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
-	a, err := h.Automations.Deactivate(ctx, ws, resources.EntityKey(params.ID))
+	off, err := h.Automations.Deactivate(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
+	res, err := mapper.AutomationDeactivatedToResource(off)
 	if err != nil {
 		return nil, err
 	}

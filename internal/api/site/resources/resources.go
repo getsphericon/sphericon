@@ -668,13 +668,24 @@ type Converter interface {
 	// goverter:map DraftVersion Draft | automationVersionOrNull
 	// An Automation read as a row has no lint warnings of its email steps to show.
 	// goverter:map Warnings | noStepWarnings
+	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
+	// goverter:map Ended | noEnded
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
 	// (ADR 0040), which read the Brand kit.
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Ended | noEnded
 	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
+	// An Automation Deactivate answers, with how many Enrollments it ended (ADR 0212). It reads as
+	// a row does, with no lint warnings of its email steps.
+	// goverter:autoMap Automation
+	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
+	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Warnings | noStepWarnings
+	// goverter:map Ended | endedCount
+	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
@@ -2733,6 +2744,12 @@ func nilBroadcastProgress(c Converter, p *broadcasts.Progress) siteapi.NilSiteBr
 
 // noLintFindings is the lint warnings of a Template read as a row: none.
 func noLintFindings() []siteapi.LintFinding { return []siteapi.LintFinding{} }
+
+// noEnded is the Enrollments ended of an Automation that is not the answer of a Deactivate: unset.
+func noEnded() siteapi.OptInt32 { return siteapi.OptInt32{} }
+
+// endedCount is the Enrollments a Deactivate ended, as the resource answers them.
+func endedCount(n int) siteapi.OptInt32 { return siteapi.NewOptInt32(narrow.Int32(n)) }
 
 // noStepWarnings is the lint warnings of an Automation read as a row: none.
 func noStepWarnings() []siteapi.AutomationStepWarnings { return []siteapi.AutomationStepWarnings{} }

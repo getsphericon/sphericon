@@ -349,7 +349,9 @@ type Invoker interface {
 	SiteAutomationsCreate(ctx context.Context, request *CreateAutomationInput, params SiteAutomationsCreateParams) (*SiteAutomationResource, error)
 	// SiteAutomationsDeactivate invokes SiteAutomations_deactivate operation.
 	//
-	// Deactivate an automation (stops new enrollments). 409 when it is archived.
+	// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
+	// `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
+	// `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/deactivate
 	SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (*SiteAutomationResource, error)
@@ -7638,7 +7640,9 @@ func (c *Client) sendSiteAutomationsCreate(ctx context.Context, request *CreateA
 
 // SiteAutomationsDeactivate invokes SiteAutomations_deactivate operation.
 //
-// Deactivate an automation (stops new enrollments). 409 when it is archived.
+// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
+// `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
+// `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/deactivate
 func (c *Client) SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (*SiteAutomationResource, error) {

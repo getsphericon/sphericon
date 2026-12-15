@@ -710,6 +710,73 @@ func (c *ConverterImpl) AutomationActivityStateToResource(source automation.Acti
 	}
 	return siteapiAutomationActivityState
 }
+func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deactivated) (site.SiteAutomationResource, error) {
+	var siteapiSiteAutomationResource site.SiteAutomationResource
+	var pInt64 *int64
+	if source.Automation != nil {
+		pInt64 = &source.Automation.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteAutomationResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Automation != nil {
+		pString = &source.Automation.Name
+	}
+	if pString != nil {
+		siteapiSiteAutomationResource.Name = *pString
+	}
+	var pAutomationActivityState *automation.ActivityState
+	if source.Automation != nil {
+		pAutomationActivityState = &source.Automation.ActivityState
+	}
+	if pAutomationActivityState != nil {
+		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
+	}
+	var pEntAutomationVersion *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion = source.Automation.LiveVersion()
+	}
+	siteapiNilAutomationVersion, err := automationVersionOrNull(c, pEntAutomationVersion)
+	if err != nil {
+		return siteapiSiteAutomationResource, err
+	}
+	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	var pEntAutomationVersion2 *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion2 = source.Automation.DraftVersion()
+	}
+	siteapiNilAutomationVersion2, err := automationVersionOrNull(c, pEntAutomationVersion2)
+	if err != nil {
+		return siteapiSiteAutomationResource, err
+	}
+	siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
+	var pTimeTime *time.Time
+	if source.Automation != nil {
+		pTimeTime = source.Automation.ArchivedAt
+	}
+	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
+	siteapiSiteAutomationResource.Warnings = noStepWarnings()
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = &source.Automation.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteAutomationResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Automation != nil {
+		pTimeTime2 = &source.Automation.CreatedAt
+	}
+	siteapiSiteAutomationResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Automation != nil {
+		pTimeTime3 = &source.Automation.UpdatedAt
+	}
+	siteapiSiteAutomationResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteAutomationResource.Ended = endedCount(source.Ended)
+	return siteapiSiteAutomationResource, nil
+}
 func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) site.AutomationDraftReview {
 	var siteapiAutomationDraftReview site.AutomationDraftReview
 	siteapiAutomationDraftReview.Revision = revision(source.Revision)
@@ -890,6 +957,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		siteapiSiteAutomationResource.Ended = noEnded()
 	}
 	return siteapiSiteAutomationResource, nil
 }
@@ -2403,6 +2471,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		pTimeTime3 = &source.Automation.UpdatedAt
 	}
 	siteapiSiteAutomationResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteAutomationResource.Ended = noEnded()
 	return siteapiSiteAutomationResource, nil
 }
 func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) site.SiteEmailBroadcastContent {

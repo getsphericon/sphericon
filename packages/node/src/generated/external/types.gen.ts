@@ -1558,6 +1558,10 @@ export type AutomationResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+  /**
+   * The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+   */
+  ended?: number;
 };
 
 /**

@@ -39,6 +39,9 @@ model AutomationResource {
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+
+  /** The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only. */
+  ended?: int32;
 }
 
 /** Filter of the automation list */
@@ -116,7 +119,7 @@ interface Automations
     @query version?: int32,
   ): RateLimited<AutomationReport> | ApiProblem;
 
-  /** Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope. */
+  /** Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived. */
   @action("deactivate")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])

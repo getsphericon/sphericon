@@ -96,14 +96,15 @@ func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.Au
 	return answered(mapper.AutomationETagged(a))
 }
 
-// AutomationsDeactivate only stops new Enrollments, so it is authoring: automations:write.
+// AutomationsDeactivate ends the active Enrollments and stops new ones (ADR 0212); the answer
+// carries how many it ended. It only narrows reach, so it is authoring: automations:write.
 func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi.AutomationsDeactivateParams) (*externalapi.AutomationsGetOKHeaders, error) {
 	id := resources.EntityKey(params.ID)
-	a, err := h.Automations.Deactivate(ctx, auth.TokenScoped(ctx), id)
+	off, err := h.Automations.Deactivate(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationETagged(a))
+	return answered(mapper.AutomationDeactivated(off))
 }
 
 // AutomationsReport reads the engagement of the Automation's emails and its results over the

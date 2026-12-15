@@ -159,40 +159,10 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 			p.failed = err
 		}
 	}()
-	data, err := json.Marshal(ev)
+	env, projection, projected, err := p.seal(ctx, ev)
 	if err != nil {
-		return fmt.Errorf("marshal event: %w", err)
+		return err
 	}
-	recorded := p.bus.now().UTC()
-	projection, projected := ProjectionOf(ev)
-	occurred := projection.OccurredAt
-	if observation, ok := ev.(observed); ok {
-		occurred = observation.ObservationTime()
-	}
-	if occurred.IsZero() {
-		occurred = recorded
-	}
-	// The envelope id is always a fresh ULID. An event with a natural upstream id supplies a
-	// DedupKey besides, which its Event row is stored under (source_id), so a redelivery is
-	// told from a new event.
-	var dedupKey string
-	if idv, ok := ev.(identifiable); ok {
-		dedupKey = idv.EventID()
-	}
-	env := Envelope{
-		ID:          ulid.Make().String(),
-		Name:        ev.EventName(),
-		Version:     ev.EventVersion(),
-		WorkspaceID: workspaceOf(ev),
-		OccurredAt:  occurred,
-		RecordedAt:  recorded,
-		Data:        data,
-		DedupKey:    dedupKey,
-		CausedBy:    causeOf(ctx),
-		SendLocked:  IsSendLocked(ctx),
-		Cause:       causeIn(ctx),
-	}
-	stamp(ctx, &env)
 	if !reserved {
 		first, err := p.claimExternal(ctx, env)
 		if err != nil {
@@ -228,4 +198,44 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 		return fmt.Errorf("journal and queue the consumers of %q: %w", env.Name, err)
 	}
 	return nil
+}
+
+// seal stamps ev's envelope: its fresh id, its times and its chain in ctx, and computes its
+// projection onto an Event row (ProjectionOf, whether it has one).
+func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (env Envelope, projection Projection, projected bool, err error) {
+	data, err := json.Marshal(ev)
+	if err != nil {
+		return Envelope{}, Projection{}, false, fmt.Errorf("marshal event: %w", err)
+	}
+	recorded := p.bus.now().UTC()
+	projection, projected = ProjectionOf(ev)
+	occurred := projection.OccurredAt
+	if observation, ok := ev.(observed); ok {
+		occurred = observation.ObservationTime()
+	}
+	if occurred.IsZero() {
+		occurred = recorded
+	}
+	// The envelope id is always a fresh ULID. An event with a natural upstream id supplies a
+	// DedupKey besides, which its Event row is stored under (source_id), so a redelivery is
+	// told from a new event.
+	var dedupKey string
+	if idv, ok := ev.(identifiable); ok {
+		dedupKey = idv.EventID()
+	}
+	env = Envelope{
+		ID:          ulid.Make().String(),
+		Name:        ev.EventName(),
+		Version:     ev.EventVersion(),
+		WorkspaceID: workspaceOf(ev),
+		OccurredAt:  occurred,
+		RecordedAt:  recorded,
+		Data:        data,
+		DedupKey:    dedupKey,
+		CausedBy:    causeOf(ctx),
+		SendLocked:  IsSendLocked(ctx),
+		Cause:       causeIn(ctx),
+	}
+	stamp(ctx, &env)
+	return env, projection, projected, nil
 }

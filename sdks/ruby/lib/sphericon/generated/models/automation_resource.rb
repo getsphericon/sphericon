@@ -60,6 +60,15 @@ module Sphericon
           @backing_store.set("draft", value)
         end
 
+        # The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+        def ended
+          @backing_store.get("ended")
+        end
+
+        def ended=(value)
+          @backing_store.set("ended", value)
+        end
+
         # Unique identifier
         def id
           @backing_store.get("id")
@@ -129,6 +138,7 @@ module Sphericon
             "archivedAt" => ->(n) { @backing_store.set("archivedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "draft" => ->(n) { @backing_store.set("draft", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationVersion.create_from_discriminator_value(pn) })) },
+            "ended" => ->(n) { @backing_store.set("ended", n.get_number_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "live" => ->(n) { @backing_store.set("live", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationVersion.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
@@ -147,6 +157,7 @@ module Sphericon
           writer.write_object_value("archivedAt", @backing_store.get("archivedAt"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_object_value("draft", @backing_store.get("draft"))
+          writer.write_number_value("ended", @backing_store.get("ended"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_object_value("live", @backing_store.get("live"))
           writer.write_string_value("name", @backing_store.get("name"))

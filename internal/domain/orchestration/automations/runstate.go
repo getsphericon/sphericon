@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -61,19 +62,27 @@ func failureOfDelivery(sendErr error) failure {
 // machine is the Enrollment's table over its stored status. A move out of `active` ends it at
 // endedAt; extra adds fields to the write.
 func machine(s *ent.Scoped, runID int64, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) *stateless.StateMachine {
+	return machineOf(s, automationrun.ID(runID), func(ctx context.Context) (automationrun.ProgressState, error) {
+		run, err := s.AutomationRun().Get(ctx, runID)
+		if err != nil {
+			return "", err
+		}
+		return run.ProgressState, nil
+	}, endedAt, extra)
+}
+
+// machineOf is the table over the Enrollments which selects, which read says stand in one state: one
+// Enrollment (machine) or a set the caller holds locked and knows to be active (endRuns), whose move
+// is one conditional update. The one place the state column is written, whatever the number of
+// Enrollments, so a set ends as one does.
+func machineOf(s *ent.Scoped, which predicate.AutomationRun, read func(context.Context) (automationrun.ProgressState, error), endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) *stateless.StateMachine {
 	m := lifecycle.New(lifecycle.Storage[automationrun.ProgressState]{
-		Read: func(ctx context.Context) (automationrun.ProgressState, error) {
-			run, err := s.AutomationRun().Get(ctx, runID)
-			if err != nil {
-				return "", err
-			}
-			return run.ProgressState, nil
-		},
+		Read: read,
 		Write: func(ctx context.Context, from, to automationrun.ProgressState) (bool, error) {
 			// Every state but `active` is final, so this write is the Enrollment's one move out of
 			// it, and the moment it ended is stamped with it.
 			u := s.AutomationRun().Update().
-				Where(automationrun.ID(runID), automationrun.ProgressStateEQ(from)).
+				Where(which, automationrun.ProgressStateEQ(from)).
 				SetProgressState(to).
 				SetEndedAt(endedAt).
 				ClearResumeAt().
@@ -89,14 +98,21 @@ func machine(s *ent.Scoped, runID int64, endedAt time.Time, extra func(*ent.Auto
 	return permitted(m)
 }
 
-// permitted configures m with the Enrollment's table: `active` moves to each end, and every other
-// state is final.
+// ends is the state each trigger moves an active Enrollment to.
+var ends = map[trigger]automationrun.ProgressState{
+	triggerComplete:  automationrun.ProgressStateCompleted,
+	triggerFail:      automationrun.ProgressStateFailed,
+	triggerExit:      automationrun.ProgressStateExited,
+	triggerReachGoal: automationrun.ProgressStateGoalReached,
+}
+
+// permitted configures m with the Enrollment's table: `active` moves to each end (ends), and every
+// other state is final.
 func permitted(m *stateless.StateMachine) *stateless.StateMachine {
-	m.Configure(automationrun.ProgressStateActive).
-		Permit(triggerComplete, automationrun.ProgressStateCompleted).
-		Permit(triggerFail, automationrun.ProgressStateFailed).
-		Permit(triggerExit, automationrun.ProgressStateExited).
-		Permit(triggerReachGoal, automationrun.ProgressStateGoalReached)
+	active := m.Configure(automationrun.ProgressStateActive)
+	for t, to := range ends {
+		active.Permit(t, to)
+	}
 	return m
 }
 
@@ -142,17 +158,8 @@ func moved(ctx context.Context, s *ent.Scoped, runID int64, t trigger, endedAt t
 	if err := machine(s, runID, endedAt, extra).FireCtx(ctx, t); err != nil {
 		return nil, err
 	}
-	// Whatever the end, the copies of the Events its Wait for event Steps arrived on and the
-	// responses its HTTP steps kept go with it (ADR 0136, ADR 0161).
-	if err := clearKept(ctx, s, runID); err != nil {
+	if err := afterEnd(ctx, s, []int64{runID}, t, endedAt); err != nil {
 		return nil, err
-	}
-	// A completion leaves its last Step with how it did it (completeOn); any other end leaves the
-	// Step the Enrollment stood on in the same move, with no outcome (ADR 0124).
-	if t != triggerComplete {
-		if err := leaveOnEnd(ctx, s, runID, endedAt); err != nil {
-			return nil, err
-		}
 	}
 	action, recorded := endingEvents[t]
 	if !recorded {
@@ -162,7 +169,68 @@ func moved(ctx context.Context, s *ent.Scoped, runID int64, t trigger, endedAt t
 	if err != nil {
 		return nil, err
 	}
-	return &lifecycleEvent{change: enrollmentChange(s, action, run), chain: run.Chain}, nil
+	return endEvent(s, action, run), nil
+}
+
+// afterEnd is what the end t of the Enrollments runIDs, just moved out of `active` at endedAt,
+// leaves behind, the same for one Enrollment and for many (endRuns). Whatever the end, the copies of
+// the Events its Wait for event Steps arrived on and the responses its HTTP steps kept go with it
+// (ADR 0136, ADR 0161). A completion leaves its last Step with how it did it (completeOn); any
+// other end leaves the Step the Enrollment stood on in the same move, with no outcome (ADR 0124).
+func afterEnd(ctx context.Context, s *ent.Scoped, runIDs []int64, t trigger, endedAt time.Time) error {
+	if err := clearKept(ctx, s, runIDs); err != nil {
+		return err
+	}
+	if t == triggerComplete {
+		return nil
+	}
+	return leaveOnEnd(ctx, s, runIDs, endedAt)
+}
+
+// endEvent is the System event action that records the end of the Enrollment run, whose Contact
+// edge is loaded, and the chain it is published in.
+func endEvent(s *ent.Scoped, action string, run *ent.AutomationRun) *lifecycleEvent {
+	return &lifecycleEvent{change: enrollmentChange(s, action, run), chain: run.Chain}
+}
+
+// endRuns moves the active Enrollments runIDs, whose rows the caller holds locked, to the end t at
+// endedAt in a few statements, as moved does for one: one update writes them (machineOf), afterEnd
+// clears what they kept, and their System events are published together (Bus.PublishManyIn) in
+// the transaction s is bound to. An Enrollment of runIDs that is gone (erased with its Contact) is
+// skipped. It returns the Enrollments it ended.
+func endRuns(ctx context.Context, s *ent.Scoped, bus *events.Bus, runIDs []int64, t trigger, endedAt time.Time) (int, error) {
+	to := ends[t]
+	active := func(context.Context) (automationrun.ProgressState, error) {
+		return automationrun.ProgressStateActive, nil
+	}
+	err := machineOf(s, automationrun.IDIn(runIDs...), active, endedAt, nil).FireCtx(ctx, t)
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return 0, nil // every one of them is gone: erased with its Contact
+	}
+	if err != nil {
+		return 0, err
+	}
+	// The rows were active and locked, so those that are now in `to` are the ones this moved.
+	runs, err := s.AutomationRun().Query().
+		Where(automationrun.IDIn(runIDs...), automationrun.ProgressStateEQ(to)).
+		Order(ent.Asc(automationrun.FieldID)).
+		WithContact().
+		All(ctx)
+	if err != nil || len(runs) == 0 {
+		return 0, err
+	}
+	moved := lo.Map(runs, func(run *ent.AutomationRun, _ int) int64 { return run.ID })
+	if err := afterEnd(ctx, s, moved, t, endedAt); err != nil {
+		return 0, err
+	}
+	action, recorded := endingEvents[t]
+	if !recorded {
+		return len(runs), nil
+	}
+	publications := lo.Map(runs, func(run *ent.AutomationRun, _ int) events.Publication {
+		return events.Publication{Event: endEvent(s, action, run).change, Passing: run.Chain}
+	})
+	return len(runs), bus.PublishManyIn(ctx, s, publications)
 }
 
 // publishEnrollment records the System event action of the Enrollment run, whose Contact edge is

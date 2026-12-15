@@ -73651,19 +73651,26 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("updatedAt")
 		s.UpdatedAt.Encode(e)
 	}
+	{
+		if s.Ended.Set {
+			e.FieldStart("ended")
+			s.Ended.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteAutomationResource = [10]string{
-	0: "id",
-	1: "name",
-	2: "activityState",
-	3: "live",
-	4: "draft",
-	5: "archivedAt",
-	6: "warnings",
-	7: "revision",
-	8: "createdAt",
-	9: "updatedAt",
+var jsonFieldsNameOfSiteAutomationResource = [11]string{
+	0:  "id",
+	1:  "name",
+	2:  "activityState",
+	3:  "live",
+	4:  "draft",
+	5:  "archivedAt",
+	6:  "warnings",
+	7:  "revision",
+	8:  "createdAt",
+	9:  "updatedAt",
+	10: "ended",
 }
 
 // Decode decodes SiteAutomationResource from json.
@@ -73783,6 +73790,16 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "ended":
+			if err := func() error {
+				s.Ended.Reset()
+				if err := s.Ended.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ended\"")
 			}
 		default:
 			return d.Skip()
@@ -120295,9 +120312,15 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 			e.Raw(s.UpdatedAt)
 		}
 	}
+	{
+		if len(s.Ended) != 0 {
+			e.FieldStart("ended")
+			e.Raw(s.Ended)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteUpdateAutomationInput = [14]string{
+var jsonFieldsNameOfSiteUpdateAutomationInput = [15]string{
 	0:  "name",
 	1:  "trigger",
 	2:  "exitEvents",
@@ -120312,6 +120335,7 @@ var jsonFieldsNameOfSiteUpdateAutomationInput = [14]string{
 	11: "revision",
 	12: "createdAt",
 	13: "updatedAt",
+	14: "ended",
 }
 
 // Decode decodes SiteUpdateAutomationInput from json.
@@ -120477,6 +120501,17 @@ func (s *SiteUpdateAutomationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "ended":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Ended = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ended\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

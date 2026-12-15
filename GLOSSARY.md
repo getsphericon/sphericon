@@ -1076,7 +1076,7 @@ moment's Report day and its duration from when it began.
 An unsubscribe from the Automation has two
 effects from one action — it records the durable opt-out (its Sending source the Automation) _and_ moves
 the active Enrollment to `exited`, whichever Channel it came from; an exit event likewise exits
-the Enrollment. An Enrollment that begins after the unsubscribe has its sends Skipped and runs its
+the Enrollment, and a Deactivate of the Automation exits every active one (ADR 0212). An Enrollment that begins after the unsubscribe has its sends Skipped and runs its
 other Steps. Any other reason a send step's message is Skipped (no Destination on its Channel, an
 opt-out from that Channel, a Suppression) moves the Enrollment on to the next step, and the skip is
 recorded and reported, so one Channel's absence never ends a sequence that also uses others.

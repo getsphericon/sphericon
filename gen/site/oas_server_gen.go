@@ -328,7 +328,9 @@ type Handler interface {
 	SiteAutomationsCreate(ctx context.Context, req *CreateAutomationInput, params SiteAutomationsCreateParams) (*SiteAutomationResource, error)
 	// SiteAutomationsDeactivate implements SiteAutomations_deactivate operation.
 	//
-	// Deactivate an automation (stops new enrollments). 409 when it is archived.
+	// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
+	// `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries
+	// `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/deactivate
 	SiteAutomationsDeactivate(ctx context.Context, params SiteAutomationsDeactivateParams) (*SiteAutomationResource, error)

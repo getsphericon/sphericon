@@ -183,7 +183,7 @@ func TestPublishAndDeactivateFlipTheStatus(t *testing.T) {
 
 	off, err := m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateInactive, off.ActivityState)
+	assert.Equal(t, automation.ActivityStateInactive, off.Automation.ActivityState)
 	on, err := m.Publish(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID))
 	require.NoError(t, err)
 	assert.Equal(t, automation.ActivityStateActive, on.ActivityState)

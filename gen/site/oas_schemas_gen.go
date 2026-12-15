@@ -46693,6 +46693,9 @@ type SiteAutomationResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
+	// The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by
+	// Deactivate only.
+	Ended OptInt32 `json:"ended"`
 }
 
 // GetID returns the value of ID.
@@ -46745,6 +46748,11 @@ func (s *SiteAutomationResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
+// GetEnded returns the value of Ended.
+func (s *SiteAutomationResource) GetEnded() OptInt32 {
+	return s.Ended
+}
+
 // SetID sets the value of ID.
 func (s *SiteAutomationResource) SetID(val EntityId) {
 	s.ID = val
@@ -46793,6 +46801,11 @@ func (s *SiteAutomationResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteAutomationResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// SetEnded sets the value of Ended.
+func (s *SiteAutomationResource) SetEnded(val OptInt32) {
+	s.Ended = val
 }
 
 // The state an automation is in, as the list shows it: draft until it is first published, then active
@@ -68579,6 +68592,8 @@ type SiteUpdateAutomationInput struct {
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `updatedAt` as read: taken and ignored.
 	UpdatedAt jx.Raw `json:"updatedAt"`
+	// The resource's `ended` as read: taken and ignored.
+	Ended jx.Raw `json:"ended"`
 }
 
 // GetName returns the value of Name.
@@ -68651,6 +68666,11 @@ func (s *SiteUpdateAutomationInput) GetUpdatedAt() jx.Raw {
 	return s.UpdatedAt
 }
 
+// GetEnded returns the value of Ended.
+func (s *SiteUpdateAutomationInput) GetEnded() jx.Raw {
+	return s.Ended
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateAutomationInput) SetName(val OptName) {
 	s.Name = val
@@ -68719,6 +68739,11 @@ func (s *SiteUpdateAutomationInput) SetCreatedAt(val jx.Raw) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteUpdateAutomationInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
+}
+
+// SetEnded sets the value of Ended.
+func (s *SiteUpdateAutomationInput) SetEnded(val jx.Raw) {
+	s.Ended = val
 }
 
 // Set up the confirmation email.

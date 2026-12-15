@@ -7663,9 +7663,15 @@ func (s *AutomationResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("updatedAt")
 		s.UpdatedAt.Encode(e)
 	}
+	{
+		if s.Ended.Set {
+			e.FieldStart("ended")
+			s.Ended.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfAutomationResource = [9]string{
+var jsonFieldsNameOfAutomationResource = [10]string{
 	0: "id",
 	1: "name",
 	2: "activityState",
@@ -7675,6 +7681,7 @@ var jsonFieldsNameOfAutomationResource = [9]string{
 	6: "revision",
 	7: "createdAt",
 	8: "updatedAt",
+	9: "ended",
 }
 
 // Decode decodes AutomationResource from json.
@@ -7777,6 +7784,16 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "ended":
+			if err := func() error {
+				s.Ended.Reset()
+				if err := s.Ended.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ended\"")
 			}
 		default:
 			return d.Skip()

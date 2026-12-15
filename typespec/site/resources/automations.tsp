@@ -50,6 +50,9 @@ model SiteAutomationResource {
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+
+  /** The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only. */
+  ended?: int32;
 }
 
 /** The lint warnings of one email step of an automation (ADR 0040) */
@@ -170,7 +173,7 @@ interface SiteAutomations
     | AutomationDraftReview
     | Problem;
 
-  /** Deactivate an automation (stops new enrollments). 409 when it is archived. */
+  /** Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived. */
   @action("deactivate")
   @autoRoute
   @requiresPermissions(#[])

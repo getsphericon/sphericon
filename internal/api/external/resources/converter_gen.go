@@ -398,6 +398,82 @@ func (c *ConverterImpl) AutomationCreated(source *ent.Automation) (external.Auto
 	}
 	return externalapiAutomationResourceHeaders, nil
 }
+func (c *ConverterImpl) AutomationDeactivated(source automations.Deactivated) (external.AutomationsGetOKHeaders, error) {
+	var externalapiAutomationsGetOKHeaders external.AutomationsGetOKHeaders
+	externalapiAutomationsGetOKHeaders.ETag = deactivatedETag(source)
+	externalapiAutomationResource, err := automationDeactivatedResource(c, source)
+	if err != nil {
+		return externalapiAutomationsGetOKHeaders, err
+	}
+	externalapiAutomationsGetOKHeaders.Response = externalapiAutomationResource
+	return externalapiAutomationsGetOKHeaders, nil
+}
+func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deactivated) (external.AutomationResource, error) {
+	var externalapiAutomationResource external.AutomationResource
+	var pInt64 *int64
+	if source.Automation != nil {
+		pInt64 = &source.Automation.ID
+	}
+	if pInt64 != nil {
+		externalapiAutomationResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Automation != nil {
+		pString = &source.Automation.Name
+	}
+	if pString != nil {
+		externalapiAutomationResource.Name = *pString
+	}
+	var pAutomationActivityState *automation.ActivityState
+	if source.Automation != nil {
+		pAutomationActivityState = &source.Automation.ActivityState
+	}
+	if pAutomationActivityState != nil {
+		externalapiAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
+	}
+	var pEntAutomationVersion *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion = source.Automation.LiveVersion()
+	}
+	externalapiNilAutomationVersion, err := automationVersionOrNull(c, pEntAutomationVersion)
+	if err != nil {
+		return externalapiAutomationResource, err
+	}
+	externalapiAutomationResource.Live = externalapiNilAutomationVersion
+	var pEntAutomationVersion2 *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion2 = source.Automation.DraftVersion()
+	}
+	externalapiNilAutomationVersion2, err := automationVersionOrNull(c, pEntAutomationVersion2)
+	if err != nil {
+		return externalapiAutomationResource, err
+	}
+	externalapiAutomationResource.Draft = externalapiNilAutomationVersion2
+	var pTimeTime *time.Time
+	if source.Automation != nil {
+		pTimeTime = source.Automation.ArchivedAt
+	}
+	externalapiAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = &source.Automation.Revision
+	}
+	if pInt642 != nil {
+		externalapiAutomationResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Automation != nil {
+		pTimeTime2 = &source.Automation.CreatedAt
+	}
+	externalapiAutomationResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Automation != nil {
+		pTimeTime3 = &source.Automation.UpdatedAt
+	}
+	externalapiAutomationResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	externalapiAutomationResource.Ended = endedCount(source.Ended)
+	return externalapiAutomationResource, nil
+}
 func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) external.AutomationDraftReview {
 	var externalapiAutomationDraftReview external.AutomationDraftReview
 	externalapiAutomationDraftReview.Revision = revision(source.Revision)
@@ -590,6 +666,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 		externalapiAutomationResource.Revision = revision((*source).Revision)
 		externalapiAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiAutomationResource.Ended = noEnded()
 	}
 	return externalapiAutomationResource, nil
 }

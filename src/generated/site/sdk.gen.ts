@@ -1942,7 +1942,7 @@ export const siteAutomationsArchive = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Deactivate an automation (stops new enrollments). 409 when it is archived.
+ * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
  */
 export const siteAutomationsDeactivate = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsDeactivateData, ThrowOnError>): RequestResult<SiteAutomationsDeactivateResponses, SiteAutomationsDeactivateErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationsDeactivateResponses, SiteAutomationsDeactivateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

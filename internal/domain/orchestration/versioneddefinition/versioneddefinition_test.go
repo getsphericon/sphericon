@@ -126,7 +126,8 @@ func automationKind(env *testhelper.TestEnv) kind {
 		},
 		deactivate: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
 			// test writes: the Automation deactivate is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
-			return automationView(m.Deactivate(ctx, s, id))
+			off, err := m.Deactivate(ctx, s, id)
+			return automationView(off.Automation, err)
 		},
 		archive: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
 			// test writes: the Automation archive is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal

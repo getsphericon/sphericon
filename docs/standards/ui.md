@@ -115,7 +115,8 @@ tables and controls use the width their layout provides.
   title and controls need more than one line, the controls wrap below the title with their labels
   visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop
-  that asks first (Deactivate of a Rule or an Automation: Publish resumes it) and every
+  that asks first (Deactivate of a Rule or an Automation: Publish makes it act again, and brings back no
+  Enrollment of an Automation that Deactivate ended) and every
   destructive action
   (Delete, Erase, Cancel of a send), the destructive ones last behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:

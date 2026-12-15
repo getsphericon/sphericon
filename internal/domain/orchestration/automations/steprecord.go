@@ -287,16 +287,16 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 	return err
 }
 
-// clearKept clears the copies of the Events the Enrollment runID's Wait for event Steps arrived on
-// (ADR 0136) and the responses its HTTP steps kept (ADR 0161), in the move that ends it: nothing
-// reads them after, and an Enrollment's records are kept for its reports. The rest of each record
+// clearKept clears the copies of the Events the Wait for event Steps of the Enrollments runIDs
+// arrived on (ADR 0136) and the responses their HTTP steps kept (ADR 0161), in the move that ends
+// them: nothing reads them after, and an Enrollment's records are kept for its reports. The rest of each record
 // stays, why an HTTP step dropped a body included.
-func clearKept(ctx context.Context, s *ent.Scoped, runID int64) error {
-	if err := clearKeptWhere(ctx, s, automationsteprecord.RunID(runID), automationsteprecord.AwaitedEventIDNotNil()); err != nil {
+func clearKept(ctx context.Context, s *ent.Scoped, runIDs []int64) error {
+	if err := clearKeptWhere(ctx, s, automationsteprecord.RunIDIn(runIDs...), automationsteprecord.AwaitedEventIDNotNil()); err != nil {
 		return err
 	}
 	return s.AutomationStepRecord().Update().
-		Where(automationsteprecord.RunID(runID), automationsteprecord.HTTPStatusNotNil()).
+		Where(automationsteprecord.RunIDIn(runIDs...), automationsteprecord.HTTPStatusNotNil()).
 		ClearHTTPStatus().
 		ClearHTTPBody().
 		Exec(ctx)
@@ -313,14 +313,14 @@ func clearKeptWhere(ctx context.Context, s *ent.Scoped, where ...predicate.Autom
 		Exec(ctx)
 }
 
-// leaveOnEnd records that the Enrollment runID, ended at endedAt through an exit, its goal or a
-// failure, left the Step it stood on then, with no outcome: its end says why. An Enrollment made
+// leaveOnEnd records that the Enrollments runIDs, ended at endedAt through an exit, their goal or a
+// failure, left the Step each stood on then, with no outcome: its end says why. An Enrollment made
 // already ended, or one of a version of no Steps, stands on no Step it reached, so it has no open
 // record and nothing is left.
-func leaveOnEnd(ctx context.Context, s *ent.Scoped, runID int64, endedAt time.Time) error {
+func leaveOnEnd(ctx context.Context, s *ent.Scoped, runIDs []int64, endedAt time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.AutomationStepRecord().Update().
-			Where(automationsteprecord.RunID(runID), automationsteprecord.LeftAtIsNil()).
+			Where(automationsteprecord.RunIDIn(runIDs...), automationsteprecord.LeftAtIsNil()).
 			SetLeftAt(endedAt).
 			Save(ctx)
 		return n > 0, err

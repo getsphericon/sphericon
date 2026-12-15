@@ -368,12 +368,27 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 	return l.get(ctx, s, id)
 }
 
-// Deactivate makes the object inactive: it stops acting, and the work already in flight finishes.
-// Its live version and draft stay. It is authoring: it can only stop sending, never start it. A
-// discarded object is as good as absent here (NotFound); an archived one takes no owner write
-// (Archived).
+// Deactivate makes the object inactive: it stops acting, and the work already in flight finishes
+// (a Rule's Firings; an Automation's Enrollments end, DeactivateThen). Its live version and draft
+// stay. It is authoring: it can only stop sending, never start it. A discarded object is as good
+// as absent here (NotFound); an archived one takes no owner write (Archived).
 func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	if err := l.step(ctx, s, id, Deactivate); err != nil {
+	return l.DeactivateThen(ctx, s, id, nil)
+}
+
+// Then is what a move of a kind whose work in flight ends with it does in the transaction of the
+// move, after it, with the scope and the publisher bound to that transaction (DeactivateThen).
+type Then func(ctx context.Context, ts *ent.Scoped, pub events.Publisher) error
+
+// DeactivateThen is Deactivate for a kind whose work in flight does not finish (the Automation,
+// ADR 0212): then runs in the transaction of the move, after it. The move takes the object's row
+// first, for update, and decides on the state it reads under that lock, so then runs under a lock on
+// the row whether the move writes it or not (the object was inactive already): a Publish that
+// would make it active waits for this transaction, or has committed and is seen, and an
+// Enrollment made meanwhile holds the share lock this one waits for. An inactive object is left
+// with nothing in flight. An error of then rolls the deactivation back.
+func (l *Lifecycle[O, V, E, B]) DeactivateThen(ctx context.Context, s *ent.Scoped, id int64, then Then) (*O, error) {
+	if err := l.stepThen(ctx, s, id, Deactivate, then); err != nil {
 		return nil, err
 	}
 	return l.get(ctx, s, id)
@@ -438,13 +453,29 @@ func (l *Lifecycle[O, V, E, B]) Discard(ctx context.Context, s *ent.Scoped, id i
 // step runs a move that asks the definition nothing: the machine ignores the move of an object
 // already where it would take it, and writes nothing.
 func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int64, event Trigger) error {
-	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return l.stepThen(ctx, s, id, event, nil)
+}
+
+// stepThen is step followed by then, in the same transaction, when it is not nil; a step with a then
+// locks the object's row first (DeactivateThen).
+func (l *Lifecycle[O, V, E, B]) stepThen(ctx context.Context, s *ent.Scoped, id int64, event Trigger, then Then) error {
+	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		store := l.def.Store(ts)
+		if then != nil {
+			// then works on rows that hang on the object's state: lock it before reading the state it
+			// decides on, so that state holds until the transaction ends.
+			if err := store.Lock(ctx, id); err != nil {
+				return db.NotFoundAs(err, l.errs.NotFound)
+			}
+		}
 		st, err := l.position(ctx, store, id)
 		if err != nil {
 			return err
 		}
-		return l.move(ctx, store, st, Change{Trigger: event}, "")
+		if err := l.move(ctx, store, st, Change{Trigger: event}, ""); err != nil || then == nil {
+			return err
+		}
+		return then(ctx, ts, pub)
 	})
 }
 

@@ -11022,6 +11022,10 @@ export type SiteAutomationResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+  /**
+   * The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only.
+   */
+  ended?: number;
 };
 
 /**
@@ -17725,6 +17729,10 @@ export type SiteUpdateAutomationInput = {
    * The resource's `updatedAt` as read: taken and ignored
    */
   updatedAt?: unknown;
+  /**
+   * The resource's `ended` as read: taken and ignored
+   */
+  ended?: unknown;
 };
 
 /**

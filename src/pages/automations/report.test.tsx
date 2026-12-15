@@ -21,7 +21,7 @@ import type {
   AutomationResults,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { revisionChanged } from '../../test/answers.ts'
+import { answerOf, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   openFigure,
@@ -609,6 +609,13 @@ test('a draft above the live version is marked pending, and Publish makes it liv
   await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
 })
 
+// The Enrollments the page reads: all of them (the tab, no state named) and the active ones, which
+// the Deactivate confirmation counts.
+const ENROLLMENTS_BY_STATE = new Map([
+  [null, page([])],
+  ['active', page([], 3)],
+])
+
 // The page's menu holds what its row offers besides Publish and Edit (docs/standards/ui.md, "Page
 // header"): Deactivate, which asks first, and Archive, which acts at once.
 test('the automation actions menu deactivates after a confirmation and archives at once', async () => {
@@ -618,11 +625,15 @@ test('the automation actions menu deactivates after a confirmation and archives 
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteEnrollmentsList(({ request }) =>
+      HttpResponse.json(
+        answerOf(ENROLLMENTS_BY_STATE, new URL(request.url).searchParams.get('progressState')),
+      ),
+    ),
     handleSiteAutomationsDeactivate(({ params }) => {
       deactivated.push(params.id)
       current = { ...PUBLISHED, activityState: 'inactive' }
-      return HttpResponse.json(current)
+      return HttpResponse.json({ ...current, ended: 3 })
     }),
     handleSiteAutomationsArchive(({ params }) => {
       archived.push(params.id)
@@ -636,10 +647,16 @@ test('the automation actions menu deactivates after a confirmation and archives 
   await screen.getByRole('button', { name: 'Automation actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog').getByText(/3 active enrollments end now/))
+    .toBeInTheDocument()
+  await expectAccessible()
   expect(deactivated).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
   await expect.poll(() => deactivated).toEqual([testId(1)])
-  await expect.element(screen.getByText('Automation deactivated')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Automation deactivated, 3 enrollments ended'))
+    .toBeInTheDocument()
 
   await screen.getByRole('button', { name: 'Automation actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Deactivate' })).not.toBeInTheDocument()
