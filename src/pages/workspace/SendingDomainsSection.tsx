@@ -1,7 +1,8 @@
-import { Button, Menu, Modal, Stack } from '@mantine/core'
+import { Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconPencil, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { uniq } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -28,13 +29,13 @@ import {
   zCreateSendingDomainInput,
   zUpdateSiteSendingDomainInput,
 } from '../../generated/site/zod.gen.ts'
-import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { sendingDomainsListQuery } from '../../utils/listQueries.ts'
-import { SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
+import { ReadOnlyValue, SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
 // SendingDomainsTable lists the domains with the records of the one opened; the section's boundary
@@ -151,6 +152,40 @@ function SendingDomainsTable({
   )
 }
 
+// DeleteConsequence says what the delete does and which DNS records to remove after it: the app never
+// touches the customer's DNS, and a deleted domain no longer shows its records (ADR 0097).
+// A custom MAIL FROM is set at SES (ADR 0184), so its records go only with that setting; Integrations
+// on one SES account share it, and it is named once.
+function DeleteConsequence({ record }: { record: SendingDomainResource }) {
+  const { t } = useTranslation()
+  const mailFromDomains = uniq(
+    record.envelopes.flatMap((envelope) => (envelope.mailFrom ? [envelope.mailFrom.domain] : [])),
+  )
+  return (
+    <Stack gap="xs">
+      <Text size="sm">{t(($) => $.settings.sendingDomains.deleteConsequence)}</Text>
+      <Text size="sm">{t(($) => $.settings.sendingDomains.deleteDkimRecord)}</Text>
+      <ReadOnlyValue
+        value={record.dkimRecord.host}
+        copyLabel={t(($) => $.settings.copyValue, { value: record.dkimRecord.host })}
+      />
+      {mailFromDomains.length > 0 && (
+        <>
+          <Text size="sm">{t(($) => $.settings.sendingDomains.deleteMailFromRecords)}</Text>
+          {mailFromDomains.map((domain) => (
+            <ReadOnlyValue
+              key={domain}
+              value={domain}
+              copyLabel={t(($) => $.settings.copyValue, { value: domain })}
+            />
+          ))}
+        </>
+      )}
+      <Text size="sm">{t(($) => $.settings.sendingDomains.deleteKeepRecords)}</Text>
+    </Stack>
+  )
+}
+
 export function SendingDomainsSection({
   workspaceId,
   canEdit,
@@ -166,14 +201,20 @@ export function SendingDomainsSection({
 
   const verifyMutation = useVerifySendingDomain()
 
-  // A deleted domain is never restored: the person types the domain to confirm.
-  const deleteDomain = useDeleteResource({
+  const confirmDelete = useConfirmation()
+  const deletion = useResourceMutation({
     mutation: siteSendingDomainsDeleteMutation(),
-    workspaceId,
     successMessage: t(($) => $.settings.sendingDomains.deleted),
     errorTitle: t(($) => $.settings.sendingDomains.deleteError),
-    consequence: t(($) => $.settings.sendingDomains.deleteConsequence),
   })
+  // A deleted domain is never restored: the person types the domain to confirm. The consequence names
+  // the domain's own records, so it is set per delete, which useDeleteResource does not do.
+  const deleteDomain = (record: SendingDomainResource) =>
+    confirmDelete({
+      description: <DeleteConsequence record={record} />,
+      typedName: record.domain,
+      onConfirm: () => deletion.mutate({ path: { workspaceId, id: record.id } }),
+    })
 
   return (
     <>
@@ -193,7 +234,7 @@ export function SendingDomainsSection({
           verifying={verifyMutation.isPending}
           onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
           onEditReplyTo={setReplyToOf}
-          onDelete={(record) => deleteDomain(record.id, record.domain)}
+          onDelete={deleteDomain}
         />
       </QueryBoundary>
 

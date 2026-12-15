@@ -184,16 +184,33 @@ test('says the domain is not verified yet when the check finds no record', async
   await expect.element(screen.getByText('Not verified yet')).toBeInTheDocument()
 })
 
-// Deleting is for good, so the person types the domain before the button enables.
-async function confirmDelete(screen: Screen) {
+// The confirmation of the listed domain's delete, opened from its row.
+async function openDelete(screen: Screen) {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
-  const dialog = screen.getByRole('dialog')
+  return screen.getByRole('dialog')
+}
+
+// Deleting is for good, so the person types the domain before the button enables.
+async function confirmDelete(screen: Screen) {
+  const dialog = await openDelete(screen)
   await expect.element(dialog.getByText(/cannot be restored/)).toBeInTheDocument()
   await expectAccessible()
   await dialog.getByLabelText('Type mail.acme.com to confirm').fill('mail.acme.com')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 }
+
+test('names the DKIM record to remove from DNS before a domain is deleted', async () => {
+  // A host wider than the dialog stays readable from the keyboard.
+  const host = 'sphericon._domainkey.notifications.marketing.very-long-company-name.example.com'
+  worker.use(list([domain({ dkimRecord: { type: 'TXT', host, value: 'v=DKIM1; p=KEY' } })]))
+  const { screen } = await renderDomains()
+
+  const dialog = await openDelete(screen)
+
+  await expect.element(dialog.getByText(host, { exact: true })).toBeVisible()
+  await expectAccessible()
+})
 
 test('deletes a domain once it is typed', async () => {
   let deleted = false
@@ -495,4 +512,50 @@ test('an address that is not valid shows the field’s error and sends nothing',
 
   await expect.element(dialog.getByText(/email/i).first()).toBeInTheDocument()
   expect(bodies).toEqual([])
+})
+
+test('names a custom MAIL FROM whose DNS records go with it, once for the integrations that share it', async () => {
+  const mailFrom = {
+    domain: 'bounce.mail.acme.com',
+    status: 'success',
+    onMxFailure: 'reject',
+  } as const
+  worker.use(
+    list([
+      domain({
+        envelopes: [
+          envelope({ state: 'custom', mailFrom }),
+          envelope({ integrationId: testId(12), state: 'custom', mailFrom }),
+        ],
+      }),
+    ]),
+  )
+  const { screen } = await renderDomains()
+
+  const dialog = await openDelete(screen)
+
+  await expect.element(dialog.getByText('bounce.mail.acme.com', { exact: true })).toBeVisible()
+  await expectAccessible()
+})
+
+test('says nothing of a MAIL FROM that is only recommended', async () => {
+  const host = 'mailfrom.mail.acme.com'
+  worker.use(
+    list([
+      domain({
+        envelopes: [
+          envelope({
+            records: [{ type: 'MX', host, value: '10 feedback-smtp.example.com', found: false }],
+          }),
+        ],
+      }),
+    ]),
+  )
+  const { screen } = await renderDomains()
+
+  const dialog = await openDelete(screen)
+
+  await expect.element(dialog.getByText('om1._domainkey.mail.acme.com')).toBeVisible()
+  await expect.element(dialog.getByText(/MAIL FROM/)).not.toBeInTheDocument()
+  await expect.element(dialog.getByText(host)).not.toBeInTheDocument()
 })
