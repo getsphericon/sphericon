@@ -131,7 +131,7 @@ func DialSMTPWith(ctx context.Context, cfg *config.Config, conn smtp.Connection)
 	ctx, cancel := context.WithTimeout(ctx, smtpTimeout)
 	defer cancel()
 	if err := client.DialWithContext(ctx); err != nil {
-		return err
+		return smtp.ExplainDialError(err)
 	}
 	return client.Close()
 }

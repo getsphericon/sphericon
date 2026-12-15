@@ -93,6 +93,9 @@ core. An expired key also runs the open core and logs a warning (ADR 0035); a ma
 one whose signature does not verify stops the start.
  - `SPHERICON_SMTP_HOST` - The host of the SMTP relay the Instance's own mail goes through when
 `SPHERICON_SYSTEM_EMAIL_PROVIDER` is `smtp`. Empty leaves the Instance without outbound mail.
+Mail to a relay on a public address is always sent over TLS: a relay that does not offer
+STARTTLS (or, on port 465, TLS from the first byte) fails the send and the doctor's check, and
+nothing turns that off. A relay on a loopback or private address may go without TLS.
  - `SPHERICON_SMTP_PORT` (default: `1025`) - The port of the SMTP relay.
  - `SPHERICON_SMTP_USER` - The user the SMTP relay is authenticated as; empty sends without authentication.
  - `SPHERICON_SMTP_PASS` - The password of `SPHERICON_SMTP_USER`.

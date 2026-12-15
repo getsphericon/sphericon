@@ -7,17 +7,21 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
+	"code.dny.dev/ssrf"
 	"github.com/emersion/go-sasl"
 
 	gosmtp "github.com/emersion/go-smtp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/wneessen/go-mail"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/dkimtest"
@@ -685,4 +689,171 @@ func TestSendDerivesTheMessageIDFromTheOutboundMessage(t *testing.T) {
 	for _, c := range srv.captured() {
 		assert.Contains(t, c.data, "Message-ID: ")
 	}
+}
+
+// To an address the sender takes for public, TLS is mandatory (ADR 0271). The test server listens on
+// loopback, so the sender is told that every address is public.
+var loopbackIsPublic = ssrf.New(ssrf.WithAnyPort(),
+	ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8")),
+	ssrf.WithAllowedV6Prefixes(netip.MustParsePrefix("::1/128")))
+
+func TestSendToAPublicAddressUsesSTARTTLS(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, startTLS)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{RootCAs: roots, Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted)
+}
+
+func TestSendToAPublicAddressWithoutSTARTTLSFailsAndSendsNothing(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+
+	require.ErrorContains(t, err, "does not offer TLS")
+	// The class of a sender that is misconfigured: no bounce, no rejection of the recipient, no retry
+	// of the message into a Destination's suppression.
+	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+	require.NotErrorIs(t, err, messaging.ErrRecipientRejected)
+	require.NotErrorIs(t, err, messaging.ErrBusy)
+	assert.Empty(t, srv.captured())
+}
+
+func TestSendToAPrivateAddressWithoutSTARTTLSIsDelivered(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.False(t, got[0].encrypted)
+}
+
+// The real ranges, not a stand-in: a loopback server without STARTTLS is delivered to by default.
+func TestSendToLoopbackWithoutSTARTTLSIsDeliveredByTheRealRanges(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"rcpt@example.com"}, recipients(srv.captured()))
+}
+
+// The decision is made for the address connected to, not from a lookup of the name: "localhost"
+// resolves to the IPv6 loopback too, which this guard takes for the only public address, yet the
+// server listens on the IPv4 one, which is private here, so the message goes without TLS.
+func TestTheDecisionIsMadeForTheAddressConnectedTo(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	onlyIPv6LoopbackIsPublic := ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV6Prefixes(netip.MustParsePrefix("::1/128")))
+	sender := buildOver(t, smtp.Config{Host: "localhost", Port: srv.port, From: "noreply@acme.com"}, messaging.Deps{},
+		smtp.Connection{Public: onlyIPv6LoopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"rcpt@example.com"}, recipients(srv.captured()))
+}
+
+func TestPublicAddressByTheRealRanges(t *testing.T) {
+	tests := []struct {
+		addr   string
+		public bool
+	}{
+		{"8.8.8.8", true},
+		{"93.184.216.34", true},
+		{"2606:4700:4700::1111", true},
+		{"127.0.0.1", false},
+		{"::1", false},
+		{"10.0.0.5", false},
+		{"172.16.3.4", false},
+		{"192.168.1.1", false},
+		{"169.254.169.254", false},
+		{"100.64.0.1", false},
+		{"0.0.0.0", false},
+		{"fd00::1", false},
+		{"fe80::1", false},
+		{"::ffff:10.0.0.1", false},
+		{"::ffff:8.8.8.8", true},
+		{"192.0.2.1", false},
+	}
+	for _, tt := range tests {
+		assert.Equal(t, tt.public, smtp.PublicAddress(netip.MustParseAddr(tt.addr)), tt.addr)
+	}
+}
+
+// A server on port 25 is dialled on port 25, and on no other: go-mail's own TLS-port policy would
+// move it to 587 and keep 25 as a fallback in clear.
+func TestThePortConfiguredIsThePortDialled(t *testing.T) {
+	for _, conn := range []smtp.Connection{{}, {Public: loopbackIsPublic}} {
+		var mu sync.Mutex
+		var dialled []string
+		dialer := &net.Dialer{Control: func(_, address string, _ syscall.RawConn) error {
+			mu.Lock()
+			defer mu.Unlock()
+			dialled = append(dialled, address)
+			return errors.New("refused by the test")
+		}}
+		client, err := mail.NewClient("127.0.0.1", conn.Options("127.0.0.1", 25, dialer)...)
+		require.NoError(t, err)
+		assert.Equal(t, "127.0.0.1:25", client.ServerAddr())
+
+		require.Error(t, client.DialWithContext(t.Context()))
+		mu.Lock()
+		assert.Equal(t, []string{"127.0.0.1:25"}, dialled, "public: %v", conn.Public != nil)
+		mu.Unlock()
+	}
+}
+
+// Implicit TLS through the guarded dialer, the path of every tenant's Integration. The guard allows
+// the loopback a test server listens on, as the real one allows a public address.
+func TestImplicitTLSThroughTheGuardedDialer(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, implicitTLS)
+	sender := buildGuarded(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		smtp.Connection{ImplicitTLSPort: srv.port, RootCAs: roots, Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted)
+}
+
+// The rule holds with the guarded dialer too, and a public address that offers STARTTLS gets it.
+func TestAPublicAddressNeedsTLSThroughTheGuardedDialer(t *testing.T) {
+	plain := newTestServer(t.Context(), t, false)
+	sender := buildGuarded(t, smtp.Config{Host: "127.0.0.1", Port: plain.port, From: "noreply@acme.com"}, smtp.Connection{Public: loopbackIsPublic})
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.ErrorContains(t, err, "does not offer TLS")
+	assert.Empty(t, plain.captured())
+
+	cert, roots := testhelper.SelfSignedCert(t, "127.0.0.1")
+	srv := newTLSServer(t.Context(), t, cert, startTLS)
+	sender = buildGuarded(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"}, smtp.Connection{Public: loopbackIsPublic, RootCAs: roots})
+	_, err = sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.True(t, got[0].encrypted)
+}
+
+// buildGuarded is a sender the way a Workspace's Integration is built: behind the guarded dialer.
+func buildGuarded(t *testing.T, cfg smtp.Config, conn smtp.Connection) messaging.EmailSender {
+	t.Helper()
+	raw := fmt.Sprintf(`{"host":%q,"port":%d,"from":%q}`, cfg.Host, cfg.Port, cfg.From)
+	built, err := smtp.NewDescriptorWith(false, conn).Build([]byte(raw), messaging.Deps{})
+	require.NoError(t, err)
+	sender, ok := built.(messaging.EmailSender)
+	require.True(t, ok)
+	return sender
 }

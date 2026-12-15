@@ -13,10 +13,12 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"net/textproto"
 	"slices"
 	"strings"
 
+	"code.dny.dev/ssrf"
 	"github.com/wneessen/go-mail"
 	smtpclient "github.com/wneessen/go-mail/smtp"
 
@@ -122,7 +124,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 
 	var dialer *net.Dialer
 	if !s.allowPrivate {
-		dialer = publicDialer()
+		dialer = guardedDialer(s.conn.guard())
 	}
 	opts := s.conn.Options(s.cfg.Host, s.cfg.Port, dialer)
 	// Authenticate whenever a credential is set; an empty pair means an open relay.
@@ -164,7 +166,15 @@ type Connection struct {
 	ImplicitTLSPort int
 	// RootCAs, when not nil, are the roots a server's certificate is checked against.
 	RootCAs *x509.CertPool
+	// Public, when not nil, is the guard whose ranges say what is public, for the guarded dialer and
+	// for the TLS rule alike, in place of the real ones: a test server listens on loopback.
+	Public *ssrf.Guardian
 }
+
+func (c Connection) guard() *ssrf.Guardian { return cmp.Or(c.Public, publicGuard) }
+
+// PublicAddress is the real answer to whether addr is on the public internet.
+func PublicAddress(addr netip.Addr) bool { return publicGuard.SafeAddr(addr.Unmap()) == nil }
 
 // ImplicitTLS reports whether a server on port speaks TLS from the first byte.
 func (c Connection) ImplicitTLS(port int) bool {
@@ -172,28 +182,61 @@ func (c Connection) ImplicitTLS(port int) bool {
 }
 
 // Options is the one place that decides how a connection to host on port is secured; the sender
-// and the doctor's check both take it from here. Port 465 is implicit TLS and never falls back to
-// a plain connection; every other port is STARTTLS when the server offers it. dialer, when not
-// nil, makes the connections (the guarded dialer); the options carry it for the TLS of port 465
-// too, since go-mail dials with a custom dialer as it is given and would leave that connection
-// in clear.
+// and the doctor's check both take it from here (ADR 0271).
+//
+//   - Port 465 is implicit TLS and never falls back to a plain connection.
+//   - On every other port the policy is decided once the connection is made, for the address it
+//     reached: to a public address TLS is mandatory, a server that does not offer STARTTLS is a
+//     failed connection (see ExplainDialError); to a loopback or private address STARTTLS is used
+//     when offered and a plain connection is accepted. The address connected to decides, not a
+//     lookup of the name, so a name that resolves to both cannot pass as private and connect in
+//     public, with the guarded dialer and without it.
+//   - The configured port is the port dialled. WithTLSPortPolicy would move port 25 to 587 and keep
+//     25 as a fallback in clear; WithTLSPolicy leaves the port alone.
+//
+// dialer, when not nil, makes the connections (the guarded dialer); the options carry it for the TLS
+// of port 465 too, since go-mail dials with a custom dialer as it is given and would leave that
+// connection in clear.
 func (c Connection) Options(host string, port int, dialer *net.Dialer) []mail.Option {
 	tlsConfig := &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12, RootCAs: c.RootCAs}
 	opts := []mail.Option{mail.WithPort(port), mail.WithTLSConfig(tlsConfig)}
-	switch {
-	case c.ImplicitTLS(port):
-		tlsDialer := &tls.Dialer{NetDialer: cmp.Or(dialer, &net.Dialer{}), Config: tlsConfig}
-		opts = append(opts, mail.WithSSL(), mail.WithDialContextFunc(tlsDialer.DialContext))
-	default:
-		// Opportunistic STARTTLS: encrypt when the server offers it (prod SMTP), fall back to
-		// plaintext for local relays like mailpit that don't advertise it. go-mail defaults to
-		// mandatory STARTTLS, which would break dev sends.
-		opts = append(opts, mail.WithTLSPortPolicy(mail.TLSOpportunistic))
-		if dialer != nil {
-			opts = append(opts, mail.WithDialContextFunc(dialer.DialContext))
-		}
+	netDialer := cmp.Or(dialer, &net.Dialer{})
+	if c.ImplicitTLS(port) {
+		tlsDialer := &tls.Dialer{NetDialer: netDialer, Config: tlsConfig}
+		return append(opts, mail.WithSSL(), mail.WithDialContextFunc(tlsDialer.DialContext))
 	}
-	return opts
+	// go-mail reads the policy after the connection is made and exposes no hook between the two, so
+	// the dial function sets it on the client, which an option hands over.
+	var client *mail.Client
+	opts = append(opts, func(cl *mail.Client) error { client = cl; return nil })
+	return append(opts, mail.WithDialContextFunc(func(ctx context.Context, network, address string) (net.Conn, error) {
+		conn, err := netDialer.DialContext(ctx, network, address)
+		if err != nil {
+			return nil, err
+		}
+		// An address that cannot be read is not known to be private.
+		policy := mail.TLSMandatory
+		if tcp, ok := conn.RemoteAddr().(*net.TCPAddr); ok && !c.public(tcp.AddrPort().Addr().Unmap()) {
+			policy = mail.TLSOpportunistic
+		}
+		client.SetTLSPolicy(policy)
+		return conn, nil
+	}))
+}
+
+func (c Connection) public(addr netip.Addr) bool {
+	return c.guard().SafeAddr(addr) == nil
+}
+
+// ExplainDialError says what a connection that failed over TLS needs: a server on a public address
+// that does not offer STARTTLS. The sender classes it as a fault of its configuration, as it does
+// a relay that refuses to authenticate, and the doctor's check reports it in the same words.
+func ExplainDialError(err error) error {
+	if err != nil && strings.Contains(err.Error(), "does not support STARTTLS") {
+		return fmt.Errorf("the server does not offer TLS (STARTTLS), and mail to a public address is never sent in clear: %w: %w",
+			messaging.ErrSenderConfiguration, err)
+	}
+	return err
 }
 
 // deliver connects as client is configured to (dialer, TLS policy, auth) and sends the bytes of
@@ -203,7 +246,7 @@ func (c Connection) Options(host string, port int, dialer *net.Dialer) []mail.Op
 func deliver(ctx context.Context, client *mail.Client, wire messaging.Wire) error {
 	conn, err := client.DialToSMTPClientWithContext(ctx)
 	if err != nil {
-		return fmt.Errorf("smtp: dial: %w", classifyRefusal(err, nil))
+		return fmt.Errorf("smtp: dial: %w", ExplainDialError(classifyRefusal(err, nil)))
 	}
 	defer func() {
 		quitErr := client.CloseWithSMTPClient(conn)

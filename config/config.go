@@ -135,6 +135,9 @@ type Environment struct {
 
 	// The host of the SMTP relay the Instance's own mail goes through when
 	// `SPHERICON_SYSTEM_EMAIL_PROVIDER` is `smtp`. Empty leaves the Instance without outbound mail.
+	// Mail to a relay on a public address is always sent over TLS: a relay that does not offer
+	// STARTTLS (or, on port 465, TLS from the first byte) fails the send and the doctor's check, and
+	// nothing turns that off. A relay on a loopback or private address may go without TLS.
 	SMTPHost string `env:"SPHERICON_SMTP_HOST"`
 	// The port of the SMTP relay.
 	SMTPPort int `env:"SPHERICON_SMTP_PORT" envDefault:"1025"`

@@ -7,9 +7,11 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"net/netip"
 	"testing"
 	"time"
 
+	"code.dny.dev/ssrf"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -115,4 +117,17 @@ func TestDialSMTPRefusesAPlainRelayOnTheImplicitTLSPort(t *testing.T) {
 	defer cancel()
 	err := doctor.DialSMTPWith(ctx, cfg, smtp.Connection{ImplicitTLSPort: sink.Port})
 	require.Error(t, err)
+}
+
+// The check fails where a send would: a public relay that offers no STARTTLS is a failed check that
+// names TLS, and a private one passes. The sink listens on loopback, which the connection is told
+// to take for public.
+func TestDialSMTPFailsAgainstAPublicRelayWithoutSTARTTLS(t *testing.T) {
+	sink := testhelper.NewMailSink(t)
+	cfg := &config.Config{SMTPHost: sink.Host, SMTPPort: sink.Port}
+
+	err := doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{Public: ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8")))})
+	require.ErrorContains(t, err, "does not offer TLS")
+
+	require.NoError(t, doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{}), "loopback is private by the real ranges")
 }
