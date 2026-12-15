@@ -29,9 +29,13 @@ model SiteSignUpInput {
 }
 
 /** Sign in with an email and password. The email is a plain string: a malformed
- * address must answer like an unknown one. */
+ * address must answer like an unknown one. A blank email or password is refused (400) before
+ * the account's login throttle is consulted: it is never an account's, so it costs no attempt. */
 model SiteLoginInput {
+  @minLength(1)
   email: string;
+
+  @minLength(1)
   password: string;
 }
 
@@ -56,6 +60,7 @@ model SiteLoginSecondFactorInput {
   challenge: string;
 
   /** A current TOTP code from the authenticator app, or an unused Recovery code */
+  @minLength(1)
   code: string;
 }
 

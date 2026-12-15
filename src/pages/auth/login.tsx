@@ -20,6 +20,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthLoginMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeyLoginBegin, sitePasskeyLoginFinish } from '../../generated/site/sdk.gen.ts'
 import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
+import { zSiteLoginInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
@@ -80,6 +81,7 @@ export function LoginPage() {
   const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
   const form = useAppForm({
     defaultValues: { email: signinEmail ?? '', password: '' },
+    validators: { onDynamic: zSiteLoginInput },
     onSubmit: ({ value }) => signIn(value),
   })
 

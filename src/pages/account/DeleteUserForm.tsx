@@ -14,6 +14,7 @@ import {
   siteUserDeleteUserMutation,
   siteWorkspacesListDeletedOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteDeleteUserInput, zSiteDeleteUserLinkInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -50,6 +51,11 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
   const form = useAppForm({
     defaultValues: { email: '', currentPassword: '', code: '' },
     validators: {
+      // The form holds every field, a blank one standing for none, as the server reads it:
+      // `required()` types the contract's optional fields as the form holds them and adds no check.
+      onDynamic: zSiteDeleteUserInput
+        .pick({ email: true, currentPassword: true, code: true })
+        .required(),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -124,6 +130,7 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
   const form = useAppForm({
     defaultValues: { email: '' },
     validators: {
+      onDynamic: zSiteDeleteUserLinkInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },

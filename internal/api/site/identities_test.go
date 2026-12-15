@@ -153,7 +153,7 @@ func TestIdentitiesLinkingIsRefusedWithoutThePassword(t *testing.T) {
 	missing := startLink(t, b, "google", "")
 	wrong := startLink(t, b, "google", "not the password")
 
-	assert.Equal(t, http.StatusForbidden, missing.StatusCode)
+	assert.Equal(t, http.StatusBadRequest, missing.StatusCode, "a blank password is refused under its field, uncounted")
 	assert.Equal(t, http.StatusForbidden, wrong.StatusCode)
 	after := listIdentities(t, b)
 	assert.Equal(t, before.Items, after.Items)

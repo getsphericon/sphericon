@@ -4282,11 +4282,12 @@ export const zSiteInvitationLookupResult = z.object({
 
 /**
  * Sign in with an email and password. The email is a plain string: a malformed
- * address must answer like an unknown one.
+ * address must answer like an unknown one. A blank email or password is refused (400) before
+ * the account's login throttle is consulted: it is never an account's, so it costs no attempt.
  */
 export const zSiteLoginInput = z.strictObject({
-  email: z.string(),
-  password: z.string()
+  email: z.string().min(1),
+  password: z.string().min(1)
 });
 
 /**
@@ -4306,7 +4307,7 @@ export const zSiteLoginResult = z.object({
  */
 export const zSiteLoginSecondFactorInput = z.strictObject({
   challenge: z.string(),
-  code: z.string()
+  code: z.string().min(1)
 });
 
 /**
@@ -5107,7 +5108,7 @@ export const zSiteScheduleBroadcastInput = z.strictObject({
 export const zSiteSecondFactorConfirmInput = z.strictObject({
   enrollmentId: zEntityId,
   currentPassword: z.string().exactOptional(),
-  code: z.string()
+  code: z.string().min(1)
 });
 
 /**
@@ -5115,7 +5116,7 @@ export const zSiteSecondFactorConfirmInput = z.strictObject({
  */
 export const zSiteSecondFactorDisableInput = z.strictObject({
   currentPassword: z.string().exactOptional(),
-  code: z.string()
+  code: z.string().min(1)
 });
 
 /**

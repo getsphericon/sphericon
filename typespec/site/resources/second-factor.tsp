@@ -59,6 +59,7 @@ model SiteSecondFactorConfirmInput {
   ...SiteReauthentication;
 
   /** The current 6-digit TOTP code */
+  @minLength(1)
   code: string;
 }
 
@@ -78,6 +79,7 @@ model SiteSecondFactorDisableInput {
   ...SiteReauthentication;
 
   /** A current TOTP code, or an unused Recovery code */
+  @minLength(1)
   code: string;
 }
 

@@ -96,10 +96,6 @@ func (a *Module) ProveIdentity(ctx context.Context, u *ent.User, proof IdentityP
 	return ErrIdentityProofRequired
 }
 
-// ErrCurrentPasswordRequired refuses a new password sent without the current one.
-var ErrCurrentPasswordRequired = validation.RefuseField(fieldname.CurrentPassword, "users: the current password is required",
-	i18n.ErrorsCurrentPasswordRequired)
-
 // ErrNewEmailSame refuses an email change to the address the User already has.
 var ErrNewEmailSame = validation.RefuseField(fieldname.NewEmail, "users: the new email is the current one", i18n.ErrorsNewEmailMustDiffer)
 
@@ -161,9 +157,6 @@ func (a *Module) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange
 	if c.NewPassword != "" {
 		if err := formLabels.Fields(validation.Password(fieldname.NewPassword, c.NewPassword)); err != nil {
 			return ProfileChanged{}, err
-		}
-		if c.CurrentPassword == "" {
-			return ProfileChanged{}, formLabels.Fields(ErrCurrentPasswordRequired)
 		}
 		if err := a.provePassword(ctx, u, c.CurrentPassword); err != nil {
 			return ProfileChanged{}, err

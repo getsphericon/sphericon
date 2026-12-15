@@ -3720,6 +3720,7 @@
           },
           "code": {
             "type": "string",
+            "minLength": 1,
             "description": "A fresh code from the current authenticator app"
           }
         },
@@ -4246,13 +4247,15 @@
         "required": ["email", "password"],
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "password": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         },
-        "description": "Sign in with an email and password. The email is a plain string: a malformed\naddress must answer like an unknown one.",
+        "description": "Sign in with an email and password. The email is a plain string: a malformed\naddress must answer like an unknown one. A blank email or password is refused (400) before\nthe account's login throttle is consulted: it is never an account's, so it costs no attempt.",
         "additionalProperties": false
       },
       "StaffLoginOutcome": {
@@ -4374,7 +4377,8 @@
         "required": ["code"],
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         },
         "description": "A current TOTP code from the Staff member's authenticator app.",
@@ -4392,10 +4396,12 @@
           },
           "code": {
             "type": "string",
+            "minLength": 1,
             "description": "A fresh code from the current authenticator app"
           },
           "newCode": {
             "type": "string",
+            "minLength": 1,
             "description": "A code from the replacement authenticator app"
           }
         },
@@ -4425,6 +4431,7 @@
           },
           "code": {
             "type": "string",
+            "minLength": 1,
             "description": "A current TOTP code from the authenticator app"
           }
         },

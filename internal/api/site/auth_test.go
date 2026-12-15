@@ -140,8 +140,17 @@ func TestSiteLoginRefusesAUserWithoutAPassword(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	rec := postLogin(t, env, fixtures.ProviderOnlyPiaEmail, "")
-	assert.Equal(t, http.StatusUnauthorized, rec.Code, "even with an empty password")
+	assert.Equal(t, http.StatusBadRequest, rec.Code, "an empty password is refused before the account is looked up")
 	assert.Nil(t, sessionCookie(rec.Result()))
+}
+
+func TestSiteLoginRefusesABlankEmailUnderItsField(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	rec := postLogin(t, env, "", fixtures.OwnerJohnPassword)
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), `"pointer":"/email"`)
 }
 
 // TestSiteWorkspacesRequireAuth brackets the guard: no cookie => 401.

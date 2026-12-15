@@ -132,7 +132,7 @@ func TestReauthAUserWithAPasswordStillProvesThePassword(t *testing.T) {
 	withoutPassword, _, _ := r.call(t, http.MethodPost, enrollmentPath, session, `{}`)
 	withPassword, _, raw := r.call(t, http.MethodPost, enrollmentPath, session, `{"currentPassword":"`+fixtures.MemberMaryPassword+`"}`)
 
-	assert.Equal(t, http.StatusForbidden, withoutPassword, "a fresh provider login does not replace a password that exists")
+	assert.Equal(t, http.StatusBadRequest, withoutPassword, "a fresh provider login does not replace a password that exists")
 	assert.Equal(t, http.StatusOK, withPassword, raw)
 }
 

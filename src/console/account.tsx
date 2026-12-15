@@ -15,6 +15,10 @@ import {
   staffMeStartAuthenticatorReplacementMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
 import type { StaffAuthenticatorReplacement } from '../generated/staff/types.gen.ts'
+import {
+  zStaffChangePasswordInput,
+  zStaffReplaceAuthenticatorInput,
+} from '../generated/staff/zod.gen.ts'
 import { useActionModal } from '../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
@@ -24,6 +28,7 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '', code: '' },
     validators: {
+      onDynamic: zStaffChangePasswordInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -86,6 +91,11 @@ function ConfirmReplacementForm({
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '', newCode: '' },
     validators: {
+      onDynamic: zStaffReplaceAuthenticatorInput.pick({
+        currentPassword: true,
+        code: true,
+        newCode: true,
+      }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },

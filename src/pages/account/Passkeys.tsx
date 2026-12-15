@@ -2,6 +2,7 @@ import { Button, Stack, Text } from '@mantine/core'
 import { startRegistration } from '@simplewebauthn/browser'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
 import { AddButton } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
@@ -49,6 +50,10 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
   const form = useAppForm({
     defaultValues: { name: '', currentPassword: '' },
     validators: {
+      // A check of the page's own: the server reads the name only at the finish, after the
+      // authenticator has made the key, which a refused name then leaves unstored. The name is
+      // trimmed as the server reads it (`Name`), so spaces alone are no name either.
+      onDynamic: z.object({ name: zName.trim().min(1), currentPassword: z.string() }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },

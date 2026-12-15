@@ -257,7 +257,7 @@ export const zStaffActivityWorkspaceList = z.object({
 export const zStaffChangePasswordInput = z.strictObject({
   currentPassword: z.string(),
   newPassword: z.string(),
-  code: z.string()
+  code: z.string().min(1)
 });
 
 /**
@@ -435,11 +435,12 @@ export const zStaffLicenseFeature = z.enum([
 
 /**
  * Sign in with an email and password. The email is a plain string: a malformed
- * address must answer like an unknown one.
+ * address must answer like an unknown one. A blank email or password is refused (400) before
+ * the account's login throttle is consulted: it is never an account's, so it costs no attempt.
  */
 export const zStaffLoginInput = z.strictObject({
-  email: z.string(),
-  password: z.string()
+  email: z.string().min(1),
+  password: z.string().min(1)
 });
 
 /**
@@ -501,14 +502,14 @@ export const zStaffInvitationInput = z.strictObject({
  * A current TOTP code from the Staff member's authenticator app.
  */
 export const zStaffReconfirmTotpInput = z.strictObject({
-  code: z.string()
+  code: z.string().min(1)
 });
 
 export const zStaffReplaceAuthenticatorInput = z.strictObject({
   challenge: z.string(),
   currentPassword: z.string(),
-  code: z.string(),
-  newCode: z.string()
+  code: z.string().min(1),
+  newCode: z.string().min(1)
 });
 
 /**
@@ -524,7 +525,7 @@ export const zStaffResource = z.object({
  */
 export const zStaffSecondFactorInput = z.strictObject({
   challenge: z.string(),
-  code: z.string()
+  code: z.string().min(1)
 });
 
 /**

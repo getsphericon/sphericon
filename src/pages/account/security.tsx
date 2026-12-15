@@ -23,6 +23,10 @@ import type {
   SiteSecondFactorEnrollment,
   SiteSecondFactorStartInput,
 } from '../../generated/site/types.gen.ts'
+import {
+  zSiteSecondFactorConfirmInput,
+  zSiteSecondFactorDisableInput,
+} from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
@@ -101,6 +105,7 @@ function Enrollment({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { code: '' },
+    validators: { onDynamic: zSiteSecondFactorConfirmInput.pick({ code: true }) },
     onSubmit: ({ value }) =>
       confirm.mutate({ body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId } }),
   })
@@ -231,6 +236,11 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '' },
     validators: {
+      // The form holds the password blank for a User who has none, as the server reads it:
+      // `required()` types the contract's optional field as the form holds it and adds no check.
+      onDynamic: zSiteSecondFactorDisableInput
+        .pick({ currentPassword: true, code: true })
+        .required(),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },

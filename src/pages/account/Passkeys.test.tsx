@@ -97,6 +97,34 @@ test('adding a Passkey passes the options to the authenticator and finishes with
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
+test('a blank name, or one of spaces, starts no registration', async () => {
+  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  const begun: unknown[] = []
+  worker.use(
+    handleSitePasskeysBeginRegistration(() => {
+      begun.push('begin')
+      return HttpResponse.json({ options: OPTIONS })
+    }),
+  )
+  const { screen } = await renderWithRouter(<Passkeys />)
+
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
+  await screen.getByRole('button', { name: 'Continue' }).click()
+  await expect
+    .element(screen.getByLabelText(/^Name this passkey/))
+    .toHaveAccessibleDescription('This field is required')
+
+  // The server trims the name: spaces alone are no name either.
+  await screen.getByLabelText(/^Name this passkey/).fill('   ')
+  await screen.getByRole('button', { name: 'Continue' }).click()
+  await expect
+    .element(screen.getByLabelText(/^Name this passkey/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(begun).toEqual([])
+  expect(registration.start).not.toHaveBeenCalled()
+})
+
 test('a User with no password adds one after a fresh provider login, with no password field', async () => {
   serve({ items: [], available: true, passwordSet: false, identityProofFresh: true })
   registration.start.mockResolvedValue(ATTESTATION)

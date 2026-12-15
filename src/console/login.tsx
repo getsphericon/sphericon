@@ -32,6 +32,7 @@ import type {
   StaffLoginInput,
   StaffLoginResult,
 } from '../generated/staff/types.gen.ts'
+import { zStaffLoginInput, zStaffSecondFactorInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 
@@ -49,12 +50,14 @@ export function ConsoleLoginPage() {
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' },
+    validators: { onDynamic: zStaffLoginInput },
     onSubmit: ({ value }) => logIn(value),
   })
   const [step, setStep] = useState<CodeStep | null>(null)
   const [expired, setExpired] = useState(false)
   const codeForm = useAppForm({
     defaultValues: { code: '' },
+    validators: { onDynamic: zStaffSecondFactorInput.pick({ code: true }) },
     onSubmit: ({ value }) => verify(value.code),
   })
 

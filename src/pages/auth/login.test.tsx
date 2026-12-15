@@ -112,6 +112,19 @@ test('navigates home after a successful login', async () => {
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
+test('a blank sign-in shows Required under each field and sends nothing', async () => {
+  const bodies: unknown[] = []
+  worker.use(handleSiteAuthLogin(recording(bodies, { outcome: 'session' })))
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+
+  await expect.element(screen.getByLabelText(/^Email/)).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByLabelText(/^Password/)).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByText('This field is required').first()).toBeVisible()
+  expect(bodies).toEqual([])
+})
+
 test('shows an error notification when login fails', async () => {
   worker.use(handleSiteAuthLogin(() => problem(401, { detail: 'Invalid credentials' })))
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
