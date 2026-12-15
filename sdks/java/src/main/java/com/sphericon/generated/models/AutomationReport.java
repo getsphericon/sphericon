@@ -104,7 +104,7 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(16);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(17);
         deserializerMap.put("bounced", (n) -> { this.setBounced(n.getIntegerValue()); });
         deserializerMap.put("captured", (n) -> { this.setCaptured(n.getIntegerValue()); });
         deserializerMap.put("clicks", (n) -> { this.setClicks(n.getIntegerValue()); });
@@ -117,6 +117,7 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("results", (n) -> { this.setResults(n.getObjectValue(AutomationResults::createFromDiscriminatorValue)); });
         deserializerMap.put("revenue", (n) -> { this.setRevenue(n.getObjectValue(MessageRevenue::createFromDiscriminatorValue)); });
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
+        deserializerMap.put("splits", (n) -> { this.setSplits(n.getCollectionOfObjectValues(AutomationSplitFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getCollectionOfObjectValues(AutomationStepFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("unsubscribed", (n) -> { this.setUnsubscribed(n.getObjectValue(AutomationUnsubscribed::createFromDiscriminatorValue)); });
         deserializerMap.put("versionSteps", (n) -> { this.setVersionSteps(n.getCollectionOfObjectValues(AutomationVersionStepFigures::createFromDiscriminatorValue)); });
@@ -180,6 +181,14 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("revenuePerRecipient");
     }
     /**
+     * Gets the splits property value. Each Split of the version read (the `version` query, the live one by default): its paths&apos;figures over that version&apos;s enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split
+     * @return a {@link java.util.List<AutomationSplitFigures>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AutomationSplitFigures> getSplits() {
+        return this.backingStore.get("splits");
+    }
+    /**
      * Gets the steps property value. The send Steps&apos; messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation&apos;s messages was sent from or an active enrollment&apos;s send waits at now
      * @return a {@link java.util.List<AutomationStepFigures>}
      */
@@ -229,6 +238,7 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         writer.writeObjectValue("results", this.getResults());
         writer.writeObjectValue("revenue", this.getRevenue());
         writer.writeObjectValue("revenuePerRecipient", this.getRevenuePerRecipient());
+        writer.writeCollectionOfObjectValues("splits", this.getSplits());
         writer.writeCollectionOfObjectValues("steps", this.getSteps());
         writer.writeObjectValue("unsubscribed", this.getUnsubscribed());
         writer.writeCollectionOfObjectValues("versionSteps", this.getVersionSteps());
@@ -333,6 +343,13 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setRevenuePerRecipient(@jakarta.annotation.Nullable final RevenuePerRecipient value) {
         this.backingStore.set("revenuePerRecipient", value);
+    }
+    /**
+     * Sets the splits property value. Each Split of the version read (the `version` query, the live one by default): its paths&apos;figures over that version&apos;s enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split
+     * @param value Value to set for the splits property.
+     */
+    public void setSplits(@jakarta.annotation.Nullable final java.util.List<AutomationSplitFigures> value) {
+        this.backingStore.set("splits", value);
     }
     /**
      * Sets the steps property value. The send Steps&apos; messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation&apos;s messages was sent from or an active enrollment&apos;s send waits at now

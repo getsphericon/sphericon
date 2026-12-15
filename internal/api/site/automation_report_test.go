@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"net/http"
 	"reflect"
 	"strings"
 	"testing"
@@ -133,4 +134,23 @@ func TestTheWaitUntilFiguresCountEveryReasonAWaitUntilGoesOn(t *testing.T) {
 	reasons := lo.Map(automationstep.WentOn("").Values(), func(v string, _ int) string { return lo.CamelCase(v) })
 
 	assert.ElementsMatch(t, reasons, lo.Without(fields, "stepId"))
+}
+
+// The report takes the version whose Splits it reads (ADR 0192): an Automation with no Split lists
+// none on its live version, and a version it never published is not found.
+func TestTheAutomationReportReadsASplitsVersionAndRefusesAnUnknownOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAutomationReportsGetParams{
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		AutomationId: idStr(fixtures.AutomationWelcomeSeriesID),
+	}
+
+	live, err := c.SiteAutomationReportsGet(t.Context(), params)
+	params.Version = siteapi.NewOptInt32(99)
+	_, unknown := c.SiteAutomationReportsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, live.Splits)
+	testhelper.SiteRefusal(t, unknown, http.StatusNotFound)
 }

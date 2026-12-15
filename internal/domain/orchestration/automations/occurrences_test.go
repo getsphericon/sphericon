@@ -505,7 +505,7 @@ func TestTheReportCountsTheOccurrencesOfADateTriggerByOutcome(t *testing.T) {
 	c.tickAt(id, at(2026, time.September, 10, 10, 5))
 
 	c.tickAt(id, at(2027, time.September, 10, 16, 0))
-	report, err := c.module.ReportOf(t.Context(), c.dated, id, automations.ReportPeriod7Days)
+	report, err := c.module.ReportOf(t.Context(), c.dated, id, automations.ReportPeriod7Days, automations.LiveVersion)
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, report.Results.Current.Entered)

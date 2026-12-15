@@ -30,10 +30,11 @@ class ReportRequestBuilderGetRequestConfiguration extends BaseRequestConfigurati
     /**
      * Instantiates a new ReportRequestBuilderGetQueryParameters.
      * @param AutomationReportPeriod|null $period The period the results are read over (defaults to 30d)
+     * @param int|null $version The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version
      * @return ReportRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?AutomationReportPeriod $period = null): ReportRequestBuilderGetQueryParameters {
-        return new ReportRequestBuilderGetQueryParameters($period);
+    public static function createQueryParameters(?AutomationReportPeriod $period = null, ?int $version = null): ReportRequestBuilderGetQueryParameters {
+        return new ReportRequestBuilderGetQueryParameters($period, $version);
     }
 
 }

@@ -1215,6 +1215,7 @@ model AutomationUnsubscribed {
   versionSteps: #[],
   paths: #[],
   waitUntilSteps: #[],
+  splits: #[],
 })
 model AutomationReport {
   /** Human opens recorded on the automation's emails, every open counted */
@@ -1276,6 +1277,126 @@ model AutomationReport {
    * days (ADR 0126). In Step id order: one entry per Wait until any enrollment left so, so one that
    * every enrollment waited on has none */
   waitUntilSteps: AutomationWaitUntilFigures[];
+
+  /** Each Split of the version read (the `version` query, the live one by default): its paths'
+   * figures over that version's enrollments and each path other than the first, the control,
+   * against the control (ADR 0192). Publishing a new version starts the comparison again, so an
+   * earlier version is read by its number. Empty for a version with no Split */
+  splits: AutomationSplitFigures[];
+}
+
+/** What a figure of a Split's comparison is: the share of counted enrollments whose contact recorded
+ * the goal action within the Conversion window, the share of tracked messages clicked, or the
+ * revenue per tracked message */
+enum ComparedFigure {
+  goal_rate,
+  click_rate,
+  revenue_per_recipient,
+}
+
+/** Why a figure of a Split is not given */
+enum AbsentFigureReason {
+  /** The version has no goal action, so no enrollment can convert */
+  no_goal,
+}
+
+/** What a comparison says: `collecting` until each side holds 100 counted samples and 10
+ * successes, then `significant` when its interval at 95% (shared over every comparison of the Split)
+ * excludes zero, else `not_significant`. The reading stays valid however often it is read. */
+enum ComparisonStatus {
+  collecting,
+  significant,
+  not_significant,
+}
+
+/** The sign of a significant difference: the path against the control */
+enum ComparisonDirection {
+  better,
+  worse,
+}
+
+/** A figure of a Split the comparison does not give, and why */
+model AbsentFigure {
+  figure: ComparedFigure;
+  reason: AbsentFigureReason;
+}
+
+/** One side of a comparison: a path, its counted samples, how many of them succeeded and the
+ * figure's value over them */
+model ComparedPath {
+  /** The path's id, the same in every version that has it */
+  pathId: StepId;
+
+  /** Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago */
+  count: int32;
+
+  /** Samples that succeeded: conversions, clicked messages or credited orders */
+  successes: int32;
+
+  /** The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency */
+  value: float64;
+}
+
+/** A path of a Split against the first on one figure */
+model PathComparison {
+  figure: ComparedFigure;
+
+  /** The first path of the Split */
+  control: ComparedPath;
+
+  /** The path compared with it */
+  path: ComparedPath;
+
+  /** The path's value minus the control's, given while collecting too */
+  difference: float64;
+
+  /** The lower bound of the true difference at 95% shared over the Split's comparisons; absent while the interval has no width to give (a side with under two samples, or no variance at all) */
+  lower?: float64;
+
+  /** The upper bound of the true difference, absent as `lower` is */
+  upper?: float64;
+
+  status: ComparisonStatus;
+
+  /** Whether the path is better or worse than the control; present only when `status` is `significant` */
+  direction?: ComparisonDirection;
+}
+
+/** One path of a Split over the version read */
+model AutomationSplitPathFigures {
+  /** The path's id, the same in every version that has it */
+  pathId: StepId;
+
+  /** Enrollments of the version that took the path */
+  enrollments: int32;
+
+  /** Enrollments among them that left the Split at least the Conversion window ago: the ones read */
+  counted: int32;
+
+  /** Counted enrollments whose contact recorded the version's goal action within the Conversion window after leaving the Split, whatever the enrollment did afterwards. Absent when the version has no goal */
+  conversions?: int32;
+}
+
+/** A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
+ * that version's enrollments alone */
+model AutomationSplitFigures {
+  /** The Split's Step id, the same in every version */
+  stepId: StepId;
+
+  /** The version's number */
+  version: int32;
+
+  /** How long after an enrollment passes the Split its goal still counts for its path, in days */
+  conversionWindowDays: int32;
+
+  /** The Split's paths in order, the control first */
+  paths: AutomationSplitPathFigures[];
+
+  /** Each path other than the first against it, on every figure given */
+  comparisons: PathComparison[];
+
+  /** The figures not given, each with its reason */
+  absent: AbsentFigure[];
 }
 
 /** The enrollments that went on at once from one Wait until on a date instead of waiting, by why:

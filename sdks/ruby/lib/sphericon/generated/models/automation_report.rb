@@ -131,6 +131,15 @@ module Sphericon
           @backing_store.set("revenuePerRecipient", value)
         end
 
+        # Each Split of the version read (the `version` query, the live one by default): its paths'figures over that version's enrollments and each path other than the first, the control,against the control (ADR 0192). Publishing a new version starts the comparison again, so anearlier version is read by its number. Empty for a version with no Split
+        def splits
+          @backing_store.get("splits")
+        end
+
+        def splits=(value)
+          @backing_store.set("splits", value)
+        end
+
         # The send Steps' messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation's messages was sent from or an active enrollment's send waits at now
         def steps
           @backing_store.get("steps")
@@ -199,6 +208,7 @@ module Sphericon
             "results" => ->(n) { @backing_store.set("results", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationResults.create_from_discriminator_value(pn) })) },
             "revenue" => ->(n) { @backing_store.set("revenue", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageRevenue.create_from_discriminator_value(pn) })) },
             "revenuePerRecipient" => ->(n) { @backing_store.set("revenuePerRecipient", n.get_object_value(->(pn) { Sphericon::Generated::Models::RevenuePerRecipient.create_from_discriminator_value(pn) })) },
+            "splits" => ->(n) { @backing_store.set("splits", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationSplitFigures.create_from_discriminator_value(pn) })) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationStepFigures.create_from_discriminator_value(pn) })) },
             "unsubscribed" => ->(n) { @backing_store.set("unsubscribed", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationUnsubscribed.create_from_discriminator_value(pn) })) },
             "versionSteps" => ->(n) { @backing_store.set("versionSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationVersionStepFigures.create_from_discriminator_value(pn) })) },
@@ -224,6 +234,7 @@ module Sphericon
           writer.write_object_value("results", @backing_store.get("results"))
           writer.write_object_value("revenue", @backing_store.get("revenue"))
           writer.write_object_value("revenuePerRecipient", @backing_store.get("revenuePerRecipient"))
+          writer.write_collection_of_object_values("splits", @backing_store.get("splits"))
           writer.write_collection_of_object_values("steps", @backing_store.get("steps"))
           writer.write_object_value("unsubscribed", @backing_store.get("unsubscribed"))
           writer.write_collection_of_object_values("versionSteps", @backing_store.get("versionSteps"))

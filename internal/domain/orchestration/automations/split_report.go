@@ -1,0 +1,253 @@
+package automations
+
+import (
+	"context"
+	"math"
+	"time"
+
+	"entgo.io/ent/dialect/sql"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/statistics"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+)
+
+// LiveVersion is the version ReportOf reads when the caller names none: the live one.
+const LiveVersion = 0
+
+// Figure is what a Split's paths are compared on (ADR 0192).
+type Figure string
+
+const (
+	GoalRate            Figure = "goal_rate"
+	ClickRate           Figure = "click_rate"
+	RevenuePerRecipient Figure = "revenue_per_recipient"
+)
+
+// AbsentReason is why a figure of a Split is not given.
+type AbsentReason string
+
+// NoGoal: the version has no goal action, so no Enrollment can convert.
+const NoGoal AbsentReason = "no_goal"
+
+// AbsentFigure is a figure the Split's comparison does not give, and why.
+type AbsentFigure struct {
+	Figure Figure
+	Reason AbsentReason
+}
+
+// SplitFigures is what the report says of one Split of one version (ADR 0192): the figures of its
+// paths over that version's Enrollments, and each path other than the first, the control, against
+// the control. Publishing a version starts them again.
+type SplitFigures struct {
+	StepID               automationstep.ID
+	Version              int
+	ConversionWindowDays int
+	Paths                []SplitPathFigures
+	Comparisons          []PathComparison
+	Absent               []AbsentFigure
+}
+
+// SplitPathFigures is one path of a Split over the read version: the Enrollments that took it, the
+// ones among them counted (they left the Split at least the Conversion window ago) and how many of
+// those converted: the Contact recorded the version's goal action within the window after leaving,
+// whatever its Enrollment did afterwards. Conversions is nil when the version has no goal.
+type SplitPathFigures struct {
+	PathID      automationstep.ID
+	Enrollments int
+	Counted     int
+	Conversions *int
+}
+
+// ComparedPath is one side of a PathComparison: the path, its counted samples, the ones that
+// succeeded and the figure's value over them.
+type ComparedPath struct {
+	PathID           automationstep.ID
+	Count, Successes int
+	Value            float64
+}
+
+// PathComparison is one path of a Split against the control on one figure. Lower and Upper are nil
+// while the interval has no width to give (the statistics are then infinite, which no JSON holds).
+type PathComparison struct {
+	Figure       Figure
+	Control      ComparedPath
+	Path         ComparedPath
+	Difference   float64
+	Lower, Upper *float64
+	Status       statistics.Status
+	Direction    statistics.Direction
+}
+
+// splitMinimum is what each side of a comparison needs before it is judged (ADR 0192).
+var splitMinimum = statistics.Minimum{Samples: 100, Successes: 10}
+
+// ErrVersionNotFound: the Automation has no such published version.
+var ErrVersionNotFound = validation.NotFound("automations: version not found", i18n.ErrorsAutomationVersionNotFound)
+
+// splitsOf is the figures of each Split of the version number n of the Automation a (LiveVersion
+// for the live one), at the Instance clock's now. An Automation never published has none.
+func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, n int) ([]SplitFigures, error) {
+	v := a.LiveVersion()
+	if n != LiveVersion {
+		var err error
+		v, err = s.AutomationVersion().Query().Where(
+			automationversion.AutomationID(a.ID), automationversion.Version(n),
+			automationversion.PublicationStateNEQ(automationversion.PublicationStateDraft),
+		).Only(ctx)
+		if err != nil {
+			return nil, db.NotFoundAs(err, ErrVersionNotFound)
+		}
+	}
+	figures := []SplitFigures{}
+	if v == nil {
+		return figures, nil
+	}
+	for _, st := range automationstep.All(v.Steps) {
+		split, ok := st.Payload.(automationstep.Split)
+		if !ok {
+			continue
+		}
+		f, err := m.splitFiguresOf(ctx, s, v, st.ID, split)
+		if err != nil {
+			return nil, err
+		}
+		figures = append(figures, f)
+	}
+	return figures, nil
+}
+
+// figuresCompared is how many figures each path is compared on; the level is divided over them
+// and the paths (Bonferroni).
+const figuresCompared = 1
+
+func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split) (SplitFigures, error) {
+	window := time.Duration(split.ConversionWindowDays) * 24 * time.Hour
+	counted := m.now().Add(-window)
+	took, err := leftBy(ctx, s, v, stepID, nil, nil)
+	if err != nil {
+		return SplitFigures{}, err
+	}
+	past, err := leftBy(ctx, s, v, stepID, &counted, nil)
+	if err != nil {
+		return SplitFigures{}, err
+	}
+	var converted map[automationstep.ID]int
+	if v.Goal != nil {
+		goal, err := byHuman(*v.Goal)
+		if err != nil {
+			return SplitFigures{}, err
+		}
+		if converted, err = leftBy(ctx, s, v, stepID, &counted, &conversion{goal: goal, window: window}); err != nil {
+			return SplitFigures{}, err
+		}
+	}
+	out := SplitFigures{StepID: stepID, Version: v.Version, ConversionWindowDays: split.ConversionWindowDays, Absent: []AbsentFigure{}, Comparisons: []PathComparison{}}
+	for _, p := range split.Paths {
+		figures := SplitPathFigures{PathID: p.ID, Enrollments: took[p.ID], Counted: past[p.ID]}
+		if v.Goal != nil {
+			figures.Conversions = new(converted[p.ID])
+		}
+		out.Paths = append(out.Paths, figures)
+	}
+	if v.Goal == nil {
+		out.Absent = append(out.Absent, AbsentFigure{Figure: GoalRate, Reason: NoGoal})
+		return out, nil
+	}
+	opts := statistics.Options{Comparisons: (len(out.Paths) - 1) * figuresCompared, Minimum: splitMinimum}
+	control := out.Paths[0]
+	for _, p := range out.Paths[1:] {
+		out.Comparisons = append(out.Comparisons, comparePaths(GoalRate, control, p, opts))
+	}
+	return out, nil
+}
+
+// comparePaths is the path p against the control on the goal rate.
+func comparePaths(figure Figure, control, p SplitPathFigures, opts statistics.Options) PathComparison {
+	c, v := statistics.Proportion(control.Counted, *control.Conversions), statistics.Proportion(p.Counted, *p.Conversions)
+	got := statistics.Compare(c, v, opts)
+	return PathComparison{
+		Figure:     figure,
+		Control:    ComparedPath{PathID: control.PathID, Count: c.N, Successes: c.Successes, Value: c.Mean},
+		Path:       ComparedPath{PathID: p.PathID, Count: v.N, Successes: v.Successes, Value: v.Mean},
+		Difference: got.Difference, Lower: finite(got.Lower), Upper: finite(got.Upper),
+		Status: got.Status, Direction: got.Direction,
+	}
+}
+
+// finite is f, or nil for an infinite bound.
+func finite(f float64) *float64 {
+	if math.IsInf(f, 0) {
+		return nil
+	}
+	return &f
+}
+
+// conversion narrows a count of a Split's Enrollments to those whose Contact recorded the goal
+// Event within the window after leaving the Split.
+type conversion struct {
+	goal   predicate.Event
+	window time.Duration
+}
+
+// leftBy counts the Enrollments of the version that took each path of the Split, by path id: all of
+// them, or only those that left it by the moment `by` and, with c, whose Contact converted (live
+// Events only: loaded history converts nobody).
+func leftBy(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, by *time.Time, c *conversion) (map[automationstep.ID]int, error) {
+	var rows []struct {
+		PathID automationstep.ID `sql:"path_id"`
+		N      int               `sql:"n"`
+	}
+	where := []predicate.AutomationStepRecord{
+		automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath),
+	}
+	if by != nil {
+		where = append(where, automationsteprecord.LeftAtLTE(*by))
+	}
+	err := s.AutomationStepRecord().Query().Where(where...).Modify(func(sel *sql.Selector) {
+		run := joinRunsOf(sel, v.AutomationID)
+		sel.Where(sql.EQ(run.C(automationrun.FieldVersionID), v.ID))
+		if c != nil {
+			sel.Where(sql.Exists(goalOf(sel, run, c)))
+		}
+		sel.Select(sql.As(sel.C(automationsteprecord.FieldPathID), "path_id"), sql.As(sql.Count("*"), "n")).
+			GroupBy(sel.C(automationsteprecord.FieldPathID))
+	}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	counts := map[automationstep.ID]int{}
+	for _, r := range rows {
+		counts[r.PathID] = r.N
+	}
+	return counts, nil
+}
+
+// goalOf is the live goal Events of the record's Contact, from the moment the record left the Split
+// to the end of the window after it.
+func goalOf(record *sql.Selector, run *sql.SelectTable, c *conversion) *sql.Selector {
+	table := sql.Table(event.Table).As("goals")
+	goals := sql.Dialect(record.Dialect()).Select(table.C(event.FieldID)).From(table)
+	for _, p := range []predicate.Event{c.goal, events.Live()} {
+		p(goals)
+	}
+	return goals.Where(sql.And(
+		sql.ColumnsEQ(goals.C(event.FieldWorkspaceID), record.C(automationsteprecord.FieldWorkspaceID)),
+		sql.ColumnsEQ(goals.C(event.FieldContactID), run.C(automationrun.FieldContactID)),
+		sql.ColumnsGTE(goals.C(event.FieldOccurredAt), record.C(automationsteprecord.FieldLeftAt)),
+		sql.P(func(b *sql.Builder) {
+			b.WriteString(goals.C(event.FieldOccurredAt) + " <= " + record.C(automationsteprecord.FieldLeftAt) + " + make_interval(hours => ")
+			b.Arg(int(c.window.Hours()))
+			b.WriteString(")")
+		}),
+	))
+}

@@ -7257,6 +7257,10 @@ func (s *Server) handleSiteAutomationReportsGetRequest(args [2]string, argsEscap
 					Name: "period",
 					In:   "query",
 				}: params.Period,
+				{
+					Name: "version",
+					In:   "query",
+				}: params.Version,
 			},
 			ParamsStruct: params,
 			Raw:          r,

@@ -178,7 +178,8 @@ export function automationReportExample() {
     steps: [],
     versionSteps: [],
     paths: [],
-    waitUntilSteps: []
+    waitUntilSteps: [],
+    splits: []
   };
 }
 

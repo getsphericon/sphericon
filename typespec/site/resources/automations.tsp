@@ -219,6 +219,10 @@ namespace SiteAutomationReports {
     /** The period the results are read over (defaults to 30d) */
     @query
     period?: AutomationReportPeriod = AutomationReportPeriod.`30d`,
+
+    /** The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version */
+    @query
+    version?: int32,
   ): AutomationReport | Problem;
 }
 

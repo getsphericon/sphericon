@@ -63,6 +63,9 @@ type Report struct {
 	// WaitUntilSteps is the Enrollments each Wait until let go on at once in the current period,
 	// by its Step id and why (ADR 0126), in Step id order.
 	WaitUntilSteps []WaitUntilFigures
+	// Splits is each Split of the version read: its paths' figures over that version's Enrollments,
+	// each path against the first (ADR 0192).
+	Splits []SplitFigures
 }
 
 // WaitUntilFigures is how many Enrollments went on at once from one Wait until on a date, over
@@ -141,16 +144,18 @@ type VersionStepFigures struct {
 
 // ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
 // (`email.clicked`, `telegram.clicked`, `sms.clicked`) that carry the Automation, and the clicks by link, and reads its Results
-// over the period p.
-func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod) (Report, error) {
-	if _, err := m.Get(ctx, s, id); err != nil {
+// over the period p. Its Splits are read on the version number `version`, LiveVersion for the live
+// one.
+func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod, version int) (Report, error) {
+	a, err := m.Get(ctx, s, id)
+	if err != nil {
 		return Report{}, err
 	}
 	var opens []struct {
 		Machine bool `json:"machine"`
 		Count   int  `json:"count"`
 	}
-	err := s.Event().Query().
+	err = s.Event().Query().
 		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id)).
 		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
 	if err != nil {
@@ -226,6 +231,9 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		return Report{}, err
 	}
 	if report.Paths, err = pathFiguresOf(ctx, s, id, taken); err != nil {
+		return Report{}, err
+	}
+	if report.Splits, err = m.splitsOf(ctx, s, a, version); err != nil {
 		return Report{}, err
 	}
 	period, err := m.periodOf(ctx, s, p)

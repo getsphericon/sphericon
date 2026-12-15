@@ -140,8 +140,9 @@ type Invoker interface {
 	// Read the report: the engagement of the automation's emails over its whole history, the orders and
 	// revenue credited to it and its Revenue per recipient, and its results over a period of Report days
 	// in the Workspace time zone (entered, completed, goal_reached, exited and failed enrollments, their
-	// average duration and the revenue credited), each with the period just before it. Needs the
-	// automations:read scope.
+	// average duration and the revenue credited), each with the period just before it, and each Split of a
+	// version (the live one by default) with its paths compared with the first on the goal rate (ADR
+	// 0192). Needs the automations:read scope.
 	//
 	// GET /automations/{id}/report
 	AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReport, error)
@@ -3289,8 +3290,9 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsP
 // Read the report: the engagement of the automation's emails over its whole history, the orders and
 // revenue credited to it and its Revenue per recipient, and its results over a period of Report days
 // in the Workspace time zone (entered, completed, goal_reached, exited and failed enrollments, their
-// average duration and the revenue credited), each with the period just before it. Needs the
-// automations:read scope.
+// average duration and the revenue credited), each with the period just before it, and each Split of a
+// version (the live one by default) with its paths compared with the first on the goal rate (ADR
+// 0192). Needs the automations:read scope.
 //
 // GET /automations/{id}/report
 func (c *Client) AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReport, error) {
@@ -3374,6 +3376,23 @@ func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsRe
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Period.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "version" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "version",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Version.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {

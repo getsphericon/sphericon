@@ -28,7 +28,7 @@ var gothamToday = time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC)
 func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p automations.ReportPeriod, now time.Time) automations.Results {
 	t.Helper()
 	m := automations.New(env.Cipher, env.Bus, testhelper.Module[*outboundmessages.Module](env), linkclick.New(), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*orders.Revenues](env), func() time.Time { return now })
-	report, err := m.ReportOf(t.Context(), env.DB.Scoped(workspaceID), id, p)
+	report, err := m.ReportOf(t.Context(), env.DB.Scoped(workspaceID), id, p, automations.LiveVersion)
 	require.NoError(t, err)
 	return report.Results
 }
@@ -134,7 +134,7 @@ func TestResultsOfAnotherWorkspacesAutomationAreNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 
-	_, err := m.ReportOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days)
+	_, err := m.ReportOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, automations.LiveVersion)
 
 	require.ErrorIs(t, err, automations.ErrNotFound)
 }

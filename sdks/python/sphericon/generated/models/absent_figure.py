@@ -1,0 +1,67 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .absent_figure_reason import AbsentFigureReason
+    from .compared_figure import ComparedFigure
+
+@dataclass
+class AbsentFigure(AdditionalDataHolder, BackedModel, Parsable):
+    """
+    A figure of a Split the comparison does not give, and why
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+    additional_data: dict[str, Any] = field(default_factory=dict)
+    # What a figure of a Split's comparison is: the share of counted enrollments whose contact recordedthe goal action within the Conversion window, the share of tracked messages clicked, or therevenue per tracked message
+    figure: Optional[ComparedFigure] = None
+    # Why a figure of a Split is not given
+    reason: Optional[AbsentFigureReason] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> AbsentFigure:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: AbsentFigure
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        return AbsentFigure()
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .absent_figure_reason import AbsentFigureReason
+        from .compared_figure import ComparedFigure
+
+        from .absent_figure_reason import AbsentFigureReason
+        from .compared_figure import ComparedFigure
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "figure": lambda n : setattr(self, 'figure', n.get_enum_value(ComparedFigure)),
+            "reason": lambda n : setattr(self, 'reason', n.get_enum_value(AbsentFigureReason)),
+        }
+        return fields
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        writer.write_enum_value("figure", self.figure)
+        writer.write_enum_value("reason", self.reason)
+        writer.write_additional_data_value(self.additional_data)
+    
+

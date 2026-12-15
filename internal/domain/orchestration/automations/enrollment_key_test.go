@@ -354,7 +354,7 @@ func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("eleventh"))
 	order(t, env, c.ID, orderPlaced, moment(40), nil)
 
-	report, err := testhelper.Module[*automations.Module](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportPeriod7Days)
+	report, err := testhelper.Module[*automations.Module](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportPeriod7Days, automations.LiveVersion)
 
 	require.NoError(t, err)
 	current := report.Results.Current
