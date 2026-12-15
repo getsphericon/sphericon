@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -131,4 +132,75 @@ func TestAVersionAnEnrollmentNamesCannotMoveToAnotherAutomation(t *testing.T) {
 	err = env.Unscoped.AutomationVersion.UpdateOneID(run.VersionID).SetAutomationID(fixtures.AutomationWinBackID).Exec(ctx)
 
 	testhelper.AssertPgViolation(t, err, pgerrcode.ForeignKeyViolation, "automation_runs_version_id_owner")
+}
+
+// enrollFromFiring writes an Enrollment of the Automation of run, for the Contact contactID, that
+// the Firing firingID made, and returns the database's answer.
+func enrollFromFiring(t *testing.T, env *testhelper.TestEnv, run *ent.AutomationRun, contactID, firingID int64, ordinal int) error {
+	t.Helper()
+	// test writes: the Enrollment the database accepts or refuses is the operation under test.
+	return env.Unscoped.AutomationRun.Create().
+		SetWorkspaceID(run.WorkspaceID).SetAutomationID(run.AutomationID).SetContactID(contactID).
+		SetVersionID(run.VersionID).SetOrdinal(ordinal).SetProgressState(automationrun.ProgressStateCompleted).
+		SetFiringID(firingID).Exec(t.Context())
+}
+
+// The database refuses an Enrollment whose Firing belongs to another Contact than the one it names
+// (ADR 0250), and takes the same Enrollment for the Firing's own Contact.
+func TestTheDatabaseRefusesAnEnrollmentWhoseFiringBelongsToAnotherContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	run, err := env.Unscoped.AutomationRun.Get(ctx, fixtures.AutomationRunCourseCompletionFromFiringID)
+	require.NoError(t, err)
+	own, err := env.Unscoped.RuleFiring.Get(ctx, fixtures.RuleFiringPendingID)
+	require.NoError(t, err)
+	other, err := env.Unscoped.RuleFiring.Get(ctx, fixtures.RuleFiringOldID)
+	require.NoError(t, err)
+	require.NotEqual(t, own.ContactID, other.ContactID, "the refused Enrollment names a Contact that is not the Firing's")
+	require.NotEqual(t, run.ContactID, own.ContactID)
+
+	// The refusal aborts the transaction the test runs in, so it comes last. A Firing enrolls an
+	// Automation once, so the two Enrollments name two Firings.
+	accepted := enrollFromFiring(t, env, run, own.ContactID, own.ID, run.Ordinal+1000)
+	refused := enrollFromFiring(t, env, run, own.ContactID, other.ID, run.Ordinal+2000)
+
+	testhelper.AssertPgViolation(t, refused, pgerrcode.ForeignKeyViolation, "automation_runs_firing_id_owner")
+	require.NoError(t, accepted)
+}
+
+// Deleting a Firing clears the Enrollment's firing_id and nothing else: the Enrollment keeps its
+// Contact, which the owner key does not clear with it.
+func TestDeletingAFiringKeepsTheEnrollmentItMadeAndItsContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	before, err := env.Unscoped.AutomationRun.Get(ctx, fixtures.AutomationRunCourseCompletionFromFiringID)
+	require.NoError(t, err)
+	require.NotNil(t, before.FiringID)
+
+	// test writes: the delete of the parent is the operation under test.
+	require.NoError(t, env.Unscoped.RuleFiring.DeleteOneID(*before.FiringID).Exec(ctx))
+
+	after, err := env.Unscoped.AutomationRun.Get(ctx, before.ID)
+	require.NoError(t, err)
+	assert.Nil(t, after.FiringID)
+	assert.Equal(t, before.ContactID, after.ContactID)
+}
+
+// Changing a Firing's Contact moves the Contact of the Enrollments it made with it (ON UPDATE
+// CASCADE): what a Contact merge does to a Firing (ADR 0128) needs no write to its Enrollments.
+func TestChangingAFiringsContactMovesItsEnrollmentsWithIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	before, err := env.Unscoped.AutomationRun.Get(ctx, fixtures.AutomationRunCourseCompletionFromFiringID)
+	require.NoError(t, err)
+	survivor := int64(fixtures.ContactBobID)
+	require.NotEqual(t, before.ContactID, survivor)
+
+	// test writes: the change of the parent is the operation under test.
+	require.NoError(t, env.Unscoped.RuleFiring.UpdateOneID(*before.FiringID).SetContactID(survivor).Exec(ctx))
+
+	after, err := env.Unscoped.AutomationRun.Get(ctx, before.ID)
+	require.NoError(t, err)
+	assert.Equal(t, survivor, after.ContactID)
+	assert.Equal(t, before.FiringID, after.FiringID)
 }

@@ -216,7 +216,9 @@ func (AutomationRun) Edges() []ent.Edge {
 		edge.To("contact", Contact.Type).Field("contact_id").Required().Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("firing", RuleFiring.Type).Field("firing_id").Unique().Immutable().
-			Annotations(entsql.OnDelete(entsql.SetNull)),
+			// The Firing belongs to the Enrollment's Contact (ADR 0250); a Contact merge moves a
+			// Firing to the survivor and the Enrollment's Contact follows it (ADR 0128).
+			Annotations(entsql.OnDelete(entsql.SetNull), OwnerKey{Field: "contact_id", OnUpdateCascade: true}),
 		// What the Enrollment kept of each Step it reached (ADR 0124); their key is theirs.
 		edge.From("step_records", AutomationStepRecord.Type).Ref("run"),
 	}
@@ -257,10 +259,11 @@ func (AutomationRun) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id", "enrolling_run_id", "enrolling_step_id").
 			Unique().
 			StorageKey("automation_runs_workspace_automation_enrolling_step"),
-		// The firing foreign key's index.
+		// The firing foreign key's index: deleting a Firing finds its Enrollments by it.
 		index.Fields("workspace_id", "firing_id"),
-		// Erasure reaches runs by contact, and deleting a Contact finds its runs by its foreign key.
-		index.Fields("workspace_id", "contact_id"),
+		// The firing's owner key's index (ADR 0250); it leads with the Contact's columns, so Erasure
+		// reaches runs by contact, and deleting a Contact finds its runs by its foreign key.
+		index.Fields("workspace_id", "contact_id", "firing_id"),
 		// "Does an Enrollment stand on this version" decides rewrite or supersede.
 		index.Fields("workspace_id", "version_id"),
 		// The version's owner key's index (ADR 0250): deleting a version finds its Enrollments by it.

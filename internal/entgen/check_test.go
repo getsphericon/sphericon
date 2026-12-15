@@ -106,14 +106,15 @@ func TestClassifyGivesEachEntityItsKind(t *testing.T) {
 }
 
 // An edge's owner key names the owner column of its row and the owner column of the child it
-// references, once for a required edge and once for an optional one.
+// references, once for a required edge and once for an optional one, and whether an update of the
+// child cascades (only where the annotation asks).
 func TestAnOwnerKeyNamesTheColumnsOfItsRowAndOfItsChild(t *testing.T) {
 	s, problems := load(t, "./"+filepath.Join("testdata", "ownerkeys"))
 	require.Empty(t, lo.Map(problems, func(p entgen.Problem, _ int) string { return p.String() }))
 
 	assert.Equal(t, []schema.OwnerKeyColumns{
 		{Table: "items", Field: "part_id", Owner: "group_id", Child: "parts", ChildOwner: "group_id"},
-		{Table: "items", Field: "spare_part_id", Owner: "group_id", Child: "parts", ChildOwner: "group_id"},
+		{Table: "items", Field: "spare_part_id", Owner: "group_id", Child: "parts", ChildOwner: "group_id", OnUpdateCascade: true},
 	}, s.OwnerKeys())
 }
 
@@ -217,7 +218,6 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"OutboundMessage.contact+broadcast_recipient":       "by construction: broadcasts.Delivery.deliver loads the recipient's Contact (rec.ContactID) and FailRecipient stamps rec.ContactID; the fixture test covers the fixtures",
 		"OutboundMessage.automation_version+automation_run": "AutomationStep writes run.VersionID itself, so the version is the run's by construction; the only writer, and the version number is given beside it",
 		"OutboundMessage.integration+broadcast":             "the Broadcast's Integration is edited only while it is a draft (editOfDraft) and BroadcastRecipient copies b.IntegrationID onto the Request at the send: by construction",
-		"AutomationRun.contact+firing":                      "automations.begin writes the Contact it holds and the Firing id of firingCause, both from the Rule's Firing the caller hands over; no check compares the Firing's Contact with it",
 		"Notify.contact+firing":                             "notifies.ForRule writes the Contact and the Firing of the Action that runs, both from the Firing the Runner hands over; no check compares the Firing's Contact with it",
 		"AutomationSkippedEntry.contact+firing":             "automations.recordSkip writes the Contact and the Firing of the same entry; like the Enrollment's, nothing compares the Firing's Contact with it",
 		"CapturedMessage.automation+outbound_message":       "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",

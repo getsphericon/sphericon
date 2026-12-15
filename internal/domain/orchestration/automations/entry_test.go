@@ -151,12 +151,12 @@ func enrollOnFiring(t *testing.T, env *testhelper.TestEnv, automationID, contact
 // checks records one skipped entry however often it runs.
 func TestTheSameFiringRunTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactDanielSqlID)
+	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)
 
 	enrolled := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringDoneID)
 	again := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringDoneID)
-	refused := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringPendingID)
-	refusedAgain := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringPendingID)
+	refused := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringOldID)
+	refusedAgain := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringOldID)
 
 	assert.True(t, enrolled)
 	assert.False(t, again)
@@ -167,7 +167,7 @@ func TestTheSameFiringRunTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *test
 	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringDoneID))}, firings)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	skippedOn := skippedFirings(skipped)
-	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringPendingID))}, skippedOn)
+	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringOldID))}, skippedOn)
 	assert.Nil(t, skipped[0].SourceID)
 	assert.Equal(t, automationskippedentry.ReasonActiveEnrollment, skipped[0].Reason)
 }

@@ -3,6 +3,7 @@ package devdb_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -71,8 +72,8 @@ func TestGenerateMigrationFindsNothingToGenerateFromTheCommittedMigrations(t *te
 }
 
 // migrationsWithout copies the committed migrations into a directory, but those whose SQL contains
-// marker: the migrations are found by what they write, not by what they are called.
-func migrationsWithout(t *testing.T, marker string) (dir string, removed int) {
+// a marker: the migrations are found by what they write, not by what they are called.
+func migrationsWithout(t *testing.T, markers ...string) (dir string, removed int) {
 	t.Helper()
 	dir = t.TempDir()
 	require.NoError(t, os.CopyFS(dir, os.DirFS(filepath.Join("..", "..", "..", "migrations"))))
@@ -81,7 +82,7 @@ func migrationsWithout(t *testing.T, marker string) (dir string, removed int) {
 	for _, f := range files {
 		body, err := os.ReadFile(f)
 		require.NoError(t, err)
-		if strings.Contains(string(body), marker) {
+		if slices.ContainsFunc(markers, func(m string) bool { return strings.Contains(string(body), m) }) {
 			require.NoError(t, os.Remove(f))
 			removed++
 		}
@@ -94,7 +95,7 @@ func migrationsWithout(t *testing.T, marker string) (dir string, removed int) {
 // annotated edge. A required edge's key takes its action, an optional one's clears only its own
 // column. The migrations to take away are the ones that name an owner key, whatever they are called.
 func TestGenerateMigrationWritesTheOwnerKeysOfTheAnnotatedEdges(t *testing.T) {
-	dir, removed := migrationsWithout(t, `_owner"`)
+	dir, removed := migrationsWithout(t, `_owner"`, `"rule_firings_workspace_id_contact_id_id"`)
 	require.NotZero(t, removed, "the migrations that add the owner keys")
 
 	err := devdb.GenerateMigration(t.Context(), dir, testhelper.EmptyDBURL(t), "again")
@@ -111,6 +112,15 @@ func TestGenerateMigrationWritesTheOwnerKeysOfTheAnnotatedEdges(t *testing.T) {
 	assert.Contains(t, up, `ADD CONSTRAINT "rule_firings_version_id_owner" FOREIGN KEY ("workspace_id", "rule_id", "version_id") REFERENCES "rule_versions" ("workspace_id", "rule_id", "id")`)
 	// A required edge's key keeps the Workspace key's action; an optional edge's clears only its column.
 	assert.Contains(t, up, `ADD CONSTRAINT "outbound_messages_automation_run_id_owner" FOREIGN KEY ("workspace_id", "automation_id", "automation_run_id") REFERENCES "automation_runs" ("workspace_id", "automation_id", "id") ON UPDATE NO ACTION ON DELETE SET NULL (automation_run_id)`)
+	// An owner key that asks for it cascades an update; every other key keeps NO ACTION (above).
+	assert.Contains(t, up, `ADD CONSTRAINT "automation_runs_firing_id_owner" FOREIGN KEY ("workspace_id", "contact_id", "firing_id") REFERENCES "rule_firings" ("workspace_id", "contact_id", "id") ON UPDATE CASCADE ON DELETE SET NULL (firing_id)`)
+	assert.NotContains(t, up, `ON UPDATE CASCADE ON DELETE SET NULL (automation_run_id)`)
+	// The key's unique parent key is written with it, and nothing but the owner key cascades: the
+	// Workspace key of the same column, in the committed migrations, is not written again, so it keeps
+	// its NO ACTION.
+	assert.Contains(t, up, `CREATE UNIQUE INDEX "rule_firings_workspace_id_contact_id_id" ON "rule_firings" ("workspace_id", "contact_id", "id")`)
+	assert.Equal(t, 1, strings.Count(up, "ON UPDATE CASCADE"))
+	assert.NotContains(t, up, `"automation_runs_rule_firings_firing"`)
 	assert.Contains(t, up, `ADD CONSTRAINT "outbound_messages_broadcast_recipient_id_owner" FOREIGN KEY ("workspace_id", "broadcast_id", "broadcast_recipient_id") REFERENCES "broadcast_recipients" ("workspace_id", "broadcast_id", "id") ON UPDATE NO ACTION ON DELETE SET NULL (broadcast_recipient_id)`)
 }
 

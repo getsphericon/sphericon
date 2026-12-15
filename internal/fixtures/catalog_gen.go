@@ -287,6 +287,10 @@ const (
 	AutomationControlledEmailsThenTagName = "Controlled emails then tag"
 	// AutomationControlledEmailsThenTagVersionID is from fixtures/automation_versions.
 	AutomationControlledEmailsThenTagVersionID = 904100
+	// AutomationCourseCompletionID is from fixtures/automations.
+	AutomationCourseCompletionID = 101
+	// AutomationCourseCompletionName is from fixtures/automations.
+	AutomationCourseCompletionName = "Course completion congrats"
 	// AutomationCourseCompletionVersionID is from fixtures/automation_versions.
 	AutomationCourseCompletionVersionID = 101
 	// AutomationDeferringID is from fixtures/automations.
@@ -2025,6 +2029,8 @@ const (
 	AutomationRunBystanderHTTPFailedID = 3002
 	// AutomationRunControlledEmailsThenTagMemberID is from fixtures/automation_runs.
 	AutomationRunControlledEmailsThenTagMemberID = 904100
+	// AutomationRunCourseCompletionFromFiringID is from fixtures/automation_runs.
+	AutomationRunCourseCompletionFromFiringID = 55640
 	// AutomationRunDeclinedManyID is from fixtures/automation_runs.
 	AutomationRunDeclinedManyID = 930082
 	// AutomationRunDeferringDeeID is from fixtures/automation_runs.
