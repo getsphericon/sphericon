@@ -141,8 +141,10 @@ type StepNotify struct {
 	// EventAction and EventProperties are the Enrollment's copy of its Event, bound as `event`.
 	EventAction     string
 	EventProperties map[string]any
-	MembershipIDs   []int64
-	Text            string
+	// Kept is what the Enrollment kept on its way, bound as `awaited` and `http`.
+	Kept          outboundmessages.Kept
+	MembershipIDs []int64
+	Text          string
 }
 
 // Outcome is how a Notify ended: Skipped is "" when its Notice was queued.
@@ -160,11 +162,12 @@ type request struct {
 	source    source
 	contactID int64
 	// kind and name say what ran, for the Notice's frame.
-	kind, name      string
-	eventAction     string
-	eventProperties map[string]any
-	membershipIDs   []int64
-	text            string
+	kind, name string
+	// variables are the merge tags the text binds besides the Contact's fields: `event`, and for a
+	// Step `awaited` and `http`, which a Rule has no copy of.
+	variables     map[string]any
+	membershipIDs []int64
+	text          string
 }
 
 // source is what a Notify row is unique on: its columns, the columns the conflict is on, and the
@@ -194,7 +197,7 @@ func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Out
 				find:     []predicate.Notify{notify.FiringID(in.FiringID), notify.ActionIndex(in.ActionIndex)},
 			},
 			contactID: in.ContactID, kind: events.NotifySourceRule, name: in.RuleName,
-			eventAction: in.EventAction, eventProperties: in.EventProperties, membershipIDs: in.MembershipIDs, text: in.Text,
+			variables: outboundmessages.EventVariables(in.EventAction, in.EventProperties), membershipIDs: in.MembershipIDs, text: in.Text,
 		})
 		return err
 	})
@@ -215,7 +218,8 @@ func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Ou
 			find:     []predicate.Notify{notify.RunID(in.RunID), notify.StepID(in.StepID)},
 		},
 		contactID: in.ContactID, kind: events.NotifySourceAutomation, name: in.AutomationName,
-		eventAction: in.EventAction, eventProperties: in.EventProperties, membershipIDs: in.MembershipIDs, text: in.Text,
+		variables:     lo.Assign(outboundmessages.EventVariables(in.EventAction, in.EventProperties), outboundmessages.KeptVariables(in.Kept)),
+		membershipIDs: in.MembershipIDs, text: in.Text,
 	})
 }
 
@@ -284,7 +288,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 	if err != nil {
 		return Outcome{}, err
 	}
-	bindings, ok := inertBindings(outboundmessages.Bindings(contact, outboundmessages.EventVariables(in.eventAction, in.eventProperties))).(map[string]any)
+	bindings, ok := inertBindings(outboundmessages.Bindings(contact, in.variables)).(map[string]any)
 	if !ok {
 		return Outcome{}, fmt.Errorf("%w: the bindings are no map", ErrRender)
 	}

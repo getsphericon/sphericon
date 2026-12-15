@@ -275,7 +275,7 @@ func TestASetFieldStepIsRefusedAtSaveForItsFieldAndLiteral(t *testing.T) {
 	require.ErrorIs(t, save(setFieldStep("nope", literal("pro"))), automations.ErrInvalidStep, "a field not in the catalogue")
 	require.ErrorIs(t, save(setFieldStep("courses_completed", literal("42"))), automations.ErrInvalidStep, "a literal the type does not read")
 	require.ErrorIs(t, save(setFieldStep(fixtures.CustomFieldAcmePlanKey,
-		ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Key: "x"})), automations.ErrInvalidStep, "awaited comes with its own ticket")
+		ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Key: "x"})), automations.ErrInvalidStep, "a Wait for event no Step before it holds")
 	require.ErrorIs(t, save(notifyStep(nil, "x")), automations.ErrInvalidStep, "no Member")
 }
 

@@ -461,6 +461,44 @@ model EnrollStepInput {
   automationId: EntityId;
 }
 
+/** A Set field Step that copies one property of an Event: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. `trigger` is the Event the Enrollment began with. `awaited` is the Event the Wait for event it names arrived on, which must be one that can come before the Step; where the Enrollment keeps no copy of it (the wait timed out), the Step is skipped with `no_property`, as it is where the Event lacks the property. */
+model SetFieldStepProperty {
+  kind: "property";
+
+  /** Whose property it is */
+  subject: StepPropertySource;
+
+  /** The property's key */
+  key: string;
+}
+
+/** A Set field Step that copies one property of an Event, as a request writes it */
+model SetFieldStepPropertyInput {
+  kind: "property";
+
+  /** Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step */
+  subject: StepPropertySourceInput;
+
+  /** The property's key */
+  key: string;
+}
+
+/** What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SetFieldStepValue {
+  literal: SetFieldLiteral,
+  clear: SetFieldClear,
+  property: SetFieldStepProperty,
+}
+
+/** What a Set field Step writes, by `kind`, as a request writes it */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SetFieldStepValueInput {
+  literal: SetFieldLiteralInput,
+  clear: SetFieldClearInput,
+  property: SetFieldStepPropertyInput,
+}
+
 /** A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case. */
 model SetFieldStep {
   /** The Step's id */
@@ -472,7 +510,7 @@ model SetFieldStep {
   field: string;
 
   /** What it writes */
-  value: SetFieldValue;
+  value: SetFieldStepValue;
 }
 
 /** A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused. */
@@ -485,8 +523,8 @@ model SetFieldStepInput {
   /** The Custom field's key, one of the Workspace's catalogue */
   field: string;
 
-  /** What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with */
-  value: SetFieldValueInput;
+  /** What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on */
+  value: SetFieldStepValueInput;
 }
 
 /** A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`. */

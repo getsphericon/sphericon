@@ -9225,7 +9225,7 @@ export type SetFieldStep = {
   /**
    * What it writes
    */
-  value: SetFieldValue;
+  value: SetFieldStepValue;
 };
 
 /**
@@ -9242,10 +9242,62 @@ export type SetFieldStepInput = {
    */
   field: string;
   /**
-   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
+   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on
    */
-  value: SetFieldValueInput;
+  value: SetFieldStepValueInput;
 };
+
+/**
+ * A Set field Step that copies one property of an Event: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. `trigger` is the Event the Enrollment began with. `awaited` is the Event the Wait for event it names arrived on, which must be one that can come before the Step; where the Enrollment keeps no copy of it (the wait timed out), the Step is skipped with `no_property`, as it is where the Event lacks the property.
+ */
+export type SetFieldStepProperty = {
+  kind: 'property';
+  /**
+   * Whose property it is
+   */
+  subject: StepPropertySource;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * A Set field Step that copies one property of an Event, as a request writes it
+ */
+export type SetFieldStepPropertyInput = {
+  kind: 'property';
+  /**
+   * Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step
+   */
+  subject: StepPropertySourceInput;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
+ */
+export type SetFieldStepValue = ({
+  kind: 'literal';
+} & SetFieldLiteral) | ({
+  kind: 'clear';
+} & SetFieldClear) | ({
+  kind: 'property';
+} & SetFieldStepProperty);
+
+/**
+ * What a Set field Step writes, by `kind`, as a request writes it
+ */
+export type SetFieldStepValueInput = ({
+  kind: 'literal';
+} & SetFieldLiteralInput) | ({
+  kind: 'clear';
+} & SetFieldClearInput) | ({
+  kind: 'property';
+} & SetFieldStepPropertyInput);
 
 /**
  * What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
@@ -19274,6 +19326,26 @@ export type StepMessageLeafInput = {
  * other Wait for event or HTTP step there holds it.
  */
 export type StepName = string;
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * one an earlier Wait for event arrived on
+ */
+export type StepPropertySource = ({
+  kind: 'trigger';
+} & TriggerSource) | ({
+  kind: 'awaited';
+} & AwaitedSource);
+
+/**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * one an earlier Wait for event arrived on
+ */
+export type StepPropertySourceInput = ({
+  kind: 'trigger';
+} & TriggerSourceInput) | ({
+  kind: 'awaited';
+} & AwaitedSourceInput);
 
 /**
  * A Channel a destination can be suppressed on

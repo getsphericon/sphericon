@@ -44,19 +44,19 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepInput_type?>("type"); }
             set { BackingStore?.Set("type", value); }
         }
-        /// <summary>What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with</summary>
+        /// <summary>What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.SetFieldValueInput? Value
+        public global::Sphericon.Generated.Models.SetFieldStepValueInput? Value
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldValueInput?>("value"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepValueInput?>("value"); }
             set { BackingStore?.Set("value", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.SetFieldValueInput Value
+        public global::Sphericon.Generated.Models.SetFieldStepValueInput Value
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldValueInput>("value"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepValueInput>("value"); }
             set { BackingStore?.Set("value", value); }
         }
 #endif
@@ -88,7 +88,7 @@ namespace Sphericon.Generated.Models
                 { "field", n => { Field = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.SetFieldStepInput_type>(); } },
-                { "value", n => { Value = n.GetObjectValue<global::Sphericon.Generated.Models.SetFieldValueInput>(global::Sphericon.Generated.Models.SetFieldValueInput.CreateFromDiscriminatorValue); } },
+                { "value", n => { Value = n.GetObjectValue<global::Sphericon.Generated.Models.SetFieldStepValueInput>(global::Sphericon.Generated.Models.SetFieldStepValueInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -101,7 +101,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("field", Field);
             writer.WriteGuidValue("id", Id);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SetFieldStepInput_type>("type", Type);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldValueInput>("value", Value);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldStepValueInput>("value", Value);
         }
     }
 }

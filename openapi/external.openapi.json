@@ -33062,7 +33062,7 @@
             "description": "The Custom field's key, one of the Workspace's catalogue"
           },
           "value": {
-            "$ref": "#/components/schemas/SetFieldValue",
+            "$ref": "#/components/schemas/SetFieldStepValue",
             "description": "What it writes"
           }
         },
@@ -33085,12 +33085,97 @@
             "description": "The Custom field's key, one of the Workspace's catalogue"
           },
           "value": {
-            "$ref": "#/components/schemas/SetFieldValueInput",
-            "description": "What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with"
+            "$ref": "#/components/schemas/SetFieldStepValueInput",
+            "description": "What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on"
           }
         },
         "description": "A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.",
         "additionalProperties": false
+      },
+      "SetFieldStepProperty": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/StepPropertySource",
+            "description": "Whose property it is"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field Step that copies one property of an Event: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. `trigger` is the Event the Enrollment began with. `awaited` is the Event the Wait for event it names arrived on, which must be one that can come before the Step; where the Enrollment keeps no copy of it (the wait timed out), the Step is skipped with `no_property`, as it is where the Event lacks the property."
+      },
+      "SetFieldStepPropertyInput": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/StepPropertySourceInput",
+            "description": "Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before the Step"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field Step that copies one property of an Event, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldStepValue": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteral"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClear"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepProperty"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteral",
+            "clear": "#/components/schemas/SetFieldClear",
+            "property": "#/components/schemas/SetFieldStepProperty"
+          }
+        },
+        "description": "What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event"
+      },
+      "SetFieldStepValueInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteralInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClearInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepPropertyInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteralInput",
+            "clear": "#/components/schemas/SetFieldClearInput",
+            "property": "#/components/schemas/SetFieldStepPropertyInput"
+          }
+        },
+        "description": "What a Set field Step writes, by `kind`, as a request writes it"
       },
       "SetFieldValue": {
         "type": "object",
@@ -34689,6 +34774,44 @@
         "maxLength": 64,
         "pattern": "^[a-z][a-z0-9_]*$",
         "description": "The name of a Wait for event (ADR 0136) or an HTTP step (ADR 0161), which later Steps read what\nit kept by, as `awaited.<name>` or `http.<name>`: lower-case letters, digits and underscores,\nstarting with a letter. It belongs to one Step id across every version of its Automation, and no\nother Wait for event or HTTP step there holds it."
+      },
+      "StepPropertySource": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TriggerSource"
+          },
+          {
+            "$ref": "#/components/schemas/AwaitedSource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "trigger": "#/components/schemas/TriggerSource",
+            "awaited": "#/components/schemas/AwaitedSource"
+          }
+        },
+        "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the\none an earlier Wait for event arrived on"
+      },
+      "StepPropertySourceInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TriggerSourceInput"
+          },
+          {
+            "$ref": "#/components/schemas/AwaitedSourceInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "trigger": "#/components/schemas/TriggerSourceInput",
+            "awaited": "#/components/schemas/AwaitedSourceInput"
+          }
+        },
+        "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the\none an earlier Wait for event arrived on"
       },
       "SuppressionChannel": {
         "type": "string",

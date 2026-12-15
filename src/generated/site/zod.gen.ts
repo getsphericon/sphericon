@@ -8743,13 +8743,40 @@ export const zRuleAction = z.discriminatedUnion('type', [
 ]);
 
 /**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * one an earlier Wait for event arrived on
+ */
+export const zStepPropertySource = z.discriminatedUnion('kind', [
+  zTriggerSource.extend({ kind: z.literal('trigger') }),
+  zAwaitedSource.extend({ kind: z.literal('awaited') })
+]);
+
+/**
+ * A Set field Step that copies one property of an Event: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. `trigger` is the Event the Enrollment began with. `awaited` is the Event the Wait for event it names arrived on, which must be one that can come before the Step; where the Enrollment keeps no copy of it (the wait timed out), the Step is skipped with `no_property`, as it is where the Event lacks the property.
+ */
+export const zSetFieldStepProperty = z.object({
+  kind: z.enum(['property']),
+  subject: zStepPropertySource,
+  key: z.string()
+});
+
+/**
+ * What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
+ */
+export const zSetFieldStepValue = z.discriminatedUnion('kind', [
+  zSetFieldLiteral.extend({ kind: z.literal('literal') }),
+  zSetFieldClear.extend({ kind: z.literal('clear') }),
+  zSetFieldStepProperty.extend({ kind: z.literal('property') })
+]);
+
+/**
  * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
  */
 export const zSetFieldStep = z.object({
   id: zStepId,
   type: z.enum(['set_field']),
   field: z.string(),
-  value: zSetFieldValue
+  value: zSetFieldStepValue
 });
 
 /**
@@ -8800,7 +8827,7 @@ export const zRulePropertyLeafInput = z.strictObject({
 /**
  * A Set field that copies one property of an Event, as a request writes it
  */
-export const zSetFieldPropertyInput = z.strictObject({
+export const zSetFieldPropertyInput = z.object({
   kind: z.enum(['property']),
   subject: zRulePropertySourceInput,
   key: z.string()
@@ -8838,13 +8865,40 @@ export const zRuleActionInput = z.discriminatedUnion('type', [
 ]);
 
 /**
+ * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * one an earlier Wait for event arrived on
+ */
+export const zStepPropertySourceInput = z.discriminatedUnion('kind', [
+  zTriggerSourceInput.extend({ kind: z.literal('trigger') }),
+  zAwaitedSourceInput.extend({ kind: z.literal('awaited') })
+]);
+
+/**
+ * A Set field Step that copies one property of an Event, as a request writes it
+ */
+export const zSetFieldStepPropertyInput = z.strictObject({
+  kind: z.enum(['property']),
+  subject: zStepPropertySourceInput,
+  key: z.string()
+});
+
+/**
+ * What a Set field Step writes, by `kind`, as a request writes it
+ */
+export const zSetFieldStepValueInput = z.discriminatedUnion('kind', [
+  zSetFieldLiteralInput.extend({ kind: z.literal('literal') }),
+  zSetFieldClearInput.extend({ kind: z.literal('clear') }),
+  zSetFieldStepPropertyInput.extend({ kind: z.literal('property') })
+]);
+
+/**
  * A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.
  */
 export const zSetFieldStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['set_field']),
   field: z.string(),
-  value: zSetFieldValueInput
+  value: zSetFieldStepValueInput
 });
 
 /**

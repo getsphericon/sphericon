@@ -56,6 +56,9 @@ type Value struct {
 	// Source is whose property a property value copies; a Rule admits only the Event it fired on
 	// (conditiontree.RuleSources).
 	Source conditiontree.Source `json:"source,omitempty"`
+	// Name is the name of the Wait for event whose copy of an Event the `awaited` source reads, in a
+	// field of its own (ADR 0181); empty for the Event the Rule or the Enrollment began with.
+	Name string `json:"name,omitempty"`
 	// Key is the property's key, as one key (never a prefixed string).
 	Key string `json:"key,omitempty"`
 }

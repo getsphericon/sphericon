@@ -77,7 +77,7 @@ public class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
         deserializerMap.put("field", (n) -> { this.setField(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(SetFieldStepType::forValue)); });
-        deserializerMap.put("value", (n) -> { this.setValue(n.getObjectValue(SetFieldValue::createFromDiscriminatorValue)); });
+        deserializerMap.put("value", (n) -> { this.setValue(n.getObjectValue(SetFieldStepValue::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -98,10 +98,10 @@ public class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the value property value. What it writes
-     * @return a {@link SetFieldValue}
+     * @return a {@link SetFieldStepValue}
      */
     @jakarta.annotation.Nullable
-    public SetFieldValue getValue() {
+    public SetFieldStepValue getValue() {
         return this.backingStore.get("value");
     }
     /**
@@ -156,7 +156,7 @@ public class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the value property value. What it writes
      * @param value Value to set for the value property.
      */
-    public void setValue(@jakarta.annotation.Nullable final SetFieldValue value) {
+    public void setValue(@jakarta.annotation.Nullable final SetFieldStepValue value) {
         this.backingStore.set("value", value);
     }
 }

@@ -40968,157 +40968,6 @@ func (s *SetFieldLiteralKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Set field that copies one property of an Event: whose it is in `subject`, its key in a field of
-// its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where the
-// Event lacks the property, the Action is skipped with `no_property`; where the Custom field's type
-// does not read the value, with `type_mismatch`.
-// Ref: #/components/schemas/SetFieldProperty
-type SetFieldProperty struct {
-	Kind SetFieldPropertyKind `json:"kind"`
-	// Whose property it is.
-	Subject RulePropertySource `json:"subject"`
-	// The property's key.
-	Key string `json:"key"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SetFieldProperty) GetKind() SetFieldPropertyKind {
-	return s.Kind
-}
-
-// GetSubject returns the value of Subject.
-func (s *SetFieldProperty) GetSubject() RulePropertySource {
-	return s.Subject
-}
-
-// GetKey returns the value of Key.
-func (s *SetFieldProperty) GetKey() string {
-	return s.Key
-}
-
-// SetKind sets the value of Kind.
-func (s *SetFieldProperty) SetKind(val SetFieldPropertyKind) {
-	s.Kind = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *SetFieldProperty) SetSubject(val RulePropertySource) {
-	s.Subject = val
-}
-
-// SetKey sets the value of Key.
-func (s *SetFieldProperty) SetKey(val string) {
-	s.Key = val
-}
-
-// A Set field that copies one property of an Event, as a request writes it.
-// Ref: #/components/schemas/SetFieldPropertyInput
-type SetFieldPropertyInput struct {
-	Kind SetFieldPropertyInputKind `json:"kind"`
-	// Whose property it is: a Rule admits only `trigger`, the Event it fired on.
-	Subject RulePropertySourceInput `json:"subject"`
-	// The property's key.
-	Key string `json:"key"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SetFieldPropertyInput) GetKind() SetFieldPropertyInputKind {
-	return s.Kind
-}
-
-// GetSubject returns the value of Subject.
-func (s *SetFieldPropertyInput) GetSubject() RulePropertySourceInput {
-	return s.Subject
-}
-
-// GetKey returns the value of Key.
-func (s *SetFieldPropertyInput) GetKey() string {
-	return s.Key
-}
-
-// SetKind sets the value of Kind.
-func (s *SetFieldPropertyInput) SetKind(val SetFieldPropertyInputKind) {
-	s.Kind = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *SetFieldPropertyInput) SetSubject(val RulePropertySourceInput) {
-	s.Subject = val
-}
-
-// SetKey sets the value of Key.
-func (s *SetFieldPropertyInput) SetKey(val string) {
-	s.Key = val
-}
-
-type SetFieldPropertyInputKind string
-
-const (
-	SetFieldPropertyInputKindProperty SetFieldPropertyInputKind = "property"
-)
-
-// AllValues returns all SetFieldPropertyInputKind values.
-func (SetFieldPropertyInputKind) AllValues() []SetFieldPropertyInputKind {
-	return []SetFieldPropertyInputKind{
-		SetFieldPropertyInputKindProperty,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SetFieldPropertyInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SetFieldPropertyInputKindProperty:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SetFieldPropertyInputKind) UnmarshalText(data []byte) error {
-	switch SetFieldPropertyInputKind(data) {
-	case SetFieldPropertyInputKindProperty:
-		*s = SetFieldPropertyInputKindProperty
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SetFieldPropertyKind string
-
-const (
-	SetFieldPropertyKindProperty SetFieldPropertyKind = "property"
-)
-
-// AllValues returns all SetFieldPropertyKind values.
-func (SetFieldPropertyKind) AllValues() []SetFieldPropertyKind {
-	return []SetFieldPropertyKind{
-		SetFieldPropertyKindProperty,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SetFieldPropertyKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SetFieldPropertyKindProperty:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SetFieldPropertyKind) UnmarshalText(data []byte) error {
-	switch SetFieldPropertyKind(data) {
-	case SetFieldPropertyKindProperty:
-		*s = SetFieldPropertyKindProperty
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on
 // to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never
 // creates a Custom field and never writes a core attribute. The write is the `system` actor's and
@@ -41134,7 +40983,7 @@ type SetFieldStep struct {
 	// The Custom field's key, one of the Workspace's catalogue.
 	Field string `json:"field"`
 	// What it writes.
-	Value SetFieldValue `json:"value"`
+	Value SetFieldStepValue `json:"value"`
 }
 
 // GetID returns the value of ID.
@@ -41153,7 +41002,7 @@ func (s *SetFieldStep) GetField() string {
 }
 
 // GetValue returns the value of Value.
-func (s *SetFieldStep) GetValue() SetFieldValue {
+func (s *SetFieldStep) GetValue() SetFieldStepValue {
 	return s.Value
 }
 
@@ -41173,7 +41022,7 @@ func (s *SetFieldStep) SetField(val string) {
 }
 
 // SetValue sets the value of Value.
-func (s *SetFieldStep) SetValue(val SetFieldValue) {
+func (s *SetFieldStep) SetValue(val SetFieldStepValue) {
 	s.Value = val
 }
 
@@ -41186,8 +41035,9 @@ type SetFieldStepInput struct {
 	Type SetFieldStepInputType `json:"type"`
 	// The Custom field's key, one of the Workspace's catalogue.
 	Field string `json:"field"`
-	// What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with.
-	Value SetFieldValueInput `json:"value"`
+	// What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of
+	// `awaited`, the Event an earlier Wait for event arrived on.
+	Value SetFieldStepValueInput `json:"value"`
 }
 
 // GetID returns the value of ID.
@@ -41206,7 +41056,7 @@ func (s *SetFieldStepInput) GetField() string {
 }
 
 // GetValue returns the value of Value.
-func (s *SetFieldStepInput) GetValue() SetFieldValueInput {
+func (s *SetFieldStepInput) GetValue() SetFieldStepValueInput {
 	return s.Value
 }
 
@@ -41226,7 +41076,7 @@ func (s *SetFieldStepInput) SetField(val string) {
 }
 
 // SetValue sets the value of Value.
-func (s *SetFieldStepInput) SetValue(val SetFieldValueInput) {
+func (s *SetFieldStepInput) SetValue(val SetFieldStepValueInput) {
 	s.Value = val
 }
 
@@ -41258,6 +41108,159 @@ func (s *SetFieldStepInputType) UnmarshalText(data []byte) error {
 	switch SetFieldStepInputType(data) {
 	case SetFieldStepInputTypeSetField:
 		*s = SetFieldStepInputTypeSetField
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Set field Step that copies one property of an Event: whose it is in `subject`, its key in a field
+// of its own, so a key holding a dot is one key. `trigger` is the Event the Enrollment began with.
+// `awaited` is the Event the Wait for event it names arrived on, which must be one that can come
+// before the Step; where the Enrollment keeps no copy of it (the wait timed out), the Step is skipped
+// with `no_property`, as it is where the Event lacks the property.
+// Ref: #/components/schemas/SetFieldStepProperty
+type SetFieldStepProperty struct {
+	Kind SetFieldStepPropertyKind `json:"kind"`
+	// Whose property it is.
+	Subject StepPropertySource `json:"subject"`
+	// The property's key.
+	Key string `json:"key"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldStepProperty) GetKind() SetFieldStepPropertyKind {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SetFieldStepProperty) GetSubject() StepPropertySource {
+	return s.Subject
+}
+
+// GetKey returns the value of Key.
+func (s *SetFieldStepProperty) GetKey() string {
+	return s.Key
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldStepProperty) SetKind(val SetFieldStepPropertyKind) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SetFieldStepProperty) SetSubject(val StepPropertySource) {
+	s.Subject = val
+}
+
+// SetKey sets the value of Key.
+func (s *SetFieldStepProperty) SetKey(val string) {
+	s.Key = val
+}
+
+// A Set field Step that copies one property of an Event, as a request writes it.
+// Ref: #/components/schemas/SetFieldStepPropertyInput
+type SetFieldStepPropertyInput struct {
+	Kind SetFieldStepPropertyInputKind `json:"kind"`
+	// Whose property it is: `trigger`, or `awaited` with the name of a Wait for event that can come before
+	// the Step.
+	Subject StepPropertySourceInput `json:"subject"`
+	// The property's key.
+	Key string `json:"key"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldStepPropertyInput) GetKind() SetFieldStepPropertyInputKind {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SetFieldStepPropertyInput) GetSubject() StepPropertySourceInput {
+	return s.Subject
+}
+
+// GetKey returns the value of Key.
+func (s *SetFieldStepPropertyInput) GetKey() string {
+	return s.Key
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldStepPropertyInput) SetKind(val SetFieldStepPropertyInputKind) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SetFieldStepPropertyInput) SetSubject(val StepPropertySourceInput) {
+	s.Subject = val
+}
+
+// SetKey sets the value of Key.
+func (s *SetFieldStepPropertyInput) SetKey(val string) {
+	s.Key = val
+}
+
+type SetFieldStepPropertyInputKind string
+
+const (
+	SetFieldStepPropertyInputKindProperty SetFieldStepPropertyInputKind = "property"
+)
+
+// AllValues returns all SetFieldStepPropertyInputKind values.
+func (SetFieldStepPropertyInputKind) AllValues() []SetFieldStepPropertyInputKind {
+	return []SetFieldStepPropertyInputKind{
+		SetFieldStepPropertyInputKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldStepPropertyInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldStepPropertyInputKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldStepPropertyInputKind) UnmarshalText(data []byte) error {
+	switch SetFieldStepPropertyInputKind(data) {
+	case SetFieldStepPropertyInputKindProperty:
+		*s = SetFieldStepPropertyInputKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldStepPropertyKind string
+
+const (
+	SetFieldStepPropertyKindProperty SetFieldStepPropertyKind = "property"
+)
+
+// AllValues returns all SetFieldStepPropertyKind values.
+func (SetFieldStepPropertyKind) AllValues() []SetFieldStepPropertyKind {
+	return []SetFieldStepPropertyKind{
+		SetFieldStepPropertyKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldStepPropertyKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldStepPropertyKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldStepPropertyKind) UnmarshalText(data []byte) error {
+	switch SetFieldStepPropertyKind(data) {
+	case SetFieldStepPropertyKindProperty:
+		*s = SetFieldStepPropertyKindProperty
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -41298,133 +41301,230 @@ func (s *SetFieldStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an
-// Event.
-// Ref: #/components/schemas/SetFieldValue
-type SetFieldValue struct {
-	OneOf SetFieldValueSum
+// What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property of
+// an Event.
+// Ref: #/components/schemas/SetFieldStepValue
+type SetFieldStepValue struct {
+	OneOf SetFieldStepValueSum
 }
 
 // GetOneOf returns the value of OneOf.
-func (s *SetFieldValue) GetOneOf() SetFieldValueSum {
+func (s *SetFieldStepValue) GetOneOf() SetFieldStepValueSum {
 	return s.OneOf
 }
 
 // SetOneOf sets the value of OneOf.
-func (s *SetFieldValue) SetOneOf(val SetFieldValueSum) {
+func (s *SetFieldStepValue) SetOneOf(val SetFieldStepValueSum) {
 	s.OneOf = val
 }
 
-// What a Set field writes, by `kind`, as a request writes it.
-// Ref: #/components/schemas/SetFieldValueInput
-type SetFieldValueInput struct {
-	OneOf SetFieldValueInputSum
+// What a Set field Step writes, by `kind`, as a request writes it.
+// Ref: #/components/schemas/SetFieldStepValueInput
+type SetFieldStepValueInput struct {
+	OneOf SetFieldStepValueInputSum
 }
 
 // GetOneOf returns the value of OneOf.
-func (s *SetFieldValueInput) GetOneOf() SetFieldValueInputSum {
+func (s *SetFieldStepValueInput) GetOneOf() SetFieldStepValueInputSum {
 	return s.OneOf
 }
 
 // SetOneOf sets the value of OneOf.
-func (s *SetFieldValueInput) SetOneOf(val SetFieldValueInputSum) {
+func (s *SetFieldStepValueInput) SetOneOf(val SetFieldStepValueInputSum) {
 	s.OneOf = val
 }
 
-// SetFieldValueInputSum represents sum type.
-type SetFieldValueInputSum struct {
+// SetFieldStepValueInputSum represents sum type.
+type SetFieldStepValueInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                  SetFieldValueInputSumType
-	SetFieldLiteralInput  SetFieldLiteralInput
-	SetFieldClearInput    SetFieldClearInput
-	SetFieldPropertyInput SetFieldPropertyInput
+	Type                      SetFieldStepValueInputSumType
+	SetFieldLiteralInput      SetFieldLiteralInput
+	SetFieldClearInput        SetFieldClearInput
+	SetFieldStepPropertyInput SetFieldStepPropertyInput
 }
 
-// SetFieldValueInputSumType is oneOf type of SetFieldValueInputSum.
-type SetFieldValueInputSumType string
+// SetFieldStepValueInputSumType is oneOf type of SetFieldStepValueInputSum.
+type SetFieldStepValueInputSumType string
 
-// Possible values for SetFieldValueInputSumType.
+// Possible values for SetFieldStepValueInputSumType.
 const (
-	SetFieldLiteralInputSetFieldValueInputSum  SetFieldValueInputSumType = "literal"
-	SetFieldClearInputSetFieldValueInputSum    SetFieldValueInputSumType = "clear"
-	SetFieldPropertyInputSetFieldValueInputSum SetFieldValueInputSumType = "property"
+	SetFieldLiteralInputSetFieldStepValueInputSum      SetFieldStepValueInputSumType = "literal"
+	SetFieldClearInputSetFieldStepValueInputSum        SetFieldStepValueInputSumType = "clear"
+	SetFieldStepPropertyInputSetFieldStepValueInputSum SetFieldStepValueInputSumType = "property"
 )
 
-// IsSetFieldLiteralInput reports whether SetFieldValueInputSum is SetFieldLiteralInput.
-func (s SetFieldValueInputSum) IsSetFieldLiteralInput() bool {
-	return s.Type == SetFieldLiteralInputSetFieldValueInputSum
+// IsSetFieldLiteralInput reports whether SetFieldStepValueInputSum is SetFieldLiteralInput.
+func (s SetFieldStepValueInputSum) IsSetFieldLiteralInput() bool {
+	return s.Type == SetFieldLiteralInputSetFieldStepValueInputSum
 }
 
-// IsSetFieldClearInput reports whether SetFieldValueInputSum is SetFieldClearInput.
-func (s SetFieldValueInputSum) IsSetFieldClearInput() bool {
-	return s.Type == SetFieldClearInputSetFieldValueInputSum
+// IsSetFieldClearInput reports whether SetFieldStepValueInputSum is SetFieldClearInput.
+func (s SetFieldStepValueInputSum) IsSetFieldClearInput() bool {
+	return s.Type == SetFieldClearInputSetFieldStepValueInputSum
 }
 
-// IsSetFieldPropertyInput reports whether SetFieldValueInputSum is SetFieldPropertyInput.
-func (s SetFieldValueInputSum) IsSetFieldPropertyInput() bool {
-	return s.Type == SetFieldPropertyInputSetFieldValueInputSum
+// IsSetFieldStepPropertyInput reports whether SetFieldStepValueInputSum is SetFieldStepPropertyInput.
+func (s SetFieldStepValueInputSum) IsSetFieldStepPropertyInput() bool {
+	return s.Type == SetFieldStepPropertyInputSetFieldStepValueInputSum
 }
 
-// SetSetFieldLiteralInput sets SetFieldValueInputSum to SetFieldLiteralInput.
-func (s *SetFieldValueInputSum) SetSetFieldLiteralInput(v SetFieldLiteralInput) {
-	s.Type = SetFieldLiteralInputSetFieldValueInputSum
+// SetSetFieldLiteralInput sets SetFieldStepValueInputSum to SetFieldLiteralInput.
+func (s *SetFieldStepValueInputSum) SetSetFieldLiteralInput(v SetFieldLiteralInput) {
+	s.Type = SetFieldLiteralInputSetFieldStepValueInputSum
 	s.SetFieldLiteralInput = v
 }
 
-// GetSetFieldLiteralInput returns SetFieldLiteralInput and true boolean if SetFieldValueInputSum is SetFieldLiteralInput.
-func (s SetFieldValueInputSum) GetSetFieldLiteralInput() (v SetFieldLiteralInput, ok bool) {
+// GetSetFieldLiteralInput returns SetFieldLiteralInput and true boolean if SetFieldStepValueInputSum is SetFieldLiteralInput.
+func (s SetFieldStepValueInputSum) GetSetFieldLiteralInput() (v SetFieldLiteralInput, ok bool) {
 	if !s.IsSetFieldLiteralInput() {
 		return v, false
 	}
 	return s.SetFieldLiteralInput, true
 }
 
-// NewSetFieldLiteralInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldLiteralInput.
-func NewSetFieldLiteralInputSetFieldValueInputSum(v SetFieldLiteralInput) SetFieldValueInputSum {
-	var s SetFieldValueInputSum
+// NewSetFieldLiteralInputSetFieldStepValueInputSum returns new SetFieldStepValueInputSum from SetFieldLiteralInput.
+func NewSetFieldLiteralInputSetFieldStepValueInputSum(v SetFieldLiteralInput) SetFieldStepValueInputSum {
+	var s SetFieldStepValueInputSum
 	s.SetSetFieldLiteralInput(v)
 	return s
 }
 
-// SetSetFieldClearInput sets SetFieldValueInputSum to SetFieldClearInput.
-func (s *SetFieldValueInputSum) SetSetFieldClearInput(v SetFieldClearInput) {
-	s.Type = SetFieldClearInputSetFieldValueInputSum
+// SetSetFieldClearInput sets SetFieldStepValueInputSum to SetFieldClearInput.
+func (s *SetFieldStepValueInputSum) SetSetFieldClearInput(v SetFieldClearInput) {
+	s.Type = SetFieldClearInputSetFieldStepValueInputSum
 	s.SetFieldClearInput = v
 }
 
-// GetSetFieldClearInput returns SetFieldClearInput and true boolean if SetFieldValueInputSum is SetFieldClearInput.
-func (s SetFieldValueInputSum) GetSetFieldClearInput() (v SetFieldClearInput, ok bool) {
+// GetSetFieldClearInput returns SetFieldClearInput and true boolean if SetFieldStepValueInputSum is SetFieldClearInput.
+func (s SetFieldStepValueInputSum) GetSetFieldClearInput() (v SetFieldClearInput, ok bool) {
 	if !s.IsSetFieldClearInput() {
 		return v, false
 	}
 	return s.SetFieldClearInput, true
 }
 
-// NewSetFieldClearInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldClearInput.
-func NewSetFieldClearInputSetFieldValueInputSum(v SetFieldClearInput) SetFieldValueInputSum {
-	var s SetFieldValueInputSum
+// NewSetFieldClearInputSetFieldStepValueInputSum returns new SetFieldStepValueInputSum from SetFieldClearInput.
+func NewSetFieldClearInputSetFieldStepValueInputSum(v SetFieldClearInput) SetFieldStepValueInputSum {
+	var s SetFieldStepValueInputSum
 	s.SetSetFieldClearInput(v)
 	return s
 }
 
-// SetSetFieldPropertyInput sets SetFieldValueInputSum to SetFieldPropertyInput.
-func (s *SetFieldValueInputSum) SetSetFieldPropertyInput(v SetFieldPropertyInput) {
-	s.Type = SetFieldPropertyInputSetFieldValueInputSum
-	s.SetFieldPropertyInput = v
+// SetSetFieldStepPropertyInput sets SetFieldStepValueInputSum to SetFieldStepPropertyInput.
+func (s *SetFieldStepValueInputSum) SetSetFieldStepPropertyInput(v SetFieldStepPropertyInput) {
+	s.Type = SetFieldStepPropertyInputSetFieldStepValueInputSum
+	s.SetFieldStepPropertyInput = v
 }
 
-// GetSetFieldPropertyInput returns SetFieldPropertyInput and true boolean if SetFieldValueInputSum is SetFieldPropertyInput.
-func (s SetFieldValueInputSum) GetSetFieldPropertyInput() (v SetFieldPropertyInput, ok bool) {
-	if !s.IsSetFieldPropertyInput() {
+// GetSetFieldStepPropertyInput returns SetFieldStepPropertyInput and true boolean if SetFieldStepValueInputSum is SetFieldStepPropertyInput.
+func (s SetFieldStepValueInputSum) GetSetFieldStepPropertyInput() (v SetFieldStepPropertyInput, ok bool) {
+	if !s.IsSetFieldStepPropertyInput() {
 		return v, false
 	}
-	return s.SetFieldPropertyInput, true
+	return s.SetFieldStepPropertyInput, true
 }
 
-// NewSetFieldPropertyInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldPropertyInput.
-func NewSetFieldPropertyInputSetFieldValueInputSum(v SetFieldPropertyInput) SetFieldValueInputSum {
-	var s SetFieldValueInputSum
-	s.SetSetFieldPropertyInput(v)
+// NewSetFieldStepPropertyInputSetFieldStepValueInputSum returns new SetFieldStepValueInputSum from SetFieldStepPropertyInput.
+func NewSetFieldStepPropertyInputSetFieldStepValueInputSum(v SetFieldStepPropertyInput) SetFieldStepValueInputSum {
+	var s SetFieldStepValueInputSum
+	s.SetSetFieldStepPropertyInput(v)
+	return s
+}
+
+// SetFieldStepValueSum represents sum type.
+type SetFieldStepValueSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                 SetFieldStepValueSumType
+	SetFieldLiteral      SetFieldLiteral
+	SetFieldClear        SetFieldClear
+	SetFieldStepProperty SetFieldStepProperty
+}
+
+// SetFieldStepValueSumType is oneOf type of SetFieldStepValueSum.
+type SetFieldStepValueSumType string
+
+// Possible values for SetFieldStepValueSumType.
+const (
+	SetFieldLiteralSetFieldStepValueSum      SetFieldStepValueSumType = "literal"
+	SetFieldClearSetFieldStepValueSum        SetFieldStepValueSumType = "clear"
+	SetFieldStepPropertySetFieldStepValueSum SetFieldStepValueSumType = "property"
+)
+
+// IsSetFieldLiteral reports whether SetFieldStepValueSum is SetFieldLiteral.
+func (s SetFieldStepValueSum) IsSetFieldLiteral() bool {
+	return s.Type == SetFieldLiteralSetFieldStepValueSum
+}
+
+// IsSetFieldClear reports whether SetFieldStepValueSum is SetFieldClear.
+func (s SetFieldStepValueSum) IsSetFieldClear() bool {
+	return s.Type == SetFieldClearSetFieldStepValueSum
+}
+
+// IsSetFieldStepProperty reports whether SetFieldStepValueSum is SetFieldStepProperty.
+func (s SetFieldStepValueSum) IsSetFieldStepProperty() bool {
+	return s.Type == SetFieldStepPropertySetFieldStepValueSum
+}
+
+// SetSetFieldLiteral sets SetFieldStepValueSum to SetFieldLiteral.
+func (s *SetFieldStepValueSum) SetSetFieldLiteral(v SetFieldLiteral) {
+	s.Type = SetFieldLiteralSetFieldStepValueSum
+	s.SetFieldLiteral = v
+}
+
+// GetSetFieldLiteral returns SetFieldLiteral and true boolean if SetFieldStepValueSum is SetFieldLiteral.
+func (s SetFieldStepValueSum) GetSetFieldLiteral() (v SetFieldLiteral, ok bool) {
+	if !s.IsSetFieldLiteral() {
+		return v, false
+	}
+	return s.SetFieldLiteral, true
+}
+
+// NewSetFieldLiteralSetFieldStepValueSum returns new SetFieldStepValueSum from SetFieldLiteral.
+func NewSetFieldLiteralSetFieldStepValueSum(v SetFieldLiteral) SetFieldStepValueSum {
+	var s SetFieldStepValueSum
+	s.SetSetFieldLiteral(v)
+	return s
+}
+
+// SetSetFieldClear sets SetFieldStepValueSum to SetFieldClear.
+func (s *SetFieldStepValueSum) SetSetFieldClear(v SetFieldClear) {
+	s.Type = SetFieldClearSetFieldStepValueSum
+	s.SetFieldClear = v
+}
+
+// GetSetFieldClear returns SetFieldClear and true boolean if SetFieldStepValueSum is SetFieldClear.
+func (s SetFieldStepValueSum) GetSetFieldClear() (v SetFieldClear, ok bool) {
+	if !s.IsSetFieldClear() {
+		return v, false
+	}
+	return s.SetFieldClear, true
+}
+
+// NewSetFieldClearSetFieldStepValueSum returns new SetFieldStepValueSum from SetFieldClear.
+func NewSetFieldClearSetFieldStepValueSum(v SetFieldClear) SetFieldStepValueSum {
+	var s SetFieldStepValueSum
+	s.SetSetFieldClear(v)
+	return s
+}
+
+// SetSetFieldStepProperty sets SetFieldStepValueSum to SetFieldStepProperty.
+func (s *SetFieldStepValueSum) SetSetFieldStepProperty(v SetFieldStepProperty) {
+	s.Type = SetFieldStepPropertySetFieldStepValueSum
+	s.SetFieldStepProperty = v
+}
+
+// GetSetFieldStepProperty returns SetFieldStepProperty and true boolean if SetFieldStepValueSum is SetFieldStepProperty.
+func (s SetFieldStepValueSum) GetSetFieldStepProperty() (v SetFieldStepProperty, ok bool) {
+	if !s.IsSetFieldStepProperty() {
+		return v, false
+	}
+	return s.SetFieldStepProperty, true
+}
+
+// NewSetFieldStepPropertySetFieldStepValueSum returns new SetFieldStepValueSum from SetFieldStepProperty.
+func NewSetFieldStepPropertySetFieldStepValueSum(v SetFieldStepProperty) SetFieldStepValueSum {
+	var s SetFieldStepValueSum
+	s.SetSetFieldStepProperty(v)
 	return s
 }
 
@@ -41476,99 +41576,6 @@ func (s *SetFieldValueKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// SetFieldValueSum represents sum type.
-type SetFieldValueSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type             SetFieldValueSumType
-	SetFieldLiteral  SetFieldLiteral
-	SetFieldClear    SetFieldClear
-	SetFieldProperty SetFieldProperty
-}
-
-// SetFieldValueSumType is oneOf type of SetFieldValueSum.
-type SetFieldValueSumType string
-
-// Possible values for SetFieldValueSumType.
-const (
-	SetFieldLiteralSetFieldValueSum  SetFieldValueSumType = "literal"
-	SetFieldClearSetFieldValueSum    SetFieldValueSumType = "clear"
-	SetFieldPropertySetFieldValueSum SetFieldValueSumType = "property"
-)
-
-// IsSetFieldLiteral reports whether SetFieldValueSum is SetFieldLiteral.
-func (s SetFieldValueSum) IsSetFieldLiteral() bool { return s.Type == SetFieldLiteralSetFieldValueSum }
-
-// IsSetFieldClear reports whether SetFieldValueSum is SetFieldClear.
-func (s SetFieldValueSum) IsSetFieldClear() bool { return s.Type == SetFieldClearSetFieldValueSum }
-
-// IsSetFieldProperty reports whether SetFieldValueSum is SetFieldProperty.
-func (s SetFieldValueSum) IsSetFieldProperty() bool {
-	return s.Type == SetFieldPropertySetFieldValueSum
-}
-
-// SetSetFieldLiteral sets SetFieldValueSum to SetFieldLiteral.
-func (s *SetFieldValueSum) SetSetFieldLiteral(v SetFieldLiteral) {
-	s.Type = SetFieldLiteralSetFieldValueSum
-	s.SetFieldLiteral = v
-}
-
-// GetSetFieldLiteral returns SetFieldLiteral and true boolean if SetFieldValueSum is SetFieldLiteral.
-func (s SetFieldValueSum) GetSetFieldLiteral() (v SetFieldLiteral, ok bool) {
-	if !s.IsSetFieldLiteral() {
-		return v, false
-	}
-	return s.SetFieldLiteral, true
-}
-
-// NewSetFieldLiteralSetFieldValueSum returns new SetFieldValueSum from SetFieldLiteral.
-func NewSetFieldLiteralSetFieldValueSum(v SetFieldLiteral) SetFieldValueSum {
-	var s SetFieldValueSum
-	s.SetSetFieldLiteral(v)
-	return s
-}
-
-// SetSetFieldClear sets SetFieldValueSum to SetFieldClear.
-func (s *SetFieldValueSum) SetSetFieldClear(v SetFieldClear) {
-	s.Type = SetFieldClearSetFieldValueSum
-	s.SetFieldClear = v
-}
-
-// GetSetFieldClear returns SetFieldClear and true boolean if SetFieldValueSum is SetFieldClear.
-func (s SetFieldValueSum) GetSetFieldClear() (v SetFieldClear, ok bool) {
-	if !s.IsSetFieldClear() {
-		return v, false
-	}
-	return s.SetFieldClear, true
-}
-
-// NewSetFieldClearSetFieldValueSum returns new SetFieldValueSum from SetFieldClear.
-func NewSetFieldClearSetFieldValueSum(v SetFieldClear) SetFieldValueSum {
-	var s SetFieldValueSum
-	s.SetSetFieldClear(v)
-	return s
-}
-
-// SetSetFieldProperty sets SetFieldValueSum to SetFieldProperty.
-func (s *SetFieldValueSum) SetSetFieldProperty(v SetFieldProperty) {
-	s.Type = SetFieldPropertySetFieldValueSum
-	s.SetFieldProperty = v
-}
-
-// GetSetFieldProperty returns SetFieldProperty and true boolean if SetFieldValueSum is SetFieldProperty.
-func (s SetFieldValueSum) GetSetFieldProperty() (v SetFieldProperty, ok bool) {
-	if !s.IsSetFieldProperty() {
-		return v, false
-	}
-	return s.SetFieldProperty, true
-}
-
-// NewSetFieldPropertySetFieldValueSum returns new SetFieldValueSum from SetFieldProperty.
-func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
-	var s SetFieldValueSum
-	s.SetSetFieldProperty(v)
-	return s
 }
 
 // Set the Workspace's Tracking domain.
@@ -73582,6 +73589,178 @@ func (s *StepMessageLeafKind) UnmarshalText(data []byte) error {
 }
 
 type StepName string
+
+// Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the one
+// an earlier Wait for event arrived on.
+// Ref: #/components/schemas/StepPropertySource
+type StepPropertySource struct {
+	OneOf StepPropertySourceSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *StepPropertySource) GetOneOf() StepPropertySourceSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *StepPropertySource) SetOneOf(val StepPropertySourceSum) {
+	s.OneOf = val
+}
+
+// Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the one
+// an earlier Wait for event arrived on.
+// Ref: #/components/schemas/StepPropertySourceInput
+type StepPropertySourceInput struct {
+	OneOf StepPropertySourceInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *StepPropertySourceInput) GetOneOf() StepPropertySourceInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *StepPropertySourceInput) SetOneOf(val StepPropertySourceInputSum) {
+	s.OneOf = val
+}
+
+// StepPropertySourceInputSum represents sum type.
+type StepPropertySourceInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type               StepPropertySourceInputSumType
+	TriggerSourceInput TriggerSourceInput
+	AwaitedSourceInput AwaitedSourceInput
+}
+
+// StepPropertySourceInputSumType is oneOf type of StepPropertySourceInputSum.
+type StepPropertySourceInputSumType string
+
+// Possible values for StepPropertySourceInputSumType.
+const (
+	TriggerSourceInputStepPropertySourceInputSum StepPropertySourceInputSumType = "trigger"
+	AwaitedSourceInputStepPropertySourceInputSum StepPropertySourceInputSumType = "awaited"
+)
+
+// IsTriggerSourceInput reports whether StepPropertySourceInputSum is TriggerSourceInput.
+func (s StepPropertySourceInputSum) IsTriggerSourceInput() bool {
+	return s.Type == TriggerSourceInputStepPropertySourceInputSum
+}
+
+// IsAwaitedSourceInput reports whether StepPropertySourceInputSum is AwaitedSourceInput.
+func (s StepPropertySourceInputSum) IsAwaitedSourceInput() bool {
+	return s.Type == AwaitedSourceInputStepPropertySourceInputSum
+}
+
+// SetTriggerSourceInput sets StepPropertySourceInputSum to TriggerSourceInput.
+func (s *StepPropertySourceInputSum) SetTriggerSourceInput(v TriggerSourceInput) {
+	s.Type = TriggerSourceInputStepPropertySourceInputSum
+	s.TriggerSourceInput = v
+}
+
+// GetTriggerSourceInput returns TriggerSourceInput and true boolean if StepPropertySourceInputSum is TriggerSourceInput.
+func (s StepPropertySourceInputSum) GetTriggerSourceInput() (v TriggerSourceInput, ok bool) {
+	if !s.IsTriggerSourceInput() {
+		return v, false
+	}
+	return s.TriggerSourceInput, true
+}
+
+// NewTriggerSourceInputStepPropertySourceInputSum returns new StepPropertySourceInputSum from TriggerSourceInput.
+func NewTriggerSourceInputStepPropertySourceInputSum(v TriggerSourceInput) StepPropertySourceInputSum {
+	var s StepPropertySourceInputSum
+	s.SetTriggerSourceInput(v)
+	return s
+}
+
+// SetAwaitedSourceInput sets StepPropertySourceInputSum to AwaitedSourceInput.
+func (s *StepPropertySourceInputSum) SetAwaitedSourceInput(v AwaitedSourceInput) {
+	s.Type = AwaitedSourceInputStepPropertySourceInputSum
+	s.AwaitedSourceInput = v
+}
+
+// GetAwaitedSourceInput returns AwaitedSourceInput and true boolean if StepPropertySourceInputSum is AwaitedSourceInput.
+func (s StepPropertySourceInputSum) GetAwaitedSourceInput() (v AwaitedSourceInput, ok bool) {
+	if !s.IsAwaitedSourceInput() {
+		return v, false
+	}
+	return s.AwaitedSourceInput, true
+}
+
+// NewAwaitedSourceInputStepPropertySourceInputSum returns new StepPropertySourceInputSum from AwaitedSourceInput.
+func NewAwaitedSourceInputStepPropertySourceInputSum(v AwaitedSourceInput) StepPropertySourceInputSum {
+	var s StepPropertySourceInputSum
+	s.SetAwaitedSourceInput(v)
+	return s
+}
+
+// StepPropertySourceSum represents sum type.
+type StepPropertySourceSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type          StepPropertySourceSumType
+	TriggerSource TriggerSource
+	AwaitedSource AwaitedSource
+}
+
+// StepPropertySourceSumType is oneOf type of StepPropertySourceSum.
+type StepPropertySourceSumType string
+
+// Possible values for StepPropertySourceSumType.
+const (
+	TriggerSourceStepPropertySourceSum StepPropertySourceSumType = "trigger"
+	AwaitedSourceStepPropertySourceSum StepPropertySourceSumType = "awaited"
+)
+
+// IsTriggerSource reports whether StepPropertySourceSum is TriggerSource.
+func (s StepPropertySourceSum) IsTriggerSource() bool {
+	return s.Type == TriggerSourceStepPropertySourceSum
+}
+
+// IsAwaitedSource reports whether StepPropertySourceSum is AwaitedSource.
+func (s StepPropertySourceSum) IsAwaitedSource() bool {
+	return s.Type == AwaitedSourceStepPropertySourceSum
+}
+
+// SetTriggerSource sets StepPropertySourceSum to TriggerSource.
+func (s *StepPropertySourceSum) SetTriggerSource(v TriggerSource) {
+	s.Type = TriggerSourceStepPropertySourceSum
+	s.TriggerSource = v
+}
+
+// GetTriggerSource returns TriggerSource and true boolean if StepPropertySourceSum is TriggerSource.
+func (s StepPropertySourceSum) GetTriggerSource() (v TriggerSource, ok bool) {
+	if !s.IsTriggerSource() {
+		return v, false
+	}
+	return s.TriggerSource, true
+}
+
+// NewTriggerSourceStepPropertySourceSum returns new StepPropertySourceSum from TriggerSource.
+func NewTriggerSourceStepPropertySourceSum(v TriggerSource) StepPropertySourceSum {
+	var s StepPropertySourceSum
+	s.SetTriggerSource(v)
+	return s
+}
+
+// SetAwaitedSource sets StepPropertySourceSum to AwaitedSource.
+func (s *StepPropertySourceSum) SetAwaitedSource(v AwaitedSource) {
+	s.Type = AwaitedSourceStepPropertySourceSum
+	s.AwaitedSource = v
+}
+
+// GetAwaitedSource returns AwaitedSource and true boolean if StepPropertySourceSum is AwaitedSource.
+func (s StepPropertySourceSum) GetAwaitedSource() (v AwaitedSource, ok bool) {
+	if !s.IsAwaitedSource() {
+		return v, false
+	}
+	return s.AwaitedSource, true
+}
+
+// NewAwaitedSourceStepPropertySourceSum returns new StepPropertySourceSum from AwaitedSource.
+func NewAwaitedSourceStepPropertySourceSum(v AwaitedSource) StepPropertySourceSum {
+	var s StepPropertySourceSum
+	s.SetAwaitedSource(v)
+	return s
+}
 
 // A Channel a destination can be suppressed on.
 // Ref: #/components/schemas/SuppressionChannel

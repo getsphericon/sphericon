@@ -215,7 +215,12 @@ func checkAwaitedTests(steps automationstep.Path) error {
 // event that can come before the Step, or by one on an open or a click, which keeps none; "" when
 // every test can.
 func awaitedProblem(steps automationstep.Path, at automationstep.ID, g conditiontree.Group, before string) string {
-	names := condition.AwaitedNames(g)
+	return awaitedNamesProblem(steps, at, condition.AwaitedNames(g), "the awaited event test", before)
+}
+
+// awaitedNamesProblem is why the first of names, which what (a test, a Set field's source) reads, is
+// no Wait for event that keeps a copy before the Step at in steps: "" when each is one.
+func awaitedNamesProblem(steps automationstep.Path, at automationstep.ID, names []string, what, before string) string {
 	if len(names) == 0 {
 		return ""
 	}
@@ -230,9 +235,9 @@ func awaitedProblem(steps automationstep.Path, at automationstep.ID, g condition
 		onEvent, found := keeps[name]
 		switch {
 		case !found:
-			return fmt.Sprintf("the awaited event test names %q, which is no wait for event before %s", name, before)
+			return fmt.Sprintf("%s names %q, which is no wait for event before %s", what, name, before)
 		case !onEvent:
-			return fmt.Sprintf("the awaited event test names %q, a wait for an open or a click, which keeps no event", name)
+			return fmt.Sprintf("%s names %q, a wait for an open or a click, which keeps no event", what, name)
 		}
 	}
 	return ""

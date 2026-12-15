@@ -460,6 +460,22 @@ union BranchPropertySourceInput {
   http: HttpSourceInput,
 }
 
+/** Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * one an earlier Wait for event arrived on */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union StepPropertySource {
+  trigger: TriggerSource,
+  awaited: AwaitedSource,
+}
+
+/** Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * one an earlier Wait for event arrived on */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union StepPropertySourceInput {
+  trigger: TriggerSourceInput,
+  awaited: AwaitedSourceInput,
+}
+
 /** Whose properties a Wait for event's property test reads, by `kind`: the Event the Enrollment
  * began with, or the one an earlier Wait for event arrived on. The Event the Wait for event awaits
  * is tested by its matcher's filter. */

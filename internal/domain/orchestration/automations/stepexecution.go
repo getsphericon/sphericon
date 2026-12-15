@@ -523,7 +523,7 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 }
 
 // setFieldStep runs a Set field step (ADR 0125): the Contact's Custom field takes the literal, the
-// copy of a property of the Enrollment's `event`, or is cleared, as the Enrollment moves on, in the
+// copy of a property of the Enrollment's `event` or of the copy a Wait for event kept (`awaited`), or is cleared, as the Enrollment moves on, in the
 // same transaction and under the Contact's lock the move takes first. The write is the `system`
 // actor's, and the contact.field_changed it records carries the Enrollment's chain (the context
 // Step runs with), so a matcher or a Trigger reading it sees the cycle. A property the copy lacks,
@@ -542,7 +542,15 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: p.Value.Literal})
 			catalogueRefused = errors.Is(err, contacts.ErrCustomFieldType)
 		case ruleaction.Property:
-			value, ok := run.EventProperties[p.Value.Key]
+			properties := run.EventProperties
+			if p.Value.Source == conditiontree.SourceAwaited {
+				kept, err := keptOn(ctx, ts, run.ID, at.index)
+				if err != nil {
+					return leaving{}, err
+				}
+				properties = kept.Awaited[p.Value.Name].Properties
+			}
+			value, ok := properties[p.Value.Key]
 			if !ok {
 				return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoProperty}, nil
 			}
@@ -570,9 +578,13 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 		if err != nil {
 			return leaving{}, err
 		}
+		kept, err := keptOn(ctx, ts, run.ID, at.index)
+		if err != nil {
+			return leaving{}, err
+		}
 		out, err := m.notify.ForStep(ctx, ts, notifies.StepNotify{
 			RunID: run.ID, StepID: at.step, ContactID: run.ContactID, AutomationName: a.Name,
-			EventAction: lo.FromPtr(run.EventAction), EventProperties: run.EventProperties,
+			EventAction: lo.FromPtr(run.EventAction), EventProperties: run.EventProperties, Kept: kept,
 			MembershipIDs: p.MembershipIDs, Text: p.Text,
 		})
 		if err != nil {

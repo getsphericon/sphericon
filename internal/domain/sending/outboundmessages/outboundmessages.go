@@ -1273,6 +1273,17 @@ type Kept struct {
 // and `awaited` and `http` are bound even when they hold none, so every such tag then renders empty
 // and a Contact's custom field named `awaited` or `http` never stands in for it.
 func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
+	vars := EventVariables("", nil)
+	if run != nil {
+		vars = EventVariables(lo.FromPtr(run.EventAction), run.EventProperties)
+	}
+	maps.Copy(vars, KeptVariables(kept))
+	return vars
+}
+
+// KeptVariables are the merge tags of what an Enrollment kept: `awaited` and `http`, always bound,
+// as EnrollmentVariables describes them.
+func KeptVariables(kept Kept) map[string]any {
 	awaited := make(map[string]any, len(kept.Awaited))
 	for name, a := range kept.Awaited {
 		awaited[name] = EventVariables(a.Action, a.Properties)["event"]
@@ -1285,13 +1296,7 @@ func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
 		}
 		responses[name] = map[string]any{"status": r.Status, "body": body}
 	}
-	vars := EventVariables("", nil)
-	if run != nil {
-		vars = EventVariables(lo.FromPtr(run.EventAction), run.EventProperties)
-	}
-	vars["awaited"] = awaited
-	vars["http"] = responses
-	return vars
+	return map[string]any{"awaited": awaited, "http": responses}
 }
 
 // recordSent marks the claim Sent and publishes the Channel's sent Event in one transaction, so

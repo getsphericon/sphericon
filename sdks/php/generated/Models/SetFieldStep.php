@@ -80,7 +80,7 @@ class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
             'field' => fn(ParseNode $n) => $o->setField($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(SetFieldStep_type::class)),
-            'value' => fn(ParseNode $n) => $o->setValue($n->getObjectValue([SetFieldValue::class, 'createFromDiscriminatorValue'])),
+            'value' => fn(ParseNode $n) => $o->setValue($n->getObjectValue([SetFieldStepValue::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -110,11 +110,11 @@ class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the value property value. What it writes
-     * @return SetFieldValue|null
+     * @return SetFieldStepValue|null
     */
-    public function getValue(): ?SetFieldValue {
+    public function getValue(): ?SetFieldStepValue {
         $val = $this->getBackingStore()->get('value');
-        if (is_null($val) || $val instanceof SetFieldValue) {
+        if (is_null($val) || $val instanceof SetFieldStepValue) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'value'");
@@ -174,9 +174,9 @@ class SetFieldStep implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the value property value. What it writes
-     * @param SetFieldValue|null $value Value to set for the value property.
+     * @param SetFieldStepValue|null $value Value to set for the value property.
     */
-    public function setValue(?SetFieldValue $value): void {
+    public function setValue(?SetFieldStepValue $value): void {
         $this->getBackingStore()->set('value', $value);
     }
 

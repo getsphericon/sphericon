@@ -8,7 +8,7 @@ from uuid import UUID
 
 if TYPE_CHECKING:
     from .set_field_step_input_type import SetFieldStepInput_type
-    from .set_field_value_input import SetFieldValueInput
+    from .set_field_step_value_input import SetFieldStepValueInput
 
 @dataclass
 class SetFieldStepInput(BackedModel, Parsable):
@@ -24,8 +24,8 @@ class SetFieldStepInput(BackedModel, Parsable):
     id: Optional[UUID] = None
     # The type property
     type: Optional[SetFieldStepInput_type] = None
-    # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
-    value: Optional[SetFieldValueInput] = None
+    # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of `awaited`, the Event an earlier Wait for event arrived on
+    value: Optional[SetFieldStepValueInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SetFieldStepInput:
@@ -44,16 +44,16 @@ class SetFieldStepInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .set_field_step_input_type import SetFieldStepInput_type
-        from .set_field_value_input import SetFieldValueInput
+        from .set_field_step_value_input import SetFieldStepValueInput
 
         from .set_field_step_input_type import SetFieldStepInput_type
-        from .set_field_value_input import SetFieldValueInput
+        from .set_field_step_value_input import SetFieldStepValueInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "field": lambda n : setattr(self, 'field', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_uuid_value()),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(SetFieldStepInput_type)),
-            "value": lambda n : setattr(self, 'value', n.get_object_value(SetFieldValueInput)),
+            "value": lambda n : setattr(self, 'value', n.get_object_value(SetFieldStepValueInput)),
         }
         return fields
     

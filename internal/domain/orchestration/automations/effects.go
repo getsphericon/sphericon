@@ -20,8 +20,8 @@ import (
 // (checkEffects).
 
 // validateSetField checks a Set field on its own: it names a field, and its value is a literal, a
-// clear or a property of the Event the Enrollment began with. The other subjects of a property
-// (an awaited Event, an HTTP step's body) are not read yet.
+// clear or a property of the Event the Enrollment began with or of the one a Wait for event arrived
+// on. The other subject of a property (an HTTP step's body) is not read yet.
 func validateSetField(st *automationstep.Step, s automationstep.SetField) error {
 	if s.Field == "" {
 		return refuse(st, "a set field step names the custom field it sets")
@@ -29,8 +29,14 @@ func validateSetField(st *automationstep.Step, s automationstep.SetField) error 
 	switch s.Value.Kind {
 	case ruleaction.Literal, ruleaction.Clear:
 	case ruleaction.Property:
-		if s.Value.Source != conditiontree.SourceTrigger {
-			return refuse(st, "a set field step copies a property of the event the enrollment began with only")
+		switch s.Value.Source {
+		case conditiontree.SourceTrigger:
+		case conditiontree.SourceAwaited:
+			if s.Value.Name == "" {
+				return refuse(st, "a set field step copying an awaited event's property names the wait for event")
+			}
+		default:
+			return refuse(st, "a set field step copies a property of the event the enrollment began with or of an awaited event only")
 		}
 		if s.Value.Key == "" {
 			return refuse(st, "a set field step needs the property's key")
@@ -69,6 +75,11 @@ func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automati
 			}
 			if p.Value.Kind == ruleaction.Literal && !contacts.TypeReads(field.Type, p.Value.Literal) {
 				return refuse(st, fmt.Sprintf("the %s field %q does not read this value", field.Type, p.Field))
+			}
+			if p.Value.Kind == ruleaction.Property && p.Value.Source == conditiontree.SourceAwaited {
+				if why := awaitedNamesProblem(steps, st.ID, []string{p.Value.Name}, "the awaited event it copies", "the step"); why != "" {
+					return refuse(st, why)
+				}
 			}
 		case automationstep.Notify:
 			if err := m.checkNotify(ctx, s, st, p, publish); err != nil {

@@ -53,16 +53,16 @@ namespace Sphericon.Generated.Models
         /// <summary>What it writes</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.SetFieldValue? Value
+        public global::Sphericon.Generated.Models.SetFieldStepValue? Value
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldValue?>("value"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepValue?>("value"); }
             set { BackingStore?.Set("value", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.SetFieldValue Value
+        public global::Sphericon.Generated.Models.SetFieldStepValue Value
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldValue>("value"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepValue>("value"); }
             set { BackingStore?.Set("value", value); }
         }
 #endif
@@ -95,7 +95,7 @@ namespace Sphericon.Generated.Models
                 { "field", n => { Field = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.SetFieldStep_type>(); } },
-                { "value", n => { Value = n.GetObjectValue<global::Sphericon.Generated.Models.SetFieldValue>(global::Sphericon.Generated.Models.SetFieldValue.CreateFromDiscriminatorValue); } },
+                { "value", n => { Value = n.GetObjectValue<global::Sphericon.Generated.Models.SetFieldStepValue>(global::Sphericon.Generated.Models.SetFieldStepValue.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("field", Field);
             writer.WriteGuidValue("id", Id);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SetFieldStep_type>("type", Type);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldValue>("value", Value);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldStepValue>("value", Value);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

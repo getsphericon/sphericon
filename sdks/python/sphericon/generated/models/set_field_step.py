@@ -8,7 +8,7 @@ from uuid import UUID
 
 if TYPE_CHECKING:
     from .set_field_step_type import SetFieldStep_type
-    from .set_field_value import SetFieldValue
+    from .set_field_step_value import SetFieldStepValue
 
 @dataclass
 class SetFieldStep(AdditionalDataHolder, BackedModel, Parsable):
@@ -27,7 +27,7 @@ class SetFieldStep(AdditionalDataHolder, BackedModel, Parsable):
     # The type property
     type: Optional[SetFieldStep_type] = None
     # What it writes
-    value: Optional[SetFieldValue] = None
+    value: Optional[SetFieldStepValue] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SetFieldStep:
@@ -46,16 +46,16 @@ class SetFieldStep(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .set_field_step_type import SetFieldStep_type
-        from .set_field_value import SetFieldValue
+        from .set_field_step_value import SetFieldStepValue
 
         from .set_field_step_type import SetFieldStep_type
-        from .set_field_value import SetFieldValue
+        from .set_field_step_value import SetFieldStepValue
 
         fields: dict[str, Callable[[Any], None]] = {
             "field": lambda n : setattr(self, 'field', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_uuid_value()),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(SetFieldStep_type)),
-            "value": lambda n : setattr(self, 'value', n.get_object_value(SetFieldValue)),
+            "value": lambda n : setattr(self, 'value', n.get_object_value(SetFieldStepValue)),
         }
         return fields
     

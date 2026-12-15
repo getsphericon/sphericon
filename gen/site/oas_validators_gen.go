@@ -17269,92 +17269,6 @@ func (s SetFieldLiteralKind) Validate() error {
 	}
 }
 
-func (s *SetFieldProperty) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Subject.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "subject",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SetFieldPropertyInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Subject.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "subject",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SetFieldPropertyInputKind) Validate() error {
-	switch s {
-	case "property":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SetFieldPropertyKind) Validate() error {
-	switch s {
-	case "property":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SetFieldStep) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -17432,6 +17346,92 @@ func (s SetFieldStepInputType) Validate() error {
 	}
 }
 
+func (s *SetFieldStepProperty) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Subject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "subject",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SetFieldStepPropertyInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Subject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "subject",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SetFieldStepPropertyInputKind) Validate() error {
+	switch s {
+	case "property":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SetFieldStepPropertyKind) Validate() error {
+	switch s {
+	case "property":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s SetFieldStepType) Validate() error {
 	switch s {
 	case "set_field":
@@ -17441,7 +17441,7 @@ func (s SetFieldStepType) Validate() error {
 	}
 }
 
-func (s *SetFieldValue) Validate() error {
+func (s *SetFieldStepValue) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -17464,7 +17464,7 @@ func (s *SetFieldValue) Validate() error {
 	return nil
 }
 
-func (s *SetFieldValueInput) Validate() error {
+func (s *SetFieldStepValueInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -17487,20 +17487,42 @@ func (s *SetFieldValueInput) Validate() error {
 	return nil
 }
 
-func (s SetFieldValueInputSum) Validate() error {
+func (s SetFieldStepValueInputSum) Validate() error {
 	switch s.Type {
-	case SetFieldLiteralInputSetFieldValueInputSum:
+	case SetFieldLiteralInputSetFieldStepValueInputSum:
 		if err := s.SetFieldLiteralInput.Validate(); err != nil {
 			return err
 		}
 		return nil
-	case SetFieldClearInputSetFieldValueInputSum:
+	case SetFieldClearInputSetFieldStepValueInputSum:
 		if err := s.SetFieldClearInput.Validate(); err != nil {
 			return err
 		}
 		return nil
-	case SetFieldPropertyInputSetFieldValueInputSum:
-		if err := s.SetFieldPropertyInput.Validate(); err != nil {
+	case SetFieldStepPropertyInputSetFieldStepValueInputSum:
+		if err := s.SetFieldStepPropertyInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s SetFieldStepValueSum) Validate() error {
+	switch s.Type {
+	case SetFieldLiteralSetFieldStepValueSum:
+		if err := s.SetFieldLiteral.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SetFieldClearSetFieldStepValueSum:
+		if err := s.SetFieldClear.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SetFieldStepPropertySetFieldStepValueSum:
+		if err := s.SetFieldStepProperty.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -17519,28 +17541,6 @@ func (s SetFieldValueKind) Validate() error {
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SetFieldValueSum) Validate() error {
-	switch s.Type {
-	case SetFieldLiteralSetFieldValueSum:
-		if err := s.SetFieldLiteral.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SetFieldClearSetFieldValueSum:
-		if err := s.SetFieldClear.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SetFieldPropertySetFieldValueSum:
-		if err := s.SetFieldProperty.Validate(); err != nil {
-			return err
-		}
-		return nil
-	default:
-		return errors.Errorf("invalid type %q", s.Type)
 	}
 }
 
@@ -34189,6 +34189,86 @@ func (s StepName) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
+}
+
+func (s *StepPropertySource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *StepPropertySourceInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s StepPropertySourceInputSum) Validate() error {
+	switch s.Type {
+	case TriggerSourceInputStepPropertySourceInputSum:
+		if err := s.TriggerSourceInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AwaitedSourceInputStepPropertySourceInputSum:
+		if err := s.AwaitedSourceInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s StepPropertySourceSum) Validate() error {
+	switch s.Type {
+	case TriggerSourceStepPropertySourceSum:
+		if err := s.TriggerSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AwaitedSourceStepPropertySourceSum:
+		if err := s.AwaitedSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
 }
 
 func (s SuppressionChannel) Validate() error {

@@ -37,34 +37,49 @@ func notifyStepSum(v automations.NotifyView) siteapi.AutomationStepSum {
 		ID: siteapi.StepId(v.ID), Type: siteapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[siteapi.EntityId](v.MembershipIDs), Text: v.Text})
 }
 
-// stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects.
-func stepSetFieldValueIn(v siteapi.SetFieldValueInput) ruleaction.Value {
+// stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects:
+// a oneOf is beyond goverter.
+func stepSetFieldValueIn(v siteapi.SetFieldStepValueInput) ruleaction.Value {
 	switch v.OneOf.Type {
-	case siteapi.SetFieldLiteralInputSetFieldValueInputSum:
+	case siteapi.SetFieldLiteralInputSetFieldStepValueInputSum:
 		return ruleaction.Value{Kind: ruleaction.Literal, Literal: convert.RawValue(v.OneOf.SetFieldLiteralInput.Value)}
-	case siteapi.SetFieldClearInputSetFieldValueInputSum:
+	case siteapi.SetFieldClearInputSetFieldStepValueInputSum:
 		return ruleaction.Value{Kind: ruleaction.Clear}
-	case siteapi.SetFieldPropertyInputSetFieldValueInputSum:
-		p := v.OneOf.SetFieldPropertyInput
-		if p.Subject.OneOf.Type != siteapi.TriggerSourceInputRulePropertySourceInputSum {
-			panic(fmt.Sprintf("unexpected set field subject: %v", p.Subject.OneOf.Type))
+	case siteapi.SetFieldStepPropertyInputSetFieldStepValueInputSum:
+		p := v.OneOf.SetFieldStepPropertyInput
+		out := ruleaction.Value{Kind: ruleaction.Property, Key: p.Key}
+		switch p.Subject.OneOf.Type {
+		case siteapi.TriggerSourceInputStepPropertySourceInputSum:
+			out.Source = conditiontree.SourceTrigger
+		case siteapi.AwaitedSourceInputStepPropertySourceInputSum:
+			out.Source, out.Name = conditiontree.SourceAwaited, string(p.Subject.OneOf.AwaitedSourceInput.Name)
+		default:
+			panic(fmt.Sprintf("unexpected set field step subject: %v", p.Subject.OneOf.Type))
 		}
-		return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
+		return out
 	}
 	panic(fmt.Sprintf("unexpected set field value kind: %v", v.OneOf.Type))
 }
 
 // stepSetFieldValue is what a Set field step writes in the arm of its kind.
-func stepSetFieldValue(v ruleaction.Value) siteapi.SetFieldValue {
+func stepSetFieldValue(v ruleaction.Value) siteapi.SetFieldStepValue {
 	switch v.Kind {
 	case ruleaction.Literal:
-		return siteapi.SetFieldValue{OneOf: siteapi.NewSetFieldLiteralSetFieldValueSum(siteapi.SetFieldLiteral{
+		return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldLiteralSetFieldStepValueSum(siteapi.SetFieldLiteral{
 			Kind: siteapi.SetFieldLiteralKindLiteral, Value: convert.RawOf(v.Literal)})}
 	case ruleaction.Property:
-		return siteapi.SetFieldValue{OneOf: siteapi.NewSetFieldPropertySetFieldValueSum(siteapi.SetFieldProperty{
-			Kind: siteapi.SetFieldPropertyKindProperty, Key: v.Key,
-			Subject: siteapi.RulePropertySource{OneOf: siteapi.NewTriggerSourceRulePropertySourceSum(siteapi.TriggerSource{Kind: siteapi.TriggerSourceKindTrigger})}})}
+		return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldStepPropertySetFieldStepValueSum(siteapi.SetFieldStepProperty{
+			Kind: siteapi.SetFieldStepPropertyKindProperty, Key: v.Key, Subject: stepPropertySource(v)})}
 	case ruleaction.Clear:
 	}
-	return siteapi.SetFieldValue{OneOf: siteapi.NewSetFieldClearSetFieldValueSum(siteapi.SetFieldClear{Kind: siteapi.SetFieldClearKindClear})}
+	return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldClearSetFieldStepValueSum(siteapi.SetFieldClear{Kind: siteapi.SetFieldClearKindClear})}
+}
+
+// stepPropertySource is whose property a Set field step copies, in the arm of its source.
+func stepPropertySource(v ruleaction.Value) siteapi.StepPropertySource {
+	if v.Source == conditiontree.SourceAwaited {
+		return siteapi.StepPropertySource{OneOf: siteapi.NewAwaitedSourceStepPropertySourceSum(siteapi.AwaitedSource{
+			Kind: siteapi.AwaitedSourceKindAwaited, Name: siteapi.StepName(v.Name)})}
+	}
+	return siteapi.StepPropertySource{OneOf: siteapi.NewTriggerSourceStepPropertySourceSum(siteapi.TriggerSource{Kind: siteapi.TriggerSourceKindTrigger})}
 }

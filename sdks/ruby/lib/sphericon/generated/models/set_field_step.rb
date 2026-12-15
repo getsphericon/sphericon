@@ -82,7 +82,7 @@ module Sphericon
             "field" => ->(n) { @backing_store.set("field", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_guid_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::SetFieldStepType)) },
-            "value" => ->(n) { @backing_store.set("value", n.get_object_value(->(pn) { Sphericon::Generated::Models::SetFieldValue.create_from_discriminator_value(pn) })) }
+            "value" => ->(n) { @backing_store.set("value", n.get_object_value(->(pn) { Sphericon::Generated::Models::SetFieldStepValue.create_from_discriminator_value(pn) })) }
           }
         end
 
