@@ -101,7 +101,7 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 	// this queue is the process's committed one.
 	mail := &testhelper.CapturingSender{}
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Outbound: mod, SystemSender: mail,
+		Ent: env.DB, Bus: env.Bus, Outbound: mod, SystemSender: mail,
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})

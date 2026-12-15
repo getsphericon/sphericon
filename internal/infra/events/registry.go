@@ -100,7 +100,9 @@ func (r *Registry) Validate() error {
 	for _, name := range r.Names() {
 		ev := r.ctors[name]()
 		// A type several names share (an Action) answers by the field its envelope carries.
-		_ = json.Unmarshal([]byte(`{"action":`+strconv.Quote(name)+`}`), ev)
+		if err := json.Unmarshal([]byte(`{"action":`+strconv.Quote(name)+`}`), ev); err != nil {
+			errs = append(errs, fmt.Errorf("events: %q (%T) does not decode: %w", name, ev, err))
+		}
 		if shared, isShared := ev.(SharedNames); isShared {
 			if !slices.Contains(shared.EventNames(), name) {
 				errs = append(errs, fmt.Errorf("events: %q is registered for %T, which answers to %q", name, ev, shared.EventNames()))

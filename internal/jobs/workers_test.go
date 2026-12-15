@@ -116,7 +116,7 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	fs := &fakeSender{}
 	mod := newMod(env, resolvingTo(fs))
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Outbound: mod, SystemSender: env.SystemMail,
+		Ent: env.DB, Bus: env.Bus, Outbound: mod, SystemSender: env.SystemMail,
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
