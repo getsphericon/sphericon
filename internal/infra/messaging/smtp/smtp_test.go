@@ -8,6 +8,8 @@ import (
 	"io"
 	"net"
 	"net/netip"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
@@ -16,6 +18,7 @@ import (
 
 	"code.dny.dev/ssrf"
 	"github.com/emersion/go-sasl"
+	"github.com/foxcpp/go-mockdns"
 
 	gosmtp "github.com/emersion/go-smtp"
 	"github.com/samber/lo"
@@ -23,6 +26,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/wneessen/go-mail"
 
+	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/dkimtest"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
@@ -69,7 +73,7 @@ func newTestServer(ctx context.Context, t *testing.T, rejectData bool) *testServ
 // newTestServerOn is newTestServer listening on addr, a host and port such as "[::1]:0".
 func newTestServerOn(ctx context.Context, t *testing.T, addr string, rejectData bool) *testServer {
 	t.Helper()
-	return newTLSTestServer(ctx, t, addr, rejectData, nil, false)
+	return newTLSTestServer(ctx, t, addr, rejectData, nil, 0)
 }
 
 // tlsMode is how a test server with a certificate serves TLS.
@@ -85,14 +89,34 @@ const (
 // newTLSServer is a test server on the loopback that serves cert the way mode says.
 func newTLSServer(ctx context.Context, t *testing.T, cert tls.Certificate, mode tlsMode) *testServer {
 	t.Helper()
-	return newTLSTestServer(ctx, t, "127.0.0.1:0", false, &cert, mode == implicitTLS)
+	return newTLSTestServer(ctx, t, "127.0.0.1:0", false, &cert, mode)
 }
 
-func newTLSTestServer(ctx context.Context, t *testing.T, addr string, rejectData bool, cert *tls.Certificate, implicit bool) *testServer {
+// newUnixTestServer is a test server that listens on a UNIX domain socket, and the path of it.
+func newUnixTestServer(ctx context.Context, t *testing.T) (srv *testServer, path string) {
+	t.Helper()
+	// A socket path is short (104 bytes at most on macOS), which t.TempDir's is not.
+	dir, err := os.MkdirTemp("", "smtp")
+	require.NoError(t, err)
+	t.Cleanup(func() { cleanup.Report("remove the socket directory", os.RemoveAll(dir)) })
+	path = filepath.Join(dir, "s")
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "unix", path)
+	require.NoError(t, err)
+	return serveOn(t, ln, &testServer{}, nil, 0), path
+}
+
+// newTLSTestServer listens on addr, a TCP host and port, and serves cert as mode says; without a
+// cert, mode is not read.
+func newTLSTestServer(ctx context.Context, t *testing.T, addr string, rejectData bool, cert *tls.Certificate, mode tlsMode) *testServer {
 	t.Helper()
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", addr)
 	require.NoError(t, err)
 	ts := &testServer{port: ln.Addr().(*net.TCPAddr).Port, rejectData: rejectData}
+	return serveOn(t, ln, ts, cert, mode)
+}
+
+func serveOn(t *testing.T, ln net.Listener, ts *testServer, cert *tls.Certificate, mode tlsMode) *testServer {
+	t.Helper()
 
 	srv := gosmtp.NewServer(ts)
 	srv.Domain = "localhost"
@@ -101,9 +125,10 @@ func newTLSTestServer(ctx context.Context, t *testing.T, addr string, rejectData
 	srv.WriteTimeout = 10 * time.Second
 	if cert != nil {
 		tlsConfig := &tls.Config{Certificates: []tls.Certificate{*cert}, MinVersion: tls.VersionTLS12}
-		if implicit {
+		switch mode {
+		case implicitTLS:
 			ln = tls.NewListener(ln, tlsConfig)
-		} else {
+		case startTLS:
 			srv.TLSConfig = tlsConfig
 		}
 	}
@@ -261,8 +286,6 @@ func TestSendDeliversWithConfiguredDefaults(t *testing.T) {
 	assert.Empty(t, got[0].username, "no credentials configured means no AUTH")
 }
 
-// A host given as an IPv6 literal, bare as a user types it, is dialed in brackets: the message
-// reaches a server listening on the IPv6 loopback.
 // Port 465 expects TLS from the first byte. The test server listens on a port of its own, which
 // the sender is told to treat as 465, and trusts the server's certificate for its host.
 func TestSendDeliversOverImplicitTLS(t *testing.T) {
@@ -328,12 +351,17 @@ func TestImplicitTLSIsDecidedByPort(t *testing.T) {
 		{port: 25}, {port: 465, implicit: true}, {port: 587}, {port: 2525}, {port: 4650},
 	}
 	for _, tt := range tests {
-		assert.Equal(t, tt.implicit, smtp.Connection{}.ImplicitTLS(tt.port), "port %d", tt.port)
+		implicit := smtp.Connection{}.ImplicitTLS(tt.port)
+		assert.Equal(t, tt.implicit, implicit, "port %d", tt.port)
 	}
-	assert.True(t, smtp.Connection{ImplicitTLSPort: 40465}.ImplicitTLS(40465))
-	assert.False(t, smtp.Connection{ImplicitTLSPort: 40465}.ImplicitTLS(465))
+	testPort := smtp.Connection{ImplicitTLSPort: 40465}
+	atTestPort, atRealPort := testPort.ImplicitTLS(40465), testPort.ImplicitTLS(465)
+	assert.True(t, atTestPort)
+	assert.False(t, atRealPort)
 }
 
+// A host given as an IPv6 literal, bare as a user types it, is dialed in brackets: the message
+// reaches a server listening on the IPv6 loopback.
 func TestSendDeliversToAnIPv6LiteralHost(t *testing.T) {
 	srv := newTestServerOn(t.Context(), t, "[::1]:0", false)
 	sender := build(t, smtp.Config{Host: "::1", Port: srv.port, From: "noreply@acme.com"})
@@ -692,7 +720,7 @@ func TestSendDerivesTheMessageIDFromTheOutboundMessage(t *testing.T) {
 }
 
 // To an address the sender takes for public, TLS is mandatory (ADR 0271). The test server listens on
-// loopback, so the sender is told that every address is public.
+// loopback, so the sender is told that the loopback addresses are public.
 var loopbackIsPublic = ssrf.New(ssrf.WithAnyPort(),
 	ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8")),
 	ssrf.WithAllowedV6Prefixes(netip.MustParsePrefix("::1/128")))
@@ -727,6 +755,34 @@ func TestSendToAPublicAddressWithoutSTARTTLSFailsAndSendsNothing(t *testing.T) {
 	assert.Empty(t, srv.captured())
 }
 
+// A certificate that is not for the host is refused over STARTTLS to a public address as it is over
+// implicit TLS: the send fails, and the server receives nothing.
+func TestSendToAPublicAddressRefusesACertificateForAnotherName(t *testing.T) {
+	cert, roots := testhelper.SelfSignedCert(t, "mail.other.example")
+	srv := newTLSServer(t.Context(), t, cert, startTLS)
+	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
+		messaging.Deps{}, smtp.Connection{RootCAs: roots, Public: loopbackIsPublic})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+
+	require.ErrorContains(t, err, "certificate")
+	assert.Empty(t, srv.captured())
+}
+
+// A relay on a UNIX domain socket is on this machine: no TLS is needed, as for a loopback address.
+func TestSendToAUnixSocketWithoutSTARTTLSIsDelivered(t *testing.T) {
+	srv, path := newUnixTestServer(t.Context(), t)
+	sender := buildOver(t, smtp.Config{Host: "unix://" + path, Port: 25, From: "noreply@acme.com"}, messaging.Deps{}, smtp.Connection{})
+
+	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
+	require.NoError(t, err)
+
+	got := srv.captured()
+	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
+	assert.False(t, got[0].encrypted)
+}
+
+// Loopback is private by the real ranges, which the zero Connection holds.
 func TestSendToAPrivateAddressWithoutSTARTTLSIsDelivered(t *testing.T) {
 	srv := newTestServer(t.Context(), t, false)
 	sender := buildOver(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"},
@@ -739,28 +795,43 @@ func TestSendToAPrivateAddressWithoutSTARTTLSIsDelivered(t *testing.T) {
 	assert.False(t, got[0].encrypted)
 }
 
-// The real ranges, not a stand-in: a loopback server without STARTTLS is delivered to by default.
-func TestSendToLoopbackWithoutSTARTTLSIsDeliveredByTheRealRanges(t *testing.T) {
-	srv := newTestServer(t.Context(), t, false)
-	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"})
-
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
-	require.NoError(t, err)
-	assert.Equal(t, []string{"rcpt@example.com"}, recipients(srv.captured()))
-}
-
-// The decision is made for the address connected to, not from a lookup of the name: "localhost"
-// resolves to the IPv6 loopback too, which this guard takes for the only public address, yet the
-// server listens on the IPv4 one, which is private here, so the message goes without TLS.
+// The decision is made for the address connected to, not from a lookup of the name. A name that
+// resolves to a private and a public address is connected to in public when the one reached is the
+// public one: TLS is mandatory then, as the other way round it is not. The names resolve through a
+// zone of the test, so the result does not depend on the machine's own.
 func TestTheDecisionIsMadeForTheAddressConnectedTo(t *testing.T) {
-	srv := newTestServer(t.Context(), t, false)
-	onlyIPv6LoopbackIsPublic := ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV6Prefixes(netip.MustParsePrefix("::1/128")))
-	sender := buildOver(t, smtp.Config{Host: "localhost", Port: srv.port, From: "noreply@acme.com"}, messaging.Deps{},
-		smtp.Connection{Public: onlyIPv6LoopbackIsPublic})
+	// The server listens on 127.0.0.1; the name resolves to ::1 as well, where nothing listens, so
+	// the connection is made to 127.0.0.1 after ::1 is refused.
+	resolver := dnstest.Resolver(t, map[string]mockdns.Zone{
+		"mail.example.test.": {A: []string{"127.0.0.1"}, AAAA: []string{"::1"}},
+	})
+	tests := []struct {
+		name    string
+		public  *ssrf.Guardian
+		wantErr string
+	}{
+		{
+			name:    "the one connected to is public, the other private",
+			public:  ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8"))),
+			wantErr: "does not offer TLS",
+		},
+		{
+			name:   "the one connected to is private, the other public",
+			public: ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV6Prefixes(netip.MustParsePrefix("::1/128"))),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := newTestServer(t.Context(), t, false)
+			conn := smtp.Connection{Public: tt.public}
+			client, err := mail.NewClient("mail.example.test", conn.Options("mail.example.test", srv.port, &net.Dialer{Resolver: resolver})...)
+			require.NoError(t, err)
 
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"})
-	require.NoError(t, err)
-	assert.Equal(t, []string{"rcpt@example.com"}, recipients(srv.captured()))
+			err = client.DialWithContext(t.Context())
+
+			testhelper.ErrorContainsOrNone(t, smtp.ExplainDialError(err), tt.wantErr)
+		})
+	}
 }
 
 func TestPublicAddressByTheRealRanges(t *testing.T) {
@@ -784,9 +855,18 @@ func TestPublicAddressByTheRealRanges(t *testing.T) {
 		{"::ffff:10.0.0.1", false},
 		{"::ffff:8.8.8.8", true},
 		{"192.0.2.1", false},
+		// NAT64 (RFC 6052): a public IPv4 relay behind it is public, a private one is not.
+		{"64:ff9b::808:808", true},
+		{"64:ff9b::a00:5", false},
+		{"64:ff9b::7f00:1", false},
+		{"64:ff9b::c0a8:101", false},
+		{"64:ff9b::a9fe:a9fe", false},
+		// Local-use NAT64 (RFC 8215) holds no embedded address to judge.
+		{"64:ff9b:1::808:808", false},
 	}
 	for _, tt := range tests {
-		assert.Equal(t, tt.public, smtp.PublicAddress(netip.MustParseAddr(tt.addr)), tt.addr)
+		public := smtp.Connection{}.PublicAddress(netip.MustParseAddr(tt.addr))
+		assert.Equal(t, tt.public, public, tt.addr)
 	}
 }
 
@@ -804,9 +884,11 @@ func TestThePortConfiguredIsThePortDialled(t *testing.T) {
 		}}
 		client, err := mail.NewClient("127.0.0.1", conn.Options("127.0.0.1", 25, dialer)...)
 		require.NoError(t, err)
-		assert.Equal(t, "127.0.0.1:25", client.ServerAddr())
+		serverAddr := client.ServerAddr()
+		assert.Equal(t, "127.0.0.1:25", serverAddr)
 
-		require.Error(t, client.DialWithContext(t.Context()))
+		dialErr := client.DialWithContext(t.Context())
+		require.Error(t, dialErr)
 		mu.Lock()
 		assert.Equal(t, []string{"127.0.0.1:25"}, dialled, "public: %v", conn.Public != nil)
 		mu.Unlock()

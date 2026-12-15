@@ -158,9 +158,10 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 const implicitTLSPort = 465
 
 // Connection holds what differs from production in a test. Its zero value is what runs: port 465
-// is the implicit TLS port and a server's certificate is checked against the system roots. The
-// fields exist so that a test server on a port of its own can stand in for port 465 and a test
-// can trust its own certificate; no setting, contract field or environment variable reaches them.
+// is the implicit TLS port, a server's certificate is checked against the system roots, and the
+// real ranges say what is public. The fields exist so that a test server on a port of its own can
+// stand in for port 465, a test can trust its own certificate, and a test server on loopback can
+// pass for a public one; no setting, contract field or environment variable reaches them.
 type Connection struct {
 	// ImplicitTLSPort, when not zero, is the port treated as 465 is.
 	ImplicitTLSPort int
@@ -173,9 +174,6 @@ type Connection struct {
 
 func (c Connection) guard() *ssrf.Guardian { return cmp.Or(c.Public, publicGuard) }
 
-// PublicAddress is the real answer to whether addr is on the public internet.
-func PublicAddress(addr netip.Addr) bool { return publicGuard.SafeAddr(addr.Unmap()) == nil }
-
 // ImplicitTLS reports whether a server on port speaks TLS from the first byte.
 func (c Connection) ImplicitTLS(port int) bool {
 	return port == cmp.Or(c.ImplicitTLSPort, implicitTLSPort)
@@ -187,7 +185,7 @@ func (c Connection) ImplicitTLS(port int) bool {
 //   - Port 465 is implicit TLS and never falls back to a plain connection.
 //   - On every other port the policy is decided once the connection is made, for the address it
 //     reached: to a public address TLS is mandatory, a server that does not offer STARTTLS is a
-//     failed connection (see ExplainDialError); to a loopback or private address STARTTLS is used
+//     failed connection (see ExplainDialError); to a loopback or private address, or a UNIX socket, STARTTLS is used
 //     when offered and a plain connection is accepted. The address connected to decides, not a
 //     lookup of the name, so a name that resolves to both cannot pass as private and connect in
 //     public, with the guarded dialer and without it.
@@ -214,9 +212,15 @@ func (c Connection) Options(host string, port int, dialer *net.Dialer) []mail.Op
 		if err != nil {
 			return nil, err
 		}
-		// An address that cannot be read is not known to be private.
+		// An address of a kind not known to be private stays mandatory.
 		policy := mail.TLSMandatory
-		if tcp, ok := conn.RemoteAddr().(*net.TCPAddr); ok && !c.public(tcp.AddrPort().Addr().Unmap()) {
+		switch remote := conn.RemoteAddr().(type) {
+		case *net.TCPAddr:
+			if !c.PublicAddress(remote.AddrPort().Addr()) {
+				policy = mail.TLSOpportunistic
+			}
+		case *net.UnixAddr:
+			// A socket is on this machine.
 			policy = mail.TLSOpportunistic
 		}
 		client.SetTLSPolicy(policy)
@@ -224,12 +228,22 @@ func (c Connection) Options(host string, port int, dialer *net.Dialer) []mail.Op
 	}))
 }
 
-func (c Connection) public(addr netip.Addr) bool {
+// PublicAddress reports whether addr is on the public internet by the ranges of the guard: the TLS
+// rule of Options asks it of the address connected to. An IPv4-mapped address is judged as the IPv4
+// one it carries. So is an address in the NAT64 prefix (RFC 6052), which the guard holds to be
+// non-public, since a public IPv4 relay is reached through it and its mail needs TLS as it would
+// over IPv4; the guarded dialer does not take this view and still refuses the prefix.
+func (c Connection) PublicAddress(addr netip.Addr) bool {
+	addr = addr.Unmap()
+	if ssrf.IPv6NAT64Prefix.Contains(addr) {
+		embedded := addr.As16()
+		addr = netip.AddrFrom4([4]byte(embedded[12:]))
+	}
 	return c.guard().SafeAddr(addr) == nil
 }
 
-// ExplainDialError says what a connection that failed over TLS needs: a server on a public address
-// that does not offer STARTTLS. The sender classes it as a fault of its configuration, as it does
+// ExplainDialError says what a connection that failed for want of TLS needs: a server on a public
+// address that does not offer STARTTLS, which TLS was never offered to. The sender classes it as a fault of its configuration, as it does
 // a relay that refuses to authenticate, and the doctor's check reports it in the same words.
 func ExplainDialError(err error) error {
 	if err != nil && strings.Contains(err.Error(), "does not support STARTTLS") {

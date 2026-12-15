@@ -129,5 +129,6 @@ func TestDialSMTPFailsAgainstAPublicRelayWithoutSTARTTLS(t *testing.T) {
 	err := doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{Public: ssrf.New(ssrf.WithAnyPort(), ssrf.WithAllowedV4Prefixes(netip.MustParsePrefix("127.0.0.0/8")))})
 	require.ErrorContains(t, err, "does not offer TLS")
 
-	require.NoError(t, doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{}), "loopback is private by the real ranges")
+	err = doctor.DialSMTPWith(t.Context(), cfg, smtp.Connection{})
+	require.NoError(t, err, "loopback is private by the real ranges")
 }
