@@ -242,39 +242,47 @@ func TestADomainWithNoSendsHasNoSenderRejectionRate(t *testing.T) {
 	assert.True(t, api.SenderRejectionRate.Rate.Null)
 }
 
-// A Test send's Sender rejection is treated as a Test send's bounce is: it is the Test send's, it
-// suppresses no one and is in no rate, the Sender rejection rate included, on /site and on /api.
-func TestATestSendsSenderRejectionIsTreatedAsATestSendsBounce(t *testing.T) {
-	env, clock := setupPreviewHooks(t)
-	// test writes: the test send produces the mail whose metadata the Postmark hook is asserted to recognize
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
-		&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnPostmarkID)})
-	require.NoError(t, err)
-	sent := env.CustomerMail.Messages()
-	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
-	require.Equal(t, []string{"preview@example.com"}, recipients)
-	wire, err := messaging.BuildMIME(sent[0])
-	require.NoError(t, err)
-	metadata := wire.GetGenHeader("X-PM-Metadata-Sphericon-Origin")
-	require.Equal(t, []string{"test"}, metadata)
-	body := `{"ID":43,"RecordType":"Bounce","Type":"Unknown","Email":"preview@example.com","From":"News <hello@codebasics.dev>","Details":"552 5.7.1 refused","Metadata":{"sphericon-origin":"` + metadata[0] + `"}}`
+// A Test send leaves no figure: neither its Sender rejection nor its hard bounce moves a rate, on
+// /site and on /api. Its hard bounce still suppresses the address, which does not exist.
+func TestATestSendsBounceMovesNoRate(t *testing.T) {
+	for _, tc := range []struct {
+		name, details, kind string
+		suppressed          bool
+	}{
+		{"a Sender rejection", "552 5.7.1 refused", systemevent.BounceKindSender, false},
+		{"a hard bounce", "550 5.1.1 no such user", systemevent.BounceKindHard, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env, clock := setupPreviewHooks(t)
+			siteBefore, apiBefore := siteCodebasicsRates(t, env), apiCodebasicsRates(t, env)
+			// test writes: the test send produces the mail whose metadata the Postmark hook is asserted to recognize
+			_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
+				&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
+				siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnPostmarkID)})
+			require.NoError(t, err)
+			sent := env.CustomerMail.Messages()
+			recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
+			require.Equal(t, []string{"preview@example.com"}, recipients)
+			wire, err := messaging.BuildMIME(sent[0])
+			require.NoError(t, err)
+			metadata := wire.GetGenHeader("X-PM-Metadata-Sphericon-Origin")
+			require.Equal(t, []string{"test"}, metadata)
+			body := `{"ID":43,"RecordType":"Bounce","Type":"HardBounce","Email":"preview@example.com","From":"News <hello@codebasics.dev>","Details":"` + tc.details + `","Metadata":{"sphericon-origin":"` + metadata[0] + `"}}`
 
-	rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	clock.Advance(time.Minute) // a rate's window ends before its own instant
+			rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			clock.Advance(time.Minute) // a rate's window ends before its own instant
 
-	got := failuresFor(t, env, "preview@example.com")
-	actions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailBounced}, actions)
-	assert.Equal(t, "test", got[0].Surface)
-	assert.Equal(t, systemevent.BounceKindSender, got[0].BounceKind)
-	isSuppressed := isListedSuppressed(t, env, "preview@example.com")
-	assert.False(t, isSuppressed)
-	siteRates := siteCodebasicsRates(t, env)
-	assert.Zero(t, siteRates.BounceRate.Numerator)
-	assert.Zero(t, siteRates.SenderRejectionRate.Numerator)
-	apiRates := apiCodebasicsRates(t, env)
-	assert.Zero(t, apiRates.BounceRate.Numerator)
-	assert.Zero(t, apiRates.SenderRejectionRate.Numerator)
+			got := failuresFor(t, env, "preview@example.com")
+			actions := deliveryActions(got)
+			require.Equal(t, []string{systemevent.EmailBounced}, actions)
+			assert.Equal(t, "test", got[0].Surface)
+			assert.Equal(t, tc.kind, got[0].BounceKind)
+			isSuppressed := isListedSuppressed(t, env, "preview@example.com")
+			assert.Equal(t, tc.suppressed, isSuppressed)
+			siteAfter, apiAfter := siteCodebasicsRates(t, env), apiCodebasicsRates(t, env)
+			assert.Equal(t, siteBefore, siteAfter)
+			assert.Equal(t, apiBefore, apiAfter)
+		})
+	}
 }

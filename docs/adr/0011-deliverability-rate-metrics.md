@@ -18,6 +18,9 @@ status: superseded in part by ADR 0053 (a delivered denominator replaces the pro
 > a Sender rejection, permanent or not, counts in no Bounce rate; it is a figure of its own, and one
 > Mailbox provider rejecting a Sending domain's mail is a Needs attention item.
 
+> **Amended:** a Test send is in none of the rates, on either side. It has no `email.sent` Event, so its
+> bounce would count over mail it is no part of, and testing must move no figure.
+
 > **Amended by [[0130-deliverability-is-observed-through-feedback-ids-gmails-postmaster-data-and-content-checks]]:**
 > Gmail's own spam rate for the whole domain is shown beside the Complaint rate as Gmail's, never
 > read by automated decisions.

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -45,7 +44,7 @@ func (m *Module) RejectedBy(ctx context.Context, s *ent.Scoped, w Window, accept
 	}
 	names := lo.Map(domains, func(d *ent.SendingDomain, _ int) string { return d.Domain })
 	base := func(action string, extra ...predicate.Event) predicate.Event {
-		return event.And(append([]predicate.Event{event.Action(action), inWindow(w), onDomains(names), events.NotCaptured()}, extra...)...)
+		return event.And(append([]predicate.Event{event.Action(action), counts(w, names)}, extra...)...)
 	}
 	sent, err := countByDomainAndProvider(ctx, s, base(systemevent.EmailSent))
 	if err != nil {

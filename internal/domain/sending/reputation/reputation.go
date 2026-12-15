@@ -59,9 +59,7 @@ type DomainRates struct {
 	// Bounce is hard bounces / sent. Soft bounces and Sender rejections are not counted.
 	Bounce Rate
 	// SenderRejection is Sender rejections / sent (ADR 0267): temporary and permanent alike, the
-	// same window as Bounce, undefined only when nothing was sent. They are not in Bounce. Unlike
-	// Bounce, a Test send's rejection is left out: a Test send has no email.sent Event, so it is no
-	// part of what the figure is over.
+	// same window as Bounce, undefined only when nothing was sent. They are not in Bounce.
 	SenderRejection Rate
 }
 
@@ -111,8 +109,7 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 	names := lo.Uniq(lo.Map(domains, func(d *ent.SendingDomain, _ int) string { return d.Domain }))
 	count := func(action string, extra ...predicate.Event) (map[string]int, error) {
 		preds := append([]predicate.Event{
-			event.Action(action),
-			inWindow(w), onDomains(names), events.NotCaptured(),
+			event.Action(action), counts(w, names),
 		}, extra...)
 		return countByDomain(ctx, s.Event().Query().Where(preds...))
 	}
@@ -185,6 +182,23 @@ func (m *Module) counted() []predicate.Event {
 	return []predicate.Event{mailboxproviders.Reporting(), event.EmailInComplaintRate(true)}
 }
 
+// counts selects the Events of the Sending domains names a figure is over in the window. A captured
+// send reached no mailbox, and a Test send leaves no figure: it has no email.sent Event for its
+// notices to count against.
+func counts(w Window, names []string) predicate.Event {
+	return event.And(inWindow(w), onDomains(names), events.NotCaptured(), notTestSend())
+}
+
+// notTestSend leaves out the Events of a Test send.
+func notTestSend() predicate.Event {
+	return func(s *sql.Selector) {
+		var b sql.Builder
+		b.SetDialect(s.Dialect())
+		surface := b.Join(sqljson.ValuePath(s.C(event.FieldProperties), sqljson.Path(systemevent.SurfaceProperty), sqljson.Unquote(true))).String()
+		s.Where(sql.Or(sql.IsNull(surface), sql.NEQ(surface, string(messaging.SurfaceTest))))
+	}
+}
+
 // inWindow selects Events by when they happened.
 func inWindow(w Window) predicate.Event {
 	return event.And(event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until))
@@ -219,14 +233,9 @@ func hardBounce() predicate.Event {
 }
 
 // senderRejection selects the bounces in which the receiving side refused the sender or the
-// message, not the address (ADR 0267), except a Test send's: a Test send has no email.sent Event
-// for it to count against, and testing changes no figure. Rates and RejectedBy both count through it.
+// message, not the address (ADR 0267).
 func senderRejection() predicate.Event {
 	return func(s *sql.Selector) {
 		s.Where(sqljson.ValueEQ(event.FieldProperties, systemevent.BounceKindSender, sqljson.Path(systemevent.BounceKindProperty)))
-		var b sql.Builder
-		b.SetDialect(s.Dialect())
-		surface := b.Join(sqljson.ValuePath(s.C(event.FieldProperties), sqljson.Path(systemevent.SurfaceProperty), sqljson.Unquote(true))).String()
-		s.Where(sql.Or(sql.IsNull(surface), sql.NEQ(surface, string(messaging.SurfaceTest))))
 	}
 }
