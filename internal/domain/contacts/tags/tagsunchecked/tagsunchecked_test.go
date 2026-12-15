@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags/tagsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -22,7 +21,7 @@ func deletion(t *testing.T, env *testhelper.TestEnv, id int64, then func(ctx con
 	t.Helper()
 	ctx := t.Context()
 	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
-		d, err := uncheckedOf(env).DeletionIn(ctx, wl, id)
+		d, err := unchecked.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err
 		}
@@ -30,9 +29,7 @@ func deletion(t *testing.T, env *testhelper.TestEnv, id int64, then func(ctx con
 	})
 }
 
-func uncheckedOf(env *testhelper.TestEnv) *tagsunchecked.Module {
-	return tagsunchecked.New(tags.New(), testhelper.Module[*contacts.Module](env))
-}
+var unchecked = tagsunchecked.New(tags.New())
 
 func TestApplyingTheDeletionOfATagRemovesItFromTheCatalogue(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -40,7 +37,7 @@ func TestApplyingTheDeletionOfATagRemovesItFromTheCatalogue(t *testing.T) {
 
 	err := deletion(t, env, fixtures.TagUnusedID, func(ctx context.Context, l *ent.WorkspaceLocked, d *tagsunchecked.Deletion) error {
 		name = d.Name()
-		return uncheckedOf(env).ApplyDeletion(ctx, l, d)
+		return unchecked.ApplyDeletion(ctx, l, d)
 	})
 
 	require.NoError(t, err)

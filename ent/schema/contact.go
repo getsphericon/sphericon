@@ -116,11 +116,10 @@ func (Contact) Edges() []ent.Edge {
 		// Presence-only labels (GLOSSARY: Tag), many-to-many via contact_tags.
 		edge.To("tags", Tag.Type).
 			Through("contact_tags", ContactTag.Type),
-		// The Contact's Events. An Event outlives its Contact (GLOSSARY: Event), but never by a
-		// foreign key: contact_id is an exported column (ADR 0246), so the key is RESTRICT and the
-		// Erasure clears or deletes the Events through ent before it deletes the Contact.
+		// The Contact's Events. The FK is nullable and SET NULL: an Event outlives its
+		// Contact (GLOSSARY: Event), so deleting the Contact only unlinks them.
 		edge.To("events", Event.Type).
-			Annotations(entsql.OnDelete(entsql.Restrict)),
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 		// The Contact's Orders (ADR 0064): unlinked like its Events, so an Order and its
 		// amounts outlive the Contact.
 		edge.To("orders", Order.Type).

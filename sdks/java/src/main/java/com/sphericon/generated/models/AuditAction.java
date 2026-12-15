@@ -71,7 +71,6 @@ public enum AuditAction implements ValuedEnum {
     TemplateCreate("template.create"),
     TemplateUpdate("template.update"),
     TemplateDelete("template.delete"),
-    TemplateDiscard("template.discard"),
     HoldCreate("hold.create"),
     HoldUpdate("hold.update"),
     HoldDelete("hold.delete"),
@@ -183,7 +182,6 @@ public enum AuditAction implements ValuedEnum {
             case "template.create": return TemplateCreate;
             case "template.update": return TemplateUpdate;
             case "template.delete": return TemplateDelete;
-            case "template.discard": return TemplateDiscard;
             case "hold.create": return HoldCreate;
             case "hold.update": return HoldUpdate;
             case "hold.delete": return HoldDelete;

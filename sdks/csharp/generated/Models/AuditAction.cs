@@ -259,10 +259,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         TemplateDelete,
         #pragma warning restore CS1591
-        [EnumMember(Value = "template.discard")]
-        #pragma warning disable CS1591
-        TemplateDiscard,
-        #pragma warning restore CS1591
         [EnumMember(Value = "hold.create")]
         #pragma warning disable CS1591
         HoldCreate,

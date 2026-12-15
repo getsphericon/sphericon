@@ -21,7 +21,6 @@ type Mutation struct {
 	typ                      string
 	created_at               *time.Time
 	updated_at               *time.Time
-	discarded_at             *time.Time
 	revision                 *int64
 	addrevision              *int64
 	name                     *string
@@ -112,38 +111,6 @@ func (m *Mutation) WorkspaceID() (r int64, exists bool) {
 // ResetWorkspaceID resets all changes to the "workspace_id" field.
 func (m *Mutation) ResetWorkspaceID() {
 	m.workspace = nil
-}
-
-// SetDiscardedAt sets the "discarded_at" field.
-func (m *Mutation) SetDiscardedAt(t time.Time) {
-	m.discarded_at = &t
-}
-
-// DiscardedAt returns the value of the "discarded_at" field in the mutation.
-func (m *Mutation) DiscardedAt() (r time.Time, exists bool) {
-	v := m.discarded_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearDiscardedAt clears the value of the "discarded_at" field.
-func (m *Mutation) ClearDiscardedAt() {
-	m.discarded_at = nil
-	m.clearedFields[FieldDiscardedAt] = struct{}{}
-}
-
-// DiscardedAtCleared returns if the "discarded_at" field was cleared in this mutation.
-func (m *Mutation) DiscardedAtCleared() bool {
-	_, ok := m.clearedFields[FieldDiscardedAt]
-	return ok
-}
-
-// ResetDiscardedAt resets all changes to the "discarded_at" field.
-func (m *Mutation) ResetDiscardedAt() {
-	m.discarded_at = nil
-	delete(m.clearedFields, FieldDiscardedAt)
 }
 
 // SetRevision sets the "revision" field.
@@ -501,7 +468,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -510,9 +477,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
-	}
-	if m.discarded_at != nil {
-		fields = append(fields, FieldDiscardedAt)
 	}
 	if m.revision != nil {
 		fields = append(fields, FieldRevision)
@@ -552,8 +516,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
-	case FieldDiscardedAt:
-		return m.DiscardedAt()
 	case FieldRevision:
 		return m.Revision()
 	case FieldName:
@@ -606,13 +568,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorkspaceID(v)
-		return nil
-	case FieldDiscardedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDiscardedAt(v)
 		return nil
 	case FieldRevision:
 		v, ok := value.(int64)
@@ -715,9 +670,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(FieldDiscardedAt) {
-		fields = append(fields, FieldDiscardedAt)
-	}
 	if m.FieldCleared(FieldDoc) {
 		fields = append(fields, FieldDoc)
 	}
@@ -735,9 +687,6 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
-	case FieldDiscardedAt:
-		m.ClearDiscardedAt()
-		return nil
 	case FieldDoc:
 		m.ClearDoc()
 		return nil
@@ -757,9 +706,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
-		return nil
-	case FieldDiscardedAt:
-		m.ResetDiscardedAt()
 		return nil
 	case FieldRevision:
 		m.ResetRevision()

@@ -9,7 +9,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
@@ -18,14 +17,10 @@ import (
 // it once the use case's check has passed (docs/architecture/modules.md, the unchecked operations).
 type Module struct {
 	catalogue *tags.Module
-	people    *contacts.Module
 }
 
-// New builds the unchecked removal over the catalogue it reads the Tag from and the contacts module
-// that takes it off the Contacts that carry it.
-func New(catalogue *tags.Module, people *contacts.Module) *Module {
-	return &Module{catalogue: catalogue, people: people}
-}
+// New builds the unchecked removal over the catalogue it reads the Tag from.
+func New(catalogue *tags.Module) *Module { return &Module{catalogue: catalogue} }
 
 // Deletion is the plan of the removal of one Tag: the row DeletionIn read under the Workspace's
 // lock (ADR 0108), so that the use case runs the Removal check (the Tag's Definition use) on the
@@ -52,11 +47,6 @@ func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int6
 // the use case's Removal check, run before in the transaction l holds the lock in, the one d was
 // opened in.
 func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
-	// The Tag's rows in contact_tags are the contacts module's, which owns them: it removes them and
-	// touches each Contact that carried it (ADR 0246), as the database does not cascade.
-	if err := m.people.UntagEveryContactIn(ctx, l.Scope(), d.tag.ID); err != nil {
-		return err
-	}
 	err := l.Tag().DeleteOneID(d.tag.ID).Exec(ctx)
 	return db.NotFoundAs(err, tags.ErrNotFound)
 }

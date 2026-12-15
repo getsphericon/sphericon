@@ -11249,23 +11249,6 @@ func (m *EmailTemplateMutation) OldWorkspaceID(ctx context.Context) (v int64, er
 	return oldValue.WorkspaceID, nil
 }
 
-// OldDiscardedAt returns the old "discarded_at" field's value of the EmailTemplate entity.
-// If the EmailTemplate object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EmailTemplateMutation) OldDiscardedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDiscardedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDiscardedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDiscardedAt: %w", err)
-	}
-	return oldValue.DiscardedAt, nil
-}
-
 // OldRevision returns the old "revision" field's value of the EmailTemplate entity.
 // If the EmailTemplate object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -11413,8 +11396,6 @@ func (m *EmailTemplateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldUpdatedAt(ctx)
 	case emailtemplate.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
-	case emailtemplate.FieldDiscardedAt:
-		return m.OldDiscardedAt(ctx)
 	case emailtemplate.FieldRevision:
 		return m.OldRevision(ctx)
 	case emailtemplate.FieldName:

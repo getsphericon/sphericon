@@ -18,7 +18,7 @@ import (
 // Delete, Undiscard, Restore or archive, and only Purge (Workspace erasure) removes it (ADR 0100).
 func TestDiscardableEntityHasDiscardAndNoDeleteOrUndiscard(t *testing.T) {
 	discardable := lo.Filter(ent.ScopedEntities(), func(e *ent.ScopedEntity, _ int) bool { return e.Discardable })
-	require.Subset(t, names(discardable), []string{"Integration", "SendingDomain", "Rule", "EmailTemplate"})
+	require.Subset(t, names(discardable), []string{"Integration", "SendingDomain", "Rule"})
 	for _, e := range discardable {
 		wrapper := e.Wrapper
 		for _, absent := range []string{"Delete", "DeleteOneID", "Undiscard", "Restore", "QueryDiscarded", "Archive", "Unarchive", "QueryArchived", "QueryWithArchived"} {
@@ -36,7 +36,7 @@ func TestDiscardableEntityHasDiscardAndNoDeleteOrUndiscard(t *testing.T) {
 // the operations of a row put aside (ADR 0049).
 func TestDeletableEntityHasDeleteAndNoDiscardOrArchive(t *testing.T) {
 	deletable := lo.Filter(ent.ScopedEntities(), func(e *ent.ScopedEntity, _ int) bool { return !e.PutAside() })
-	require.Subset(t, names(deletable), []string{"Tag", "WebhookEndpoint", "Membership"})
+	require.Subset(t, names(deletable), []string{"Tag", "EmailTemplate", "WebhookEndpoint", "Membership"})
 	for _, e := range deletable {
 		wrapper := e.Wrapper
 		for _, absent := range []string{"Discard", "QueryWithDiscarded", "Archive", "Unarchive", "QueryWithArchived", "Purge", "PurgeOneID"} {

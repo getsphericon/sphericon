@@ -498,7 +498,6 @@ var auditSensitiveEmailTemplate = map[string]bool{}
 // auditFields maps every audited field of the EmailTemplate to its value.
 func (e *EmailTemplate) auditFields() map[string]any {
 	return map[string]any{
-		"discarded_at": derefAudit(e.DiscardedAt),
 		"name":         e.Name,
 		"purpose":      e.Purpose,
 		"subject":      e.Subject,

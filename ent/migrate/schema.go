@@ -1574,7 +1574,7 @@ var (
 				Symbol:     "contact_tags_tag_id",
 				Columns:    []*schema.Column{ContactTagsColumns[1]},
 				RefColumns: []*schema.Column{TagsColumns[0]},
-				OnDelete:   schema.Restrict,
+				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "contact_tags_workspaces_contact_tags",
@@ -1758,7 +1758,6 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"marketing", "transactional"}},
@@ -1777,7 +1776,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "email_templates_workspaces_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[12]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1786,7 +1785,7 @@ var (
 			{
 				Name:    "emailtemplate_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[12], EmailTemplatesColumns[1], EmailTemplatesColumns[0]},
+				Columns: []*schema.Column{EmailTemplatesColumns[11], EmailTemplatesColumns[1], EmailTemplatesColumns[0]},
 			},
 		},
 	}
@@ -1979,7 +1978,7 @@ var (
 				Symbol:     "events_contacts_events",
 				Columns:    []*schema.Column{EventsColumns[19]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
-				OnDelete:   schema.Restrict,
+				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_event_sources_event_source",
@@ -3288,19 +3287,19 @@ var (
 				Symbol:     "outbound_messages_automation_runs_automation_run",
 				Columns:    []*schema.Column{OutboundMessagesColumns[42]},
 				RefColumns: []*schema.Column{AutomationRunsColumns[0]},
-				OnDelete:   schema.Restrict,
+				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_contacts_contact",
 				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
-				OnDelete:   schema.Restrict,
+				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_email_templates_template",
 				Columns:    []*schema.Column{OutboundMessagesColumns[44]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
-				OnDelete:   schema.Restrict,
+				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_workspaces_outbound_messages",

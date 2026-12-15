@@ -294,7 +294,6 @@ export const AuditAction = {
   TEMPLATE_CREATE: 'template.create',
   TEMPLATE_UPDATE: 'template.update',
   TEMPLATE_DELETE: 'template.delete',
-  TEMPLATE_DISCARD: 'template.discard',
   HOLD_CREATE: 'hold.create',
   HOLD_UPDATE: 'hold.update',
   HOLD_DELETE: 'hold.delete',

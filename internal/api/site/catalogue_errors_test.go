@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -195,12 +196,9 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
-	// The Template is discarded, not removed (ADR 0246): it leaves every read and keeps its row.
-	discarded, err := env.Unscoped.EmailTemplate.Get(ctx, fixtures.TemplateWelcomeID)
+	exists, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.ID(fixtures.TemplateWelcomeID)).Exist(ctx)
 	require.NoError(t, err)
-	assert.NotNil(t, discarded.DiscardedAt)
-	_, err = c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: acme, ID: known})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	assert.False(t, exists)
 }
 
 func TestSiteWebhooksErrorBranches(t *testing.T) {

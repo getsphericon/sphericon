@@ -1224,7 +1224,7 @@ _Avoid_: Recurring campaign, newsletter, RSS campaign, drip (that is an Automati
 A workspace-scoped, named, reusable piece of email content — a **starting point copied at
 author time**. Email only: on the other Channels a message is written where it is sent, and
 WhatsApp's library is its WhatsApp templates. A Broadcast or Automation step takes a _copy_ of the template's content with no
-reference back, so editing or deleting (discarding) a Template never changes any already-authored or sent
+reference back, so editing or deleting a Template never changes any already-authored or sent
 message. A content library, not a live layout that propagates.
 
 This copy-at-author-time rule is for **marketing** sends (Broadcast, Automation send step). A
@@ -1298,7 +1298,7 @@ _Avoid_: Delete, Discard, soft delete, hide
 
 **Discard**:
 What Delete does to a row of a kind other rows may refer to (an Integration, a Sending domain, a
-Rule, a Sign-up item, a Template, which a Transactional message names, a Workspace): the row leaves every list and every new work for good, yet is
+Rule, a Sign-up item, a Workspace): the row leaves every list and every new work for good, yet is
 kept, so what refers to it still shows its name and reports still count it. It is never restored,
 except a Workspace within its window. A row in **Live use** cannot be discarded. A kind nothing can
 refer to (a Brand kit, a Webhook endpoint, a Membership, an Invitation) is deleted

@@ -98,16 +98,22 @@ func TestDeletingARecipientKeepsTheBroadcastOfItsMessage(t *testing.T) {
 	assert.Equal(t, before.BroadcastID, after.BroadcastID)
 }
 
-// Deleting an Enrollment that a message names is refused (ADR 0246: its column is exported, so no key
-// clears it; the Workspace key and the owner key both restrict): the owner clears the message's column first. The refusal aborts the transaction the
-// test runs in, so it cannot read the message afterwards.
-func TestDeletingAnEnrollmentOfAMessageIsRefused(t *testing.T) {
+// Deleting an Enrollment that a message names clears the message's column and keeps the message and
+// its Automation, as its own key does (the owner key clears only automation_run_id).
+func TestDeletingAnEnrollmentOfAMessageKeepsTheMessage(t *testing.T) {
 	env := testhelper.Setup(t)
+	ctx := t.Context()
+	before, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(fixtures.AutomationRunErasableID)).First(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, before.AutomationID)
 
 	// test writes: the delete of the parent is the operation under test.
-	err := env.Unscoped.AutomationRun.DeleteOneID(fixtures.AutomationRunErasableID).Exec(t.Context())
+	require.NoError(t, env.Unscoped.AutomationRun.DeleteOneID(fixtures.AutomationRunErasableID).Exec(ctx))
 
-	testhelper.AssertPgViolation(t, err, pgerrcode.RestrictViolation, "outbound_messages_automation_runs_automation_run")
+	after, err := env.Unscoped.OutboundMessage.Get(ctx, before.ID)
+	require.NoError(t, err)
+	assert.Nil(t, after.AutomationRunID)
+	assert.Equal(t, before.AutomationID, after.AutomationID)
 }
 
 // A version that an Enrollment names cannot move to another Automation: the Enrollment's owner key

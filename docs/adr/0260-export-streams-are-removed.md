@@ -27,7 +27,10 @@ The Export streams are removed, with everything that existed only for them:
 - the Erasures and Removals tables, their writers (the `contact.erased` and `events.removed`
   consumers) and the `events.removed` bus event;
 - the `written_xid` column, its indexes, the hook that stamped it and the joined transaction the hook
-  opened for an update outside one.
+  opened for an update outside one;
+- the exported-row rules of ADR 0246: the keys of `contact_tags` to Tags, of `events.contact_id`
+  and of `outbound_messages.contact_id`, `automation_run_id` and `template_id` are back to
+  `CASCADE` and `SET NULL`, and a Tag and a Template are deleted again, not discarded.
 
 What is kept:
 

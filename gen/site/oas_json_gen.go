@@ -1654,8 +1654,6 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionTemplateUpdate
 	case AuditActionTemplateDelete:
 		*s = AuditActionTemplateDelete
-	case AuditActionTemplateDiscard:
-		*s = AuditActionTemplateDiscard
 	case AuditActionHoldCreate:
 		*s = AuditActionHoldCreate
 	case AuditActionHoldUpdate:
