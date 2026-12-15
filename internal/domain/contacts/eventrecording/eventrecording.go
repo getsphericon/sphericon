@@ -25,7 +25,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/eventrecordingbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -126,7 +127,7 @@ func (m *Module) validateEvent(in Input) error {
 	}
 	if in.ClientEventID != "" {
 		if err := validation.Length(fieldname.ClientEventID, in.ClientEventID,
-			bounds.ClientEventIDMinLength, bounds.ClientEventIDMaxLength); err != nil {
+			visitorsbounds.ClientEventIDMinLength, visitorsbounds.ClientEventIDMaxLength); err != nil {
 			return err
 		}
 	}
@@ -301,7 +302,7 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 	// The external API's entry (ADR 0260): each Event is counted as it is read, stored or refused.
 	var result batch.Result[struct{}]
 	err := events.Intake(ctx, intakemetrics.APIEntry, len(inputs), func(ctx context.Context) error {
-		if err := validation.Items(fieldname.Events, len(inputs), bounds.EventBatchMinItems, bounds.EventBatchMaxItems); err != nil {
+		if err := validation.Items(fieldname.Events, len(inputs), eventrecordingbounds.EventBatchMinItems, eventrecordingbounds.EventBatchMaxItems); err != nil {
 			return err
 		}
 		result.Items = make([]batch.Item[struct{}], len(inputs))

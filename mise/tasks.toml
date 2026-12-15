@@ -741,7 +741,7 @@ description = "openapi/{service,external,site,staff} (x-required-scopes, x-requi
 run = "go run ./tools/scopegen"
 
 ["generate:bounds"]
-description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (internal/kernel/bounds) and the tracker's bounds.gen.ts"
+description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds, ADR 0264) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
 
 ["generate:sdks"]

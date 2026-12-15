@@ -10,7 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/eventrecordingbounds"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
@@ -37,7 +37,7 @@ func TestCallsRefusedBeforeTheHandlerAreCountedAsInvalid(t *testing.T) {
 		path, body, channel string
 		wantEvents          float64
 	}{
-		"a batch over maxItems on the API":      {"/api/events", batch(bounds.EventBatchMaxItems + 1), "api", bounds.EventBatchMaxItems + 1},
+		"a batch over maxItems on the API":      {"/api/events", batch(eventrecordingbounds.EventBatchMaxItems + 1), "api", eventrecordingbounds.EventBatchMaxItems + 1},
 		"an action over 255 characters":         {"/collect/events", `{"events":[{"visitorId":"v","action":"` + strings.Repeat("a", 256) + `"}]}`, "tracker", 1},
 		"a body that is no JSON on the API":     {"/api/events", `{"events":`, "api", 1},
 		"a bad email on the tracker":            {"/collect/identify", `{"visitorId":"v-1","email":"not-an-email"}`, "tracker", 1},

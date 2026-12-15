@@ -9,14 +9,14 @@ import (
 
 	"golang.org/x/text/language"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
-var countryCodePattern = regexp.MustCompile(bounds.CountryCodePattern)
+var countryCodePattern = regexp.MustCompile(contactbounds.CountryCodePattern)
 
 // reservedKeys are the keys that name an alias key or a core attribute of a Contact, the
 // contract's camelCase names (ADR 0072): a trait of one is no Custom field, and no Custom field
@@ -112,7 +112,7 @@ func text(s string) (string, bool) {
 	s = strings.TrimSpace(s)
 	// Identify's traits are an untyped object in the collect contract, so a core attribute read
 	// from one is held to the bound the contacts contract declares for a text attribute.
-	return s, s != "" && utf8.RuneCountInString(s) <= bounds.ContactCityMaxLength
+	return s, s != "" && utf8.RuneCountInString(s) <= contactbounds.CityMaxLength
 }
 
 func timeZoneName(s string) (string, bool) {
@@ -128,7 +128,7 @@ func countryCode(s string) (string, bool) {
 
 func localeTag(s string) (string, bool) {
 	s = strings.TrimSpace(s)
-	if s == "" || utf8.RuneCountInString(s) > bounds.LocaleTagMaxLength {
+	if s == "" || utf8.RuneCountInString(s) > contactbounds.LocaleTagMaxLength {
 		return "", false
 	}
 	tag, err := language.Parse(s)
@@ -138,17 +138,17 @@ func localeTag(s string) (string, bool) {
 	// The canonical form is held to the contract's pattern too, as the Contact's write is
 	// (checked), so a trait the write would refuse is dropped instead.
 	canonical := tag.String()
-	return canonical, validation.Pattern(fieldname.Locale, canonical, bounds.LocaleTagPattern) == nil
+	return canonical, validation.Pattern(fieldname.Locale, canonical, contactbounds.LocaleTagPattern) == nil
 }
 
 func avatarURL(s string) (string, bool) {
 	s = strings.TrimSpace(s)
-	if utf8.RuneCountInString(s) > bounds.ImageURLMaxLength || strings.ContainsAny(s, " \t\r\n") {
+	if utf8.RuneCountInString(s) > contactbounds.ImageURLMaxLength || strings.ContainsAny(s, " \t\r\n") {
 		return "", false
 	}
 	u, err := url.Parse(s)
 	return s, err == nil && u.Scheme == "https" && u.Host != "" &&
-		validation.Pattern(fieldname.Avatar, s, bounds.ImageURLPattern) == nil
+		validation.Pattern(fieldname.Avatar, s, contactbounds.ImageURLPattern) == nil
 }
 
 func birthday(s string) (time.Time, bool) {

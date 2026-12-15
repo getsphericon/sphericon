@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -134,13 +134,13 @@ func (m *Module) SetSendCapIn(ctx context.Context, tx *ent.Client, id int64, sen
 	return upd.Exec(ctx)
 }
 
-// CheckSendCap refuses a Send cap outside the contract's bounds (bounds.MaxPerDay) on the field
+// CheckSendCap refuses a Send cap outside the contract's bounds (workspacebounds.MaxPerDay) on the field
 // `perDay`; nil, no Send cap, passes. Every write of a Workspace's Send cap checks it.
 func CheckSendCap(sendCap *int) error {
 	if sendCap == nil {
 		return nil
 	}
-	return validation.Range(fieldname.PerDay, *sendCap, bounds.MaxPerDayMin, bounds.MaxPerDayMax)
+	return validation.Range(fieldname.PerDay, *sendCap, workspacebounds.MaxPerDayMin, workspacebounds.MaxPerDayMax)
 }
 
 // MarkAbuseFreezeNotified stamps, now, that the Owners of the Workspace id were told of its

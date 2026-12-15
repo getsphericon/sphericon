@@ -38,7 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/userbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -100,7 +100,7 @@ func canonicalRegionalFormat(typed string) (string, error) {
 	if tag == "" {
 		return "", ErrMalformedRegionalFormat
 	}
-	if err := validation.MaxLength(fieldname.RegionalFormat, tag, bounds.RegionalFormatMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.RegionalFormat, tag, userbounds.RegionalFormatMaxLength); err != nil {
 		return "", err
 	}
 	parsed, err := language.Parse(tag)
